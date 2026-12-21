@@ -55,7 +55,9 @@ const page = (pageTitle, content) => `<!doctype html>
       <a href="index.html#contents">Contents</a>
       <a href="index.html#cases">Cases</a>
       <a href="topics.html">Search</a>
-      <a href="../../../index.html">Library</a>
+      <a href="../index.html">Full curriculum</a>
+      <a id="local-library" href="../../../index.html" hidden>Library</a>
+      <script>if (location.protocol === 'file:') document.getElementById('local-library').hidden = false;</script>
     </div>
   </header>
   ${content}
