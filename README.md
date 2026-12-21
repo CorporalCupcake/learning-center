@@ -4,8 +4,8 @@ Study AI, machine learning and data science through banking and property example
 
 ## Choose a starting point
 
-- [Full curriculum](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/) — browse 186 interactive lessons by topic and track progress.
-- [AI from One House Listing](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/conversational/) — follow Oak Street through 12 lessons or explore 186 cases in 29 collections.
+- [Original catalog](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/catalog.html) — browse 186 interactive lessons by topic and track progress.
+- [AI from One House Listing](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/) — follow Oak Street through 12 lessons or explore 186 cases in 29 collections.
 - [Find a topic](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/conversational/topics.html) — search the cases and 1,242 textbook entries.
 - [Short study plan](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/study-plan.html) — follow the shorter route through the interactive lessons.
 

@@ -8,7 +8,6 @@ const markdownModule = process.env.MARKED_MODULE;
 const { Marked } = await import(markdownModule ? pathToFileURL(resolve(markdownModule)).href : 'marked');
 const source = fileURLToPath(new URL('./conversational/', import.meta.url));
 const destination = fileURLToPath(new URL('../conversational/', import.meta.url));
-const title = 'AI and machine learning, from the example up';
 
 const escape = (text) => String(text).replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -55,7 +54,7 @@ const page = (pageTitle, content) => `<!doctype html>
       <a href="index.html#contents">Contents</a>
       <a href="index.html#cases">Cases</a>
       <a href="topics.html">Search</a>
-      <a href="../index.html">Full curriculum</a>
+      <a href="../catalog.html">Original catalog</a>
       <a id="local-library" href="../../../index.html" hidden>Library</a>
       <script>if (location.protocol === 'file:') document.getElementById('local-library').hidden = false;</script>
     </div>
@@ -219,22 +218,63 @@ for (const [index, entry] of entries.entries()) {
   await writeFile(resolve(destination, basename(htmlName(entry.file))), page(`${first.text} · AI and machine learning`, content));
 }
 
-const sections = entries.map(({ file, label, summary }) => `<li><a class="entry" href="${htmlName(file)}"><strong>${escape(label)}</strong><span class="entry-summary">${escape(summary)}</span></a></li>`).join('\n');
-const home = `<main id="main" class="shell home">
-    <div class="intro">
-      <h1>AI and machine learning,<br> from the example up</h1>
-      <p>Oak Street is listed at $410,000. Similar homes sold for about $350,000. You have time for one call this morning. Is Oak the right call?</p>
-      <a class="start" href="${htmlName(entries[0].file)}">Start reading</a> &nbsp; <a href="#cases">Browse 186 cases</a>
+function courseHome(prefix) {
+  const route = prefix ? '' : '../';
+  const first = prefix + htmlName(entries[0].file);
+  const story = entries.map(({file, label, summary}) =>
+    `<li><a class="entry" href="${prefix + htmlName(file)}"><strong>${escape(label)}</strong><span class="entry-summary">${escape(summary)}</span></a></li>`
+  ).join('\n');
+  const collections = paths.map(path => ({...path, file: prefix + path.file}));
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI from One House Listing · Conversational course</title>
+  <link rel="stylesheet" href="${prefix}reader.css">
+  <link rel="stylesheet" href="${prefix}home.css">
+  <script defer src="${prefix}home.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="mast">
+  <nav class="wrap" aria-label="Course navigation">
+    <a class="brand" href="index.html">AI &amp; machine learning</a>
+    <a href="${prefix}topics.html">Search topics</a>
+    <a href="${route}catalog.html">Original catalog</a>
+    <a href="${route}study-plan.html">Study plan</a>
+    <a id="local-library" href="${route}../../index.html" hidden>Library</a>
+  </nav>
+</header>
+<main id="main" class="wrap">
+  <div class="opening">
+    <div>
+      <p class="edition">Conversational course</p>
+      <h1>AI from one<br><em>house listing</em></h1>
+      <p class="lead">Which home would you check first? Follow that decision from a simple price estimate to a working AI assistant.</p>
+      <a class="start" href="${first}">Start the first lesson →</a>
     </div>
-    <section id="contents" aria-labelledby="contents-title">
-      <div class="contents-header"><h2 id="contents-title">The Oak Street story</h2><a href="topic-index.csv" download>Download topic index</a></div>
-      <ol class="entries">${sections}</ol>
+    <section class="demo" aria-labelledby="question">
+      <h2 id="question">You have time for one call.</h2>
+      <p>Pick the asking price furthest from nearby sales.</p>
+      <div class="comparison" aria-hidden="true"><span>Listing</span><span>Asking</span><span>Nearby sales</span></div>
+      <button class="listing" data-gap="60000" aria-pressed="false" aria-label="Oak Street, asking $410,000, nearby sales $350,000"><span>Oak Street</span><span>$410,000</span><span>$350,000</span></button>
+      <button class="listing" data-gap="20000" aria-pressed="false" aria-label="Pine Street, asking $470,000, nearby sales $450,000"><span>Pine Street</span><span>$470,000</span><span>$450,000</span></button>
+      <p id="feedback" aria-live="polite">Choose a listing to check your reasoning.</p>
     </section>
-    <section id="cases">
-      <div class="contents-header"><h2>Worked cases</h2><a href="topics.html">Search cases and 1,242 textbook topics</a></div>
-      ${outline(paths)}
-    </section>
-  </main>`;
-await writeFile(resolve(destination, 'index.html'), page(title, home));
+  </div>
+  <nav class="paths" aria-label="Browse course">
+    <a href="#contents">Story lessons <span>${entries.length}</span></a>
+    <a href="#cases">Worked cases <span>${lessons.length}</span></a>
+  </nav>
+  <section id="contents" aria-label="Story lessons"><ol class="entries">${story}</ol></section>
+  <section id="cases" aria-label="Worked cases">${outline(collections)}</section>
+  <footer><a href="${prefix}topics.html">Search the textbook and cases</a><a href="${prefix}topic-index.csv" download>Download topic index</a></footer>
+</main>
+</body>
+</html>\n`;
+}
+await writeFile(resolve(destination, 'index.html'), courseHome(''));
+await writeFile(resolve(root, 'index.html'), courseHome('conversational/'));
 await copyFile(resolve(source, 'topic-index.csv'), resolve(destination, 'topic-index.csv'));
 console.log(`Built ${entries.length} story lessons, ${lessons.length} cases and ${topics.length} topic links.`);

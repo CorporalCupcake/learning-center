@@ -95,6 +95,9 @@
   function buildChrome() {
     const cat = window.CATALOG, P = window.PROGRESS, T = window.THEME;
     if (!cat || !document.querySelector(".page")) return;
+    document.querySelectorAll('.crumbs a, .lesson-foot a').forEach(link => {
+      if (link.getAttribute('href') === '../index.html') link.href = '../catalog.html';
+    });
     const file = location.pathname.split("/").pop();
     const i = cat.findIndex(x => x.file === file);
     if (P && i >= 0) P.visit(file);
@@ -146,7 +149,7 @@
     // The previous/next cards replace any hand-written "Next in ..." line.
     if (foot) foot.querySelectorAll("span").forEach(s => { if (/^Next in /.test(s.textContent.trim())) s.remove(); });
     const inPath = pi >= 0;
-    const card = (x, dir) => x ? `<a class="pn ${dir}" href="${x.file}"><span class="k">${dir === "prev" ? "← Previous" : "Next →"}${inPath ? " in quick curriculum" : ""} · ${esc(x.label)}</span><span class="t">${esc(x.title)}</span><span class="m">${x.minutes} min${P && P.done(x.file) ? ' · <span class="ok">✓ done</span>' : ""}</span></a>` : `<a class="pn ${dir} home" href="../index.html"><span class="k">${dir === "prev" ? "← " : ""}Curriculum${dir === "next" ? " →" : ""}</span><span class="t">${dir === "next" ? (inPath ? "Quick curriculum finished. Back to the home page." : "That's every lesson built so far. Back to the full topic map.") : (inPath ? "Back to your quick curriculum." : "Back to the full topic map.")}</span></a>`;
+    const card = (x, dir) => x ? `<a class="pn ${dir}" href="${x.file}"><span class="k">${dir === "prev" ? "← Previous" : "Next →"}${inPath ? " in quick curriculum" : ""} · ${esc(x.label)}</span><span class="t">${esc(x.title)}</span><span class="m">${x.minutes} min${P && P.done(x.file) ? ' · <span class="ok">✓ done</span>' : ""}</span></a>` : `<a class="pn ${dir} home" href="../catalog.html"><span class="k">${dir === "prev" ? "← " : ""}Curriculum${dir === "next" ? " →" : ""}</span><span class="t">${dir === "next" ? (inPath ? "Quick curriculum finished. Back to the home page." : "That's every lesson built so far. Back to the full topic map.") : (inPath ? "Back to your quick curriculum." : "Back to the full topic map.")}</span></a>`;
     const prevX = inPath ? byFile(PATH.files[pi - 1]) : cat[i - 1];
     const nextX = inPath ? byFile(PATH.files[pi + 1]) : cat[i + 1];
     const nav = document.createElement("nav");
