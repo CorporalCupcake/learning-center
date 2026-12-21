@@ -13,10 +13,19 @@
 <article>
 <p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 48 of 48</p>
 <h1>Capstone · audit a quantum classifier</h1>
-<p class="intro">Deliver a reproducible comparison of exact, sampled and classical predictions.</p>
+<p class="intro">Audit the one-angle classifier by fitting it once and comparing exact, sampled, and classical predictions on the same held-out examples.</p>
 <div class="reading">
-<p>Use the lab below to fit the single-angle classifier from lesson 42. The data consist of 24 equally spaced angles x = 2πj/24 with labels 1 when cos(x + π/4) is negative and 0 otherwise. Treat mathematical zeros as class 0. Train on even j and test on odd j. Search the 24 candidate shifts 2πk/24 using training mean squared loss. Break ties by the smallest k. Freeze the selected shift before evaluating the test set. Compare with the training prevalence and the classical identity p = [1 − cos(x+w)]/2.</p>
-<div class="example"><h3>Worked example</h3><p>Run the exact experiment first. Repeat sampled test readout at 32, 128 and 512 shots with five seeds each. Record loss, classification errors, total shots and the range across seeds. Inspect a point at the decision boundary. Explain why an uncertain label can persist there even when probability estimates become precise. Submit a table, the frozen split and a paragraph stating which claim the evidence supports.</p></div>
+<h2>Fix the data and fit the weight</h2>
+<ol>
+<li>Use 24 inputs <code>x = 2πj/24</code> for <code>j = 0,…,23</code>. The label is 1 if <code>cos(x + π/4)</code> is negative and 0 otherwise. Treat exact zeros as class 0.</li>
+<li>Train on the 12 even indices and test on the 12 odd ones. Try the 24 weights <code>w = 2πk/24</code> using exact predictions <code>sin²((x+w)/2)</code> and mean squared loss on training data.</li>
+<li>Break any tie using the smallest <code>k</code>. Freeze the weight before looking at test scores. The lab already runs this fit and displays the chosen weight and training loss.</li>
+</ol>
+<h2>Run the comparison</h2>
+<p>Compare three exact test scores: a constant score equal to the training fraction of positives, the classical formula <code>[1 − cos(x+w)]/2</code>, and the exact circuit probability. Then collect the sampled circuit’s results at 32, 128, and 512 shots per test point, using seeds 1 through 5 at each setting. Choose class 1 only for scores above 0.5.</p>
+<div class="example"><h3>Read one lab run</h3><p>Set the shot exponent to 5 for <code>2⁵ = 32</code> shots per test point. With 12 test points, that is 384 test shots for one seed. Copy the reported test mean squared error, classification errors, and boundary estimates. Raise the exponent to 7 and 9 for 128 and 512 shots, then repeat for each seed.</p></div>
+<h2>Write the audit</h2>
+<p>Include the frozen split and weight, the exact comparison, and a table of sampled losses, error counts, and shot costs. Summarize the ranges across seeds. At test indices 3 and 15 the exact probability is 0.5. Use them to explain how estimates can get closer to 0.5 while their threshold decisions still vary. State which claims the results support. The solution gives expected findings and a grading rubric.</p>
 </div>
 <h2>Lab · Classifier audit</h2>
 <div class="lab" data-unit="6"></div>
@@ -25,9 +34,6 @@
 <p>What should a correct report find, and how is it assessed?</p>
 <details><summary>Show solution</summary><p>The best shift is π/4. Exact circuit and classical predictions coincide to rounding. Training prevalence is 1/2. Two test inputs sit on the boundary. Their sampled decisions can fluctuate. Award two points each for reproducibility, correct fitting, independent evaluation, cost accounting and an evidence-based conclusion. This toy experiment demonstrates equivalence and sampling effects. It supplies no evidence for a computational speedup.</p></details>
 <p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/quantum-machine-learning">IBM Quantum Learning — Quantum machine learning</a></p>
-<nav><a rel="prev" href="35.html">← Lesson 47</a>
-<a href="index.html#unit-8">Unit 8</a>
-<a href="index.html">Finish course →</a></nav>
 </article>
 </main>
 </body>

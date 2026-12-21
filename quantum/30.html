@@ -13,10 +13,13 @@
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 42 of 48</p>
 <h1>Variational classifiers</h1>
-<p class="intro">Build a binary predictor and identify an architectural limitation.</p>
+<p class="intro">A variational classifier uses a circuit probability as its score. Training chooses a circuit setting that gives useful scores on labeled examples.</p>
 <div class="reading">
-<p>Apply Ry(x), then Ry(w), and interpret measurement 1 as the positive class. Because rotations about the same axis add, p(y=1|x,w) = sin²((x+w)/2). A decision threshold of 0.5 converts the score to a label. Train w by minimizing an average loss such as (p−y)² over labeled examples. Save distinct examples for evaluation. More same-axis weights in succession still collapse to one angle, so counting parameters can exaggerate model capacity.</p>
-<div class="example"><h3>Worked example</h3><p>Take examples (0,0) and (π,1). At w = π/2 both predictions are 0.5 and mean squared loss is 0.25. At w = 0 the predictions are 0 and 1. The training loss is zero. Two endpoints alone say little about behavior in between.</p></div>
+<h2>Build one predictor</h2>
+<p>Prepare <code>|0⟩</code> and apply <code>R<sub>y</sub>(x)</code> to encode the input. Apply a second rotation <code>R<sub>y</sub>(w)</code>, where <code>w</code> is the weight shared across all examples. The angles add, so the score for class 1 is <code>p = sin²((x+w)/2)</code>. Assign class 1 when the score is above 0.5 and class 0 otherwise.</p>
+<h2>Train and test</h2>
+<p>On each training example compare the score with its label <code>y</code> using squared loss <code>(p−y)²</code>. Average the loss and choose a weight that makes it small. Freeze the weight before evaluating on held-out examples. Several consecutive rotations about the same axis still add to one angle, so adding weights this way leaves the same family of predictors.</p>
+<div class="example"><h3>Fit the two endpoints in the lab</h3><p>The examples are <code>(0,0)</code> and <code>(π,1)</code>. Set <code>w/π = 0.5</code>. Both scores are 0.5, giving mean loss 0.25. Set <code>w/π = 0</code>. The scores become 0 and 1, giving zero loss. Now move <code>x/π</code> between the endpoints. The score changes even though the fitted weight stays fixed.</p></div>
 </div>
 <h2>Lab · Classifier response</h2>
 <div class="lab" data-unit="5"></div>
@@ -25,9 +28,6 @@
 <p>Can this circuit distinguish x = 0 from x = 2π for any w?</p>
 <details><summary>Show solution</summary><p>No. Its squared sine repeats every 2π in x. Change the input scaling or feature map if those values require different labels.</p></details>
 <p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/quantum-machine-learning">IBM Quantum Learning — Quantum machine learning</a></p>
-<nav><a rel="prev" href="29.html">← Lesson 41</a>
-<a href="index.html#unit-7">Unit 7</a>
-<a rel="next" href="31.html">Lesson 43 →</a></nav>
 </article>
 </main>
 </body>

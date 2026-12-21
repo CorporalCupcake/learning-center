@@ -13,10 +13,17 @@
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 34 of 48</p>
 <h1>Readout calibration and mitigation</h1>
-<p class="intro">Estimate a pre-readout probability and diagnose noise amplification.</p>
+<p class="intro">The instrument can report the wrong bit. Calibration estimates how often that happens, so you can correct the observed fraction under a simple error model.</p>
 <div class="reading">
-<p>Let a be the probability of reading 1 when 0 was prepared and b the reverse error. With true one probability p, observed frequency q satisfies q = a(1−p) + (1−b)p. Solve p = (q−a)/(1−a−b). Calibration requires known preparations under conditions comparable to the experiment. This correction targets readout only. The estimate inherits uncertainty from both calibration and counting.</p>
-<div class="example"><h3>Worked example</h3><p>Set a = 0.05, b = 0.15 and q = 0.45. The corrected estimate is 0.40/0.80 = 0.50. A change of 0.01 in q now moves the estimate by 0.0125. The lab shows how this factor grows as the two readout distributions converge.</p></div>
+<h2>Measure two calibration rates</h2>
+<ul>
+<li>Prepare 0 repeatedly. Let <code>a</code> be the fraction reported as 1.</li>
+<li>Prepare 1 repeatedly. Let <code>b</code> be the fraction reported as 0.</li>
+</ul>
+<p>Use known preparations and conditions comparable to the experiment. This model corrects readout errors. Gate errors and imperfect calibration preparations need their own analysis.</p>
+<h2>Work backward from the observed fraction</h2>
+<p>Let <code>p</code> be the true probability of 1. Observed ones come from falsely reported zeros, with probability <code>a(1−p)</code>, and correctly reported ones, with probability <code>(1−b)p</code>. So <code>q = a(1−p) + (1−b)p</code>. Solving for <code>p</code> gives <code>(q−a)/(1−a−b)</code>.</p>
+<div class="example"><h3>Correct a run with observed fraction 0.45</h3><p>For <code>a = 0.05</code> and <code>b = 0.15</code>, the estimate is <code>0.40/0.80 = 0.50</code>. A 0.01 change in <code>q</code> moves the estimate by 0.0125. In the lab, raise both error rates toward 0.5. The denominator shrinks, so the correction amplifies counting noise. Uncertainty in the calibration rates also affects the answer.</p></div>
 </div>
 <h2>Lab · Readout correction</h2>
 <div class="lab" data-unit="4"></div>
@@ -25,9 +32,6 @@
 <p>What happens when a + b equals one?</p>
 <details><summary>Show solution</summary><p>Both inputs produce the same readout distribution. The denominator is zero and p cannot be inferred. Near this point tiny count errors cause large changes in the estimate.</p></details>
 
-<nav><a rel="prev" href="21.html">← Lesson 33</a>
-<a href="index.html#unit-6">Unit 6</a>
-<a rel="next" href="23.html">Lesson 35 →</a></nav>
 </article>
 </main>
 </body>

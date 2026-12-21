@@ -13,21 +13,25 @@
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 24 of 48</p>
 <h1>Statevector simulation lab</h1>
-<p class="intro">Implement and validate a minimal circuit simulator.</p>
+<p class="intro">A statevector simulator keeps the amplitudes, applies one gate at a time, and squares magnitudes when you want readout probabilities.</p>
 <div class="reading">
-<p>Keep one complex amplitude per basis string. For a first-wire H, pair entries whose indices differ only in the leading bit. Replace each pair (a,b) simultaneously by ((a+b)/√2,(a−b)/√2). CNOT on two wires exchanges entries 2 and 3. Check that squared magnitudes sum to one after every gate. For exact reversal, apply the inverse gates in reverse order. A complex double uses 16 bytes, so 30 qubits already need 16 GiB for one dense statevector before temporary buffers.</p>
-<div class="example"><h3>Worked example</h3><p>Use the lab to start at 00, apply H on the left and CNOT. Inspect the two nonzero amplitudes. Apply Z on the left and compare probabilities. Undo CNOT and then H. The hidden sign change now appears as outcome 10.</p></div>
+<h2>Update the amplitudes</h2>
+<ol>
+<li>Keep one entry per basis string in the order 00, 01, 10, 11. Start from <code>(1,0,0,0)</code> for <code>|00⟩</code>.</li>
+<li>For H on the left, pair 00 with 10 and 01 with 11. For each pair <code>(a,b)</code>, replace both entries together with <code>((a+b)/√2,(a−b)/√2)</code>.</li>
+<li>For CNOT with the left wire controlling, swap the amplitudes for 10 and 11. Check that all squared magnitudes still sum to one.</li>
+</ol>
+<h2>Check an implementation</h2>
+<p>Undo a circuit by applying the inverse gates in reverse order. H, X, Z, and CNOT are each their own inverse. This lab uses real amplitudes because its gates preserve real amplitudes. A general simulator uses complex numbers. At 16 bytes per complex amplitude, a dense 30-qubit statevector requires 16 GiB before working storage.</p>
+<div class="example"><h3>Find a sign that readout hides</h3><p>Reset the lab. Apply H left and CNOT. Confirm that 00 and 11 each have probability ½. Apply Z left. The probabilities stay fixed, while the 11 amplitude changes sign. Apply CNOT and then H left again. The sign change becomes a definite 10 outcome. Repeating the sequence without Z should return 00.</p></div>
 </div>
 <h2>Lab · Two-qubit simulator</h2>
 <div class="lab" data-unit="2"></div>
 <script src="labs.js"></script>
 <h2>Check your understanding</h2>
-<p>How can a simulator accidentally erase interference?</p>
-<details><summary>Show solution</summary><p>Replacing amplitudes by probabilities after each gate loses the signs and phases. Keep amplitudes until measurement. A round trip H followed by H must recover the original column.</p></details>
+<p>If a simulator stored only the probabilities after Z left, which part of the lab would stop working?</p>
+<details><summary>Show solution</summary><p>The simulator would lose the relative sign between 00 and 11. It could no longer distinguish the run with Z from the run without it, even though the correct final outcomes are 10 and 00 respectively.</p></details>
 <p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information">IBM Quantum Learning — Basics of quantum information</a></p>
-<nav><a rel="prev" href="11.html">← Lesson 23</a>
-<a href="index.html#unit-4">Unit 4</a>
-<a rel="next" href="13.html">Lesson 25 →</a></nav>
 </article>
 </main>
 </body>

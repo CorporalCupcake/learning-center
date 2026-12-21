@@ -13,19 +13,26 @@
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 35 of 48</p>
 <h1>Syndromes and repetition codes</h1>
-<p class="intro">Locate a single bit flip without measuring a logical amplitude.</p>
+<p class="intro">To correct a bit flip without learning the logical value, measure which pairs of qubits disagree.</p>
 <div class="reading">
-<p>Encode α|0⟩ + β|1⟩ as α|000⟩ + β|111⟩. Measure whether bits one and two disagree and whether bits two and three disagree, using ancillary qubits for parity. Both components yield the same pair of answers for a given flip. The pair is the syndrome. It identifies a single damaged wire while preserving the superposition. Measuring all three data bits individually would disclose the logical value and destroy that coherence.</p>
-<div class="example"><h3>Worked example</h3><p>A flip on the middle wire gives α|010⟩ + β|101⟩. Both adjacent pairs disagree, so the syndrome is 11. Applying X to the middle wire restores the encoded state. Left and right flips produce 10 and 01 respectively.</p></div>
+<h2>Store one state across three wires</h2>
+<p>Encode <code>α|0⟩ + β|1⟩</code> as <code>α|000⟩ + β|111⟩</code>. This is a three-qubit repetition code. In both terms, adjacent bits agree before any error.</p>
+<p>Use two extra qubits, called <strong>ancillas</strong>, to record the parity of pairs 1–2 and 2–3. Each parity is 1 for disagreement and 0 for agreement. The two parity results together are the <strong>syndrome</strong>.</p>
+<table><thead><tr><th scope="col">Error</th><th scope="col">Syndrome</th></tr></thead><tbody>
+<tr><td>None</td><td>00</td></tr>
+<tr><td>Left flip</td><td>10</td></tr>
+<tr><td>Middle flip</td><td>11</td></tr>
+<tr><td>Right flip</td><td>01</td></tr>
+</tbody></table>
+<h2>Why does the check preserve the state?</h2>
+<p>For a given flip, both encoded terms give the same syndrome. The parity readout reveals the error location without revealing which logical term supplied it. Measuring all three data bits individually would distinguish the two terms and remove the coherence between them.</p>
+<div class="example"><h3>Correct the middle wire</h3><p>A middle X changes the state to <code>α|010⟩ + β|101⟩</code>. Both adjacent pairs disagree in both terms, so the syndrome is 11. Apply X to the middle wire again and you recover the encoded state. The table assumes at most one X error.</p></div>
 </div>
 
 <h2>Check your understanding</h2>
 <p>Why does a Z on the first wire evade these checks?</p>
 <details><summary>Show solution</summary><p>It reverses the sign of the 111 term without changing any bit agreement. The repetition code protects against a single X error. Phase protection needs additional checks in a complementary basis.</p></details>
 
-<nav><a rel="prev" href="22.html">← Lesson 34</a>
-<a href="index.html#unit-6">Unit 6</a>
-<a rel="next" href="24.html">Lesson 36 →</a></nav>
 </article>
 </main>
 </body>

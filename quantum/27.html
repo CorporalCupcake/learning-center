@@ -13,19 +13,20 @@
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 39 of 48</p>
 <h1>Alternating operators and graph cuts</h1>
-<p class="intro">Map a binary optimization problem to a measurable cost.</p>
+<p class="intro">A graph cut is a way to divide vertices into two groups. Its score counts how many edges cross between the groups.</p>
 <div class="reading">
-<p>A cut assigns each vertex a bit. An edge contributes one when its endpoints differ. The operator (I−ZᵢZⱼ)/2 has exactly these values on basis strings. Sum over edges to form C. In the quantum approximate optimization algorithm, prepare |+⟩ on each wire, apply a phase exp(−iγC), then mix strings with single-wire Rx(2β) rotations. Repeat these layers if needed. Optimize angles using the average cut across sampled strings.</p>
-<div class="example"><h3>Worked example</h3><p>On the path A—B—C, string 010 separates both edges and scores two. String 011 separates only A—B and scores one. A uniform random assignment scores one on average because each edge crosses with probability one half.</p></div>
+<h2>Give each bit string a score</h2>
+<p>On the path A—B—C, assign one bit to each vertex. The string 010 separates both edges and scores 2. The string 011 separates only A—B and scores 1. A uniformly random assignment scores 1 on average because each of the two edges crosses with probability ½.</p>
+<p>On a basis string, <code>ZᵢZⱼ</code> has value +1 when the endpoint bits agree and −1 when they differ. The operator <code>(I−ZᵢZⱼ)/2</code> therefore has value 0 or 1 as needed. Sum it over the edges to get the cost operator <code>C</code>.</p>
+<h2>Alternate cost and mixing operations</h2>
+<p>The <strong>quantum approximate optimization algorithm</strong> (QAOA) starts with <code>|+⟩</code> on every wire, giving a uniform distribution of strings. A cost operation <code>exp(−iγC)</code> changes the phase of each string according to its score. A mixer, here <code>R<sub>x</sub>(2β)</code> on each wire, lets the phases affect what you will sample. You can repeat the pair of operations and optimize the angles using the average score of the samples.</p>
+<div class="example"><h3>Read two different results from the same batch</h3><p>If three samples score 2, 1, and 0, their mean score is 1 and their best score is 2. The mean is the optimizer’s objective in this setup. The best sampled string is one candidate you could return.</p></div>
 </div>
 
 <h2>Check your understanding</h2>
 <p>Why is a cost phase alone insufficient?</p>
 <details><summary>Show solution</summary><p>It changes phases while leaving computational probabilities fixed. A mixing operation lets those phases interfere. Evaluate the sampled mean and the best observed feasible string separately.</p></details>
 
-<nav><a rel="prev" href="26.html">← Lesson 38</a>
-<a href="index.html#unit-7">Unit 7</a>
-<a rel="next" href="28.html">Lesson 40 →</a></nav>
 </article>
 </main>
 </body>

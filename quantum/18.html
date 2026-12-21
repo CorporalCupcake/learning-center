@@ -13,10 +13,14 @@
 <article>
 <p class="meta">Unit 5 · Algorithms and physical simulation / Lesson 30 of 48</p>
 <h1>Product formulas and simulation error</h1>
-<p class="intro">Approximate noncommuting evolution and test convergence.</p>
+<p class="intro">If you can implement two pieces of an evolution separately, you can alternate small steps to approximate their combined action.</p>
 <div class="reading">
-<p>For commuting operators A and B the two evolutions multiply exactly. Otherwise divide t into r slices of length δ = t/r. First-order product simulation uses [exp(−iAδ) exp(−iBδ)]ʳ. Expanding the two exponentials shows a local difference of order δ² involving AB − BA. For fixed bounded operators the accumulated error typically scales at most as a constant times t²/r. More slices also require more gates. A symmetric half-step of A on either side of B cancels the leading local error.</p>
-<div class="example"><h3>Worked example</h3><p>For A = X/2 and B = Z/2, use Rz(δ) then Rx(δ) in each slice. Test r = 1, 2, 4 and 8 at fixed t. Compare X, Y and Z means with a fine-step reference. The lab computes the exact single-qubit reference by rotating around the combined axis.</p></div>
+<h2>Split time into slices</h2>
+<p>Say the Hamiltonian is <code>A+B</code>. If <code>AB = BA</code>, the operators commute and sequential evolution for time <code>t</code> under each gives the exact combined evolution. For noncommuting operators, divide time into <code>r</code> slices of length <code>δ = t/r</code>. In each slice apply the B evolution and then the A evolution.</p>
+<p><code>U(t) ≈ [exp(−iAδ) exp(−iBδ)]<sup>r</sup></code></p>
+<h2>Why shorten the slices?</h2>
+<p>The leading difference per slice is proportional to <code>δ²(AB − BA)</code>. Across <code>r</code> slices this gives an error bound proportional to <code>t²/r</code> for fixed bounded operators. A symmetric A half-step, B full step, and A half-step cancels the leading local error. Finer slicing still takes more gates.</p>
+<div class="example"><h3>Compare the approximation with the exact rotation</h3><p>Set <code>A = X/2</code> and <code>B = Z/2</code>. One slice is <code>R<sub>z</sub>(δ)</code> followed by <code>R<sub>x</sub>(δ)</code>. In the lab keep time at 2 and try 1, 2, 4, and 8 slices. The exact column of X, Y, and Z means stays fixed. Record the vector distance from the sliced result to that reference.</p></div>
 </div>
 <h2>Lab · Product formula convergence</h2>
 <div class="lab" data-unit="3"></div>
@@ -25,9 +29,6 @@
 <p>Why can increasing r eventually worsen a hardware result?</p>
 <details><summary>Show solution</summary><p>The formula error shrinks as circuit depth rises. Imperfect gates and loss of coherence can dominate. Compare ideal and noisy runs across the same slice counts.</p></details>
 <p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/fundamentals-of-quantum-algorithms">IBM Quantum Learning — Fundamentals of quantum algorithms</a></p>
-<nav><a rel="prev" href="17.html">← Lesson 29</a>
-<a href="index.html#unit-5">Unit 5</a>
-<a rel="next" href="19.html">Lesson 31 →</a></nav>
 </article>
 </main>
 </body>

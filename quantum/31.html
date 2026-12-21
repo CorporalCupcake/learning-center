@@ -13,19 +13,21 @@
 <article>
 <p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 43 of 48</p>
 <h1>Parameter-shift gradients</h1>
-<p class="intro">Estimate an exact expectation derivative with two shifted circuits.</p>
+<p class="intro">A gradient tells you which way a small change in a weight moves your objective. For a common type of rotation, two shifted circuit settings give the exact expectation derivative.</p>
 <div class="reading">
-<p>For a single occurrence of a rotation exp(−iθP/2) with P² = I, an expectation f has the form a + b cos θ + c sin θ. Subtract its values at θ + π/2 and θ − π/2 and divide by two to obtain f′(θ). This parameter-shift identity is exact for noiseless expectations under these conditions. Shot-based measurements add uncertainty. If a weight appears in several gates, differentiate each occurrence separately and sum its contributions.</p>
-<div class="example"><h3>Worked example</h3><p>For p = sin²(θ/2) at θ = π/3, shifted probabilities are (2 + √3)/4 and (2 − √3)/4. Half their difference is √3/4. For squared error L = (p−y)², multiply this derivative by 2(p−y).</p></div>
+<h2>Find the derivative of a circuit expectation</h2>
+<p>Suppose <code>θ</code> appears once in a rotation <code>exp(−iθP/2)</code> with <code>P² = I</code>, such as a rotation about Y. Holding the other gates fixed, a measured expectation has the form <code>f(θ) = a + b cos θ + c sin θ</code>. For that function, the following <strong>parameter-shift rule</strong> gives the derivative exactly.</p>
+<p><code>f′(θ) = [f(θ + π/2) − f(θ − π/2)]/2</code></p>
+<p>With finite shots you estimate the two expectations and the derivative inherits their uncertainty. If the same weight appears in several gates, allow one occurrence to vary at a time and add the resulting derivatives.</p>
+<h2>Convert a score derivative to a loss derivative</h2>
+<p>The classifier’s probability <code>p</code> is itself an expectation of the indicator for output 1. For squared loss <code>L = (p−y)²</code>, first find <code>p′</code> and then use the chain rule <code>L′ = 2(p−y)p′</code>.</p>
+<div class="example"><h3>Try an angle of π/3</h3><p>For <code>p(θ) = sin²(θ/2)</code>, the two shifted probabilities are <code>(2 + √3)/4</code> and <code>(2 − √3)/4</code>. Half their difference is <code>√3/4</code>. At the original angle <code>p = ¼</code>. With <code>y = 0</code> the loss derivative is <code>2 × ¼ × √3/4 = √3/8</code>.</p></div>
 </div>
 
 <h2>Check your understanding</h2>
 <p>Why avoid applying the same shift directly to the squared loss?</p>
 <details><summary>Show solution</summary><p>Squaring introduces higher frequencies. At θ = π/3 and y = 0 the true loss derivative is √3/8. Shifting p² directly gives √3/4, twice the correct value.</p></details>
 
-<nav><a rel="prev" href="30.html">← Lesson 42</a>
-<a href="index.html#unit-8">Unit 8</a>
-<a rel="next" href="32.html">Lesson 44 →</a></nav>
 </article>
 </main>
 </body>
