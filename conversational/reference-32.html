@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model Risk in Regulated Environments · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; machine learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+      <a href="../../../index.html">Library</a>
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Model Risk in Regulated Environments</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-20">33.1 Understand the governing context</a></li><li><a href="#section-54">33.2 Inventory, tiering, and development evidence</a></li><li><a href="#section-91">33.3 Independent validation and effective challenge</a></li><li><a href="#section-120">33.4 Outcomes analysis and ongoing monitoring</a></li><li><a href="#section-148">33.5 Limitations, overrides, challengers, and stress</a></li><li><a href="#section-181">33.6 Third-party risk and decision explanations</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Competence.</strong></p>
+<p>Assemble and challenge a model-risk evidence package, distinguish technical evidence from regulatory approval, and operate within approved use constraints.</p>
+<ul>
+<li></li>
+</ul>
+<p><strong>Prerequisites.</strong></p>
+<p>Statistical evaluation, calibration, drift, governance, privacy, and financial risk concepts where used.</p>
+<ul>
+<li>Framework descriptions are conceptual orientation, not an institution-specific compliance determination.</li>
+</ul>
+<p>Model risk is the possibility of adverse consequences from incorrect models or from using models incorrectly.</p>
+<ul>
+<li>An excellent model applied to an unvalidated population can be a risk failure.</li>
+<li>Our document assistant supports analysts; it must not quietly become an autonomous credit or reporting decision engine.</li>
+<li>Accountability follows actual use, not only the name on a slide.</li>
+</ul>
+<h2 id="section-20">33.1 Understand the governing context</h2>
+<p>The historical SR 11-7-style approach emphasizes sound development, effective challenge, validation, and governance.</p>
+<ul>
+<li>It remains useful vocabulary in existing institutions and documentation.</li>
+<li>However, the U.S. agencies issued revised guidance in SR 26-2 on April 17, 2026, superseding SR 11-7 and SR 21-8.</li>
+<li>The letter emphasizes a risk-based approach tailored to model risk profile and organizational complexity.</li>
+<li>Use current applicable guidance rather than treating the historical document as the unchanged rule. <a href="https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm">Federal Reserve SR 26-2</a>.</li>
+</ul>
+<p>The Saudi Central Bank, SAMA, publishes requirements through its rulebook for supervised institutions.</p>
+<ul>
+<li>Scope depends on institution, business activity, and the applicable rule.</li>
+<li>Model-based market-risk requirements are not automatically a single general rule for every chatbot.</li>
+<li>Build an obligations register linking each applicable requirement to its source, owner, evidence, and review date.</li>
+<li>Do not invent a universal SAMA model-validation frequency from a notebook example. <a href="https://rulebook.sama.gov.sa/en/risk-management">SAMA risk management rulebook</a>, <a href="https://www.rulebook.sama.gov.sa/en/12-internal-models-approach-backtesting-and-pl-attribution-test-requirements">internal-model backtesting provisions</a>.</li>
+</ul>
+<p>Saudi PDPL and its implementing/transfer regulations govern personal-data processing within their applicable scope.</p>
+<ul>
+<li>Identify controller/processor roles, purpose, basis, data subject handling, security, retention, and cross-border considerations using the current official texts.</li>
+<li>A Saudi storage bucket alone does not settle every processing obligation.</li>
+<li>The assistant&#39;s external model calls, logs, backups, and support access must be considered. <a href="https://sdaia.gov.sa/en/SDAIA/about/Pages/RegulationsAndPolicies.aspx">SDAIA regulations and policies</a>, <a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf">official PDPL text</a>.</li>
+</ul>
+<p>The Basel framework concerns prudential banking requirements, including capital and risk measurement.</p>
+<ul>
+<li>It is developed internationally and implemented through jurisdictional rules.</li>
+<li>Distinguish standardized and internal-model approaches, risk categories, and local implementation dates.</li>
+<li>A machine-learning model used for customer support is not automatically a Basel capital model, but inaccurate support can still create operational risk. <a href="https://www.bis.org/committees/bcbs/basel-framework">Basel framework</a>.</li>
+</ul>
+<p>IFRS 9 expected credit loss is an accounting impairment framework, distinct from prudential capital and from a lending approval score.</p>
+<ul>
+<li>Its familiar stage structure distinguishes twelve-month expected credit losses, lifetime losses after a significant increase in credit risk, and credit-impaired assets.</li>
+<li>Twelve-month ECL is not merely cash shortfalls expected during the next twelve months; it relates to defaults possible in that period and their loss consequences.</li>
+<li>A simple PD<em>LGD</em>EAD calculation introduces components but omits timing, discounting, scenarios, and accounting judgments needed in a real implementation. <a href="https://www.ifrs.org/issued-standards/list-of-standards/ifrs-9-financial-instruments/">IFRS 9 standard overview</a>.</li>
+</ul>
+<h2 id="section-54">33.2 Inventory, tiering, and development evidence</h2>
+<p>A model inventory records identity, owner, purpose, users, decision role, populations, inputs, outputs, dependencies, versions, deployment locations, status, and validation dates.</p>
+<ul>
+<li>Include material models supplied by vendors and components that materially influence decisions, according to the institution&#39;s model definition.</li>
+<li>A registry of weight files is not a complete risk inventory: prompts, retrieval, rules, thresholds, and human workflow can determine actual behavior.</li>
+</ul>
+<p>Tiering allocates attention according to impact, exposure, uncertainty, complexity, and use.</p>
+<ul>
+<li>Complexity alone is insufficient.</li>
+<li>A simple deterministic threshold affecting millions of applicants can be more consequential than a large model summarizing public training material.</li>
+<li>Record why the assigned tier fits the use, and review it when autonomy, scale, data, or decision role changes.</li>
+<li>A synthetic score formula is an organizational design example, not a regulator-prescribed calculation.</li>
+</ul>
+<p>Development documentation should allow a reviewer to reconstruct the reasoning and implementation.</p>
+<ul>
+<li>Explain business purpose, target, data lineage, temporal cutoffs, missingness, feature definitions, methodology, objective, assumptions, comparisons, validation strategy, uncertainty, limitations, and operating controls.</li>
+<li>Record code and dataset versions, runtime environment, parameter choices, and evaluation artifacts.</li>
+<li>Documentation is strongest when generated from controlled artifacts and complemented with explanation, rather than manually copying metrics into an unversioned report.</li>
+</ul>
+<p>For the assistant, the evidence package includes corpus versions and permissions, parser limitations, prompt/schema versions, tool contracts, retrieval tests, groundedness evaluation, adversarial tests, latency/cost budgets, and approval workflow.</p>
+<ul>
+<li>If the use is drafting rather than decision-making, prove the operational boundary: publication permissions, human review, and supported downstream integrations.</li>
+<li>A label saying &quot;advisory only&quot; does not constrain a system that automatically writes decisions into a customer record.</li>
+</ul>
+<h3 id="keep-each-risk-artifact-tied-to-its-decision">Keep each risk artifact tied to its decision</h3>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Main purpose</th>
+<th>Question it should answer</th>
+<th>Version link</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Model inventory</td>
+<td>Identify governed use and ownership</td>
+<td>What operates, for whom, and under which purpose?</td>
+<td>Deployed system and dependencies</td>
+</tr>
+<tr>
+<td>Development documentation</td>
+<td>Reconstruct design and implementation</td>
+<td>Why this method, data, and objective?</td>
+<td>Data, code, configuration, artifacts</td>
+</tr>
+<tr>
+<td>Validation report</td>
+<td>Record independent challenge</td>
+<td>What is supported, defective, or uncertain?</td>
+<td>Reviewed deployment and test evidence</td>
+</tr>
+<tr>
+<td>Conditional approval</td>
+<td>Bound permitted use</td>
+<td>What may run, with which controls and restrictions?</td>
+<td>Exact approved artifact and conditions</td>
+</tr>
+<tr>
+<td>Monitoring / findings register</td>
+<td>Trigger owned action</td>
+<td>What changed, who responds, and how is closure proved?</td>
+<td>Production version and evidence period</td>
+</tr>
+</tbody></table>
+<p>A complete folder is insufficient if its documents describe different versions or cannot reconstruct the approved use.</p>
+<h2 id="section-91">33.3 Independent validation and effective challenge</h2>
+<p>Independent model validation checks conceptual soundness, data, implementation, performance, use, and controls.</p>
+<ul>
+<li>Independence means the review can challenge the development team without pressure to reproduce its preferred conclusion.</li>
+<li>The reviewer needs appropriate technical/domain expertise, access to artifacts, and authority to raise findings.</li>
+<li>Outsourcing review does not transfer the institution&#39;s accountability.</li>
+</ul>
+<p>Conceptual soundness asks whether assumptions and method are appropriate for the purpose.</p>
+<ul>
+<li>Does a probability target match the time horizon?</li>
+<li>Are labels observable without future leakage?</li>
+<li>Is a sequence model needed?</li>
+<li>Does a generative evaluator measure actual factual support?</li>
+<li>A method can execute correctly while answering the wrong question.</li>
+<li>Compare simpler baselines and alternatives, including rules or process changes.</li>
+</ul>
+<p>Implementation validation compares intended formulas and behavior with actual code and deployment.</p>
+<ul>
+<li>Test training-serving transformations, feature freshness, missing-value treatment, numerical stability, version routing, and schema enforcement.</li>
+<li>For generative systems, inspect the full evidence and tool trajectory rather than only final text.</li>
+<li>A model that passes offline metrics but ignores authorization in production is not validated for the actual system.</li>
+</ul>
+<p>A validation report separates facts, findings, recommendations, and acceptance conditions.</p>
+<ul>
+<li>Findings should state consequence, evidence, severity rationale, owner, remediation, and due date.</li>
+<li>A conditional approval records compensating controls and restrictions; it is not unrestricted approval with a footnote.</li>
+<li>Audit readiness means artifacts can be found and traced, not that every chart is attractively formatted.</li>
+</ul>
+<h2 id="section-120">33.4 Outcomes analysis and ongoing monitoring</h2>
+<p>Outcomes analysis compares predictions or recommendations with realized results over appropriate horizons.</p>
+<ul>
+<li>Calibration examines whether predicted probabilities match observed rates; discrimination examines ordering; decision analysis examines threshold costs and operational outcomes.</li>
+<li>Evaluate cohorts and segments, with uncertainty.</li>
+<li>AUC can remain stable while calibration fails after base rates change.</li>
+</ul>
+<p>Delayed labels require mature cohorts.</p>
+<ul>
+<li>A recent loan that has not defaulted yet is not necessarily a completed negative outcome.</li>
+<li>Censoring, changes in collection practice, and selective approvals complicate interpretation.</li>
+<li>For an assistant, approval of a draft is a workflow outcome but does not prove every factual claim was correct; reviewed claim labels and downstream incident reports give different signals.</li>
+</ul>
+<p>Ongoing monitoring covers input quality, freshness, distributions, outputs, outcomes, overrides, operational reliability, and use outside scope.</p>
+<ul>
+<li>Data drift alone does not prove model performance declined.</li>
+<li>PSI depends on bins, baselines, smoothing, and sample size; thresholds such as 0.1 or 0.25 are conventions rather than universal mandates.</li>
+<li>KS p-values become sensitive with large samples and do not measure business impact directly.</li>
+<li>Link alerts to investigation and action rules.</li>
+</ul>
+<p>Monitoring cadence follows risk, exposure, data availability, and actual obligations.</p>
+<ul>
+<li>Real-time resource/security monitoring and periodic mature-outcome analysis can coexist.</li>
+<li>A weekly credit-performance dashboard with only immature loans gives false precision.</li>
+<li>Document escalation owner, response window, fallback, and conditions for retraining, restriction, or suspension.</li>
+<li>Automatically retraining on every drift alert can amplify a data-pipeline bug.</li>
+</ul>
+<h2 id="section-148">33.5 Limitations, overrides, challengers, and stress</h2>
+<p>Limitations and use constraints specify approved population, product, geography, time horizon, input requirements, and decision role.</p>
+<ul>
+<li>Enforce critical constraints through interfaces and policy, not only documentation.</li>
+<li>An out-of-scope request should trigger an explicit fallback, escalation, or refusal.</li>
+<li>A warning that is never visible at the decision point is weak control.</li>
+</ul>
+<p>Overrides change a model-supported decision; exceptions bypass a rule or normal process.</p>
+<ul>
+<li>Record original output, changed outcome, actor, reason, time, evidence, scope, and eventual result when available.</li>
+<li>Separate legitimate corrections from pressure to obtain a desired result.</li>
+<li>Rising override rates can indicate model degradation, changing policy, poor explanations, or misuse.</li>
+<li>Outcome comparisons are selection-biased because overridden cases were chosen for a reason.</li>
+</ul>
+<p>A challenger model tests whether an alternative improves the relevant task under the same evidence and constraints.</p>
+<ul>
+<li>Compare on paired cases, with time/segment splits, quality, calibration, fairness where relevant, costs, and operational complexity.</li>
+<li>Do not run an ordinary paired t-test treating many bootstrap replicates from the same dataset as independent empirical observations.</li>
+<li>Use bootstrap uncertainty for the actual paired performance difference or an appropriate statistical comparison, while respecting repeated subjects and temporal dependence.</li>
+</ul>
+<p>Stress testing examines plausible adverse conditions beyond typical validation data.</p>
+<ul>
+<li>Scenario analysis can change economic assumptions, input quality, missingness, workload, or dependencies.</li>
+<li>The scenario must be coherent: independently shifting every feature may create impossible borrowers and uninterpretable losses.</li>
+<li>Separate plausible scenario stress from numerical robustness tests.</li>
+<li>Assess impact on decisions, losses, coverage, liquidity or capacity as relevant, and identify mitigations.</li>
+</ul>
+<p>For the assistant, stress includes unavailable sources, obsolete policies, conflicting jurisdictions, delayed revocation, parser failures, and external model outages.</p>
+<ul>
+<li>A safe outcome can be an explicit incomplete answer with escalation.</li>
+<li>Passing stress does not prove every future event is covered; record the tested envelope and residual uncertainty.</li>
+</ul>
+<h2 id="section-181">33.6 Third-party risk and decision explanations</h2>
+<p>Vendor model risk includes opaque training data, version changes, limited reproducibility, security, privacy, concentration, service availability, subcontractors, and contract boundaries.</p>
+<ul>
+<li>Require evidence suited to the actual use and retain your own representative evaluation.</li>
+<li>A vendor&#39;s benchmark does not validate your prompt, corpus, language, permission policy, or decision workflow.</li>
+<li>Monitor announced and silent behavioral changes, and maintain a fallback or exit strategy where required.</li>
+</ul>
+<p>Fair-lending and adverse-action requirements depend on jurisdiction and product.</p>
+<ul>
+<li>In the United States, Regulation B requires specific principal reasons under its applicable adverse-action provisions; using a complex algorithm does not excuse an inability to provide appropriate reasons.</li>
+<li>Reason generation must accurately reflect the decision basis, not merely produce a plausible narrative.</li>
+<li>Other disclosure duties can apply and should be mapped separately. <a href="https://www.consumerfinance.gov/rules-policy/regulations/1002/interp-9/">Regulation B notification interpretation</a>.</li>
+</ul>
+<p>Removing protected attributes from model inputs does not automatically remove discrimination because proxies and historical processes remain.</p>
+<ul>
+<li>Conversely, appropriate controlled use of group information may be needed for auditing; legal permissions differ.</li>
+<li>Avoid universal claims that such attributes must never be available anywhere.</li>
+<li>Separate decision features from protected audit datasets with purpose and access controls.</li>
+</ul>
+<p>A generated explanation should use validated reason codes and evidence.</p>
+<ul>
+<li>Feature-attribution scores can help investigation but need validation before becoming customer-facing reasons.</li>
+<li>Test completeness, stability, and fidelity to the actual decision process, including thresholds and policy rules beyond the statistical model.</li>
+<li>A compliant-looking letter generated from invented facts is a serious process failure.</li>
+</ul>
+<p><strong>Part VII integration project.</strong> Prepare a model-risk package for the document assistant used by analysts.</p>
+<ul>
+<li>Include inventory/tier rationale, intended and excluded uses, source/data lineage, technical validation, privacy and threat review, limitations, monitoring, conditional approval, and incident/rollback procedures.</li>
+<li>Simulate a vendor update and a use expansion from drafting to recommendations.</li>
+<li>Identify which evidence and approvals must change.</li>
+<li>Present a challenger comparison with uncertainty and a coherent stress scenario, while making no claim of regulatory compliance from the exercise alone.</li>
+</ul>
+<h3 id="worked-validation-dossier-for-the-assistant">Worked validation dossier for the assistant</h3>
+<p>The validator reproduces selected cases, reviews code paths, and checks deployment configuration.</p>
+<ul>
+<li>One finding is that the private-draft UI automatically forwards accepted drafts to another system with broader access.</li>
+<li>The developers&#39; &quot;draft only&quot; claim was true inside one service but false for the overall workflow.</li>
+<li>Validation scope must include actual downstream use and distribution, not merely the endpoint under review.</li>
+</ul>
+<p>Another finding is that a provider can change a model version behind an alias.</p>
+<ul>
+<li>The team needs explicit identifiers where possible, change monitoring, a regression gate, and a fallback.</li>
+<li>Contractual guarantees and technical controls can differ; document the remaining uncertainty.</li>
+<li>Conditional approval may limit use to a monitored pilot with mandatory review until stronger evidence is available.</li>
+</ul>
+<h3 id="outcomes-and-overrides-with-delayed-labels">Outcomes and overrides with delayed labels</h3>
+<p>For the assistant, reviewer acceptance arrives quickly but factual error discovery may arrive later.</p>
+<ul>
+<li>Track accepted drafts, corrections, unsupported claims found in sampled review, and downstream incidents separately.</li>
+<li>A reviewer accepting every output because they cannot inspect sources is not evidence of correctness.</li>
+<li>Link monitoring to the actual harm model and preserve source versions for later reconstruction.</li>
+</ul>
+<p>Override analysis compares human-adjusted and unchanged cases, but the groups are selected differently.</p>
+<ul>
+<li>A higher default rate in overrides can reflect riskier cases rather than worse human judgment.</li>
+<li>Examine reasons, covariates, intended policy, and outcome uncertainty.</li>
+<li>Do not infer causality from a raw rate comparison.</li>
+<li>The causal inference chapter provides stronger tools when intervention effects must be estimated.</li>
+</ul>
+<h3 id="a-defensible-champion-challenger-comparison">A defensible champion-challenger comparison</h3>
+<p>Check practical significance and segment harm alongside statistical uncertainty.</p>
+<ul>
+<li>A tiny aggregate AUC increase can be irrelevant if calibration worsens or required explanations become unstable.</li>
+<li>Include operating costs, failure rates, monitoring burden, and use constraints.</li>
+<li>A challenger can be retained for shadow evaluation without promotion when evidence is incomplete; it need not win simply because it is newer.</li>
+</ul>
+<p>A generative challenger needs artifact-level evaluation rather than only ranking metrics.</p>
+<ul>
+<li>Compare required claims, citation support, abstention, unsafe effects, latency, and reviewer effort.</li>
+<li>Blind identities when collecting preference judgments to reduce brand or novelty bias.</li>
+<li>Record disagreements and failure examples, and keep the suite independent of prompt tuning where possible.</li>
+</ul>
+<h3 id="stress-scenarios-and-use-expansion">Stress scenarios and use expansion</h3>
+<p>A coherent scenario can combine a recession, changed unemployment, and altered repayment behavior according to justified assumptions.</p>
+<ul>
+<li>Independently shifting every feature by arbitrary amounts is a numerical robustness exercise unless it represents a plausible joint population.</li>
+<li>State scenario construction, probability assumptions if any, intended horizon, and limitations.</li>
+<li>Review whether model extrapolation is credible under the scenario.</li>
+</ul>
+<p>For the assistant, simulate loss of the current policy source while an obsolete version remains.</p>
+<ul>
+<li>The safe contract may require abstention or explicit stale-evidence labeling.</li>
+<li>Then simulate permission revocation and queued tasks.</li>
+<li>Compare actual behavior with the approved revocation rule and inspect caches.</li>
+<li>Stress tests should trigger known controls and reveal uncertainty, not merely generate a worse average score.</li>
+</ul>
+<p>A use expansion from summarizing public policy to suggesting customer-specific actions changes privacy, risk, and review requirements.</p>
+<ul>
+<li><p>New inputs, populations, effects, and output recipients must be added to inventory and validation.</p>
+</li>
+<li><p>Even unchanged weights now influence different decisions.</p>
+</li>
+<li><p>Revisit contractual data processing, allowed tools, explanation fidelity, and approval roles before extending use.</p>
+</li>
+<li><p>The final evidence package should make a reviewer able to say what is approved, under what assumptions, with what limitations, monitored by whom, and changed through which process.</p>
+</li>
+<li><p>Audit readiness is this reconstructable accountability, not the number of documents in a folder.</p>
+</li>
+</ul>
+<h3 id="pair-the-comparison-at-the-case-boundary">Pair the comparison at the case boundary</h3>
+<pre><code class="language-python">import numpy as np
+rng = np.random.default_rng(7)
+correct_a = np.array([1, 1, 0, 1, 0, 1], dtype=float)
+correct_b = np.array([1, 1, 1, 1, 0, 1], dtype=float)
+difference = correct_b - correct_a
+means = [difference[rng.integers(0, len(difference), len(difference))].mean()
+         for _ in range(1000)]
+interval = np.quantile(means, [0.025, 0.975])
+</code></pre>
+<p>This tiny synthetic paired accuracy example demonstrates resampling cases, not an adequately powered validation.</p>
+<ul>
+<li>Real comparisons need appropriate sample size, dependence handling, metric choice, and uncertainty interpretation.</li>
+<li>The thousand generated draws are computation over six cases, not a thousand additional observations.</li>
+</ul>
+<h2 id="33-7-review-and-practice">33.7 Review and practice</h2>
+<p><strong>Key ideas to retain.</strong></p>
+<ul>
+<li>Risk depends on correctness and use.</li>
+<li>Current obligations, validation evidence, and accountable decisions are distinct.</li>
+<li>An approved model can become unapproved in effect when its purpose changes.</li>
+</ul>
+<p><strong>Mental models.</strong></p>
+<ul>
+<li>Intended use -&gt; assumptions -&gt; evidence -&gt; independent challenge -&gt; bounded approval -&gt; monitoring -&gt; reconsideration.</li>
+<li>Trace every decision back to a version and permitted purpose.</li>
+</ul>
+<p><strong>Common mistakes.</strong></p>
+<p>Treating historical guidance as current, confusing IFRS impairment with capital or underwriting, using immature labels, interpreting drift thresholds as mandates, and assuming vendor accuracy validates local use.</p>
+<p><strong>Production implications.</strong></p>
+<ul>
+<li>Inventories include dependencies and decision roles.</li>
+<li>Overrides and limitations need enforceable controls.</li>
+<li>Documentation must describe actual deployment behavior.</li>
+</ul>
+<p><strong>Questions you should be able to answer.</strong></p>
+<ul>
+<li>What makes validation independent?</li>
+<li>Why can AUC hide calibration failure?</li>
+<li>What is an appropriate challenger comparison?</li>
+<li>How does a use expansion alter risk even without weight changes?</li>
+</ul>
+<p><strong>Practical exercises.</strong></p>
+<p>Review a mock validation report with random row splitting, fixed PSI thresholds, undocumented overrides, and a vendor-only benchmark.</p>
+<ul>
+<li>Identify evidence gaps and acceptance conditions.</li>
+<li>Design an inventory record for a prompt-plus-retrieval system.</li>
+<li>Write one enforceable use constraint and its test.</li>
+</ul>
+<p><strong>Hints, after attempting.</strong></p>
+<ul>
+<li>Follow the true time horizon.</li>
+<li>Separate source, model, and workflow versions.</li>
+<li>Distinguish lack of evidence from evidence of failure.</li>
+<li>Make each finding actionable and owned.</li>
+</ul>
+</article></main>
+</body>
+</html>

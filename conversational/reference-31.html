@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Responsible AI, Privacy, and Governance · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; machine learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+      <a href="../../../index.html">Library</a>
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Responsible AI, Privacy, and Governance</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-11">32.1 Fairness is a choice of question, not one score</a></li><li><a href="#section-56">32.2 Mitigation, explanation, and human oversight</a></li><li><a href="#section-92">32.3 Documentation, independent review, and approval</a></li><li><a href="#section-118">32.4 Frameworks and current regulatory context</a></li><li><a href="#section-136">32.5 Privacy is a data lifecycle</a></li><li><a href="#section-173">32.6 Decentralization, synthetic data, and unlearning</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Competence.</strong></p>
+<p>Measure consequential behavior, choose appropriate fairness and privacy criteria, and design evidence-based oversight.</p>
+<p><strong>Prerequisites.</strong></p>
+<p>Probability, calibration, explainability, evaluation, security, and production change management.</p>
+<h2 id="section-11">32.1 Fairness is a choice of question, not one score</h2>
+<p>Demographic parity asks whether positive decision rates are equal across groups: P(predicted positive|A=a).</p>
+<ul>
+<li>Equalized odds asks whether true-positive and false-positive rates are equal, conditioning on the true label.</li>
+<li>Calibration within groups asks whether a stated probability corresponds to the observed frequency within each group.</li>
+<li>These answer different questions about allocation, error burdens, and score meaning.</li>
+</ul>
+<p>Consider two groups with positive-label rates pA=0.2 and pB=0.5.</p>
+<ul>
+<li>Under equalized odds with shared true-positive rate t=0.8 and false-positive rate f=0.1, predicted positive rates are t<em>p+f</em>(1-p): 0.24 and 0.45.</li>
+<li>Their inequality follows from different base rates even though error rates match.</li>
+<li>In general the difference is (t-f)*(pA-pB).</li>
+<li>Demographic parity and equalized odds can coincide in degenerate cases such as t=f, so saying they are always mathematically impossible together is wrong.</li>
+<li>Calibration incompatibility results also require stated assumptions and distinguish scores from thresholded decisions. <a href="https://arxiv.org/abs/1709.02012">Fairness and calibration analysis</a>.</li>
+</ul>
+<p>A model predicting positive for everyone satisfies demographic parity but may be useless.</p>
+<ul>
+<li>Equalized odds relies on reliable labels, yet labels can encode historical unfairness or selective observation.</li>
+<li>Calibration does not ensure a fair allocation policy.</li>
+<li>Choose metrics with domain stakeholders and legal/ethical requirements; then state what those metrics do not capture.</li>
+</ul>
+<p>Bias analysis investigates causes: missing populations, historical labels, measurement differences, proxies, sampling, loss weighting, thresholds, and workflow changes.</p>
+<ul>
+<li>Compare relevant intersections and report sample counts and uncertainty.</li>
+<li>An apparent large disparity from five cases may be unstable; an average hiding a severe intersectional failure may be misleading.</li>
+<li>Define which cases are eligible and how missing group information is handled.</li>
+</ul>
+<p>Disparate impact analysis compares outcomes or selection rates, often supplemented with regression and domain evidence.</p>
+<ul>
+<li>A rate ratio is a screening signal, not a universal legal verdict or safe harbor.</li>
+<li>The four-fifths guideline is associated with U.S. employment selection guidance, not a general lending or global AI compliance threshold.</li>
+<li>Statistical and practical significance, context, and applicable rules matter. <a href="https://www.eeoc.gov/es/node/130157">EEOC selection guidance</a>.</li>
+</ul>
+<h3 id="read-fairness-metrics-through-their-conditioning">Read fairness metrics through their conditioning</h3>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>What is compared?</th>
+<th>What it helps examine</th>
+<th>What it does not establish</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Demographic parity</td>
+<td>Positive decisions across groups</td>
+<td>Allocation rates</td>
+<td>Accurate or useful decisions</td>
+</tr>
+<tr>
+<td>Equalized odds</td>
+<td>True- and false-positive rates by label and group</td>
+<td>Distribution of error burdens</td>
+<td>Unbiased labels or equal selection rates</td>
+</tr>
+<tr>
+<td>Calibration within groups</td>
+<td>Observed outcomes at a stated score</td>
+<td>Meaning of probability estimates</td>
+<td>A fair allocation or threshold policy</td>
+</tr>
+<tr>
+<td>Disparate-impact screening</td>
+<td>Outcome/selection disparities</td>
+<td>Cases needing contextual investigation</td>
+<td>A universal legal verdict or safe harbor</td>
+</tr>
+</tbody></table>
+<p>Choose the question first, then the measure. Report counts, uncertainty, assumptions, and the affected decision with every comparison.</p>
+<h2 id="section-56">32.2 Mitigation, explanation, and human oversight</h2>
+<p>Preprocessing mitigation changes data representation or weighting before training.</p>
+<ul>
+<li>Reweighting can address sample imbalance but cannot magically reconstruct absent or mismeasured outcomes.</li>
+<li>In-processing adds constraints or penalties during learning.</li>
+<li>A fairness penalty trades against other objective terms and requires the chosen statistic to be estimable.</li>
+<li>Postprocessing changes thresholds or decisions after training.</li>
+<li>Group-specific thresholds may affect calibration, legal acceptability, and operational consistency; measure all relevant consequences.</li>
+</ul>
+<p>Choose a mitigation based on diagnosed cause.</p>
+<ul>
+<li>If OCR fails more often on one language, improving extraction may be more effective and less distorting than threshold adjustment.</li>
+<li>If denied applicants never produce repayment labels, the fairness and performance dataset is selectively observed.</li>
+<li>Treat that as a measurement problem, not merely a classifier optimization problem.</li>
+<li>Test whether a mitigation shifts harm from one group or error type to another.</li>
+</ul>
+<p>Explainability can support diagnosis and communication.</p>
+<ul>
+<li>Feature attributions from Chapter 7 are descriptions of model behavior under assumptions, not causal proofs or a guarantee of fair decisions.</li>
+<li>A plausible generated explanation may disagree with the actual model inputs.</li>
+<li>Validate explanation fidelity, stability, and usefulness for its audience.</li>
+<li>A user needs understandable reasons and recourse; a validator needs reproducible technical evidence.</li>
+</ul>
+<p>Human oversight means a person has authority, information, time, competence, and tools to change an outcome.</p>
+<ul>
+<li>Human-in-the-loop design places that review at a meaningful point.</li>
+<li>Merely adding a button that an overloaded reviewer always accepts produces automation bias rather than effective control.</li>
+<li>Show original evidence, uncertainty, alternatives, and the proposed effect.</li>
+<li>Track disagreements and overrides without assuming every human change is correct.</li>
+</ul>
+<p>The assistant should expose an unsupported answer as incomplete, let a reviewer inspect citations, and prevent publication until required validation is accepted.</p>
+<ul>
+<li>High-volume review may use risk-based sampling for low-impact cases and mandatory review for high-impact ones, as permitted by actual requirements.</li>
+<li>Design escalation, fallback, appeal, and incident ownership before users rely on the service.</li>
+</ul>
+<h2 id="section-92">32.3 Documentation, independent review, and approval</h2>
+<p>A model card describes intended uses, excluded uses, data, metrics, subgroup results, limitations, and deployment considerations.</p>
+<ul>
+<li>A datasheet describes dataset origin, composition, collection, rights, transformations, and known gaps.</li>
+<li>These artifacts serve different objects and must be versioned with those objects.</li>
+<li>A model card for version 1 does not describe a silently changed prompt or retrieval corpus in version 2.</li>
+</ul>
+<p>Audit trails connect data versions, code, configuration, evaluation, approvals, deployments, predictions where appropriate, incidents, and overrides.</p>
+<ul>
+<li>Record who approved which artifact under which conditions.</li>
+<li>Access to the trail should itself be controlled; accountability does not justify unrestricted retention of personal content.</li>
+<li>Tamper-evident or append-oriented records can help where warranted, but a database design alone does not prove integrity against privileged administrators.</li>
+</ul>
+<p>Risk classification considers impact, autonomy, affected people, data sensitivity, scale, reversibility, and uncertainty.</p>
+<ul>
+<li>A low-complexity rule can be high risk when it blocks access to a service; a complex model can be low impact when it suggests harmless formatting.</li>
+<li>Validation tests intended behavior, assumptions, implementation, data, and outcomes.</li>
+<li>Independent review challenges the developers&#39; evidence from a sufficiently separate perspective; it need not mean an unrelated external company for every system.</li>
+</ul>
+<p>Approval workflows identify responsible development, business, security, privacy, risk, and operational roles according to the context.</p>
+<ul>
+<li>A signoff is conditional on evidence and use boundaries.</li>
+<li>Capture open findings, compensating controls, expiry/review dates, and conditions for reapproval.</li>
+<li>Material changes in model, purpose, population, autonomy, tool authority, or data can invalidate prior approval even when the endpoint remains the same.</li>
+</ul>
+<h2 id="section-118">32.4 Frameworks and current regulatory context</h2>
+<p>Regulatory compliance requires identifying the jurisdiction, actor role, system use, and actual obligations, then mapping requirements to evidence and accountable controls. A textbook exercise, dashboard, or vendor claim cannot establish compliance. Distinguish laws, supervisory guidance, voluntary frameworks, and certification standards.</p>
+<p>The EU AI Act is enacted legislation with prohibited practices, obligations for high-risk systems, transparency provisions, and rules for general-purpose AI models.</p>
+<ul>
+<li>Its scope and implementation timing depend on the category and actor; avoid treating every system touching an EU resident as governed by one identical obligation.</li>
+<li>As of this curriculum&#39;s September 2026 verification, official Commission pages describe staged implementation and updated high-risk deadlines.</li>
+<li>Consult those pages and the applicable legal text for the deployed use rather than preserving old draft-status or deadline claims. <a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai">European Commission AI Act overview</a>, <a href="https://digital-strategy.ec.europa.eu/en/faqs/navigating-ai-act">official implementation FAQ</a>.</li>
+</ul>
+<p>NIST AI RMF is a voluntary risk-management framework.</p>
+<ul>
+<li>Its core functions are Govern, Map, Measure, and Manage; they are interacting functions rather than four strictly sequential phases.</li>
+<li>Use Govern to establish accountability, Map to understand context and impacts, Measure to assess behavior, and Manage to prioritize responses.</li>
+<li>The framework provides structure, not a passing numerical score. <a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF</a>.</li>
+</ul>
+<p>ISO/IEC 42001:2023 specifies an AI management system for organizations. It concerns establishing and improving management practices, not certifying every model prediction as correct or lawful. Read the standard and define certification scope if an organization seeks certification. <a href="https://www.iso.org/standard/42001">ISO/IEC 42001</a>.</p>
+<h2 id="section-136">32.5 Privacy is a data lifecycle</h2>
+<p>Personally identifiable information (PII) and other personal data include direct identifiers and information that can relate to a person indirectly.</p>
+<ul>
+<li>Minimize collection, restrict use and access, protect transport/storage, and define retention and deletion.</li>
+<li>Pseudonymization such as replacing a name with a stable hash can still permit linkage; hashing is not automatic anonymization.</li>
+<li>De-identification reduces some identifying signals while re-identification risk depends on available auxiliary data and context.</li>
+</ul>
+<p>Data residency concerns where data is stored and processed; cross-border transfer and access rules are related but different.</p>
+<ul>
+<li>A local storage region does not prove that support access, logs, model API calls, or backups stay in that region.</li>
+<li>Trace actual destinations and contractual controls.</li>
+<li>Access control should match purpose and role, with periodic review and revocation.</li>
+<li>Consent is one possible basis under some regimes, not a universal prerequisite or a universal authorization for any future use.</li>
+<li>Purpose limitation requires compatible or otherwise lawful use under applicable rules.</li>
+</ul>
+<p>K-anonymity groups quasi-identifiers so each combination appears in at least k records.</p>
+<ul>
+<li>It does not protect against homogeneous sensitive values within groups or all auxiliary-information attacks.</li>
+<li>Evaluate re-identification risks before sharing data; do not release a dataset solely because a tool reports k=5.</li>
+<li>Delete unnecessary quasi-identifiers and consider aggregate releases or controlled access instead.</li>
+</ul>
+<p>Differential privacy limits how much an output distribution changes between neighboring datasets under a defined adjacency relation.</p>
+<ul>
+<li>For pure epsilon-DP, probabilities of any output event differ by at most a multiplicative exp(epsilon).</li>
+<li>Approximate DP permits an additional delta term.</li>
+<li>Define whether adjacency changes one record or all records belonging to one person; the latter can require larger sensitivity bounds.</li>
+<li>Privacy budget composes across releases, so repeated queries cannot be treated as independently free. <a href="https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf">Dwork and Roth&#39;s differential privacy text</a>.</li>
+</ul>
+<p>For a mean of n fixed records bounded in [0,100] with replacement adjacency, sensitivity is at most 100/n.</p>
+<ul>
+<li>A Laplace mechanism with scale sensitivity/epsilon provides the corresponding pure-DP release under its assumptions.</li>
+<li>Clipping defines bounds and can bias estimates.</li>
+<li>A production mechanism needs correct randomness, accounting, adjacency, and release governance.</li>
+<li>DP-SGD clips per-example gradients and adds noise with an accountant; clipping an aggregate gradient is not the same guarantee.</li>
+<li>There is no context-free epsilon value labeled universally safe.</li>
+</ul>
+<h2 id="section-173">32.6 Decentralization, synthetic data, and unlearning</h2>
+<p>Federated learning coordinates learning across clients holding local data.</p>
+<ul>
+<li>FedAvg trains locally and combines updates, often weighting by local sample counts.</li>
+<li>Raw records need not be centralized, but gradients or model updates can reveal sensitive information.</li>
+<li>Secure aggregation, privacy mechanisms, authentication, client selection, and robust aggregation may be required depending on the threat model.</li>
+<li>Nonidentical client distributions can make global performance and fairness uneven. <a href="https://arxiv.org/abs/1602.05629">FedAvg paper</a>.</li>
+</ul>
+<p>Synthetic data can reproduce sensitive records or relationships when its generator memorizes them.</p>
+<ul>
+<li>Nearest-neighbor checks are diagnostic but not proof of privacy; a far-away sample can still reveal a sensitive attribute.</li>
+<li>Evaluate membership/inference risks, provenance, utility, and whether a formally private generator is appropriate.</li>
+<li>Keep synthetic evaluation cases clearly labeled so they are not mistaken for real empirical outcomes.</li>
+</ul>
+<p>Machine unlearning seeks to remove specified training-data influence.</p>
+<ul>
+<li>Retraining from an appropriately cleaned dataset is a reference baseline, not the only possible exact method for every algorithm.</li>
+<li>Approximate unlearning requires a defined target and evidence that its residual influence is acceptable.</li>
+<li>Deleting a record from a table is different from deleting copies, retrieval indexes, logs, backups, and learned influence.</li>
+<li>Applicable deletion rights and exceptions require legal interpretation; do not claim every request automatically mandates one universal unlearning algorithm.</li>
+</ul>
+<h3 id="worked-fairness-audit-and-a-misleading-conclusion">Worked fairness audit and a misleading conclusion</h3>
+<p>A classifier recommends which documents require analyst escalation.</p>
+<ul>
+<li>In one language group, 80 of 100 truly requiring escalation are identified, and 20 of 200 ordinary cases are escalated unnecessarily.</li>
+<li>True-positive rate is 0.8 and false-positive rate0.1.</li>
+<li>In another group, 40 of 100 required cases are identified and 20 of 200 ordinary cases are escalated.</li>
+<li>Equal positive counts are not the relevant success criterion: the second group bears twice the missed-required-case rate while false-positive rates match.</li>
+</ul>
+<p>Investigate the mechanism before changing thresholds.</p>
+<ul>
+<li>The parser may lose tables in one language, training may omit that language, labels may be inconsistent, or the same score may be differently calibrated.</li>
+<li>Inspect extraction success, required evidence availability, per-category confusion, and sample provenance.</li>
+<li>If evidence is missing before the classifier, threshold tuning cannot recover the lost distinction reliably.</li>
+</ul>
+<p>A fairness report should state the population and decision.</p>
+<ul>
+<li>Language is not interchangeable with every legally protected characteristic, and the appropriate audit depends on use and jurisdiction.</li>
+<li>Nevertheless, a subgroup reliability failure can matter operationally and ethically.</li>
+<li>Present the relevant harm, uncertainty, and remediation rather than claiming legal discrimination or legal compliance from the table alone.</li>
+</ul>
+<p>Selection rates can be distorted by workflow.</p>
+<ul>
+<li>If only a subset receives human review, reviewer outcomes are not an unbiased label sample for all requests.</li>
+<li>If the review queue is overloaded in one office, acceptance times may differ independently of model quality.</li>
+<li>Measure the whole human-model process and avoid assigning every disparity to the statistical model.</li>
+<li>Operational fairness can require staffing or process changes.</li>
+</ul>
+<h3 id="differential-privacy-accounting-example">Differential-privacy accounting example</h3>
+<p>Suppose the organization releases a bounded mean once with epsilon0.5, then another related statistic with epsilon0.5 under the same pure-DP accounting assumptions.</p>
+<ul>
+<li>Basic sequential composition bounds combined privacy loss by epsilon1, not0.5.</li>
+<li>Repeating a query with fresh independent noise lets users average away noise and consumes budget.</li>
+<li>Cache an approved release where appropriate and control the release lifecycle; do not expose unlimited interactive queries without an accountant.</li>
+</ul>
+<p>Sensitivity depends on neighboring-dataset definition and contribution bounds.</p>
+<ul>
+<li>If a person can supply twenty records, record-level clipping may not provide the intended person-level guarantee.</li>
+<li>Bound contributions by person and account for that definition.</li>
+<li>A mechanism can be correctly implemented for the wrong adjacency relation and therefore fail the actual privacy promise.</li>
+</ul>
+<p>Privacy parameters are not ordinary accuracy hyperparameters.</p>
+<ul>
+<li>Their interpretation depends on mechanism, composition, delta where used, population, and exposure.</li>
+<li>Decide an acceptable privacy policy with responsible experts, then measure utility under that policy.</li>
+<li>Optimizing epsilon solely until a model reaches target accuracy silently changes the guarantee.</li>
+<li>Keep privacy-accounting evidence with released artifacts.</li>
+</ul>
+<h3 id="lifecycle-review-for-a-deletion-request">Lifecycle review for a deletion request</h3>
+<p>A source document includes personal information and was used for retrieval and later training.</p>
+<ul>
+<li>A valid deletion workflow must discover raw copies, parsed text, chunks, vectors, caches, graph summaries, evaluation records, and model-training lineage as applicable.</li>
+<li>Storage deletion can be straightforward, while derived model influence requires a different strategy.</li>
+<li>Applicable retention exceptions and duties must be assessed under the actual rules; technical deletion is not a universal legal conclusion.</li>
+</ul>
+<p>Use immutable identifiers and lineage to locate descendants.</p>
+<ul>
+<li>After deleting an index chunk, test that search, parent expansion, citation previews, and cached answers no longer expose the content under the chosen contract.</li>
+<li>Record completed and pending steps with an owner.</li>
+<li>A deletion test that only checks the raw source URL misses many practical leakage paths.</li>
+</ul>
+<p>Federated or synthetic processing does not eliminate lifecycle accountability.</p>
+<ul>
+<li>A client update may retain information, and a synthetic dataset may contain memorized rows.</li>
+<li>If artifacts were distributed, the deletion/retention policy needs to describe those copies and what control the organization actually has.</li>
+<li>Honest scope is better than promising a guarantee the architecture cannot provide.</li>
+</ul>
+<h3 id="governance-evidence-as-a-connected-record">Governance evidence as a connected record</h3>
+<p>PII protection also applies to governance artifacts themselves.</p>
+<ul>
+<li>Evaluation cases, reviewer comments, and screenshots can contain personal information.</li>
+<li>Use synthetic or minimized examples when sharing findings, restrict detailed evidence, and define retention.</li>
+<li>A privacy program that protects model inputs while exporting every failure case into an unrestricted presentation leaves a significant lifecycle gap.</li>
+</ul>
+<h3 id="a-small-metric-helper-with-explicit-undefined-cases">A small metric helper with explicit undefined cases</h3>
+<pre><code class="language-python">def rates(labels, predictions):
+    pairs = list(zip(labels, predictions, strict=True))
+    positives = sum(y == 1 for y, _ in pairs)
+    negatives = sum(y == 0 for y, _ in pairs)
+    true_positive = sum(y == 1 and p == 1 for y, p in pairs)
+    false_positive = sum(y == 0 and p == 1 for y, p in pairs)
+    return {
+        &quot;tpr&quot;: true_positive / positives if positives else None,
+        &quot;fpr&quot;: false_positive / negatives if negatives else None,
+    }
+</code></pre>
+<p>This binary-label example uses None for an unestimable rate rather than silently reporting zero. Validate label values and include counts and uncertainty in a real audit. Run it separately by relevant group; comparing aggregate rates alone can conceal differences.</p>
+<h2 id="32-7-review-and-practice">32.7 Review and practice</h2>
+<p><strong>Key ideas to retain.</strong></p>
+<ul>
+<li>Fairness metrics answer different questions.</li>
+<li>Documentation and oversight bind behavior to accountable use.</li>
+<li>Privacy is a lifecycle and a set of defined guarantees, not simply the absence of names.</li>
+</ul>
+<p><strong>Mental models.</strong></p>
+<ul>
+<li>Context -&gt; affected people -&gt; measurable harms -&gt; controls -&gt; evidence -&gt; accountable decision.</li>
+<li>State what a metric or guarantee conditions on before interpreting it.</li>
+</ul>
+<p><strong>Common mistakes.</strong></p>
+<p>Declaring universal fairness impossibility without assumptions, treating a rate ratio as a legal verdict, assuming federated updates are private, and using distance from real samples as a synthetic-data guarantee.</p>
+<p><strong>Production implications.</strong></p>
+<ul>
+<li>Versioned approvals, review authority, data destinations, and deletion lineage belong in the system design.</li>
+<li>Changed purpose can change risk even when model weights do not.</li>
+</ul>
+<p><strong>Questions you should be able to answer.</strong></p>
+<ul>
+<li>Why can equalized odds yield unequal selection rates?</li>
+<li>What makes human review meaningful?</li>
+<li>What does adjacency change in DP?</li>
+<li>Why can a local region still permit cross-border processing?</li>
+</ul>
+<p><strong>Practical exercises.</strong></p>
+<p>Compute fairness statistics and uncertainty for a synthetic classifier.</p>
+<ul>
+<li>Derive the predicted-positive rate formula above.</li>
+<li>Write a model card for the assistant with explicit exclusions.</li>
+<li>Trace one document&#39;s deletion through raw storage, index, cache, summaries, and training artifacts.</li>
+<li>Design an approval screen that binds the exact artifact.</li>
+</ul>
+<p><strong>Hints, after attempting.</strong></p>
+<ul>
+<li>Separate allocation and error criteria.</li>
+<li>Include population counts.</li>
+<li>A hash is often linkable.</li>
+<li>Use provenance to discover derived artifacts and permissions to limit access.</li>
+</ul>
+</article></main>
+</body>
+</html>

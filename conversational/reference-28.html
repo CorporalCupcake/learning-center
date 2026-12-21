@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud, Containers, and Distributed Compute · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; machine learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+      <a href="../../../index.html">Library</a>
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Cloud, Containers, and Distributed Compute</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-11">20.1 Cloud services as explicit contracts</a></li><li><a href="#section-66">20.2 Images, orchestration, and resource ownership</a></li><li><a href="#section-109">20.3 Distributed training: what is replicated and what is sharded?</a></li><li><a href="#section-182">20.4 GPUs and attention execution</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Competence.</strong></p>
+<p>Read a deployment specification, distinguish infrastructure and model bottlenecks, and reason about distributed memory and communication.</p>
+<p><strong>Prerequisites.</strong></p>
+<p>Chapter 19&#39;s request budgets, consistency, and resource limits; neural-network gradients and transformer tensor shapes.</p>
+<h2 id="section-11">20.1 Cloud services as explicit contracts</h2>
+<p>AWS, Azure, and Google Cloud provide compute, storage, networking, identity, and managed services.</p>
+<ul>
+<li>Choose from existing organizational skills, required regions, supported hardware, isolation requirements, operational integration, and measured total cost.</li>
+<li>AWS offers services such as S3 and IAM; Azure offers Blob Storage, Entra-integrated identity, and Key Vault; Google Cloud offers Cloud Storage, IAM, and Secret Manager.</li>
+<li>These names are entry points, not interchangeable APIs or rankings of overall quality. <a href="https://docs.aws.amazon.com/">AWS documentation</a>, <a href="https://learn.microsoft.com/en-us/azure/">Azure documentation</a>, <a href="https://docs.cloud.google.com/">Google Cloud documentation</a>.</li>
+</ul>
+<p>Object storage stores blobs under keys.</p>
+<ul>
+<li>It suits immutable datasets, documents, and checkpoints, while a managed database often suits workflow records and structured metadata.</li>
+<li>Object storage is not a POSIX directory with identical locking and rename semantics.</li>
+<li>Publish a manifest that identifies complete objects and checksums rather than assuming readers can infer completeness from filenames.</li>
+<li>Versioning helps recover earlier objects but does not remove the need for tested backups, retention, and access policy.</li>
+</ul>
+<p>Managed databases transfer some patching, backups, and failover work to a provider.</p>
+<ul>
+<li>Your team still owns schema, query performance, credentials, backup restoration tests, transaction correctness, and access policy.</li>
+<li>Training data can live in databases when the workload warrants it; there is no categorical prohibition.</li>
+<li>Choose storage according to query and lifecycle requirements rather than <code>metadata=SQL, everything else=object store</code> as an absolute rule.</li>
+</ul>
+<p>Serverless describes reduced server-management responsibility, not the absence of servers.</p>
+<ul>
+<li>Functions and managed containers can fit event-driven parsing or intermittent APIs.</li>
+<li>Cold starts, memory, execution-time limits, networking, concurrency, and hardware availability differ by product.</li>
+<li>A large GPU model may require a different service, while a small classifier can work well in a managed container.</li>
+<li>Do not choose from a universal requests-per-second cutoff.</li>
+</ul>
+<p>IAM binds principals to allowed actions over resources.</p>
+<ul>
+<li>Give a parsing worker read access to its input prefix and write access to its output prefix; avoid broad account administration.</li>
+<li>Prefer workload identity or short-lived credentials where supported.</li>
+<li>Secrets management stores and controls access to credentials, but rotation requires the consuming client and downstream system to accept the change.</li>
+<li>Never log a fetched secret or bake it into an image layer.</li>
+</ul>
+<p>A virtual private network contains subnets, routes, firewall/security rules, and service endpoints.</p>
+<ul>
+<li>A private subnet is not a complete exfiltration control: allowed outbound destinations, compromised workloads, permissions, and private service endpoints still matter.</li>
+<li>Trace where DNS resolves, which route traffic follows, and which identity the remote service authorizes.</li>
+<li>A connectivity failure can be routing, firewall, name resolution, TLS, or application authorization; test them separately.</li>
+</ul>
+<p>FinOps connects usage to accountable decisions.</p>
+<ul>
+<li>Tag resources, attribute cost to projects, set budgets and alerts, remove idle resources, and examine storage, egress, logs, and failed jobs as well as GPU time.</li>
+<li>Commitment discounts trade flexibility for price; spot/preemptible instances trade availability for price.</li>
+<li>Actual prices and discount terms change, so use the provider&#39;s current calculator.</li>
+<li>A resumable training job with frequent durable checkpoints is a better interruption candidate than a fragile multi-hour uncheckpointed job.</li>
+</ul>
+<p>Infrastructure as code, such as Terraform, versions desired resources and proposes changes through a plan.</p>
+<ul>
+<li>The state can contain sensitive information and requires controlled storage and locking.</li>
+<li>Review replacements and deletions before applying.</li>
+<li>Provider upgrades and remote drift can change plans even when your configuration file did not change.</li>
+<li>IaC makes changes inspectable; it does not make every apply safe or automatically reversible.</li>
+</ul>
+<h2 id="section-66">20.2 Images, orchestration, and resource ownership</h2>
+<p>Docker builds images containing application code and user-space dependencies.</p>
+<ul>
+<li>Containers share the host kernel, so image portability depends on CPU architecture, kernel/runtime behavior, drivers, and external dependencies.</li>
+<li>A GPU image does not include a functioning physical GPU or guarantee compatible host drivers.</li>
+<li>Pin dependency versions and image digests, and record the model artifact separately when it is large or independently versioned.</li>
+</ul>
+<p>Multi-stage builds separate build tools from runtime files.</p>
+<ul>
+<li>Copy the artifacts actually required, not an entire builder filesystem.</li>
+<li>A Python package can include native dependencies whose shared libraries must also exist at runtime.</li>
+<li>Smaller images reduce transfer and attack surface but should be tested with the exact serving command.</li>
+<li>Avoid secrets in build arguments and intermediate layers; deleting a secret in a later layer does not erase earlier layers.</li>
+</ul>
+<p>A container registry stores image manifests and layers.</p>
+<ul>
+<li>Tags are convenient names and may be mutable; digests identify content.</li>
+<li>Promote the same verified digest across environments where possible.</li>
+<li>Scan dependencies, retain provenance, control push/pull permissions, and define retention so rollback images remain available.</li>
+<li>A private registry still requires sound credentials and network controls.</li>
+</ul>
+<p>Kubernetes reconciles desired workload state through controllers.</p>
+<ul>
+<li>A Deployment maintains replicas; Services provide stable network access; configuration and secret objects supply runtime settings.</li>
+<li>Readiness controls traffic eligibility, liveness can trigger restarts, and startup probes distinguish slow initialization from failure.</li>
+<li>Kubernetes cannot know that your answer cited a revoked policy unless the application exposes and evaluates that behavior.</li>
+</ul>
+<p>Requests influence scheduling; limits constrain consumption according to resource type and runtime.</p>
+<ul>
+<li>CPU limits can lead to throttling.</li>
+<li>Exceeding a memory limit can trigger termination; it is not equivalent to graceful backpressure.</li>
+<li>GPU allocation usually involves device plugins and device-specific constraints.</li>
+<li>Size from measured workload distributions and failure tolerance, including model startup and longest allowed contexts.</li>
+<li>A median-plus-buffer heuristic can fail on the first large request. <a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/">Kubernetes resource management</a>.</li>
+</ul>
+<p>Helm templates and packages Kubernetes resources.</p>
+<ul>
+<li>Environment values make variation explicit, but inspect rendered manifests before deployment.</li>
+<li>A Helm rollback restores resource configuration, not necessarily database schema, published side effects, or an unavailable artifact.</li>
+<li>Keep migrations and rollback compatibility in the release plan.</li>
+<li>For one small service, a managed container platform can be operationally simpler than running a cluster.</li>
+</ul>
+<h2 id="section-109">20.3 Distributed training: what is replicated and what is sharded?</h2>
+<p>Data parallelism puts a model replica on each worker and feeds different examples to each.</p>
+<ul>
+<li>Distributed Data Parallel, DDP, synchronizes gradients so replicas apply compatible updates.</li>
+<li>Each rank is a process with its own data, device, and execution state.</li>
+<li>A distributed sampler partitions examples; repeated or missing examples can occur if epoch and shuffling behavior is wrong.</li>
+<li>Unequal local batch sizes require careful gradient weighting; simply averaging rank means is not always the same as the global example mean.</li>
+</ul>
+<p>DDP often buckets gradients and overlaps communication with backpropagation.</p>
+<ul>
+<li>It is misleading to imagine one communication operation only after all computation finishes.</li>
+<li>All ranks must participate in compatible collective operations in compatible order.</li>
+<li>One rank taking a different branch can leave others waiting indefinitely.</li>
+<li>Diagnose data-loader failure, rank logs, collective order, and network before assuming a GPU kernel is hung. <a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html">PyTorch DDP documentation</a>.</li>
+</ul>
+<p>Fully Sharded Data Parallel, FSDP, shards training state, materializing parameters as needed around computation.</p>
+<ul>
+<li>It lowers replicated memory at a communication cost.</li>
+<li>DeepSpeed is an optimization/runtime ecosystem; ZeRO is its family of sharding strategies.</li>
+<li>ZeRO stage 1 shards optimizer state, stage 2 additionally gradients, and stage 3 additionally parameters.</li>
+<li>The precise lifecycle, offload options, and API vary with version.</li>
+<li>FSDP and ZeRO overlap in goals but are not identical switches. <a href="https://docs.pytorch.org/docs/stable/fsdp.html">PyTorch FSDP</a>, <a href="https://www.deepspeed.ai/tutorials/zero/">DeepSpeed ZeRO</a>.</li>
+</ul>
+<p>Estimate memory before choosing a scheme.</p>
+<ul>
+<li>P parameters stored in two-byte precision require about 2P bytes for weights, but gradients, optimizer moments, master weights where used, activations, temporary communication buffers, and fragmentation add substantially.</li>
+<li>Adam-style moments alone often add multiple full-sized arrays.</li>
+<li>A model whose inference weights fit may still fail training.</li>
+<li>Activation checkpointing reduces saved activations by recomputing during backward, trading compute for memory.</li>
+</ul>
+<p>Tensor parallelism partitions a layer&#39;s tensors.</p>
+<ul>
+<li>For X [B,Din] and W [Din,Dout], column sharding W yields partial output columns; gathering concatenates them if a full output is required.</li>
+<li>Row sharding the input dimension yields partial sums that must be reduced.</li>
+<li>The chosen layout of subsequent layers can avoid some gathers.</li>
+<li>Communication is part of every distributed layer computation, making fast interconnects important.</li>
+</ul>
+<p>Pipeline parallelism assigns successive layers to stages.</p>
+<ul>
+<li>Microbatches can overlap across stages, but fill/drain periods create bubbles and unequal stage times create imbalance.</li>
+<li>Sequence parallelism partitions work along sequence-related dimensions; implementations differ in which activations and attention operations are partitioned.</li>
+<li>Do not assume it always means each worker independently processes a slice without cross-sequence communication.</li>
+<li>Hybrid designs combine data, tensor, pipeline, and sequence strategies according to memory and topology.</li>
+</ul>
+<p>All-reduce combines values and gives every rank the aggregate.</p>
+<ul>
+<li>All-gather collects shards at every rank.</li>
+<li>Reduce-scatter aggregates and distributes result shards.</li>
+<li>Broadcast distributes one rank&#39;s value.</li>
+<li>These describe observable operations, not a requirement that every rank directly sends to every other rank.</li>
+<li>Ring all-reduce typically has reduce-scatter and all-gather phases; message latency and bandwidth determine algorithm suitability.</li>
+</ul>
+<p>A sharded checkpoint contains rank-specific pieces plus metadata needed to reconstruct training state.</p>
+<ul>
+<li>Save model, optimizer, scheduler, step, RNG state, data progress, and configuration as required for actual resumption.</li>
+<li>Mark the checkpoint complete only when required shards and metadata are durable.</li>
+<li>Validate restoration, including a changed world size if that is supported; it is not guaranteed by arbitrary per-rank files.</li>
+<li>Slurm schedules jobs on managed compute clusters; Ray schedules distributed tasks/actors and services.</li>
+<li>Resource placement, retries, and task locality still require explicit design.</li>
+</ul>
+<h3 id="choose-the-distributed-layout-by-the-bottleneck">Choose the distributed layout by the bottleneck</h3>
+<table>
+<thead>
+<tr>
+<th>Layout</th>
+<th>What is distributed?</th>
+<th>Main pressure it addresses</th>
+<th>Cost to inspect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DDP</td>
+<td>Different examples across model replicas</td>
+<td>Training throughput when a replica fits</td>
+<td>Gradient synchronization</td>
+</tr>
+<tr>
+<td>FSDP / ZeRO</td>
+<td>Model training state</td>
+<td>Replicated state memory</td>
+<td>Parameter gathering and state coordination</td>
+</tr>
+<tr>
+<td>Tensor parallelism</td>
+<td>Computation within layers</td>
+<td>Layer/model capacity</td>
+<td>Frequent inter-device communication</td>
+</tr>
+<tr>
+<td>Pipeline parallelism</td>
+<td>Successive layers across stages</td>
+<td>Model placement across devices</td>
+<td>Bubbles and stage imbalance</td>
+</tr>
+<tr>
+<td>Sequence parallelism</td>
+<td>Sequence-related work or activations</td>
+<td>Long-sequence memory/work</td>
+<td>Implementation-specific cross-partition communication</td>
+</tr>
+</tbody></table>
+<p>These layouts can be combined. Choose from measured memory, computation, and topology rather than parameter-count cutoffs.</p>
+<h2 id="section-182">20.4 GPUs and attention execution</h2>
+<p>A GPU contains many parallel execution units and a memory hierarchy.</p>
+<ul>
+<li>CUDA kernels execute grids of thread blocks; threads within warps follow hardware scheduling rules.</li>
+<li>Tensor cores accelerate supported matrix operations at supported shapes and precisions.</li>
+<li>High arithmetic throughput does not guarantee an application is compute-bound: reading weights and KV states from device memory can dominate decode.</li>
+</ul>
+<p>VRAM holds weights, activations, gradients where relevant, KV cache, and temporary buffers.</p>
+<ul>
+<li>Memory fragmentation occurs when free capacity is poorly arranged for a requested allocation; allocator policies matter.</li>
+<li><code>allocated</code> and <code>reserved</code> memory can differ because a framework retains blocks for reuse.</li>
+<li>Clearing a cache does not free live tensors.</li>
+<li>First inspect tensor lifetimes, unintended retained graphs, batch size, context lengths, and concurrent requests.</li>
+</ul>
+<p>FlashAttention reorganizes attention to reduce memory traffic, avoiding materialization of the full attention matrix in high-bandwidth memory through tiling and online softmax.</p>
+<ul>
+<li>It computes the intended attention operation subject to floating-point implementation differences; it does not shorten the context or make quadratic dense attention intrinsically linear.</li>
+<li>Paged attention organizes KV storage in blocks so requests can grow and share prefixes with less allocation waste.</li>
+<li>It addresses serving-memory management, a different boundary from attention-kernel tiling. <a href="https://arxiv.org/abs/2205.14135">FlashAttention paper</a>, <a href="https://arxiv.org/abs/2309.06180">PagedAttention paper</a>.</li>
+</ul>
+<p>Kernel fusion combines operations to reduce launches and intermediate memory transfers.</p>
+<ul>
+<li>It can help small pointwise operations around matrix multiplications, while changing numerical ordering or supported layouts.</li>
+<li><code>torch.compile</code> captures and optimizes supported computation graphs; graph breaks and shape specialization can reduce benefit, and compilation/warmup costs matter.</li>
+<li>Triton kernels express custom GPU computation, giving control over tiling and memory access but adding correctness and maintenance obligations.</li>
+<li>Use existing optimized primitives before writing kernels without evidence.</li>
+</ul>
+<p>GPU work is asynchronous relative to the host in many APIs.</p>
+<ul>
+<li>Timing only a Python call can measure enqueue time rather than completed computation.</li>
+<li>Warm up, synchronize appropriately or use device events, and record hardware, precision, shapes, batch size, and cache state.</li>
+<li>Use GPU profiling to identify memory stalls, launch overhead, communication, and compute occupancy.</li>
+<li>Compare end-to-end p95 latency as well as kernel times.</li>
+<li>Throughput tuning may favor larger batches while interactive latency favors earlier dispatch; measure the resulting service curve under a realistic arrival pattern.</li>
+</ul>
+<h3 id="worked-deployment-trace-and-failure-investigation">Worked deployment trace and failure investigation</h3>
+<p>A developer builds a document-service image, pushes it to a registry, and applies a deployment referencing its digest.</p>
+<ul>
+<li>The scheduler finds a node meeting resource requests.</li>
+<li>The node pulls image layers, starts the process, loads configuration and authorized credentials, downloads the verified model artifact, initializes clients, and exposes readiness after it can serve the intended contract.</li>
+<li>Requests then pass through the service endpoint to eligible pods.</li>
+<li>A failure at each stage has a different observable signature.</li>
+</ul>
+<p>An image-pull failure suggests registry access, nonexistent digest, network, or architecture mismatch.</p>
+<ul>
+<li>A pending pod suggests scheduling constraints, unavailable requested devices, or cluster capacity.</li>
+<li>A repeatedly restarting process suggests startup errors, liveness policy, or memory termination.</li>
+<li>A ready pod with poor answers suggests application/evidence/model behavior rather than merely container scheduling.</li>
+<li>Begin with the relevant event/log path instead of randomly increasing replicas.</li>
+</ul>
+<p>Suppose memory usage rises with every completed request.</p>
+<ul>
+<li>Inspect retained tensors, cached responses, client buffers, and references to computation graphs.</li>
+<li>A framework allocator retaining reusable memory can raise reserved memory without a leak in live allocations.</li>
+<li>Measure allocated tensors and peaks over repeated identical workloads.</li>
+<li>If live allocations keep growing, find ownership; if only reservation stabilizes, the behavior may be expected.</li>
+<li>An emergency restart may restore service but does not diagnose the underlying lifetime bug.</li>
+</ul>
+<p>Now suppose latency worsens when CPU limits are reduced even though inference runs on a GPU.</p>
+<ul>
+<li>Tokenization, parsing, request routing, and host-to-device dispatch still require CPU.</li>
+<li>GPU utilization may fall because it waits for CPU preparation.</li>
+<li>Observe throttling and pipeline spans.</li>
+<li>More GPU capacity can leave the same host-side bottleneck.</li>
+<li>This illustrates why resource tuning needs the whole workload, not only the dominant model operation.</li>
+</ul>
+<h3 id="distributed-gradient-arithmetic-and-checkpoints">Distributed gradient arithmetic and checkpoints</h3>
+<p>Two workers hold local examples.</p>
+<ul>
+<li>Worker A&#39;s two examples produce gradient mean gA=2; worker B&#39;s six examples produce gB=6.</li>
+<li>Averaging worker means gives4.</li>
+<li>The global example mean is (2<em>2+6</em>6)/8=5.</li>
+<li>Equal local batches avoid that mismatch; otherwise choose weighting consistent with the intended loss.</li>
+<li>Gradient accumulation and reduction conventions can introduce additional scaling factors.</li>
+<li>Verify an equivalent single-worker computation on a small controlled batch before a large distributed run.</li>
+</ul>
+<p>A checkpoint manifest should list required shards, byte counts/checksums, training step, topology metadata, and schema/version information.</p>
+<ul>
+<li>Write shards to temporary unique locations, confirm durable completion, then publish the manifest or completion marker according to storage semantics.</li>
+<li>A reader ignores incomplete checkpoints.</li>
+<li>A checkpoint taken while optimizer and parameter states reflect different steps can restore a subtly inconsistent training run.</li>
+<li>Coordinate the snapshot boundary.</li>
+</ul>
+<p>Resuming also needs randomness and data progress where exact continuation matters.</p>
+<ul>
+<li>A successful weight load alone proves only that the model can restart from those weights, not that training repeats the same subsequent batches or optimizer behavior.</li>
+<li>Distributed nondeterminism can limit bitwise reproducibility even with careful state capture.</li>
+<li>Define whether your goal is exact replay, statistically comparable resumption, or merely recovery without losing too much progress.</li>
+</ul>
+<h3 id="kernel-and-serving-optimization-experiment">Kernel and serving optimization experiment</h3>
+<p>A custom Triton kernel should have a correctness reference, shape/range tests, supported dtypes, numerical tolerances, and fallback.</p>
+<ul>
+<li>Undefined assumptions about contiguous memory or divisibility can fail on the first unusual batch.</li>
+<li>A fast kernel that silently changes outputs violates the serving contract.</li>
+<li>Optimize a demonstrated bottleneck and retain a route back to the verified implementation.</li>
+</ul>
+<p>Finally connect infrastructure to economics.</p>
+<ul>
+<li>A faster kernel saving ten percent device time may have little impact if the fleet remains provisioned at the same minimum replicas and mostly idle.</li>
+<li>Conversely, a memory reduction that enables one more concurrent sequence can improve utilization materially.</li>
+<li>Calculate savings using actual demand and provisioning rules, including engineering and operational cost, rather than multiplying benchmark speedup by the entire cloud bill.</li>
+</ul>
+<h3 id="inspect-a-collective-with-a-tiny-numerical-reference">Inspect a collective with a tiny numerical reference</h3>
+<pre><code class="language-python">import numpy as np
+local = np.array([[2.0, 4.0], [6.0, 8.0]])
+summed = local.sum(axis=0)
+mean = summed / local.shape[0]
+assert np.allclose(mean, [4.0, 6.0])
+</code></pre>
+<p>This is a host-side arithmetic reference, not a distributed runtime or performance benchmark.</p>
+<ul>
+<li>A real all-reduce provides the aggregate to each participating rank according to the selected operation.</li>
+<li>The code helps verify intended values while the runtime must also satisfy participation, ordering, datatype, and failure semantics.</li>
+</ul>
+<h2 id="20-5-review-and-practice">20.5 Review and practice</h2>
+<p><strong>Key ideas to retain.</strong></p>
+<ul>
+<li>Cloud controls, container packaging, distributed state, and GPU kernels are different layers.</li>
+<li>Identify what is replicated, sharded, gathered, and retained.</li>
+<li>Every optimization moves a bottleneck or pays a trade-off.</li>
+</ul>
+<p><strong>Mental models.</strong></p>
+<ul>
+<li>Desired infrastructure -&gt; reconciled resources -&gt; scheduled process -&gt; tensors -&gt; kernels -&gt; memory movement.</li>
+<li>Count bytes and communication before counting devices.</li>
+</ul>
+<p><strong>Common mistakes.</strong></p>
+<p>Assuming private networking prevents exfiltration, container images guarantee hardware compatibility, sharded training is free of communication, and host timers measure finished GPU work.</p>
+<p><strong>Production implications.</strong></p>
+<ul>
+<li>Credentials, regions, image digests, checkpoint manifests, resource limits, and device topology belong in reproducible records.</li>
+<li>Restore tests and failure drills matter as much as successful launches.</li>
+</ul>
+<p><strong>Questions you should be able to answer.</strong></p>
+<ul>
+<li>What does a CPU request do?</li>
+<li>Why can training fail when inference fits?</li>
+<li>What distinguishes FlashAttention from paged attention?</li>
+<li>How can one rank&#39;s control-flow branch hang a distributed job?</li>
+</ul>
+<p><strong>Practical exercises.</strong></p>
+<p>Review a GPU deployment manifest for readiness, memory, secrets, image mutability, and revocation behavior.</p>
+<ul>
+<li>Estimate two training-memory configurations.</li>
+<li>Draw tensor shapes for a two-way column-sharded linear layer.</li>
+<li>Build a benchmark plan separating prefill, decode, network, queueing, and cold start.</li>
+</ul>
+<p><strong>Hints, after attempting.</strong></p>
+<ul>
+<li>Include optimizer arrays and activations.</li>
+<li>Inspect actual rendered manifests.</li>
+<li>Separate concatenating output shards from summing partial outputs.</li>
+<li>Time completed work.</li>
+</ul>
+</article></main>
+</body>
+</html>

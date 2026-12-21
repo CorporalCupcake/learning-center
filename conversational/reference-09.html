@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optimization and Training · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; machine learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+      <a href="../../../index.html">Library</a>
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Optimization and Training</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-11">11.1 Cross-entropy, BCE, and focal loss</a></li><li><a href="#section-59">11.2 Regression losses: MSE, MAE, Huber</a></li><li><a href="#section-68">11.3 Dice and Tversky losses (semantic segmentation)</a></li><li><a href="#section-76">11.4 Metric-learning losses: contrastive, triplet, InfoNCE, NT-Xent</a></li><li><a href="#section-89">11.5 Ranking losses, multi-task, weighted, and proper scoring rules</a></li><li><a href="#section-111">11.6 Optimizer convergence on a toy loss surface</a></li><li><a href="#section-168">11.7 LBFGS and newer optimizers</a></li><li><a href="#section-186">11.8 Lion optimizer and memory costs</a></li><li><a href="#section-200">11.9 LR schedules: warmup, step, cosine, OneCycle, reduce-on-plateau, cyclical</a></li><li><a href="#section-216">11.10 Learning-rate range test and layer-wise decay</a></li><li><a href="#section-228">11.11 Mixed precision training</a></li><li><a href="#section-239">11.12 Gradient clipping and accumulation</a></li><li><a href="#section-277">11.13 EMA weight averaging</a></li><li><a href="#section-288">11.14 Stochastic Weight Averaging (SWA)</a></li><li><a href="#section-296">11.15 Early stopping, label smoothing, and training diagnosis</a></li><li><a href="#section-351">11.16 MixUp and CutMix (hand implementation on tiny tensors)</a></li><li><a href="#section-360">11.17 RandAugment, SpecAugment, Random Erasing</a></li><li><a href="#section-377">11.18 Class weighting</a></li><li><a href="#section-386">11.19 SMOTE and oversampling</a></li><li><a href="#section-395">11.20 Balanced batching, focal loss, threshold tuning, prevalence correction</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Prerequisites:</strong> Chapters 3, 6, 9, and 10: gradient mechanics, metrics, neural computation, and an understood PyTorch loop.</p>
+<p><strong>Competence:</strong> Match losses to output meaning, trace optimizer updates and state, choose schedules and numerical techniques deliberately, diagnose unstable training, and handle imbalance without confusing the training distribution with deployment prevalence.</p>
+<p><strong>Why this matters:</strong> Training is a controlled numerical experiment.</p>
+<ul>
+<li>Every loss, weighting, sampler, optimizer, schedule, and augmentation changes what is learned or how evidence is used.</li>
+</ul>
+<h2 id="section-11">11.1 Cross-entropy, BCE, and focal loss</h2>
+<ul>
+<li>BCE with logits combines sigmoid and BCE for binary tasks.</li>
+<li>Focal loss down-weights easy examples, useful for extreme class imbalance (e.g. object detection with many background pixels).</li>
+</ul>
+<p>Multiclass cross-entropy uses one mutually exclusive class and logits of shape <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mi>c</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(b,c)</annotation></semantics></math></span>.</p>
+<ul>
+<li>Binary cross-entropy uses independent binary targets, either one event or several labels, and logits with matching target shape.</li>
+<li>BCE with logits fuses the sigmoid and logarithms into a stable computation; applying sigmoid first and then a logits loss applies the wrong transformation.</li>
+</ul>
+<p>For binary logit <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">z</annotation></semantics></math></span> and label <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span>, a stable loss is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>z</mi><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">)</mo><mo>−</mo><mi>z</mi><mi>y</mi><mo>+</mo><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi mathvariant="normal">∣</mi><mi>z</mi><mi mathvariant="normal">∣</mi></mrow></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\max(z,0)-zy+\log(1+e^{-|z|})</annotation></semantics></math></span>.</p>
+<ul>
+<li>Its score derivative is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>−</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">\sigma(z)-y</annotation></semantics></math></span>.</li>
+<li>This avoids exponentiating a very large positive score and computing the logarithm of a rounded probability of zero.</li>
+<li>Focal loss adds a factor such as <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>t</mi></msub><msup><mo stretchy="false">)</mo><mi>γ</mi></msup></mrow><annotation encoding="application/x-tex">(1-p_t)^\gamma</annotation></semantics></math></span>, reducing emphasis on easy examples.</li>
+<li>It changes the optimization and can affect calibration; it is not automatically better than weighted BCE and threshold selection.</li>
+</ul>
+<h3 id="trace-a-stable-classification-objective">Trace a stable classification objective</h3>
+<p>For a positive label with score zero, predicted probability is one-half and the log loss is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>log</mi><mo>⁡</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\log2</annotation></semantics></math></span>.</p>
+<ul>
+<li>Its score gradient is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">-0.5</annotation></semantics></math></span>, so a negative-gradient step raises the score.</li>
+<li>For a negative label at the same score, the gradient is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">+0.5</annotation></semantics></math></span>, lowering the score.</li>
+<li>If the model already strongly predicts the correct class, gradient magnitude shrinks; if it strongly predicts the wrong class, the fused score gradient remains large.</li>
+</ul>
+<pre><code class="language-python">import math
+
+def bce_logits(score, label):
+    return max(score, 0) - score*label + math.log1p(
+        math.exp(-abs(score)))
+
+assert math.isclose(bce_logits(0, 1), math.log(2))
+assert bce_logits(1000, 1) &lt; 1e-10
+assert math.isfinite(bce_logits(-1000, 1))
+</code></pre>
+<p>The finite-value assertion at an extreme wrong score verifies numerical behavior; the resulting large loss is appropriate.</p>
+<ul>
+<li>A naive sigmoid followed by log can instead compute log zero.</li>
+<li>Test both labels and score signs, then check the derivative in a moderate region with finite differences.</li>
+<li>The code assumes labels are zero or one; a smoothed target distribution changes interpretation and should be validated.</li>
+</ul>
+<p>For mutually exclusive multiclass labels, log-softmax subtracts log-sum-exp from every logit and gathers the observed class.</p>
+<ul>
+<li>For independent multi-label targets, use a binary objective per label and define the reduction across labels and examples.</li>
+<li>A wrong choice can still produce a decreasing loss while learning the wrong task.</li>
+</ul>
+<h2 id="section-59">11.2 Regression losses: MSE, MAE, Huber</h2>
+<p>MSE favors conditional means and penalizes large residuals quadratically.</p>
+<ul>
+<li>MAE favors medians and has a nonsmooth point at zero.</li>
+<li>Huber is quadratic near zero and linear beyond a transition scale <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi></mrow><annotation encoding="application/x-tex">\delta</annotation></semantics></math></span>, balancing smooth small-error fitting with reduced influence of extremes.</li>
+<li>The scale needs units: a delta of one means something different for currency and standardized features.</li>
+<li>Compare per-slice residuals and business cost, not only total loss.</li>
+</ul>
+<h2 id="section-68">11.3 Dice and Tversky losses (semantic segmentation)</h2>
+<p>Dice loss derives from overlap, commonly <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>2</mn><mo>∑</mo><mi>p</mi><mi>y</mi><mo>+</mo><mi>ϵ</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mo>∑</mo><mi>p</mi><mo>+</mo><mo>∑</mo><mi>y</mi><mo>+</mo><mi>ϵ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">1-(2\sum py+\epsilon)/(\sum p+\sum y+\epsilon)</annotation></semantics></math></span> with soft predictions and a specified reduction.</p>
+<ul>
+<li>It can emphasize small positive regions, but behavior on empty masks and batch aggregation matters.</li>
+<li>Tversky adjusts false-positive and false-negative terms separately, supporting asymmetric segmentation error. It is not interchangeable with calibrated probability estimation.</li>
+<li>Test empty, full, one-pixel, and heavily imbalanced masks.</li>
+</ul>
+<h2 id="section-76">11.4 Metric-learning losses: contrastive, triplet, InfoNCE, NT-Xent</h2>
+<p>A pairwise contrastive objective attracts positive pairs and separates negative pairs beyond a margin.</p>
+<ul>
+<li>Triplet loss compares anchor-positive and anchor-negative distances, requiring the positive to be closer by a margin.</li>
+<li>Mining changes which comparisons produce gradients; all-easy triplets train little, while mislabeled hard negatives teach harmful separation.</li>
+</ul>
+<p>InfoNCE treats the positive match as the correct candidate among negatives, applying cross-entropy to similarity scores scaled by temperature.</p>
+<ul>
+<li>NT-Xent is a normalized temperature-scaled contrastive form used in particular contrastive recipes.</li>
+<li>Feature normalization, temperature, batch construction, and false negatives interact.</li>
+<li>Chapter 12 connects these objectives to representation geometry and downstream retrieval.</li>
+</ul>
+<h2 id="section-89">11.5 Ranking losses, multi-task, weighted, and proper scoring rules</h2>
+<p><strong>Custom losses</strong>: Write your own by composing torch operations. Ensure gradients flow; use <code>loss.backward()</code> to test.</p>
+<p><strong>Proper scoring rules</strong> (Brier score, NLL): For probabilistic predictions. Brier score = mean((pred - target)^2) for probabilities; NLL = -log(pred[correct_class]).</p>
+<p>Ranking losses can compare item pairs, ordered lists, or utility-weighted mistakes.</p>
+<ul>
+<li>A pairwise loss improves ordering but need not produce calibrated event probabilities.</li>
+<li>Multi-task objectives combine <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><msub><mo>∑</mo><mi>k</mi></msub><msub><mi>λ</mi><mi>k</mi></msub><msub><mi>L</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">L=\sum_k\lambda_kL_k</annotation></semantics></math></span>; task weights control which gradients dominate.</li>
+<li>Dynamic weighting may use uncertainty, gradient norms, or loss trends, but introduces its own assumptions and can suppress a difficult important task.</li>
+</ul>
+<p>A proper scoring rule is minimized in expectation by reporting the true predictive distribution under its conditions.</p>
+<ul>
+<li>Log loss and Brier score are examples.</li>
+<li>Class weighting or focal modification can change that optimum relative to the original population, so evaluate calibration separately.</li>
+</ul>
+<p>A custom loss must return the intended scalar, preserve differentiability, use correct masks and reductions, and remain finite over valid extreme inputs.</p>
+<ul>
+<li>Compare analytical or finite-difference gradients on a small example.</li>
+<li>A sum instead of a mean makes gradient scale depend on batch size; averaging padded tokens biases a variable-length objective.</li>
+</ul>
+<h2 id="section-111">11.6 Optimizer convergence on a toy loss surface</h2>
+<p>SGD without momentum is slow and oscillates.</p>
+<ul>
+<li>Momentum accelerates convergence by keeping a running average of gradients.</li>
+<li>Adam adapts per-parameter learning rates and often converges faster, but can be unstable on some problems.</li>
+<li>AdamW adds weight decay (L2 regularization) decoupled from the gradient, which often helps generalization.</li>
+</ul>
+<p>SGD updates <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>←</mo><mi>w</mi><mo>−</mo><mi>η</mi><mi>g</mi></mrow><annotation encoding="application/x-tex">w\leftarrow w-\eta g</annotation></semantics></math></span>. Momentum maintains <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>←</mo><mi>β</mi><mi>v</mi><mo>+</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">v\leftarrow\beta v+g</annotation></semantics></math></span> and steps using <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span>, smoothing consistent directions while carrying inertia. Nesterov variants account for a look-ahead direction under the implementation&#39;s convention. Learning rate and momentum interact; raising both can overshoot.</p>
+<ul>
+<li>Adam tracks an exponential first moment of gradients and a second moment of squared gradients, corrects initialization bias, and divides the first by the square root of the second plus epsilon.</li>
+<li>Coordinates with different recent scales receive different effective steps.</li>
+<li>AdamW decouples weight contraction from the adaptive gradient update.</li>
+<li>An L2 penalty inside Adam&#39;s gradient is therefore not generally equivalent to AdamW decay.</li>
+</ul>
+<p>Optimizer state memory is part of feasibility.</p>
+<ul>
+<li>Adam commonly stores two full-size moment arrays beyond parameters and gradients, with actual precision and master-weight choices affecting total use.</li>
+<li>A model fitting in memory for inference can still fail during training because activations and optimizer state need additional space.</li>
+</ul>
+<h3 id="two-optimizer-steps-not-an-opaque-recipe">Two optimizer steps, not an opaque recipe</h3>
+<p>Take one coordinate with gradients <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">g_1=2</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mn>2</mn></msub><mo>=</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">g_2=-1</annotation></semantics></math></span>.</p>
+<ul>
+<li>Plain SGD with rate <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi></mrow><annotation encoding="application/x-tex">\eta</annotation></semantics></math></span> first changes the weight by <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn><mi>η</mi></mrow><annotation encoding="application/x-tex">-2\eta</annotation></semantics></math></span> and then by <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>η</mi></mrow><annotation encoding="application/x-tex">+\eta</annotation></semantics></math></span>.</li>
+<li>Momentum with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">\beta=0.9</annotation></semantics></math></span> starts <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v_0=0</annotation></semantics></math></span>: after the first gradient <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">v_1=2</annotation></semantics></math></span>, and after the second <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">v_2=0.8</annotation></semantics></math></span>.</li>
+<li>Its second update still moves downward even though the current gradient is negative.</li>
+<li>This is inertia from earlier evidence; it can help consistent trends and delay a reversal.</li>
+</ul>
+<p>Adam starts first and second moments at zero.</p>
+<ul>
+<li>With <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mn>1</mn></msub><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">\beta_1=0.9</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mn>2</mn></msub><mo>=</mo><mn>0.999</mn></mrow><annotation encoding="application/x-tex">\beta_2=0.999</annotation></semantics></math></span>, the first raw moments are 0.2 and 0.004.</li>
+<li>Bias correction yields 2 and 4, making the first normalized direction approximately one rather than two.</li>
+<li>In multiple dimensions, each coordinate&#39;s historical scale changes its effective update.</li>
+<li>Epsilon, decay, and numerical precision also matter.</li>
+</ul>
+<pre><code class="language-python">momentum = 0.0
+weight = 0.0
+for gradient in [2.0, -1.0]:
+    momentum = 0.9 * momentum + gradient
+    weight -= 0.1 * momentum
+assert abs(momentum - 0.8) &lt; 1e-12
+assert abs(weight + 0.28) &lt; 1e-12
+</code></pre>
+<p>This uses the stated momentum convention without damping or Nesterov adjustments.</p>
+<ul>
+<li>A library may implement a different option set, so compare the documented equations before claiming equivalence.</li>
+<li>Changing optimizer does not repair a missing gradient, wrong label, or incorrect loss scale.</li>
+<li>Verify the simple case and keep it as a code-reading reference when reviewing optimizer state or resumption.</li>
+</ul>
+<p>For a parameter array of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span> float32 elements, one dense array requires <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>P</mi></mrow><annotation encoding="application/x-tex">4P</annotation></semantics></math></span> bytes.</p>
+<ul>
+<li>Parameters, gradients, two Adam moments, possible master weights, activations, and temporary buffers can therefore greatly exceed parameter-only storage.</li>
+<li>This accounting is a lower-level budget model; allocator overhead and sharding policies change the measured peak.</li>
+</ul>
+<h2 id="section-168">11.7 LBFGS and newer optimizers</h2>
+<p>LBFGS uses a quasi-Newton approximation (second-order curvature).</p>
+<ul>
+<li>Converges in fewer steps, but each step requires a line search and Hessian approximation.</li>
+<li>Memory is O(n^2), so it&#39;s only practical for &lt;10k parameters.</li>
+<li>Rarely used in deep learning, but invaluable for small convex problems.</li>
+</ul>
+<p>L-BFGS uses limited curvature history and can require repeated objective evaluation through a closure.</p>
+<ul>
+<li>A closure must recompute a consistent loss and gradients; stochastic augmentation or changing minibatches within line-search evaluations changes the optimization problem.</li>
+<li>It can be useful for suitable smooth smaller objectives, but not every large stochastic network.</li>
+</ul>
+<p>Adafactor approximates second-moment state with factored statistics for suitable matrix-shaped parameters, reducing memory while changing update geometry and schedule requirements.</p>
+<ul>
+<li>Muon uses momentum and a matrix-oriented orthogonalized update for selected parameter classes; associated scalar, embedding, or output parameters may use another optimizer in a recipe.</li>
+<li>New optimizer claims are empirical under a configuration, so inspect parameter partitioning, decay, numerical approximation, and fair comparisons. <a href="https://arxiv.org/abs/2502.16982">Muon method paper</a></li>
+</ul>
+<h2 id="section-186">11.8 Lion optimizer and memory costs</h2>
+<p>Lion replaces Adam&#39;s complex per-parameter scaling with a simple sign operation.</p>
+<ul>
+<li>It trains faster and uses less memory than Adam.</li>
+<li>Adafactor (not shown) factorizes the moment matrices to save memory on billion-parameter models.</li>
+<li>Memory constraints matter: Adam needs 2x model size; Lion needs 1x.</li>
+</ul>
+<p>Lion uses sign-based updates formed from momentum-related combinations, making each coordinate&#39;s raw update magnitude less dependent on gradient magnitude.</p>
+<ul>
+<li>This can reduce state relative to Adam, but learning rate and weight decay do not transfer unchanged.</li>
+<li>Compare actual state allocation and quality under equal budgets.</li>
+<li>A memory-efficient optimizer that needs substantially more steps can lose its practical advantage.</li>
+</ul>
+<h2 id="section-200">11.9 LR schedules: warmup, step, cosine, OneCycle, reduce-on-plateau, cyclical</h2>
+<p>A learning-rate schedule controls the scale of parameter updates over training. Its meaning depends on optimizer, time unit, total budget, and resumption state. Evaluate it as part of a controlled recipe.</p>
+<p>Warmup gradually increases learning rate from an initial value, reducing abrupt early updates in some recipes.</p>
+<ul>
+<li>It is useful when early gradient statistics or layer scales are unstable, but not universally necessary.</li>
+<li>Step decay reduces rates at fixed milestones; cosine decay changes smoothly toward a final value; OneCycle coordinates rise and fall under a defined schedule; cyclical learning rates repeat a range.</li>
+<li>Reduce-on-plateau reacts to a monitored metric and consumes validation information.</li>
+</ul>
+<p>Choose the schedule&#39;s time unit: microbatches, optimizer updates, epochs, tokens, or examples.</p>
+<ul>
+<li>Changing accumulation or world size can change the number of updates per epoch.</li>
+<li>A scheduler advanced on every microbatch when designed for optimizer steps follows the wrong schedule.</li>
+<li>Store scheduler state for resumption.</li>
+</ul>
+<h2 id="section-216">11.10 Learning-rate range test and layer-wise decay</h2>
+<p><strong>Learning-rate range test</strong>: Run a short training loop, gradually increasing LR from 1e-5 to 1e. Plot loss vs. LR. The steepest descent indicates a good starting LR (often 1-2 orders of magnitude lower). Useful for hyperparameter tuning.</p>
+<p><strong>Layer-wise learning-rate decay</strong> (LLRD): Later layers (closer to output) learn faster; earlier layers (feature extraction) should train slower. Assign lower LR to early layers, higher to late. Common in transfer learning.</p>
+<p>A learning-rate range test increases rate during a short run to identify instability and useful loss-decrease regions.</p>
+<ul>
+<li>Its findings depend on initialization, batch sequence, and other settings; restore the original state before a final run.</li>
+<li>Layer-wise decay assigns smaller rates to selected earlier pretrained layers, aiming to preserve representations while adapting later ones.</li>
+<li>Validate the grouping, especially tied weights or parameters exposed through several modules.</li>
+</ul>
+<h2 id="section-228">11.11 Mixed precision training</h2>
+<p><strong>When to use</strong>: Large models on GPU (transformers, ResNets). CPU training: no speedup. Not needed on modern TPUs (automatic mixed precision).</p>
+<p>Mixed precision is a numerical policy, not a generic speed guarantee.</p>
+<ul>
+<li>Autocast chooses operation types, loss scaling protects float16 gradients where needed, and nonfinite detection can skip an unsafe update.</li>
+<li>Keep sensitive reductions at appropriate precision.</li>
+<li>Observe skipped updates, gradient scales, and quality alongside speed.</li>
+<li>Chapter 10 develops the framework mechanics.</li>
+</ul>
+<h2 id="section-239">11.12 Gradient clipping and accumulation</h2>
+<p>Gradient-norm clipping scales a gradient down to the specified norm bound. It helps control exploding gradients but does not repair vanishing gradients or guarantee a bounded adaptive-optimizer update.</p>
+<p>Gradient accumulation lets you simulate large batches on small GPU memory. Backprop N times without optimizer.step(), then step once. Effective batch size = physical batch size × accumulation steps. Divide loss by accumulation_steps to keep learning rate stable.</p>
+<p>Clip after accumulating the intended full gradient and after unscaling if a scaler is used.</p>
+<ul>
+<li>Clipping each microbatch separately changes the update compared with clipping the sum.</li>
+<li>For accumulation, normalize by actual examples or valid tokens across the group when losses have varying counts.</li>
+<li>A partial final group needs a correct denominator and an actual final update.</li>
+</ul>
+<h3 id="correct-accumulation-with-unequal-counts">Correct accumulation with unequal counts</h3>
+<p>Suppose microbatches contain two and one valid examples.</p>
+<ul>
+<li>Their mean losses cannot be divided by two and treated as a three-example mean: that gives the single example half the total weight.</li>
+<li>Instead weight each mean by its count over the total group count, or sum per-example losses then divide once by the total.</li>
+</ul>
+<pre><code class="language-python"># Code-reading excerpt: group is a bounded list of microbatches.
+count = sum(len(labels) for features, labels in group)
+optimizer.zero_grad(set_to_none=True)
+for features, labels in group:
+    logits = model(features)
+    loss_sum = loss_function(logits, labels, reduction=&quot;sum&quot;)
+    (loss_sum / count).backward()
+optimizer.step()
+</code></pre>
+<p>This excerpt assumes independent per-example loss terms and a positive count.</p>
+<ul>
+<li>For token objectives, use the number of unmasked tokens rather than number of sequences when that is the intended objective.</li>
+<li>For multi-task objectives, denominators may differ by task.</li>
+<li>For distributed training, the framework&#39;s gradient averaging and global counts must be included in the derivation.</li>
+<li>Even when gradients match a full-batch calculation, dropout, batch statistics, and other batch-dependent operations can make the forward computation differ.</li>
+<li>Gradient accumulation solves a memory budget for a specified objective; it is not a guarantee that all large-batch behavior is reproduced.</li>
+</ul>
+<h2 id="section-277">11.13 EMA weight averaging</h2>
+<p>EMA maintains a running average of model weights. The EMA model lags behind the training model, but is often more stable for evaluation. Common in semi-supervised learning (pseudo-labeling), object detection, and modern vision transformers.</p>
+<p>EMA maintains <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>w</mi><mo>ˉ</mo></mover><mo>←</mo><mi>β</mi><mover accent="true"><mi>w</mi><mo>ˉ</mo></mover><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>β</mi><mo stretchy="false">)</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">\bar w\leftarrow\beta\bar w+(1-\beta)w</annotation></semantics></math></span> and evaluates the smoothed weights.</p>
+<ul>
+<li>It is weight averaging, not averaging predictions from separate models.</li>
+<li>Buffer handling, warmup, and decay matter.</li>
+<li>Store both online and averaged weights if training must resume.</li>
+<li>Averaging parameters that represent unrelated solutions can produce a poor function.</li>
+</ul>
+<h2 id="section-288">11.14 Stochastic Weight Averaging (SWA)</h2>
+<p>SWA averages weights along an appropriate later training trajectory, often with a schedule designed to visit a broad region.</p>
+<ul>
+<li>It can require updating BatchNorm statistics afterward because averaged weights do not automatically carry correct running statistics.</li>
+<li>Compare with the best selected checkpoint and account for validation selection.</li>
+<li>Snapshot ensembling instead keeps multiple models and averages their predictions, adding serving cost.</li>
+</ul>
+<h2 id="section-296">11.15 Early stopping, label smoothing, and training diagnosis</h2>
+<p>Curriculum learning orders or weights examples by a proposed difficulty progression.</p>
+<ul>
+<li>&quot;Easy&quot; according to one model can be biased toward majority domains, so evaluate coverage.</li>
+<li>Hard-negative mining selects confusing wrong matches, but a supposed negative may be a valid alternative or duplicate.</li>
+<li>Audit mined examples and balance hard with representative cases.</li>
+</ul>
+<p>Large batches reduce gradient-sampling noise but change update count and optimization dynamics.</p>
+<ul>
+<li>Learning-rate scaling rules are conditional heuristics that usually require warmup and validation rather than universal multiplication.</li>
+<li>Early stopping uses a declared monitored metric and patience policy.</li>
+<li>Label smoothing changes confidence targets; it cannot fix an incorrect label process.</li>
+</ul>
+<h3 id="diagnose-in-a-controlled-order">Diagnose in a controlled order</h3>
+<p>First overfit one small batch without augmentation.</p>
+<ul>
+<li>Failure suggests a data, loss, gradient, architecture, or optimizer defect.</li>
+<li>Verify labels, shapes, masks, trainable parameters, mode, gradient finiteness, and a nonzero update.</li>
+<li>Then expand data and inspect training versus validation behavior.</li>
+<li>Training improves while validation degrades suggests overfitting or shift; both flat suggests insufficient signal, optimization trouble, or an incorrect task.</li>
+</ul>
+<p>For a loss spike, preserve the failing batch identity and check nonfinite inputs, labels, extreme lengths, optimizer rate, scaler behavior, and recent artifact changes.</p>
+<ul>
+<li>Restore a known-good full checkpoint only after understanding whether the data or recipe repeats the failure.</li>
+<li>Blindly reducing the learning rate or discarding the batch can conceal a systematic defect.</li>
+</ul>
+<h3 id="a-training-failure-investigation">A training failure investigation</h3>
+<p>Start with an invariant ladder.</p>
+<ul>
+<li>First confirm records and labels belong together, the label units and range are valid, and preprocessing is the fitted expected version.</li>
+<li>Next confirm model input and output shape, loss target meaning, masking, and reduction.</li>
+<li>Then verify trainable parameters receive finite gradients and optimizer updates change them.</li>
+<li>Finally inspect learning-rate cadence, optimizer state, precision, and data-order changes.</li>
+</ul>
+<p>For a flat loss, log a small sample of detached logits and labels together.</p>
+<ul>
+<li>If every logit is identical, inspect whether the input or representation collapsed, whether parameters are frozen, and whether the head is connected.</li>
+<li>If gradient norms are zero, inspect detach, no-grad scope, unused branches, and saturated activations.</li>
+<li>If gradients exist but weights do not change, inspect optimizer parameter groups, rate, scaler skips, and whether a stale model object is being served.</li>
+</ul>
+<p>For a sudden spike, identify the first nonfinite intermediate and the batch that produced it.</p>
+<ul>
+<li>Long sequences can reveal a memory policy bug; all-masked attention can create NaNs; one malformed magnitude can dominate squared loss; a resumed optimizer with the wrong scheduler can take an unexpectedly large step.</li>
+<li>Reproduce with the same artifact and minimal batch before adding a defensive catch.</li>
+</ul>
+<p>A works-on-one-batch check removes most data-distribution complexity.</p>
+<ul>
+<li>Use a small model with augmentation disabled and verify it can drive the training objective down on a fixed batch.</li>
+<li>Failure is a local implementation or optimization clue.</li>
+<li>Success does not establish generalization, but it gives a controlled starting point.</li>
+<li>Increase complexity one step at a time, preserving that test.</li>
+</ul>
+<h2 id="section-351">11.16 MixUp and CutMix (hand implementation on tiny tensors)</h2>
+<p>MixUp forms <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>λ</mi><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false">)</mo><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">x=\lambda x_i+(1-\lambda)x_j</annotation></semantics></math></span> and similarly interpolates target distributions under a compatible objective.</p>
+<ul>
+<li>CutMix replaces a region with another sample&#39;s region and mixes targets by the actual retained area.</li>
+<li>These assumptions fit some images better than discrete token IDs or accounting records.</li>
+<li>A monetary feature interpolation can create an impossible customer.</li>
+<li>Validate semantic preservation before applying a named technique.</li>
+</ul>
+<h2 id="section-360">11.17 RandAugment, SpecAugment, Random Erasing</h2>
+<p><strong>RandAugment</strong> (Cubuk et al., 2020): Auto-search for a good augmentation policy (rotation, shear, color, brightness, etc.). Apply N random augmentations with magnitude M. Much simpler than AutoAugment.</p>
+<p><strong>SpecAugment</strong> (Park et al., 2019): For audio spectrograms. Mask frequency bins and time steps randomly. Improves speech recognition robustness.</p>
+<p><strong>Random Erasing</strong>: Mask a random rectangular region (zero or random noise). Simple, effective. Often used with CutMix.</p>
+<p><strong>Test-time augmentation</strong> (TTA): Apply augmentations at test time, average predictions. Slower, but often improves accuracy.</p>
+<p>Random Erasing masks image regions, RandAugment samples transformations under a bounded policy, and SpecAugment masks time or frequency regions in spectrograms.</p>
+<ul>
+<li>Each proposes invariances that should match the task.</li>
+<li>Erasing a critical signature or a short phoneme may change the label.</li>
+<li>Test-time augmentation averages predictions across valid transformed views, increasing serving cost; evaluate calibration and actual robustness gains.</li>
+<li>Text, time series, graphs, and tabular records each need their own semantics-preserving transformations.</li>
+</ul>
+<h2 id="section-377">11.18 Class weighting</h2>
+<p>Class weights are inversely proportional to class frequency. Rare classes get higher weight, so their misclassification costs more. Simple and effective for moderate imbalance.</p>
+<p>Class weighting changes the contribution of labels to the objective.</p>
+<ul>
+<li>For weighted binary loss with positive weight <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span> and negative weight <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span>, the optimum corresponds to odds multiplied by <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi mathvariant="normal">/</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">a/b</annotation></semantics></math></span> under ideal conditions, not the original event prevalence.</li>
+<li>Balanced training can help learning, but scores need population-aware calibration or correction before action thresholds.</li>
+</ul>
+<h2 id="section-386">11.19 SMOTE and oversampling</h2>
+<p>Oversampling repeats or synthesizes minority examples, undersampling removes majority examples, and balanced batches control the per-update mix.</p>
+<ul>
+<li>They trade exposure, computational budget, and information retention.</li>
+<li>SMOTE interpolates neighboring minority feature vectors; it can cross unsupported regions or combine invalid categorical/temporal states.</li>
+<li>Resample only training folds, never the final evaluation population.</li>
+<li>A duplicated entity can leak across a random split before resampling even begins.</li>
+</ul>
+<h2 id="section-395">11.20 Balanced batching, focal loss, threshold tuning, prevalence correction</h2>
+<p>Focal loss changes attention to easy versus difficult cases, while threshold tuning changes the decision after a score is learned. They solve different problems. Diagnose whether the bottleneck is ranking, probability calibration, workload, or rare-label representation before choosing either.</p>
+<p>Under a label-shift assumption with stable class-conditional feature distributions, deployment posterior odds equal training odds times the deployment-to-training prior-odds ratio.</p>
+<ul>
+<li>This prevalence correction is not valid for arbitrary concept shift.</li>
+<li>Estimate relevant prevalence from a representative process and test calibration after correction.</li>
+<li>A reviewed-alert sample alone does not identify the population event rate.</li>
+</ul>
+<h3 id="why-balanced-training-changes-posterior-odds">Why balanced training changes posterior odds</h3>
+<p>Assume the original event prevalence is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi></mrow><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span> and training uses a different prevalence <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">\pi_s</annotation></semantics></math></span> while <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo>∣</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(x\mid y)</annotation></semantics></math></span> stays the same.</p>
+<ul>
+<li>Bayes gives posterior odds <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>y</mi><mo>=</mo><mn>1</mn><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>p</mi><mo stretchy="false">(</mo><mi>y</mi><mo>=</mo><mn>0</mn><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(y=1\mid x)/p(y=0\mid x)</annotation></semantics></math></span> as a likelihood ratio times prior odds.</li>
+<li>Thus deployment odds can be obtained from training odds by multiplying <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>π</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>π</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mi mathvariant="normal">/</mi><mo stretchy="false">[</mo><msub><mi>π</mi><mi>s</mi></msub><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>π</mi><mi>s</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[\pi/(1-\pi)]/[\pi_s/(1-\pi_s)]</annotation></semantics></math></span> under that assumption.</li>
+<li>If training is balanced at one-half and the deployment event rate is one percent, a training posterior of one-half corresponds to a likelihood ratio of one and therefore a deployment posterior of one percent. It does not mean the case has fifty-percent deployment risk.</li>
+<li>This numerical example explains why a class-balanced score can rank usefully and still require calibration before utility-based thresholding.</li>
+</ul>
+<p>The calculation fails when label selection depends on features within a class, when class-conditional data changes, or when the event definition changes.</p>
+<ul>
+<li>It also depends on credible prevalence evidence.</li>
+<li>Evaluate a corrected probability model on representative matured labels and use sensitivity analysis if prevalence is uncertain.</li>
+<li>Cost weighting, resampling, focal loss, and a threshold are related but distinct choices; document which altered the score and which chose the action.</li>
+</ul>
+<h3 id="four-different-places-to-change-an-imbalanced-pipeline">Four different places to change an imbalanced pipeline</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What changes</th>
+<th>What to verify</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sampling</td>
+<td>Which examples appear and how often</td>
+<td>Effective distribution and duplicates</td>
+</tr>
+<tr>
+<td>Loss weighting</td>
+<td>Contribution of each example to the objective</td>
+<td>Gradient scale and probability interpretation</td>
+</tr>
+<tr>
+<td>Optimizer and schedule</td>
+<td>How parameters follow gradients</td>
+<td>Convergence and state, not label meaning</td>
+</tr>
+<tr>
+<td>Decision threshold</td>
+<td>How scores become actions</td>
+<td>Validation utility, capacity, and prevalence</td>
+</tr>
+</tbody></table>
+<h2 id="11-21-review-and-deliberate-practice">11.21 Review and deliberate practice</h2>
+<h3 id="key-ideas-and-mental-models">Key ideas and mental models</h3>
+<p>The loss defines the desired behavior, the sampler defines exposure, the optimizer transforms gradients, and the schedule changes update scale.</p>
+<ul>
+<li>Numerical techniques manage precision and memory.</li>
+<li>Augmentation proposes task invariances.</li>
+<li>Imbalance methods change the effective training distribution, while thresholding chooses an action.</li>
+</ul>
+<h3 id="common-mistakes-and-production-implications">Common mistakes and production implications</h3>
+<ul>
+<li>Applying sigmoid before BCE-with-logits, wrong reductions, clipping scaled or individual microbatch gradients, moving schedulers at the wrong cadence, incomplete recovery checkpoints, and resampling evaluation data all produce misleading outcomes.</li>
+<li>Track recipe, data, optimizer/scaler/scheduler state, effective batch, and diagnostic metrics for each run.</li>
+</ul>
+<h3 id="concept-checks">Concept checks</h3>
+<ol>
+<li>Why does weighted BCE change the population probability target?</li>
+<li>What distinguishes AdamW from adding an L2 penalty inside Adam?</li>
+<li>Why can accumulation differ from one larger physical batch?</li>
+<li>How do EMA, SWA, and prediction ensembles differ?</li>
+<li>When can a hard negative actually be a labeling error?</li>
+<li>Which assumptions support prevalence correction?</li>
+</ol>
+<h3 id="practical-exercises">Practical exercises</h3>
+<ol>
+<li>Derive and check stable BCE-with-logits for extreme scores and compare its derivative with finite differences.</li>
+<li>Trace two steps of SGD with momentum and Adam on a two-coordinate gradient sequence.</li>
+<li>Implement accumulation with an unequal partial final batch and compare with the intended full-batch gradient in a model without batch-dependent layers.</li>
+<li>Make a loss-spike incident checklist and a full-checkpoint recovery test.</li>
+<li>Evaluate class weighting with representative test prevalence and inspect calibration before threshold selection.</li>
+</ol>
+<h3 id="exercise-hints">Exercise hints</h3>
+<p>For exercise 1, avoid computing a rounded probability then taking its log.</p>
+<ul>
+<li>For exercise 2, write moment initialization and bias correction explicitly.</li>
+<li>For exercise 3, weight by actual counts.</li>
+<li>For exercise 4, retain the failing data and do not remove it merely to improve a curve.</li>
+<li>For exercise 5, keep selection and final evaluation separate.</li>
+</ul>
+</article></main>
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System Design for AI Services · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; machine learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+      <a href="../../../index.html">Library</a>
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>System Design for AI Services</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-14">19.1 Trace the request lifecycle</a></li><li><a href="#section-63">19.2 Transactions, isolation, and idempotency</a></li><li><a href="#section-124">19.3 Architecture and asynchronous work</a></li><li><a href="#section-161">19.4 Bounded concurrency, deadlines, and cancellation</a></li><li><a href="#section-227">19.5 Resilience, caching, and load distribution</a></li><li><a href="#section-269">19.6 Observation, SLOs, and capacity economics</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Competence.</strong></p>
+<p>Trace a request across identity, application code, persistence, queues, model inference, and observation; design bounded failure behavior.</p>
+<ul>
+<li></li>
+</ul>
+<p><strong>Prerequisites.</strong></p>
+<p>Python resource ownership and async execution, data contracts, retrieval, tools, and evaluation.</p>
+<ul>
+<li>This chapter adds HTTP lifecycle, authorization, transactions, isolation, cancellation, and deadlines because later deployment choices depend on them.</li>
+</ul>
+<h2 id="section-14">19.1 Trace the request lifecycle</h2>
+<ul>
+<li>An interactive document question travels from a client through network routing, TLS termination, a reverse proxy or load balancer, application middleware, route matching, identity resolution, input validation, service logic, repositories or external clients, response validation, serialization, and back to the client.</li>
+<li>Frameworks package some of these steps together.</li>
+<li>A server response body does not exist independently of its status, headers, content type, and transport lifetime.</li>
+</ul>
+<pre><code class="language-text">client -&gt; TLS/proxy -&gt; route -&gt; principal -&gt; input contract
+ -&gt; service -&gt; authorized repository -&gt; evidence
+ -&gt; model client -&gt; output validation -&gt; serialization -&gt; client
+                    |
+          traces + metrics + bounded logs
+</code></pre>
+<p>HTTP methods carry semantics.</p>
+<ul>
+<li><p>GET is intended for safe retrieval; POST commonly creates or invokes an operation; PUT replaces a resource representation with idempotent intended effect; DELETE is idempotent in intended effect even if repeat responses differ.</p>
+</li>
+<li><p>HTTP alone does not make your implementation correct.</p>
+</li>
+<li><p>A GET that sends emails violates the expected safe-method contract; a PUT that increments a counter violates idempotent replacement semantics.</p>
+</li>
+<li><p>Return useful statuses for invalid input, denied access, conflict, rate limits, and dependency failures.</p>
+</li>
+<li><p>Do not convert all failures into 200 with an error string.</p>
+</li>
+<li><p>REST is an architectural style involving resource representations and constraints, not a synonym for any JSON endpoint. gRPC defines typed RPC contracts using protobuf and commonly HTTP/2, with unary and streaming patterns.</p>
+</li>
+<li><p>It can reduce serialization overhead and clarify internal contracts, but latency depends on workload; it is not universally faster.</p>
+</li>
+<li><p>Webhooks deliver event notifications to a receiver.</p>
+</li>
+<li><p>Authenticate callbacks, verify signatures over the exact payload, check timestamps/replay boundaries, deduplicate event IDs, and acknowledge after durable acceptance.</p>
+</li>
+<li><p>A webhook timeout can cause redelivery even after the event was processed.</p>
+</li>
+</ul>
+<p>Authentication proves a principal&#39;s identity, typically through validated tokens or sessions.</p>
+<ul>
+<li>Verify signature, expected issuer and audience, expiration, and applicable key rotation.</li>
+<li>Authorization decides whether that principal may act on a specific resource.</li>
+<li>A valid token is not permission to read every document.</li>
+<li>Derive tenant context from trusted identity, then authorize at the data/effect boundary; route-level checks alone are easy to bypass through a new background worker.</li>
+</ul>
+<p>Distinguish 401-style missing/invalid authentication from 403-style denied authority according to the API contract, while avoiding disclosures that reveal whether confidential resources exist.</p>
+<ul>
+<li>Logs should preserve an internal reason without exposing credentials.</li>
+<li>Object-level checks prevent a user from modifying a URL&#39;s document ID to access another tenant&#39;s record.</li>
+<li>Centralize policy decisions enough to be consistent, but retain enforcement where resources are fetched or effects occur.</li>
+</ul>
+<p>Connection pools limit simultaneous database or HTTP connections.</p>
+<ul>
+<li>Acquire resources late, release them reliably, and avoid holding database transactions while waiting for a long model request.</li>
+<li>A connection leak can make every later request hang.</li>
+<li>A synchronous network SDK called directly inside an async route blocks the event-loop thread; unrelated requests cannot progress during that wait.</li>
+<li>Use an async implementation or isolate blocking work in a bounded executor.</li>
+<li>CPU-heavy parsing may require a separate process or worker depending on the workload.</li>
+</ul>
+<h2 id="section-63">19.2 Transactions, isolation, and idempotency</h2>
+<p>A database transaction groups operations that should commit or abort together.</p>
+<ul>
+<li>Atomicity protects against partial local commits; isolation determines how concurrent transactions observe one another; durability concerns committed data surviving supported failures.</li>
+<li>A transaction in one database does not atomically include an unrelated model provider or email service.</li>
+<li>Design the external boundary explicitly.</li>
+</ul>
+<p>Suppose a draft job requires both a job row and an event announcing it.</p>
+<ul>
+<li>Writing the row, then publishing an event can lose the event if the process crashes between them.</li>
+<li>Publishing first can announce a job that never commits.</li>
+<li>A transactional outbox writes the job and an outbox event in one database transaction.</li>
+<li>A dispatcher later publishes the event, marking progress durably.</li>
+<li>Because publishing and marking are not one transaction with the broker, delivery can repeat; consumers must tolerate duplicates.</li>
+</ul>
+<pre><code class="language-sql">BEGIN;
+INSERT INTO draft_jobs (job_id, tenant_id, status)
+VALUES (&#39;job-17&#39;, &#39;tenant-a&#39;, &#39;pending&#39;);
+INSERT INTO outbox (event_id, job_id, event_type)
+VALUES (&#39;event-17&#39;, &#39;job-17&#39;, &#39;draft_requested&#39;);
+COMMIT;
+</code></pre>
+<p>The IDs in this teaching example would be generated and validated by the application.</p>
+<ul>
+<li>Use bound parameters rather than constructing SQL from untrusted strings.</li>
+<li>Unique constraints are concurrency controls, not merely documentation.</li>
+<li>A check-then-insert sequence can race: two workers both see no job and both insert.</li>
+<li>A unique key or conditional write resolves the invariant at the database boundary.</li>
+</ul>
+<p>Read committed can expose different committed data to successive statements.</p>
+<ul>
+<li>Repeatable-read/snapshot designs maintain a stable snapshot but can permit anomalies involving multiple rows.</li>
+<li>Serializable execution prevents results inconsistent with some serial ordering, potentially aborting conflicting transactions.</li>
+<li>PostgreSQL&#39;s concrete behavior differs from simplified standard tables; applications must retry whole aborted transactions when appropriate. <a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL transaction isolation</a>.</li>
+</ul>
+<p>Optimistic locking uses a version check: update a workflow where <code>version=7</code>, set <code>version=8</code>, then verify one row changed.</p>
+<ul>
+<li>If another worker advanced it first, reconcile instead of overwriting.</li>
+<li>Pessimistic locking obtains a lock before modifying shared state, reducing conflicts while adding contention and deadlock risk.</li>
+<li>Keep locks short and order acquisitions consistently.</li>
+<li>Neither strategy rescues a poorly defined invariant.</li>
+</ul>
+<p>An idempotency key identifies one logical effect across delivery attempts.</p>
+<ul>
+<li>Store key, principal/tenant scope, normalized request hash, state, and result durably.</li>
+<li>If the same key arrives with a different payload, reject it.</li>
+<li>If an operation is in progress, return an in-progress contract or wait within a defined bound.</li>
+<li>If a response is lost after commit, return the recorded result.</li>
+<li>An in-memory dictionary cannot provide cross-process or restart-safe deduplication.</li>
+</ul>
+<p>Read-after-write, eventual, and stronger consistency choices should follow invariants.</p>
+<ul>
+<li>A recommendation cache may accept short staleness; revocation and monetary effects often need stricter guarantees.</li>
+<li>&quot;Strong consistency&quot; does not mean every replica physically has identical bytes at all instants.</li>
+<li>Define observable guarantees such as linearizable reads or transaction serialization.</li>
+<li>Eventual convergence without conflicts or retained history assumptions is also not automatic.</li>
+<li>Record the exact version of evidence and model used even when replicas run different deployment versions during a canary.</li>
+</ul>
+<h2 id="section-124">19.3 Architecture and asynchronous work</h2>
+<p>A modular monolith separates business modules within one deployment.</p>
+<ul>
+<li>Microservices separate deployable services and network boundaries.</li>
+<li>Independent scale, ownership, security isolation, and deployment cadence can justify services; network latency, partial failures, tracing, and distributed state are their costs.</li>
+<li>There is no team-count threshold that makes either architecture correct.</li>
+<li>Begin with boundaries and invariants; extract a component when a concrete requirement warrants it.</li>
+</ul>
+<p>Event-driven systems let consumers react to facts such as <code>document_ingested</code>.</p>
+<ul>
+<li>A command requests an action, such as <code>generate_draft</code>; an event states an observed occurrence.</li>
+<li>Mixing them can create ambiguity about who may reject a task.</li>
+<li>Message queues buffer work and decouple producers from workers, but a durable queue is finite in storage and latency budget.</li>
+<li>A backlog is delayed work, not free capacity.</li>
+</ul>
+<p>For queue-based inference, the API validates and authorizes a request, stores a durable job, and returns a job ID.</p>
+<ul>
+<li>A worker claims it with a lease, runs bounded inference, stores output, and updates status.</li>
+<li>Leases expire so crashed workers do not block jobs forever.</li>
+<li>A second worker may claim the job after lease expiry while the first is still running, so version checks and idempotent effects remain necessary.</li>
+<li>Acknowledgment timing determines whether loss or duplicates are possible under crash conditions.</li>
+</ul>
+<p>Poison messages repeatedly fail because of invalid data or a deterministic bug.</p>
+<ul>
+<li>Limit attempts, preserve diagnostic context, and route to a dead-letter or quarantine process with an owner.</li>
+<li>Redriving messages is an operational action: repair the root cause and preserve original IDs.</li>
+<li>Unbounded retry loops can make a single malformed document consume the entire worker fleet.</li>
+</ul>
+<p>Batch inference runs bounded datasets according to an offline latency allowance.</p>
+<ul>
+<li>Online inference serves interactive requests under a response deadline.</li>
+<li>Stream processing handles continuous events and may maintain state or event-time windows.</li>
+<li>Token streaming exposes partial model output to a user and is a different use of the word streaming.</li>
+<li>Name which kind you mean in architecture reviews.</li>
+<li>Queueing can support any of these patterns; it is not itself a model inference algorithm.</li>
+</ul>
+<h2 id="section-161">19.4 Bounded concurrency, deadlines, and cancellation</h2>
+<p>Concurrency allows independent work to overlap.</p>
+<ul>
+<li>Parallelism executes work simultaneously on separate compute resources.</li>
+<li>Async I/O improves utilization during waits, but does not make model computation or parsing intrinsically faster.</li>
+<li>Limits should protect every scarce resource: input bytes, tasks, queue depth, database connections, provider requests, GPU memory, and output tokens.</li>
+</ul>
+<p>A rate limiter caps admitted work over time, often per tenant or API key.</p>
+<ul>
+<li>A token bucket replenishes tokens at a fixed rate and allows a bounded burst.</li>
+<li>A concurrency limiter caps work currently in flight.</li>
+<li>They solve different problems: ten requests per second can still create hundreds of in-flight operations if each takes a minute.</li>
+<li>Backpressure makes an overloaded downstream stage slow or reject its producers instead of accepting unbounded buffering.</li>
+</ul>
+<pre><code class="language-python">import asyncio
+
+async def run_batch(items, operation, *, workers=4, queue_size=8):
+    queue = asyncio.Queue(maxsize=queue_size)
+    results = []
+
+    async def consume():
+        while True:
+            item = await queue.get()
+            try:
+                if item is None:
+                    return
+                async with asyncio.timeout(5):
+                    results.append(await operation(item))
+            finally:
+                queue.task_done()
+
+    async with asyncio.TaskGroup() as group:
+        for _ in range(workers):
+            group.create_task(consume())
+        for item in items:
+            await queue.put(item)
+        for _ in range(workers):
+            await queue.put(None)
+    return results
+</code></pre>
+<p>This Python 3.11+ example creates a fixed worker count and a bounded queue.</p>
+<ul>
+<li>TaskGroup cancels sibling tasks on an unhandled failure and waits for cleanup.</li>
+<li>Results follow completion order; preserve input IDs if ordering matters.</li>
+<li>None is reserved as a stop marker, so it cannot be a legitimate item.</li>
+<li>Results still accumulate without bound for huge inputs; write to a bounded sink for production-scale processing.</li>
+<li>A five-second per-item timeout is illustrative and does not represent the overall request deadline. <a href="https://docs.python.org/3/library/asyncio-task.html">Python task and timeout semantics</a>.</li>
+</ul>
+<p>A deadline is the latest acceptable completion time.</p>
+<ul>
+<li>Each stage receives the remaining budget rather than a fresh full timeout.</li>
+<li>Reserve time for validation and response cleanup.</li>
+<li>Use a monotonic clock for elapsed-time decisions within a process.</li>
+<li>Across machines, propagate duration/deadline carefully because wall-clock skew can distort absolute timestamps.</li>
+</ul>
+<p>Cancellation is a request to stop work and release owned resources.</p>
+<ul>
+<li>In async code it is delivered through cancellation exceptions at appropriate points; <code>finally</code> cleanup still matters.</li>
+<li>Do not catch broad exceptions and silently convert cancellation into success.</li>
+<li>A remote operation may continue after the client cancels.</li>
+<li>For writes, reconcile outcome; for paid inference, attempt cancellation but account for consumption already incurred.</li>
+<li>Timeouts are an uncertainty boundary, not proof that nothing happened.</li>
+</ul>
+<h2 id="section-227">19.5 Resilience, caching, and load distribution</h2>
+<p>Retries should target classified transient failures within a budget, with exponential backoff and jitter.</p>
+<ul>
+<li>Rate-limit responses may provide server guidance, but retry timing still must respect the caller&#39;s deadline.</li>
+<li>Permanent validation and authorization failures should not be retried.</li>
+<li>Separate connect timeout, read timeout, and overall deadline when diagnosing a slow dependency.</li>
+</ul>
+<p>Circuit breakers track failures and temporarily reject calls to an unhealthy dependency.</p>
+<ul>
+<li>Closed permits normal traffic, open fails quickly, and half-open permits controlled probes.</li>
+<li>State can be per process or coordinated; both have trade-offs.</li>
+<li>A breaker should classify failures so user input errors do not mark a healthy service unavailable.</li>
+<li>Bulkheads isolate pools so a slow document parser does not exhaust all model-client slots.</li>
+</ul>
+<p>Fault tolerance describes behavior under specified failures; high availability is a measured service property against an objective.</p>
+<ul>
+<li>Replicas, failover, health checks, and multiple zones help only if common dependencies do not fail together.</li>
+<li>Readiness determines whether an instance should receive traffic; liveness determines whether restart may recover it.</li>
+<li>Marking every database outage as application liveness failure can restart all replicas and make recovery worse.</li>
+</ul>
+<p>Load balancing distributes admitted work among eligible replicas.</p>
+<ul>
+<li>Round robin is simple; least-active approaches may suit uneven durations; token/work-aware routing may suit language models.</li>
+<li>Sticky routing can reuse local caches but creates hotspots and weakens failover if state is only local.</li>
+<li>Horizontal scaling adds replicas, but throughput may be limited by shared databases, GPU memory, interconnects, or external quotas.</li>
+<li>Benchmark the end-to-end system instead of assuming linear gains.</li>
+</ul>
+<p>Caching reuses results under an explicit validity contract.</p>
+<ul>
+<li>Key by all behavior-changing inputs: tenant/access scope where required, model and prompt versions, evidence versions, normalized query, and decoding settings.</li>
+<li>A cache hit containing a revoked source must not bypass authorization.</li>
+<li>TTL bounds one kind of staleness; event invalidation depends on reliable delivery and race handling.</li>
+<li>LRU eviction manages capacity, not freshness.</li>
+</ul>
+<p>Cache stampedes occur when many requests miss the same expired entry.</p>
+<ul>
+<li>Single-flight coordination can combine concurrent recomputation, while stale-while-revalidate may help when permitted.</li>
+<li>Negative caching can avoid repeated absent-resource lookups but must not conceal newly created content too long.</li>
+<li>Write-through and write-back have their own ordering and failure semantics; they do not provide automatic atomicity with a separate database.</li>
+<li>Measure hit benefit against invalidation complexity and security constraints.</li>
+</ul>
+<h2 id="section-269">19.6 Observation, SLOs, and capacity economics</h2>
+<p>Structured logs record discrete events with fields such as request ID, stage, model version, status, and duration.</p>
+<ul>
+<li>Metrics aggregate behavior: admitted requests, error counts, queue depth, latency histograms, and tokens.</li>
+<li>Traces connect spans across request dependencies, revealing where time was spent. These signals complement one another.</li>
+<li>Logs are not inherently reactive and metrics inherently proactive; usefulness depends on instrumentation and response processes.</li>
+</ul>
+<p>Avoid high-cardinality user IDs in general metrics labels.</p>
+<ul>
+<li>Use traces or restricted logs for per-request detail.</li>
+<li>Propagate trace context across queues without treating it as authorization.</li>
+<li>Redact secrets and minimize raw documents.</li>
+<li>An opaque model-provider request ID can help reconcile failures without storing every token.</li>
+</ul>
+<p>A service-level indicator is a measurement, such as fraction of eligible requests completed within a deadline.</p>
+<ul>
+<li>An SLO sets its target over a window.</li>
+<li>An error budget is the allowed failure fraction, not a license to knowingly create unacceptable harm.</li>
+<li>Define eligibility, exclusions, measurement point, and missing-data handling.</li>
+<li>For a 99.9% request success objective, 100000 eligible requests allow 100 failed requests; a time-based objective has a different denominator.</li>
+<li>Internal tools can still need SLOs when users depend on them.</li>
+</ul>
+<p>Capacity planning requires measured service curves.</p>
+<ul>
+<li>Little&#39;s law relates average in-flight work L, arrival rate lambda, and average time W through L=lambda*W under stable conditions.</li>
+<li>At 20 requests per second and two seconds average residence time, about 40 requests are in the system.</li>
+<li>This does not prove one replica sustains that rate: batching, limits, distribution of token lengths, and utilization determine actual capacity.</li>
+<li>Tail latency grows as queues approach saturation.</li>
+</ul>
+<p>For model serving, measure prompt tokens, output tokens, concurrent sequence count, KV memory, tokens per second, and time-to-first-token.</p>
+<ul>
+<li>A load test with ten-token answers does not establish capacity for thousand-token answers.</li>
+<li>Include bursts, retries, cancellation, long inputs, dependency failures, and one-replica loss.</li>
+<li>Headroom should reflect required failure tolerance and observed variability rather than a universal thirty percent rule.</li>
+</ul>
+<p>Multi-model serving routes to versions or task-specific models.</p>
+<ul>
+<li>Loading many weights into one host can exhaust memory; cold loading adds latency.</li>
+<li>A cost-aware architecture may batch nonurgent work, route easy queries to smaller models, reuse safe caches, and reject requests that exceed budgets.</li>
+<li>Compare cost per accepted task, including retries and human rework, rather than only cost per model invocation.</li>
+<li>An inexpensive unreliable answer can be the expensive option.</li>
+</ul>
+<h3 id="worked-database-race-one-approval-two-workers">Worked database race: one approval, two workers</h3>
+<p>The assistant has a private draft waiting for approval.</p>
+<ul>
+<li>Two workers receive the same approved event because delivery is at least once.</li>
+<li>Both read status <code>waiting</code>, send the publication request, and mark <code>published</code>.</li>
+<li>If the remote destination does not deduplicate, two external posts appear.</li>
+<li>A transaction around each worker&#39;s local status update does not help when both perform the external effect before competing on the database row.</li>
+</ul>
+<p>First bind the approval to draft version, content digest, destination, and approving principal.</p>
+<ul>
+<li>Next use a conditional transition from <code>waiting</code> to <code>publishing</code> with the expected row version.</li>
+<li>Only the successful worker owns the operation.</li>
+<li>It creates a durable effect intent with a stable external idempotency key.</li>
+<li>A second worker observes <code>publishing</code> and checks ownership/lease rather than creating a new effect.</li>
+<li>If the owner crashes, recovery reconciles the stable effect key before repeating anything.</li>
+</ul>
+<p>The external service may not support idempotency or status lookup.</p>
+<ul>
+<li>In that case the system cannot promise exactly-once publication under all network failures.</li>
+<li>A timeout must create an operational reconciliation task or require human confirmation of outcome.</li>
+<li>Choosing a service with an appropriate effect contract can be more important than adding orchestration code.</li>
+<li>State the remaining risk explicitly in the design record.</li>
+</ul>
+<p>A second race affects an invariant across rows: at least one reviewer must remain active.</p>
+<ul>
+<li>Two transactions each see two reviewers, deactivate their own reviewer, and commit under snapshot semantics.</li>
+<li>Every individual row update is valid, but together no active reviewer remains. This is write skew.</li>
+<li>Lock a shared invariant record, use a serializable approach with appropriate retries, or redesign the operation so the database enforces the invariant.</li>
+<li>&quot;We use transactions&quot; does not answer which anomaly is prevented.</li>
+</ul>
+<p>A third race affects document versions.</p>
+<ul>
+<li>A worker checks permission, then waits for inference while permission is revoked.</li>
+<li>Should the already-started answer be delivered?</li>
+<li>The answer depends on the chosen revocation contract.</li>
+<li>If delivery must reflect current access, recheck before exposing content and avoid streaming sensitive output before that check.</li>
+<li>If a bounded snapshot authorization is permitted, document and test its lifetime.</li>
+<li>Security and consistency decisions meet at this temporal boundary.</li>
+</ul>
+<h3 id="trace-one-requests-deadline-and-resources">Trace one request&#39;s deadline and resources</h3>
+<p>Suppose an interactive request has a three-second end-to-end deadline.</p>
+<ul>
+<li>Identity and validation use 100ms, retrieval 700ms, reranking 400ms, generation 1200ms, and final checking/serialization 200ms.</li>
+<li>The nominal path uses 2600ms, leaving 400ms for variability.</li>
+<li>If generation retries with a fresh three-second timeout after already spending 1200ms, the total contract is broken.</li>
+<li>Pass remaining budget and reserve required cleanup, rather than restarting the clock at each call.</li>
+</ul>
+<p>Async resource ownership can be tested with a fake operation that increments an active counter on entry and decrements in <code>finally</code>.</p>
+<ul>
+<li>Send cancellation during the awaited phase; the counter should return to zero.</li>
+<li>Then simulate a remote write that finishes despite cancellation and verify reconciliation runs. These are distinct tests.</li>
+<li>Resource cleanup alone does not establish side-effect cancellation.</li>
+</ul>
+<p>Use bounded admission before constructing expensive payloads.</p>
+<ul>
+<li>If a client uploads a huge file, rejecting only after reading and embedding it wastes memory and compute.</li>
+<li>Bound body size, document pages, parser time, token count, and queue slots at appropriate stages.</li>
+<li>Some uploads can be streamed to controlled storage; parsing later in a worker reduces interactive pressure.</li>
+<li>Admission should return actionable retry or asynchronous-job semantics rather than silently drop accepted work.</li>
+</ul>
+<h3 id="overload-and-retry-amplification-scenario">Overload and retry amplification scenario</h3>
+<p>A provider sustains 40 model calls per second.</p>
+<ul>
+<li>The service accepts 60 and retries every timeout twice.</li>
+<li>Under overload, effective offered traffic can exceed the original 60, worsening delays and producing more timeouts.</li>
+<li>Another layer&#39;s SDK retries can multiply the load further.</li>
+<li>Limit admission, honor server retry guidance within budgets, and allocate a finite retry budget.</li>
+<li>Retries are useful when failures are transient and capacity can recover; they are harmful when they continuously exceed the bottleneck.</li>
+</ul>
+<p>A circuit breaker should not open for every model refusal or bad request.</p>
+<ul>
+<li>Count availability failures that indicate the dependency is unhealthy, and observe latency as well as errors.</li>
+<li>Limit half-open probes so every replica does not simultaneously flood the recovering provider.</li>
+<li>A service fallback can answer from verified cached material or return an explicit unavailable status, depending on the task.</li>
+<li>A smaller model that fabricates more facts is not automatically a safe resilience mechanism.</li>
+</ul>
+<p>Backpressure can be waiting on a bounded queue, rejecting with a rate-limit contract, shedding optional work, or reducing producer throughput.</p>
+<ul>
+<li>Which is appropriate depends on caller expectations.</li>
+<li>Waiting indefinitely consumes resources and violates interactive deadlines.</li>
+<li>Durable job admission can tolerate longer processing delays if the API clearly returns pending status and supports cancellation.</li>
+<li>An admitted job requires ownership until completion or explicit failure.</li>
+</ul>
+<p>Isolation pools keep batch backfills from starving interactive inference.</p>
+<ul>
+<li>Separate priority queues and quotas can help, but starvation and fairness must be considered.</li>
+<li>A token-aware scheduler can estimate larger request cost, although estimates may be imperfect.</li>
+<li>Measure per-tenant accepted task completion, not only aggregate GPU utilization.</li>
+<li>A system can be efficiently busy while one customer receives no useful service.</li>
+</ul>
+<h3 id="observability-and-release-interpretation">Observability and release interpretation</h3>
+<p>A trace shows 200ms retrieval, 100ms reranking, and 800ms inference, but the user waited five seconds.</p>
+<ul>
+<li>Missing queue spans or proxy buffering can explain the gap.</li>
+<li>Instrument receipt, admission, execution start, first byte/token, validation, and completion at relevant boundaries.</li>
+<li>Propagate job/run IDs across queues and log the actual model, prompt, and source versions used.</li>
+<li>Trace timestamps from separate machines need clock consideration; durations measured locally can be more reliable.</li>
+</ul>
+<p>Metrics should distinguish invalid requests, denied requests, dependency failures, cancellations, validation rejections, and accepted completions.</p>
+<ul>
+<li>Counting all HTTP200s as success can hide invalid model answers.</li>
+<li>Conversely, an explicit access denial is correct service behavior and may belong outside the task-success SLI&#39;s eligible set if defined that way.</li>
+<li>Document denominator rules so teams do not improve dashboards merely by reclassifying failures.</li>
+</ul>
+<p>For canary deployments, route consistently enough to compare cohorts and attach version identifiers to every result.</p>
+<ul>
+<li>Check quality and reliability jointly: a new version may improve groundedness but double latency, or speed responses by omitting required validation.</li>
+<li>Model rollback should restore compatible prompts, schemas, retrieval config, and dependencies where those were jointly changed.</li>
+<li>A previous weight file alone may not reconstruct the prior behavior.</li>
+</ul>
+<h3 id="a-capacity-estimate-with-its-assumptions-exposed">A capacity estimate with its assumptions exposed</h3>
+<p>A host sustains fifty accepted short answers per second in a load test at the chosen latency objective.</p>
+<ul>
+<li>Two hosts might sustain close to one hundred only if the model provider, database, shared cache, and routing are not bottlenecks.</li>
+<li>Required capacity after one-host loss changes the replica decision: three hosts operating at thirty requests per second each can maintain ninety total only while all remain healthy; after a loss, two need to handle forty-five each, close to the measured bound.</li>
+<li>Tail variability and workload changes may require additional headroom.</li>
+</ul>
+<p>Rate limits can allocate fairness by requests, bytes, tokens, or predicted work.</p>
+<ul>
+<li>Equal request counts can be unfair when one tenant submits thousand-token jobs and another submits hundred-thousand-token jobs.</li>
+<li>Weighted admission can help but should avoid penalizing legitimate complex work without a usable alternative.</li>
+<li>Separate quotas from measured billing and provide a bounded asynchronous path for noninteractive work where appropriate.</li>
+</ul>
+<h3 id="distinguish-the-protection-mechanisms">Distinguish the protection mechanisms</h3>
+<table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>What it bounds or protects</th>
+<th>Does not establish</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rate limit</td>
+<td>Admitted work over time</td>
+<td>Maximum in-flight memory</td>
+</tr>
+<tr>
+<td>Concurrency limit</td>
+<td>Simultaneous active work</td>
+<td>Long-term throughput fairness</td>
+</tr>
+<tr>
+<td>Bounded queue</td>
+<td>Buffered pending work</td>
+<td>A short completion deadline</td>
+</tr>
+<tr>
+<td>Idempotency ledger</td>
+<td>Repeated logical effects</td>
+<td>Authorization or factual correctness</td>
+</tr>
+</tbody></table>
+<h2 id="19-7-review-and-practice">19.7 Review and practice</h2>
+<p><strong>Key ideas to retain.</strong></p>
+<ul>
+<li>Distributed work has uncertain outcomes.</li>
+<li>Local transactions protect local invariants; outboxes and idempotent consumers protect cross-boundary delivery.</li>
+<li>Bounded queues, rate limits, concurrency limits, and deadlines protect different resources.</li>
+</ul>
+<p><strong>Mental models.</strong></p>
+<ul>
+<li>Trace one request and every owned resource.</li>
+<li>Admit -&gt; execute within budget -&gt; commit effect -&gt; expose result -&gt; release resources.</li>
+<li>A timeout says the caller stopped waiting, not that the world stopped changing.</li>
+</ul>
+<p><strong>Common mistakes.</strong></p>
+<p>Blocking inside async routes, trusting a client-supplied tenant, holding transactions during inference, check-then-insert races, unbounded retries, and treating replicas as unlimited capacity.</p>
+<p><strong>Production implications.</strong></p>
+<ul>
+<li>Model quality and service reliability are separate acceptance dimensions.</li>
+<li>Observability should show stage-level latency and versions.</li>
+<li>A fallback must preserve authorization and state its quality limitations.</li>
+</ul>
+<p><strong>Questions you should be able to answer.</strong></p>
+<p>Which checks belong at the repository boundary?</p>
+<ul>
+<li>How does an outbox change crash behavior?</li>
+<li>Why can rate limits fail to protect concurrency?</li>
+<li>What resources survive a client disconnect?</li>
+<li>What does a cache key need for a versioned policy answer?</li>
+</ul>
+<p><strong>Practical exercises.</strong></p>
+<p>Build an API contract for asynchronous draft jobs.</p>
+<ul>
+<li>Simulate duplicate messages, two workers claiming one job, a commit followed by lost response, a revoked document in cache, and a cancelled provider call.</li>
+<li>Write a load-test plan with short and long outputs.</li>
+<li>For each failure, identify the invariant, observation, recovery owner, and finite bound.</li>
+</ul>
+<p><strong>Hints, after attempting.</strong></p>
+<ul>
+<li>Use unique operation IDs and conditional version updates.</li>
+<li>Record acknowledged versus committed states separately.</li>
+<li>Model latency alone excludes queue residence.</li>
+<li>Verify cleanup with a fake client that records open resources.</li>
+</ul>
+</article></main>
+</body>
+</html>

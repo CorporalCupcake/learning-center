@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graph Machine Learning · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; machine learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+      <a href="../../../index.html">Library</a>
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Graph Machine Learning</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-9">26.1 Graph theory fundamentals</a></li><li><a href="#section-22">26.2 Centrality measures</a></li><li><a href="#section-39">26.3 Community detection</a></li><li><a href="#section-50">26.4 Graph Convolutional Networks (GCN)</a></li><li><a href="#section-63">26.5 GraphSAGE</a></li><li><a href="#section-76">26.6 Graph Attention Networks (GAT)</a></li><li><a href="#section-92">26.7 Graph Transformers</a></li><li><a href="#section-102">26.8 Graph embeddings: Node2vec and DeepWalk</a></li><li><a href="#section-115">26.9 Link prediction</a></li><li><a href="#section-126">26.10 Node classification</a></li><li><a href="#section-146">26.11 Graph classification</a></li><li><a href="#section-159">26.12 Heterogeneous graphs</a></li><li><a href="#section-172">26.13 Temporal graphs</a></li><li><a href="#section-188">26.14 Fraud graphs</a></li><li><a href="#section-202">26.15 Knowledge graphs</a></li><li><a href="#section-215">26.16 Graph anomaly detection</a></li><li><a href="#section-227">26.17 Scalable graph sampling</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Prerequisites.</strong> Vectors and matrices, neural message aggregation, Model Evaluation, and database joins. Graph modeling is most useful when relationships carry information beyond independent rows.</p>
+<p><strong>Competence after this chapter.</strong> You can specify a graph schema, choose structural or learned features, recognize transductive versus inductive evaluation, and enforce time-safe neighborhood sampling.</p>
+<p>Think entity resolution -&gt; typed edges -&gt; time-valid snapshot -&gt; neighborhood -&gt; representation -&gt; task -&gt; accountable decision.</p>
+<h2 id="section-9">26.1 Graph theory fundamentals</h2>
+<p>A graph G=(V,E) describes entities and relations. Connected components group nodes linked by paths; directed graphs distinguish weak and strong connectivity.</p>
+<ul>
+<li><p>Edges can be directed or undirected, weighted or unweighted.</p>
+</li>
+<li><p>Edges may be directed, weighted, repeated, typed, or time-stamped; these choices are part of the domain model.</p>
+</li>
+<li><p>An adjacency matrix enables algebra, but a sparse adjacency list is often more economical.</p>
+</li>
+<li><p>A path&#39;s meaning depends on edge direction and relation semantics: sharing a phone number differs from transferring money.</p>
+</li>
+<li><p>Distinguish a missing edge from a confirmed absence.</p>
+</li>
+<li><p>Entity resolution errors merge unrelated entities or fragment one entity into many nodes, altering every downstream graph feature.</p>
+</li>
+<li><p>Define node and edge lifecycles and time availability before constructing neighborhoods.</p>
+</li>
+</ul>
+<h2 id="section-22">26.2 Centrality measures</h2>
+<p>Centrality assigns a score to each node reflecting its importance.</p>
+<ul>
+<li><strong>Degree centrality</strong>: count of edges.</li>
+<li><strong>Betweenness centrality</strong>: how often a node lies on shortest paths between other pairs-high scores mean the node is a bridge.</li>
+<li><strong>Eigenvector centrality</strong>: a node is important if it connects to other important nodes (recursive definition solved via eigenvalues).</li>
+<li><strong>PageRank</strong>: flow-based importance, originally Google&#39;s ranking algorithm.</li>
+</ul>
+<p>Degree counts immediate connectivity; eigenvector centrality rewards links to well-connected nodes; PageRank adds a random-jump model to stabilize a directed importance score; betweenness counts shortest-path brokerage.</p>
+<ul>
+<li>These measure structural importance under different assumptions, not moral importance or fraud probability.</li>
+<li>A high-degree payment processor is normal in one relation and suspicious in another.</li>
+<li>Normalize or stratify by entity type and age.</li>
+<li>Removing a node can change centrality throughout the graph.</li>
+<li>For a temporal detector, compute features from the graph that existed at the decision time, never from the complete future network.</li>
+</ul>
+<h2 id="section-39">26.3 Community detection</h2>
+<p>Community detection partitions dense or statistically related substructures.</p>
+<ul>
+<li>Modularity compares within-community edges with a degree-based null model, but has resolution limits and optimization instability.</li>
+<li>Label propagation uses neighbor labels and can collapse or vary across runs.</li>
+<li>Components and communities are not identical: one connected component can contain several communities.</li>
+<li>Domain interpretation requires edge semantics and negative examples.</li>
+<li>A fraud ring can connect to ordinary customers, so a community label is a lead for investigation, not a verdict.</li>
+<li>Test stability under edge perturbation and separate exploration from prospective classification.</li>
+</ul>
+<h2 id="section-50">26.4 Graph Convolutional Networks (GCN)</h2>
+<ul>
+<li>A GCN applies learned transformations to a node and its neighbors&#39; features, aggregating neighbor information via a sparse matrix multiply.</li>
+<li>The forward pass on node i is: h_i^(l+1) = sigma(W^(l) sum_{j in N(i) cup {i}} 1/sqrt(|N(j)| |N(i)|) h_j^(l)) where N(i) is the neighborhood, W is a learnable weight matrix, and sigma is an activation.</li>
+</ul>
+<p>A GCN layer mixes neighboring features using normalized adjacency: H_next = sigma(D_hat^(-1/2) A_hat D_hat^(-1/2) H W), where A_hat adds self-loops.</p>
+<ul>
+<li>Normalization controls scale; W transforms feature channels; sigma adds nonlinearity.</li>
+<li>Repetition enlarges the receptive field but can make node representations increasingly similar, called oversmoothing.</li>
+<li>Homophily - connected nodes having related labels - helps this mechanism, but does not hold for every graph.</li>
+<li>A bipartite customer-product graph has different semantics from a friendship graph.</li>
+<li>Inspect self-loops, normalization, direction, and isolated nodes before tuning layers.</li>
+</ul>
+<h2 id="section-63">26.5 GraphSAGE</h2>
+<ul>
+<li>Unlike GCN&#39;s global message passing, GraphSAGE samples k-hop neighborhoods stochastically, making it scalable and suitable for inductive (unseen node) tasks.</li>
+<li>The core idea: (1) Sample neighbors uniformly or by importance. (2) Aggregate neighbor embeddings (mean, LSTM, or pooling). (3) Combine aggregated neighbors with own embedding.</li>
+</ul>
+<p>GraphSAGE samples neighbors and aggregates their features with a shared function, which supports representation of unseen nodes through attributes and neighborhood structure.</p>
+<ul>
+<li>Sampling limits compute but introduces stochastic variance and may miss rare important relations.</li>
+<li>Fixed fanout grows multiplicatively across layers: 20 then 10 neighbors can request roughly 200 second-hop contributions per target before deduplication.</li>
+<li>Sampling weights and aggregation affect bias.</li>
+<li>Keep train/serve sampling consistent and make missing-neighbor behavior explicit.</li>
+<li>An inductive architecture does not automatically guarantee generalization to a new entity type or network regime.</li>
+</ul>
+<h2 id="section-76">26.6 Graph Attention Networks (GAT)</h2>
+<p>GAT replaces neighborhood aggregation with learned attention weights.</p>
+<ul>
+<li>Each node attends differently to each neighbor, allowing the model to learn which connections matter.</li>
+<li>The attention weight between node i and j is: alpha_ij = exp(LeakyReLU(a^T [Wh_i || Wh_j])) / sum_k exp(LeakyReLU(a^T [Wh_i || Wh_k])).</li>
+<li>Then aggregated output is sum_j alpha_ij W h_j.</li>
+</ul>
+<p>GAT computes attention weights on edges and forms a weighted neighbor combination.</p>
+<ul>
+<li>Attention lets the model vary contributions rather than use equal normalized weights, but the weights are not reliable explanations of a causal mechanism.</li>
+<li>High-degree hubs still create memory pressure.</li>
+<li>Softmax over a sampled neighborhood differs from softmax over all neighbors, so sampling changes the computation.</li>
+<li>Test permutation invariance by reordering a node&#39;s neighbors.</li>
+<li>Multihead attention provides several learned mixing functions; head count is a capacity and cost choice, not a guarantee that each head finds a distinct meaningful relation.</li>
+</ul>
+<h2 id="section-92">26.7 Graph Transformers</h2>
+<p>Graph transformers can combine local relational bias with broader interactions and structural position features.</p>
+<ul>
+<li>Ordinary token position has no canonical counterpart on an arbitrary graph, so shortest-path distances, Laplacian features, or relation encodings provide structure.</li>
+<li>Global attention may cost quadratic memory in node count, while restricted attention trades expressive reach for scalability.</li>
+<li>Positional encodings must respect graph symmetries or be justified when they break them.</li>
+<li>Compare with simpler message passing under the same information and compute budget.</li>
+<li>A model that reads edges across a temporal holdout can leak targets regardless of its architecture.</li>
+</ul>
+<h2 id="section-102">26.8 Graph embeddings: Node2vec and DeepWalk</h2>
+<ul>
+<li><strong>DeepWalk</strong> samples random walks and treats them like sentences in NLP: apply skip-gram (predict context nodes from a center node).</li>
+<li><strong>Node2vec</strong> uses biased random walks to capture both local structure and global roles.</li>
+</ul>
+<p>DeepWalk trains context-prediction embeddings on short random walks; node2vec biases transitions toward revisiting nearby nodes or exploring farther structure.</p>
+<ul>
+<li>The objective turns graph co-occurrence into vector similarity.</li>
+<li>Walk parameters define what counts as related, so the embedding encodes traversal policy as well as topology.</li>
+<li>Unseen nodes and changing edges require an update plan, and arbitrary vector rotations mean coordinates from separately trained runs are not directly comparable.</li>
+<li>Use downstream evaluation instead of reading semantic meanings into single dimensions.</li>
+<li>Embedding closeness is useful for retrieval but can reflect popularity and hub connectivity.</li>
+</ul>
+<h2 id="section-115">26.9 Link prediction</h2>
+<p>Link prediction scores possible future or missing edges.</p>
+<ul>
+<li>Randomly hiding edges is easier than predicting future interactions and may preserve shortcuts through related edges.</li>
+<li>Negative sampling must reflect the decision: a never-observed pair is not necessarily an impossible pair.</li>
+<li>Evaluate candidates available at a historical cutoff and exclude information from future edge creation.</li>
+<li>Symmetric dot products cannot represent direction without additional structure.</li>
+<li>Assess precision at the investigation or recommendation budget and performance for new nodes.</li>
+<li>Full ranking over all pairs may be computationally impossible; a candidate-generation stage changes the relevant evaluation population.</li>
+</ul>
+<h2 id="section-126">26.10 Node classification</h2>
+<p>Node classification predicts labels for entities using attributes and relations.</p>
+<ul>
+<li>Transductive evaluation includes the unlabeled test nodes&#39; graph structure at training time, while inductive evaluation holds out nodes or graphs entirely.</li>
+<li>Both are valid under different deployment contracts.</li>
+<li>Labels themselves must not flow across test boundaries through features or preprocessing.</li>
+<li>Compare an attribute-only classifier to quantify the graph&#39;s contribution.</li>
+<li>An unknown label is not a negative label; investigator selection can bias the labeled subset.</li>
+<li>Preserve a clear distinction between graph-observed nodes and label-observed nodes.</li>
+</ul>
+<h3 id="graph-evaluation-contracts">Graph evaluation contracts</h3>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Information allowed</th>
+<th>What it tests</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Transductive node classification</td>
+<td>Known unlabeled test-node structure under the stated design</td>
+<td>Labels for nodes already in the graph</td>
+</tr>
+<tr>
+<td>Inductive evaluation</td>
+<td>Held-out nodes or graphs</td>
+<td>Generalization to genuinely new entities</td>
+</tr>
+<tr>
+<td>Temporal replay</td>
+<td>Only records available by each cutoff</td>
+<td>Historical decision behavior</td>
+</tr>
+<tr>
+<td>Link prediction</td>
+<td>Candidate edges without target/future-edge leakage</td>
+<td>Missing or future relations under the defined candidate population</td>
+</tr>
+</tbody></table>
+<h2 id="section-146">26.11 Graph classification</h2>
+<p>Classify entire graphs (not nodes). Examples: is this molecule toxic? Is this social network robust? Approach: aggregate node embeddings to a graph-level representation (mean, max, readout layer), then classify. Differentiable pooling can learn hierarchical structure.</p>
+<p>Graph classification predicts one label for a whole structure, such as a molecular graph or a transaction subgraph.</p>
+<ul>
+<li>Pooling converts variable node counts to a fixed representation.</li>
+<li>Sum pooling preserves size information, mean pooling removes much of it, and attention pooling learns weights.</li>
+<li>If size is correlated with the target, inspect whether this is a useful mechanism or a dataset artifact.</li>
+<li>Permuting node order should not change output for the same graph.</li>
+<li>Split related graph families carefully and compare structural descriptors with learned pooling.</li>
+<li>A graph-level label does not identify which node caused the prediction.</li>
+</ul>
+<h2 id="section-159">26.12 Heterogeneous graphs</h2>
+<p>Heterogeneous graphs have multiple node and edge types (e.g., a knowledge graph: entities with type Person, Company, Location; edges of type WorksAt, FoundedIn). Methods must respect type constraints during aggregation.</p>
+<p>Heterogeneous graphs contain multiple node or relation types.</p>
+<ul>
+<li>A customer-to-account ownership relation should not share exactly the same transformation as an account-to-device login relation unless the design intentionally does so.</li>
+<li>Relation-specific message passing adds parameters; parameter sharing controls cost when many relations are rare.</li>
+<li>Type-aware negative sampling prevents impossible comparisons.</li>
+<li>Preserve direction and units of edge attributes.</li>
+<li>A newly added relation needs schema versioning, migration, and validation because it changes the model&#39;s available evidence.</li>
+<li>Sparse relation coverage can leave some nodes effectively unseen.</li>
+</ul>
+<h2 id="section-172">26.13 Temporal graphs</h2>
+<p>Temporal graphs add time to edges: each edge has a timestamp.</p>
+<ul>
+<li>Modeling requires special care: (a) recurrent architectures (RNN/GRU over time steps), (b) continuous-time models (neural ODEs), or (c) temporal walks.</li>
+<li>A full implementation needs a temporal dataset and careful batching.</li>
+</ul>
+<p>Temporal graphs represent event sequences or evolving snapshots.</p>
+<ul>
+<li>The graph at time t contains only information available by t, which may differ from event occurrence time because ingestion is delayed.</li>
+<li>Neighbor sampling must enforce this boundary at every hop.</li>
+<li>A node memory updated by future events contaminates an earlier prediction even when its explicit feature table looks clean.</li>
+<li>Evaluate chronologically and include new-node performance.</li>
+<li>Decide how late events update history and whether predictions are recomputed.</li>
+<li>Time encodings do not repair an incorrect snapshot contract.</li>
+</ul>
+<h2 id="section-188">26.14 Fraud graphs</h2>
+<p>Fraud detection on graphs models accounts/devices/IPs as nodes and transactions/logins as edges. Fraudsters form distinct patterns: fast propagation (money laundering ring), unusual temporal clustering, or cross-relational structure. Executable demos need large synthetic fraud datasets.</p>
+<p><strong>Approach:</strong> (1) Compute local and global features: degree, clustering coefficient, PageRank. (2) Detect anomalies: label nodes/edges as fraudulent if they deviate from normal distribution. (3) Train a GCN/GAT on labeled fraud/non-fraud examples; generalize to new accounts.</p>
+<p>Fraud graphs connect accounts, devices, merchants, transactions, and identifiers to detect coordinated behavior.</p>
+<ul>
+<li>Shared infrastructure may be legitimate: public networks and family devices create innocent overlap.</li>
+<li>Combine relation-specific graph features with transaction context and review evidence.</li>
+<li>Do not propagate one investigator&#39;s label indiscriminately through a whole component.</li>
+<li>Graph expansion can reveal sensitive associations, so access controls apply to traversal and explanations as well as raw tables.</li>
+<li>Real-time graph lookup must meet latency budgets, with a fallback when freshness or feature retrieval fails.</li>
+</ul>
+<h2 id="section-202">26.15 Knowledge graphs</h2>
+<p>A knowledge graph stores facts as (subject, predicate, object) triples: (Alice, WorksAt, TechCorp), (TechCorp, FoundedIn, 2010). Tasks: link prediction (complete missing triples), entity/relation classification, reasoning chains.</p>
+<p>A knowledge graph records typed factual claims and their provenance.</p>
+<ul>
+<li>A triple (subject, relation, object) is not automatically true; sources, validity intervals, confidence, and contradictory claims matter.</li>
+<li>Relation embeddings support completion, but a high completion score is a proposed claim rather than verified evidence.</li>
+<li>In retrieval applications, combine graph traversal with source passages and preserve citations.</li>
+<li>Entity disambiguation is often the hard part.</li>
+<li>Ontology changes can alter query semantics, so version relation definitions and validate inference rules.</li>
+<li>Use a graph when explicit relationships improve queries, not merely because the data has nouns.</li>
+</ul>
+<h2 id="section-215">26.16 Graph anomaly detection</h2>
+<p>Detect unusual nodes or edges. Approaches: (a) structural anomalies (outlier degree, clustering coefficient, or centrality), (b) isolation forest on node embeddings, (c) reconstruction error from an autoencoder, (d) graph-level anomalies (unusual community structure).</p>
+<p>Graph anomalies can concern an unusual node, edge, subgraph, or temporal change.</p>
+<ul>
+<li>Reconstruction-based methods score poor fit, while density or neighborhood methods score atypical structure.</li>
+<li>High error can arise from a new legitimate business model or a data ingestion failure.</li>
+<li>Evaluate false-positive concentration by entity type and neighborhood size.</li>
+<li>Without representative anomaly labels, use retrospective expert review and injected faults as implementation tests, clearly separating them from proven detection accuracy.</li>
+<li>Drift monitoring must distinguish changing graph size from changed behavior.</li>
+</ul>
+<h2 id="section-227">26.17 Scalable graph sampling</h2>
+<p>Training GNNs on billion-node graphs requires sampling: instead of computing all node neighbors at each layer, sample k neighbors uniformly or by importance.</p>
+<ul>
+<li>This reduces each layer&#39;s cost from O(n) to O(k), making minibatch training feasible.</li>
+<li>Trade-off: Sampling loses information (smaller receptive fields, noisier gradients), but enables inductive learning and billion-scale training.</li>
+</ul>
+<p>Scalable graph training separates target selection, neighbor sampling, feature retrieval, message passing, and parameter update.</p>
+<ul>
+<li>Neighbor sampling bounds local work; subgraph or cluster sampling reuses topology at the cost of changing the training estimator.</li>
+<li>Sparse matrices avoid storage of nonexistent edges but do not remove high-degree hotspots.</li>
+<li>Cache versioned features and monitor missingness, fanout, and staleness.</li>
+<li>A serving system may precompute embeddings, calculate them online, or use a hybrid; the choice trades freshness against latency and compute.</li>
+<li>Test the full sampled pipeline because a model tested on complete neighborhoods can behave differently in deployment.</li>
+</ul>
+<h2 id="26-18-worked-temporal-neighborhoods-and-sampling">26.18 Worked temporal neighborhoods and sampling</h2>
+<p>Consider a tiny directed payment graph.</p>
+<ul>
+<li>A pays B at event time 2 and the event is available at time 2.</li>
+<li>B pays C at event time 3, but the feed does not publish it until time 7.</li>
+<li>A pays D at time 6.</li>
+<li>At decision time 5, A&#39;s known outgoing neighbor is B.</li>
+<li>A two-hop traversal cannot legitimately reach C, even though C&#39;s transaction occurred before time 5, because that record was not yet available.</li>
+<li>Querying an eventually complete graph leaks the delayed feed.</li>
+</ul>
+<p>The code separates occurrence from availability and builds a cutoff graph.</p>
+<ul>
+<li>A historical replay must honor both fields.</li>
+<li>A business process may define event-time windows, but ingestion availability still bounds the evidence the system could have used.</li>
+<li>Store late-arrival policy and whether a past decision is recomputed or merely annotated with newly available evidence.</li>
+</ul>
+<p>Sampling introduces another boundary.</p>
+<ul>
+<li>If A has thousands of neighbors, a fixed fanout bounds the amount of evidence processed.</li>
+<li>Uniform sampling can miss rare meaningful edges; relation-stratified sampling may preserve more relevant information but changes the estimator and compute.</li>
+<li>Store the sampling rule and randomness when replay matters.</li>
+<li>Deduplicate repeated neighbors deliberately, because repeated transactions may carry volume information that a simple graph discards.</li>
+</ul>
+<p>Permutation invariance is a useful message-passing test.</p>
+<ul>
+<li>A mean aggregation should give the same result when neighbor order changes.</li>
+<li>It should also define what happens for an isolated node: zero vector, self-feature, or another documented fallback.</li>
+<li>A NaN from an empty mean can silently propagate through the network.</li>
+<li>In the code, an empty neighborhood returns zero only as a toy contract; a deployed model may instead preserve the node&#39;s own representation.</li>
+</ul>
+<p>Graph features often look powerful because they read the label through topology.</p>
+<ul>
+<li>For a link-prediction target, including the target edge while constructing degrees or neighborhoods is direct leakage.</li>
+<li>Including future edges elsewhere can create less obvious shortcuts.</li>
+<li>For node labels, a transductive design may permit test-node features and edges, but that differs from deployment on genuinely new nodes.</li>
+<li>State the information contract before measuring improvement.</li>
+</ul>
+<p>A practical graph audit starts with entity identity.</p>
+<ul>
+<li>Verify that a shared identifier does not merge unrelated people, then inspect relation direction, weights, timestamps, and duplication.</li>
+<li>Compare a row-based attribute baseline, hand-engineered structural features, and one message-passing model.</li>
+<li>If all improvements vanish when moving to historical snapshots, the original gain came from the evaluation design.</li>
+<li>If rare entities fail, inspect sampling and label coverage before increasing depth.</li>
+</ul>
+<p>Monitor serving freshness and missing-neighbor rates as separate metrics from model outputs.</p>
+<ul>
+<li>A precomputed embedding can become stale after a network change; online computation can fail under a hub&#39;s degree explosion.</li>
+<li>Hybrid serving offers a latency/freshness trade-off, but only an explicit fallback makes it reliable.</li>
+<li>Store the graph and feature version with each prediction so evidence paths can be reconstructed.</li>
+</ul>
+<pre><code class="language-python">events = [
+    (&#39;A&#39;, &#39;B&#39;, 2, 2),
+    (&#39;B&#39;, &#39;C&#39;, 3, 7),
+    (&#39;A&#39;, &#39;D&#39;, 6, 6),
+]
+
+def snapshot(cutoff):
+    adjacency = {}
+    for source, target, occurred, available in events:
+        if occurred &lt;= cutoff and available &lt;= cutoff:
+            adjacency.setdefault(source, []).append(target)
+    return adjacency
+
+def reachable(graph, root, depth):
+    seen, frontier = {root}, {root}
+    for _ in range(depth):
+        frontier = {v for u in frontier for v in graph.get(u, [])}-seen
+        seen.update(frontier)
+    return seen-{root}
+
+assert reachable(snapshot(5), &#39;A&#39;, 2) == {&#39;B&#39;}
+assert reachable(snapshot(7), &#39;A&#39;, 2) == {&#39;B&#39;, &#39;C&#39;, &#39;D&#39;}
+
+def aggregate(values):
+    return sum(values)/len(values) if values else 0.0
+
+assert aggregate([1.0, 2.0, 3.0]) == aggregate([3.0, 1.0, 2.0])
+assert aggregate([]) == 0.0
+print(&#39;Time-valid graph and aggregation checks passed.&#39;)
+</code></pre>
+<h2 id="26-19-review-and-practice">26.19 Review and practice</h2>
+<h3 id="key-ideas-to-retain">Key ideas to retain</h3>
+<p>A graph schema defines relation semantics, identity, direction, and time. Message passing transforms and aggregates neighbor evidence. Sampling changes available evidence and computation. Transductive and inductive evaluation answer different deployment questions.</p>
+<h3 id="mental-models">Mental models</h3>
+<p>A neighborhood is a time-valid query, not an eternal list. Graph expansion propagates both useful relationships and entity-resolution errors.</p>
+<h3 id="common-mistakes">Common mistakes</h3>
+<p>Reading future or late-arriving edges, retaining a target edge in link-prediction features, treating every shared identifier as identity, resetting temporal memory incorrectly, and measuring complete-graph inference while serving sampled neighborhoods.</p>
+<h3 id="production-implications">Production implications</h3>
+<p>Version snapshots, feature definitions, sampler, and embeddings. Monitor degree hotspots, freshness, missing neighbors, and isolated nodes. Evidence paths must remain inspectable within access permissions.</p>
+<h3 id="questions-i-should-be-able-to-answer">Questions I should be able to answer</h3>
+<ol>
+<li>What distinguishes event time from availability time in a historical graph?</li>
+<li>Why is node classification on known unlabeled nodes different from truly unseen nodes?</li>
+<li>What assumptions make GCN-style aggregation helpful?</li>
+<li>How can negative sampling make link prediction unrealistically easy?</li>
+<li>What should a mean aggregator do for an empty neighborhood?</li>
+</ol>
+<h3 id="practical-exercise">Practical exercise</h3>
+<p>Build a typed temporal account/device graph with a late-arriving edge and an entity-resolution false merge.</p>
+<ul>
+<li>Compare an attribute-only classifier, structural features, and one message-passing baseline under a historical cutoff.</li>
+<li>Vary fanout and demonstrate a rare-edge miss.</li>
+<li>Verify neighbor-order invariance and isolated-node behavior.</li>
+</ul>
+<h3 id="hints-read-after-attempting">Hints - read after attempting</h3>
+<p>Enforce cutoff at every hop. Keep feature and label availability separate. Preserve relation types when sampling; a giant legitimate hub is not automatically suspicious.</p>
+</article></main>
+</body>
+</html>

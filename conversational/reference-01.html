@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python and Software Engineering · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; machine learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+      <a href="../../../index.html">Library</a>
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Python and Software Engineering</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-9">2.1 OOP, type hints, and dataclasses</a></li><li><a href="#section-68">2.2 Functional programming: decorators and higher-order functions</a></li><li><a href="#section-81">2.3 Generators and iterators: memory-efficient iteration</a></li><li><a href="#section-107">2.4 Context managers: resource management</a></li><li><a href="#section-136">2.5 Async, multithreading, and concurrency</a></li><li><a href="#section-179">2.6 Multiprocessing</a></li><li><a href="#section-192">2.7 Packaging, virtual environments, and dependency management</a></li><li><a href="#section-204">2.8 Logging</a></li><li><a href="#section-217">2.9 Configuration management</a></li><li><a href="#section-225">2.10 Error handling: exceptions and recovery</a></li><li><a href="#section-234">2.11 Testing, mocking, and property-based testing</a></li><li><a href="#section-263">2.12 Profiling and performance optimization</a></li><li><a href="#section-283">2.14 Git, branching workflows, and code review</a></li><li><a href="#section-292">2.15 SOLID principles, design patterns, and dependency injection</a></li><li><a href="#section-307">2.16 Linux, shell, and process management</a></li><li><a href="#section-315">2.17 SSH, Make, and task runners</a></li><li><a href="#section-322">2.18 Regular expressions: pattern matching</a></li><li><a href="#section-331">2.19 Pre-commit hooks</a></li><li><a href="#section-339">2.20 Linting, formatting, and type checking</a></li><li><a href="#section-349">2.21 Floating-point arithmetic: representation and catastrophic cancellation</a></li><li><a href="#section-358">2.22 Overflow, underflow, and the log-sum-exp trick</a></li><li><a href="#section-370">2.23 Determinism and reproducible randomness</a></li><li><a href="#section-379">2.24 Data validation with Pydantic</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Prerequisites:</strong> Basic Python syntax and Chapter 1&#39;s decision contract.</p>
+<p><strong>Competence:</strong> Read unfamiliar code, define clear interfaces, manage resources and concurrent work, test failures, and diagnose numerical problems.</p>
+<p>Use this chapter as a practical reference. Detailed service, data, and deployment design follows in Parts IV-V.</p>
+<h2 id="section-9">2.1 OOP, type hints, and dataclasses</h2>
+<p>Use a class when state and behavior belong together; use a function for a stateless transformation.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Use</th>
+<th>Important limit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Class</td>
+<td>Own state and protect invariants</td>
+<td>Prefer composition over an unnecessary inheritance hierarchy</td>
+</tr>
+<tr>
+<td>Type hints</td>
+<td>Document contracts; support static checks</td>
+<td>They do not validate external data at runtime</td>
+</tr>
+<tr>
+<td>Dataclass</td>
+<td>Define value-like records with generated initialization and equality</td>
+<td>Mutable fields need a default factory; ordering is optional</td>
+</tr>
+<tr>
+<td>Protocol</td>
+<td>Describe a replaceable interface structurally</td>
+<td>A compatible signature does not prove correct behavior</td>
+</tr>
+</tbody></table>
+<pre><code class="language-python">from dataclasses import dataclass
+from typing import Protocol
+
+@dataclass(frozen=True)
+class Query:
+    text: str
+    employee_id: str
+
+class Retriever(Protocol):
+    def search(self, query: Query) -&gt; list[str]: ...
+
+class AssistanceService:
+    def __init__(self, retriever: Retriever):
+        self.retriever = retriever
+    def evidence(self, query: Query) -&gt; list[str]:
+        return self.retriever.search(query)
+</code></pre>
+<ul>
+<li>A real retriever and a fake can implement the same interface.</li>
+<li>The employee ID identifies a request; the retrieval implementation must still enforce permission.</li>
+</ul>
+<h3 id="identity-and-scope-two-common-bugs">Identity and scope: two common bugs</h3>
+<ul>
+<li>Assignment binds a name to an object; <code>is</code> tests identity, while <code>==</code> tests equality.</li>
+<li>A shallow copy shares nested mutable objects. A frozen dataclass does not recursively freeze its fields.</li>
+<li>Each function call creates a frame with local bindings and execution state. Lookup generally follows local, enclosing, global, and built-in scopes.</li>
+<li>Closures access enclosing bindings when called. Bind a loop value explicitly when each callback needs a snapshot.</li>
+</ul>
+<pre><code class="language-python">record = {&quot;tags&quot;: [&quot;policy&quot;]}
+alias = record
+shallow = record.copy()
+shallow[&quot;tags&quot;].append(&quot;reviewed&quot;)
+assert alias is record
+assert record[&quot;tags&quot;] == [&quot;policy&quot;, &quot;reviewed&quot;]
+
+callbacks = [lambda i=i: i for i in range(3)]
+assert [callback() for callback in callbacks] == [0, 1, 2]
+</code></pre>
+<p>The copied dictionary still shares <code>tags</code>; the callback default captures each integer separately.</p>
+<p>Python&#39;s data model connects operations to methods: iteration uses <code>__iter__</code>, indexing uses <code>__getitem__</code>, and context management uses <code>__enter__</code>/<code>__exit__</code>.</p>
+<ul>
+<li>Descriptors participate in attribute lookup; properties and bound methods use this mechanism.</li>
+<li>Multiple inheritance follows the method resolution order. Use it only when the cooperative initialization contract is clear.</li>
+</ul>
+<h2 id="section-68">2.2 Functional programming: decorators and higher-order functions</h2>
+<ul>
+<li><strong>Pure function:</strong> no external effects; the same inputs produce the same output.</li>
+<li><strong>Higher-order function:</strong> accepts or returns another function.</li>
+<li><strong>Decorator:</strong> wraps a function with shared behavior such as timing, caching, or validation.</li>
+</ul>
+<p>Prefer small transformations and explicit side effects. A named function or comprehension is often clearer than a complex lambda or map/filter chain.</p>
+<ul>
+<li>Cache keys must include everything affecting the result, including permission scope and document version.</li>
+<li>Preserve wrapper metadata with <code>functools.wraps</code>; measure elapsed time with a monotonic clock.</li>
+<li>An async wrapper must await the operation. Timing coroutine creation does not measure completed work.</li>
+<li>Keep important business policy visible rather than hiding it in decorators.</li>
+</ul>
+<h2 id="section-81">2.3 Generators and iterators: memory-efficient iteration</h2>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Behavior</th>
+<th>Choose when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>List</td>
+<td>Stores items; supports indexing and repeated traversal</td>
+<td>Data fits memory and needs reuse</td>
+</tr>
+<tr>
+<td>Iterable</td>
+<td>Can supply an iterator</td>
+<td>A consumer needs a traversal source</td>
+</tr>
+<tr>
+<td>Iterator/generator</td>
+<td>Holds traversal state; commonly single-use</td>
+<td>Stream or batch a large input</td>
+</tr>
+</tbody></table>
+<pre><code class="language-python">from itertools import islice
+
+def batches(records, size):
+    if size &lt;= 0:
+        raise ValueError(&quot;batch size must be positive&quot;)
+    iterator = iter(records)
+    while batch := list(islice(iterator, size)):
+        yield batch
+
+assert list(batches(iter([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]), 2)) == [
+    [&quot;a&quot;, &quot;b&quot;], [&quot;c&quot;]]
+</code></pre>
+<ul>
+<li><code>islice</code> consumes at most the batch size; memory includes that batch and any upstream retained state.</li>
+<li>Errors may appear during consumption. Define whether a bad record stops the job or is quarantined.</li>
+<li>The caller owns files and network connections. Early termination must still close them.</li>
+</ul>
+<h2 id="section-107">2.4 Context managers: resource management</h2>
+<p>Use <code>with</code> to pair acquisition with cleanup for files, locks, sessions, and temporary state.</p>
+<pre><code class="language-python">from contextlib import contextmanager
+
+@contextmanager
+def owned_resource(events):
+    events.append(&quot;acquire&quot;)
+    try:
+        yield events
+    finally:
+        events.append(&quot;release&quot;)
+
+history = []
+try:
+    with owned_resource(history):
+        raise ValueError(&quot;invalid record&quot;)
+except ValueError:
+    pass
+assert history == [&quot;acquire&quot;, &quot;release&quot;]
+</code></pre>
+<ul>
+<li><code>finally</code> releases the resource before the error propagates.</li>
+<li>A truthy <code>__exit__</code> return suppresses an exception; suppression must be deliberate.</li>
+<li>Closing a connection does not necessarily commit a transaction. Read the context manager&#39;s contract.</li>
+<li>Async context managers can await acquisition and cleanup. Ownership should match the request or job lifetime.</li>
+</ul>
+<h2 id="section-136">2.5 Async, multithreading, and concurrency</h2>
+<p>Concurrency lets operations make overlapping progress; parallelism executes them simultaneously.</p>
+<ul>
+<li>Calling <code>async def</code> creates a coroutine; awaiting or scheduling it starts execution.</li>
+<li>Tasks share an event loop and yield during supported waits. Blocking CPU work or a synchronous SDK can stall the loop.</li>
+<li>A timeout bounds one attempt; a deadline bounds the complete workflow. Retries must use the remaining budget.</li>
+<li>Cancellation should normally propagate; release resources in <code>finally</code>.</li>
+<li>A semaphore limits active work, not the memory used by unlimited waiting tasks. Use bounded queues and backpressure.</li>
+</ul>
+<pre><code class="language-python">import asyncio
+
+async def consume(queue, results):
+    while True:
+        item = await queue.get()
+        try:
+            if item is None:
+                return
+            await asyncio.sleep(0)  # stands in for nonblocking I/O
+            results.append(item.upper())
+        finally:
+            queue.task_done()
+
+async def run_pipeline(items):
+    queue = asyncio.Queue(maxsize=2)
+    results = []
+    async with asyncio.timeout(5):
+        async with asyncio.TaskGroup() as group:
+            group.create_task(consume(queue, results))
+            for item in items:
+                await queue.put(item)
+            await queue.put(None)
+            await queue.join()
+    return results
+</code></pre>
+<ul>
+<li>The queue holds at most two waiting items; a full queue pauses the producer.</li>
+<li><code>TaskGroup</code> owns the consumer; failures propagate. The timeout bounds the whole workflow.</li>
+<li><code>task_done()</code> runs even when the sentinel stops the consumer.</li>
+<li>In a script, call <code>asyncio.run</code>; inside a running event loop, await the coroutine.</li>
+<li>Replace the synthetic sleep with a nonblocking client operation; test overload, failure, and cancellation. <a href="https://docs.python.org/3/library/asyncio-task.html">Python task documentation</a></li>
+</ul>
+<h2 id="section-179">2.6 Multiprocessing</h2>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Suitable work</th>
+<th>Main cost or risk</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Async tasks</td>
+<td>Many waiting network operations</td>
+<td>Blocking calls stall the loop</td>
+</tr>
+<tr>
+<td>Threads</td>
+<td>Blocking I/O or suitable native kernels</td>
+<td>Shared-state races; runtime-dependent parallelism</td>
+</tr>
+<tr>
+<td>Processes</td>
+<td>Large, independent CPU tasks</td>
+<td>Startup, serialization, copies, and duplicated thread pools</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Workers need process-local clients; do not pass open connections as work descriptions.</li>
+<li>Guard the main entry point when required by the process start method.</li>
+<li>GIL-enabled CPython ordinarily runs one thread&#39;s Python bytecode at a time; native kernels may release the GIL.</li>
+<li>Optional free-threaded builds change that constraint, not the need for synchronization. Measure your actual runtime. <a href="https://docs.python.org/3/library/threading.html">Python threading documentation</a></li>
+</ul>
+<h2 id="section-192">2.7 Packaging, virtual environments, and dependency management</h2>
+<ul>
+<li>Declare the Python version, dependencies, entry points, and build configuration in the project&#39;s packaging files, commonly <code>pyproject.toml</code>.</li>
+<li>A virtual environment isolates Python packages; it does not reproduce drivers, the operating system, services, or data.</li>
+<li>Dependency declarations describe supported versions; a lockfile records the tested dependency graph. Follow the repository&#39;s uv or Poetry workflow.</li>
+<li>Upgrade deliberately, run checks, and build an immutable wheel when deployment needs one.</li>
+</ul>
+<p>An initial import executes module-level code and caches the module in <code>sys.modules</code>.</p>
+<ul>
+<li>Avoid starting workers, opening clients, or changing global logging during import.</li>
+<li>A notebook may retain stale module state after an edit; restart or reload deliberately.</li>
+</ul>
+<h2 id="section-204">2.8 Logging</h2>
+<p>Log an event name, timestamp, correlation/job ID, relevant version, duration, and outcome.</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Typical purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DEBUG</td>
+<td>Local diagnosis</td>
+</tr>
+<tr>
+<td>INFO</td>
+<td>Normal lifecycle events</td>
+</tr>
+<tr>
+<td>WARNING</td>
+<td>Recovered surprises</td>
+</tr>
+<tr>
+<td>ERROR</td>
+<td>Failed operations needing attention</td>
+</tr>
+</tbody></table>
+<p>Use logger configuration to control verbosity. Never log access tokens, passwords, unrestricted request bodies, or unnecessary personal data.</p>
+<h2 id="section-217">2.9 Configuration management</h2>
+<ul>
+<li>Keep configuration separate from application logic; load it once through a clear boundary.</li>
+<li>Validate types, ranges, required values, and incompatible combinations at startup.</li>
+<li>Document precedence among files, environment variables, and command-line flags.</li>
+<li>Keep secrets out of tracked files and logs. Record nonsecret configuration versions for reproducibility.</li>
+<li>Avoid silent defaults for settings that change safety or behavior.</li>
+</ul>
+<h2 id="section-225">2.10 Error handling: exceptions and recovery</h2>
+<p>Catch an error where you can recover, add context, translate it, or clean up.</p>
+<ul>
+<li>Catch narrow exception types; do not turn every failure into an empty result.</li>
+<li>Preserve the underlying cause when raising a domain error.</li>
+<li>Retry transient failures only, with a deadline and idempotency where effects may already have occurred.</li>
+<li>Cleanup does not imply success. Keep failure distinguishable from valid absence.</li>
+</ul>
+<h2 id="section-234">2.11 Testing, mocking, and property-based testing</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>What it establishes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unit</td>
+<td>A component&#39;s observable contract</td>
+</tr>
+<tr>
+<td>Integration</td>
+<td>Real adapter, serialization, authentication, or database behavior</td>
+</tr>
+<tr>
+<td>End-to-end</td>
+<td>A representative user journey</td>
+</tr>
+<tr>
+<td>Property-based</td>
+<td>An invariant across generated inputs</td>
+</tr>
+</tbody></table>
+<p>Use pytest assertions and fixtures for reproducible cases. Fakes implement deterministic behavior; mocks are useful for important interactions, not for asserting every internal call.</p>
+<pre><code class="language-python">class FakeRetriever:
+    def search(self, query):
+        if query.employee_id != &quot;allowed&quot;:
+            return []
+        return [&quot;Policy: reimburse approved travel.&quot;]
+
+def test_evidence_permissions():
+    service = AssistanceService(FakeRetriever())
+    assert service.evidence(Query(&quot;travel&quot;, &quot;blocked&quot;)) == []
+    assert service.evidence(Query(&quot;travel&quot;, &quot;allowed&quot;))
+</code></pre>
+<ul>
+<li>This tests the service&#39;s evidence result, not real identity verification. The real adapter needs integration tests.</li>
+<li>Add a distinct failure mode so unavailable search cannot masquerade as empty evidence.</li>
+<li>Useful properties: batching preserves order, normalization is idempotent, and unauthorized evidence never appears.</li>
+<li>Include empty, malformed, extreme, Unicode, and interrupted inputs.</li>
+</ul>
+<h2 id="section-263">2.12 Profiling and performance optimization</h2>
+<ol>
+<li>Define the target: latency, throughput, memory, or cost.</li>
+<li>Measure a representative baseline and break the path into queue wait, parsing, retrieval, model work, and serialization.</li>
+<li>Use <code>timeit</code> for a narrow comparison or <code>cProfile</code> for execution hotspots.</li>
+<li>Fix the largest measured bottleneck, remeasure, and stop when the requirement is met.</li>
+</ol>
+<p>Batching, fewer round trips, better algorithms, and fewer copies often matter most. Vectorization can also allocate large temporary arrays; measure memory as well as speed.</p>
+<h2 id="2-13-algorithm-optimization-and-big-o-analysis">2.13 Algorithm optimization and big-O analysis</h2>
+<table>
+<thead>
+<tr>
+<th>Growth</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>O(log n)</td>
+<td>Binary search</td>
+</tr>
+<tr>
+<td>O(n)</td>
+<td>One scan</td>
+</tr>
+<tr>
+<td>O(n log n)</td>
+<td>Efficient comparison sorting</td>
+</tr>
+<tr>
+<td>O(n²)</td>
+<td>Comparing every pair</td>
+</tr>
+</tbody></table>
+<p>Big-O flags scaling risks. Actual performance still depends on input size, constants, memory access, and the workload; verify improvements by measurement.</p>
+<h2 id="section-283">2.14 Git, branching workflows, and code review</h2>
+<ul>
+<li>Inspect status and contribution rules before editing. Make small, coherent commits with a reason for change.</li>
+<li><strong>Feature branches:</strong> isolate changes for review.</li>
+<li><strong>Trunk-based development:</strong> integrate frequently; flags may hide unfinished behavior.</li>
+<li><strong>Release branches:</strong> stabilize a release separately.</li>
+<li>Rebasing rewrites history; coordinate before rewriting shared commits.</li>
+<li>Review changed behavior, invariants, failures, tests, and operational effects. Let automated tools handle routine style.</li>
+</ul>
+<h2 id="section-292">2.15 SOLID principles, design patterns, and dependency injection</h2>
+<table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Practical question</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Single responsibility</td>
+<td>Does this component have one coherent reason to change?</td>
+</tr>
+<tr>
+<td>Open/closed</td>
+<td>Can behavior extend through a stable contract?</td>
+</tr>
+<tr>
+<td>Liskov substitution</td>
+<td>Can a replacement preserve the caller&#39;s expectations?</td>
+</tr>
+<tr>
+<td>Interface segregation</td>
+<td>Does each caller depend only on what it needs?</td>
+</tr>
+<tr>
+<td>Dependency inversion</td>
+<td>Does policy depend on a contract rather than a concrete adapter?</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Dependency injection:</strong> pass collaborators explicitly so tests can replace them.</li>
+<li><strong>Strategy:</strong> interchangeable behavior; <strong>Factory:</strong> construction; <strong>Observer:</strong> event notification. Singleton-like global state needs lifecycle and isolation care.</li>
+<li><strong>Clean architecture:</strong> keep domain rules separate from transport and persistence adapters.</li>
+<li>Add a boundary when it makes a real change local. Avoid interfaces, wrappers, and patterns that add indirection without a useful contract.</li>
+</ul>
+<h2 id="section-307">2.16 Linux, shell, and process management</h2>
+<ul>
+<li>Know paths, permissions, working directories, environment variables, process IDs, exit status, and signals.</li>
+<li>Quote shell arguments; validate paths before destructive operations.</li>
+<li>In Bash scripts, propagate failures deliberately. Pipelines and command substitution can change error behavior.</li>
+<li>Redirect output intentionally and inspect processes before terminating them.</li>
+<li>Never treat an untrusted string as executable shell code.</li>
+</ul>
+<h2 id="section-315">2.17 SSH, Make, and task runners</h2>
+<ul>
+<li>SSH authenticates remote access and protects transport. Verify host identity; protect keys and limit permissions.</li>
+<li>Remote development also needs a known runtime, repository state, and safe secret handling.</li>
+<li>Make or another task runner names repeatable commands: install, check, test, build, and run.</li>
+<li>Keep targets discoverable and reproducible; a task name alone does not make its underlying command safe.</li>
+</ul>
+<h2 id="section-322">2.18 Regular expressions: pattern matching</h2>
+<p>Use regex for a bounded text pattern; use a parser for structured syntax.</p>
+<ul>
+<li>Test anchors, escaping, Unicode, empty input, and near-matches.</li>
+<li>Raw strings reduce Python escaping confusion.</li>
+<li>Avoid ambiguous nested repetition on large or untrusted inputs; it can cause costly backtracking.</li>
+<li>Prefer an ordinary string operation when it expresses the rule more clearly.</li>
+</ul>
+<h2 id="section-331">2.19 Pre-commit hooks</h2>
+<p>Pre-commit runs selected checks before committing, such as formatting, linting, and secret detection.</p>
+<ul>
+<li>Keep hooks fast and pinned; inspect their changes before committing.</li>
+<li>Hooks can be bypassed. Required CI checks remain necessary.</li>
+<li>A passing hook validates only its configured checks, not complete application correctness.</li>
+</ul>
+<h2 id="section-339">2.20 Linting, formatting, and type checking</h2>
+<table>
+<thead>
+<tr>
+<th>Tool category</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ruff</td>
+<td>Linting; optionally formatting under the project&#39;s policy</td>
+</tr>
+<tr>
+<td>Black</td>
+<td>Consistent formatting</td>
+</tr>
+<tr>
+<td>mypy / pyright</td>
+<td>Static type checks</td>
+</tr>
+</tbody></table>
+<p>Follow one repository policy. These tools catch selected issues; they do not validate runtime data, model quality, permissions, or production behavior.</p>
+<h2 id="section-349">2.21 Floating-point arithmetic: representation and catastrophic cancellation</h2>
+<p>Floating-point numbers approximate many real values; rounding depends on magnitude and operation order. Numerical stability means avoiding unnecessary amplification of rounding error.</p>
+<ul>
+<li>Use tolerances justified by the calculation, not arbitrary exact equality.</li>
+<li>Subtracting nearly equal values can lose relative precision: catastrophic cancellation.</li>
+<li>Reorder or reformulate unstable expressions; increasing precision alone may not repair the algorithm.</li>
+<li>Check units, dtype, scaling, and expected error before blaming the model.</li>
+</ul>
+<h2 id="section-358">2.22 Overflow, underflow, and the log-sum-exp trick</h2>
+<p>For finite logits, use:</p>
+<p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>log</mi><mo>⁡</mo><munder><mo>∑</mo><mi>i</mi></munder><msup><mi>e</mi><msub><mi>z</mi><mi>i</mi></msub></msup><mo>=</mo><mi>m</mi><mo>+</mo><mi>log</mi><mo>⁡</mo><munder><mo>∑</mo><mi>i</mi></munder><msup><mi>e</mi><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi></mrow></msup><mo separator="true">,</mo><mspace width="2em"/><mi>m</mi><mo>=</mo><munder><mrow><mi>max</mi><mo>⁡</mo></mrow><mi>i</mi></munder><msub><mi>z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\log\sum_i e^{z_i}=m+\log\sum_i e^{z_i-m},\qquad m=\max_i z_i</annotation></semantics></math></span></p>
+<ul>
+<li>Shifting makes the largest exponential one and avoids overflow; tiny terms may underflow negligibly.</li>
+<li>Softmax uses the same shift because numerator and denominator share the factor <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>m</mi></msup></mrow><annotation encoding="application/x-tex">e^m</annotation></semantics></math></span>.</li>
+<li>Validate infinite inputs and fully masked rows separately. This identity does not make an invalid input meaningful.</li>
+</ul>
+<h2 id="section-370">2.23 Determinism and reproducible randomness</h2>
+<p>A seed initializes a pseudorandom stream; it does not guarantee identical execution.</p>
+<ul>
+<li>Reproducibility also depends on input ordering, worker scheduling, algorithms, hardware, and deterministic-kernel settings.</li>
+<li>Python, NumPy, and PyTorch use separate RNGs; configure each source you use. Prefer local generators to hidden consumption of one global stream.</li>
+<li>Save RNG state for exact resumption where supported.</li>
+<li>Version data and split policy. A seed cannot fix changing file order or leaked evaluation data.</li>
+</ul>
+<h2 id="section-379">2.24 Data validation with Pydantic</h2>
+<p>Use Pydantic at input boundaries such as APIs, configuration, and data pipelines.</p>
+<ul>
+<li>Choose coercion or strict validation deliberately.</li>
+<li>Validate ranges, sizes, required fields, and relationships, not just primitive types.</li>
+<li>Convert accepted input into domain values; keep transport error formatting outside business logic.</li>
+<li>Static type hints alone provide no runtime validation.</li>
+</ul>
+<h2 id="2-25-reading-and-safely-changing-an-unfamiliar-codebase">2.25 Reading and safely changing an unfamiliar codebase</h2>
+<ol>
+<li>Start at an executable entry point: CLI, application factory, worker, or training job.</li>
+<li>Trace one input through configuration, dependencies, validation, state, adapters, and output.</li>
+<li>Locate tests; reproduce one normal case and one failure.</li>
+<li>State the required before/after behavior and edit the boundary that owns it.</li>
+<li>Verify the regression, inspect the diff, and define recovery if the change fails.</li>
+</ol>
+<p>Check history, migrations, versions, and compatibility rules when a branch looks surprising. In an indexed repository, use its code-navigation tool before broad search.</p>
+<h2 id="2-26-review-and-deliberate-practice">2.26 Review and deliberate practice</h2>
+<p><strong>Remember:</strong> names reference objects; resources need owners; concurrent work needs bounds; interfaces expose contracts; tests establish behavior.</p>
+<h3 id="concept-checks">Concept checks</h3>
+<ol>
+<li>Why can a frozen dataclass contain mutable state?</li>
+<li>Why can a semaphore still permit excessive memory use?</li>
+<li>Why do mocks not replace adapter integration tests?</li>
+<li>Why does a seed not guarantee identical training?</li>
+</ol>
+<h3 id="practical-exercises">Practical exercises</h3>
+<ol>
+<li>Extend the fake retriever with empty and failed modes; distinguish them from denied access.</li>
+<li>Test the batcher for order, no duplication, a partial final batch, and early-stop cleanup.</li>
+<li>Trace an unfamiliar request path; propose one change with a reproducer and recovery plan.</li>
+<li>Implement log-sum-exp and compare it with a naive version on extreme logits.</li>
+</ol>
+<h3 id="exercise-hints">Exercise hints</h3>
+<ul>
+<li>Give the fake explicit result modes rather than catching every error.</li>
+<li>Place cleanup with the resource owner and test interrupted consumption.</li>
+<li>Follow constructed dependencies rather than guessing from file names.</li>
+<li>Subtract the maximum; define behavior for an entirely masked row.</li>
+</ul>
+</article></main>
+</body>
+</html>

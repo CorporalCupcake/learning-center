@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model Efficiency and Compression · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; machine learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+      <a href="../../../index.html">Library</a>
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Model Efficiency and Compression</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-17">22.1 Quantization: storage, arithmetic, and calibration</a></li><li><a href="#section-61">22.2 Pruning and usable sparsity</a></li><li><a href="#section-82">22.3 Distillation, low-rank factors, and sharing</a></li><li><a href="#section-131">22.4 Conditional compute, architecture search, and edge deployment</a></li><li><a href="#section-167">22.5 Measure the Pareto frontier and integrate the system</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Competence.</strong></p>
+<p>Compare compression candidates using measured quality, latency, memory, and cost on target hardware.</p>
+<p><strong>Prerequisites.</strong></p>
+<p>Neural objectives, optimization, tensor shapes, model serving, and GPU memory behavior.</p>
+<p>An efficient model is one that meets the task&#39;s requirements using fewer constrained resources.</p>
+<ul>
+<li>Smaller files, fewer parameters, fewer operations, and lower latency are different objectives.</li>
+<li>The document assistant may need a compact on-device classifier while its server needs higher throughput from a generator.</li>
+<li>Compression must be evaluated at the appropriate boundary, with no assumption that a synthetic demonstration proves a deployment benefit.</li>
+</ul>
+<h2 id="section-17">22.1 Quantization: storage, arithmetic, and calibration</h2>
+<p>Quantization represents numbers with a restricted set of values.</p>
+<ul>
+<li>For affine integer quantization, an approximate reconstruction is x_hat=s*(q-z), where s is a scale and z a zero point.</li>
+<li>Encoding computes round(x/s)+z and clips to the integer range.</li>
+<li>Clipping loses extreme values; rounding loses small distinctions.</li>
+<li>Per-tensor scaling is simple, while per-channel or per-group scaling can preserve heterogeneous distributions at additional metadata and implementation cost.</li>
+</ul>
+<pre><code class="language-python">import numpy as np
+
+def quantize_symmetric(values):
+    values = np.asarray(values, dtype=np.float32)
+    peak = float(np.max(np.abs(values)))
+    scale = peak / 127 if peak else 1.0
+    codes = np.clip(np.rint(values / scale), -127, 127).astype(np.int8)
+    restored = codes.astype(np.float32) * scale
+    return codes, scale, restored
+
+weights = np.array([-1.0, -0.1, 0.0, 0.3, 0.9], dtype=np.float32)
+codes, scale, restored = quantize_symmetric(weights)
+assert np.max(np.abs(restored - weights)) &lt;= scale / 2 + 1e-6
+</code></pre>
+<p>The assertion holds for this nonclipped example because the quantization step is scale and nearest rounding adds at most half a step.</p>
+<ul>
+<li>Metadata and actual serialized packing are absent.</li>
+<li>Storing int8 codes saves nominal weight bytes compared with float32; multiplying restored float32 arrays does not provide an integer inference speedup.</li>
+<li>Production kernels must support the chosen representation and shapes. <a href="https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html">ONNX Runtime quantization</a>.</li>
+</ul>
+<p>Post-training quantization, PTQ, transforms an already trained model, often calibrating activation ranges on representative data.</p>
+<ul>
+<li>A calibration set containing short English documents can miss outliers from long Arabic policies.</li>
+<li>Quantization-aware training, QAT, simulates quantization behavior during training, usually through fake-quantization operations and approximate gradients.</li>
+<li>This lets parameters adapt to restricted precision but requires training and careful export.</li>
+<li>PTQ is simpler when quality remains acceptable; QAT can help when sensitive layers or activations cause unacceptable losses.</li>
+</ul>
+<p>Weights-only quantization, activation quantization, and KV-cache quantization affect different memory and error paths.</p>
+<ul>
+<li>A weight-only scheme can reduce bandwidth while leaving arithmetic or intermediate activations at higher precision.</li>
+<li>A long-context workload dominated by KV storage may benefit little from further weight compression.</li>
+<li>Evaluate rare classifications, abstention, structured outputs, and multilingual behavior rather than only overall accuracy.</li>
+</ul>
+<h2 id="section-61">22.2 Pruning and usable sparsity</h2>
+<p>Unstructured pruning removes individual weights, often according to magnitude or estimated importance.</p>
+<ul>
+<li>Structured pruning removes whole channels, heads, blocks, or neurons.</li>
+<li>Zeroing a weight in a dense matrix preserves its dense shape and often preserves the same kernel work.</li>
+<li>To save storage or compute, the representation and runtime must exploit the sparsity or use a smaller structural shape.</li>
+</ul>
+<p>Sparsity is a proportion of zeros under a specified definition.</p>
+<ul>
+<li>Near-zero thresholds and exact zeros are different measurements.</li>
+<li>A layer with ninety percent irregular zeros may be slower than a dense layer if sparse indexing and gather operations dominate.</li>
+<li>Structured sparsity can be easier to accelerate but removes groups of parameters that may have useful interactions.</li>
+<li>Hardware-specific patterns such as fixed nonzero counts per group require exact layout support; arbitrary sparsity does not qualify automatically.</li>
+</ul>
+<p>Fine-tuning after pruning can recover quality, but recovery should use training data and evaluation should use untouched holdouts.</p>
+<ul>
+<li>Do not repeatedly prune based on the final test set.</li>
+<li>Track actual serialized size, peak resident memory, operations executed by the runtime, and task quality.</li>
+<li>A pruning mask itself adds state; exporting masks without compacting the model can increase rather than reduce artifact size.</li>
+</ul>
+<h2 id="section-82">22.3 Distillation, low-rank factors, and sharing</h2>
+<p>Knowledge distillation trains a student to reproduce teacher behavior.</p>
+<ul>
+<li>For classification, soften teacher and student logits with temperature T and minimize a divergence between their probability distributions, often combined with supervised cross-entropy.</li>
+<li>A T-squared scaling is commonly used to compensate gradient scale changes in the soft-target term.</li>
+<li>The coefficient balancing hard and soft labels is a hyperparameter, not a probability that the teacher is correct. <a href="https://arxiv.org/abs/1503.02531">Distillation paper</a>.</li>
+</ul>
+<p>Relative teacher probabilities can communicate similarity among classes: <code>travel_policy</code> and <code>expense_policy</code> may both receive substantial mass.</p>
+<ul>
+<li>Hard labels preserve only the winning class.</li>
+<li>The teacher can still encode harmful bias or mistakes, and generated labels can leak evaluation cases.</li>
+<li>Use separate student-development and final evaluation sets, and compare against a student trained directly on labels.</li>
+<li>For language-model distillation, teacher responses are a practical training artifact, but their validity, source rights, diversity, and refusal behavior require curation.</li>
+</ul>
+<p>Low-rank factorization approximates a matrix W [m,n] by U [m,r] and V [r,n].</p>
+<ul>
+<li>Original parameters mn become r*(m+n).</li>
+<li>With m=n=1024 and r=64, parameters fall from 1048576 to 131072.</li>
+<li>A two-stage multiplication may save arithmetic for suitable ranks but incurs extra launches or intermediate writes.</li>
+<li>An SVD truncation is optimal for certain matrix reconstruction norms; it is not automatically optimal for task loss or activation-weighted error.</li>
+<li>Fine-tune and evaluate the complete model.</li>
+</ul>
+<p>This differs from LoRA in Chapter 14.</p>
+<ul>
+<li>LoRA usually retains the original W and adds a low-rank update, so it reduces trainable adaptation parameters without necessarily compressing base inference weights.</li>
+<li>Replacing W with low-rank factors is compression.</li>
+<li>Merging an adapter into W can remove separate adapter operations, but the resulting matrix remains full-sized.</li>
+</ul>
+<p>Weight sharing ties parameters that serve related roles, such as an input embedding and output projection when architecture dimensions permit.</p>
+<ul>
+<li>Quantized weight clustering instead assigns values to shared centroids and stores indices.</li>
+<li>With k centroids, each index nominally needs log2(k) bits if efficient packing is supported, plus centroid storage and metadata.</li>
+<li>Error usually decreases as k increases; fewer centroids usually increase error.</li>
+<li>Reconstructing a dense matrix before inference may save download size without saving runtime memory.</li>
+</ul>
+<h3 id="match-compression-to-the-resource-constraint">Match compression to the resource constraint</h3>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>What changes?</th>
+<th>Needed for usable savings</th>
+<th>Quality check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Quantization</td>
+<td>Numeric representation</td>
+<td>Compatible precision and kernels</td>
+<td>Calibration coverage and sensitive outputs</td>
+</tr>
+<tr>
+<td>Structured pruning</td>
+<td>Layer dimensions or blocks</td>
+<td>A physically smaller exported computation</td>
+<td>Lost classes or features</td>
+</tr>
+<tr>
+<td>Unstructured pruning</td>
+<td>Individual connections</td>
+<td>Sparse representation and runtime support</td>
+<td>Task utility after removal</td>
+</tr>
+<tr>
+<td>Distillation</td>
+<td>Student model and training targets</td>
+<td>A validated smaller architecture</td>
+<td>Teacher errors and rare cases</td>
+</tr>
+<tr>
+<td>Low-rank factorization</td>
+<td>Matrix structure</td>
+<td>A useful rank and efficient execution</td>
+<td>End-to-end loss, beyond reconstruction</td>
+</tr>
+<tr>
+<td>Weight sharing</td>
+<td>Reused parameters or centroids</td>
+<td>Supported storage/execution scheme</td>
+<td>Information lost through tying or clustering</td>
+</tr>
+</tbody></table>
+<p>Nominal compression and measured serving benefit are separate results. Preserve both in the release record.</p>
+<h2 id="section-131">22.4 Conditional compute, architecture search, and edge deployment</h2>
+<p>Early-exit networks place prediction heads at intermediate layers.</p>
+<ul>
+<li>At inference, the system can stop when an earlier head meets an acceptance criterion; otherwise it continues.</li>
+<li>Higher confidence thresholds generally cause fewer early exits, not more.</li>
+<li>Confidence must be calibrated on the deployed distribution and should be combined with task requirements.</li>
+<li>Overconfident out-of-domain samples can exit incorrectly.</li>
+</ul>
+<p>Dynamic exits complicate batching because requests take different paths.</p>
+<ul>
+<li>A GPU batch may still run later layers for the remaining samples, with compaction overhead.</li>
+<li>The theoretical fraction of skipped layers is not measured speedup.</li>
+<li>Evaluate coverage, error by exit, calibration, tail latency, and worst-case latency.</li>
+<li>If a rare document category always needs the deepest head, the service must still support that bound.</li>
+</ul>
+<p>Neural architecture search explores a design space, using random search, evolutionary methods, surrogate optimization, or differentiable relaxations.</p>
+<ul>
+<li>The search objective can include measured target-device latency and quality constraints.</li>
+<li>Search compute and engineering complexity can exceed savings for a small stable workload; a strong known baseline is often enough.</li>
+<li>Proxy metrics such as FLOPs can misrank architectures when kernel support and memory access differ.</li>
+</ul>
+<p>Hardware-aware optimization profiles the actual target.</p>
+<ul>
+<li>CPUs, GPUs, and mobile accelerators have different memory hierarchies, supported operators, layouts, and precision modes.</li>
+<li>A model exported successfully can still fall back to slow host operators.</li>
+<li>Inspect operator placement and transfers.</li>
+<li>Conversion should test numerical equivalence within tolerances, expected input ranges, preprocessing, and postprocessing. <a href="https://onnxruntime.ai/docs/performance/">ONNX Runtime performance guidance</a>.</li>
+</ul>
+<p>On-device deployment reduces dependence on network connectivity and can reduce data transfer, but does not eliminate privacy risk.</p>
+<ul>
+<li>Local logs, caches, model extraction, device compromise, and telemetry remain relevant.</li>
+<li>Account for battery, thermal throttling, memory pressure from other applications, update delivery, and stale models.</li>
+<li>Server-generated models sent to devices must have a lifecycle for signing, rollback, and compatibility.</li>
+<li>Avoid assuming every on-device model requires quantization or every on-device task has a universal millisecond target.</li>
+</ul>
+<h2 id="section-167">22.5 Measure the Pareto frontier and integrate the system</h2>
+<p>An accuracy-latency-cost curve compares candidates under the same protocol.</p>
+<ul>
+<li>A candidate is Pareto-dominated if another is no worse on every relevant objective and better on at least one.</li>
+<li>Choose among nondominated candidates using actual requirements: minimum recall for escalation, p95 response time, memory budget, operating cost, and maintenance burden.</li>
+<li>Several dimensions may require more than a single two-axis chart; document constraints alongside the figure.</li>
+</ul>
+<p>Benchmark after warmup on target hardware.</p>
+<ul>
+<li>Use completed-work timing for GPU operations and measure input preprocessing, transfers, inference, postprocessing, and queueing separately.</li>
+<li>Hold token-length or batch distributions consistent, or explain changed workloads.</li>
+<li>Compare artifacts, runtime memory, steady-state throughput, cold-start latency, and energy where relevant.</li>
+<li>A tiny sample produces noisy results and may miss infrequent severe errors.</li>
+</ul>
+<p>Combine techniques carefully.</p>
+<ul>
+<li>Pruning followed by quantization can change activation ranges, so calibration should reflect the final structure.</li>
+<li>Distillation can create a smaller model that benefits from quantization, but benefits do not multiply automatically.</li>
+<li>Keep baseline and each intermediate artifact so you can attribute the quality or latency change.</li>
+<li>Deployment should retain a rollback path and monitoring for compressed-model failures.</li>
+</ul>
+<p><strong>Part V integration project.</strong> Extend the document service with durable ingestion, an authorized API, a bounded inference queue, versioned model artifacts, and operational dashboards.</p>
+<ul>
+<li>Compare a baseline and one compressed model.</li>
+<li>Inject worker restart after a committed result, missing document shards, provider timeout, and a traffic burst.</li>
+<li>Demonstrate duplicate-safe execution, complete checkpoints, cancellation cleanup, and an SLO defined by accepted task completion.</li>
+<li>Submit a design record explaining why a monolith or services, chosen infrastructure, model runtime, and compression method fit the measured workload.</li>
+</ul>
+<h3 id="worked-compression-decision-three-candidates">Worked compression decision: three candidates</h3>
+<p>The document classifier has a baseline recall of 0.96 for escalation cases, p95 latency of 80ms, and resident memory of 500MiB on its target device.</p>
+<ul>
+<li>Candidate A reduces the weight file by four times but uses dequantize-to-float operations at runtime, giving p95 of 85ms and resident memory of 480MiB.</li>
+<li>Candidate B physically removes channels and runs supported dense kernels, giving p95 of 55ms and memory of 320MiB but escalation recall of 0.88.</li>
+<li>Candidate C is a distilled model with p95 of 60ms, memory of 180MiB, and escalation recall of 0.95.</li>
+</ul>
+<p>These are illustrative decision values, not measured claims.</p>
+<ul>
+<li>If the acceptance constraint is escalation recall at least0.94 and p95 at most70ms, C qualifies, B fails quality, and A fails latency.</li>
+<li>C still needs uncertainty estimates, subgroup results, cold-start tests, and monitoring.</li>
+<li>Selecting the smallest file would have chosen A for the wrong reason; selecting the fastest would have chosen B despite an important error increase.</li>
+</ul>
+<p>Now introduce a language subgroup with only twenty evaluated cases.</p>
+<ul>
+<li>C&#39;s aggregate result can hide unacceptable performance there.</li>
+<li>Collect more representative evidence and examine confidence intervals rather than interpreting one rounded rate as certainty.</li>
+<li>An efficiency decision can be conditional on scope: use C for validated languages and retain the baseline elsewhere if routing itself is reliable and permitted.</li>
+<li>Record the conditional use boundary in the artifact metadata.</li>
+</ul>
+<h3 id="quantization-outliers-and-calibration-failure">Quantization outliers and calibration failure</h3>
+<p>A layer&#39;s weights mostly lie near zero, with one extreme magnitude.</p>
+<ul>
+<li>A single symmetric scale based on the maximum can allocate most integer values to a range rarely used, making small weights poorly resolved.</li>
+<li>Per-channel scaling or a calibrated clipping policy can improve representation, but clipping the outlier may remove a critical contribution.</li>
+<li>Compare reconstruction and task loss rather than assuming either preserving or clipping outliers is always right.</li>
+</ul>
+<p>Activation calibration requires the deployment input distribution.</p>
+<ul>
+<li>A calibration set missing long numeric tables may underestimate ranges used by those documents.</li>
+<li>Saturation then occurs during deployment even while average short-text validation looks fine.</li>
+<li>Log bounded diagnostics or inspect controlled samples to locate the sensitive operator, keeping personal content protected.</li>
+<li>Selective higher precision can sometimes recover quality without abandoning all compression.</li>
+</ul>
+<p>Quantization-aware training&#39;s fake quantizer simulates rounded/clipped values in forward computation while using an approximate gradient path.</p>
+<ul>
+<li>The final exported runtime must implement compatible scales, layouts, and operators.</li>
+<li>If training simulates one scheme and inference executes another, apparent QAT quality may not transfer.</li>
+<li>Test the exported artifact directly, not only the training module&#39;s evaluation mode.</li>
+</ul>
+<h3 id="low-rank-and-early-exit-debugging">Low-rank and early-exit debugging</h3>
+<p>A matrix can have a steep singular-value decay yet its small singular components matter for rare inputs.</p>
+<ul>
+<li>Truncating by matrix norm prioritizes average reconstruction under that norm.</li>
+<li>For task-aware compression, consider activation distributions and final behavior; test rare-class errors explicitly.</li>
+<li>If factorization adds two kernels with tiny inner rank, launch overhead or intermediate transfers can dominate on some devices.</li>
+<li>Count useful operations, but measure actual latency.</li>
+</ul>
+<p>An early-exit head declares high confidence on unfamiliar documents because softmax concentrates on one known class.</p>
+<ul>
+<li>Confidence is not evidence that the input belongs to the validated distribution.</li>
+<li>Add appropriate out-of-domain or uncertainty handling and evaluate exit-specific calibration.</li>
+<li>An exit policy also changes which examples reach deeper heads; performance measured only on the survivors describes a selected subset.</li>
+</ul>
+<p>Batch execution complicates expected speed.</p>
+<ul>
+<li>If ninety-nine easy examples exit after one layer but one hard example needs all layers, the runtime may process an increasingly small tail inefficiently.</li>
+<li>Compaction and regrouping can help but add overhead.</li>
+<li>An average saved-layer count is only a theoretical work estimate.</li>
+<li>Measure end-to-end latency and energy with realistic mixed batches.</li>
+</ul>
+<h3 id="review-a-misleading-benchmark">Review a misleading benchmark</h3>
+<p>A report compares a float model on CPU against a quantized model on GPU, using a batch of one for the former and thirty-two for the latter.</p>
+<ul>
+<li>It concludes compression created a twentyfold speedup.</li>
+<li>Hardware, batch, runtime, and workload all changed, so the claim is not attributable to compression.</li>
+<li>Re-run a controlled comparison on the target system, recording both latency per request and total throughput.</li>
+</ul>
+<p>A third report compares accuracy on a test set repeatedly used to select quantization scales and pruning ratios.</p>
+<ul>
+<li>Its reported final quality is optimistically biased by selection.</li>
+<li>Use a development set for tuning and a final held-out set for the release decision.</li>
+<li>Keep cases and timing protocols fixed enough for paired comparisons, and preserve artifacts so another engineer can inspect the difference.</li>
+</ul>
+<h3 id="compression-release-checklist-with-reasons">Compression release checklist with reasons</h3>
+<p>Before promotion, preserve the original artifact and describe the changed representation or structure.</p>
+<ul>
+<li>Record calibration/training data version, conversion tools, runtime, precision, input shapes, and target devices.</li>
+<li>Test the exported model against representative and boundary inputs.</li>
+<li>Verify that its serving wrapper uses the same preprocessing and label mapping; a conversion preserving logits can still be integrated incorrectly.</li>
+</ul>
+<p>Set monitoring for the acceptance constraint, not only average predictions.</p>
+<ul>
+<li>Escalation recall, structured-output validity, rare classes, languages, and out-of-domain behavior can change.</li>
+<li>If labels arrive slowly, maintain a sampled review path or suitable leading indicators.</li>
+<li>Do not let a fast compressed model silently expand beyond its validated population because its small footprint makes deployment convenient.</li>
+</ul>
+<p>Retain a compatible rollback and update mechanism.</p>
+<ul>
+<li>On-device models can remain on offline devices after a server rollback, so account for version skew and client support.</li>
+<li>A security-critical or policy-critical classifier may need an expiry/fallback contract.</li>
+<li>The release is complete when the system can detect unacceptable behavior and recover within its promised limits, not merely when a smaller file exists.</li>
+</ul>
+<h2 id="22-6-review-and-practice">22.6 Review and practice</h2>
+<p><strong>Key ideas to retain.</strong></p>
+<ul>
+<li>Quantization changes representation; pruning changes connectivity; distillation changes the trained model; factorization changes matrix structure.</li>
+<li>Runtime support determines whether nominal compression creates usable savings.</li>
+</ul>
+<p><strong>Mental models.</strong></p>
+<ul>
+<li>Identify the bottleneck -&gt; choose a mechanism -&gt; measure whole-task consequences -&gt; retain only acceptable candidates.</li>
+<li>Count storage, resident memory, and executed work separately.</li>
+</ul>
+<p><strong>Common mistakes.</strong></p>
+<p>Measuring zero counts as speedup, confusing LoRA with base-model compression, reversing early-exit threshold effects, and choosing a device from FLOPs alone.</p>
+<p><strong>Production implications.</strong></p>
+<ul>
+<li>Compression requires a new validated artifact and release decision.</li>
+<li>Long-tail quality, cold start, battery, and compatibility can matter more than headline size.</li>
+</ul>
+<p><strong>Questions you should be able to answer.</strong></p>
+<ul>
+<li>Why can an int8 file still use float computation?</li>
+<li>When does sparsity help?</li>
+<li>What information do soft targets contain?</li>
+<li>Why is matrix reconstruction error insufficient?</li>
+</ul>
+<p><strong>Practical exercises.</strong></p>
+<p>Implement the quantizer and test zeros and outliers. Estimate factorized parameter counts. Review a benchmark that times GPU launches without synchronization. Design a compression acceptance sheet with a rare-class constraint and an end-to-end latency budget.</p>
+<p><strong>Hints, after attempting.</strong></p>
+<ul>
+<li>Zero tensors need a safe scale.</li>
+<li>Add metadata to size estimates.</li>
+<li>Validate actual runtime operator support.</li>
+<li>Compare identical workloads and use paired quality cases.</li>
+</ul>
+</article></main>
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Problem Framing · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; machine learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+      <a href="../../../index.html">Library</a>
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Problem Framing</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-11">1.1 From a business concern to a decision contract</a></li><li><a href="#section-87">1.2 Choosing targets and respecting the decision moment</a></li><li><a href="#section-123">1.3 Feasibility is a chain of dependencies</a></li><li><a href="#section-157">1.4 Rules, baselines, and the minimum useful solution</a></li><li><a href="#section-190">1.5 Success criteria, proxies, and asymmetric costs</a></li><li><a href="#section-230">1.6 Build, buy, APIs, and time to value</a></li><li><a href="#section-260">1.7 Economics and a staged decision</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Prerequisites:</strong> Programming experience and willingness to ask operational questions before selecting a model. Mathematics, statistical evaluation, and implementation mechanisms follow in later chapters.</p>
+<p><strong>Competence:</strong> Turn an ambiguous request for AI into a decision contract; identify feasible data and action boundaries; compare a minimum useful system with its current baseline; and define evidence that would justify proceeding, changing direction, or stopping.</p>
+<p><strong>Why this matters:</strong> A technically correct predictor can optimize the wrong decision.</p>
+<ul>
+<li>Production competence begins with identifying whose action changes, which information is available at that moment, what errors cost, and whether the resulting system improves the workflow.</li>
+</ul>
+<h2 id="section-11">1.1 From a business concern to a decision contract</h2>
+<p>Suppose a collections manager says, &quot;We need AI to predict unpaid invoices.&quot; This statement names a technology and a phenomenon, but does not yet define a useful system.</p>
+<ul>
+<li>Ask what the manager can do differently: call a customer, send a reminder, change credit terms, escalate a dispute, or wait.</li>
+<li>Each action has a different cost and causal effect.</li>
+<li>Calling an invoice that will be paid tomorrow without intervention may waste scarce capacity.</li>
+<li>An invoice with high default risk may be uncollectible even after a call. Therefore ranking by default probability is not automatically the right policy.</li>
+</ul>
+<p>Turn the concern into a decision contract:</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Collections example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Collections team</td>
+</tr>
+<tr>
+<td>Moment</td>
+<td>Start of each working day</td>
+</tr>
+<tr>
+<td>Information</td>
+<td>Records already available</td>
+</tr>
+<tr>
+<td>Action</td>
+<td>Select overdue invoices for contact</td>
+</tr>
+<tr>
+<td>Capacity</td>
+<td>Up to the team&#39;s daily contact capacity</td>
+</tr>
+<tr>
+<td>Outcome</td>
+<td>Increase net recovered value</td>
+</tr>
+<tr>
+<td>Guardrail</td>
+<td>Avoid increasing inappropriate contacts</td>
+</tr>
+</tbody></table>
+<p>Three different questions now emerge.</p>
+<ul>
+<li>Prediction can support a decision, but does not identify intervention benefit by itself.</li>
+<li>A model of payment under historical policies may reproduce the effects of earlier contact decisions.</li>
+<li>For now, label the assumption explicitly rather than treating a risk score as proven incremental value.
+For a document-assistance API:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Document-assistance example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Request</td>
+<td>An employee asks a policy question</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>Evidence-linked information</td>
+</tr>
+<tr>
+<td>Authorization</td>
+<td>Use only documents the employee may read</td>
+</tr>
+<tr>
+<td>Missing evidence</td>
+<td>Define explicit unsupported-answer behavior</td>
+</tr>
+<tr>
+<td>Business goal</td>
+<td>Reduce search time</td>
+</tr>
+<tr>
+<td>Technical target</td>
+<td>Supported answers</td>
+</tr>
+<tr>
+<td>Action</td>
+<td>Employee uses the information</td>
+</tr>
+</tbody></table>
+<p>A contract should name the population and unit.</p>
+<ul>
+<li>Is one observation a customer, invoice, account-day, question, or document?</li>
+<li>A customer with five invoices should not accidentally receive five calls when contact policy allows one.</li>
+<li>Changing the unit changes label construction, feature aggregation, deduplication, evaluation, and the operational policy.</li>
+</ul>
+<h3 id="eliciting-requirements-instead-of-collecting-wishes">Eliciting requirements instead of collecting wishes</h3>
+<p>Requirements emerge from observation and concrete scenarios.</p>
+<ul>
+<li>Watch a user handle a normal case, a confusing case, and a failure.</li>
+<li>Ask where information arrives late, where users override existing rules, and which actions require approval.</li>
+<li>Interviewing only the sponsor can hide constraints known by operators, security staff, data owners, or downstream teams.</li>
+</ul>
+<p>Separate functional behavior from quality constraints.</p>
+<ul>
+<li>&quot;Return a source citation&quot; is functional.</li>
+<li>&quot;The cited source must be visible to the requesting employee&quot; is an authorization invariant.</li>
+<li>&quot;Complete within the service&#39;s agreed deadline&quot; is a performance constraint.</li>
+<li>&quot;Retain no sensitive query text in ordinary application logs&quot; is an information-handling requirement.</li>
+<li>Each should be testable; vague adjectives such as fast, accurate, and secure do not supply acceptance evidence.</li>
+</ul>
+<p>Use examples to resolve disagreement.</p>
+<ul>
+<li>For a question whose answer is spread across two policies, should the assistant combine them or escalate?</li>
+<li>For an invoice with an open dispute, should contact be suppressed regardless of risk?</li>
+<li>Put these cases into a small acceptance set.</li>
+</ul>
+<h3 id="three-questions-three-kinds-of-evidence">Three questions, three kinds of evidence</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Example</th>
+<th>Evidence needed</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Predictive</td>
+<td>Will this invoice be paid?</td>
+<td>A target, horizon, and honest validation</td>
+</tr>
+<tr>
+<td>Decision</td>
+<td>Which invoice should we contact?</td>
+<td>Capacity, eligibility, costs, and action policy</td>
+</tr>
+<tr>
+<td>Causal</td>
+<td>Does contacting improve recovery?</td>
+<td>A credible intervention or identification design</td>
+</tr>
+</tbody></table>
+<h2 id="section-87">1.2 Choosing targets and respecting the decision moment</h2>
+<p>A prediction target is the outcome used to train or evaluate a model.</p>
+<ul>
+<li>Define its event, horizon, observation rule, and availability delay.</li>
+<li>&quot;Default&quot; needs an operational definition: how overdue, whether partial payments count, how disputes are treated, and when the label becomes final.</li>
+<li>Changing the definition between historical training data and production monitoring makes performance uninterpretable.</li>
+</ul>
+<p>A feature is valid only if its value was available at the decision time.</p>
+<ul>
+<li>There are often two timestamps: when an event occurred and when the organization learned about it.</li>
+<li>A payment timestamp entered after the scoring moment cannot be used simply because the payment&#39;s event date is earlier.</li>
+<li>A point-in-time feature table must honor both clocks.</li>
+<li>This is the first appearance of leakage, which Chapter 4 treats in detail.</li>
+</ul>
+<p>Distinguish the supervised target from the business objective.</p>
+<ul>
+<li>A classifier can minimize prediction error while the business needs the greatest value among a limited number of actions.</li>
+<li>One candidate prioritization score is expected loss, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><msub><mi>L</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">p_i L_i</annotation></semantics></math></span>, where <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">p_i</annotation></semantics></math></span> is default probability and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">L_i</annotation></semantics></math></span> is loss if invoice <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span> defaults.</li>
+<li>This is appropriate only when the policy&#39;s benefit is sufficiently aligned with prevented loss.</li>
+<li>If recovery rates, contact effects, or collection costs differ substantially, those terms also matter.</li>
+</ul>
+<p>A more direct decision expression is expected incremental utility: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><mi>E</mi><mo stretchy="false">[</mo><msub><mi>V</mi><mi>i</mi></msub><mo>∣</mo><mi>d</mi><mi>o</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">]</mo><mo>−</mo><mi>E</mi><mo stretchy="false">[</mo><msub><mi>V</mi><mi>i</mi></msub><mo>∣</mo><mi>d</mi><mi>o</mi><mo stretchy="false">(</mo><msub><mi>a</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo separator="true">,</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">]</mo><mo>−</mo><msub><mi>C</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">U_i(a)=E[V_i\mid do(a),x_i]-E[V_i\mid do(a_0),x_i]-C_i(a)</annotation></semantics></math></span>.</p>
+<ul>
+<li>Here <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">V_i</annotation></semantics></math></span> is recovered value, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span> is a proposed contact action, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">a_0</annotation></semantics></math></span> is the baseline action, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_i</annotation></semantics></math></span> is available context, and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">C_i</annotation></semantics></math></span> is action cost.</li>
+<li>The notation <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>o</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">do(a)</annotation></semantics></math></span> emphasizes intervention rather than mere observation.</li>
+<li>Without a credible experimental or identification design, the two expectations are unknown causal quantities.</li>
+<li>Engineers can still start with a heuristic, but must describe its assumptions honestly.</li>
+</ul>
+<p>For a document assistant, targets can be decomposed into evidence retrieval, supported answer construction, citation correctness, permission compliance, and user task success.</p>
+<ul>
+<li>A single thumbs-up label combines all of these and hides failure causes.</li>
+<li>A user can like an answer that is unsupported.</li>
+<li>Another can dislike a correct answer because the source policy is inconvenient.</li>
+<li>Define task-level labels and diagnostic labels separately.</li>
+</ul>
+<h2 id="section-123">1.3 Feasibility is a chain of dependencies</h2>
+<p>Feasibility is more than having rows in a database.</p>
+<ul>
+<li>Trace the whole chain: source records -&gt; lawful and authorized access -&gt; reliable extraction -&gt; usable labels -&gt; point-in-time features -&gt; model or rule -&gt; integration -&gt; action -&gt; observed outcome.</li>
+<li>A missing link can block benefit even when offline modeling is straightforward.</li>
+</ul>
+<p>Assess data coverage by population, period, source, and outcome.</p>
+<ul>
+<li>Count mature labels rather than raw records.</li>
+<li>Recent invoices may not have completed their outcome horizon; labeling them as non-defaults biases the target.</li>
+<li>If only contacted invoices have reliable outcomes, the dataset reflects selection under historical policy.</li>
+<li>A larger biased sample does not remove that selection.</li>
+</ul>
+<p>Audit the measurement process.</p>
+<ul>
+<li>Are amounts stored consistently?</li>
+<li>Do currencies require conversion at a specified date?</li>
+<li>Did a policy change alter label meaning?</li>
+<li>Are users required to record overrides?</li>
+<li>Do documents carry effective dates and access metadata?</li>
+<li>Sample records with an operator to understand what fields mean rather than trusting a column name.</li>
+</ul>
+<p>Practical feasibility also includes latency, integration access, human capacity, ownership, and rollback.</p>
+<ul>
+<li>A model requiring a feature from a batch feed that arrives tomorrow cannot support today&#39;s real-time decision.</li>
+<li>An assistant that finds the right policy but cannot determine which version is effective may be unsafe for the intended task.</li>
+<li>A system that needs five minutes of manual review for every answer may move work rather than reduce it.</li>
+</ul>
+<p>Document what evidence is missing and the cheapest way to obtain it.</p>
+<ul>
+<li>A short labeling study, shadow scoring, or instrumented baseline can resolve uncertainty before investing in model development.</li>
+<li>Shadow scoring runs the proposed system without changing user actions; it tests operational readiness and prediction behavior but does not establish intervention benefit.</li>
+</ul>
+<h2 id="section-157">1.4 Rules, baselines, and the minimum useful solution</h2>
+<p>ML is useful when relevant regularities are learnable from available examples and the improvement is worth its complexity.</p>
+<ul>
+<li>Rules are often preferable when policy is deterministic, labels are scarce, errors require straightforward explanation, or the relevant behavior changes faster than retraining can keep up.</li>
+<li>An eligibility rule and a learned ranker can coexist: rules protect hard constraints; the model orders eligible cases.</li>
+</ul>
+<p>Begin with the current operating policy.</p>
+<ul>
+<li>It is the economically relevant baseline even if it is untidy.</li>
+<li>Add a transparent heuristic, such as amount times overdue days for eligible invoices.</li>
+<li>Add a trivial statistical baseline, such as predicting the historical event rate, to reveal whether an impressive-looking score actually learns useful signal.</li>
+<li>A random ranking can be a diagnostic reference, but it should not replace an existing competent workflow in the business comparison.</li>
+</ul>
+<p>Compare policies under the same capacity, eligibility, observation period, and cost accounting.</p>
+<ul>
+<li>If one policy is evaluated on fifty cases and another on a variable number, differences may reflect budget rather than ranking.</li>
+<li>If the simulation assumes every contacted invoice is recovered, it manufactures intervention benefit.</li>
+<li>A simulation can teach policy mechanics, but its assumptions are not evidence of real benefit.</li>
+</ul>
+<p>A minimum useful solution is the smallest complete workflow that improves a defined decision.</p>
+<ul>
+<li>For the assistant, it may answer one document category with citations and abstention, using an existing search index and a constrained response format.</li>
+<li>For collections, it may provide a daily ordered list with eligibility explanations, recorded overrides, and a baseline comparison.</li>
+<li>Both include measurement and recovery behavior; neither needs every possible feature.</li>
+</ul>
+<p>Define exclusions positively and concretely: eligible invoice types, supported languages, source systems, user roles, and action permissions.</p>
+<ul>
+<li>Record what occurs outside these boundaries.</li>
+<li>An assistant should return an unsupported-task response or route to an existing process; silent approximation expands scope without evidence.</li>
+</ul>
+<p>The scope statement should also define release evidence. A prototype that demonstrates one successful answer is not a pilot with representative tasks, nor a production service with support ownership. Name which stage is being built and what would allow progression.</p>
+<h2 id="section-190">1.5 Success criteria, proxies, and asymmetric costs</h2>
+<p>Metrics translate a goal into evidence, but every metric omits something.</p>
+<ul>
+<li>A prediction metric describes model behavior; an operational metric describes system behavior; a business metric describes value or harm.</li>
+<li>Use all three where relevant.</li>
+<li>For an assistant, supported-answer rate, deadline completion, and user time saved answer different questions.</li>
+<li>For collections, ranking quality, contact completion, and net recovery do the same.</li>
+</ul>
+<p>Define the numerator, denominator, population, period, and treatment of failures.</p>
+<ul>
+<li>&quot;Accuracy&quot; without these details is not a reproducible criterion.</li>
+<li>A deadline timeout that produces no answer must not disappear from the denominator.</li>
+<li>A user who abandons a task may represent the worst experience and should not be excluded simply because no rating was recorded.</li>
+</ul>
+<p>A proxy is a measurable substitute for an outcome that is slow, expensive, or ambiguous to observe.</p>
+<ul>
+<li>Citation presence is a proxy for evidence use, but a citation can be irrelevant.</li>
+<li>Contact count is a proxy for productivity, but more contact can create complaints.</li>
+<li>Optimizing the proxy can worsen the outcome if the system learns a shortcut.</li>
+<li>Pair a useful proxy with an outcome audit and a guardrail.</li>
+</ul>
+<p>For a binary action with calibrated event probability <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span>, suppose acting on a negative case costs <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>F</mi><mi>P</mi></mrow></msub></mrow><annotation encoding="application/x-tex">C_{FP}</annotation></semantics></math></span> and failing to act on a positive case costs <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>F</mi><mi>N</mi></mrow></msub></mrow><annotation encoding="application/x-tex">C_{FN}</annotation></semantics></math></span>.</p>
+<ul>
+<li>Under a simplified loss table with zero cost for correct decisions, act when <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><msub><mi>C</mi><mrow><mi>F</mi><mi>P</mi></mrow></msub><mo>&lt;</mo><mi>p</mi><msub><mi>C</mi><mrow><mi>F</mi><mi>N</mi></mrow></msub></mrow><annotation encoding="application/x-tex">(1-p)C_{FP}&lt;pC_{FN}</annotation></semantics></math></span>, which gives <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&gt;</mo><msub><mi>C</mi><mrow><mi>F</mi><mi>P</mi></mrow></msub><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><msub><mi>C</mi><mrow><mi>F</mi><mi>P</mi></mrow></msub><mo>+</mo><msub><mi>C</mi><mrow><mi>F</mi><mi>N</mi></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p&gt;C_{FP}/(C_{FP}+C_{FN})</annotation></semantics></math></span>.</li>
+<li>The threshold comes from costs, not from a universal value of 0.5.</li>
+<li>This derivation assumes the probability corresponds to the relevant outcome and costs are correct; neither is automatic.</li>
+</ul>
+<p>Capacity modifies the policy.</p>
+<ul>
+<li>If only fifty actions are possible, choose the highest expected net benefit among eligible cases, potentially subject to additional constraints.</li>
+<li>A capacity boundary can differ every day.</li>
+<li>Ties need a reproducible rule, and the ordering should account for contact already attempted, priority obligations, and grouping by customer where policy requires it.</li>
+</ul>
+<p>Choose success criteria before inspecting final results.</p>
+<ul>
+<li>State a minimum useful improvement and acceptable uncertainty, alongside guardrails such as complaint rate, subgroup harm, unauthorized disclosure, or operational failure.</li>
+<li>A candidate may improve the primary metric and still fail a guardrail.</li>
+<li>The release decision is a constrained judgment, not a winner-takes-all leaderboard.</li>
+</ul>
+<h2 id="section-230">1.6 Build, buy, APIs, and time to value</h2>
+<p>Building a model gives control over data, interfaces, evaluation, and update policy, but creates responsibilities for training, deployment, security, maintenance, and incident response.</p>
+<ul>
+<li>Buying a product can shorten integration time when its workflow already matches the need.</li>
+<li>Calling a model API can avoid operating inference infrastructure while retaining application responsibility.</li>
+<li>None removes the need to validate the intended use.</li>
+</ul>
+<p>Compare options using the same task and acceptance set.</p>
+<ul>
+<li>Examine data-handling terms, authorization integration, observed latency, operating cost, outage behavior, version-change policy, portability, and support ownership.</li>
+<li>A vendor benchmark on another population does not answer whether the solution works on your own documents or decision pipeline.</li>
+</ul>
+<p>The key architectural boundary is what the team must own.</p>
+<ul>
+<li>For an API-based assistant, the organization still owns retrieval permissions, context construction, output validation, evaluation, and user workflow.</li>
+<li>The API provider&#39;s competence at generating language does not supply these application contracts.</li>
+<li>A bought collections platform may require its own access to data and produce rankings under an opaque objective; document these dependencies.</li>
+</ul>
+<p>Time to value includes discovery, access approval, integration, validation, training users, and support preparation.</p>
+<ul>
+<li>A sophisticated model that takes months to connect can be less valuable than a simple rule deployed safely in weeks, but the comparison should account for the rule&#39;s limitations rather than romanticizing simplicity.</li>
+<li>Prefer reversible experiments that resolve the highest-risk assumption early.</li>
+</ul>
+<p>Avoid a false binary between a throwaway prototype and a large platform.</p>
+<ul>
+<li>A small implementation can use a clean contract, recorded versions, and a replaceable predictor.</li>
+<li>This makes switching from a rule to a purchased model cheaper without constructing unused abstractions.</li>
+<li>Chapter 2 develops this style of engineering.</li>
+</ul>
+<h2 id="section-260">1.7 Economics and a staged decision</h2>
+<p>Estimate benefits relative to the baseline.</p>
+<ul>
+<li>Gross transaction value processed is not incremental benefit.</li>
+<li>Time saved is not automatically cash saved; it may become capacity, improved service, or avoided hiring, depending on how the organization uses it.</li>
+<li>Separate these mechanisms in the business case.</li>
+</ul>
+<p>A simple expected net benefit is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>−</mo><msub><mi>C</mi><mrow><mi>b</mi><mi>u</mi><mi>i</mi><mi>l</mi><mi>d</mi></mrow></msub><mo>−</mo><msub><mi>C</mi><mrow><mi>o</mi><mi>p</mi><mi>e</mi><mi>r</mi><mi>a</mi><mi>t</mi><mi>e</mi></mrow></msub><mo>−</mo><msub><mi>C</mi><mrow><mi>c</mi><mi>h</mi><mi>a</mi><mi>n</mi><mi>g</mi><mi>e</mi></mrow></msub><mo>−</mo><msub><mi>C</mi><mrow><mi>r</mi><mi>i</mi><mi>s</mi><mi>k</mi></mrow></msub></mrow><annotation encoding="application/x-tex">B-C_{build}-C_{operate}-C_{change}-C_{risk}</annotation></semantics></math></span> over a chosen horizon.</p>
+<ul>
+<li>Here <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span> is incremental benefit, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>b</mi><mi>u</mi><mi>i</mi><mi>l</mi><mi>d</mi></mrow></msub></mrow><annotation encoding="application/x-tex">C_{build}</annotation></semantics></math></span> development and integration, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>o</mi><mi>p</mi><mi>e</mi><mi>r</mi><mi>a</mi><mi>t</mi><mi>e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">C_{operate}</annotation></semantics></math></span> recurring infrastructure and support, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>c</mi><mi>h</mi><mi>a</mi><mi>n</mi><mi>g</mi><mi>e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">C_{change}</annotation></semantics></math></span> adoption and process adjustment, and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>r</mi><mi>i</mi><mi>s</mi><mi>k</mi></mrow></msub></mrow><annotation encoding="application/x-tex">C_{risk}</annotation></semantics></math></span> expected failure or harm costs.</li>
+<li>Avoid counting one cost in several categories.</li>
+<li>Some harms are hard constraints rather than costs that can be traded away.</li>
+</ul>
+<p>ROI can be written as <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>B</mi><mo>−</mo><mi>C</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">(B-C)/C</annotation></semantics></math></span> when <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">C&gt;0</annotation></semantics></math></span>, but the ratio hides timing, uncertainty, and scale.</p>
+<ul>
+<li>A tiny project can have a large ratio and little strategic value.</li>
+<li>A negative short-horizon return may precede later benefits, while an optimistic long horizon can conceal an unproven adoption assumption.</li>
+<li>Present scenarios and break-even conditions instead of one precise-looking forecast.</li>
+</ul>
+<p>For an API assistant, per-task cost includes retrieval, embedding or indexing amortization, model input and output usage, retries, storage, human review, monitoring, and support.</p>
+<ul>
+<li>Measure task completion cost rather than cost per model call.</li>
+<li>A cheaper call that triggers more retries or produces lower-quality answers can cost more per successful task.</li>
+</ul>
+<p>Use a staged plan with explicit stop conditions.</p>
+<ul>
+<li>Discovery should resolve whether a useful decision exists.</li>
+<li>A data study should resolve whether inputs and labels support it.</li>
+<li>A prototype should resolve technical mechanism.</li>
+<li>A pilot should resolve operational usefulness and adoption.</li>
+<li>A rollout should resolve service ownership and scaling.</li>
+<li>At every stage ask which uncertainty remains and what evidence would change the next decision.</li>
+</ul>
+<h2 id="1-8-review-and-deliberate-practice">1.8 Review and deliberate practice</h2>
+<h3 id="key-ideas-and-mental-models">Key ideas and mental models</h3>
+<p>A model is one component of a decision system.</p>
+<ul>
+<li>The decision contract connects an actor, a moment, available information, an action, and an outcome.</li>
+<li>The target is a measurement definition; the action policy is a utility and constraint definition.</li>
+<li>Risk predicts what may happen, while causal effect estimates what an intervention changes.</li>
+<li>A baseline is the value bar the new system must clear under a comparable budget.</li>
+</ul>
+<h3 id="common-mistakes-and-production-implications">Common mistakes and production implications</h3>
+<ul>
+<li>Common mistakes include starting from a technology, using features learned after the decision, mistaking high risk for high intervention benefit, comparing unequal capacities, evaluating only rated successful tasks, and assuming synthetic simulations establish ROI.</li>
+<li>In production, these failures become misallocated work, unmeasurable benefit, silent data leakage, and unsupported expansion of scope.</li>
+<li>Preserve the contract, acceptance cases, baseline policy, and versioned assumptions with the implementation so later engineers know what the system is intended to do.</li>
+</ul>
+<h3 id="concept-checks">Concept checks</h3>
+<ol>
+<li>Why can a default-risk model select a less useful contact list than a simpler heuristic?</li>
+<li>What changes in a dataset when the observation unit changes from invoice to customer-day?</li>
+<li>How can an event that happened yesterday still be an invalid feature for yesterday&#39;s decision?</li>
+<li>Which assumptions are needed to derive the cost-based probability threshold?</li>
+<li>Why does shadow scoring not establish that contact increases recovery?</li>
+<li>What would make citation presence an inadequate assistant success metric?</li>
+</ol>
+<h3 id="practical-exercises">Practical exercises</h3>
+<ol>
+<li>Write a one-page decision contract for the document assistant. Include three normal cases, two boundary cases, and two failures; specify the expected behavior for each.</li>
+<li>Design a fair comparison of a current collections policy and an amount-times-age heuristic with fixed contact capacity. List the outcomes you cannot infer from historical records alone.</li>
+<li>Construct an economic worksheet with optimistic, central, and pessimistic adoption assumptions. Find the break-even number of successfully completed tasks; distinguish infrastructure cost from organizational benefit.</li>
+<li>Review a proposal that promises &quot;95% accurate AI&quot;. Rewrite it as testable prediction, operational, and business criteria with denominators and guardrails.</li>
+</ol>
+<h3 id="exercise-hints">Exercise hints</h3>
+<p>For exercise 1, begin with who may access each document and what an unsupported answer looks like.</p>
+<ul>
+<li>For exercise 2, hold eligibility and capacity constant and distinguish observed payments from counterfactual recoveries.</li>
+<li>For exercise 3, multiply usage by completion rate before estimating benefits; include support and review.</li>
+<li>For exercise 4, ask accurate on which population, compared with what, at which threshold, and with which failed tasks included.</li>
+</ul>
+</article></main>
+</body>
+</html>

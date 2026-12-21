@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Time Series · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; machine learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+      <a href="../../../index.html">Library</a>
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Time Series</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-7">24.1 The forecast contract: stationarity, differencing, and dependence</a></li><li><a href="#section-31">24.2 Exponential smoothing and ARIMA families</a></li><li><a href="#section-54">24.3 State-space reasoning, Kalman filtering, and decomposable forecasts</a></li><li><a href="#section-80">24.4 Temporal validation and information leakage</a></li><li><a href="#section-112">24.5 Aggregates, hierarchy, and intermittent demand</a></li><li><a href="#section-133">24.6 Neural forecasting: convolution and residual bases</a></li><li><a href="#section-156">24.7 Attention, covariates, and pretrained temporal representations</a></li><li><a href="#section-178">24.8 Forecast distributions, events, anomalies, and survival</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Prerequisites.</strong> Signal Processing, probability, classical regression, and Model Evaluation. You need a precise information cutoff before comparing methods.</p>
+<p><strong>Competence after this chapter.</strong> You can build horizon-specific baselines, reproduce a realistic updating policy, diagnose temporal leakage, and express forecasts as uncertainty for a decision.</p>
+<h2 id="section-7">24.1 The forecast contract: stationarity, differencing, and dependence</h2>
+<p>A time series is a sequence whose order carries information.</p>
+<ul>
+<li>Forecasting asks what will happen after an information cutoff, not what value best reconstructs an existing row.</li>
+<li>Specify the target, sampling interval, forecast origin, horizon, and information available at that origin.</li>
+<li>An hourly forecast made at noon cannot use the day&#39;s eventual average temperature.</li>
+<li>Event occurrence time and publication time are different fields.</li>
+</ul>
+<p>Weak stationarity means a constant mean and covariance depending on lag rather than absolute time, with finite variance.</p>
+<ul>
+<li>A trend or changing seasonal pattern violates this condition.</li>
+<li>Differencing replaces y_t with y_t-y_(t-1); seasonal differencing uses y_t-y_(t-s).</li>
+<li>It can remove some trend or seasonal persistence, but excessive differencing adds noise and artificial negative correlation.</li>
+<li>Differencing does not magically make every economic or operational process stationary.</li>
+<li>Reintegrate forecasts and their uncertainty carefully, because future levels accumulate increments.</li>
+</ul>
+<p>Autocorrelation at lag k measures linear association between y_t and y_(t-k).</p>
+<ul>
+<li>Partial autocorrelation isolates a lag after controlling for intermediate lags in the linear projection.</li>
+<li>A seasonal peak may come from a weekly operating calendar; a broad slowly decaying ACF may reflect a trend.</li>
+<li>Inspect residual ACF after fitting: predictable residual structure shows information the model missed.</li>
+<li>Confidence bands from simple independence assumptions are only approximations for dependent or heavily searched data.</li>
+</ul>
+<h2 id="section-31">24.2 Exponential smoothing and ARIMA families</h2>
+<p>A naive forecast repeats the last value; a seasonal naive forecast repeats the corresponding previous season.</p>
+<ul>
+<li>Simple exponential smoothing updates a level l_t = alpha y_t + (1-alpha)l_(t-1).</li>
+<li>A larger alpha reacts quickly but follows noise; a smaller alpha smooths strongly but adapts slowly.</li>
+<li>Trend and seasonal extensions maintain additional states.</li>
+<li>Damped trends prevent indefinite linear extrapolation from a short recent rise.</li>
+</ul>
+<p>ARIMA combines autoregression on past values, differencing, and a moving-average model of innovations.</p>
+<ul>
+<li>In ARIMA(p,d,q), p controls autoregressive lags, d differencing, and q past innovations; the moving-average component is not a rolling average of observations.</li>
+<li>Conditional predictions depend on both estimated coefficients and inferred errors.</li>
+<li>Stationarity and invertibility constraints make parameters interpretable and fitting more stable, but outliers and regime changes can still invalidate forecasts.</li>
+</ul>
+<p>SARIMA adds seasonal lag components at a specified period.</p>
+<ul>
+<li>An hourly operational series may have daily and weekly patterns that one simple seasonal period does not fully describe.</li>
+<li>SARIMAX adds exogenous regressors, which are useful only when their future values are known or separately forecast.</li>
+<li>Promotion plans may be known; next week&#39;s actual demand driver is not.</li>
+<li>If a regressor needs its own forecast, propagate that uncertainty or label the result as conditional on a scenario.</li>
+<li>Increasing p and q can fit noise, so compare temporal validation and residual behavior against simple baselines.</li>
+</ul>
+<h2 id="section-54">24.3 State-space reasoning, Kalman filtering, and decomposable forecasts</h2>
+<p>A state-space model separates an evolving latent state from noisy observations.</p>
+<ul>
+<li>A linear Gaussian version is z_t = F z_(t-1)+w_t and y_t = H z_t+v_t, where process noise w and observation noise v have specified covariances.</li>
+<li>The hidden state may encode a level and slope; observations are imperfect measurements of that state.</li>
+<li>This formulation handles missing observations by predicting state without a measurement update.</li>
+</ul>
+<p>The Kalman filter first predicts state and covariance, then compares the incoming observation with its predicted value.</p>
+<ul>
+<li>The innovation is y-H z_pred.</li>
+<li>Gain K = P_pred H^T (H P_pred H^T+R)^(-1) sets how strongly the innovation updates the estimate.</li>
+<li>More observation noise reduces trust in that observation; more state uncertainty increases it.</li>
+<li>Implement linear solves rather than explicit inverses.</li>
+<li>A large innovation may signal a genuine change or a broken sensor.</li>
+<li>Check innovation magnitude and autocorrelation to distinguish uncertainty calibration from unexplained dynamics.</li>
+<li>Smoothing uses future observations and belongs to retrospective reconstruction, not live forecasting.</li>
+</ul>
+<p>Prophet-style decomposable forecasting represents trend, seasonality, holidays, and residual variation.</p>
+<ul>
+<li>It is a convenient business-series baseline rather than a universal solution for missingness or abrupt structural change.</li>
+<li>Trend changepoints and seasonality regularization encode assumptions about how the series evolves.</li>
+<li>Regressors still require future availability.</li>
+<li>Compare a calendar-feature regression and seasonal naive model first.</li>
+<li>For exact configuration semantics, use the <a href="https://facebook.github.io/prophet/docs/quick_start.html">official Prophet model documentation</a>; framework defaults are implementation choices rather than forecasting principles.</li>
+</ul>
+<h2 id="section-80">24.4 Temporal validation and information leakage</h2>
+<p>Random splits let a model learn from future regimes, adjacent observations, and sometimes the same event on both sides.</p>
+<ul>
+<li>Temporal cross-validation places training before validation and repeats this at several origins.</li>
+<li>Walk-forward validation reproduces the deployment cycle: fit or update -&gt; predict a fixed horizon -&gt; reveal outcomes -&gt; advance the origin.</li>
+<li>Decide whether the real system retrains daily, monthly, or only after review; validation must match that policy.</li>
+</ul>
+<p>An expanding window retains all history and is statistically efficient when old regimes remain relevant.</p>
+<ul>
+<li>A sliding window discards old data and adapts to change but has fewer examples.</li>
+<li>Use a gap where labels span the cutoff or data arrives late.</li>
+<li>Overlapping forecast horizons make errors dependent, so uncertainty calculations and significance tests must respect that dependence.</li>
+<li>Score each horizon separately before averaging.</li>
+</ul>
+<p>Leakage appears in centered rolling means, whole-series normalization, interpolating across the future, selecting features using all data, and joins to eventually corrected values.</p>
+<ul>
+<li>Fit scalers and imputers using training only.</li>
+<li>A lag feature for y_t must end no later than the forecast origin.</li>
+<li>A rolling statistic often needs a shift before the rolling operation.</li>
+<li>Feature-based forecasting can use calendar variables, lags, trailing aggregates, and known future covariates with a tree or linear model.</li>
+<li>Recursive forecasting feeds predicted values into future features and accumulates error; direct forecasting fits horizon-specific outputs.</li>
+</ul>
+<h3 id="match-validation-to-the-deployment-policy">Match validation to the deployment policy</h3>
+<table>
+<thead>
+<tr>
+<th>Validation choice</th>
+<th>Preserves</th>
+<th>Main trade-off</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Expanding training window</td>
+<td>All available historical evidence</td>
+<td>Old regimes remain influential</td>
+</tr>
+<tr>
+<td>Sliding training window</td>
+<td>A bounded recent history</td>
+<td>Faster adaptation, fewer examples</td>
+</tr>
+<tr>
+<td>Walk-forward evaluation</td>
+<td>Fit/update -&gt; predict -&gt; reveal -&gt; advance</td>
+<td>Must reproduce actual update cadence</td>
+</tr>
+<tr>
+<td>Gap at the cutoff</td>
+<td>Label and data-availability boundaries</td>
+<td>Reduces usable observations</td>
+</tr>
+</tbody></table>
+<h2 id="section-112">24.5 Aggregates, hierarchy, and intermittent demand</h2>
+<p>Hierarchical forecasts describe related totals, such as product -&gt; region -&gt; company.</p>
+<ul>
+<li>Independent forecasts can contradict one another: regional values might sum to 110 while the national forecast is 100.</li>
+<li>If S maps bottom-level values to all aggregation levels, coherent forecasts lie in the column space of S.</li>
+<li>Reconciliation projects initial forecasts into that space, sometimes weighting changes by error covariance.</li>
+<li>Bottom-up preserves bottom-level predictions but can be noisy; top-down allocates aggregate values but may hide local change.</li>
+<li>Estimate reconciliation weights using historical out-of-sample errors, not the evaluation period.</li>
+</ul>
+<p>Coherence is an accounting property, not proof of accuracy. Enforce relevant nonnegativity or inventory limits deliberately, because a linear projection may violate them. Test the sum constraints after every prediction and keep calendar aggregation consistent.</p>
+<p>Intermittent demand contains many zeros and occasional nonzero events.</p>
+<ul>
+<li>A model that always predicts zero can score well under some percentage metrics and still fail replenishment decisions.</li>
+<li>Croston-style methods separately smooth nonzero demand sizes and intervals between them; variants adjust bias or changing occurrence probability.</li>
+<li>These methods do not automatically give a fully calibrated predictive distribution.</li>
+<li>A two-part model can predict event occurrence and conditional magnitude.</li>
+<li>Evaluate lead-time demand, stockout cost, and overstock risk rather than only pointwise percentage error.</li>
+<li>MAPE is undefined at zero and can distort comparisons when denominators are tiny.</li>
+</ul>
+<h2 id="section-133">24.6 Neural forecasting: convolution and residual bases</h2>
+<p>A temporal convolutional network uses causal convolutions over past observations.</p>
+<ul>
+<li>Dilations increase the receptive field without one filter per distant lag.</li>
+<li>The receptive field must cover the relevant seasonality; padding and masks must prevent future access.</li>
+<li>TCNs can train in parallel across time while preserving causality, unlike a recurrent update that depends on sequential hidden states.</li>
+<li>They remain sensitive to scaling, missingness, and irregular timing.</li>
+</ul>
+<p>N-BEATS stacks blocks that produce a backcast explaining the observed window and a forecast for the horizon.</p>
+<ul>
+<li>Each block passes unexplained residual history to the next.</li>
+<li>Basis choices can make trend and seasonality explicit, or use generic learned components.</li>
+<li>The residual mechanism allocates representational capacity across blocks; it is not proof that learned components correspond to physical causes.</li>
+</ul>
+<p>N-HiTS uses hierarchical interpolation and multirate input processing to capture components at different scales and make long-horizon forecasting more economical.</p>
+<ul>
+<li>Downsampled views emphasize slow structure, while finer views retain local detail.</li>
+<li>Both families require enough representative history and rigorous horizon-matched baselines.</li>
+<li>A model&#39;s paper result is not a guarantee for a small operational dataset.</li>
+<li>See the originating <a href="https://arxiv.org/abs/1905.10437">N-BEATS paper</a> and <a href="https://arxiv.org/abs/2201.12886">N-HiTS paper</a> for their architecture definitions.</li>
+<li>Cross-sectional pooling across related series may matter more than adding another block.</li>
+</ul>
+<h2 id="section-156">24.7 Attention, covariates, and pretrained temporal representations</h2>
+<p>Temporal Fusion Transformer combines variable selection, recurrent/local processing, static context, and attention to support multihorizon forecasts with different types of covariates.</p>
+<ul>
+<li>Separate static features, observed past inputs, and known future inputs explicitly.</li>
+<li>Feeding an observed future value into the known-future channel is leakage.</li>
+<li>Attention or variable-selection weights are model behavior summaries, not causal explanations.</li>
+</ul>
+<p>PatchTST treats windows of observations as patches rather than one token per timestamp.</p>
+<ul>
+<li>Patches reduce sequence length and let local temporal patterns become embedding units.</li>
+<li>Its channel-independent design shares a univariate-style model across channels in the original formulation, which has different assumptions from explicit cross-channel interaction.</li>
+<li>Patch length trades local detail against compute and context reach.</li>
+<li>Consult the <a href="https://arxiv.org/abs/2211.14730">PatchTST paper</a> rather than assuming every patch-based time-series implementation is the same model.</li>
+</ul>
+<p>Temporal transformers need positional/time information, causal masking, scaling, and a clear target horizon.</p>
+<ul>
+<li>Attention&#39;s ability to connect distant tokens does not ensure it will learn seasonality from few examples.</li>
+<li>Time-series foundation models pretrain across many series and may support zero-shot or adapted forecasting, but scale, frequency, domain, missingness, and pretraining overlap influence transfer.</li>
+<li>Benchmark on your historical vintages against small local baselines.</li>
+<li>Record checkpoint and inference configuration, and avoid interpreting a pretrained model&#39;s nominal uncertainty as calibrated for your population without tests.</li>
+</ul>
+<h2 id="section-178">24.8 Forecast distributions, events, anomalies, and survival</h2>
+<p>A probabilistic forecast describes possible outcomes rather than one best guess.</p>
+<ul>
+<li>Quantile regression targets conditional quantiles through pinball loss; distributional models choose a likelihood; ensembles approximate predictive variation under additional assumptions.</li>
+<li>Calibration asks whether intervals cover at the advertised rate, while sharpness asks how narrow useful calibrated intervals are.</li>
+<li>Check both by horizon and operating regime.</li>
+<li>A central 90% interval need not allocate risk appropriately when only an upper capacity breach matters.</li>
+</ul>
+<p>Event detection identifies particular patterns or transitions, such as a burst or equipment stop.</p>
+<ul>
+<li>Evaluate event-level matching with a time tolerance, repeated alarms, and detection delay.</li>
+<li>Time-series anomaly detection compares observed behavior with expected structure, often using residuals.</li>
+<li>A high residual may indicate a true fault, a calendar effect, delayed data, or a regime change.</li>
+<li>Thresholds should reflect action capacity, not simply a convenient standard deviation multiple.</li>
+<li>Retain quality flags and abstain when measurements are invalid.</li>
+</ul>
+<p>Survival framing predicts time until an event with censoring, rather than assigning a binary label to everyone.</p>
+<ul>
+<li>A subject who has not failed by the last observation has a censored duration, not a known infinite lifetime.</li>
+<li>Hazard is the instantaneous event rate conditional on survival; cumulative survival depends on hazard over time.</li>
+<li>Define the event and time origin, model censoring assumptions, and distinguish competing events where they change interpretation.</li>
+<li>Forecasting a failure time does not estimate the effect of a preventive intervention; that question belongs to Causal Machine Learning.</li>
+</ul>
+<h2 id="24-9-worked-rolling-origin-forecast-and-leakage-investigation">24.9 Worked rolling-origin forecast and leakage investigation</h2>
+<p>A synthetic weekly series contains one value per day.</p>
+<ul>
+<li>Its first four weeks repeat the same day-of-week pattern, then a level change adds 10 units.</li>
+<li>A seven-day seasonal naive forecast repeats the corresponding day from the previous week.</li>
+<li>Before the change it is exact under this artificial generator.</li>
+<li>During the first changed week it misses the new level by 10 units; once new observations become history, it adapts. This controlled case isolates adaptation from random noise.</li>
+</ul>
+<p>The code builds predictions at origin t from history strictly before t.</p>
+<ul>
+<li>The forecast target is y[t], the newest allowed observation y[t-1].</li>
+<li>A trailing three-day mean uses y[t-3:t]; a centered statistic around t would read y[t] or y[t+1].</li>
+<li>The assertion verifies the feature indices rather than merely comparing a resulting metric.</li>
+<li>A feature can be correctly shifted in one table and leaked later by a whole-series join, so trace its provenance end to end.</li>
+</ul>
+<p>Rolling-origin evaluation reproduces the information flow: freeze history -&gt; create features -&gt; predict -&gt; score when the outcome appears -&gt; advance.</p>
+<ul>
+<li>For a 24-step forecast, decide whether you produce all horizons at once or update within the day.</li>
+<li>Compare systems under the same cadence.</li>
+<li>A model trained once and a model retrained at every origin have different maintenance cost and evidence; the report should disclose both.</li>
+</ul>
+<p>The synthetic generator lets you calculate an expected failure: the first week after the shift produces seven errors of magnitude 10 for this baseline.</p>
+<ul>
+<li>Do not frame that observation as evidence that one real model handles regimes better.</li>
+<li>Add independent noise and repeat simulations only after the deterministic behavior is verified.</li>
+<li>Evaluate each horizon and segment around the change.</li>
+<li>An average across many stable weeks can hide exactly the transition that matters operationally.</li>
+</ul>
+<p>Forecast distributions should react differently to noise and structural change.</p>
+<ul>
+<li>A calibrated interval under a stationary simulator can fail after a regime shift.</li>
+<li>Check coverage conditional on the regime, not only globally.</li>
+<li>An adaptive method may widen uncertainty or update its level, while a rolling window forgets old data.</li>
+<li>Faster adaptation can follow temporary spikes, so the choice reflects the expected duration and cost of changes.</li>
+</ul>
+<h3 id="from-a-correct-example-to-a-production-data-contract">From a correct example to a production data contract</h3>
+<p>Calendar features must use the relevant local timezone and handle daylight-saving behavior where applicable.</p>
+<ul>
+<li>A day&#39;s total may be revised after late ingestion; retrospective evaluation must use the value available at each origin, not the final corrected series.</li>
+<li>Missing observations are not automatically zeros.</li>
+<li>Zero may mean no demand, whereas missing can mean no collection.</li>
+<li>Preserve quality flags and decide whether imputation is allowed before fitting.</li>
+</ul>
+<p>For external regressors, record publication timestamps and forecasts separately from eventual observations.</p>
+<ul>
+<li>A weather forecast issued at origin is valid input; realized future weather is not.</li>
+<li>Promotions can be known future inputs if plans are fixed, but cancellations change availability.</li>
+<li>Reconciliation constraints require matching calendar definitions across levels: weekly totals formed from different boundaries cannot be made coherent merely by matrix projection.</li>
+</ul>
+<h3 id="debugging-forecast-deterioration">Debugging forecast deterioration</h3>
+<p>If all horizons degrade simultaneously, inspect data quality, scaling, and regime changes.</p>
+<ul>
+<li>If only long horizons degrade, inspect recursive error accumulation, insufficient context, and unrealistic future covariates.</li>
+<li>If one hierarchy level improves while totals become inconsistent, inspect reconciliation and aggregation scope.</li>
+<li>If a sophisticated temporal transformer loses to seasonal naive, inspect sample size, cadence, tuning budget, and leakage before assuming the architecture is deficient.</li>
+</ul>
+<p>If anomalies cluster at missing-data boundaries, the detector may be detecting interpolation.</p>
+<ul>
+<li><p>If event detection appears accurate retrospectively but late online, inspect centered windows and smoothing.</p>
+</li>
+<li><p>If survival predictions treat every uncensored account as a permanent non-event, the target construction is wrong.</p>
+</li>
+<li><p>These are modeling contracts rather than library settings.</p>
+</li>
+<li><p>State whether a forecast is unconditional or conditional on supplied scenarios.</p>
+</li>
+<li><p>This makes an apparently impressive score interpretable to an engineer inheriting the system.</p>
+</li>
+</ul>
+<pre><code class="language-python">pattern = [12, 13, 14, 15, 16, 9, 8]
+y = [pattern[t % 7]+(10 if t &gt;= 28 else 0) for t in range(49)]
+
+def seasonal_naive(history, period=7):
+    assert len(history) &gt;= period
+    return history[-period]
+
+errors = []
+for origin in range(14, len(y)):
+    history = y[:origin]
+    prediction = seasonal_naive(history)
+    errors.append((origin, abs(y[origin]-prediction)))
+    feature_indices = list(range(origin-3, origin))
+    assert max(feature_indices) &lt; origin
+    trailing_mean = sum(y[k] for k in feature_indices)/3
+    assert trailing_mean == sum(history[-3:])/3
+
+assert all(error == 0 for t, error in errors if t &lt; 28)
+assert all(error == 10 for t, error in errors if 28 &lt;= t &lt; 35)
+assert all(error == 0 for t, error in errors if t &gt;= 35)
+print(&#39;Seasonal baseline adapts after one synthetic week.&#39;)
+</code></pre>
+<h2 id="24-10-choosing-uncertainty-scores-and-update-cadence">24.10 Choosing uncertainty scores and update cadence</h2>
+<p>Quantile forecasts should be evaluated with a proper loss aligned to their target.</p>
+<ul>
+<li>For quantile q, pinball loss is q*(y-y_hat) when the observation is above the forecast and (1-q)*(y_hat-y) otherwise.</li>
+<li>The asymmetry makes the optimum a conditional quantile.</li>
+<li>A median minimizes absolute error; a mean minimizes squared error under the usual expectation argument.</li>
+<li>Neither is automatically the appropriate inventory or capacity decision.</li>
+<li>If underprediction costs four times overprediction, a high quantile can be justified by the loss ratio, but the operational cost model must actually hold.</li>
+</ul>
+<p>Several independently fitted quantiles can cross, producing a lower bound above an upper bound.</p>
+<ul>
+<li>Constrained output parameterizations or rearrangement can enforce order; test it after every forecast.</li>
+<li>Coverage alone can be gamed by extremely wide intervals, so compare sharpness and interval score as well.</li>
+<li>Evaluate the upper tail separately when capacity exceedance matters more than symmetric coverage.</li>
+</ul>
+<p>Residual dependence reveals missed information.</p>
+<ul>
+<li><p>After a seasonal model, a residual ACF peak at lag seven indicates remaining weekly structure under a daily index.</p>
+</li>
+<li><p>A sequence of residuals with one sign suggests level bias or drift.</p>
+</li>
+<li><p>A few isolated large errors may be outliers rather than a new regime.</p>
+</li>
+<li><p>Checking residuals by time and segment locates failure more precisely than looking at one overall RMSE.</p>
+</li>
+<li><p>A daily refit on a short rolling window can adapt quickly but raises operational cost and instability.</p>
+</li>
+<li><p>A fixed model with a dynamic state update can respond without refitting all coefficients.</p>
+</li>
+<li><p>A monthly recalibration may suffice for probabilities when ranking remains stable.</p>
+</li>
+<li><p>Establish a baseline schedule, define evidence that warrants an unscheduled update, and validate that procedure historically.</p>
+</li>
+</ul>
+<p>The forecast report should distinguish model uncertainty, observation noise, scenario uncertainty, and unknown shift.</p>
+<ul>
+<li>A state-space covariance or neural quantile interval addresses some of these under assumptions.</li>
+<li>It does not automatically include a future change in policy or sensor.</li>
+<li>State that boundary and define a fallback when inputs or regimes leave validated support.</li>
+</ul>
+<h2 id="24-11-practical-model-selection-boundaries">24.11 Practical model-selection boundaries</h2>
+<p>Temporal model selection should use a tuning period and a final held-out period with enough origins to represent the intended deployment.</p>
+<ul>
+<li>Nested temporal evaluation is useful when comparing many hyperparameters, but limited history can make it expensive and unstable.</li>
+<li>Prefer a small set of justified candidates and repeated historical origins before a giant search.</li>
+<li>Preserve the final period for one decision and disclose any later reuse.</li>
+</ul>
+<p>A multi-series neural model pools learning across related series.</p>
+<ul>
+<li>This can improve data efficiency, yet the shared structure may be weak or create negative transfer.</li>
+<li>Static identifiers can help distinguish series while encouraging memorization.</li>
+<li>Evaluate familiar series, new series, and new regimes separately.</li>
+<li>Normalization per series changes what scale information remains; a scale variable may need to be retained if magnitude matters.</li>
+</ul>
+<p>Missingness should be represented intentionally.</p>
+<ul>
+<li>Forward filling assumes the most recent measurement remains informative; zero filling changes meaning; interpolation can read the future.</li>
+<li>A mask and time-since-last-observation feature can preserve the difference.</li>
+<li>Test the model with a missing block, not just isolated missing points.</li>
+<li>For irregular events, a fixed regular-grid conversion is itself a modeling operation and should be evaluated for distortion.</li>
+</ul>
+<p>Choose architecture after these contracts are correct. A TCN, basis-expansion network, transformer, or foundation model cannot fix wrong target windows or future covariates. The first useful professional skill is recognizing which failure layer the evidence implicates.</p>
+<h2 id="24-12-review-and-practice">24.12 Review and practice</h2>
+<h3 id="key-ideas-to-retain">Key ideas to retain</h3>
+<p>A forecast is defined by origin, horizon, information, and update policy. Temporal validation reproduces that policy. Point error and probabilistic calibration answer different questions. Hierarchical coherence and event timing add domain constraints.</p>
+<h3 id="mental-models">Mental models</h3>
+<p>Freeze the information cutoff, predict, reveal outcomes, then advance. An observation can occur before a forecast and still be unavailable because publication is delayed.</p>
+<h3 id="common-mistakes">Common mistakes</h3>
+<p>Centered rolling features, final revised covariates, random temporal splits, mixing retraining cadences, interpreting MAPE around zeros, and treating right-censored times as known non-events.</p>
+<h3 id="production-implications">Production implications</h3>
+<p>Monitor residuals by horizon and regime, input freshness, reconciliation, and interval coverage. Keep known future covariates distinct from forecasts or eventual observations.</p>
+<h3 id="questions-i-should-be-able-to-answer">Questions I should be able to answer</h3>
+<ol>
+<li>How does rolling-origin evaluation differ from random cross-validation?</li>
+<li>When should a sliding window replace an expanding one?</li>
+<li>Why can a SARIMAX regressor leak?</li>
+<li>What information does a Kalman innovation provide?</li>
+<li>How do intermittent demand, anomalies, and survival change targets and metrics?</li>
+</ol>
+<h3 id="practical-exercise">Practical exercise</h3>
+<p>Forecast synthetic daily demand with weekly seasonality, noise, and a level shift.</p>
+<ul>
+<li>Compare seasonal naive, exponential smoothing, and a lag-feature model at one-day and seven-day horizons.</li>
+<li>Add a deliberately centered rolling feature, remove it, and explain the score change.</li>
+<li>Reconcile two store forecasts to a regional total and evaluate interval coverage before and after the shift.</li>
+</ul>
+<h3 id="hints-read-after-attempting">Hints - read after attempting</h3>
+<p>Keep each origin’s training and availability rules explicit. Test the sum constraint separately from accuracy. Analyze the transition week so many stable weeks do not hide failure.</p>
+</article></main>
+</body>
+</html>

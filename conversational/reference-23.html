@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bayesian Methods · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; machine learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+      <a href="../../../index.html">Library</a>
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Bayesian Methods</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-10">27.1 Bayesian inference, priors, and posteriors</a></li><li><a href="#section-22">27.2 Conjugate priors: Beta-Binomial and Normal-Normal</a></li><li><a href="#section-38">27.3 Prior sensitivity</a></li><li><a href="#section-50">27.4 MCMC fundamentals</a></li><li><a href="#section-60">27.5 Metropolis-Hastings MCMC</a></li><li><a href="#section-73">27.6 Gibbs sampling</a></li><li><a href="#section-85">27.7 Hamiltonian Monte Carlo (HMC) and NUTS</a></li><li><a href="#section-101">27.8 Convergence diagnostics</a></li><li><a href="#section-127">27.9 Variational inference</a></li><li><a href="#section-142">27.10 Gaussian processes</a></li><li><a href="#section-154">27.11 Bayesian optimization</a></li><li><a href="#section-168">27.12 Bayesian neural networks</a></li><li><a href="#section-182">27.13 Bayesian hierarchical modelling</a></li><li><a href="#section-198">27.14 Bayesian A/B testing</a></li><li><a href="#section-211">27.15 Probabilistic programming (Stan, PyMC, NumPyro) - conceptual</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Prerequisites.</strong> Probability, likelihood, expectation, calculus, and Model Evaluation. You should be able to describe an observation model and interpret a distribution.</p>
+<p><strong>Competence after this chapter.</strong> You can build a generative model, distinguish posterior uncertainty from predictive variability, choose analytic or approximate inference, and diagnose numerical and modeling failure separately.</p>
+<ul>
+<li>Bayesian reasoning makes assumptions and uncertainty explicit, but trustworthy decisions still require identification, validation, and a suitable loss function.</li>
+<li>The running example is a small synthetic conversion-rate or group-performance problem, not evidence about a real campaign.</li>
+</ul>
+<h2 id="section-10">27.1 Bayesian inference, priors, and posteriors</h2>
+<p>Bayesian inference inverts the probability direction: instead of asking &quot;what is the likelihood of this data given a model&quot;, we ask &quot;what is the posterior probability of the model given the data&quot;? Bayes&#39; rule is:</p>
+<p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>θ</mi><mi mathvariant="normal">∣</mi><mtext>data</mtext><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false">(</mo><mtext>data</mtext><mi mathvariant="normal">∣</mi><mi>θ</mi><mo stretchy="false">)</mo><mtext> </mtext><mi>P</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false">(</mo><mtext>data</mtext><mo stretchy="false">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">P(\theta | \text{data}) = \frac{P(\text{data} | \theta) \, P(\theta)}{P(\text{data})}</annotation></semantics></math></span></p>
+<ul>
+<li>The likelihood scores parameter values against observed data; the prior represents assumptions before this dataset; the posterior combines both.</li>
+<li>A posterior predictive distribution integrates p(y_new|theta) over posterior uncertainty instead of plugging in one estimate.</li>
+<li>This is the key distinction between uncertainty about a parameter and variability of a future observation.</li>
+<li>Model misspecification remains outside the calculation unless explicitly modeled: a narrow credible interval under a wrong likelihood can be confidently wrong.</li>
+<li>Generative reasoning begins by describing how observations arise, including missingness and dependence.</li>
+</ul>
+<h2 id="section-22">27.2 Conjugate priors: Beta-Binomial and Normal-Normal</h2>
+<ul>
+<li>A prior is <strong>conjugate</strong> to a likelihood if the posterior has the same functional form as the prior.</li>
+<li>This makes updates analytically tractable: Beta priors are conjugate to Binomial likelihoods, and Normal priors are conjugate to Normal likelihoods (with known variance).</li>
+</ul>
+<p><strong>Beta-Binomial:</strong> If prior is Beta(α, β) and likelihood is Binomial(n, k heads), the posterior is Beta(α + k, β + n - k).</p>
+<p><strong>Normal-Normal:</strong> If prior is N(μ₀, σ₀²) and likelihood is N(x, σ²) [known observation variance], posterior is N(μ₁, σ₁²) with updated mean and variance.</p>
+<ul>
+<li>For a Bernoulli rate with Beta(a,b) prior and s successes in n trials, the posterior is Beta(a+s,b+n-s).</li>
+<li>The posterior mean is (a+s)/(a+b+n); a+b controls the prior&#39;s effective strength in this simple model.</li>
+<li>A prior with a=b=1 is uniform over probability, not universally noninformative under every parameterization.</li>
+<li>Binomial modeling assumes conditionally independent exchangeable trials with a common probability.</li>
+<li>Repeated sessions from the same user violate the independent-trials simplification.</li>
+<li>Analytic conjugate models are excellent baselines and unit-test references for numerical inference.</li>
+</ul>
+<h2 id="section-38">27.3 Prior sensitivity</h2>
+<p>The posterior is a compromise between prior and likelihood. With weak priors (high variance), data dominates; with strong priors (low variance), the prior pulls the posterior. <strong>Prior sensitivity</strong> analysis checks how robust your posterior is to prior specification.</p>
+<p>Sensitivity analysis varies plausible priors while keeping the likelihood and data fixed.</p>
+<ul>
+<li>Examine decisions, tail probabilities, and predictive behavior rather than merely whether the posterior mean changes.</li>
+<li>Weakly informative priors can regularize unstable parameters; excessively broad priors can put large mass on implausible regions and make computation harder.</li>
+<li>Prior predictive simulation asks what datasets the prior and likelihood imply before fitting.</li>
+<li>If simulated rates, durations, or magnitudes are impossible, revise assumptions.</li>
+<li>Prior sensitivity is especially important with small samples, separation, rare events, and weakly identified hierarchical parameters.</li>
+</ul>
+<h2 id="section-50">27.4 MCMC fundamentals</h2>
+<p>MCMC builds a dependent sequence whose long-run distribution is the posterior under algorithmic conditions.</p>
+<ul>
+<li>Samples are not independent, so raw draw count overstates information.</li>
+<li>Burn-in or warmup is not a magical guarantee of stationarity.</li>
+<li>Run multiple chains, inspect trace plots and sampler-specific warnings, and quantify effective sample sizes.</li>
+<li>If modes are separated, chains may each remain stuck in one region despite apparently stable within-chain traces.</li>
+<li>Sampling improves numerical approximation to the specified model; it cannot establish that the likelihood represents reality.</li>
+</ul>
+<h2 id="section-60">27.5 Metropolis-Hastings MCMC</h2>
+<p>Metropolis-Hastings is the simplest MCMC algorithm. From current state θ, propose θ* from a proposal distribution q. Accept θ* with probability:</p>
+<p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>α</mi><mo>=</mo><mi>min</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mn>1</mn><mo separator="true">,</mo><mfrac><mrow><mi>p</mi><mo stretchy="false">(</mo><msup><mi>θ</mi><mo>∗</mo></msup><mo stretchy="false">)</mo><mi>q</mi><mo stretchy="false">(</mo><mi>θ</mi><mi mathvariant="normal">∣</mi><msup><mi>θ</mi><mo>∗</mo></msup><mo stretchy="false">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mi>q</mi><mo stretchy="false">(</mo><msup><mi>θ</mi><mo>∗</mo></msup><mi mathvariant="normal">∣</mi><mi>θ</mi><mo stretchy="false">)</mo></mrow></mfrac><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\alpha = \min\left(1, \frac{p(\theta^*) q(\theta | \theta^*)}{p(\theta) q(\theta^* | \theta)}\right)</annotation></semantics></math></span></p>
+<ul>
+<li>Normalization constants cancel, which makes unnormalized posterior densities usable.</li>
+<li>Symmetric proposals remove the q ratio, but only when symmetry actually holds.</li>
+<li>Small steps yield high acceptance with slow exploration; large steps reject frequently.</li>
+<li>Calculate acceptance in log space to avoid numerical underflow.</li>
+<li>Respect parameter support: proposing a negative variance is invalid.</li>
+<li>Test the implementation against an analytic distribution and inspect mixing, not merely histogram resemblance.</li>
+</ul>
+<h2 id="section-73">27.6 Gibbs sampling</h2>
+<p>Gibbs sampling updates each parameter by conditioning on all others. For a joint posterior p(θ₁, θ₂, ..., θₖ), iterate:</p>
+<ul>
+<li><p>Draw θ₁ ~ p(θ₁ | θ₂, ..., θₖ)</p>
+</li>
+<li><p>Draw θ₂ ~ p(θ₂ | θ₁, θ₃, ..., θₖ) ...</p>
+</li>
+<li><p>Exact conditional sampling needs no rejection, but strongly correlated parameters can still mix slowly because axis-aligned steps move inefficiently along a narrow ridge.</p>
+</li>
+<li><p>Blocking correlated parameters or reparameterizing can help.</p>
+</li>
+<li><p>If a conditional requires its own approximate update, the resulting method needs its own correctness argument.</p>
+</li>
+<li><p>The order and block design change efficiency, while the desired stationary distribution stays the same under suitable conditions.</p>
+</li>
+<li><p>Verify conditional formulas and compare posterior moments with a small conjugate reference.</p>
+</li>
+</ul>
+<h2 id="section-85">27.7 Hamiltonian Monte Carlo (HMC) and NUTS</h2>
+<p>Hamiltonian Monte Carlo introduces momentum and follows approximate Hamiltonian dynamics using gradients.</p>
+<ul>
+<li>It treats inference as a physics problem: sample from a potential energy U(θ) = -log p(θ) by simulating Hamiltonian dynamics (parameter position + auxiliary momentum).</li>
+<li>The <strong>leapfrog integrator</strong> evolves both, then Metropolis accepts/rejects the final state.</li>
+</ul>
+<p><strong>NUTS (No-U-Turn Sampler)</strong> adaptively chooses trajectory length and is commonly paired with warmup adaptation of step size and metric; diagnostics and model design remain necessary.</p>
+<ul>
+<li>Leapfrog integration proposes long moves while approximately conserving energy, and an acceptance step corrects discretization error.</li>
+<li>NUTS adapts trajectory length by stopping when movement starts to turn back.</li>
+<li>Gradients require continuous differentiable targets; discrete latent variables need marginalization or another method.</li>
+<li>Divergences indicate difficult posterior geometry, not an aesthetic warning to hide.</li>
+<li>Noncentered parameterization often improves hierarchical funnel geometry.</li>
+<li>Diagnose scale, priors, parameterization, and numerical stability before simply increasing computation.</li>
+</ul>
+<h2 id="section-101">27.8 Convergence diagnostics</h2>
+<p>How many iterations until MCMC samples are from the posterior? Diagnostics include:</p>
+<ul>
+<li><strong>Trace plots:</strong> Visual check - stationary after burn-in?</li>
+<li><strong>Running mean:</strong> Should stabilize after burn-in.</li>
+<li><strong>R-hat (potential scale reduction factor):</strong> Compare within-chain to between-chain variance. R-hat &lt; 1.05 suggests convergence.</li>
+<li><strong>Autocorrelation:</strong> Lower autocorr  -&gt;  higher effective sample size (ESS).</li>
+</ul>
+<p>R-hat compares within- and between-chain variation; modern rank-normalized diagnostics improve behavior for difficult distributions.</p>
+<ul>
+<li>Values near one support, but do not prove, adequate mixing.</li>
+<li>Bulk and tail effective sample sizes answer different questions: a decision based on a rare tail event requires tail information.</li>
+<li>Monte Carlo standard error measures numerical uncertainty of a summary, distinct from posterior uncertainty.</li>
+<li>Monitor divergences and maximum tree depth for HMC, and perform posterior predictive checks for model adequacy.</li>
+<li>See the <a href="https://mc-stan.org/docs/reference-manual/analysis.html">Stan diagnostic reference</a> for definitions and implementation guidance.</li>
+</ul>
+<h3 id="keep-uncertainty-checks-separate">Keep uncertainty checks separate</h3>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Main question</th>
+<th>Does not establish</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Prior predictive simulation</td>
+<td>What observations do assumptions imply before fitting?</td>
+<td>Adequacy for every deployment population</td>
+</tr>
+<tr>
+<td>R-hat and effective sample size</td>
+<td>Are available chains mixing and informative?</td>
+<td>Correct likelihood or guaranteed convergence</td>
+</tr>
+<tr>
+<td>Monte Carlo standard error</td>
+<td>How uncertain is the numerical summary?</td>
+<td>Posterior or model uncertainty</td>
+</tr>
+<tr>
+<td>Posterior predictive check</td>
+<td>Does the model reproduce relevant observed behavior?</td>
+<td>Immunity to future distribution shift</td>
+</tr>
+<tr>
+<td>Prior sensitivity</td>
+<td>Does a plausible prior change the decision?</td>
+<td>Absence of other modeling errors</td>
+</tr>
+</tbody></table>
+<h2 id="section-127">27.9 Variational inference</h2>
+<p>Instead of sampling, <strong>variational inference</strong> approximates the posterior with a simpler distribution (e.g., Gaussian).</p>
+<ul>
+<li>Optimize the approximation by minimizing KL divergence: KL(q || p) = E_q[log q(θ) - log p(θ | data)].</li>
+<li>This is a optimization problem, not sampling - very fast, but approximate.</li>
+</ul>
+<p>Variational inference chooses a tractable q(theta) and optimizes an evidence lower bound, equivalently minimizing KL(q||p) in the standard setup.</p>
+<ul>
+<li>A mean-field factorization excludes posterior correlations; the direction of KL can favor fitting one mode rather than covering all modes.</li>
+<li>Optimization can be fast and scalable but uncertainty may be too narrow.</li>
+<li>Compare several initializations and a small MCMC fit where feasible.</li>
+<li>A converged loss shows optimization progress under the chosen family, not posterior accuracy.</li>
+<li>Use VI when computational constraints justify approximation and downstream decisions tolerate validated uncertainty error.</li>
+</ul>
+<h2 id="section-142">27.10 Gaussian processes</h2>
+<p>A Gaussian process defines a prior over <em>functions</em>. For regression, the posterior mean and covariance can be computed in closed form from kernel (covariance function) evaluations. <strong>Kernel</strong>: K(x, x&#39;) specifies prior correlation; common choice is RBF (squared exponential).</p>
+<p>A Gaussian process defines a joint Gaussian distribution over function values through a mean function and covariance kernel.</p>
+<ul>
+<li>The kernel encodes assumptions such as smoothness, periodicity, and length scale.</li>
+<li>Conditioning on observations gives predictive mean and covariance, with observation noise separate from latent-function uncertainty.</li>
+<li>Standard dense inference uses cubic-time factorization and quadratic storage in the number of observations; sparse approximations change cost and approximation error.</li>
+<li>Use stable Cholesky solves rather than explicit matrix inversion.</li>
+<li>Uncertainty is conditional on the kernel and noise assumptions; it is not inherently honest under domain shift or misspecification.</li>
+</ul>
+<h2 id="section-154">27.11 Bayesian optimization</h2>
+<p>Use a GP surrogate model + an <strong>acquisition function</strong> (e.g., expected improvement) to find the optimum of an expensive black-box function with few evaluations.</p>
+<p>Loop: (1) fit GP to observed points, (2) compute acquisition function on candidate points, (3) evaluate real function at highest-acquisition point, (4) repeat.</p>
+<p>Bayesian optimization uses a surrogate and an acquisition rule to allocate expensive evaluations.</p>
+<ul>
+<li>Expected improvement balances a promising mean with uncertainty; an exploration-only rule spends evaluations learning, while pure exploitation can get stuck.</li>
+<li>Noisy objectives require separating the best observed value from the best estimated latent value.</li>
+<li>Constraints, failed evaluations, parallel workers, and changing compute budgets alter acquisition design.</li>
+<li>Normalize input ranges and record each evaluation&#39;s seed, budget, and feasibility.</li>
+<li>A method attractive for low-dimensional expensive tuning can be less useful for huge categorical spaces or cheap objectives.</li>
+</ul>
+<h2 id="section-168">27.12 Bayesian neural networks</h2>
+<p>Put uncertainty over neural network weights. Two common approaches:</p>
+<ul>
+<li><strong>MC Dropout:</strong> Treat dropout as approximate Bayesian inference; run multiple forward passes with different dropout masks  -&gt;  ensemble-like uncertainty.</li>
+<li><strong>Weight uncertainty:</strong> Parameterize weight distributions directly (e.g., weight ~ N(μ, σ²)), sample at each forward pass.</li>
+</ul>
+<p>Bayesian neural networks place uncertainty on weights or approximate it through selected layers or distributions.</p>
+<ul>
+<li>The posterior is high-dimensional and highly multimodal because many parameter configurations describe similar functions.</li>
+<li>A weight variance is not itself a calibrated predictive uncertainty.</li>
+<li>Compare posterior predictive performance, coverage, and behavior under shift with simpler ensembles.</li>
+<li>Distinguish epistemic uncertainty from observation noise only within the modeling assumptions.</li>
+<li>Full Bayesian training can be costly; approximate last-layer inference may offer a more practical uncertainty baseline.</li>
+</ul>
+<h2 id="section-182">27.13 Bayesian hierarchical modelling</h2>
+<p>Hierarchical models share statistical strength across groups via a <strong>hyperprior</strong>.</p>
+<ul>
+<li>Example: each group has a success rate θⱼ ~ Beta(α, β), and (α, β) themselves are random (hyperprior).</li>
+<li>This enables <strong>partial pooling</strong>: groups with sparse data borrow information from the population.</li>
+</ul>
+<p>Hierarchical models share information through group-level distributions.</p>
+<ul>
+<li>If store-specific rates theta_j come from a common population, sparse stores borrow strength and move toward the shared mean, while large stores rely more on local data.</li>
+<li>This partial pooling sits between one rate for everyone and unrelated rates for each store.</li>
+<li>Group structure must reflect a plausible exchangeability claim.</li>
+<li>Random effects account for repeated observations and can model correlated intercepts or slopes.</li>
+<li>Noncentered parameterizations help when group-level scale is weakly identified.</li>
+<li>Test predictions for new groups separately from familiar groups.</li>
+</ul>
+<h2 id="section-198">27.14 Bayesian A/B testing</h2>
+<p>Compare two variants using posterior distributions. Instead of p-values, compute posterior probability that variant B is better: P(θ_B &gt; θ_A | data). Decision-theoretic: if P(θ_B &gt; θ_A) &gt; threshold, deploy variant B.</p>
+<p>Bayesian A/B analysis estimates posterior uncertainty about treatment outcomes and decision quantities such as expected loss.</p>
+<ul>
+<li>Random assignment supplies causal identification; Bayesian computation alone does not.</li>
+<li>Choose the estimand, prior, stopping policy, and utility before viewing results.</li>
+<li>A high posterior probability that B exceeds A may coexist with negligible practical benefit or large downside risk.</li>
+<li>Repeatedly choosing among many variants changes selection behavior even if each posterior is calculated correctly.</li>
+<li>Evaluate long-term guardrails and heterogeneous effects.</li>
+<li>Decision costs and model assumptions determine whether a posterior advantage justifies deployment.</li>
+</ul>
+<h2 id="section-211">27.15 Probabilistic programming (Stan, PyMC, NumPyro) - conceptual</h2>
+<p>Probabilistic programming languages (PPLs) let you write models declaratively and get MCMC/VI inference for free. Example in PyMC:</p>
+<p><strong>What these add:</strong></p>
+<ul>
+<li><strong>Automatic differentiation:</strong> compute gradients for HMC/NUTS without hand-rolling derivatives.</li>
+<li><strong>NUTS by default:</strong> adaptive step-size and trajectory-length tuning (unlike basic HMC).</li>
+<li><strong>Declarative syntax:</strong> model and inference separate from implementation details.</li>
+<li><strong>Reparameterization and transforms:</strong> handle constrained parameters (probabilities, positive reals) automatically.</li>
+</ul>
+<hr>
+<p>Probabilistic programming separates a generative model from an inference engine.</p>
+<ul>
+<li>Stan, PyMC, and NumPyro provide different modeling interfaces and computational ecosystems; package syntax changes, while likelihood design, priors, reparameterization, and diagnostics remain durable.</li>
+<li>Validate observations, shapes, supports, and transformations before sampling.</li>
+<li>Fit a small simulated dataset where true parameters are known, recover predictive behavior, and check that changing observation count scales as expected.</li>
+<li>Preserve the model definition, data version, inference configuration, and diagnostic report.</li>
+<li>An engine returning samples is only the start of validation.</li>
+</ul>
+<h2 id="27-16-worked-posterior-prediction-and-decisions">27.16 Worked posterior prediction and decisions</h2>
+<p>A synthetic experiment records 8 successes in 20 independent trials.</p>
+<ul>
+<li>Under a Beta(1,1) prior, the posterior is Beta(9,13), with mean 9/22, about 0.409.</li>
+<li>The observed proportion is 0.4.</li>
+<li>The difference is shrinkage toward the prior mean.</li>
+<li>A Beta(10,10) prior yields Beta(18,22), with mean 0.45, exerting stronger influence because its concentration is larger.</li>
+<li>Neither prior is automatically correct; their implications should be checked before fitting.</li>
+</ul>
+<p>The posterior variance of a Beta(a,b) distribution is ab/[(a+b)^2(a+b+1)].</p>
+<ul>
+<li>That describes uncertainty about the success probability, not the variation of future binary observations.</li>
+<li>For one future trial, the posterior predictive probability of success equals the posterior mean.</li>
+<li>For a future batch, integrating over uncertain probability introduces dependence between predictions: the same unknown rate affects all trials.</li>
+<li>Treating the fitted mean as known understates uncertainty about batch totals.</li>
+</ul>
+<p>The code uses the standard library&#39;s beta sampler to illustrate two posterior decisions.</p>
+<ul>
+<li>It estimates the probability that the success rate exceeds 0.5 and the expected payoff from an action worth 3 units per success and costing 1 unit per attempt.</li>
+<li>The Monte Carlo values are numerical approximations from a fixed-seed synthetic exercise. They are not evidence about any real campaign.</li>
+<li>The analytic expected payoff is 3 E[p]-1; a decision based only on P(p&gt;0.5) would ignore the actual economic break-even rate of one third.</li>
+</ul>
+<p>A small test compares the sample mean with the analytic mean and verifies the exact update parameters.</p>
+<ul>
+<li>The tolerance is deliberately wider than expected Monte Carlo error so the test is stable; deterministic algebra, not random estimates, should be used wherever available.</li>
+<li>For a production risk threshold, quantify Monte Carlo standard error and tail effective sample size rather than merely increasing the number of raw draws.</li>
+</ul>
+<p>Now challenge the model.</p>
+<ul>
+<li>Suppose trials are repeat visits by five users.</li>
+<li>Conditional independence at a shared rate may be inaccurate.</li>
+<li>A hierarchical user model can represent different rates and within-user dependence.</li>
+<li>Suppose outcome logging misses failures.</li>
+<li>The likelihood is wrong unless missingness is modeled or resolved.</li>
+<li>Suppose the intervention itself changes who is eligible.</li>
+<li>That is an identification problem beyond posterior computation.</li>
+<li>The posterior calculation remains mathematically valid for its model even when the model no longer answers the real question.</li>
+</ul>
+<p>Before using MCMC on a complex version, fit this conjugate baseline and generate data from known parameters.</p>
+<ul>
+<li>Compare posterior moments and predictive behavior.</li>
+<li>If the numerical sampler cannot reproduce the simple reference, inspect support transformations, likelihood multiplicity, initialization, and random-number handling.</li>
+<li>If computation works but predictive checks fail, revise the observation model.</li>
+<li>Distinguishing those failure layers prevents treating every mismatch as a sampler tuning problem.</li>
+</ul>
+<h3 id="decision-loss-and-calibration">Decision loss and calibration</h3>
+<p>A posterior supports a decision by integrating loss over uncertainty.</p>
+<ul>
+<li>The action with highest expected payoff can still have an unacceptable downside, so evaluate guardrails or chance constraints explicitly.</li>
+<li>In repeated simulated datasets, interval coverage can assess computational/model behavior under the simulation&#39;s assumptions.</li>
+<li>Passing that test does not certify calibration under unmodeled deployment shift.</li>
+</ul>
+<pre><code class="language-python">import random
+
+a, b, successes, trials = 1, 1, 8, 20
+post_a = a+successes
+post_b = b+trials-successes
+mean = post_a/(post_a+post_b)
+variance = post_a*post_b/((post_a+post_b)**2*(post_a+post_b+1))
+assert (post_a, post_b) == (9, 13)
+assert abs(mean-9/22) &lt; 1e-12
+assert variance &gt; 0
+
+rng = random.Random(7)
+draws = [rng.betavariate(post_a, post_b) for _ in range(20000)]
+mc_mean = sum(draws)/len(draws)
+assert abs(mc_mean-mean) &lt; 0.01
+prob_above_half = sum(p &gt; 0.5 for p in draws)/len(draws)
+expected_payoff = 3*mean-1
+print(&#39;Synthetic posterior mean:&#39;, round(mean, 3))
+print(&#39;Monte Carlo P(rate &gt; 0.5):&#39;, round(prob_above_half, 3))
+print(&#39;Expected payoff per attempt:&#39;, round(expected_payoff, 3))
+</code></pre>
+<h2 id="27-17-review-and-practice">27.17 Review and practice</h2>
+<h3 id="key-ideas-to-retain">Key ideas to retain</h3>
+<p>Posterior uncertainty is conditional on a likelihood and prior. Posterior predictive distributions also include future observation variation. Conjugate models provide reference calculations. Approximate inference needs numerical diagnostics and predictive checks.</p>
+<h3 id="mental-models">Mental models</h3>
+<p>Bayesian analysis is a generative model plus an inference approximation plus a decision loss. Each layer can fail independently.</p>
+<h3 id="common-mistakes">Common mistakes</h3>
+<p>Calling a prior universally noninformative, counting correlated draws as independent evidence, hiding HMC divergences, interpreting a converged VI loss as correct uncertainty, and assuming GP intervals remain calibrated under kernel mismatch.</p>
+<h3 id="production-implications">Production implications</h3>
+<p>Preserve data/model/inference versions and diagnostic reports. Validate support and shapes before sampling. Tail decisions need tail information; decision costs can make a probability-of-superiority summary insufficient.</p>
+<h3 id="questions-i-should-be-able-to-answer">Questions I should be able to answer</h3>
+<ol>
+<li>What changes from Beta(1,1) to Beta(10,10) in a small Bernoulli dataset?</li>
+<li>How does parameter uncertainty differ from predictive variability?</li>
+<li>Why can a high Metropolis acceptance rate coexist with poor exploration?</li>
+<li>What do R-hat, ESS, Monte Carlo error, and predictive checks each assess?</li>
+<li>Why can a GP be confident and wrong outside its modeling assumptions?</li>
+</ol>
+<h3 id="practical-exercise">Practical exercise</h3>
+<p>Update a Beta prior with synthetic successes and compare analytic moments with independent sampled draws.</p>
+<ul>
+<li>Then group observations by user and fit or reason through a hierarchical alternative.</li>
+<li>Compare prior predictive datasets and posterior predictive outcome totals.</li>
+<li>Define an action payoff and show why the best action is not determined by P(rate &gt; 0.5) alone.</li>
+</ul>
+<h3 id="hints-read-after-attempting">Hints - read after attempting</h3>
+<p>Use exact conjugate algebra as the first reference. Keep Monte Carlo error separate from posterior spread. Vary the prior and likelihood assumptions before declaring a robust decision.</p>
+</article></main>
+</body>
+</html>

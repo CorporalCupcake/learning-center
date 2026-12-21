@@ -15,6 +15,8 @@ Oak Street is listed at $410,000. Similar homes sold for about $350,000. You hav
 
 After chapter 2, work through [adjusting a guess](optimization-math.md) and [comparing samples](statistics-for-models.md).
 
+Explore [186 worked cases](../../conversational/index.html#cases) or [search cases and textbook sections](../../conversational/topics.html).
+
 Use the [topic index](topic-index.csv) to find the related reading chapter and the detailed treatment in the original textbook.
 
 [HTML edition](../../conversational/index.html) · [Build script](../build_conversational.mjs)
