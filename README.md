@@ -1,11 +1,13 @@
-# Gulf Bank AI Curriculum
+# Learning Library
 
-Study AI, machine learning and data science through banking and property examples. The HTML pages open directly in a browser.
+Open the [Learning Library](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/) to switch between the four courses.
 
 ## Choose a starting point
 
 - [Original catalog](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/catalog.html) — browse 186 interactive lessons by topic and track progress.
-- [AI from One House Listing](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/) — follow Oak Street through 12 lessons or explore 186 cases in 29 collections.
+- [AI from One House Listing](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/conversational/) — follow Oak Street through 12 lessons or explore 186 cases in 29 collections.
+- [Quantum Computing & Quantum AI](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/quantum/) — 48 lessons and eight labs.
+- [Public Health & Epidemiology](https://corporalcupcake.github.io/public-health/) — nine study blocks.
 - [Find a topic](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/conversational/topics.html) — search the cases and 1,242 textbook entries.
 - [Short study plan](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/study-plan.html) — follow the shorter route through the interactive lessons.
 

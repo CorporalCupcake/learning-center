@@ -1,10 +1,3 @@
-if (location.protocol === 'file:') document.querySelector('#local-library').hidden = false;
-
-// Preserve bookmarks to the original catalog after moving it off the homepage.
-if (location.hash.startsWith('#track-')) {
-  location.replace(document.querySelector('a[href$="catalog.html"]').href + location.hash);
-}
-
 const listings = document.querySelectorAll('.listing');
 const feedback = document.querySelector('#feedback');
 for (const listing of listings) {

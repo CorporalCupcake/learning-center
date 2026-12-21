@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What a measurement changes · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 2 · From quantum mechanics to computing / Lesson 09 of 48</p>
+<h1>What a measurement changes</h1>
+<p class="intro">Distinguish a coherent superposition from a random mixture.</p>
+<div class="reading">
+<p>Return to the apparatus that sends every photon to detector 0. Place a device along the paths that stores a different, perfectly distinguishable marker for each route while letting the photon continue. Keep the mirrors fixed.</p>
+<p>The final counts now split evenly. The change persists if nobody reads the marker. The photon has become correlated with a physical record. The alternatives leading to the same detector now have distinguishable records, so their contributions no longer cancel in the detector counts.</p>
+<p>With no marker and a stable phase, the two routes form a coherent superposition. With the path recorded and the record ignored, the photon alone behaves like a statistical mixture of routes. A direct path measurement gives half on each side in both cases. Recombination reveals the difference.</p>
+<p>The gradual loss of observable interference as information spreads into the surroundings is called decoherence. A real device can preserve part of the interference if the records are only partly distinguishable. The lab below compares the two ideal extremes.</p>
+<div class="example"><h3>Worked example</h3><p>In 200 ideal trials with no marker and zero delay, detector 0 receives all 200 photons. With a perfect marker it receives about 100. Exactly 100 is the expected count. A real set of trials can give 93 or 108.</p></div>
+</div>
+<h2>Lab · Recombine the paths</h2>
+<div class="lab">
+<p>Move the delay from zero to half a cycle. Then record the path and repeat. The bars show ideal probabilities before any sampling variation.</p>
+<label>Delay in cycles <input id="delay" type="range" min="0" max="1" step="0.01" value="0"><span id="cycles">0</span></label>
+<label><input type="checkbox" id="record"> Record which path the photon took</label>
+<label>Detector 0 <progress max="1" id="zero" value="1"></progress></label>
+<label>Detector 1 <progress max="1" id="one" value="0"></progress></label>
+<output aria-live="polite"></output>
+</div>
+<script>
+const delay = document.querySelector('#delay');
+const record = document.querySelector('#record');
+function updateCounts() {
+  const cycles = delay.valueAsNumber;
+  const probability = record.checked ? 0.5 : Math.cos(Math.PI * cycles) ** 2;
+  document.querySelector('#cycles').textContent = cycles.toFixed(2);
+  document.querySelector('#zero').value = probability;
+  document.querySelector('#one').value = 1 - probability;
+  document.querySelector('output').textContent =
+    'Detector 0   ' + (100 * probability).toFixed(1) + '%  ·  Detector 1   ' +
+    (100 * (1 - probability)).toFixed(1) + '%';
+}
+delay.addEventListener('input', updateCounts);
+record.addEventListener('change', updateCounts);
+updateCounts();
+</script>
+<p class="meta">Further reading · <a href="https://www.feynmanlectures.caltech.edu/III_01.html">The Feynman Lectures on Physics — Quantum Behavior</a></p>
+<h2>Check your understanding</h2>
+<p>Would deleting the recorded results from a spreadsheet after the experiment restore the original pattern?</p>
+<details><summary>Show solution</summary><p>No. Editing the spreadsheet cannot alter detector events. Recovering interference requires physical control of the path information before the final measurement.</p></details>
+<nav><a rel="prev" href="paths.html">← Lesson 08</a>
+<a href="index.html#unit-2">Unit 2</a>
+<a rel="next" href="bits.html">Lesson 10 →</a></nav>
+</article>
+</main>
+</body>
+</html>

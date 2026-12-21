@@ -47,6 +47,7 @@ const page = (pageTitle, content) => `<!doctype html>
   <link rel="stylesheet" href="reader.css">
 </head>
 <body>
+<script src="../assets/courses.js" data-course="story"></script>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="shell header-row">
@@ -54,9 +55,7 @@ const page = (pageTitle, content) => `<!doctype html>
       <a href="index.html#contents">Contents</a>
       <a href="index.html#cases">Cases</a>
       <a href="topics.html">Search</a>
-      <a href="../catalog.html">Original catalog</a>
-      <a id="local-library" href="../../../index.html" hidden>Library</a>
-      <script>if (location.protocol === 'file:') document.getElementById('local-library').hidden = false;</script>
+
     </div>
   </header>
   ${content}
@@ -218,32 +217,30 @@ for (const [index, entry] of entries.entries()) {
   await writeFile(resolve(destination, basename(htmlName(entry.file))), page(`${first.text} · AI and machine learning`, content));
 }
 
-function courseHome(prefix) {
-  const route = prefix ? '' : '../';
-  const first = prefix + htmlName(entries[0].file);
+function courseHome() {
+  const first = htmlName(entries[0].file);
   const story = entries.map(({file, label, summary}) =>
-    `<li><a class="entry" href="${prefix + htmlName(file)}"><strong>${escape(label)}</strong><span class="entry-summary">${escape(summary)}</span></a></li>`
+    `<li><a class="entry" href="${htmlName(file)}"><strong>${escape(label)}</strong><span class="entry-summary">${escape(summary)}</span></a></li>`
   ).join('\n');
-  const collections = paths.map(path => ({...path, file: prefix + path.file}));
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI from One House Listing · Conversational course</title>
-  <link rel="stylesheet" href="${prefix}reader.css">
-  <link rel="stylesheet" href="${prefix}home.css">
-  <script defer src="${prefix}home.js"></script>
+  <link rel="stylesheet" href="reader.css">
+  <link rel="stylesheet" href="home.css">
+  <script defer src="home.js"></script>
 </head>
 <body>
+<script src="../assets/courses.js" data-course="story"></script>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="mast">
   <nav class="wrap" aria-label="Course navigation">
     <a class="brand" href="index.html">AI &amp; machine learning</a>
-    <a href="${prefix}topics.html">Search topics</a>
-    <a href="${route}catalog.html">Original catalog</a>
-    <a href="${route}study-plan.html">Study plan</a>
-    <a id="local-library" href="${route}../../index.html" hidden>Library</a>
+    <a href="topics.html">Search topics</a>
+
+    <a href="../study-plan.html">Study plan</a>
   </nav>
 </header>
 <main id="main" class="wrap">
@@ -268,13 +265,13 @@ function courseHome(prefix) {
     <a href="#cases">Worked cases <span>${lessons.length}</span></a>
   </nav>
   <section id="contents" aria-label="Story lessons"><ol class="entries">${story}</ol></section>
-  <section id="cases" aria-label="Worked cases">${outline(collections)}</section>
-  <footer><a href="${prefix}topics.html">Search the textbook and cases</a><a href="${prefix}topic-index.csv" download>Download topic index</a></footer>
+  <section id="cases" aria-label="Worked cases">${outline(paths)}</section>
+  <footer><a href="topics.html">Search the textbook and cases</a><a href="topic-index.csv" download>Download topic index</a></footer>
 </main>
 </body>
 </html>\n`;
 }
-await writeFile(resolve(destination, 'index.html'), courseHome(''));
-await writeFile(resolve(root, 'index.html'), courseHome('conversational/'));
+await writeFile(resolve(destination, 'index.html'), courseHome());
+
 await copyFile(resolve(source, 'topic-index.csv'), resolve(destination, 'topic-index.csv'));
 console.log(`Built ${entries.length} story lessons, ${lessons.length} cases and ${topics.length} topic links.`);

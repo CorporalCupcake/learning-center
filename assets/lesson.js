@@ -116,6 +116,10 @@
     addEventListener("resize", upd); upd();
 
     // Theme switch in the top strip.
+    const courses = document.createElement('script');
+    courses.src = '../assets/courses.js';
+    courses.dataset.course = 'catalog';
+    document.head.appendChild(courses);
     const crumbs = document.querySelector(".crumbs");
     if (crumbs && T) {
       const b = document.createElement("button");
