@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Self-Supervised and Representation Learning · AI and machine learning</title>
+  <title>Can the model learn from photos nobody labelled? · AI and machine learning</title>
   <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="ai-machine-learning"></script>
@@ -13,18 +15,20 @@
     <div class="shell header-row">
       <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
       <a href="index.html#contents">Contents</a>
-      <a href="index.html#cases">Cases</a>
       <a href="topics.html">Search</a>
 
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Self-Supervised and Representation Learning</h1></div>
-    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-9">12.1 Pretext tasks</a></li><li><a href="#section-38">12.2 Contrastive learning and InfoNCE loss</a></li><li><a href="#section-84">12.3 SimCLR</a></li><li><a href="#section-102">12.4 Momentum Contrast (MoCo), BYOL, SimSiam, Barlow Twins, and VICReg</a></li><li><a href="#section-117">12.5 Masked modelling</a></li><li><a href="#section-136">12.6 Masked autoencoders (MAE)</a></li><li><a href="#section-155">12.7 Masked language modelling (MLM)</a></li><li><a href="#section-171">12.8 Foundation-model pretraining</a></li><li><a href="#section-192">12.9 Multimodal pretraining (CLIP-style)</a></li><li><a href="#section-225">12.10 Embedding quality evaluation</a></li><li><a href="#section-249">12.11 Linear probing</a></li><li><a href="#section-265">12.12 Representation collapse</a></li><li><a href="#section-274">12.13 Anisotropy and embedding geometry</a></li><li><a href="#section-283">12.14 Concept erasure (INLP, LEACE)</a></li><li><a href="#section-295">12.15 Shortcut learning and spurious correlations</a></li></ul></nav></aside>
-    <article class="prose reference"><p><strong>Prerequisites:</strong> Chapters 3, 6, and 9-11: vectors, similarity, neural encoders, contrastive losses, optimization, and evaluation.</p>
+    <div class="lesson-title"><a href="index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 65 of 250</p><h1>Can the model learn from photos nobody labelled?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-9">12.1 Pretext tasks</a></li><li><a href="#learn-useful-geometry-without-manual-labels">Learn useful geometry without manual labels</a></li><li><a href="#section-38">12.2 Contrastive learning and InfoNCE loss</a></li><li><a href="#a-small-contrastive-calculation">A small contrastive calculation</a></li><li><a href="#section-84">12.3 SimCLR</a></li><li><a href="#section-102">12.4 Momentum Contrast (MoCo), BYOL, SimSiam, Barlow Twins, and VICReg</a></li><li><a href="#section-117">12.5 Masked modelling</a></li><li><a href="#hide-information-to-force-contextual-understanding">Hide information to force contextual understanding</a></li><li><a href="#section-136">12.6 Masked autoencoders (MAE)</a></li><li><a href="#section-155">12.7 Masked language modelling (MLM)</a></li><li><a href="#section-171">12.8 Foundation-model pretraining</a></li><li><a href="#shared-embeddings-align-different-modalities">Shared embeddings align different modalities</a></li><li><a href="#section-192">12.9 Multimodal pretraining (CLIP-style)</a></li><li><a href="#compare-representation-learning-signals">Compare representation-learning signals</a></li><li><a href="#section-225">12.10 Embedding quality evaluation</a></li><li><a href="#evaluate-what-the-embedding-preserves-and-erases">Evaluate what the embedding preserves and erases</a></li><li><a href="#section-249">12.11 Linear probing</a></li><li><a href="#section-265">12.12 Representation collapse</a></li><li><a href="#section-274">12.13 Anisotropy and embedding geometry</a></li><li><a href="#section-283">12.14 Concept erasure (INLP, LEACE)</a></li><li><a href="#section-295">12.15 Shortcut learning and spurious correlations</a></li><li><a href="#12-16-review-and-deliberate-practice">12.16 Review and deliberate practice</a></li><li><a href="#key-ideas-and-mental-models">Key ideas and mental models</a></li><li><a href="#common-mistakes-and-production-implications">Common mistakes and production implications</a></li><li><a href="#concept-checks">Concept checks</a></li><li><a href="#practical-exercises">Practical exercises</a></li><li><a href="#exercise-hints">Exercise hints</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>Make two crops of Oak’s kitchen and a third crop of a different house. Reward the model for placing the first two close together and the other farther away. The source photos told us which pair to choose.</p><p>This is one form of contrastive learning. It teaches the model which changes to ignore. If one crop only shows a ceiling, the task can reward a photographer’s watermark instead of a room’s shape.</p>
+       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Chapters 3, 6, and 9-11: vectors, similarity, neural encoders, contrastive losses, optimization, and evaluation.</p>
 <p><strong>Competence:</strong> Design valid self-supervised tasks, trace contrastive and masked objectives, diagnose collapse and shortcuts, and evaluate whether a representation preserves information needed for retrieval or downstream decisions.</p>
 <p><strong>Why this matters:</strong> An embedding is a learned representation under a data and objective contract. Without that contract, a high cosine score or a clean cluster plot can hide the wrong invariances, missing domain coverage, or a shortcut.</p>
-<h2 id="section-9">12.1 Pretext tasks</h2>
+</details>
+       <h2 id="section-9">12.1 Pretext tasks</h2>
 <p>A pretext task is a self-supervised objective designed to extract useful structure from unlabeled data. The key idea: create labels from the data itself rather than human annotation.</p>
 <p><strong>Common pretext tasks:</strong></p>
 <ul>
@@ -259,7 +263,7 @@ assert np.isfinite(loss)
 <li>A good score need not imply compact semantic clusters; a linear boundary can separate diffuse classes.</li>
 <li>Compare simple feature and random-encoder references and inspect entity or temporal leakage.</li>
 </ul>
-<h2 id="section-265">12.12 Representation collapse</h2>
+<h2 id="section-265">12.12 Representation collapse</h2><p class="worked">If every photo maps to the same point, two crops of Oak always agree. So do photos of every other home. Check whether unrelated homes remain distinguishable and whether individual coordinates still vary.</p>
 <p>Complete collapse maps every example to one representation.</p>
 <ul>
 <li>Dimensional collapse uses only a low-dimensional subspace despite a wider output.</li>
@@ -267,7 +271,7 @@ assert np.isfinite(loss)
 <li>Different normalization choices change these diagnostics.</li>
 <li>A noncollapsed embedding can still encode only irrelevant artifacts, so geometry must be paired with task evaluation.</li>
 </ul>
-<h2 id="section-274">12.13 Anisotropy and embedding geometry</h2>
+<h2 id="section-274">12.13 Anisotropy and embedding geometry</h2><p class="worked">Imagine every listing vector contains the same huge coordinate for the agency name. Even unrelated listings now point in nearly the same direction. Compare similarities of random pairs with matched pairs before trusting cosine scores.</p>
 <p>Anisotropy means the embedding distribution is directionally uneven.</p>
 <ul>
 <li>A high average cosine can signal a shared direction, but real useful classes may also create structure.</li>
@@ -337,6 +341,11 @@ assert np.isfinite(loss)
 <li>For exercise 3, nonzero variance is necessary but insufficient.</li>
 <li>For exercise 4, change the easy artifact while preserving actual content and labels.</li>
 </ul>
-</article></main>
+
+      <section class="exercise"><h2>Try it yourself</h2><p>Would you use random colour removal to train a detector for discoloured walls?</p>
+    <details><summary>Check your answer</summary><p>It could erase the very difference the detector needs. Compare the same downstream test with and without colour removal, including real discolouration examples.</p></details></section>
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/f5-self-supervised-and-contrastive-learning.html"><span class="k">Previous</span><span class="t">Can unlabeled photos teach anything?</span></a><a class="pn next" rel="next" href="reference-07.html"><span class="k">Next</span><span class="t">How could a model fill in a missing room?</span></a></nav>
+    </article></main>
 </body>
 </html>

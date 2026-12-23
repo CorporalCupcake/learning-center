@@ -11,15 +11,20 @@
 <header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
 <main>
 <article>
-<p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 32 of 56</p>
+<p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 37 of 71</p>
 <h1>Why can one gate become seven?</h1>
 <p class="intro">Three qubits sit in a line A—B—C. Only neighbours can interact directly. You want A to control a flip on C.</p>
 <div class="reading">
 <h2>Move the control</h2>
 <p>Exchange the states at A and B. This <strong>SWAP</strong> takes three CNOTs if both directions work. Control from A, then B, then A again. Now one CNOT from B to C finishes the job.</p>
 <div class="example"><p>That’s four gates. Restore the original positions with another swap and it’s seven. If you only need the readout, relabel the results instead.</p></div>
+<h2>Verify the exchange</h2>
+<p>Label the first two values a and b. After the first CNOT the pair is (a, b ⊕ a). Control from the right and the left becomes a ⊕ b ⊕ a = b. Control from the left once more and the right becomes b ⊕ a ⊕ b = a. The net result is (b,a). As all basis strings move without acquiring a phase, the same exchange works for superpositions.</p>
+<p>Try physical input 100. The swap gives 010, then the B-to-C flip gives 011. Reporting the three bits in their original logical order B,A,C gives 101. A reader expecting A,B,C would think the wrong control had changed.</p>
 <h2>Who keeps track?</h2>
 <p>The line is the device’s <strong>coupling graph</strong>. A <strong>compiler</strong> uses it to place wires, translate operations into available gates and schedule them. Starting the control at B could save both swaps, reducing time and opportunities for error.</p>
+<h2>Count the risk as well as the gates</h2>
+<p>For illustration, let each independent two-wire gate have a 0.99 chance of no fault. The one-, four- and seven-gate routes have no-fault probabilities 0.990, 0.961 and 0.932. A faulty execution can still yield the desired bit string, so these numbers describe exposure to faults. To choose a layout, compare measured success on the full circuit, including direction restrictions, delays and the quality of each connection. A shorter route through a poor pair can lose.</p>
 <h2>Try it yourself</h2>
 <p>After SWAP A with B, then run CNOT on B and C. If you measure all three physical qubits, which wire now carries the result for the logical input that started at A?</p>
 <details><summary>Check your answer</summary><p>Read that logical wire from physical B. Physical A carries the wire that started at B. Decode the output with the final mapping before comparing it with the logical circuit predictions.</p></details>
@@ -27,6 +32,10 @@
 
 <details><summary>How could a better initial layout remove the overhead?</summary><p>Place the interacting logical pair on A and B initially. One CNOT suffices for this isolated operation. For a longer circuit, consider future interactions before committing to a mapping.</p></details>
 
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="19.html">← Lesson 36</a>
+<a rel="next" href="21.html">Lesson 38 →</a>
+</nav></footer>
 </article>
 </main>
 </body>

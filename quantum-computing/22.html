@@ -11,15 +11,20 @@
 <header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
 <main>
 <article>
-<p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 34 of 56</p>
+<p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 39 of 71</p>
 <h1>Could a 45% reading really mean 50%?</h1>
 <p class="intro">Prepare 100 zeros and 100 ones. Suppose the detector misreads five zeros as ones and fifteen ones as zeros. It reports 5 + 85 = 90 ones out of 200, or 45%.</p>
 <div class="reading">
 <h2>Work backwards</h2>
-<p>Those known inputs let you estimate two error rates, a = 0.05 and b = 0.15. This is <strong>readout calibration</strong>. If the true fraction of ones is p, the reported fraction is q = a(1 − p) + (1 − b)p.</p>
+<p>Those known inputs let you estimate two error rates, a = 0.05 and b = 0.15. This is <strong>readout calibration</strong>. If the true fraction of ones is p, false ones contribute a(1 − p) and correctly reported ones contribute (1 − b)p. Add the two routes to get the reported fraction q = a(1 − p) + (1 − b)p = a + (1 − a − b)p.</p>
 <div class="example"><p>Solve for p. You get (q − a)/(1 − a − b) = 0.40/0.80 = 0.50.</p></div>
 <h2>When does the correction become unreliable?</h2>
 <p>Here changing q by 0.01 moves p by 0.0125. Raise both errors towards ½ in the lab. The shrinking denominator amplifies counting noise. Use comparable conditions and reliable preparations. Gate errors need a separate check.</p>
+<h2>Separate a bias from the counting error</h2>
+<p>Suppose a fresh experiment reports 450 ones out of 1,000. Under independent sampling its observed fraction has standard error √(0.45 × 0.55/1,000) ≈ 0.0157. The calibration stretches differences by 1/0.8 = 1.25. The corrected estimate is 0.50 with about 0.0197 standard error if the rates were known exactly.</p>
+<p>In fact we estimated a from just 100 trials. Its own estimated standard error is √(0.05 × 0.95/100) ≈ 0.0218. Try a = 0.07 while holding b and q fixed. The corrected value becomes 0.38/0.78 ≈ 0.487. More shots on the unknown input cannot remove uncertainty in the calibration.</p>
+<h2>Test the model on held-out preparations</h2>
+<p>Set aside a known mixture with 25% ones. The predicted observed fraction is 0.05 + 0.80 × 0.25 = 0.25. Try another with 75% ones and expect 0.65. Compare fresh data at the start and end of a job. A mismatch can expose drift or preparation errors. The inversion adjusts an estimated average. It cannot identify which individual shots were wrong.</p>
 <h2>Try it yourself</h2>
 <p>At <code>a = 0.05</code> and <code>b = 0.15</code>, set <code>q = 0.03</code> in the lab. What does the correction report and how should you interpret it?</p>
 <details><summary>Check your answer</summary><p>It gives <code>(0.03−0.05)/0.80 = −0.025</code>. A negative true probability is impossible. The observed fraction may be low because of sampling, calibration drift, or a poor error model.</p></details>
@@ -29,6 +34,10 @@
 <script src="labs.js"></script>
 <details><summary>What happens when a + b equals one?</summary><p>Both inputs produce the same readout distribution. The denominator is zero and p cannot be inferred. Near this point tiny count errors cause large changes in the estimate.</p></details>
 
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="21.html">← Lesson 38</a>
+<a rel="next" href="channels.html">Lesson 40 →</a>
+</nav></footer>
 </article>
 </main>
 </body>

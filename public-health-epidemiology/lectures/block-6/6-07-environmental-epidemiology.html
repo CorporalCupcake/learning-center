@@ -32,6 +32,9 @@
     <span>Block 6 · Health protection</span>
   </div>
 
+  <p>A city assigns everyone the air reading at their home address. Noor works beside a busy road and her neighbour works from home. They receive the same number despite spending most of the day in different places.</p>
+  <p>A neighbourhood average can describe local conditions yet miss differences in personal exposure. Decide which of those quantities your study needs.</p>
+
   <div class="callout key">
     <div class="callout-title">The point</div>
     <p>In environmental epidemiology everyone is exposed, nobody chose the exposure, and the effects per person are small. So the hard part is rarely the outcome model. It is the exposure: how you measure air or heat for people you never meet, and what your measurement error does to the estimate. This lecture covers the exposure toolkit (monitors, satellites, reanalysis, land-use regression, personal sensors), the two kinds of measurement error, and the short-term vs long-term designs. It then builds the core of Project 6: computing wet-bulb globe temperature (WBGT) from ERA5 and comparing it with the GCC midday work bans.</p>
@@ -57,13 +60,11 @@
     <h2>1. What makes environmental epidemiology different</h2>
     <p class="point">Environmental exposures are shared, involuntary and continuous, with small relative risks spread over whole populations, so the burden is large even when each estimate looks unimpressive.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p><strong>Environmental epidemiology</strong> is the study of how the physical environment affects health: air pollution, heat and cold, water, noise, dust. The exposure is usually measured for a place and a time (a city-day, a grid cell, a home address), not for a person.</p>
       <p>Effects are reported per fixed increment: per 10 µg/m³ of fine particles (PM2.5, particles under 2.5 micrometres), per 1 °C, or for a high percentile against the optimum. A short-term rate ratio of 1.005 to 1.02 per 10 µg/m³ is typical for daily mortality, and long-term cohort estimates are several times larger.</p>
       <p>Those numbers look tiny, but everyone breathes the air, so a rate ratio of 1.01 per 10 µg/m³ translates into many deaths. This is the prevention paradox (Lecture 1.2) in its purest form. It also means an estimate moving from 1.01 to 1.02 per 10 µg/m³ doubles the attributable burden. Small numbers matter here, so the measurement error that nudges them matters too.</p>
     </div>
-    </details>
 
     <div class="callout gulf">
       <div class="callout-title">In the Gulf</div>
@@ -93,13 +94,11 @@
       </table>
     </div>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p><strong>Exposure assessment</strong> assigns each unit of analysis (a person, a city-day, a grid cell-hour) a value for the exposure. <strong>Land-use regression</strong> (LUR) is a regression of monitor readings on mapped predictors such as road length within 100 m, then used to predict at addresses with no monitor.</p>
       <p>The method decides which <em>contrast</em> you can study. Daily monitor data give contrasts over time within a city (short-term designs), while LUR and satellites give contrasts between places (long-term designs). Personal monitors validate both. So moving from one city monitor to a 1 km model changes the question you can answer, from "do high-pollution days raise deaths?" to "do people living in more polluted neighbourhoods die earlier?".</p>
       <p>Ask two questions of any exposure: at what resolution in space and time, and how well does it agree with a better measure? For a model, ask for its cross-validated R² against monitors it never saw. Higher is better, and a model that explains little of the spatial contrast mostly adds noise.</p>
     </div>
-    </details>
 
     <div class="callout trap">
       <div class="callout-title">Trap</div>
@@ -112,13 +111,11 @@
     <h2>3. Classical vs Berkson measurement error</h2>
     <p class="point">If your measure scatters around the truth, the slope is flattened (classical error); if the truth scatters around your measure, the slope is roughly right but less precise (Berkson error).</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p><strong>Classical error</strong> means measured = true + noise, as with a faulty personal sensor or one spot reading. <strong>Berkson error</strong> means true = assigned + noise. Everyone in a group gets the same assigned value (the city monitor, the grid-cell mean), and individuals scatter around it. Lecture 2.8 covered the classical case as regression dilution.</p>
       <p>The two do opposite things. Classical error biases a linear slope toward zero by the factor below. If classical noise has the same variance as the true exposure, the attenuation factor is 0.5, so a true slope of −0.50 is estimated near −0.25. Berkson error leaves a linear slope nearly unbiased but adds variance, so confidence intervals widen.</p>
       <p>Most environmental exposures contain both, and the way to tell which dominates is to ask how the value was produced. A group-level value assigned to individuals (monitor, grid cell, area average) is mainly Berkson. A noisy instrument or a single short measurement of each person is mainly classical. A model prediction is a mix.</p>
     </div>
-    </details>
 
     \[ \text{attenuation factor} = \frac{\operatorname{var}(\text{true exposure})}{\operatorname{var}(\text{true exposure}) + \operatorname{var}(\text{noise})} \]
 
@@ -137,9 +134,9 @@
       <p>Assuming all error biases toward the null. That holds for classical, non-differential error in a single exposure. It fails with Berkson error in non-linear models, with error correlated with the outcome, and with two correlated exposures (PM2.5 and temperature): the better-measured one can steal the effect of the worse-measured one.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>Classical: every student's test score has random marking error, so the link between study hours and score looks weaker than it is. Berkson: every student in a class is assigned the class's average study hours. The assigned value is correct on average, so the slope survives, but you have thrown away information.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -159,13 +156,11 @@
       </table>
     </div>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>In a time series, each city is its own control, so things that differ between people but are stable over weeks (smoking, income) cannot confound. In a cohort, the comparison is between people, so those things must be measured and adjusted.</p>
       <p>The two designs also capture different effects. The long-term estimate captures chronic disease built over years. The short-term one captures acute events, part of which may be deaths brought forward by days (harvesting, Lecture 6.9). Policy impact models use long-term estimates.</p>
       <p>So a larger cohort estimate is expected, not a contradiction. But a short-term estimate that vanishes when temperature is adjusted was probably confounded by it.</p>
     </div>
-    </details>
 
     <div class="callout example">
       <div class="callout-title">Example</div>
@@ -183,13 +178,11 @@
     <h2>5. Reanalysis data as exposure: ERA5 and its limits</h2>
     <p class="point">A reanalysis is a weather model run backwards over history, constantly corrected by observations; it gives every place and hour a value, but each value is an average over a large grid cell.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p><strong>ERA5</strong>, produced by ECMWF for the Copernicus Climate Change Service, combines a weather model with millions of observations to give hourly fields (temperature, dewpoint, wind, radiation) on a 0.25° grid, about 31 km, from 1940 to the present. ERA5-Land reruns the land surface at 0.1° (about 9 km) from 1950.</p>
       <p>It removes the GCC's main data problem: few long weather records, and almost none with humidity, wind and radiation together. Project 6 uses it to compute WBGT for every city and hour since 1980 with no health records at all.</p>
       <p>Treat an ERA5 value as the grid-cell average in open, flat conditions. It is good for day-to-day and year-to-year variation and long trends, but weaker for the absolute level at any one street or worksite. That difference matters for thresholds. A 1 °C bias that is constant over time does not affect a trend, but it does change the count of hours above a fixed threshold. That is why Project 6 must sanity-check levels against on-site measurements, such as those of Al-Bouwarthan and colleagues.</p>
     </div>
-    </details>
 
     <figure class="diagram">
       <div class="diagram-title">Diagram · What one ERA5 grid cell hides</div>
@@ -252,13 +245,11 @@ ta  &lt;- extract(t2m, vect(cbind(46.7, 24.7), crs = "EPSG:4326"))  # Riyadh's c
     <h2>6. WBGT: one number for four kinds of heat</h2>
     <p class="point">Wet-bulb globe temperature combines air temperature, humidity, radiant heat and wind into one index of how hard the body must work to shed heat, which is why it, not air temperature, is the occupational standard.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p><strong>WBGT</strong> is a weighted average of three thermometer readings. The <strong>natural wet bulb</strong> is a wetted, unshielded thermometer that cools by evaporation, so it senses humidity and wind. The <strong>black globe</strong> is a thermometer inside a black sphere that absorbs radiant heat from the sun and hot surfaces. The <strong>dry bulb</strong> is ordinary air temperature.</p>
       <p>The point is that sweat only cools if it evaporates. At 40 °C and 10% humidity sweat evaporates fast, but at 35 °C and 60% it barely does. Air temperature calls the first day hotter. WBGT can rank them the other way, and so does the body. Because the wet bulb carries 70% of the weight, a rise in humidity moves WBGT more than the same rise in air temperature. That is why humid coastal cities can exceed limits on days when the inland capital, with higher air temperatures, does not.</p>
       <p>Expect WBGT values to run far below air temperature. 28 °C WBGT is already the limit for acclimatised workers doing moderate work, and outdoors in sun, a hot humid Gulf afternoon can reach the low 30s °C WBGT.</p>
     </div>
-    </details>
 
     <figure class="diagram">
       <div class="diagram-title">Diagram · Three thermometers, one index</div>
@@ -295,20 +286,18 @@ ta  &lt;- extract(t2m, vect(cbind(46.7, 24.7), crs = "EPSG:4326"))  # Riyadh's c
       <figcaption>Tnwb = natural wet-bulb temperature, Tg = black-globe temperature, Ta = air (dry-bulb) temperature (ISO 7243). Weather services do not measure Tnwb or Tg, so gridded WBGT has to estimate them from temperature, humidity, wind and radiation.</figcaption>
     </figure>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>To get from ERA5 to WBGT, the reference method is Liljegren and colleagues' (2008) heat- and mass-transfer model, which computes Tnwb and Tg from standard weather variables plus solar radiation; US OSHA's outdoor WBGT calculator uses it. Brimicombe and colleagues (2023) built a global WBGT dataset from ERA5, with globe temperature derived from mean radiant temperature. They found it tracked the Liljegren method in three heatwave case studies, and found the simple temperature-and-humidity approximation inadequate.</p>
     </div>
-    </details>
 
     <div class="callout trap">
       <div class="callout-title">Trap</div>
       <p>Using a "WBGT" computed from temperature and humidity alone. These shortcuts assume a fixed amount of sun and wind, so they miss the radiation that dominates midday outdoor work and the wind that relieves it. Brimicombe and colleagues found such an approximation inadequate. For Project 6, compute WBGT with radiation and wind, and state the method.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>Air temperature is the oven setting. WBGT is closer to how fast the roast actually cooks: it adds whether the oven is fan-assisted (wind), whether the grill is on (radiation) and how steamy it is inside (humidity).</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -316,13 +305,11 @@ ta  &lt;- extract(t2m, vect(cbind(46.7, 24.7), crs = "EPSG:4326"))  # Riyadh's c
     <h2>7. Workload thresholds and the GCC midday bans</h2>
     <p class="point">The safe WBGT depends on how hard the person is working and whether they are acclimatised; a fixed clock-time ban is a crude stand-in for an exposure limit that moves with the weather.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Occupational limits (ISO 7243, the ACGIH threshold limit values and the US NIOSH recommended limits) give a maximum WBGT for each metabolic rate. Harder work makes more internal heat, so the limit falls. Unacclimatised workers, in their first one to two weeks of heat, get a lower "action" or "alert" limit.</p>
       <p>For acclimatised workers doing continuous work, NIOSH's limit is about 31 °C WBGT for light work (about 180 W), 28 °C for moderate (300 W), 26.5 °C for heavy (415 W) and 25.5 °C for very heavy (520 W). Unacclimatised limits are about 3 °C lower, and ACGIH values are close. So moving from moderate to heavy work cuts the limit by about 1.5 °C, and on a Gulf summer day that adds hours, not minutes, above the limit.</p>
       <p>These limits turn a WBGT series into the Project 6 outcome: hours per year above the limit for a given workload, and how many of those hours fall outside the legal ban window.</p>
     </div>
-    </details>
 
     <div class="table-wrap">
       <table>

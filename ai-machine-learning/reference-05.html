@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Deep Learning Foundations · AI and machine learning</title>
+  <title>What can two layers see that one misses? · AI and machine learning</title>
   <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="ai-machine-learning"></script>
@@ -13,18 +15,20 @@
     <div class="shell header-row">
       <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
       <a href="index.html#contents">Contents</a>
-      <a href="index.html#cases">Cases</a>
       <a href="topics.html">Search</a>
 
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Deep Learning Foundations</h1></div>
-    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-9">9.1 Perceptrons</a></li><li><a href="#section-35">9.2 MLPs (Multi-Layer Perceptrons)</a></li><li><a href="#section-50">9.3 CNNs (Convolutional Neural Networks)</a></li><li><a href="#section-65">9.4 RNNs (Recurrent Neural Networks)</a></li><li><a href="#section-76">9.5 LSTMs and GRUs</a></li><li><a href="#section-89">9.6 Autoencoders</a></li><li><a href="#section-99">9.7 Attention Mechanism</a></li><li><a href="#section-155">9.8 Transformers and Related</a></li><li><a href="#section-182">9.9 Mixture-of-Experts (MoE)</a></li><li><a href="#section-198">9.10 Residual and Skip Connections</a></li><li><a href="#section-214">9.11 Encoder-Decoder Structures</a></li><li><a href="#section-224">9.12 Siamese Networks</a></li><li><a href="#section-238">9.13 Activation Functions: Overview and Comparison</a></li><li><a href="#section-272">9.14 Batch, Layer, Group, and RMS Normalization</a></li><li><a href="#section-321">9.15 Weight Normalization</a></li><li><a href="#section-334">9.16 Dropout</a></li><li><a href="#section-348">9.17 Weight Decay, Label Smoothing, Early Stopping, Stochastic Depth, Data Augmentation</a></li><li><a href="#section-369">9.18 Xavier and He Initialization</a></li><li><a href="#section-377">9.19 Orthogonal Initialization</a></li><li><a href="#section-386">9.20 Vanishing and Exploding Gradients</a></li><li><a href="#section-401">9.21 Transfer Learning, Feature Extraction, and Fine-tuning</a></li><li><a href="#section-416">9.22 Layer Freezing and Unfreezing Schedules</a></li><li><a href="#section-426">9.23 Domain Adaptation and Generalization</a></li><li><a href="#section-443">9.24 Continual Learning and Catastrophic Forgetting</a></li><li><a href="#section-459">9.25 Scaling Laws and Compute-Optimal Training</a></li></ul></nav></aside>
-    <article class="prose reference"><p><strong>Prerequisites:</strong> Chapters 3-6: linear transformations, gradients, losses, data validation, regularization, and evaluation.</p>
+    <div class="lesson-title"><a href="index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 60 of 250</p><h1>What can two layers see that one misses?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-9">9.1 Perceptrons</a></li><li><a href="#an-architecture-is-an-assumption-about-structure">An architecture is an assumption about structure</a></li><li><a href="#section-35">9.2 MLPs (Multi-Layer Perceptrons)</a></li><li><a href="#section-50">9.3 CNNs (Convolutional Neural Networks)</a></li><li><a href="#a-convolution-is-a-reusable-local-detector">A convolution is a reusable local detector</a></li><li><a href="#section-65">9.4 RNNs (Recurrent Neural Networks)</a></li><li><a href="#section-76">9.5 LSTMs and GRUs</a></li><li><a href="#section-89">9.6 Autoencoders</a></li><li><a href="#section-99">9.7 Attention Mechanism</a></li><li><a href="#attention-retrieves-context-based-on-content">Attention retrieves context based on content</a></li><li><a href="#trace-the-attention-tensor-operations">Trace the attention tensor operations</a></li><li><a href="#section-155">9.8 Transformers and Related</a></li><li><a href="#section-182">9.9 Mixture-of-Experts (MoE)</a></li><li><a href="#section-198">9.10 Residual and Skip Connections</a></li><li><a href="#section-214">9.11 Encoder-Decoder Structures</a></li><li><a href="#section-224">9.12 Siamese Networks</a></li><li><a href="#section-238">9.13 Activation Functions: Overview and Comparison</a></li><li><a href="#activations-determine-signal-and-gradient-flow">Activations determine signal and gradient flow</a></li><li><a href="#section-272">9.14 Batch, Layer, Group, and RMS Normalization</a></li><li><a href="#normalization-changes-the-optimization-landscape">Normalization changes the optimization landscape</a></li><li><a href="#normalization-axes-are-part-of-the-model">Normalization axes are part of the model</a></li><li><a href="#normalization-changes-the-axes-of-comparison">Normalization changes the axes of comparison</a></li><li><a href="#section-321">9.15 Weight Normalization</a></li><li><a href="#section-334">9.16 Dropout</a></li><li><a href="#regularization-resists-memorizing-training-noise">Regularization resists memorizing training noise</a></li><li><a href="#section-348">9.17 Weight Decay, Label Smoothing, Early Stopping, Stochastic Depth, Data Augmentation</a></li><li><a href="#section-369">9.18 Xavier and He Initialization</a></li><li><a href="#section-377">9.19 Orthogonal Initialization</a></li><li><a href="#section-386">9.20 Vanishing and Exploding Gradients</a></li><li><a href="#section-401">9.21 Transfer Learning, Feature Extraction, and Fine-tuning</a></li><li><a href="#reuse-succeeds-only-when-source-and-target-align-enough">Reuse succeeds only when source and target align enough</a></li><li><a href="#section-416">9.22 Layer Freezing and Unfreezing Schedules</a></li><li><a href="#section-426">9.23 Domain Adaptation and Generalization</a></li><li><a href="#section-443">9.24 Continual Learning and Catastrophic Forgetting</a></li><li><a href="#section-459">9.25 Scaling Laws and Compute-Optimal Training</a></li><li><a href="#9-26-review-and-deliberate-practice">9.26 Review and deliberate practice</a></li><li><a href="#key-ideas-and-mental-models">Key ideas and mental models</a></li><li><a href="#common-mistakes-and-production-implications">Common mistakes and production implications</a></li><li><a href="#concept-checks">Concept checks</a></li><li><a href="#practical-exercises">Practical exercises</a></li><li><a href="#exercise-hints">Exercise hints</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>Pass an edge score of −3 down two paths. Keep only positive values on the first. Reverse the sign and keep only positives on the second. Add the results and you get 3. An edge of +3 also gives 3.</p><p>You just built an absolute-value detector from two simple units. Without the step that clips negative values, the paths would cancel. That bend makes a neural network more expressive than a stack of straight lines.</p>
+       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Chapters 3-6: linear transformations, gradients, losses, data validation, regularization, and evaluation.</p>
 <p><strong>Competence:</strong> Trace tensors through common neural architectures, connect architectural choices to data structure, diagnose gradient flow, and distinguish transferable representations from unsupported scaling claims.</p>
 <p><strong>Why this matters:</strong> Neural networks compose ordinary differentiable operations. Their power and failures depend on representation, objective, initialization, optimization, and data. Shapes and gradient paths reveal these mechanisms more reliably than architecture names.</p>
-<h2 id="section-9">9.1 Perceptrons</h2>
+</details>
+       <h2 id="section-9">9.1 Perceptrons</h2>
 <p>The perceptron is a single neuron: <code>y = activation(w·x + b)</code>.</p>
 <ul>
 <li>It was the first supervised learning algorithm with provable convergence on linearly separable data.</li>
@@ -69,7 +73,7 @@
 <li>A one-pixel shift need not yield perfectly shifted output after strided operations or boundary padding.</li>
 <li>Repeated downsampling can erase a small symbol in a scanned document even while improving classification of large layout regions.</li>
 </ul>
-<h2 id="section-65">9.4 RNNs (Recurrent Neural Networks)</h2>
+<h2 id="section-65">9.4 RNNs (Recurrent Neural Networks)</h2><p class="worked">Read one word of a listing at a time. After “no”, keep a small memory that affects how you read “garage”. Pass the updated memory to the next word. The same update rule can process different sentence lengths.</p>
 <p>RNNs process sequences by maintaining a hidden state that updates at each step: <code>h_t = f(h_{t-1}, x_t)</code>. They capture sequential dependencies but suffer from vanishing/exploding gradients over long sequences. LSTM and GRU variants address this.</p>
 <p>An RNN updates <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>t</mi></msub><mo>=</mo><mi>ϕ</mi><mo stretchy="false">(</mo><msub><mi>W</mi><mi>x</mi></msub><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><msub><mi>W</mi><mi>h</mi></msub><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h_t=\phi(W_xx_t+W_hh_{t-1}+b)</annotation></semantics></math></span>.</p>
 <ul>
@@ -88,7 +92,7 @@
 <li>Gates improve trainable memory paths, but do not guarantee retention of arbitrarily long information.</li>
 <li>Test the actual horizon and reset semantics for temporal decisions.</li>
 </ul>
-<h2 id="section-89">9.6 Autoencoders</h2>
+<h2 id="section-89">9.6 Autoencoders</h2><p class="worked">Squeeze 100 brightness values down to four numbers and ask a second network to rebuild the patch. If it keeps the roof shape but loses the window, the small code has preserved some information at the expense of finer detail.</p>
 <p>An autoencoder has an encoder branch that compresses input into a latent code, and a decoder that reconstructs the input. Used for unsupervised representation learning, denoising, and anomaly detection. The bottleneck forces the network to learn salient features.</p>
 <p>An autoencoder maps input through an encoder and decoder and minimizes reconstruction error.</p>
 <ul>
@@ -192,7 +196,7 @@ assert np.allclose(weights.sum(axis=-1), 1)
 <li>Residual paths help optimization but do not remove the need for stable initialization and normalization.</li>
 <li>A dimension mismatch or improperly scaled branch can still destabilize training.</li>
 </ul>
-<h2 id="section-214">9.11 Encoder-Decoder Structures</h2>
+<h2 id="section-214">9.11 Encoder-Decoder Structures</h2><p class="worked">Turn a variable-length question into a representation, then use it to write an answer token by token. Keeping the input processing and output generation distinct lets the answer have a different length from the question.</p>
 <p>An encoder processes input into a latent representation; a decoder generates output from that representation. Used in sequence-to-sequence models (machine translation), image captioning, and generative tasks. The encoder-decoder bottleneck forces abstraction.</p>
 <p>An encoder transforms an input into a representation; a decoder produces an output conditioned on that representation and often previous output.</p>
 <ul>
@@ -299,7 +303,7 @@ assert np.allclose(row_scaled.mean(axis=1), 0)
 <td>Rescaling without subtracting the mean</td>
 </tr>
 </tbody></table>
-<h2 id="section-321">9.15 Weight Normalization</h2>
+<h2 id="section-321">9.15 Weight Normalization</h2><p class="worked">A weight vector (3, 4) points in direction (0.6, 0.8) and has length five. Store direction and length separately. You can then double the response without turning the detector toward a different feature.</p>
 <p>Weight normalization reparameterizes weights as <code>w = (g / ||v||) * v</code>, decoupling weight magnitude from direction. Speeds up convergence but is less commonly used than layer/batch norm today.</p>
 <p>Regularization reduces overfitting by constraining model capacity or adding noise during training.</p>
 <p>Weight normalization reparameterizes a weight as a direction and a magnitude, rather than normalizing input activations.</p>
@@ -336,14 +340,14 @@ assert np.allclose(row_scaled.mean(axis=1), 0)
 <li>None is free: smoothing can weaken rare discriminative confidence, aggressive augmentation can change labels, and early stopping can react to noisy validation.</li>
 <li>Treat them as testable parts of a recipe rather than generic safety devices.</li>
 </ul>
-<h2 id="section-369">9.18 Xavier and He Initialization</h2>
+<h2 id="section-369">9.18 Xavier and He Initialization</h2><p class="worked">Pass signals through twenty layers. If each doubles their variance, the output variance grows by a factor of over a million. Choose starting weight scales based on the number of inputs and the activation so information can travel through the network.</p>
 <p>Initialization should keep forward activation scale and backward gradient scale within usable ranges.</p>
 <ul>
 <li>Xavier-style variance uses fan-in and fan-out for suitable activations; He-style variance accounts for ReLU-like truncation, commonly using <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mi>f</mi><mi>a</mi><mi>n</mi><mi mathvariant="normal">_</mi><mi>i</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">2/fan\_in</annotation></semantics></math></span>.</li>
 <li>The relevant fan counts depend on matrix orientation and convolutional connectivity.</li>
 <li>Identical initial weights preserve symmetry and can stop units learning distinct features.</li>
 </ul>
-<h2 id="section-377">9.19 Orthogonal Initialization</h2>
+<h2 id="section-377">9.19 Orthogonal Initialization</h2><p class="worked">Start with a two-dimensional rotation. A vector (3, 4) rotated a quarter turn becomes (−4, 3). Its length stays five. Starting layers with length-preserving directions can help prevent signals shrinking or growing before training.</p>
 <p>Initialize weight matrices as orthogonal (or unitary for complex). Preserves activation norms through layers, useful for RNNs and deep networks. Slightly slower to compute than Xavier/He.</p>
 <p>Orthogonal initialization starts with directions that preserve norms in square linear maps, or analogous semi-orthogonal structures.</p>
 <ul>
@@ -371,7 +375,7 @@ assert np.allclose(row_scaled.mean(axis=1), 0)
 <li>Decide both parameter gradients and module behavior.</li>
 <li>Evaluate the new population and retained capabilities separately.</li>
 </ul>
-<h2 id="section-416">9.22 Layer Freezing and Unfreezing Schedules</h2>
+<h2 id="section-416">9.22 Layer Freezing and Unfreezing Schedules</h2><p class="worked">Keep a trained photo encoder fixed and teach a new output layer to identify attics. If it struggles with local roof styles, allow the last encoder layers to adjust at a smaller rate and compare on untouched homes.</p>
 <p>Start with a frozen backbone, gradually unfreeze layers as training progresses. Stabilizes training on small datasets.</p>
 <p>Gradual unfreezing exposes more layers as task evidence and optimization stability justify it.</p>
 <ul>
@@ -409,7 +413,7 @@ assert np.allclose(row_scaled.mean(axis=1), 0)
 <li>Keep old and new task evaluations and versioned rollback artifacts.</li>
 <li>A model that improves the latest slice can silently damage another critical task.</li>
 </ul>
-<h2 id="section-459">9.25 Scaling Laws and Compute-Optimal Training</h2>
+<h2 id="section-459">9.25 Scaling Laws and Compute-Optimal Training</h2><p class="worked">You can afford one training run. Doubling model size with the same compute budget may mean showing it fewer tokens. Compare smaller trials with matched compute to estimate where additional parameters stop helping enough.</p>
 <p>Scaling laws describe empirical relationships among model/data/compute choices and measured loss in a specified regime.</p>
 <ul>
 <li>Compute-optimal allocation balances parameter count and training tokens under an assumed resource objective.</li>
@@ -454,6 +458,11 @@ assert np.allclose(row_scaled.mean(axis=1), 0)
 <li>For exercise 3, keep inputs and loss identical.</li>
 <li>For exercise 4, record both <code>requires_grad</code> and train/eval state and retain an unchanged source evaluation.</li>
 </ul>
-</article></main>
+
+      <section class="exercise"><h2>Try it yourself</h2><p>What reaches the output for a flat wall with score zero? What if the reversed path is removed?</p>
+    <details><summary>Check your answer</summary><p>Zero on both paths. Removing the reversed path loses every negative edge. Check both orientations in the test set.</p></details></section>
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/f5-attention.html"><span class="k">Previous</span><span class="t">Which word should “it” point to?</span></a><a class="pn next" rel="next" href="reference-08.html"><span class="k">Next</span><span class="t">Why did one error turn into nine?</span></a></nav>
+    </article></main>
 </body>
 </html>

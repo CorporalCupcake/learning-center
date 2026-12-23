@@ -1,5 +1,7 @@
 # AI and machine learning, from the example up
 
+These manuscripts introduce the units of the [full course](../../ai-machine-learning/index.html). The [reading order](../course-plan.mjs) places each example, calculation and exercise in the sequence.
+
 Oak Street is listed at $410,000. Similar homes sold for about $350,000. You have time for one call this morning. Is Oak the right call?
 
 1. [Which listing would you check first?](01-start-with-a-decision.md) — Choose between two listings and test the rule in Python.
@@ -15,8 +17,6 @@ Oak Street is listed at $410,000. Similar homes sold for about $350,000. You hav
 
 After chapter 2, work through [adjusting a guess](optimization-math.md) and [comparing samples](statistics-for-models.md).
 
-Explore [186 worked cases](../../ai-machine-learning/index.html#cases) or [search cases and textbook sections](../../ai-machine-learning/topics.html).
+[Search by subject](../../ai-machine-learning/topics.html) or [download the lesson and section map](../../ai-machine-learning/topic-index.csv).
 
-Use the [topic index](topic-index.csv) to find the related reading chapter and the detailed treatment in the original textbook.
-
-[HTML edition](../../ai-machine-learning/index.html) · [Build script](../build_ai_machine_learning.mjs)
+[Build script](../build_ai_machine_learning.mjs)

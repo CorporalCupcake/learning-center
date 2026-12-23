@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Data Science and Statistical Learning · AI and machine learning</title>
+  <title>Did three buyers visit or did one buyer click three times? · AI and machine learning</title>
   <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="ai-machine-learning"></script>
@@ -13,18 +15,20 @@
     <div class="shell header-row">
       <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
       <a href="index.html#contents">Contents</a>
-      <a href="index.html#cases">Cases</a>
       <a href="topics.html">Search</a>
 
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Data Science and Statistical Learning</h1></div>
-    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-9">4.1 NumPy, Pandas, Polars</a></li><li><a href="#section-30">4.2 SQL, DuckDB, Arrow</a></li><li><a href="#section-59">4.3 EDA, profiling, visualization</a></li><li><a href="#section-90">4.4 Missing data and imputation</a></li><li><a href="#section-109">4.5 Outliers</a></li><li><a href="#section-131">4.6 Encoding, scaling, and transformations</a></li><li><a href="#section-181">4.7 Time-based features and temporal patterns</a></li><li><a href="#section-217">4.8 Splitting strategies and leakage detection</a></li><li><a href="#section-248">4.9 Cross-validation and bootstrapping</a></li><li><a href="#section-298">4.10 Experiment design: power and multiple testing</a></li><li><a href="#section-331">4.11 Generalized linear models (GLM)</a></li><li><a href="#section-350">4.12 Mixed-effects and hierarchical models; GEE</a></li><li><a href="#section-369">4.13 Survival analysis with Kaplan-Meier and Cox</a></li><li><a href="#section-385">4.14 Competing risks and time-varying covariates</a></li><li><a href="#section-403">4.15 Count models: Poisson, negative binomial, zero-inflated</a></li><li><a href="#section-418">4.16 Ordinal and quantile regression</a></li><li><a href="#section-434">4.17 Missingness mechanisms and multiple imputation</a></li><li><a href="#section-447">4.18 Inverse probability weighting and survey design</a></li></ul></nav></aside>
-    <article class="prose reference"><p><strong>Prerequisites:</strong> Chapters 1-3: decision moments, Python contracts, linear algebra, probability, sampling, and likelihood.</p>
+    <div class="lesson-title"><a href="index.html#unit-4">Unit 4 · Probability and uncertainty</a><p>Lesson 36 of 250</p><h1>Did three buyers visit or did one buyer click three times?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-9">4.1 NumPy, Pandas, Polars</a></li><li><a href="#section-30">4.2 SQL, DuckDB, Arrow</a></li><li><a href="#section-59">4.3 EDA, profiling, visualization</a></li><li><a href="#define-the-decision-before-choosing-a-library">Define the decision before choosing a library</a></li><li><a href="#section-90">4.4 Missing data and imputation</a></li><li><a href="#section-109">4.5 Outliers</a></li><li><a href="#cleaning-means-understanding-the-data-generating-process">Cleaning means understanding the data-generating process</a></li><li><a href="#section-131">4.6 Encoding, scaling, and transformations</a></li><li><a href="#a-point-in-time-feature-that-can-be-unit-tested">A point-in-time feature that can be unit tested</a></li><li><a href="#section-181">4.7 Time-based features and temporal patterns</a></li><li><a href="#feature-availability-is-the-non-negotiable-rule">Feature availability is the non-negotiable rule</a></li><li><a href="#section-217">4.8 Splitting strategies and leakage detection</a></li><li><a href="#match-the-split-to-the-deployment-question">Match the split to the deployment question</a></li><li><a href="#section-248">4.9 Cross-validation and bootstrapping</a></li><li><a href="#keep-preprocessing-inside-the-fit-boundary">Keep preprocessing inside the fit boundary</a></li><li><a href="#section-298">4.10 Experiment design: power and multiple testing</a></li><li><a href="#evaluation-must-simulate-the-decision-moment">Evaluation must simulate the decision moment</a></li><li><a href="#section-331">4.11 Generalized linear models (GLM)</a></li><li><a href="#section-350">4.12 Mixed-effects and hierarchical models; GEE</a></li><li><a href="#section-369">4.13 Survival analysis with Kaplan-Meier and Cox</a></li><li><a href="#section-385">4.14 Competing risks and time-varying covariates</a></li><li><a href="#section-403">4.15 Count models: Poisson, negative binomial, zero-inflated</a></li><li><a href="#section-418">4.16 Ordinal and quantile regression</a></li><li><a href="#section-434">4.17 Missingness mechanisms and multiple imputation</a></li><li><a href="#section-447">4.18 Inverse probability weighting and survey design</a></li><li><a href="#build-models-that-are-hard-to-fool">Build models that are hard to fool</a></li><li><a href="#4-19-review-and-deliberate-practice">4.19 Review and deliberate practice</a></li><li><a href="#key-ideas-and-mental-models">Key ideas and mental models</a></li><li><a href="#common-mistakes-and-production-implications">Common mistakes and production implications</a></li><li><a href="#concept-checks">Concept checks</a></li><li><a href="#practical-exercises">Practical exercises</a></li><li><a href="#part-i-integration-project">Part I integration project</a></li><li><a href="#exercise-hints">Exercise hints</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>A log has three visits to Oak by one buyer and one visit to Pine by another. The first buyer books a viewing. Count bookings per visit and you get one in four. Count buyers who booked and you get one in two.</p><p>Both calculations describe these records. The unit each row represents, often called the grain, decides which question you can answer. Start there before joining tables, filling gaps or fitting a model.</p>
+       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Chapters 1-3: decision moments, Python contracts, linear algebra, probability, sampling, and likelihood.</p>
 <p><strong>Competence:</strong> Build point-in-time datasets, investigate measurement and missingness, create leak-free features, select a validation design, and use statistical models whose assumptions match outcomes and dependence.</p>
 <p><strong>Why this matters:</strong> A strong estimator cannot rescue an incorrectly constructed dataset. Professional data work makes units, keys, timestamps, population selection, labels, and transformations explicit before interpreting a model result.</p>
-<h2 id="section-9">4.1 NumPy, Pandas, Polars</h2>
+</details>
+       <h2 id="section-9">4.1 NumPy, Pandas, Polars</h2>
 <p><strong>NumPy</strong> is the foundation: homogeneous arrays, element-wise operations, broadcasting, linear algebra.</p>
 <ul>
 <li>When you need raw speed on numerical arrays or to write numerical code yourself, you reach for NumPy.</li>
@@ -506,6 +510,11 @@ probabilities = pipeline.predict_proba(X_valid)[:, 1]
 <li>For exercise 4, randomize the independent unit and check contamination.</li>
 <li>In the integration project, compare one complete transparent baseline before adding model complexity.</li>
 </ul>
-</article></main>
+
+      <section class="exercise"><h2>Try it yourself</h2><p>Each visit is joined to every photo. Oak has ten photos and Pine has two. How many joined rows result?</p>
+    <details><summary>Check your answer</summary><p>Three times ten plus one times two gives 32. Count distinct visit IDs to recover four visits. Grouping by buyer answers the other question.</p></details></section>
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="reference-02.html"><span class="k">Previous</span><span class="t">Can two measurements tell us only one thing?</span></a><a class="pn next" rel="next" href="practice/f4-cross-validation-including-temporal-splits.html"><span class="k">Next</span><span class="t">How do we test a pricing rule without letting it see the future?</span></a></nav>
+    </article></main>
 </body>
 </html>

@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bayesian Methods · AI and machine learning</title>
+  <title>How much can one booking change your mind? · AI and machine learning</title>
   <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="ai-machine-learning"></script>
@@ -13,21 +15,23 @@
     <div class="shell header-row">
       <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
       <a href="index.html#contents">Contents</a>
-      <a href="index.html#cases">Cases</a>
       <a href="topics.html">Search</a>
 
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Bayesian Methods</h1></div>
-    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-10">27.1 Bayesian inference, priors, and posteriors</a></li><li><a href="#section-22">27.2 Conjugate priors: Beta-Binomial and Normal-Normal</a></li><li><a href="#section-38">27.3 Prior sensitivity</a></li><li><a href="#section-50">27.4 MCMC fundamentals</a></li><li><a href="#section-60">27.5 Metropolis-Hastings MCMC</a></li><li><a href="#section-73">27.6 Gibbs sampling</a></li><li><a href="#section-85">27.7 Hamiltonian Monte Carlo (HMC) and NUTS</a></li><li><a href="#section-101">27.8 Convergence diagnostics</a></li><li><a href="#section-127">27.9 Variational inference</a></li><li><a href="#section-142">27.10 Gaussian processes</a></li><li><a href="#section-154">27.11 Bayesian optimization</a></li><li><a href="#section-168">27.12 Bayesian neural networks</a></li><li><a href="#section-182">27.13 Bayesian hierarchical modelling</a></li><li><a href="#section-198">27.14 Bayesian A/B testing</a></li><li><a href="#section-211">27.15 Probabilistic programming (Stan, PyMC, NumPyro) - conceptual</a></li></ul></nav></aside>
-    <article class="prose reference"><p><strong>Prerequisites.</strong> Probability, likelihood, expectation, calculus, and Model Evaluation. You should be able to describe an observation model and interpret a distribution.</p>
+    <div class="lesson-title"><a href="index.html#unit-9">Unit 9 · Decisions under uncertainty</a><p>Lesson 126 of 250</p><h1>How much can one booking change your mind?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-10">27.1 Bayesian inference, priors, and posteriors</a></li><li><a href="#section-22">27.2 Conjugate priors: Beta-Binomial and Normal-Normal</a></li><li><a href="#section-38">27.3 Prior sensitivity</a></li><li><a href="#section-50">27.4 MCMC fundamentals</a></li><li><a href="#section-60">27.5 Metropolis-Hastings MCMC</a></li><li><a href="#section-73">27.6 Gibbs sampling</a></li><li><a href="#section-85">27.7 Hamiltonian Monte Carlo (HMC) and NUTS</a></li><li><a href="#section-101">27.8 Convergence diagnostics</a></li><li><a href="#keep-uncertainty-checks-separate">Keep uncertainty checks separate</a></li><li><a href="#section-127">27.9 Variational inference</a></li><li><a href="#section-142">27.10 Gaussian processes</a></li><li><a href="#section-154">27.11 Bayesian optimization</a></li><li><a href="#section-168">27.12 Bayesian neural networks</a></li><li><a href="#section-182">27.13 Bayesian hierarchical modelling</a></li><li><a href="#section-198">27.14 Bayesian A/B testing</a></li><li><a href="#section-211">27.15 Probabilistic programming (Stan, PyMC, NumPyro) - conceptual</a></li><li><a href="#27-16-worked-posterior-prediction-and-decisions">27.16 Worked posterior prediction and decisions</a></li><li><a href="#decision-loss-and-calibration">Decision loss and calibration</a></li><li><a href="#27-17-review-and-practice">27.17 Review and practice</a></li><li><a href="#key-ideas-to-retain">Key ideas to retain</a></li><li><a href="#mental-models">Mental models</a></li><li><a href="#common-mistakes">Common mistakes</a></li><li><a href="#production-implications">Production implications</a></li><li><a href="#questions-i-should-be-able-to-answer">Questions I should be able to answer</a></li><li><a href="#practical-exercise">Practical exercise</a></li><li><a href="#hints-read-after-attempting">Hints - read after attempting</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>Imagine two possible booking rates, 20% and 60%, initially equally plausible. A booking is three times as likely under the second. After one booking the odds become three to one, giving the higher rate 75% probability.</p><p>You updated the weight on each possible rate. That updated distribution is the posterior. To predict another buyer, average the rates using those weights. You get 50%, assuming independent buyers given the rate.</p>
+       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Probability, likelihood, expectation, calculus, and Model Evaluation. You should be able to describe an observation model and interpret a distribution.</p>
 <p><strong>Competence after this chapter.</strong> You can build a generative model, distinguish posterior uncertainty from predictive variability, choose analytic or approximate inference, and diagnose numerical and modeling failure separately.</p>
 <ul>
 <li>Bayesian reasoning makes assumptions and uncertainty explicit, but trustworthy decisions still require identification, validation, and a suitable loss function.</li>
 <li>The running example is a small synthetic conversion-rate or group-performance problem, not evidence about a real campaign.</li>
 </ul>
-<h2 id="section-10">27.1 Bayesian inference, priors, and posteriors</h2>
+</details>
+       <h2 id="section-10">27.1 Bayesian inference, priors, and posteriors</h2>
 <p>Bayesian inference inverts the probability direction: instead of asking &quot;what is the likelihood of this data given a model&quot;, we ask &quot;what is the posterior probability of the model given the data&quot;? Bayes&#39; rule is:</p>
 <p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>θ</mi><mi mathvariant="normal">∣</mi><mtext>data</mtext><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false">(</mo><mtext>data</mtext><mi mathvariant="normal">∣</mi><mi>θ</mi><mo stretchy="false">)</mo><mtext> </mtext><mi>P</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false">(</mo><mtext>data</mtext><mo stretchy="false">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">P(\theta | \text{data}) = \frac{P(\text{data} | \theta) \, P(\theta)}{P(\text{data})}</annotation></semantics></math></span></p>
 <ul>
@@ -62,7 +66,7 @@
 <li>If simulated rates, durations, or magnitudes are impossible, revise assumptions.</li>
 <li>Prior sensitivity is especially important with small samples, separation, rare events, and weakly identified hierarchical parameters.</li>
 </ul>
-<h2 id="section-50">27.4 MCMC fundamentals</h2>
+<h2 id="section-50">27.4 MCMC fundamentals</h2><p class="worked">Imagine a walk among possible booking rates. Design moves so the time spent near each rate reflects its posterior weight. Consecutive positions can be similar, so a thousand steps need not give a thousand independent draws.</p>
 <p>MCMC builds a dependent sequence whose long-run distribution is the posterior under algorithmic conditions.</p>
 <ul>
 <li>Samples are not independent, so raw draw count overstates information.</li>
@@ -358,6 +362,11 @@ print(&#39;Expected payoff per attempt:&#39;, round(expected_payoff, 3))
 </ul>
 <h3 id="hints-read-after-attempting">Hints - read after attempting</h3>
 <p>Use exact conjugate algebra as the first reference. Keep Monte Carlo error separate from posterior spread. Vary the prior and likelihood assumptions before declaring a robust decision.</p>
-</article></main>
+
+      <section class="exercise"><h2>Try it yourself</h2><p>A second independent buyer does not book. What happens to the odds?</p>
+    <details><summary>Check your answer</summary><p>A miss has likelihood 0.4 under the high rate and 0.8 under the low rate. Multiply three to one by one half. The odds become three to two, or 60% probability on the higher rate.</p></details></section>
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="07-recommendations-and-decisions.html"><span class="k">Previous</span><span class="t">Did the recommendation help?</span></a><a class="pn next" rel="next" href="practice/f9-causal-inference.html"><span class="k">Next</span><span class="t">Did the attic renovation pay for itself?</span></a></nav>
+    </article></main>
 </body>
 </html>

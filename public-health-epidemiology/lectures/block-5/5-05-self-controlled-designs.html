@@ -32,6 +32,9 @@
     <span>Block 5 · Pharmacoepidemiology, real-world evidence, regulatory science and AI evaluation</span>
   </div>
 
+  <p>One person appears in a registry with an event in June. Compare their recent exposure with their own exposure in similar weeks of other months. Many stable differences between people disappear automatically.</p>
+  <p>If exposure is common in June and rare in winter, choosing December as the comparison can create a pattern even if exposure has no effect. Calendar choice still matters.</p>
+
   <div class="callout key">
     <div class="callout-title">The point</div>
     <p>Self-controlled designs compare each person with themselves at other times, so everything fixed about that person (genes, frailty, deprivation, nationality, health-seeking) cancels without being measured. The price is a new set of assumptions about <em>time</em>. The <strong>case-crossover</strong> design asks "was this person more often exposed just before their event than at other times?". The <strong>self-controlled case series</strong> (SCCS) asks "did this person's events cluster in the period after exposure?". Both use only cases. They are the workhorses of vaccine safety, and the first designs to reach for when confounding by indication looks hopeless.</p>
@@ -56,13 +59,11 @@
     <h2>1. Comparing a person with themselves</h2>
     <p class="point">Within-person comparison removes every confounder that does not change over the study window; it does nothing for those that do.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Each case acts as their own control. The analysis conditions on the person, so the estimate comes only from variation <em>within</em> people over time. Between-person differences drop out of the likelihood, much as fixed effects do in a panel regression.</p>
       <p>That suits drug and vaccine safety, where studies are dominated by confounders that are hard to measure but stable over months: frailty, chronic disease, socioeconomic position, attitudes to health care. A self-controlled design handles all of them at once.</p>
       <p>What it cannot handle is anything that changes within a person over the window: age, season, acute illness, other drugs, calendar trends. List these for each study, because they are the confounders that remain and must be adjusted for or designed out. Window length is the trade-off. Lengthening it lets more time-varying confounding in (ageing, disease progression); shortening it loses information. Typical windows are months to a year or two.</p>
     </div>
-    </details>
 
     <figure class="diagram">
       <div class="diagram-title">Diagram · SCCS and case-crossover windows</div>
@@ -134,13 +135,11 @@
     <h2>2. Case-crossover in depth</h2>
     <p class="point">The case-crossover design is a matched case-control study in which each case is matched to themselves, so it inherits case-control logic and adds its own time problems.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Lecture 2.4 introduced it: for a transient exposure and an abrupt outcome, compare exposure in a <em>hazard window</em> just before the event with exposure in earlier <em>referent windows</em> of the same length. Analyse with conditional logistic regression, each case a stratum. In drug studies, the exposure is usually "dispensing covers this window".</p>
       <p>It fits triggers: a new prescription before a fall, a fluoroquinolone before a tendon rupture, an NSAID before an acute kidney injury. Only cases are needed, which makes it cheap in claims and registries. The odds ratio compares how often the person was exposed in the hazard window with how often they were exposed at other times, so discordant cases (exposed in one window, not the other) carry all the information.</p>
       <p>The weak point is a trend in use. If use of a drug is rising over time in everyone (a new drug gaining market share, or a chronic drug as disease progresses), hazard windows are later than referent windows and so are more often exposed. That inflates the odds ratio even with no effect: <strong>exposure-trend bias</strong>.</p>
     </div>
-    </details>
 
     <div class="table-wrap">
       <table>
@@ -177,14 +176,12 @@ fit_ctc &lt;- clogit(case_win ~ exposed * is_case + strata(id), data = cco_ctc)<
     <h2>3. The self-controlled case series</h2>
     <p class="point">SCCS asks whether a person's events happen more often in a defined risk window after exposure than in the rest of their observation period, after allowing for age.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Farrington developed it for vaccine safety. Take only cases. For each, define an observation period, the exposure date(s), and one or more <strong>risk windows</strong> after exposure. All other observed time is <strong>control time</strong>. A conditional Poisson model estimates the <strong>relative incidence</strong> (incidence rate ratio, IRR) in risk vs control time, with age (and often season) as time-varying covariates.</p>
       <p>The data demands are light: only cases with exposure dates, which immunisation registers and hospital admission records supply. Fixed confounders cancel. Unlike case-crossover, it handles exposures at fixed ages (vaccines) and is not biased by exposure trends in the population, because it conditions on each person's exposure history.</p>
       <p>An IRR of 3 in a 42-day window means events were three times as frequent in the six weeks after the dose as in the same person's other time. Combine it with the background rate to get absolute terms: that is how "1 case per N doses" statements are made.</p>
       <p>The risk window drives the answer. One that is too long dilutes the IRR towards 1, because it mixes risky and non-risky days. One that is too short misses late cases. So pre-specify the window from biology, and show sensitivity to it, often by splitting into sub-windows (days 0–14, 15–28, 29–42).</p>
     </div>
-    </details>
 
     <div class="widget" data-widget="sccs-builder">
       <div class="widget-title">SCCS builder</div>
@@ -204,9 +201,9 @@ m1             # exp(coef) for mmr = relative incidence in days 0–42</code></p
       <p>Skipping age adjustment. Vaccines are given at fixed ages and many outcomes change rapidly with age in infancy. If incidence rises with age and the risk window falls early in the observation period, the unadjusted IRR is biased towards 1, as the widget shows. The person is constant; their age is not.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>Checking whether your headaches come after coffee by looking at your own diary, not by comparing yourself with a tea drinker. But if you only drink coffee on Mondays and Mondays are stressful, the diary still misleads you.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -225,13 +222,11 @@ m1             # exp(coef) for mmr = relative incidence in days 0–42</code></p
       </table>
     </div>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Farrington, Whitaker and colleagues developed extensions for each failure. A <strong>pre-exposure window</strong> (for example the 14 days before a dose) catches the dip in vaccination just after an illness, so that dip does not contaminate control time. The event-dependent models rebuild the likelihood for the cases whose exposure or follow-up the event altered.</p>
       <p>These are not edge cases. In drug safety the event often changes treatment: a GI bleed stops the NSAID; a fall stops the sedative. Ignoring this makes the drug look more harmful, because post-event time is drug-free and event-free.</p>
       <p>So a good SCCS paper names each assumption, says why it holds or how it was relaxed, and reports the pre-exposure window's IRR. An IRR well below 1 in that window signals the healthy-vaccinee or delayed-exposure effect.</p>
     </div>
-    </details>
 
     <div class="callout trap">
       <div class="callout-title">Trap</div>
@@ -249,13 +244,11 @@ m1             # exp(coef) for mmr = relative incidence in days 0–42</code></p
     <h2>5. Classic examples: MMR and ITP, rotavirus and intussusception</h2>
     <p class="point">The textbook SCCS results are vaccine safety findings that changed practice, and each shows a design choice you will reuse.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p><strong>MMR and immune thrombocytopenic purpura (ITP).</strong> Using linked immunisation and hospital admission records in England, Miller and colleagues (2001) confirmed a causal association in the six weeks after MMR, with an absolute risk of about 1 in 22,300 doses. About two of every three ITP cases in that window were attributable to the vaccine.<br><strong>Rotavirus vaccine and intussusception.</strong> Patel and colleagues (2011) used SCCS alongside a case-control analysis in Mexico and Brazil. In Mexico the relative incidence was about 5.3 in days 1–7 after the first dose of the monovalent vaccine; in Brazil there was no significant increase after the first dose.</p>
       <p>Both studies turned a signal into a quantified, small absolute risk that could be weighed against benefit: measles and rotavirus kill far more children than these adverse events. Vaccination programmes continued with the risk disclosed.</p>
       <p>They also show what a good SCCS report contains: a short, biologically plausible risk window, a clear age adjustment, and a translation into excess cases per doses. And the Mexico–Brazil difference shows that the IRR can vary between settings, so a Gulf-specific estimate is not redundant.</p>
     </div>
-    </details>
 
     <div class="callout gulf">
       <div class="callout-title">In the Gulf</div>
@@ -285,13 +278,11 @@ m1             # exp(coef) for mmr = relative incidence in days 0–42</code></p
       </table>
     </div>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>The choice is a practical decision, not a ranking. Many safety studies run a cohort design and an SCCS side by side: if the two agree, despite different assumptions, confidence rises. US vaccine safety monitoring often uses a simpler cousin, the <em>self-controlled risk interval</em> design, which compares a risk window with a short nearby control window.</p>
       <p>Reviewers and regulators will ask "why this design?". The answer should name the confounding you feared and the timing assumptions you accepted instead.</p>
       <p>A disagreement between designs is useful too. When a cohort study and an SCCS disagree, look first at time-varying confounding (which hurts SCCS) and indication or frailty (which hurts the cohort). The disagreement usually tells you which.</p>
     </div>
-    </details>
 
     <div class="callout example">
       <div class="callout-title">Example · Project 5A, a secondary question</div>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why did a failed payment cost money? · Blockchain, Cryptocurrency &amp; Stablecoins</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="blockchain-crypto-stablecoins"></script>
+<header><a href="index.html">Blockchain, Cryptocurrency &amp; Stablecoins</a></header>
+<main>
+<article>
+<p class="meta">Unit 3 · Ethereum accounts, programs and other networks / Lesson 13 of 41</p>
+<h1>Why did a failed payment cost money?</h1>
+<p class="intro">One instruction moves ETH between ordinary accounts. Another asks a program to check permissions, update two balances and record a receipt. The network must perform work even if the program eventually refuses the second request.</p>
+<div class="reading">
+<h2>Measure work before pricing it</h2>
+<p>A simple ETH payment to an ordinary address with no code and empty data can use 21,000 units of work. Our illustrative token payment uses 50,000. Ethereum calls these units <strong>gas</strong>. The sender sets a maximum amount of work, the <strong>gas limit</strong>. A limit of 65,000 leaves room for the second payment. It does not price the work.</p>
+<p>Suppose the block requires 18 tiny units of ETH per unit of gas. Add a tip of 2. Each tiny price unit is a <strong>gwei</strong>, one billionth of an ETH. The required <strong>base fee</strong> is burned, removing that ETH from circulation. The <strong>priority fee</strong> rewards the proposer under the ordinary fee model.</p>
+<table><thead><tr><th scope="col">Calculation</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><td>ETH transfer uses 21,000 × 20 gwei</td><td>0.00042 ETH</td></tr>
+<tr><td>Token call uses 50,000 × 20 gwei</td><td>0.001 ETH</td></tr>
+<tr><td>Of that, 50,000 × 18 gwei</td><td>0.0009 ETH burned</td></tr>
+<tr><td>Remaining 50,000 × 2 gwei</td><td>0.0001 ETH tip</td></tr>
+</tbody></table>
+<h2>Separate budget from charge</h2>
+<p>Choose a maximum price of 30 gwei per gas. For a zero-value call the maximum fee budget is 65,000 × 30 = 1,950,000 gwei, or 0.00195 ETH. The actual price is limited to the lower of the cap and base fee plus requested tip. If the base reaches 29 the tip can only be 1. Above 30 the transaction must wait for an eligible block or a controlled change.</p>
+<h2>Read the result</h2>
+<p>A contract checks the balance, finds only five tokens and refuses to send six. Suppose it has used 28,000 gas before stopping. The included transaction reverses its program changes, consumes the nonce and charges 28,000 × 20 = 560,000 gwei. This is a <strong>revert</strong>. Exhausting the entire gas limit at the top level can consume the full gas budget in units.</p>
+<p>A transaction rejected before inclusion takes no on-chain execution fee. For an included transaction look up its <strong>receipt</strong>. Check success or failure, gas used, effective price and the exact token event and resulting balances. A successful call might have only approved spending.</p>
+</div>
+<h2>Lab · Change the block price and execution outcome</h2>
+<div class="lab" data-lab="gasCost"><noscript>Enable JavaScript to change the inputs. The worked example above uses the same rules.</noscript></div>
+<script src="labs.js"></script>
+<h2>Try it yourself</h2>
+<p>The base fee is 29 gwei. The request caps the price at 30 and offers a tip of 2. A reverted call used 28,000 gas. How much did the failed attempt cost?</p>
+<details><summary>Check your answer</summary><p>The cap leaves a tip of 1, making the price 30 gwei. The charge is 840,000 gwei, or 0.00084 ETH. Match that fee separately and keep the supplier obligation open.</p></details>
+<details class="source-notes"><summary>Sources and further reading</summary>
+<ul class="sources">
+<li><a href="https://ethereum.org/developers/docs/gas/">Ethereum · Gas and fees</a></li>
+<li><a href="https://ethereum.org/developers/docs/transactions/">Ethereum — Transactions</a></li>
+</ul>
+</details>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="ethereum-accounts.html">← 12 · How does an account spend without making change?</a>
+<a href="index.html#unit-3">Unit 3 outline</a>
+<a rel="next" href="contracts-and-tokens.html">14 · Who keeps the token balance and who may change it? →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

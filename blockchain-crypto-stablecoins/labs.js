@@ -144,7 +144,80 @@ function margin() {
   };
 }
 
-const setUp = { reserves, route, reconcile, ladder, margin };
+function conflict() {
+  description('Start with ten units and no fees. Both requests are signed. Predict which ones fit before changing the order.');
+  const amount = slider('Warehouse request', 1, 10, 7);
+  const order = select('First request', { courier: 'Courier', warehouse: 'Warehouse' });
+  return () => {
+    let balance = 10;
+    const requests = [['Courier', 6], ['Warehouse', amount()]];
+    if (order() === 'warehouse') requests.reverse();
+    const rows = requests.map(([who, value]) => {
+      if (value > balance) return who + ' needs ' + value + ' · rejected, short by ' + (value - balance);
+      balance -= value;
+      return who + ' receives ' + value + ' · importer has ' + balance + ' left';
+    });
+    return [...rows, 'Total paid ' + (10 - balance) + ' · total including importer 10'];
+  };
+}
+
+function outputs() {
+  description('Use a single receipt worth 2,000,000 satoshis. Hold size fixed at 200 virtual bytes and vary the payment and fee rate.');
+  const pay = slider('Payment (thousands of satoshis)', 100, 2000, 1200);
+  const rate = slider('Satoshis per virtual byte', 1, 150, 100);
+  return () => {
+    const fee = rate() * 200;
+    const payment = pay() * 1000;
+    const change = 2000000 - payment - fee;
+    if (change < 0) return ['Short by ' + (-change) + ' satoshis. Choose more inputs or reduce the amount.'];
+    return [
+      'Payment ' + payment + ' · fee ' + fee + ' satoshis',
+      change ? 'Change output ' + change + ' satoshis' : 'Exact spend · no change output',
+      'If all change is omitted, the fee becomes ' + (change + fee) + ' satoshis.',
+      'This exercise ignores minimum output policies and changes in transaction size.'
+    ];
+  };
+}
+
+function gasCost() {
+  description('Send a zero-ETH token call. Allow up to 65,000 gas at 30 gwei per gas, including a tip of up to 2. Assume sufficient ETH.');
+  const base = slider('Base fee in gwei per gas', 1, 40, 18);
+  const outcome = select('Execution', {
+    success: 'Six tokens sent', revert: 'Insufficient tokens, call reverts', exhausted: 'All gas used before completion'
+  });
+  return () => {
+    const price = base();
+    if (price > 30) return ['Cannot enter this block at this cap. No gas charged yet.'];
+    const gasUsed = { success: 50000, revert: 28000, exhausted: 65000 }[outcome()];
+    const tip = Math.min(2, 30 - price);
+    return [
+      'Gas used ' + gasUsed + ' · effective price ' + (price + tip) + ' gwei',
+      'Burned ' + price * gasUsed + ' gwei · tip ' + tip * gasUsed + ' gwei',
+      'Charged ' + (gasUsed * (price + tip) / 1e9).toFixed(9) + ' ETH',
+      (outcome() === 'success' ? 'Six tokens moved' : 'Zero tokens moved') + ' · nonce consumed'
+    ];
+  };
+}
+
+function pool() {
+  description('Assume no fees and equal starting balances of Blue and Gold. Try selling the same amount at two depths.');
+  const depth = slider('Starting units per asset (hundreds)', 1, 50, 10);
+  const sale = slider('Blue sold', 1, 500, 100);
+  return () => {
+    const start = depth() * 100;
+    const paid = sale();
+    const left = start * start / (start + paid);
+    const received = start - left;
+    return [
+      'Pool ends with ' + (start + paid) + ' Blue and ' + left.toFixed(2) + ' Gold',
+      'You receive ' + received.toFixed(2) + ' Gold',
+      'Average ' + (received / paid).toFixed(4) + ' Gold per Blue',
+      'Below the starting price by ' + (100 * (1 - received / paid)).toFixed(2) + '%'
+    ];
+  };
+}
+
+const setUp = { conflict, outputs, gasCost, pool, reserves, route, reconcile, ladder, margin };
 const calculate = setUp[lab.dataset.lab]();
 function render() {
   result.textContent = calculate().join('\n');

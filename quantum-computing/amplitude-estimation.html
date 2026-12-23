@@ -11,18 +11,23 @@
 <header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
 <main>
 <article>
-<p class="meta">Unit 9 · Finance on quantum hardware / Lesson 52 of 56</p>
+<p class="meta">Unit 9 · Finance on quantum hardware / Lesson 64 of 71</p>
 <h1>Can a quantum computer estimate a loss faster?</h1>
-<p class="intro">Four equally likely losses are 1, 2, 4 and 9 million. Only 9 exceeds 6 million. You can count the answer directly, ¼. What if there are billions of possible paths?</p>
+<p class="intro">Return to the four equally likely losses of SAR 1, 2, 4 and 9 million. Only 9 exceeds 6 million. You can count the answer directly, ¼. What if there are billions of possible paths?</p>
 <div class="reading">
 <h2>Turn the question into one bit</h2>
 <p>Ordinary Monte Carlo draws scenarios and counts breaches. For a quantum circuit, prepare amplitudes whose squared magnitudes match the scenario probabilities. Compute losses reversibly. Set a flag to 1 above 6.</p>
 <p>The flagged component has length √¼ = ½. Measuring repeatedly still gives ordinary sampling noise. Instead write p = sin² θ. Repeated coherent rotations between flagged and unflagged components reveal θ and hence p. This is <strong>quantum amplitude estimation</strong> (QAE).</p>
+<h2>Make one rotation visible</h2>
+<p>Group the three unflagged branches into one unit direction and the flagged branch into a perpendicular unit direction. The starting coordinates are (√3/2, ½), an angle θ = π/6 above the unflagged direction. Squaring the vertical coordinate gives the breach probability.</p>
+<p>First reverse the flagged sign. The angle becomes −θ. Now reflect about the prepared direction at θ. The reflected angle is as far above θ as −θ was below it, so it becomes 3θ. For this example 3θ = π/2. A flag measurement after this pair of reflections gives 1 with certainty. That result belongs to the modified circuit. The original breach chance remains ¼.</p>
+<p>Each pair adds 2θ. After k pairs the flag chance is sin²((2k+1)θ). A single high-power reading can fit several starting angles. Iterative estimation combines counts from different k values to narrow a consistent interval. The reflection about the prepared direction can be built by undoing preparation, reflecting about the zero state and preparing again. Longer coherent runs make errors and gate cost important.</p>
 <h2>What if you want the average?</h2>
 <p>Divide each loss by 10 so it fits between zero and one. Use that fraction as the flag probability on each path. The average probability is 0.4, so mean loss is 4 million. Vary a threshold to find a loss percentile (VaR). Averaging the tail needs another calculation.</p>
+<p>For the 4 million path use a conditional rotation with sin²(angle/2) = 0.4. The flag amplitude on that path is √0.4 before multiplying by the path amplitude. Using amplitude 0.4 by mistake would give only 0.16. Sum the four weighted probabilities to get (0.1 + 0.2 + 0.4 + 0.9)/4. Multiply the resulting estimate by 10 million to recover the mean in SAR.</p>
 <h2>What gets faster?</h2>
 <p>For error ε at fixed confidence, ordinary independent sampling typically scales as 1/ε² and ideal QAE as roughly 1/ε coherent calls. Each call must prepare paths, compute and undo operations. Timing also includes error correction.</p>
-<p>One study of two derivatives estimated 8,000 protected logical qubits and 54 million sequential layers of costly T gates, with roughly a second to execute for advantage. A short analog pulse cannot implement that digital workload.</p>
+<p>One study of two specific derivative contracts estimated 8,000 protected logical qubits and 54 million sequential layers of costly T gates, with roughly a second to execute for advantage. A short analog pulse cannot implement that digital workload.</p>
 </div>
 <h2>Lab · Tighten the error target</h2>
 <div class="lab" id="accuracy">
@@ -35,9 +40,14 @@
 <p>If a bank leaves early withdrawals out of its model, will a faster estimate fix the result?</p>
 <details><summary>Check your answer</summary><p>No. Both methods estimate the quantity encoded by the model. Validate cash flows and behaviour first, then compare against efficient classical and GPU simulations at equal accuracy.</p></details>
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
+<li><a href="https://arxiv.org/abs/1912.05559">Grinko et al. · Iterative quantum amplitude estimation</a></li>
 <li><a href="https://arxiv.org/abs/1806.06893">Woerner and Egger · Quantum Risk Analysis</a></li>
 <li><a href="https://arxiv.org/abs/2012.03819">Chakrabarti et al. · A Threshold for Quantum Advantage in Derivative Pricing</a></li>
 </ul></details>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="scenario-loading.html">← Lesson 63</a>
+<a rel="next" href="tail-risk.html">Lesson 65 →</a>
+</nav></footer>
 </article>
 </main>
 </body>

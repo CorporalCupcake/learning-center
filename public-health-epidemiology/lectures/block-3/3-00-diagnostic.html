@@ -32,6 +32,7 @@
     <span>Block 3 · Biostatistics core</span>
   </div>
 
+  <p>You read a result and recognise every word. Close the article and try to explain why the researchers chose that comparison. If the explanation stalls, you have found something worth practising. Take the test first, then use the worked notes below your ratings.</p>
   <div class="callout key">
     <div class="callout-title">The point</div>
     <p>This is not a lecture. It is a closed-book test of the theory an MS in Biostatistics assumes, in nine topics with two or three exercises each. Your answers decide which topics get a short gap-fill note in weeks 34–36 and which you skip. Rate each topic honestly as you go; the plan at the end builds itself from your ratings.</p>
@@ -51,6 +52,7 @@
       <li><a href="#t-resamp">Resampling</a></li>
       <li><a href="#t-mult">Multiple testing</a></li>
       <li><a href="#plan">Your gap-fill plan</a></li>
+      <li><a href="#refresh">Nine worked refreshers</a></li>
       <li><a href="#sources">Sources</a></li>
     </ol>
   </nav>
@@ -58,15 +60,13 @@
   <!-- ===================================================== -->
   <section class="concept" id="how">
     <h2>How to use this diagnostic</h2>
-    <p class="point">Your MSc and ML work cover most of this already, so Block 3 checks first and teaches second. A diagnostic only helps if you take it as a test.</p>
+    <p class="point">Start with the questions, even if you have studied statistics before. A diagnostic only helps if you take it as a test.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Do it closed book, with no software and only a calculator. Timebox it to about 3–4 hours: roughly 20 minutes per topic, plus marking. Write your answer to every exercise in a topic before you open any model answer, then mark the whole topic and rate it.</p>
       <p>The exercises test understanding and judgement at MS level, not derivations. A few need a line of arithmetic, because that is the cleanest test.</p>
-      <p>Your ratings decide what happens next. Topics you rate Shaky or Gap get a short note in weeks 34–36 (Wasserman or Agresti, at the tier the later lectures need). Topics rated Solid get nothing.</p>
+      <p>Your ratings decide what happens next. For a Shaky topic, read its worked note below and try a fresh example. For a Gap, add the cited chapter from your plan and repeat the exercise with a changed number. Skip topics rated Solid.</p>
     </div>
-    </details>
 
     <div class="table-wrap">
       <table>
@@ -123,9 +123,9 @@
       <p>Marking generously. A topic wrongly rated Shaky costs you an hour of reading. A gap wrongly rated Solid comes back as a reviewer comment on Project 3, when it is far more expensive to fix. When in doubt, rate down.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>This is a held-out test set. Once you peek at the model answers before writing your own, it stops measuring anything.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -138,7 +138,7 @@
         <details class="answer">
           <summary>Show model answer</summary>
           <div>
-            <p>A Poisson model forces the variance to equal the mean. Here the variance is 2.5 times the mean: <em>overdispersion</em>, from day-to-day variation the model ignores (weekday, season, outbreaks). The Poisson standard errors will be too small by roughly \(\sqrt{2.5} \approx 1.6\), so confidence intervals are too narrow and p-values too small. Fit a negative binomial model (a Poisson whose rate itself varies between days) or quasi-Poisson, and model the known structure such as day of week and season.</p>
+            <p>A Poisson model equates the mean and variance <em>conditional on the predictors</em>. A raw ratio of 30/12 = 2.5 flags possible overdispersion. First account for weekday, season and other predictors, then examine residual dispersion and dependence. If the conditional dispersion remains 2.5 and a common scale correction is appropriate, the usual model standard errors need multiplying by roughly \(\sqrt{2.5} \approx 1.6\), so confidence intervals are too narrow and p-values too small. Fit a negative binomial model (a Poisson whose rate itself varies between days) or quasi-Poisson, and model the known structure such as day of week and season.</p>
             <p><strong>If you got this wrong:</strong> you are treating distributions as names rather than mean–variance assumptions. Lecture 3.3 is built on this, so a note on mean–variance relationships and mixtures comes first.</p>
           </div>
         </details>
@@ -240,7 +240,7 @@
         <details class="answer">
           <summary>Show model answer</summary>
           <div>
-            <p>It shows a small difference estimated precisely; the tiny p-value comes mostly from the sample size. Whether 0.8 mmHg matters is a clinical and population question (a small shift across a whole population can matter, Lecture 1.2), judged from the estimate and its interval. Two cautions: the p-value assumes simple random sampling, but NHANES is clustered and weighted, so design-based standard errors will be larger (Lecture 3.4); and an observational difference may be confounded.</p>
+            <p>It shows a small difference estimated precisely; the tiny p-value comes mostly from the sample size. Whether 0.8 mmHg matters is a clinical and population question (a small shift across a whole population can matter, Lecture 1.2), judged from the estimate and its interval. Two cautions: check whether the analysis used NHANES weights, strata and clusters (Lecture 3.4). Clustering can inflate standard errors and stratification can improve precision. An observational difference may also be confounded.</p>
             <p><strong>If you got this wrong:</strong> you are conflating precision with importance, or forgetting that standard errors depend on how the data were sampled.</p>
           </div>
         </details>
@@ -425,7 +425,7 @@
         <details class="answer">
           <summary>Show model answer</summary>
           <div>
-            <p>Rows are not independent. Resample the independent unit: patients, each with all their rows (a cluster bootstrap). Resampling rows breaks the within-patient correlation and gives intervals that are too narrow. In a survey, resample primary sampling units within strata, or use the replicate weights supplied (Lecture 3.4).</p>
+            <p>Rows are not independent. Resample the independent unit: patients, each with all their rows (a cluster bootstrap). Resampling rows breaks the within-patient correlation and can misstate uncertainty in either direction, especially for paired changes. In a survey, resample primary sampling units within strata, or use the replicate weights supplied (Lecture 3.4).</p>
             <p><strong>If you got this wrong:</strong> the rule “resample what was sampled independently” needs to become automatic.</p>
           </div>
         </details>
@@ -466,7 +466,7 @@
         <details class="answer">
           <summary>Show model answer</summary>
           <div>
-            <p>Bonferroni: threshold 0.05/6 ≈ 0.0083, so two survive (0.001 and 0.008). Benjamini–Hochberg: compare the k-th smallest p-value with k × 0.05/6 (0.0083, 0.017, 0.025, 0.033, 0.042, 0.05); the largest one under its threshold is the fifth, so five survive. Control the family-wise rate for confirmatory claims where any false positive is costly. Control the false discovery rate for screening many candidates, where a known share of false leads is acceptable.</p>
+            <p>Bonferroni: threshold 0.05/6 ≈ 0.0083, so two survive (0.001 and 0.008). Benjamini–Hochberg: compare the k-th smallest p-value with k × 0.05/6 (0.0083, 0.017, 0.025, 0.033, 0.042, 0.05); the largest one under its threshold is the fifth, so five survive. Control the family-wise rate for confirmatory claims where any false positive is costly. Control the false discovery rate for screening many candidates, where controlling the expected proportion of false leads among discoveries is appropriate.</p>
             <p><strong>If you got this wrong:</strong> revisit FWER versus FDR and the step-up procedure.</p>
           </div>
         </details>
@@ -509,9 +509,53 @@
 
   </section>
 
+  <section class="concept" id="refresh">
+    <h2>Nine worked refreshers</h2>
+    <p>A fictional clinic is trying to reduce missed visits. Work through any unfamiliar step, then close the note and explain how your answer would change in a different clinic.</p>
+
+    <h3>1. What can vary from day to day?</h3>
+    <p>Ten people book an appointment. If each independently has a 20% chance of missing it, expect two missed visits. You can never miss eleven of ten bookings. The <strong>binomial distribution</strong> describes a count of successes in a fixed number of independent trials with the same probability. Its variance here is 10 × 0.2 × 0.8 = 1.6.</p>
+    <p>Now count all unscheduled calls in an hour. There is no fixed list of ten. For independent arrivals at a stable rate of two per hour, a <strong>Poisson</strong> model gives mean and variance two for one hour. A shared bus cancellation could cause several calls at once. Check dependence and variation in rates before relying on this model.</p>
+
+    <h3>2. Which probability fits what we saw?</h3>
+    <p>Two of ten missed their appointments. Compare the chance of that exact count under two proposed probabilities. At 0.2 it is 45 × 0.2² × 0.8⁸, about 0.302. At 0.5 it is 45 × 0.5¹⁰, about 0.044. The 45 counts the ways to choose the two people.</p>
+    <p>Keep the observations fixed and vary the proposed probability. That function is the <strong>likelihood</strong>. Its maximum here is at 2/10. The ratio of about 6.9 favours 0.2 over 0.5 for these data. It does not assign probabilities to the proposals themselves. With zero misses the maximum would lie at the boundary, where symmetric uncertainty estimates can fail.</p>
+
+    <h3>3. What would happen if we repeated the survey?</h3>
+    <p>With 200 misses among 1,000 independent appointments, the estimated share is 0.20. Its approximate standard error is the square root of 0.2 × 0.8 / 1,000, about 0.0126. Go 1.96 standard errors each way for an approximate 95% confidence interval from 17.5% to 22.5%.</p>
+    <p>The 95% describes long-run coverage under the assumptions of the procedure. For a test against 25%, a p-value asks how extreme our statistic would be under that hypothesis and its model. Repeated appointments from the same people would change the uncertainty calculation.</p>
+
+    <h3>4. How small a change could a trial detect?</h3>
+    <p>Suppose the clinic wants to detect a fall of four percentage points and later decides two points matter. Halving the signal while keeping the same noise would make a real effect harder to distinguish. With independent observations and similar variance, quadrupling sample size halves the standard error.</p>
+    <p><strong>Power</strong> is the chance the planned test rejects the null under a specified alternative. Choose an important change, baseline risk, error rate and desired power before recruitment. Allow for losses and clustering. If whole clinics are allocated, enrolling more clinics can help more than adding appointments at the same few sites.</p>
+
+    <h3>5. How should earlier evidence count?</h3>
+    <p>Use a Beta(1, 1) prior, uniform over the possible miss probabilities. Two misses and eight attendances update the two numbers to 3 and 9. The posterior mean is 3/12, or 25%. A different starting choice, Beta(2, 8), gives 4/20, or 20%.</p>
+    <p>This is <strong>Bayesian updating</strong> for independent binary observations with a common probability. A credible interval contains a stated share of the resulting posterior probability. Try a larger sample at the same observed rate and see the influence of the starting choice shrink. Lecture 8.8 extends this to districts.</p>
+
+    <h3>6. What does a fitted line describe?</h3>
+    <p>A line predicts waiting time as 12 minutes plus three minutes for each person ahead. With two people ahead, it predicts 18. A wait of 23 leaves a residual of +5. The intercept is the expected wait with nobody ahead, and the slope is the fitted difference for one more person.</p>
+    <p><strong>Least squares</strong> chooses the line minimising the sum of squared residuals. If residuals are positive at both ends and negative in the middle, the line may miss a curve. A wider scatter at longer queues affects ordinary standard errors. A better variance estimate cannot repair an incorrect mean relationship.</p>
+
+    <h3>7. What if the model predicts an impossible value?</h3>
+    <p>A line subtracting ten percentage points from a 20% miss probability per reminder reaches −10% at three reminders. Instead model the log of the odds. If one reminder halves the odds, 0.20/0.80 = 0.25 becomes 0.125. Convert back by dividing 0.125 by 1.125 to get an 11.1% probability.</p>
+    <p>A <strong>generalised linear model</strong> connects a suitable mean to a linear predictor through a link function. The logit link respects probability bounds. A log link keeps expected counts positive. Matching the scale to the outcome still leaves the shape and independence assumptions to check.</p>
+
+    <h3>8. What should we draw again?</h3>
+    <p>Four independent patients have one, two, one and three visits. Draw four patient IDs with replacement. A possible draw is A, C, C, D. Include both copies of C and all three visits for D. Recompute the same statistic in many such draws to approximate its sampling variability. This is a <strong>cluster bootstrap</strong>.</p>
+    <p>For a different question, imagine reminder assignment was random by patient. To test a sharp null of no effect, reassign the treatment labels according to that randomisation scheme and see how often the resulting statistic is at least as extreme. This <strong>permutation test</strong> uses the assignment mechanism. It would be wrong to shuffle individual visits if whole clinics were assigned.</p>
+
+    <h3>9. How many chances did we give ourselves?</h3>
+    <p>Test 20 independent outcomes at 5% when every null is true. The probability none trigger is 0.95 raised to the twentieth power, about 36%. That leaves about 64% for at least one false alarm. Dependence changes that calculation.</p>
+    <p>For a family where even one false alarm is costly, Bonferroni uses 0.05/20 = 0.0025 per test and does not require independence. For exploratory screening, the Benjamini–Hochberg procedure controls the expected false discovery proportion under its dependence assumptions. Sort the p-values and use the largest qualifying rank as in question 9. Decide the family and aim before inspecting results.</p>
+  </section>
+
   <section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
+      <li><a href="https://stats.oarc.ucla.edu/stata/dae/poisson-regression/">UCLA · Poisson regression and conditional dispersion</a>.</li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7148287/">Cluster bootstrap for repeated and hierarchical observations</a>.</li>
+      <li><a href="https://mc-stan.org/learn-stan/case-studies/pool-binary-trials.html">Stan case study · Probability estimates for repeated binary trials</a>.</li>
       <li>Wasserman, <em>All of Statistics: A Concise Course in Statistical Inference</em> (Springer, 2004): chapters 2–3 (distributions, expectation), 6 and 10 (inference, tests, p-values, multiple testing), 8 (bootstrap), 9 (parametric inference and maximum likelihood), 11 (Bayesian inference), 13 (regression). The main source for gap-fill notes.</li>
       <li>Agresti, <em>Foundations of Linear and Generalized Linear Models</em> (Wiley, 2015): least squares and normal linear models, GLM fitting and inference, binary and count data.</li>
       <li>Kirkwood &amp; Sterne, <em>Essential Medical Statistics</em> (2nd edition, Blackwell, 2003): likelihood, sample size calculation and Bayesian chapters, in a medical setting.</li>

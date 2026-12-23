@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How does an account spend without making change? · Blockchain, Cryptocurrency &amp; Stablecoins</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="blockchain-crypto-stablecoins"></script>
+<header><a href="index.html">Blockchain, Cryptocurrency &amp; Stablecoins</a></header>
+<main>
+<article>
+<p class="meta">Unit 3 · Ethereum accounts, programs and other networks / Lesson 12 of 41</p>
+<h1>How does an account spend without making change?</h1>
+<p class="intro">The importer has 0.0200 ether. The courier has 0.0030. Send 0.0120. Cover the network charge separately in your calculation. Which earlier receipt does the importer need to name?</p>
+<div class="reading">
+<h2>Read the account</h2>
+<p>Ethereum records a native balance for the importer’s address. An ordinary payment can draw on that balance directly. The signer specifies a recipient and a value in ether, abbreviated <strong>ETH</strong>. The network records amounts in whole units called <strong>wei</strong>, with 10¹⁸ wei to one ETH. Using smaller units avoids rounding fractions during bookkeeping.</p>
+<p>Suppose this straightforward transfer costs 0.00042 ETH. The importer’s balance falls to 0.0200 − 0.0120 − 0.00042 = 0.00758 ETH. The courier has 0.0150 ETH. There is no separate receipt to return change. Ethereum’s rules account for the fee separately.</p>
+<h2>Read the next instruction number</h2>
+<p>Our ordinary signing account has already sent eight accepted transactions, numbered 0 to 7. Its next expected number is 8. This counter is the <strong>nonce</strong>. It orders outgoing transactions from that account. Receiving ETH from someone else leaves that counter unchanged.</p>
+<table><thead><tr><th scope="col">Field in the signed instruction</th><th scope="col">What to compare</th></tr></thead><tbody>
+<tr><td>Chain identifier</td><td>Approved network</td></tr>
+<tr><td>Nonce 8</td><td>Next outgoing number from this account</td></tr>
+<tr><td>Destination C</td><td>Approved courier address</td></tr>
+<tr><td>Value 0.0120 ETH</td><td>Native amount authorised</td></tr>
+<tr><td>Empty data and fee limits</td><td>Simple payment with approved fee budget</td></tr>
+</tbody></table>
+<p>An instruction numbered 9 may wait while 8 is missing. Two instructions numbered 8 compete for the same position. A bank using one busy address therefore needs a shared record of assigned numbers, pending items and confirmed results.</p>
+<h2>What if the recipient is a program?</h2>
+<p>An address can also have code that executes when called. Its persistent records can include balances denominated in something other than ETH. The importer might address the instruction to that program, send zero ETH as value and use the data field to request a transfer of six other units to C.</p>
+<p>Such a program is called a <strong>smart contract</strong>. In this example, a key-controlled account starts the transaction. The contract follows its code when invoked. Merely reading the destination and ETH amount would miss the intended recipient and the six-unit payment.</p>
+</div>
+<h2>Try it yourself</h2>
+<p>A customer sees 100 dollar tokens at an address whose ETH balance is zero. Can the address send them in a standard self-funded transaction?</p>
+<details><summary>Check your answer</summary><p>The sender needs ETH for the network charge. A sponsoring arrangement could pay through a different mechanism. Verify that it is available, authorised and covers this call. The dollar token balance cannot itself establish fee capacity.</p></details>
+<details class="source-notes"><summary>Sources and further reading</summary>
+<ul class="sources">
+<li><a href="https://ethereum.org/developers/docs/accounts/">Ethereum — Accounts</a></li>
+<li><a href="https://ethereum.org/developers/docs/transactions/">Ethereum — Transactions</a></li>
+<li><a href="https://ethereum.org/developers/docs/nodes-and-clients/">Ethereum · Nodes and clients</a></li>
+</ul>
+</details>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="validation-and-finality.html">← 11 · When can a bank rely on a transfer?</a>
+<a href="index.html#unit-3">Unit 3 outline</a>
+<a rel="next" href="gas-and-receipts.html">13 · Why did a failed payment cost money? →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

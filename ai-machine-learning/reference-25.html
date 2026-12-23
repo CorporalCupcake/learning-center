@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Data Engineering · AI and machine learning</title>
+  <title>Why did one sale appear twice in the report? · AI and machine learning</title>
   <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="ai-machine-learning"></script>
@@ -13,15 +15,16 @@
     <div class="shell header-row">
       <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
       <a href="index.html#contents">Contents</a>
-      <a href="index.html#cases">Cases</a>
       <a href="topics.html">Search</a>
 
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Data Engineering</h1></div>
-    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-11">18.1 Advanced SQL: relational reasoning and query plans</a></li><li><a href="#section-78">18.2 Choose an execution engine deliberately</a></li><li><a href="#section-111">18.3 Memory formats, files, and table formats</a></li><li><a href="#section-155">18.4 Architecture and lineage</a></li><li><a href="#section-190">18.5 Batch transformations and safe publication</a></li><li><a href="#section-289">18.7 Streaming, Kafka, and change data capture</a></li><li><a href="#section-328">18.8 Orchestration and transformation ownership</a></li><li><a href="#section-357">18.9 Feature systems, contracts, and quality</a></li></ul></nav></aside>
-    <article class="prose reference"><ul>
+    <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 145 of 250</p><h1>Why did one sale appear twice in the report?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-11">18.1 Advanced SQL: relational reasoning and query plans</a></li><li><a href="#section-78">18.2 Choose an execution engine deliberately</a></li><li><a href="#section-111">18.3 Memory formats, files, and table formats</a></li><li><a href="#section-155">18.4 Architecture and lineage</a></li><li><a href="#section-190">18.5 Batch transformations and safe publication</a></li><li><a href="#18-6-an-executable-transaction-and-replay-example">18.6 An executable transaction and replay example</a></li><li><a href="#section-289">18.7 Streaming, Kafka, and change data capture</a></li><li><a href="#section-328">18.8 Orchestration and transformation ownership</a></li><li><a href="#section-357">18.9 Feature systems, contracts, and quality</a></li><li><a href="#18-10-review-and-practice">18.10 Review and practice</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>A feed sends sale 73 for $350,000. A retry delivers it again. A later correction changes the price to $345,000. Summing the three messages would record over a million dollars of sales.</p><p>Use the sale ID to identify the event and a version to distinguish corrections from retries. Keep the history for replay and expose the latest valid version for the current report.</p>
+       <details class="objectives"><summary>Background and learning goals</summary><ul>
 <li><strong>Prerequisites.</strong> Python, data validation, temporal features, and evaluation from Part I.</li>
 <li><strong>Competence.</strong> Trace a data product from source events to a published dataset; choose processing and storage mechanisms; make retries and backfills safe; and preserve the information actually available at a historical decision moment.</li>
 </ul>
@@ -30,7 +33,8 @@
 <li>Data engineering establishes what a row means, when it existed, where it came from, how it changes, and which consumer may rely on it.</li>
 <li>The pipeline is production software with state and side effects, not a preparatory script outside the system&#39;s correctness boundary.</li>
 </ul>
-<h2 id="section-11">18.1 Advanced SQL: relational reasoning and query plans</h2>
+</details>
+       <h2 id="section-11">18.1 Advanced SQL: relational reasoning and query plans</h2>
 <p>SQL describes a result over relations.</p>
 <ul>
 <li>Begin with the grain: one row per transaction, customer-day, document version, or prediction.</li>
@@ -440,6 +444,11 @@ assert load_batch(&quot;b1&quot;, [(&quot;e1&quot;, 4.0)]) == &quot;already comm
 <p><strong>Debugging exercise.</strong> A daily job succeeds, but production feature freshness degrades. Distinguish source lateness, consumer backlog, failed publication, and a stale online cache using four targeted measurements.</p>
 <p><strong>Design exercise.</strong> Plan a six-month backfill after correcting a feature&#39;s unit conversion. Define input versions, changed output generations, concurrency limits, validation, downstream retraining behavior, and rollback. Explain how consumers avoid observing a mixture of old and new units.</p>
 <p><strong>Hints, after attempting.</strong> Verify row grain before optimizing SQL. Inspect the final published manifest and version, not only staged files. Model late updates with both event and available timestamps. A replay-safe write is not automatically a replay-safe external action.</p>
-</article></main>
+
+      <section class="exercise"><h2>Try it yourself</h2><p>Version two arrives before version one. Which price should the current report show?</p>
+    <details><summary>Check your answer</summary><p>Use the newest valid version, $345,000. Arrival order alone would let an older value overwrite the correction. A historical report must also respect when the correction became known.</p></details></section>
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/p1-lineage-and-metadata.html"><span class="k">Previous</span><span class="t">Which file changed Tuesday’s total?</span></a><a class="pn next" rel="next" href="practice/p5-designing-a-real-time-fraud.html"><span class="k">Next</span><span class="t">Why can’t both services wait two seconds?</span></a></nav>
+    </article></main>
 </body>
 </html>

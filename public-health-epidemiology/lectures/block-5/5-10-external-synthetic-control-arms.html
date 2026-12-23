@@ -32,6 +32,9 @@
     <span>Block 5 · Pharmacoepidemiology, real-world evidence, regulatory science and AI evaluation</span>
   </div>
 
+  <p>A new service reports 12 events in 100 people this year. Old records show 18 in 100 before the service existed. In the meantime, the hospital changed its admission rule and stopped recording minor events.</p>
+  <p>Both changes could create the apparent improvement. Find out whether an older patient would have qualified today and been followed in the same way.</p>
+
   <div class="callout key">
     <div class="callout-title">The point</div>
     <p>When a trial gives everyone the new treatment, the comparison group has to come from somewhere else: an earlier trial, a registry, health records or a natural history study. That comparison is <strong>observational</strong>, even though half of it sits inside a trial. So it is judged by the rules of Lectures 4.5 and 5.9: same eligibility, same time zero, same outcome definition, and an honest account of what the weighting cannot fix. When some concurrent controls exist, <strong>Bayesian dynamic borrowing</strong> lets the external data help only as far as they agree with them. Regulators accept external controls in a narrow set of situations, and you should be able to say which.</p>
@@ -56,14 +59,12 @@
     <h2>1. Single-arm trials need a comparator from outside</h2>
     <p class="point">A response rate of 40% means nothing until you know what would have happened without the drug; an external control supplies that “without”.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>An <strong>externally controlled trial</strong> compares patients treated in a trial with patients who were not in it: people treated earlier (a <em>historical</em> control) or elsewhere at the same time. Industry often calls this a “synthetic control arm”. The external patients were never randomised, so the comparison carries all the confounding risks of an observational study.</p>
       <p>It is used where randomisation is hard: rare diseases with a few dozen patients worldwide, cancers with no effective standard treatment, and diseases so lethal that a placebo arm is unacceptable. In these settings it can be the difference between some comparative evidence and none.</p>
       <p>The case is strongest when the untreated course is predictable and well documented, the outcome is objective (death, a lab value), and the effect is large compared with the variation between patients. It is weakest for small effects, subjective outcomes or diseases whose course varies a lot.</p>
       <p>Watch what happens to the gap under adjustment. A gap between treated and external patients that shrinks sharply after weighting is a warning: the raw contrast was mostly differences in who was enrolled. A gap that survives weighting, negative-control checks and a bias analysis (Lecture 2.13) is more believable.</p>
     </div>
-    </details>
 
     <div class="table-wrap">
       <table>
@@ -87,9 +88,9 @@
       <p>The FDA granted blinatumomab accelerated approval in December 2014 for relapsed or refractory B-cell ALL, largely on a single-arm phase 2 trial of 189 adults. The sponsor compared it with a pooled historical cohort from European and US centres, reweighted to the trial’s mix of prognostic factors: 43% complete remission (with full or partial blood count recovery) on blinatumomab against 24% complete remission in the weighted historical patients, and median survival of 6.1 against 3.3 months. The randomised TOWER trial later confirmed a survival benefit (median 7.7 vs 4.0 months on chemotherapy, hazard ratio 0.71), and the approval became full in 2017.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>Judging a new coach by comparing this season’s results with last season’s. It can work if the team, league and referees are the same. It fails quietly if any of them changed.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -129,12 +130,10 @@
     <h2>3. What breaks the comparison</h2>
     <p class="point">Four things sink most external control analyses: who gets selected, when the clock starts, how the era has changed, and how outcomes are measured.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>An external control analysis is a target trial emulation (Lecture 4.5) in which one arm is real. The pipeline runs in four steps: define the index date in both groups, apply the trial’s eligibility rules to the external data, weight or match, and compare outcomes defined the same way.</p>
       <p>Each step has its own failure, and weighting fixes only one of them: measured baseline differences. The others need design. So for each threat, ask what the authors did about it by design and what they left to a sensitivity analysis. “Adjusted for age, sex and stage” addresses only step 3.</p>
     </div>
-    </details>
 
     <figure class="diagram">
       <div class="diagram-title">Diagram · The external control pipeline and where it breaks</div>
@@ -213,9 +212,9 @@
       <p>Treating response rate as equally measured everywhere. Trial patients have scans every 8 weeks read by a central panel. Routine patients have scans when a doctor orders one, and “response” is pulled from a report. More frequent, more careful assessment finds responses and progressions earlier. Overall survival is the most portable endpoint because death is recorded the same way in every source.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>Comparing exam scores from two schools when one marks papers blind with a strict rubric and the other marks in class. A different average may say more about the marking than about the students.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -223,13 +222,11 @@
     <h2>4. Making the external group resemble the trial</h2>
     <p class="point">Weight the external patients so their baseline mix matches the trial patients; the target is the effect in people like those enrolled.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Fit a propensity score for “being in the trial” rather than “being treated” (Lecture 5.4). Trial patients keep weight 1. External patients get <em>odds weights</em>, \( e/(1-e) \), so those who look like trial patients count more. This targets the <strong>average treatment effect in the treated</strong> (ATT): the effect in the trial’s population. That is usually the right estimand, because the trial population is what the label will describe, and it avoids extrapolating to external patients who would never have been eligible.</p>
       <p>After weighting, check balance (standardised mean differences under 0.1 is the usual target) and the <em>effective sample size</em> of the weighted external group. If 500 external patients shrink to an effective 40, a few heavily weighted people are driving the answer.</p>
       <p>Also watch how much the result moves with the model. If adding one more prognostic factor shifts the hazard ratio from 0.55 to 0.80, the result depends on what was measured. Show that sensitivity rather than reporting the most flattering model.</p>
     </div>
-    </details>
 
     <pre><code>library(WeightIt); library(cobalt); library(survival)
 d$trial &lt;- as.integer(d$source == "trial")    # 1 = treated in the single-arm trial
@@ -253,13 +250,11 @@ fit &lt;- coxph(Surv(months, died) ~ trial, data = d,
     <h2>5. Bayesian dynamic borrowing</h2>
     <p class="point">If the trial has some concurrent controls, borrow external controls to add precision, and let the amount borrowed fall automatically when the two disagree.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>A <em>hybrid</em> design randomises, say, 2:1 or 3:1 and tops up the small control arm with external controls through the prior. A <strong>power prior</strong> raises the external likelihood to a power \( a_0 \) between 0 and 1: 0 ignores it, 1 pools it fully. A <strong>commensurate prior</strong> estimates how similar the two control groups are and borrows more when they agree. A <strong>meta-analytic-predictive (MAP) prior</strong> pools several historical control arms with a random-effects model and predicts the next trial’s control rate, and the between-trial spread decides how much it is worth. A <em>robust</em> MAP prior adds a vague component so the trial data can overrule it.</p>
       <p>The appeal is fewer patients randomised to control, which matters most in rare and paediatric diseases. Borrowing also makes the external data’s influence explicit and pre-specified, so you can measure it. The key number is the <strong>effective sample size</strong> (ESS) of the prior: how many trial patients it is worth. A prior worth 150 patients next to a 40-patient control arm dominates the result. Look also at how far ESS drops when the data conflict with it.</p>
       <p>Borrowing more is a trade, not a free gain. Raising \( a_0 \) from 0.2 to 0.8 makes the estimate more precise when the sources agree and more biased when they do not. Dynamic methods aim to get the first without the second, but no method fully escapes the trade-off.</p>
     </div>
-    </details>
 
     \[ \pi(\theta \mid D, D_0) \;\propto\; L(\theta \mid D)\; L(\theta \mid D_0)^{a_0}\; \pi_0(\theta) \]
     <p>The power prior in one line: the trial data \( D \) count fully, the external data \( D_0 \) count with weight \( a_0 \). With a binary endpoint and \( n_0 \) external patients, a fixed \( a_0 \) borrows roughly \( a_0 n_0 \) patients’ worth of information.</p>
@@ -291,13 +286,11 @@ post &lt;- postmix(rmap, n = 30, r = 12)         # update with the concurrent co
     <h2>6. How regulators judge external controls</h2>
     <p class="point">Regulators accept an external control when the effect is large, the outcome objective, the natural history predictable, and the analysis fixed in advance on patient-level data.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>ICH E10 (2000) already said external controls suit only cases where the effect is dramatic and the untreated course predictable. FDA’s draft guidance <em>Considerations for the Design and Conduct of Externally Controlled Trials for Drug and Biological Products</em> (February 2023; still a draft as of late 2026 as far as can be found) adds the practical rules. Write the protocol and analysis plan before comparing outcomes. Justify the choice of source. Align eligibility, index date and outcome definitions. Give the FDA patient-level data. EMA’s reflection paper on single-arm trials as pivotal evidence (final, adopted by its CHMP) states that judging efficacy needs comparative information, and leaves external controls themselves out of its scope.</p>
       <p>Notice that the questions reviewers ask are mostly about design, not statistics. Was the source chosen before outcomes were seen? Do the index dates match? Is the outcome measured comparably?</p>
       <p>In practice, approvals that lean on external controls are mostly in rare diseases or cancers with large effects. They often come through accelerated or conditional routes that require confirmation later (Lecture 5.11).</p>
     </div>
-    </details>
 
     <div class="table-wrap">
       <table>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why did yesterday’s model quote a different price today? · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 162 of 250</p><h1>Why did yesterday’s model quote a different price today?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#reconstruct-the-request">Reconstruct the request</a></li><li><a href="#what-would-you-pause">What would you pause?</a></li><li><a href="#could-a-single-threshold-prevent-this">Could a single threshold prevent this?</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>Yesterday Oak’s log said 1,800 square feet and a $380,000 quote. Today the same model reports $216,723. The feed now says 167.23. An engineer suggests retraining immediately.</p>
+<h2 id="reconstruct-the-request">Reconstruct the request</h2>
+<p>The stored rule adds $100 for each square foot to $200,000. Enter 167.23 and it gives $216,723 exactly. That number is close to the area in square metres. This explains the symptom and gives you a testable hypothesis.</p>
+<table>
+<thead>
+<tr>
+<th>Replay</th>
+<th align="right">Input to the model</th>
+<th align="right">Expected result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Original record</td>
+<td align="right">1,800</td>
+<td align="right">$380,000</td>
+</tr>
+<tr>
+<td>New number, old interpretation</td>
+<td align="right">167.23</td>
+<td align="right">$216,723</td>
+</tr>
+<tr>
+<td>New number converted from m²</td>
+<td align="right">about 1,800.05</td>
+<td align="right">about $380,005</td>
+</tr>
+</tbody></table>
+<p>The conversion divides square metres by 0.09290304. The remaining small difference reflects the input precision. Confirm the source unit with the producer. Never infer it only from the magnitude.</p>
+<h2 id="what-would-you-pause">What would you pause?</h2>
+<p>Route affected records for review. Preserve the raw event, unit, transformation version, model version and request time. Find the earliest affected record and identify decisions needing correction. Test a fix on both old and new formats.</p>
+<h2 id="could-a-single-threshold-prevent-this">Could a single threshold prevent this?</h2>
+<p>A colleague proposes rejecting every home below 200 square feet. Test that idea on a real small studio and on a 300-square-metre home. What check belongs at the boundary?</p>
+<details class="exercise" id="check-your-reasoning"><summary>Check your reasoning</summary>
+<p>The studio could be valid. The larger home could pass the threshold with the wrong unit. Require an explicit recognised unit, convert exactly once, check a known pair of equivalent records and reject ambiguous inputs into a review queue.</p>
+</details>
+
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="reference-27.html"><span class="k">Previous</span><span class="t">Will a smaller model make the queue shorter?</span></a><a class="pn next" rel="next" href="practice/r13-spotting-and-auditing-data-science.html"><span class="k">Next</span><span class="t">Would you accept an assistant’s perfect analysis?</span></a></nav>
+    </article></main>
+</body>
+</html>

@@ -11,15 +11,20 @@
 <header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
 <main>
 <article>
-<p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 47 of 56</p>
+<p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 55 of 71</p>
 <h1>How did one training run need 13 million shots?</h1>
 <p class="intro">A model has six angles. Updating each needs two shifted evaluations. Add the original prediction and you have 13 evaluations per example.</p>
 <div class="reading">
 <h2>Count the repetitions</h2>
 <p>For 20 examples and 50 updates that’s 13 × 20 × 50 = 13,000 evaluations. At 1,000 shots each, you need 13 million shots. Grouping circuits into one job can reduce queue visits while leaving this count unchanged.</p>
+<h2>Translate the shot count into elapsed time</h2>
+<p>At a hypothetical sustained 2,000 shots per second, 13 million shots take 6,500 seconds, or 1 hour 48 minutes 20 seconds. Suppose the service can submit 100 evaluations per job, giving 130 jobs if all evaluations can be packed freely. If each update must finish before the next starts, only 260 evaluations are ready per update. That takes three jobs per update, or 150 total.</p>
+<p>If every job adds five seconds of serial overhead, add 750 seconds. The total becomes 7,250 seconds before preprocessing and model selection. If execution overlaps with submission, use observed timestamps so the overlap is counted only once.</p>
 <h2>What belongs on the clock?</h2>
 <p>Include input preparation, tuning, queueing, execution and processing the output. Repeat to measure variability. Simulator timing measures the classical simulation itself.</p>
 <p>Use the same inputs, held-out cases, quality targets and comparable tuning budgets. Compare against a simple rule and a strong classical method. If a formula gives the same predictions, time it too.</p>
+<h2>Separate training from daily use</h2>
+<p>A fixed model may need just one forward evaluation per new payment. At 1,000 shots and 2,000 shots per second that is half a second per payment before overhead. A batch of 10,000 would occupy 5,000 seconds at that throughput. A five-minute window would require at least 33,334 whole shots per second or a different design. Compare this limit with the direct formula and report retraining separately from prediction.</p>
 <h2>Try it yourself</h2>
 <p>A vendor reports that the circuit itself ran in 2 ms. What other times and quality measures would you need to compare against an existing risk model?</p>
 <details><summary>Check your answer</summary><p>Ask for end-to-end runtime including data preparation, all shots, post-processing, and any queue delay relevant to deployment. Use the same held-out inputs and tolerances. For a risk-model pilot, agree on decision-quality measures and errors by relevant customer or transaction groups.</p></details>
@@ -27,6 +32,10 @@
 
 <details><summary>Estimate the cost of a symmetric kernel matrix for 100 examples with known unit diagonal.</summary><p>There are 100 × 99 / 2 = 4,950 pairs. At 1,000 shots each, that requires 4.95 million shots. Test-to-training entries and any repeats cost extra.</p></details>
 
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="34.html">← Lesson 54</a>
+<a rel="next" href="36.html">Lesson 56 →</a>
+</nav></footer>
 </article>
 </main>
 </body>

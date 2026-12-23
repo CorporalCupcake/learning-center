@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Where does the change go? · Blockchain, Cryptocurrency &amp; Stablecoins</title>
+<title>Where does the change go when you spend bitcoin? · Blockchain, Cryptocurrency &amp; Stablecoins</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 </head>
 <body>
@@ -11,25 +11,46 @@
 <header><a href="index.html">Blockchain, Cryptocurrency &amp; Stablecoins</a></header>
 <main>
 <article>
-<p class="meta">Unit 2 · Cryptocurrency and smart contracts / Lesson 04 of 25</p>
-<h1>Where does the change go?</h1>
-<p class="intro">Spend 0.0200 bitcoin. The recipient gets 0.0120 and you get 0.0078 back. The missing 0.0002 BTC is the fee.</p>
+<p class="meta">Unit 2 · From a pending payment to a shared history / Lesson 08 of 41</p>
+<h1>Where does the change go when you spend bitcoin?</h1>
+<p class="intro">Your wallet shows 0.0200 BTC. You want to send 0.0120 BTC to the courier. Open the wallet’s record and imagine finding a single earlier payment to you for the entire 0.0200.</p>
 <div class="reading">
-<h2>Can you spend the original amount again?</h2>
-<p>The old amount is used up. The payment creates two new spendable amounts, one for each recipient including you. Each is an <strong>unspent transaction output</strong> (UTXO). A wallet can combine several old outputs to fund a payment.</p>
-<h2>How does Ethereum differ?</h2>
-<p>Send a dollar token on Ethereum. The token’s contract updates its balance records. A separate fee comes from ether (ETH), the network’s native currency. Ethereum tracks accounts, and the work required to execute the instruction is measured in <strong>gas</strong>. A dollar token balance alone may leave you unable to send it.</p>
+<h2>Spend the receipt once</h2>
+<p>The earlier payment has an identifier, usually called its <strong>transaction ID</strong>. It may have paid several people, so name the exact line you received, for example transaction R, output number 1. That line says how much it is worth and what must be shown to spend it. Your new payment points to R:1 and supplies the required authorisation.</p>
+<table><thead><tr><th scope="col">What happens</th><th scope="col">BTC</th><th scope="col">Smallest units</th></tr></thead><tbody>
+<tr><td>Use all of R:1</td><td>0.0200</td><td>2,000,000</td></tr>
+<tr><td>New receipt for courier</td><td>0.0120</td><td>1,200,000</td></tr>
+<tr><td>New receipt for you</td><td>0.0078</td><td>780,000</td></tr>
+<tr><td>Difference available as a fee</td><td>0.0002</td><td>20,000</td></tr>
+</tbody></table>
+<p>One BTC contains 100 million <strong>satoshis</strong>. The earlier line was an <strong>unspent transaction output</strong>, or <strong>UTXO</strong>. A transaction’s <strong>input</strong> identifies which output it consumes. After acceptance R:1 is spent in full. Your 780,000 satoshis return as a new <strong>change output</strong>, often to a fresh wallet address. You can spend that receipt later.</p>
+<h2>Who checks the arithmetic?</h2>
+<p>A full node locates each referenced output, checks that it remains unspent, checks its spending conditions and totals the amounts. Bitcoin’s small rule language, <strong>Script</strong>, lets outputs require evidence such as a signature or a threshold of approvals. A valid ordinary payment cannot create more output value than its inputs supply.</p>
+<p>The difference between input and output totals is the <strong>transaction fee</strong>. Omitting the change output in this example leaves 800,000 satoshis as a fee if the transaction is accepted. Nothing automatically returns the excess. This is why a signing review must account for every output including change.</p>
+<h2>Why can two equal payments cost different amounts?</h2>
+<p>A wallet with two receipts of 800,000 and 1,200,000 can combine them to fund the same payment. Additional inputs usually occupy more block space. Suppose a wallet estimates 200 units of fee-weighted size, called virtual bytes. At 10 satoshis per virtual byte the fee is 2,000 satoshis. Change would be 798,000. The original 20,000 was a chosen example. The network has no single fixed price for this payment.</p>
+<div class="example"><h3>Reconstruct the courier’s receipt</h3><p>Call the new transaction T. Suppose T:0 assigns 1,200,000 satoshis to the courier and T:1 assigns change to the importer. A second wallet might list them in reverse order. Verify the spending condition and amount of the actual output. If the courier later spends T:0, the importer’s T:1 remains available. Ownership of one output gives no control over its neighbour.</p></div>
+<p>Ethereum takes a different approach. It can update an account balance directly. We will run the courier payment through that design after following what happens to the Bitcoin receipt.</p>
 </div>
-
+<h2>Lab · Balance the inputs and change</h2>
+<div class="lab" data-lab="outputs"><noscript>Enable JavaScript to change the inputs. The worked example above uses the same rules.</noscript></div>
+<script src="labs.js"></script>
 <h2>Try it yourself</h2>
-<p>If an Ethereum address holds 100 tokens but no ETH, what question should an operator ask before sending?</p>
-<details><summary>Check your answer</summary><p>Ask how gas will be paid. With a standard self-funded transaction the sending account needs ETH. A system using a sponsoring service would need to verify that the sponsor is available and authorized for the transaction.</p></details>
+<p>You control two receipts of 900,000 and 400,000 satoshis. Pay 1,200,000 with a 5,000 fee. What remains spendable?</p>
+<details><summary>Check your answer</summary><p>Use both receipts. New change is 1,300,000 − 1,200,000 − 5,000 = 95,000 satoshis. Neither original receipt remains available. A second request pointing to either original would conflict.</p></details>
 <details class="source-notes"><summary>Sources and further reading</summary>
 <ul class="sources">
 <li><a href="https://ocw.mit.edu/courses/15-s12-blockchain-and-money-fall-2018/pages/calendar/">MIT OpenCourseWare — Transactions, UTXO, and script</a></li>
 <li><a href="https://ethereum.org/developers/docs/transactions/">Ethereum — Transactions</a></li>
+<li><a href="https://developer.bitcoin.org/devguide/transactions.html">Bitcoin Developer Guide · Transactions and outputs</a></li>
+<li><a href="https://developer.bitcoin.org/devguide/block_chain.html">Bitcoin Developer Guide · Blocks, consensus and the Merkle tree</a></li>
 </ul>
 </details>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="blocks-and-hashes.html">← 07 · How can a late arrival check yesterday’s record?</a>
+<a href="index.html#unit-2">Unit 2 outline</a>
+<a rel="next" href="bitcoin-mining.html">09 · Who gets to add the next Bitcoin block? →</a>
+</nav></footer>
 </article>
 </main>
 </body>

@@ -11,16 +11,21 @@
 <header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
 <main>
 <article>
-<p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 41 of 56</p>
+<p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 48 of 71</p>
 <h1>How similar are two rotations?</h1>
 <p class="intro">Turn a qubit by π/2 about Y, then undo exactly that turn. You always read 0. Undo only a zero-angle turn instead and you read 0 half the time.</p>
 <div class="reading">
 <h2>Use the return rate as a score</h2>
 <p>For inputs x and z the remaining turn is x − z. The chance of returning to zero is cos²((x − z)/2). Compare 0 with 0, π/2 and π. The scores are 1, ½ and 0.</p>
 <p>A similarity rule like this is a <strong>kernel</strong>. More generally, prepare with U(x), undo with U(z)† and count all-zero readings. Their fraction estimates K(x,z) = |⟨φ(z)|φ(x)⟩|².</p>
+<h2>Use three training examples</h2>
+<p>With angles 0, π/2 and π the rows are (1,½,0), (½,1,½) and (0,½,1). A new angle π/3 gives similarities ¾, (2 + √3)/4 ≈ 0.933 and ¼. A nearest-example classifier would use the middle example’s label. A weighted method can use the entire row. In both cases the final decision can run on a classical computer.</p>
+<p>To estimate the first new entry with 400 shots, count the all-zero strings. Expect about 300. The fraction has standard error √(0.75 × 0.25/400) ≈ 0.022. Two nearly tied neighbours could change places between runs.</p>
 <h2>How many comparisons?</h2>
 <p>Build a row and column per example. Symmetry and diagonal ones leave n(n − 1)/2 pairs. The exact <strong>Gram matrix</strong> has nonnegative eigenvalues because its entries are inner products Tr(ρₓρ_z) of the density matrices.</p>
 <p>Here a classical computer can calculate the same score as (1 + cos x cos z + sin x sin z)/2. Use that as a benchmark.</p>
+<h2>Check the matrix before fitting</h2>
+<p>The nonnegative-eigenvalue property is called <strong>positive semidefiniteness</strong>. For any real weights w, summing wᵢKᵢⱼwⱼ over pairs gives the squared matrix length of the weighted sum of the state tables. A square cannot be negative. Independently sampled entries can violate this condition or break symmetry. Measure both effects. If you average mirrored entries or set negative eigenvalues to zero, document the change and fit it without using test labels.</p>
 <h2>Try it yourself</h2>
 <p>You have 20 training examples and 5 new examples. How many distinct off-diagonal training entries and how many test-to-training entries are needed?</p>
 <details><summary>Check your answer</summary><p>Training needs <code>20 × 19/2 = 190</code> entries. Prediction needs <code>5 × 20 = 100</code> cross entries. Each measured entry can require many shots.</p></details>
@@ -28,6 +33,10 @@
 
 <details><summary>What does a negative eigenvalue in a sampled Gram matrix suggest?</summary><p>Independent finite-shot errors can violate positive semidefiniteness. Check symmetry, diagonal entries and uncertainty. If applying a correction, fit it on training data and disclose how predictions for new examples are handled.</p></details>
 
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="28.html">← Lesson 47</a>
+<a rel="next" href="kernel-fit.html">Lesson 49 →</a>
+</nav></footer>
 </article>
 </main>
 </body>

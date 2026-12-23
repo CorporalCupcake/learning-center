@@ -32,6 +32,9 @@
     <span>Block 2 · Epidemiology</span>
   </div>
 
+  <p>A clinic receives 100 referrals. Ten people already have the condition and another five develop it during follow-up. A tool might help find the first ten at the visit or predict the later five among those still free of disease.</p>
+  <p>Those are different jobs. Choose who enters the evaluation and when the answer becomes known before judging the tool.</p>
+
   <div class="callout key">
     <div class="callout-title">The point</div>
     <p>Clinical epidemiology asks two questions about individual patients: <strong>does this person have the disease now</strong> (diagnosis) and <strong>what will happen to them</strong> (prognosis). Both are answered with probabilities, and both are easy to overstate. A test’s accuracy depends on who it was studied in. A prediction model can rank patients well and still give them the wrong risks. This lecture gives you the tools to judge both, using AI-ECG models as the running example, since you will evaluate devices like them in Project 5B.</p>
@@ -56,13 +59,11 @@
     <h2>1. Diagnostic accuracy studies</h2>
     <p class="point">A diagnostic accuracy study gives the new test and a reference standard to the same patients, the ones the test is meant for, and cross-tabulates the results.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>A diagnostic accuracy study is cross-sectional. Enrol consecutive patients in whom the diagnosis is genuinely uncertain. Apply the <em>index test</em> (the one being evaluated) and the <em>reference standard</em> (the best available way to find out who has the disease) to everyone, with each reading made blind to the other.</p>
       <p>The design matters because sensitivity, specificity and likelihood ratios are not fixed properties of a test. They describe how the test performed in one group of patients, and if that group is unlike the patients you will use it on, the numbers will not carry over. So ask three questions first. Who was enrolled, and how? Did everyone get the same reference standard? Was anyone excluded after testing? Look at the accuracy figures only after that.</p>
       <p>Thresholds deserve the same scrutiny. Moving the threshold of a continuous test (or of an AI model’s score) trades sensitivity against specificity, and the ROC curve shows every such trade. The study should state which threshold it used and whether that threshold was chosen in the same data.</p>
     </div>
-    </details>
 
     <figure class="diagram">
       <div class="diagram-title">Diagram · The diagnostic accuracy study and where bias enters</div>
@@ -128,9 +129,9 @@
       <p>Reading accuracy figures from a <em>two-gate</em> (case-control) design as if they applied in practice. Recruiting confirmed cases from one place and healthy controls from another removes the hard middle: the patients with mild disease and the patients with look-alike conditions. Lijmer and colleagues found that such designs overestimated diagnostic accuracy roughly threefold (relative diagnostic odds ratio about 3) compared with studies in a clinical population.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>Testing a goalkeeper only on penalties from children and from professionals tells you little about how they handle a real match, where most shots are somewhere in between. A diagnostic test lives or dies in that in-between.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -168,13 +169,11 @@
     <h2>3. Likelihood ratios: from pre-test to post-test probability</h2>
     <p class="point">A likelihood ratio says how much a test result should move your belief, and the starting point, the pre-test probability, matters as much as the test.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>LR+ is how much more likely a positive result is in someone with the disease than in someone without: sensitivity ÷ (1 − specificity). LR− is the same for a negative result: (1 − sensitivity) ÷ specificity. An LR of 1 means the result tells you nothing. Their value is that clinicians and patients want the post-test probability, “given this result, how likely is the disease?”. Sensitivity and specificity do not give that on their own. LRs do, once combined with the pre-test probability.</p>
       <p>As a rough guide, LRs above 10 or below 0.1 often change decisions, 5–10 and 0.1–0.2 moderately, 2–5 and 0.2–0.5 a little, and 1–2 or 0.5–1 rarely. For pre-test probabilities between about 10% and 90%, an LR of 2, 5 or 10 adds roughly 15, 30 or 45 percentage points, and 0.5, 0.2 or 0.1 subtracts the same.</p>
       <p>The starting point still matters. The same positive result means very different things at different pre-test probabilities, which is why screening a low-risk population produces mostly false positives even with a good test.</p>
     </div>
-    </details>
 
     <p>The rule works on the odds scale:</p>
     \[ \text{post-test odds} = \text{pre-test odds} \times LR \]
@@ -202,12 +201,10 @@
     <h2>4. Prognosis research: the four PROGRESS questions</h2>
     <p class="point">“Prognosis research” covers four different questions, and mixing them up leads to the wrong study design and the wrong conclusion.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>The PROGRESS series (2013) split prognosis research into four types: what usually happens to people with a condition; which single factors are associated with outcome; how to combine factors into an individual risk; and which factors predict who benefits from a treatment.</p>
       <p>Each type needs different data and analysis. A prognostic factor study is not a causal study, and a model built for prediction is not built to explain. So identify which of the four questions a paper is answering before judging its methods. Many papers drift between them in the discussion section.</p>
     </div>
-    </details>
 
     <div class="table-wrap">
       <table>
@@ -226,9 +223,9 @@
       <p>Reading a prognostic factor as a treatment target. High NT-proBNP predicts death in heart failure because it reflects a strained heart, not because the molecule kills. Lowering it with a drug would not necessarily help. Turning “this predicts the outcome” into “changing this changes the outcome” needs the causal methods of Block 5.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>Grey hair predicts death. It is an excellent prognostic factor and a useless treatment target. Hair dye does not extend life.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -236,13 +233,11 @@
     <h2>5. Developing and validating prediction models</h2>
     <p class="point">A prediction model is only as good as its performance in new patients, and the usual reason it fails there is overfitting or a different population.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>A prediction model goes through four stages. <strong>Development</strong> fits a model to predict an outcome from predictors available at the moment of prediction. <strong>Internal validation</strong> estimates how optimistic that fit is, using bootstrapping or cross-validation in the same data. <strong>External validation</strong> tests the frozen model in new data from another time, place or setting. <strong>Updating</strong> recalibrates or refits it for the new setting.</p>
       <p>The main danger at development is overfitting. A model fitted with too many predictors for its number of events learns the noise in its development data, so its predictions are too extreme in new patients. Riley and colleagues (2020) give formulas for the minimum sample size that keeps this in check, based on the number of predictors, the outcome rate and the expected model fit.</p>
       <p>That sets the order of trust: an external validation over an internal one, and internal validation over the apparent performance in the development data. Ask whether the validation population matches yours. And if a model ranks patients well in a new setting but its risks are off, it often needs only recalibration, not a new model. Refitting from scratch throws away what transferred.</p>
     </div>
-    </details>
 
     <div class="callout trap">
       <div class="callout-title">Trap</div>
@@ -261,13 +256,11 @@
     <h2>6. Discrimination is not calibration</h2>
     <p class="point">Discrimination asks whether the model ranks people correctly; calibration asks whether its risks are right. A model can score well on one and badly on the other.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p><strong>Discrimination</strong> is measured by the C-statistic (the AUC for a binary outcome): the probability that a random patient with the outcome got a higher predicted risk than a random patient without it. <strong>Calibration</strong> compares predicted with observed risk. It is summarised by <em>calibration-in-the-large</em> (is the average prediction right?) and the <em>calibration slope</em> (are predictions too extreme or too modest?), and best seen in a calibration plot.</p>
       <p>Calibration is what decisions run on, because treatment thresholds use absolute risk: start a statin at 10%, anticoagulate above a stroke risk. A model that predicts 20% for people whose true risk is 10% will overtreat, however good its AUC. And you cannot detect miscalibration from the AUC, since any transformation that keeps the order of predictions leaves the C-statistic unchanged.</p>
       <p>The calibration plot tells you what went wrong. A calibration slope below 1 means the predictions are too extreme, the usual sign of overfitting. A curve lying entirely above the diagonal means the model underestimates risk throughout, the usual sign of a new population with a higher baseline risk.</p>
     </div>
-    </details>
 
     <div class="widget" data-widget="calibration">
       <div class="widget-title">Break the calibration, keep the AUC</div>
@@ -284,9 +277,9 @@
       <p>Good discrimination and calibration still do not show that patients benefit. The EAGLE trial randomised 120 primary care teams to receive AI-ECG results or not, covering 22,641 adults. New diagnoses of low ejection fraction rose from 1.6% to 2.1% (odds ratio 1.32). That is an <em>impact</em> study, the step after validation, and the one most AI tools never take. You will return to it in Lectures 5.13 and 5.15.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>A weather forecaster discriminates well if it rains more on the days she gives higher chances. She is calibrated if, on the days she says 30%, it rains about 30% of the time. A forecaster who says 90% on every rainy day and 60% on every dry one ranks perfectly and is badly calibrated.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->

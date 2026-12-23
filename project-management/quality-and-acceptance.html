@@ -11,31 +11,45 @@
 <header><a href="index.html">Project Management</a></header>
 <main>
 <article>
-<p class="meta">Unit 4 · Control change and release / Lesson 11 of 15</p>
+<p class="meta">Unit 4 · Control change and release / Lesson 19 of 24</p>
 <h1>Would a customer understand “Delivered”?</h1>
-<p class="intro">The destination bank hasn’t confirmed receipt. The tracker says “Delivered”. Save the input and screenshot. The agreed result was “confirmation pending”.</p>
+<p class="intro">A test payment has reached the sending bank. The destination has yet to confirm receipt. The tracker shows “Delivered”. A clerk says the sentence is perfectly clear. That clarity makes the error more dangerous.</p>
 <div class="reading">
-<h2>Which check failed?</h2>
-<p>Comparing actual and expected status tests whether the software follows the rule. Asking branch staff whether it answers the customer’s question tests whether the rule solves the problem.</p>
-<table><thead><tr><th scope="col">Step</th><th scope="col">Tracker example</th></tr></thead><tbody>
-<tr><td>Requirement</td><td>Show “Delivered” only after trusted confirmation.</td></tr>
-<tr><td>Verification</td><td>Replay the agreed fixture and check every status mapping against the specification.</td></tr>
-<tr><td>Validation</td><td>Ask branch staff to use the tracker on realistic cases and see whether it answers the customer’s question.</td></tr>
-<tr><td>Acceptance</td><td>The named business owner reviews the UAT evidence and accepts the deliverable against agreed criteria.</td></tr>
+<h2>Agree on the result before running the test</h2>
+<p>Bring the clerk and a payments specialist together. Ask each to explain what an event proves. For this pilot “Delivered” requires trusted destination confirmation for the same payment. A later return supersedes an earlier delivery. An old update arriving out of order must not overwrite the current state. Write examples before looking at the software’s output.</p>
+<table><thead><tr><th scope="col">Case and input</th><th scope="col">Expected display</th><th scope="col">Observed on version 3</th></tr></thead><tbody>
+<tr><td>T1 · Bank accepts instruction only</td><td>Accepted, receipt unconfirmed</td><td>Matches</td></tr>
+<tr><td>T2 · Destination processing</td><td>Confirmation pending</td><td>Matches</td></tr>
+<tr><td>T3 · Trusted confirmation for this payment</td><td>Delivered</td><td>Matches</td></tr>
+<tr><td>T4 · Later valid return</td><td>Returned, contact support</td><td>Matches</td></tr>
+<tr><td>T5 · Confirmation delayed beyond 15 minutes</td><td>Confirmation pending, stale warning and alert</td><td>Delivered. Fail.</td></tr>
 </tbody></table>
-<h2>Can we prevent a repeat?</h2>
-<p>Reviewing how the team defines statuses is <strong>quality assurance</strong>. Running the fixture and logging mismatches is <strong>quality control</strong>. Save the evidence location. The business owner reviews user acceptance testing (UAT) results. A live release also needs control and operational approvals.</p>
-</div>
-
+<p>This fixed set of inputs is a fixture. In the test record add the requirement ID, event sequence, timestamps, version, tester, evidence location and result. Link R1 to the mapping package, cases, defect and final sign-off. Another tester should be able to replay the same sequence using synthetic events.</p>
+<h2>What kind of evidence is missing?</h2>
+<p>Comparing actual output with the agreed rule is <strong>verification</strong>. Even a perfect comparison leaves another question. Does a customer know what to do? Ask staff and representative users to interpret the status, choose a next action and find help without coaching. That checks fitness for use, or <strong>validation</strong>.</p>
+<p>Have the branch run realistic tasks against agreed criteria and record any exceptions. This is <strong>user acceptance testing (UAT)</strong>. The named business owner reviews those results and decides whether to <strong>accept</strong> the deliverable. Someone who likes the wording can approve that part while the status rule remains failed. Live use also needs the separate operational and control evidence.</p>
+<h2>Prevent the next mistake</h2>
+<p>Reviewing the event definitions with an independent colleague before coding improves the process. That is <strong>quality assurance</strong>. Running the fixture against a particular build and recording mismatches is <strong>quality control</strong>. Budget for prevention and checking, then compare their cost with rework before launch and the larger burden of correcting customer misinformation afterwards.</p>
+<div class="example"><p>Defect F5 — Version 3, R1, T5. A delayed callback is interpreted as delivery. Customer could rely on an unconfirmed payment. Block release. Integration lead to correct by Tuesday. Test lead to attach replay and regression evidence. Business owner to review again.</p></div>
+<p>Severity describes the possible effect. Priority sets the order of work. One false success can block release even with four of five cases passing. Ask how the fault escaped. If the original examples had no delayed path, add that path to the review checklist as well as fixing the code.</p>
+<h2>How would you know the repair worked?</h2>
+<p>Retest T5 on the corrected version. Then rerun T1–T4 to see whether the fix broke previously working behaviour. These are <strong>regression tests</strong>. Add duplicate, out-of-order and mismatched events, and try the boundary at exactly 15 minutes and just beyond. Here the agreed trigger is more than 15 minutes. Record both results. Check that the warning reaches the right shift and that users understand it.</p>
 <h2>Try it yourself</h2>
-<p>A branch signs off the wording, but one stale event is shown as “Delivered.” Can the project mark the status rule as passed?</p>
-<details><summary>Check your answer</summary><p>Keep the failed case open. The wording can be accepted while the status mapping still fails its criterion. Fix the rule, rerun the affected tests, and attach the new evidence.</p></details>
+<p>Version 4 passes T5 but now labels a return as delivered. The business owner signed version 3’s wording. Can you mark R1 complete?</p>
+<details><summary>Check your answer</summary><p>Keep the release blocked. Record the regression, preserve both versions’ evidence, fix and replay the affected cases, then seek acceptance on the corrected version. Prior wording approval is useful evidence for that wording alone.</p></details>
+</div>
 <details class="source-notes"><summary>Sources and further reading</summary>
+<p>The quality guides distinguish planned methods, checks and acceptance. The exact event precedence and thresholds must be agreed for each product.</p>
 <ul class="sources">
 <li><a href="https://www.gov.uk/government/publications/project-delivery-functional-standard">UK Government — GovS 002 project delivery and transition</a></li>
 <li><a href="https://www.peoplecert.org/news-and-announcements/prince2-7-the-quality-practice-ready-fire-aim">PeopleCert — The quality practice in PRINCE2</a></li>
+<li><a href="https://www.apm.org.uk/resources/what-is-project-management/what-is-quality-management-and-control/">APM — Quality management and control</a></li>
 </ul>
 </details>
+<footer><nav aria-label="Lesson navigation">
+<a href="change-control.html">Previous 18 · Can we add another payment type?</a>
+<a href="launch-decision.html">Next 20 · Can we launch if the tests pass?</a>
+</nav></footer>
 </article>
 </main>
 </body>

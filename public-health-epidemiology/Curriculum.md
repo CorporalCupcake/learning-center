@@ -12,12 +12,14 @@ This covers the whole of public health and epidemiology: the core of a UK-style 
 
 **Weekly rhythm:** about 4 hours on lectures (roughly one lecture a week) and 4–6 hours on the current project. A block's project starts halfway through its lectures, as soon as you have the methods it needs, and usually keeps running into the next block.
 
-**Lecture notes:** I write each block's notes just before you start that block, not all upfront, so they can take account of what the earlier projects taught you. Each note has:
+**Lecture notes** follow one path through 113 lectures. The Block 3 diagnostic is a separate activity with nine worked refreshers. The examples use fictional people and numbers unless a source is given. Project gap assessments and policy descriptions reflect their stated dates. Recheck them before starting a real study.
+
+Each lecture includes
 
 - the core ideas, explained for someone with your stats and ML background
 - worked examples, using Saudi or GCC data where possible
-- 3–5 exercises with answers
-- the textbook chapter it draws on, so you can check anything that matters
+- practice questions with answers
+- sources for checking the methods and factual claims
 
 **Depth tiers** (as in the earlier plan):
 
@@ -125,7 +127,7 @@ Two research threads run through the curriculum, so your PhD application tells a
 
 ## Block 3 — Biostatistics core (weeks 33–45)
 
-Block 3 starts with a diagnostic, not 12 weeks of theory. Your MSc and ML work already cover most of the theory in an MS in Biostatistics, so notes are written only for the topics you miss. Four applied lectures moved to the blocks where they are used: Bayesian hierarchical models to Block 8, prediction models and clinical trial statistics to Block 5, spatial epidemiology to Block 6.
+Block 3 starts with a diagnostic, not 12 weeks of theory. Use the worked notes after the diagnostic to revisit topics that need practice. Four applied lectures moved to the blocks where they are used: Bayesian hierarchical models to Block 8, prediction models and clinical trial statistics to Block 5, spatial epidemiology to Block 6.
 
 - **Week 33 — diagnostic.** Two or three exercises each on probability distributions, likelihood and MLE, frequentist inference, power and sample size, Bayesian inference, linear model theory, GLM theory, resampling, and multiple testing.
 - **Weeks 34–36 — gap-fill.** A short note for each topic you miss, at the tier it needs. If the diagnostic shows no gaps, the lectures start in week 34 and every later block moves up.
@@ -292,7 +294,7 @@ The domain your earlier plan skipped: protecting populations from infectious dis
 - **Data (public):** real patient questions from MAQA, a set of over 430,000 Arabic patient questions answered by clinicians, on Harvard Dataverse. Filter to hypertension and diabetes; native speakers write the Gulf-dialect versions. Check MAQA's licence in week 86.
 - **Gap:** partly verified in October 2026. General Arabic medical question studies exist, and one on cirrhosis compared Arabic with English, but dialect comparison, chronic-disease safety and validated LLM rating are open. This field moves fast, so re-check in week 86.
 - **Why it fits you:** the most ML-heavy project in the curriculum, and it pairs with Project 5B: 5B asks how regulated AI is evaluated, this one evaluates unregulated consumer AI directly.
-- **Needs:** two clinician raters, recruited early and offered co-authorship. These are collaborators, not data. With no patients and only public questions, ethics review is unlikely to be needed; confirm in week 86.
+- **Needs:** two clinician raters, recruited early and offered co-authorship. Document whether the raters are collaborators, participants or both. Before data collection, confirm the institutional ethics route, reuse licence and permissions for sending material to model providers. Use fictional prompts for practice.
 
 **Publishability bar:** chatbot accuracy studies are now a saturated genre, and editors reject "we asked a chatbot 50 questions" papers. This one clears the bar only with: questions taken from real patient queries, not invented; several current models with exact versions and dates; blinded clinician raters with reported agreement; harm classification, not just accuracy; and the CHART reporting guideline (2025), followed from the protocol stage.
 
@@ -356,10 +358,10 @@ The domain your earlier plan skipped: protecting populations from infectious dis
 
 **Project 9: how is Saudi salt policy implemented?** A documentary policy analysis of public sources from 2016 to 2026: SFDA standards and technical regulations, the GSO 2612:2025 standard, SFDA reports and announcements, WHO EMRO country reports, industry statements and press coverage. Coded with the CFIR framework, it explains the compliance gap that Project 1 models.
 
-- **Data:** public documents only. No participants, so no ethics approval is needed.
+- **Data:** public documents only. Check the institutional ethics route and reuse terms before starting, especially for material that could identify individuals.
 - **Gap:** not yet checked. Saudi salt research so far is surveys of knowledge and attitudes, not implementation, so this looks open, but check in week 108.
 - **Needs:** ideally a co-author experienced in qualitative work.
-- **Upgrade if time allows later:** an interview study with bakery managers, manufacturers and SFDA staff. That needs NCBE ethics approval and is outside this curriculum.
+- **Upgrade if time allows later:** an interview study with bakery managers, manufacturers and SFDA staff. That requires a fresh review of consent and ethics arrangements through the appropriate local committee under the Saudi framework. It is outside the documents-only project.
 - **Second output:** your PhD proposal, built on either research thread (see the overview).
 - **Target journals:** BMJ Open first; Public Health Nutrition or Health Policy and Planning as backup.
 
@@ -392,10 +394,10 @@ If a project can't meet all five, it gets replaced with its fallback, not starte
 
 **Momentum rule:** if a project stalls for two sprints, cut its scope instead of re-planning. A smaller published paper beats a larger unfinished one.
 
-**Data before design:** download the data and run a feasibility count before writing a protocol. Start PhysioNet credentialing in Block 1 so MIMIC-IV is ready for Project 5A.
+**Data before design:** check terms and institutional permissions first. Use permitted feasibility counts before finalising a protocol. Record prior access and any outcomes already seen. Start PhysioNet credentialing in Block 1 so MIMIC-IV is ready for Project 5A.
 
 **People, not data:** two projects still need collaborators. Project 2 needs a second screener (recruit by week 13) and Project 7 needs two clinician raters (recruit by week 80). Offer co-authorship.
 
 **Realistic output:** 10 projects are planned, but at 4–6 project hours a week (about 480–710 hours in total) expect 3–5 submitted papers, not 10. Projects 1, 2, 5A and 8 are the core; treat the rest as optional and drop them first when time runs short. Peer review adds 3–6 months per paper. Projects 4, 6 and 9 carry the most risk.
 
-**Next step:** Lecture 1.1 is written. Lecture 1.2 (Rose's prevention paradox) is next, and PhysioNet credentialing can start this week.
+**Start studying** with [Lecture 1.1](lectures/block-1/1-01-what-is-public-health.html). The [course index](index.html) includes every lecture and tracks the diagnostic separately. PhysioNet credentialing can start in Block 1.

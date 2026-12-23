@@ -80,7 +80,10 @@ def find_lecture_files() -> dict[tuple[int, int], Path]:
     for path in LECTURES.glob("block-*/*.html"):
         m = re.match(r"^(\d+)-(\d+)-", path.name)
         if m:
-            found[(int(m[1]), int(m[2]))] = path.relative_to(ROOT)
+            key = (int(m[1]), int(m[2]))
+            if key in found or path.parent.name != f"block-{key[0]}":
+                raise ValueError(f"Duplicate or misplaced lecture {key}: {path}")
+            found[key] = path.relative_to(ROOT)
     return found
 
 
@@ -88,11 +91,11 @@ def render(blocks: list[dict], files: dict) -> str:
     total = sum(len(b["lectures"]) for b in blocks)
     ready_total = sum(1 for b in blocks for l in b["lectures"] if (l["block"], l["num"]) in files)
 
-    # Open the latest block that has any written lectures (the one being studied).
-    open_block = max(
-        (b["n"] for b in blocks if any((l["block"], l["num"]) in files for l in b["lectures"])),
-        default=1,
-    )
+    open_block = blocks[0]["n"]
+    first = files.get((open_block, blocks[0]["lectures"][0]["num"]))
+    start = f'<a href="{first.as_posix()}">Start with Lecture 1.1</a>' if first else "Begin in Block 1"
+    diagnostics = sum((b["n"], 0) in files for b in blocks)
+    extra_label = f" + {diagnostics} diagnostic{'s' if diagnostics != 1 else ''}" if diagnostics else ""
 
     parts = []
     for b in blocks:
@@ -139,8 +142,8 @@ def render(blocks: list[dict], files: dict) -> str:
   <summary>
     <span class="block-title">Block {b['n']} · {html.escape(b['title'])}</span>
     <span class="block-weeks">Weeks {b['weeks'][0]}–{b['weeks'][1]}</span>
-    <span class="block-progress">{n_ready} of {n} lectures written<span class="block-done"></span></span>
-    <span class="progress-bar" title="Share of written lectures marked done"><span style="width:0%"></span></span>
+    <span class="block-progress">{n_ready} of {n} lectures{" + diagnostic" if extra else ""}<span class="block-done"></span></span>
+    <span class="progress-bar" title="Share of activities marked done"><span style="width:0%"></span></span>
   </summary>
   <div class="block-body">
     <ol class="lecture-list">
@@ -168,10 +171,12 @@ def render(blocks: list[dict], files: dict) -> str:
 <script src="../assets/courses.js" data-course="public-health-epidemiology"></script>
 <main>
   <h1>Public Health &amp; Epidemiology</h1>
-  <p class="lede">Study epidemiology, biostatistics, and real-world evidence. Each lecture leads with the main idea and a worked example. Expand the explanation when you want more detail.</p>
+  <p class="lede">A bakery changes one recipe. How could you tell whether it improved a town’s health, who benefited and what the change cost?</p>
+  <p>{start}. Follow the examples from counting events to testing policies, evaluating health AI and defending a research proposal. Try the questions before opening each answer.</p>
+  <p>Teaching cases use fictional numbers unless a source is identified. Progress includes the Block 3 diagnostic. Each block also includes a project and readings.</p>
 
   <div class="legend">
-    <span><strong>{ready_total}</strong> of {total} lectures written</span>
+    <span><strong>{ready_total}</strong> of {total} lectures{extra_label}</span>
     <span class="overall-done"></span>
   </div>
 
@@ -191,7 +196,8 @@ def main() -> None:
     files = find_lecture_files()
     OUT.write_text(render(blocks, files), encoding="utf-8")
     n_lec = sum(len(b["lectures"]) for b in blocks)
-    print(f"Wrote {OUT.name}: {len(blocks)} blocks, {n_lec} lectures, {len(files)} written.")
+    written = sum((l["block"], l["num"]) in files for b in blocks for l in b["lectures"])
+    print(f"Wrote {OUT.name}: {len(blocks)} blocks, {written}/{n_lec} lectures, additional activities: {len(files)-written}.")
 
 
 if __name__ == "__main__":

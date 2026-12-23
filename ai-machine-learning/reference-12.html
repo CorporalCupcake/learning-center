@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Research and Experimentation · AI and machine learning</title>
+  <title>Did the new model win or did it get an easier test? · AI and machine learning</title>
   <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="ai-machine-learning"></script>
@@ -13,18 +15,20 @@
     <div class="shell header-row">
       <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
       <a href="index.html#contents">Contents</a>
-      <a href="index.html#cases">Cases</a>
       <a href="topics.html">Search</a>
 
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Research and Experimentation</h1></div>
-    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-9">8.1 Reading papers</a></li><li><a href="#section-40">8.2 Reproducing papers</a></li><li><a href="#section-58">8.3 Literature reviews and systematic reviews</a></li><li><a href="#section-72">8.4 Designing experiments</a></li><li><a href="#section-89">8.5 Baseline selection</a></li><li><a href="#section-104">8.6 Strong baselines and honest comparison</a></li><li><a href="#section-123">8.7 Ablation Studies</a></li><li><a href="#section-156">8.8 Hyperparameter optimization overview</a></li><li><a href="#section-172">8.9 Random search and Bayesian optimization</a></li><li><a href="#section-220">8.11 Error analysis</a></li><li><a href="#section-242">8.12 Failure-mode analysis</a></li><li><a href="#section-255">8.13 Statistical significance and hypothesis testing</a></li><li><a href="#section-263">8.14 Multiple-comparison correction</a></li><li><a href="#section-276">8.15 Scientific Reproducibility</a></li><li><a href="#section-300">8.16 Experiment tracking</a></li><li><a href="#section-322">8.17 Technical writing</a></li><li><a href="#section-347">8.18 Reporting Standards</a></li><li><a href="#section-355">8.19 Benchmark design</a></li><li><a href="#section-370">8.20 Benchmark contamination</a></li><li><a href="#section-393">8.21 Preregistration</a></li><li><a href="#section-411">8.22 Open-source contribution</a></li></ul></nav></aside>
-    <article class="prose reference"><p><strong>Prerequisites:</strong> Chapters 1-7: explicit decisions, reproducible code, validation, uncertainty, paired comparisons, and explanation limits.</p>
+    <div class="lesson-title"><a href="index.html#unit-5">Unit 5 · Testing and explaining predictions</a><p>Lesson 50 of 250</p><h1>Did the new model win or did it get an easier test?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-9">8.1 Reading papers</a></li><li><a href="#section-40">8.2 Reproducing papers</a></li><li><a href="#section-58">8.3 Literature reviews and systematic reviews</a></li><li><a href="#section-72">8.4 Designing experiments</a></li><li><a href="#section-89">8.5 Baseline selection</a></li><li><a href="#section-104">8.6 Strong baselines and honest comparison</a></li><li><a href="#section-123">8.7 Ablation Studies</a></li><li><a href="#ablation-example-decision-tree-regularization">Ablation example: decision tree regularization</a></li><li><a href="#section-156">8.8 Hyperparameter optimization overview</a></li><li><a href="#section-172">8.9 Random search and Bayesian optimization</a></li><li><a href="#hyperparameter-optimization-example">Hyperparameter optimization example</a></li><li><a href="#8-10-hyperband-and-successive-halving-asha">8.10 Hyperband and successive halving (ASHA)</a></li><li><a href="#hyperband-example-conceptual">Hyperband example (conceptual)</a></li><li><a href="#choose-a-search-strategy-under-a-budget">Choose a search strategy under a budget</a></li><li><a href="#section-220">8.11 Error analysis</a></li><li><a href="#section-242">8.12 Failure-mode analysis</a></li><li><a href="#error-analysis-example">Error analysis example</a></li><li><a href="#section-255">8.13 Statistical significance and hypothesis testing</a></li><li><a href="#section-263">8.14 Multiple-comparison correction</a></li><li><a href="#statistical-significance-example">Statistical significance example</a></li><li><a href="#section-276">8.15 Scientific Reproducibility</a></li><li><a href="#section-300">8.16 Experiment tracking</a></li><li><a href="#section-322">8.17 Technical writing</a></li><li><a href="#section-347">8.18 Reporting Standards</a></li><li><a href="#section-355">8.19 Benchmark design</a></li><li><a href="#section-370">8.20 Benchmark contamination</a></li><li><a href="#section-393">8.21 Preregistration</a></li><li><a href="#section-411">8.22 Open-source contribution</a></li><li><a href="#8-23-review-and-deliberate-practice">8.23 Review and deliberate practice</a></li><li><a href="#key-ideas-and-mental-models">Key ideas and mental models</a></li><li><a href="#common-mistakes-and-production-implications">Common mistakes and production implications</a></li><li><a href="#concept-checks">Concept checks</a></li><li><a href="#practical-exercises">Practical exercises</a></li><li><a href="#part-ii-integration-project">Part II integration project</a></li><li><a href="#exercise-hints">Exercise hints</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>A paper reports an average miss of $8,000. Your current rule misses by $10,000. The paper includes only apartments and your test includes unusual houses. Run both methods on the same later sales.</p><p>Keep the split, tuning budget and score fixed. Now remove one change at a time to see which ingredient matters. This controlled removal is an ablation.</p>
+       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Chapters 1-7: explicit decisions, reproducible code, validation, uncertainty, paired comparisons, and explanation limits.</p>
 <p><strong>Competence:</strong> Read claims critically, reproduce mechanisms, design informative experiments, choose honest baselines, manage search budgets, investigate failures, and publish a reproducible engineering account.</p>
 <p><strong>Why this matters:</strong> Research habits improve ordinary production changes. An experiment should reduce a specific uncertainty, preserve an evidence boundary, and produce an artifact another engineer can inspect or reproduce.</p>
-<h2 id="section-9">8.1 Reading papers</h2>
+</details>
+       <h2 id="section-9">8.1 Reading papers</h2>
 <p><strong>Reading a paper critically</strong> means you don&#39;t accept claims at face value.</p>
 <ul>
 <li>You check: What problem does it solve?</li>
@@ -251,7 +255,7 @@
 <li>Inspect correct-looking cases too; an answer can be accidentally correct for the wrong reason.</li>
 <li>Update acceptance tests with verified failure classes while preserving an untouched confirmation set.</li>
 </ul>
-<h2 id="section-242">8.12 Failure-mode analysis</h2>
+<h2 id="section-242">8.12 Failure-mode analysis</h2><p class="worked">Sort twenty wrong answers by the earliest stage that failed. Twelve lack the correct document, five misread it and three cite the wrong page. The biggest opportunity may be in retrieval even if generation gets the complaints.</p>
 <p><strong>Failure-mode analysis</strong> (or FMEA in engineering) systematically asks: &quot;In what ways can this model fail, and what are the consequences?&quot; You list possible failure modes (e.g., overfitting to spurious correlations, distribution shift, adversarial inputs), estimate likelihood and impact, and prioritize mitigation.</p>
 <h3 id="error-analysis-example">Error analysis example</h3>
 <hr>
@@ -260,14 +264,14 @@
 <li>Prioritize by severity, likelihood evidence, and detectability rather than one arbitrary product score.</li>
 <li>Model uncertainty, database unavailability, stale evidence, and unauthorized tool action need different defenses.</li>
 </ul>
-<h2 id="section-255">8.13 Statistical significance and hypothesis testing</h2>
+<h2 id="section-255">8.13 Statistical significance and hypothesis testing</h2><p class="worked">A trial shows two extra bookings. Ask how often a difference this large or larger would arise under a specified no-effect model. A small probability under that model still does not tell you whether two bookings justify the cost.</p>
 <p>Statistical significance describes a result under a specified null, sampling design, and selection policy.</p>
 <ul>
 <li>Choose a comparison that preserves pairing and the independent unit.</li>
 <li>A paired t-test applies to differences under appropriate distribution or asymptotic assumptions; a rank test answers a different distributional question and is not automatically safe merely because a sample is small.</li>
 <li>Prefer effect size and uncertainty as the primary account of practical value.</li>
 </ul>
-<h2 id="section-263">8.14 Multiple-comparison correction</h2>
+<h2 id="section-263">8.14 Multiple-comparison correction</h2><p class="worked">A team checks ten independent segments and reports only the largest apparent gain. Even with no effect, the winner benefited from selection. Report all ten comparisons, adjust the evidence and confirm the chosen segment on new data.</p>
 <p><strong>Multiple comparisons problem:</strong> If you run 20 statistical tests, each with α=0.05 (5% false positive rate), you expect ~1 false positive by chance. If you claim the best test as your winner, you&#39;re p-hacking.</p>
 <p><strong>Corrections:</strong></p>
 <ul>
@@ -344,7 +348,7 @@
 <li>State which claims were measured, assumed, or remain unresolved.</li>
 <li>A clear technical report allows a reviewer to assess whether the result changes the decision without rerunning the entire study.</li>
 </ul>
-<h2 id="section-347">8.18 Reporting Standards</h2>
+<h2 id="section-347">8.18 Reporting Standards</h2><p class="worked">A result of 92% could mean 23 of 25 or 9,200 of 10,000. Include counts, exclusions, dates, split rules, uncertainty and the exact scoring method so a second team can recognise a meaningful discrepancy.</p>
 <p>Reporting standards organize evidence for particular study types.</p>
 <ul>
 <li>TRIPOD-related guidance addresses prediction-model reporting; CONSORT-AI extends reporting for clinical trials involving AI; STARD-AI addresses diagnostic-accuracy studies involving AI.</li>
@@ -464,6 +468,11 @@
 <li>For exercise 4, try reproducing from a fresh process.</li>
 <li>In the integration project, an inconclusive comparison should remain inconclusive rather than being converted into a winner.</li>
 </ul>
-</article></main>
+
+      <section class="exercise"><h2>Try it yourself</h2><p>The paper used a file cleaned after the sale. Can you still reproduce its result?</p>
+    <details><summary>Check your answer</summary><p>You may reproduce the historical number with that file. A deployment claim requires a second test with only information available at prediction time. Report both and explain their difference.</p></details></section>
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="reference-11.html"><span class="k">Previous</span><span class="t">Which detail earned the extra $30,000?</span></a><a class="pn next" rel="next" href="practice/r7-item-response-theory-for-benchmarks.html"><span class="k">Next</span><span class="t">Which question tells us more about a model?</span></a></nav>
+    </article></main>
 </body>
 </html>

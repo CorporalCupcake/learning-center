@@ -21,7 +21,7 @@ At 300 you’re 50 below the midpoint. Move halfway towards it to 325, then half
 | 1.5 | 300 | 375 | 337.5 |
 | 2 | 300 | 400 | 300 |
 
-The slope is `L′(p) = p − 350`. Subtracting a chosen multiple of it is **gradient descent**. That multiple is the **learning rate**. At 1.5 you overshoot but converge. At 2 you bounce forever.
+Compare two guesses equally far from 300. At 299 the loss is 2,550.5. At 301 it is 2,450.5. The loss falls 100 over two steps. For this quadratic the centred rate of −50 is the exact slope at 300. More generally the slope is `L′(p) = p − 350`. Subtracting a chosen multiple of it is **gradient descent**. That multiple is the **learning rate**. At 1.5 you overshoot but converge. At 2 you bounce forever.
 
 ## Why did 1 work so well?
 

@@ -29,7 +29,7 @@ loss.backward()
 print(scores.detach(), weights.grad)
 ```
 
-The scores are about 0.8, 0 and 0. The last weight’s gradient is −0.36, so increasing it slightly helps. Computing these gradients backwards is **backpropagation**. An optimiser uses them to update weights.
+The scores are about 0.8, 0 and 0. Why is the last weight’s gradient −0.36? The first patch misses by −0.2. Squaring gives the loss a slope of 2 × (−0.2) = −0.4 with respect to the score. A change in the last weight is multiplied by that pixel’s brightness, 0.9. Multiply the two effects to get −0.36. Increasing the weight slightly helps. Only the first patch appears in the loss, so this step teaches the network nothing about the other two targets. Computing these gradients backwards is **backpropagation**. An optimiser uses them to update weights.
 
 ## How do we know what it learned?
 

@@ -11,7 +11,7 @@
 <header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
 <main>
 <article>
-<p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 48 of 56</p>
+<p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 56 of 71</p>
 <h1>Will two runs send the same payment to review?</h1>
 <p class="intro">A score of 0.49 clears a payment. A score of 0.51 sends it to review. In the lab two test cases sit exactly at 0.5. Can repeating the same calculation change the decision?</p>
 <div class="reading">
@@ -20,8 +20,15 @@
 <p>Train on even indices, test on odd ones. The lab tries the same 24 angles as weights w. It chooses the lowest mean squared error for sin²((x + w)/2), breaking ties by the smallest index. Freeze that weight.</p>
 <h2>Change only the sampling</h2>
 <ol><li>Compare the exact circuit with the training fraction of positives and the classical formula [1 − cos(x + w)]/2.</li><li>Set exponent 5. That’s 32 shots × 12 test points = 384 shots per seed. Repeat at 7 and 9 for 128 and 512 shots per point. Use seeds 1–5 each time.</li><li>Record losses, errors, costs and ranges across seeds. Assign class 1 only above ½. Watch indices 3 and 15.</li></ol>
+<h2>Check one boundary by hand</h2>
+<p>At j = 3, x = π/4. With the fitted w = π/4 the angle sum is π/2. The cosine is zero, the label is zero and the exact score is ½. The direct classical formula agrees because sin²(u/2) = (1 − cos u)/2. The code treats values within a tiny rounding tolerance of the boundary as ties.</p>
+<p>At 32 shots with seed 1, that point gives 18 ones, or 0.5625. It is flagged. Index 15 gives 14/32 = 0.4375 and stays clear. The overall sampled test loss is 0.0656 with one error. The exact loss is 0.0640 with zero errors. The training fit used 24 × 12 = 288 exact example evaluations, separate from these test shots.</p>
 <h2>What would the bank need?</h2>
 <p>Explain why a more precise estimate near ½ can still change sides. This synthetic audit tests sampling. A bank would also compare false alarms, misses and review capacity with its current rule on held-out payments.</p>
+<h2>Write a reproducible result</h2>
+<p>Include the split, frozen weight, tie rule, both exact predictors and the training-prevalence baseline. For each seed record shot count, mean squared error, classification errors and both boundary estimates. Compare your ranges to the local simulation below.</p>
+<table><thead><tr><th>Shots per point</th><th>Shots per seed</th><th>Loss range</th><th>Errors of 12</th></tr></thead><tbody><tr><td>32</td><td>384</td><td>0.0656–0.0884</td><td>1–2</td></tr><tr><td>128</td><td>1,536</td><td>0.0650–0.0783</td><td>0–2</td></tr><tr><td>512</td><td>6,144</td><td>0.0565–0.0654</td><td>0–1</td></tr></tbody></table>
+<p>At a true score of ½, shrinking the spread keeps estimates near the cutoff. Either side remains possible. Five seeds describe these runs only. The even/odd split tests interpolation around a known curve and cannot establish performance on future payments.</p>
 <h2>Try it yourself</h2>
 <p>The exact and classical test losses match. In a sampled run two boundary decisions flip. Which result should the reviewer attribute to the model, and which to estimation?</p>
 <details><summary>Check your answer</summary><p>The exact equivalence comes from the two formulas representing the same score. The unstable decisions come from sampling a probability of exactly 0.5. A production design would have to specify how to handle uncertain scores near its threshold.</p></details>
@@ -31,6 +38,10 @@
 <script src="labs.js"></script>
 <details><summary>What should a correct report find, and how is it assessed?</summary><p>The best shift is π/4. Exact circuit and classical predictions coincide to rounding. Training prevalence is 1/2. Two test inputs sit on the boundary. Their sampled decisions can fluctuate. Award two points each for reproducibility, correct fitting, independent evaluation, cost accounting and an evidence-based conclusion. This toy experiment demonstrates equivalence and sampling effects. It supplies no evidence for a computational speedup.</p></details>
 <p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/quantum-machine-learning/introduction">IBM Quantum Learning — Quantum machine learning</a></p>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="35.html">← Lesson 55</a>
+<a rel="next" href="review-capacity.html">Lesson 57 →</a>
+</nav></footer>
 </article>
 </main>
 </body>

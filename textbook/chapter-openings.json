@@ -1,0 +1,261 @@
+{
+  "01": [
+    "Why did editing a copy change the original?",
+    "Save Oak’s notes as a list. Give the list another name, then append “attic” through that name. Both names show the new note. You made a second way to reach the same object.",
+    "That relationship is aliasing. A fresh list fixes this simple example. Copying a folder of lists only at the outer level can leave every inner list shared. Trace which object each operation changes before choosing a copy strategy.",
+    "Two agents need different tags on the same listing. Is copying the outer dictionary enough?",
+    "If both append to its shared list of tags, no. Make a fresh tags list for each agent, or store immutable tags and replace the whole value on an edit. Test that the other record stays unchanged."
+  ],
+  "02": [
+    "Can two measurements tell us only one thing?",
+    "Write each home’s area once in square feet and again in hundreds of square feet. For Oak the pair is 1,800 and 18. A price rule paying $100 per square foot gives exactly the same result as one paying $10,000 per hundred.",
+    "The columns move together, so the sales cannot tell us how to divide credit between them. Two columns supply only one independent direction. We call that rank one. Follow the units and shapes as the calculations get longer.",
+    "Would collecting 10,000 more homes resolve the ambiguity?",
+    "No, provided the second column remains exactly the first divided by 100. Drop the duplicate or constrain the coefficients. A small rounding difference could create a unique but unstable fit."
+  ],
+  "03": [
+    "Did three buyers visit or did one buyer click three times?",
+    "A log has three visits to Oak by one buyer and one visit to Pine by another. The first buyer books a viewing. Count bookings per visit and you get one in four. Count buyers who booked and you get one in two.",
+    "Both calculations describe these records. The unit each row represents, often called the grain, decides which question you can answer. Start there before joining tables, filling gaps or fitting a model.",
+    "Each visit is joined to every photo. Oak has ten photos and Pine has two. How many joined rows result?",
+    "Three times ten plus one times two gives 32. Count distinct visit IDs to recover four visits. Grouping by buyer answers the other question."
+  ],
+  "04": [
+    "Which homes belong on the same side of a boundary?",
+    "Suppose every small home far from transit sits unsold, but either extra space or a nearby station usually helps. A single score can give credit for both. Now suppose buyers want both features together.",
+    "The value of space now depends on location. That dependence is an interaction. Try multiplying two yes-or-no indicators or asking a second question inside a tree. Compare both rules on later sales.",
+    "Can a linear score classify the simple “both” rule without an interaction term?",
+    "Yes. Add the two indicators and require a score of two. Representing a particular decision boundary and estimating a jump in the actual probability are different tasks."
+  ],
+  "05": [
+    "What can two layers see that one misses?",
+    "Pass an edge score of −3 down two paths. Keep only positive values on the first. Reverse the sign and keep only positives on the second. Add the results and you get 3. An edge of +3 also gives 3.",
+    "You just built an absolute-value detector from two simple units. Without the step that clips negative values, the paths would cancel. That bend makes a neural network more expressive than a stack of straight lines.",
+    "What reaches the output for a flat wall with score zero? What if the reversed path is removed?",
+    "Zero on both paths. Removing the reversed path loses every negative edge. Check both orientations in the test set."
+  ],
+  "06": [
+    "Can the model learn from photos nobody labelled?",
+    "Make two crops of Oak’s kitchen and a third crop of a different house. Reward the model for placing the first two close together and the other farther away. The source photos told us which pair to choose.",
+    "This is one form of contrastive learning. It teaches the model which changes to ignore. If one crop only shows a ceiling, the task can reward a photographer’s watermark instead of a room’s shape.",
+    "Would you use random colour removal to train a detector for discoloured walls?",
+    "It could erase the very difference the detector needs. Compare the same downstream test with and without colour removal, including real discolouration examples."
+  ],
+  "07": [
+    "How could a model fill in a missing room?",
+    "Hide a bedroom in a floor plan. A window might fit on either of two walls. Averaging the two possibilities can draw half a window on each wall, even when every real plan has one whole window.",
+    "A model that learns a distribution over plausible completions can draw one coherent possibility at a time. That is the goal of conditional generation. A plausible drawing remains a guess about this house.",
+    "How would you detect a generator that always puts the window on the left?",
+    "Generate repeated completions for matched plans. Compare the frequency and variety of valid placements to held-out plans. Checking the appearance of one output misses the problem."
+  ],
+  "08": [
+    "Why did one error turn into nine?",
+    "Three predicted prices sit in a column with shape (3, 1). Three sale prices sit in a row-like array with shape (3,). Subtract them and the software compares every prediction with every sale, producing a 3 by 3 grid.",
+    "The library extends compatible dimensions automatically. This is broadcasting. Make the shapes agree before computing the loss and test a batch containing at least two distinct homes.",
+    "Why might testing with a single home hide the error?",
+    "The unwanted grid contains just one value. With two predictions that exactly match two different prices, the correct loss is zero but the off-diagonal comparisons are nonzero."
+  ],
+  "09": [
+    "Why are two training runs taking different steps?",
+    "Two equally sized batches give slopes of 2 and 6. One engineer averages the slopes and steps using 4. Another adds them and steps using 8. With the same step size, the second update is twice as large.",
+    "Both engineers say they trained on the same examples. Compare the loss reduction, how gradients accumulate and when the optimiser steps. Those choices determine the effective update.",
+    "What happens if one batch contains one example and the other contains three?",
+    "If 2 and 6 are batch means, the overall mean is (1 × 2 + 3 × 6) ÷ 4 = 5. Equal weighting of batch means would give the lone example too much influence."
+  ],
+  "10": [
+    "Would you accept a model that gets 99% right?",
+    "One of every hundred listings needs a correction. A rule that clears them all gets 99 right and misses the only one worth calling. The team has five call slots.",
+    "List what the rule caught, missed and flagged unnecessarily. These counts form the confusion matrix. Change the call limit and the useful comparison can change even if the scores stay fixed.",
+    "Five flags include the one error. What happened to accuracy and to the team’s goal?",
+    "Four false alarms leave 96 correct decisions. Accuracy fell to 96%, yet the team caught the error within capacity. Whether the four extra calls are worth it depends on their costs."
+  ],
+  "11": [
+    "Which detail earned the extra $30,000?",
+    "An empty description gets a $350,000 quote. Add only the station and it rises to $370,000. Add only the neighbourhood and it rises to $375,000. Both together earn $380,000.",
+    "The station contributes $20,000 when added first and $5,000 when added last. Average the two orders and it gets $12,500. The neighbourhood gets $17,500. These are two-feature Shapley attributions for this particular choice of missing-feature values.",
+    "If the station score disappeared from the model, would Oak’s real sale price fall by $12,500?",
+    "That number allocates a prediction difference. It says nothing by itself about a real change in transport access, buyer demand or what a refitted model would learn."
+  ],
+  "12": [
+    "Did the new model win or did it get an easier test?",
+    "A paper reports an average miss of $8,000. Your current rule misses by $10,000. The paper includes only apartments and your test includes unusual houses. Run both methods on the same later sales.",
+    "Keep the split, tuning budget and score fixed. Now remove one change at a time to see which ingredient matters. This controlled removal is an ablation.",
+    "The paper used a file cleaned after the sale. Can you still reproduce its result?",
+    "You may reproduce the historical number with that file. A deployment claim requires a second test with only information available at prediction time. Report both and explain their difference."
+  ],
+  "13": [
+    "How does a word become a choice among numbers?",
+    "A tiny text system has seen “pets allowed” three times and “pets prohibited” once. After “pets” it could give the two endings chances of 75% and 25%. It cannot yet tell you what Oak’s lease says.",
+    "A language model learns to distribute probability over possible next pieces of text. The pieces are tokens. Larger systems learn from longer contexts, but even their most likely continuation needs checking against the lease.",
+    "If the vocabulary splits “prohibited” into two pieces, how do you score that full ending?",
+    "Multiply the chance of the first piece by the conditional chance of the next given the first. Include the same stopping rule when comparing complete endings."
+  ],
+  "14": [
+    "Why did the right quote produce the wrong answer?",
+    "A search for Oak’s pet policy finds “Pets are allowed.” The next line says “only with written consent.” A page break separated the two. The assistant saw only the first sentence.",
+    "Keep the exception with its rule or fetch the adjacent passage. Then inspect what reached the assistant. This separates a retrieval failure from a failure to use evidence that was already present.",
+    "How would you isolate which step needs fixing?",
+    "Pass the complete clause directly to the same answer generator. If the qualification still disappears, fix and retest the answer stage as well as the document split."
+  ],
+  "15": [
+    "Did the booking go through?",
+    "A viewing request times out after the calendar accepts it. Sending a second independent request may reserve another slot. Give the original request a stable identifier and look up its recorded outcome.",
+    "A repeat can return the first result without creating another booking if the service enforces that rule. This is idempotency. A language model’s memory alone cannot guarantee it.",
+    "What if the buyer deliberately wants a second viewing?",
+    "Confirm the new intention and use a new identifier. A retry keeps the original identifier. A changed request under an old identifier should trigger a conflict check."
+  ],
+  "16": [
+    "Can an answer be almost identical and still fail?",
+    "The lease says “No pets without approval.” The assistant writes “Pets without approval.” Three of the four words survive and the advice reverses.",
+    "Score whether the answer preserves the condition, cites the right lease and avoids an unsupported promise. Make these checks explicit so two reviewers can judge the same behaviour.",
+    "Two reviewers disagree because one accepted a paraphrase. What should you do before grading another thousand answers?",
+    "Write accepted and rejected examples, resolve the disputed meaning and have both reviewers score a fresh common sample independently. Measure agreement and inspect high-cost disagreements."
+  ],
+  "17": [
+    "Did the model spot a skylight or the photographer?",
+    "Nearly every attic photo carries one agency’s logo in the corner. Cover the logo and repeat the test. If detection collapses, the model may have learned a shortcut.",
+    "Compare against covering a similarly sized unrelated patch. Hold out entire homes and photographers so near-duplicate photos cannot cross the split. A detector should also tell you where the object is.",
+    "The detector finds all skylights but draws boxes around the whole roof. How would you catch that?",
+    "Measure the overlap of each predicted box with its labelled skylight divided by their combined area counted once. A whole-roof box can have low intersection over union despite containing the target."
+  ],
+  "18": [
+    "Why does a fast flicker look slow?",
+    "A lamp pulses nine times a second. Take ten evenly spaced samples each second. Each new sample catches the pulse one tenth of a turn earlier in its cycle. The sequence can look like one slow cycle per second.",
+    "Different continuous signals can give the same recorded samples. This is aliasing. Limit the incoming frequency range before sampling, then sample fast enough to distinguish the frequencies you need.",
+    "Would taking ten samples a second for twice as long separate these two ideal cosine waves?",
+    "No. A 9 Hz cosine and a 1 Hz cosine with matching starting phase can agree at every one of those samples. Change the sampling rate or use suitable filtering before measurement."
+  ],
+  "19": [
+    "What could we really forecast on Monday morning?",
+    "Monday’s forecast uses a promotion scheduled for Friday and Friday’s actual temperature. The promotion was already in the diary. The temperature was measured four days later.",
+    "Replace actual weather with the forecast issued by Monday. Recreate this cutoff each week. A rolling backtest checks the choices the team could actually have made at each date.",
+    "A promotion was cancelled on Wednesday. Do you erase it from Monday’s input?",
+    "Keep the schedule Monday knew. Change later forecasts once the cancellation arrives. Preserving both issue time and target time makes that replay possible."
+  ],
+  "20": [
+    "How did a neighbour’s sale change Oak’s estimate?",
+    "Oak connects to two homes on the same walking route. Their sale prices are 300 and 400 in thousands. If each sends its price and Oak averages the messages, Oak receives 350.",
+    "The connections form a graph. Repeating this update lets information travel farther. Which edges you draw determines whose information can reach Oak.",
+    "One sale closed after Oak’s quote. Is hiding Oak’s own sale price enough?",
+    "No. Remove unavailable neighbour information and rebuild time-dependent edges at the quote date. Otherwise tomorrow’s facts still reach Oak through another node."
+  ],
+  "21": [
+    "Should we keep showing the most popular home?",
+    "One listing has earned 60 bookings from 100 displays. A new listing has one booking from one display. Picking the larger fraction every time would trust one lucky result. Never showing the newcomer prevents learning.",
+    "Giving some displays to uncertain options is exploration. Choosing for the best current payoff is exploitation. If today’s viewing changes tomorrow’s choices, you also need to value those later consequences.",
+    "Why record the probability that each home was shown?",
+    "The display policy selects the feedback you observe. Known nonzero probabilities can support weighted comparisons under the right assumptions. An option never shown has no observed response to reweight."
+  ],
+  "22": [
+    "Did the reminder actually help?",
+    "Agents sent reminders to their most motivated buyers. Half booked. Only a quarter of the others booked. Motivation could increase both the chance of receiving the reminder and the chance of booking anyway.",
+    "Draw one arrow from motivation to reminders and another to booking. That shared cause opens a misleading association. A directed acyclic graph, or DAG, helps state which paths you think exist.",
+    "How could you learn the effect among first-time buyers?",
+    "Randomly assign reminders within eligible first-time buyers, track booking over the same window and compare by assignment. The subgroup’s average effect is one example of a conditional average treatment effect, or CATE."
+  ],
+  "23": [
+    "How much can one booking change your mind?",
+    "Imagine two possible booking rates, 20% and 60%, initially equally plausible. A booking is three times as likely under the second. After one booking the odds become three to one, giving the higher rate 75% probability.",
+    "You updated the weight on each possible rate. That updated distribution is the posterior. To predict another buyer, average the rates using those weights. You get 50%, assuming independent buyers given the rate.",
+    "A second independent buyer does not book. What happens to the odds?",
+    "A miss has likelihood 0.4 under the high rate and 0.8 under the low rate. Multiply three to one by one half. The odds become three to two, or 60% probability on the higher rate."
+  ],
+  "24": [
+    "Why did we never recommend the right home?",
+    "A buyer wants a quiet flat. The system finds a hundred listings by distance, then ranks them for noise. The quietest suitable home is number 101 by distance. No ranking improvement can rescue it.",
+    "The first stage chooses candidates. The second orders them. Measure whether relevant homes survive the first stage before spending time on a better second-stage score.",
+    "How would you test a candidate limit of 200?",
+    "Replay the same queries with both limits, measure recovered relevant homes and final ranking quality, then compare latency and cost. Logged clicks alone may favour the old selection."
+  ],
+  "25": [
+    "Why did one sale appear twice in the report?",
+    "A feed sends sale 73 for $350,000. A retry delivers it again. A later correction changes the price to $345,000. Summing the three messages would record over a million dollars of sales.",
+    "Use the sale ID to identify the event and a version to distinguish corrections from retries. Keep the history for replay and expose the latest valid version for the current report.",
+    "Version two arrives before version one. Which price should the current report show?",
+    "Use the newest valid version, $345,000. Arrival order alone would let an older value overwrite the correction. A historical report must also respect when the correction became known."
+  ],
+  "26": [
+    "What did the rollback leave behind?",
+    "Oak was measured in square feet yesterday. A new feed supplies square metres today. Restoring yesterday’s model while keeping today’s feed makes the house appear much smaller.",
+    "Version the input contract, transformation, model and decision threshold together. Replay a known home through the restored system. A matching model file alone says little about the resulting decision.",
+    "Which check could catch this before customers see it?",
+    "Send one known property through both versions. Verify the units, transformed value, estimate and final review decision. Block promotion if an unexplained change crosses the agreed tolerance."
+  ],
+  "27": [
+    "Will a smaller model make the queue shorter?",
+    "A request spends 80 milliseconds waiting for records and 20 computing a score. Halving compute time saves 10 milliseconds. The request still takes 90 milliseconds.",
+    "Measure the whole path. Reducing the precision of stored numbers can reduce memory use and speed up supported operations. That is quantisation. Whether the saving matters depends on the bottleneck.",
+    "If scoring took no time at all, what is the best speedup in this sequential example?",
+    "100 divided by 80 is 1.25 times. Queues and overlapping work change this model, so measure under realistic load before promising a result."
+  ],
+  "28": [
+    "Why is an expensive processor sitting idle?",
+    "A worker spends eight seconds reading a batch and two seconds training on it. Buying a second accelerator barely helps if both wait on the same slow reader.",
+    "If loading and computing can overlap, start reading the next batch during the current update. After the first batch the slower stage still takes eight seconds. Measure data movement, waiting and actual compute separately.",
+    "What happens if the reader improves to one second per batch?",
+    "With ideal overlap the two-second compute stage now sets the steady pace. A new machine might help there. Include start-up, transfer and synchronisation in a real comparison."
+  ],
+  "29": [
+    "Where did the missing second go?",
+    "A price request takes 1.2 seconds. Model scoring takes only 0.2. The request waits 0.7 for a worker and 0.3 for property data. A faster model can only remove part of the delay.",
+    "Give the request one identifier and time each stage. The resulting trace shows where the wait occurred. Check a slow request individually before adding up averages from different customers.",
+    "Two independent lookups each take 0.3 seconds. Must they add 0.6 seconds to the request?",
+    "Only if they run sequentially. If they start together and both results are needed, the slower one determines when work can continue, plus coordination overhead."
+  ],
+  "30": [
+    "Who is allowed to send the document?",
+    "A customer asks for their own statement. The assistant can draft a reply and a separate service can send documents. Even a perfect draft cannot establish which account belongs to the requester.",
+    "Have the service verify the authenticated customer, account, document and destination before sending. Limit the assistant to proposing an action. This separates a useful suggestion from authority to carry it out.",
+    "A customer’s access changed after the draft was prepared. Which decision should control?",
+    "Recheck the current permission at the time of action. If the service cannot confirm it, hold the send and offer an accountable review route."
+  ],
+  "31": [
+    "Do equal review rates mean equal treatment?",
+    "Two branches each review ten of a hundred listings. In one branch they find eight of ten real errors. In the other they find two of ten. The same review rate hides very different chances of catching a mistake.",
+    "Compare the share of actual errors found in each branch. Then inspect how the remaining listings were checked. A comparison based only on reviewed listings would miss the denominator.",
+    "Only the ten reviewed listings were verified. Can you calculate either branch’s recall?",
+    "No. Independently check a representative sample of the rest, account for sampling probabilities and report uncertainty. Investigate why errors or labels differ before changing policy."
+  ],
+  "32": [
+    "Can we reuse an approved model for a new decision?",
+    "A score approved to prioritise manual reviews now automatically defers applications. The code has not changed. Applicants who used to get a review may now face a delay.",
+    "Write down the changed action, population, harm, override and monitoring plan. Reassess the use with the responsible owner and independent reviewer. Model risk depends on where the output enters a decision.",
+    "What should accompany a request to expand use?",
+    "Supply new outcome evidence, subgroup and workload checks, limitations, fallback tests and a named decision owner. Record the approved scope and conditions so the next change is visible."
+  ],
+  "33": [
+    "What does a blocked payment teach the model?",
+    "A bank holds ten unusual payments. Six customers confirm they initiated theirs. Two report a problem. Two never respond. Marking all ten as fraud would train the next model to copy the bank’s own intervention.",
+    "Keep the action, reason, later evidence and unresolved status separate. Decide whether the target is unauthorised activity, a scam or realised loss. Each needs different evidence and a different observation window.",
+    "Can the bank claim that holding those ten payments prevented ten losses?",
+    "No. Even a confirmed problem does not establish the loss that would have occurred without intervention. Report verified findings separately from estimated loss avoided and state the assumptions behind the estimate."
+  ],
+  "34": [
+    "What makes a call worth making?",
+    "An invoice for 1,000 is almost certain to be paid tomorrow. Another for 500 has a missing purchase order. You can make one call. The second customer says they can pay as soon as you resend the order.",
+    "Suppose a call raises the first payment chance from 98% to 99% and the second from 40% to 60%. That adds 10 versus 100 in expected receipts before costs. The customer to contact depends on what a call could change. Write down who decides, when, from what evidence and with what limit. That agreement is a decision contract.",
+    "A call costs 12. Should you always fill two slots under these assumptions?",
+    "No. The first call loses 2 in expected net value. The second adds 88. Verify those changes in probability with a fair comparison before relying on them."
+  ],
+  "35": [
+    "What does the director need to decide today?",
+    "The director has five minutes. You could describe every model you trained. Instead ask for a four-week trial with one review slot per branch per day and a named person who can stop it.",
+    "Now the listener knows what commitment is at stake. Support the request with the comparison, the uncertainty and what would change your recommendation. That is the logic behind putting the decision first.",
+    "The director can fund only half the reviews. What changes in the memo?",
+    "Recalculate the number of observations and the costs. Explain which decisions the smaller trial could still support and where the evidence would remain too weak."
+  ],
+  "36": [
+    "Why did the chart convince the wrong audience?",
+    "A slide says corrections rose by 50%. A manager imagines hundreds of extra errors caught. On the five calls you observed, the increase was from two corrections to three.",
+    "Show five marks for each rule and colour the corrections. The listener can see the gain, the shared budget and how little evidence separates the rules. Give the recommendation only as much confidence as the evidence supports.",
+    "Would a chart with percentages be wrong?",
+    "Percentages can be accurate. Pair them with counts, comparable time windows and uncertainty. A listener should be able to reconstruct the claim and state its limits."
+  ],
+  "37": [
+    "Who can unblock the pilot?",
+    "An analyst has finished the model. Branch staff still have no time to rehearse a failed feed. Adding a second analyst won’t release the staff who must practise the fallback.",
+    "Ask the branch owner for a protected hour and agree what a successful rehearsal looks like. The scarce resource is now explicit. Leading the work means matching authority and support to the task.",
+    "The rehearsal fails. What belongs in tomorrow’s update?",
+    "Describe the observed failure, customer consequence, owner, next test and decision deadline. Keep launch conditional on the agreed evidence. Ask the team which obstacle needs a management decision."
+  ]
+}

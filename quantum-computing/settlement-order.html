@@ -11,16 +11,22 @@
 <header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
 <main>
 <article>
-<p class="meta">Unit 10 · Testing a quantum banking claim / Lesson 53 of 56</p>
+<p class="meta">Unit 10 · Testing a quantum banking claim / Lesson 66 of 71</p>
 <h1>Can a different payment order free up cash?</h1>
 <p class="intro">A owes B 8 million, B owes C 7 million and C owes A 6 million. Settle in that order. A starts with 8 and each recipient reuses what arrived. Only 8 is needed across all banks.</p>
 <div class="reading">
 <h2>Swap the last two payments</h2>
 <p>Now C must pay before receiving from B. It needs 6 of its own. Opening cash rises to 14 even though the final net payments are identical.</p>
 <p>For each bank, find the largest cumulative amount sent minus received, floored at zero. That’s its minimum opening cash. Add the three amounts to score the schedule.</p>
+<h2>Recreate two rows of the lab</h2>
+<p>Assume each instruction settles in full, one at a time, and receipts become available immediately. Begin with zero cumulative flows. For AB subtract 8 from A and add 8 to B. The row reads (−8,8,0). After BC it reads (−8,1,7). After CA it reads (−2,1,1). Each row sums to zero because every outflow is another bank’s inflow. The lowest A entry is −8. The other two banks never go negative.</p>
+<p>Now begin with CA. The first row is (6,0,−6). AB changes it to (−2,8,−6), and BC finishes at (−2,1,1). C must open with 6 and A with 2. That is the same total of 8 with a different burden on the participants.</p>
 <h2>How do we encode the order?</h2>
 <p>Use one bit per payment and time slot. A 1 assigns the payment to that slot. Each row and column must total one. Nine bits give 512 strings but only six valid orders before deadlines.</p>
 <p>A mixed-integer solver can choose opening cash while keeping every balance nonnegative. A binary sampler needs extra encoding or a classical scoring step. Removing forbidden slots can shrink the problem.</p>
+<h2>Check every candidate</h2>
+<table><thead><tr><th>Order</th><th>Opening A / B / C</th><th>Total in millions</th></tr></thead><tbody><tr><td>AB BC CA</td><td>8 / 0 / 0</td><td>8</td></tr><tr><td>AB CA BC</td><td>8 / 0 / 6</td><td>14</td></tr><tr><td>BC AB CA</td><td>8 / 7 / 0</td><td>15</td></tr><tr><td>BC CA AB</td><td>2 / 7 / 0</td><td>9</td></tr><tr><td>CA AB BC</td><td>2 / 0 / 6</td><td>8</td></tr><tr><td>CA BC AB</td><td>2 / 7 / 6</td><td>15</td></tr></tbody></table>
+<p>No schedule can use less than 8 under these assumptions. Immediately before AB settles, A must hold 8 and the other banks must have nonnegative balances. The total stays fixed throughout. This independent lower bound certifies the two best orders.</p>
 <h2>Which method wins?</h2>
 <p>Try all six orders. For larger batches compare the current schedule, a simple early-release rule and a tuned solver under equal deadlines, priorities and credit limits. Reordering another bank’s payments also requires authority.</p>
 </div>
@@ -38,6 +44,10 @@
 <li><a href="https://www.bankofcanada.ca/2022/12/staff-working-paper-2022-53/">Bank of Canada · Payment sequencing and liquidity</a></li>
 <li><a href="https://www.bankofcanada.ca/2026/09/staff-working-paper-2026-32/">Bank of Canada · Quantum reordering applied to TARGET2</a></li>
 </ul></details>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="tail-risk.html">← Lesson 65</a>
+<a rel="next" href="settlement-limits.html">Lesson 67 →</a>
+</nav></footer>
 </article>
 </main>
 </body>

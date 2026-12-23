@@ -4,11 +4,11 @@ The server saved Oak’s listing but the receipt went missing. The agency resent
 
 ## Which number identifies a repeat?
 
-Allow only one row per `(listing ID, revision)`. A database uniqueness constraint enforces this even with simultaneous writes. Repeating a delivery now leaves the same result. That’s **idempotence**. Corrections get new revisions. Old retries must leave newer ones current.
+The first message says “Oak, revision 7”. The second says exactly the same thing. Keep one copy. Tomorrow’s correction says “Oak, revision 8”. Keep that too. This is why we need both numbers. Allow only one row per `(listing ID, revision)`. A database uniqueness constraint enforces this even with simultaneous writes. Repeating a delivery now leaves the same result. That’s **idempotence**. Corrections get new revisions. Old retries must leave newer ones current.
 
 ## Which size belonged in the morning report?
 
-The attic existed at nine. The correction arrived at 9:15. Save both times and use the second to replay what agents knew. Save the revision and update the current pointer together so both succeed or fail. That’s a **transaction**.
+The attic existed at nine. The correction arrived at 9:15. At 9:00 the system could use only 1,500 square feet. At 9:15 it could use 1,800. Save both the time a fact became true and the time the bank or agency learned it. Use the second to replay what agents knew. Save the revision and update the current pointer together so both succeed or fail. That’s a **transaction**.
 
 ## Why are agents still waiting?
 

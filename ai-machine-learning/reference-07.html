@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Generative Modelling · AI and machine learning</title>
+  <title>How could a model fill in a missing room? · AI and machine learning</title>
   <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="ai-machine-learning"></script>
@@ -13,18 +15,20 @@
     <div class="shell header-row">
       <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
       <a href="index.html#contents">Contents</a>
-      <a href="index.html#cases">Cases</a>
       <a href="topics.html">Search</a>
 
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Generative Modelling</h1></div>
-    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-9">13.1 Variational Autoencoders (VAEs)</a></li><li><a href="#section-44">13.2 GANs and Mode Collapse</a></li><li><a href="#section-76">13.3 Diffusion Models and Denoising Diffusion Probabilistic Models (DDPMs)</a></li><li><a href="#section-131">13.4 Score-Based Models</a></li><li><a href="#section-141">13.5 Latent Diffusion</a></li><li><a href="#section-154">13.6 Classifier-Free Guidance</a></li><li><a href="#section-163">13.7 Flow Matching</a></li><li><a href="#section-175">13.8 Normalizing Flows</a></li><li><a href="#section-221">13.9 Autoregressive Generative Models</a></li><li><a href="#section-252">13.10 State-Space Models (S4, Mamba)</a></li><li><a href="#section-265">13.11 Evaluation of Generative Models</a></li></ul></nav></aside>
-    <article class="prose reference"><p><strong>Prerequisites:</strong> Chapters 3, 6, and 9-12: probability, change of variables, gradients, neural models, optimization, and representation evaluation.</p>
+    <div class="lesson-title"><a href="index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 66 of 250</p><h1>How could a model fill in a missing room?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-9">13.1 Variational Autoencoders (VAEs)</a></li><li><a href="#a-vae-learns-a-latent-probability-model">A VAE learns a latent probability model</a></li><li><a href="#section-44">13.2 GANs and Mode Collapse</a></li><li><a href="#gans-learn-through-a-changing-game">GANs learn through a changing game</a></li><li><a href="#section-76">13.3 Diffusion Models and Denoising Diffusion Probabilistic Models (DDPMs)</a></li><li><a href="#diffusion-learns-to-undo-a-gradual-corruption">Diffusion learns to undo a gradual corruption</a></li><li><a href="#sample-a-forward-noising-state">Sample a forward-noising state</a></li><li><a href="#section-131">13.4 Score-Based Models</a></li><li><a href="#section-141">13.5 Latent Diffusion</a></li><li><a href="#section-154">13.6 Classifier-Free Guidance</a></li><li><a href="#section-163">13.7 Flow Matching</a></li><li><a href="#section-175">13.8 Normalizing Flows</a></li><li><a href="#exact-likelihood-comes-with-structural-restrictions">Exact likelihood comes with structural restrictions</a></li><li><a href="#volume-change-in-one-dimension">Volume change in one dimension</a></li><li><a href="#section-221">13.9 Autoregressive Generative Models</a></li><li><a href="#generative-families-make-different-tradeoffs">Generative families make different tradeoffs</a></li><li><a href="#section-252">13.10 State-Space Models (S4, Mamba)</a></li><li><a href="#section-265">13.11 Evaluation of Generative Models</a></li><li><a href="#13-12-review-and-deliberate-practice">13.12 Review and deliberate practice</a></li><li><a href="#key-ideas-and-mental-models">Key ideas and mental models</a></li><li><a href="#common-mistakes-and-production-implications">Common mistakes and production implications</a></li><li><a href="#concept-checks">Concept checks</a></li><li><a href="#practical-exercises">Practical exercises</a></li><li><a href="#part-iii-integration-project">Part III integration project</a></li><li><a href="#exercise-hints">Exercise hints</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>Hide a bedroom in a floor plan. A window might fit on either of two walls. Averaging the two possibilities can draw half a window on each wall, even when every real plan has one whole window.</p><p>A model that learns a distribution over plausible completions can draw one coherent possibility at a time. That is the goal of conditional generation. A plausible drawing remains a guess about this house.</p>
+       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Chapters 3, 6, and 9-12: probability, change of variables, gradients, neural models, optimization, and representation evaluation.</p>
 <p><strong>Competence:</strong> Trace the probability and computation story of major generative families, distinguish their training objectives from sampling procedures, compare likelihood and perceptual evaluation, and recognize operational and privacy limits.</p>
 <p><strong>Why this matters:</strong> Generating plausible samples is different from estimating uncertainty, reproducing a distribution, answering from evidence, or satisfying a product constraint. A generative model&#39;s objective explains both its strengths and its blind spots.</p>
-<h2 id="section-9">13.1 Variational Autoencoders (VAEs)</h2>
+</details>
+       <h2 id="section-9">13.1 Variational Autoencoders (VAEs)</h2>
 <p>A VAE learns to encode data into a latent space and decode it back.</p>
 <ul>
 <li>A common VAE uses a standard-normal prior and penalizes divergence of approximate posterior distributions from that prior  -  this makes sampling new data trivial (just sample from N(0,I) and decode).</li>
@@ -133,7 +137,7 @@ assert np.isfinite(xt).all()
 <li>Wrong scale conventions between the autoencoder, noise schedule, and network can generate poor samples even with a decreasing training loss.</li>
 <li>Verify the forward algebra and target reconstruction on a small known case before diagnosing high-level visual quality.</li>
 </ul>
-<h2 id="section-131">13.4 Score-Based Models</h2>
+<h2 id="section-131">13.4 Score-Based Models</h2><p class="worked">Add a little noise to a photo. Among slightly different versions, which direction leads toward more typical noisy photos? Learn that direction at many noise levels. A sampler can use it to gradually recover structure.</p>
 <p>A score is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">∇</mi><mi>x</mi></msub><mi>log</mi><mo>⁡</mo><msub><mi>p</mi><mi>t</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\nabla_x\log p_t(x)</annotation></semantics></math></span>, pointing locally toward increasing density at a noise level.</p>
 <ul>
 <li>Denoising score matching learns it without directly normalizing the full density.</li>
@@ -152,14 +156,14 @@ assert np.isfinite(xt).all()
 <li>Evaluate reconstruction before attributing every generation defect to the diffusion model.</li>
 <li>Version the autoencoder, latent scaling, conditioning encoder, and sampler together.</li>
 </ul>
-<h2 id="section-154">13.6 Classifier-Free Guidance</h2>
+<h2 id="section-154">13.6 Classifier-Free Guidance</h2><p class="worked">Compare a model’s denoising prediction with and without “red roof”. Push further along their difference to emphasise red roofs. Too much emphasis can give every roof the same unnatural red.</p>
 <p>Classifier-free guidance trains with conditioning sometimes omitted, then combines conditional and unconditional predictions during sampling. One common convention is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>ϵ</mi><mo>^</mo></mover><mo>=</mo><msub><mi>ϵ</mi><mi>u</mi></msub><mo>+</mo><mi>s</mi><mo stretchy="false">(</mo><msub><mi>ϵ</mi><mi>c</mi></msub><mo>−</mo><msub><mi>ϵ</mi><mi>u</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\hat\epsilon=\epsilon_u+s(\epsilon_c-\epsilon_u)</annotation></semantics></math></span>: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s=1</annotation></semantics></math></span> gives the conditional prediction, while larger values increase steering. Other formulations define their coefficient differently, so inspect the implementation.</p>
 <p>Guidance often improves condition adherence at a cost to diversity or artifacts.</p>
 <ul>
 <li>Evaluate a sweep rather than choosing the strongest setting.</li>
 <li>In prompt-based generation, a recognizable prompt concept does not prove all constraints are satisfied; inspect structure, rare details, safety, and sensitive training-data reproduction.</li>
 </ul>
-<h2 id="section-163">13.7 Flow Matching</h2>
+<h2 id="section-163">13.7 Flow Matching</h2><p class="worked">Pair a noise sample with an image and draw a straight path between them. At a random time show the model the intermediate point and the desired velocity. Learning average velocities across pairs gives a field that can transport new samples.</p>
 <p>Flow matching learns a velocity field transporting a simple distribution toward data along chosen paths.</p>
 <ul>
 <li>For a simple linear path <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mi>t</mi><msub><mi>x</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">x_t=(1-t)x_0+tx_1</annotation></semantics></math></span>, the conditional velocity is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">x_1-x_0</annotation></semantics></math></span>.</li>
@@ -327,6 +331,11 @@ p(x) = p(x_1) × p(x_2 | x_1) × p(x_3 | x_1, x_2) × ...</p>
 <li>For exercise 4, separate statistical similarity from privacy.</li>
 <li>In the integration project, a tiny synthetic run teaches mechanisms and does not establish product readiness.</li>
 </ul>
-</article></main>
+
+      <section class="exercise"><h2>Try it yourself</h2><p>How would you detect a generator that always puts the window on the left?</p>
+    <details><summary>Check your answer</summary><p>Generate repeated completions for matched plans. Compare the frequency and variety of valid placements to held-out plans. Checking the appearance of one output misses the problem.</p></details></section>
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="reference-06.html"><span class="k">Previous</span><span class="t">Can the model learn from photos nobody labelled?</span></a><a class="pn next" rel="next" href="practice/r5-superposition-and-sparse-autoencoders.html"><span class="k">Next</span><span class="t">Can a single number carry two meanings?</span></a></nav>
+    </article></main>
 </body>
 </html>

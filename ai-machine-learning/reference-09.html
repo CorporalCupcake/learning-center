@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Optimization and Training · AI and machine learning</title>
+  <title>Why are two training runs taking different steps? · AI and machine learning</title>
   <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="ai-machine-learning"></script>
@@ -13,21 +15,23 @@
     <div class="shell header-row">
       <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
       <a href="index.html#contents">Contents</a>
-      <a href="index.html#cases">Cases</a>
       <a href="topics.html">Search</a>
 
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Optimization and Training</h1></div>
-    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-11">11.1 Cross-entropy, BCE, and focal loss</a></li><li><a href="#section-59">11.2 Regression losses: MSE, MAE, Huber</a></li><li><a href="#section-68">11.3 Dice and Tversky losses (semantic segmentation)</a></li><li><a href="#section-76">11.4 Metric-learning losses: contrastive, triplet, InfoNCE, NT-Xent</a></li><li><a href="#section-89">11.5 Ranking losses, multi-task, weighted, and proper scoring rules</a></li><li><a href="#section-111">11.6 Optimizer convergence on a toy loss surface</a></li><li><a href="#section-168">11.7 LBFGS and newer optimizers</a></li><li><a href="#section-186">11.8 Lion optimizer and memory costs</a></li><li><a href="#section-200">11.9 LR schedules: warmup, step, cosine, OneCycle, reduce-on-plateau, cyclical</a></li><li><a href="#section-216">11.10 Learning-rate range test and layer-wise decay</a></li><li><a href="#section-228">11.11 Mixed precision training</a></li><li><a href="#section-239">11.12 Gradient clipping and accumulation</a></li><li><a href="#section-277">11.13 EMA weight averaging</a></li><li><a href="#section-288">11.14 Stochastic Weight Averaging (SWA)</a></li><li><a href="#section-296">11.15 Early stopping, label smoothing, and training diagnosis</a></li><li><a href="#section-351">11.16 MixUp and CutMix (hand implementation on tiny tensors)</a></li><li><a href="#section-360">11.17 RandAugment, SpecAugment, Random Erasing</a></li><li><a href="#section-377">11.18 Class weighting</a></li><li><a href="#section-386">11.19 SMOTE and oversampling</a></li><li><a href="#section-395">11.20 Balanced batching, focal loss, threshold tuning, prevalence correction</a></li></ul></nav></aside>
-    <article class="prose reference"><p><strong>Prerequisites:</strong> Chapters 3, 6, 9, and 10: gradient mechanics, metrics, neural computation, and an understood PyTorch loop.</p>
+    <div class="lesson-title"><a href="index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 63 of 250</p><h1>Why are two training runs taking different steps?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-11">11.1 Cross-entropy, BCE, and focal loss</a></li><li><a href="#trace-a-stable-classification-objective">Trace a stable classification objective</a></li><li><a href="#section-59">11.2 Regression losses: MSE, MAE, Huber</a></li><li><a href="#section-68">11.3 Dice and Tversky losses (semantic segmentation)</a></li><li><a href="#section-76">11.4 Metric-learning losses: contrastive, triplet, InfoNCE, NT-Xent</a></li><li><a href="#section-89">11.5 Ranking losses, multi-task, weighted, and proper scoring rules</a></li><li><a href="#section-111">11.6 Optimizer convergence on a toy loss surface</a></li><li><a href="#two-optimizer-steps-not-an-opaque-recipe">Two optimizer steps, not an opaque recipe</a></li><li><a href="#section-168">11.7 LBFGS and newer optimizers</a></li><li><a href="#section-186">11.8 Lion optimizer and memory costs</a></li><li><a href="#section-200">11.9 LR schedules: warmup, step, cosine, OneCycle, reduce-on-plateau, cyclical</a></li><li><a href="#section-216">11.10 Learning-rate range test and layer-wise decay</a></li><li><a href="#section-228">11.11 Mixed precision training</a></li><li><a href="#section-239">11.12 Gradient clipping and accumulation</a></li><li><a href="#correct-accumulation-with-unequal-counts">Correct accumulation with unequal counts</a></li><li><a href="#section-277">11.13 EMA weight averaging</a></li><li><a href="#section-288">11.14 Stochastic Weight Averaging (SWA)</a></li><li><a href="#section-296">11.15 Early stopping, label smoothing, and training diagnosis</a></li><li><a href="#diagnose-in-a-controlled-order">Diagnose in a controlled order</a></li><li><a href="#a-training-failure-investigation">A training failure investigation</a></li><li><a href="#section-351">11.16 MixUp and CutMix (hand implementation on tiny tensors)</a></li><li><a href="#section-360">11.17 RandAugment, SpecAugment, Random Erasing</a></li><li><a href="#section-377">11.18 Class weighting</a></li><li><a href="#section-386">11.19 SMOTE and oversampling</a></li><li><a href="#section-395">11.20 Balanced batching, focal loss, threshold tuning, prevalence correction</a></li><li><a href="#why-balanced-training-changes-posterior-odds">Why balanced training changes posterior odds</a></li><li><a href="#four-different-places-to-change-an-imbalanced-pipeline">Four different places to change an imbalanced pipeline</a></li><li><a href="#11-21-review-and-deliberate-practice">11.21 Review and deliberate practice</a></li><li><a href="#key-ideas-and-mental-models">Key ideas and mental models</a></li><li><a href="#common-mistakes-and-production-implications">Common mistakes and production implications</a></li><li><a href="#concept-checks">Concept checks</a></li><li><a href="#practical-exercises">Practical exercises</a></li><li><a href="#exercise-hints">Exercise hints</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>Two equally sized batches give slopes of 2 and 6. One engineer averages the slopes and steps using 4. Another adds them and steps using 8. With the same step size, the second update is twice as large.</p><p>Both engineers say they trained on the same examples. Compare the loss reduction, how gradients accumulate and when the optimiser steps. Those choices determine the effective update.</p>
+       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Chapters 3, 6, 9, and 10: gradient mechanics, metrics, neural computation, and an understood PyTorch loop.</p>
 <p><strong>Competence:</strong> Match losses to output meaning, trace optimizer updates and state, choose schedules and numerical techniques deliberately, diagnose unstable training, and handle imbalance without confusing the training distribution with deployment prevalence.</p>
 <p><strong>Why this matters:</strong> Training is a controlled numerical experiment.</p>
 <ul>
 <li>Every loss, weighting, sampler, optimizer, schedule, and augmentation changes what is learned or how evidence is used.</li>
 </ul>
-<h2 id="section-11">11.1 Cross-entropy, BCE, and focal loss</h2>
+</details>
+       <h2 id="section-11">11.1 Cross-entropy, BCE, and focal loss</h2>
 <ul>
 <li>BCE with logits combines sigmoid and BCE for binary tasks.</li>
 <li>Focal loss down-weights easy examples, useful for extreme class imbalance (e.g. object detection with many background pixels).</li>
@@ -72,7 +76,7 @@ assert math.isfinite(bce_logits(-1000, 1))
 <li>For independent multi-label targets, use a binary objective per label and define the reduction across labels and examples.</li>
 <li>A wrong choice can still produce a decreasing loss while learning the wrong task.</li>
 </ul>
-<h2 id="section-59">11.2 Regression losses: MSE, MAE, Huber</h2>
+<h2 id="section-59">11.2 Regression losses: MSE, MAE, Huber</h2><p class="worked">A quote misses by 20 instead of two. Squaring makes that error 100 times as costly, while taking absolute size makes it ten times as costly. A compromise can act like a square near zero and a straight line for large misses.</p>
 <p>MSE favors conditional means and penalizes large residuals quadratically.</p>
 <ul>
 <li>MAE favors medians and has a nonsmooth point at zero.</li>
@@ -80,7 +84,7 @@ assert math.isfinite(bce_logits(-1000, 1))
 <li>The scale needs units: a delta of one means something different for currency and standardized features.</li>
 <li>Compare per-slice residuals and business cost, not only total loss.</li>
 </ul>
-<h2 id="section-68">11.3 Dice and Tversky losses (semantic segmentation)</h2>
+<h2 id="section-68">11.3 Dice and Tversky losses (semantic segmentation)</h2><p class="worked">A roof window occupies ten pixels in a thousand. Colouring every pixel as background gets 99% accuracy and finds no window. Compare the overlap with the labelled window and decide whether missing pixels should cost more than extra ones.</p>
 <p>Dice loss derives from overlap, commonly <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>2</mn><mo>∑</mo><mi>p</mi><mi>y</mi><mo>+</mo><mi>ϵ</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mo>∑</mo><mi>p</mi><mo>+</mo><mo>∑</mo><mi>y</mi><mo>+</mo><mi>ϵ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">1-(2\sum py+\epsilon)/(\sum p+\sum y+\epsilon)</annotation></semantics></math></span> with soft predictions and a specified reduction.</p>
 <ul>
 <li>It can emphasize small positive regions, but behavior on empty masks and batch aggregation matters.</li>
@@ -201,7 +205,7 @@ assert abs(weight + 0.28) &lt; 1e-12
 <li>Compare actual state allocation and quality under equal budgets.</li>
 <li>A memory-efficient optimizer that needs substantially more steps can lose its practical advantage.</li>
 </ul>
-<h2 id="section-200">11.9 LR schedules: warmup, step, cosine, OneCycle, reduce-on-plateau, cyclical</h2>
+<h2 id="section-200">11.9 LR schedules: warmup, step, cosine, OneCycle, reduce-on-plateau, cyclical</h2><p class="worked">The first few batches give erratic directions. Increase the step size gradually from near zero to the target over those batches. This warm-up period changes the result if you count steps instead of epochs.</p>
 <p>A learning-rate schedule controls the scale of parameter updates over training. Its meaning depends on optimizer, time unit, total budget, and resumption state. Evaluate it as part of a controlled recipe.</p>
 <p>Warmup gradually increases learning rate from an initial value, reducing abrupt early updates in some recipes.</p>
 <ul>
@@ -224,8 +228,8 @@ assert abs(weight + 0.28) &lt; 1e-12
 <li>Layer-wise decay assigns smaller rates to selected earlier pretrained layers, aiming to preserve representations while adapting later ones.</li>
 <li>Validate the grouping, especially tied weights or parameters exposed through several modules.</li>
 </ul>
-<h2 id="section-228">11.11 Mixed precision training</h2>
-<p><strong>When to use</strong>: Large models on GPU (transformers, ResNets). CPU training: no speedup. Not needed on modern TPUs (automatic mixed precision).</p>
+<h2 id="section-228">11.11 Mixed precision training</h2><p class="worked">A lower-precision matrix multiplication may run faster while a sensitive sum still needs more precision. Compare total training time, memory and final validation results on the target hardware. Unsupported operations may wipe out an apparent speed advantage.</p>
+<p>Choose formats for the operations and devices in your run. Check for rounding errors, nonfinite losses and differences in validation performance.</p>
 <p>Mixed precision is a numerical policy, not a generic speed guarantee.</p>
 <ul>
 <li>Autocast chooses operation types, loss scaling protects float16 gradients where needed, and nonfinite detection can skip an unsafe update.</li>
@@ -265,7 +269,7 @@ optimizer.step()
 <li>Even when gradients match a full-batch calculation, dropout, batch statistics, and other batch-dependent operations can make the forward computation differ.</li>
 <li>Gradient accumulation solves a memory budget for a specified objective; it is not a guarantee that all large-batch behavior is reproduced.</li>
 </ul>
-<h2 id="section-277">11.13 EMA weight averaging</h2>
+<h2 id="section-277">11.13 EMA weight averaging</h2><p class="worked">Yesterday’s smoothed weight was ten. Today’s weight is fourteen. Keeping 90% of the old average and 10% of the new value gives 10.4. Repeating the rule gradually forgets older weights.</p>
 <p>EMA maintains a running average of model weights. The EMA model lags behind the training model, but is often more stable for evaluation. Common in semi-supervised learning (pseudo-labeling), object detection, and modern vision transformers.</p>
 <p>EMA maintains <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>w</mi><mo>ˉ</mo></mover><mo>←</mo><mi>β</mi><mover accent="true"><mi>w</mi><mo>ˉ</mo></mover><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>β</mi><mo stretchy="false">)</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">\bar w\leftarrow\beta\bar w+(1-\beta)w</annotation></semantics></math></span> and evaluates the smoothed weights.</p>
 <ul>
@@ -274,7 +278,7 @@ optimizer.step()
 <li>Store both online and averaged weights if training must resume.</li>
 <li>Averaging parameters that represent unrelated solutions can produce a poor function.</li>
 </ul>
-<h2 id="section-288">11.14 Stochastic Weight Averaging (SWA)</h2>
+<h2 id="section-288">11.14 Stochastic Weight Averaging (SWA)</h2><p class="worked">Save late training weights of 8, 11 and 14 for one parameter. Their equal average is 11. Apply the same operation to each parameter along a compatible training run and evaluate the resulting model again.</p>
 <p>SWA averages weights along an appropriate later training trajectory, often with a schedule designed to visit a broad region.</p>
 <ul>
 <li>It can require updating BatchNorm statistics afterward because averaged weights do not automatically carry correct running statistics.</li>
@@ -333,7 +337,7 @@ optimizer.step()
 <li>Success does not establish generalization, but it gives a controlled starting point.</li>
 <li>Increase complexity one step at a time, preserving that test.</li>
 </ul>
-<h2 id="section-351">11.16 MixUp and CutMix (hand implementation on tiny tensors)</h2>
+<h2 id="section-351">11.16 MixUp and CutMix (hand implementation on tiny tensors)</h2><p class="worked">Blend 70% of one photo with 30% of another and use those proportions for the targets. Alternatively replace a patch covering 30% of the photo. If the patch removes the only skylight, area may be a poor guide to the true label.</p>
 <p>MixUp forms <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>λ</mi><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false">)</mo><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">x=\lambda x_i+(1-\lambda)x_j</annotation></semantics></math></span> and similarly interpolates target distributions under a compatible objective.</p>
 <ul>
 <li>CutMix replaces a region with another sample&#39;s region and mixes targets by the actual retained area.</li>
@@ -353,14 +357,14 @@ optimizer.step()
 <li>Test-time augmentation averages predictions across valid transformed views, increasing serving cost; evaluate calibration and actual robustness gains.</li>
 <li>Text, time series, graphs, and tabular records each need their own semantics-preserving transformations.</li>
 </ul>
-<h2 id="section-377">11.18 Class weighting</h2>
+<h2 id="section-377">11.18 Class weighting</h2><p class="worked">Give an error on a rare class a weight of five. Its contribution to the loss is now five times larger. This changes what training rewards. Check probability calibration on a sample reflecting the ordinary population.</p>
 <p>Class weights are inversely proportional to class frequency. Rare classes get higher weight, so their misclassification costs more. Simple and effective for moderate imbalance.</p>
 <p>Class weighting changes the contribution of labels to the objective.</p>
 <ul>
 <li>For weighted binary loss with positive weight <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span> and negative weight <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span>, the optimum corresponds to odds multiplied by <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi mathvariant="normal">/</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">a/b</annotation></semantics></math></span> under ideal conditions, not the original event prevalence.</li>
 <li>Balanced training can help learning, but scores need population-aware calibration or correction before action thresholds.</li>
 </ul>
-<h2 id="section-386">11.19 SMOTE and oversampling</h2>
+<h2 id="section-386">11.19 SMOTE and oversampling</h2><p class="worked">Two minority examples have measured areas of 100 and 140. An invented midpoint of 120 may be plausible. Halfway between two district codes may be meaningless. Resample only within each training fold.</p>
 <p>Oversampling repeats or synthesizes minority examples, undersampling removes majority examples, and balanced batches control the per-update mix.</p>
 <ul>
 <li>They trade exposure, computational budget, and information retention.</li>
@@ -458,6 +462,11 @@ optimizer.step()
 <li>For exercise 4, retain the failing data and do not remove it merely to improve a curve.</li>
 <li>For exercise 5, keep selection and final evaluation separate.</li>
 </ul>
-</article></main>
+
+      <section class="exercise"><h2>Try it yourself</h2><p>What happens if one batch contains one example and the other contains three?</p>
+    <details><summary>Check your answer</summary><p>If 2 and 6 are batch means, the overall mean is (1 × 2 + 3 × 6) ÷ 4 = 5. Equal weighting of batch means would give the lone example too much influence.</p></details></section>
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="debug.html"><span class="k">Previous</span><span class="t">What if a network cannot even learn eight photos?</span></a><a class="pn next" rel="next" href="practice/f5-self-supervised-and-contrastive-learning.html"><span class="k">Next</span><span class="t">Can unlabeled photos teach anything?</span></a></nav>
+    </article></main>
 </body>
 </html>

@@ -1,5 +1,4 @@
-// AI & Machine Learning — interactive practice topics, in study order.
-// The course builder uses this list to pair cases with practice pages.
+// Original topic identifiers are stable so bookmarks and completion history survive reordering.
 window.CATALOG = [
   {file: "f1-vectors-matrices-geometry.html", module: "F1", title: "Vectors and Matrices: Lists of Numbers as Arrows", codes: ["F1.1"], label: "F1.1", minutes: 4},
   {file: "f1-gradients-optimisation.html", module: "F1", title: "Gradient Descent: How Models Learn", codes: ["F1.2"], label: "F1.2", minutes: 6},
@@ -195,19 +194,6 @@ window.CATALOG = [
   {file: "r13-spotting-and-auditing-data-science.html", module: "R5", title: "AI Agents Doing Data Science", codes: ["R5.9"], label: "R5.9", minutes: 6}
 ];
 
-// The quick curriculum: the lessons to do first, in order, in four parts.
-// Listed by file, the same key progress uses, so done ticks carry over. `optional`: skip if short on time.
-window.PATH = {
-  parts: [
-    {title: "The job and the project", files: ["pm1-what-a-project-manager-does.html", "pm1-project-life-cycle.html", "pm2-business-case.html", "pm2-stakeholders.html", "pm2-requirements-and-scope.html", "c1-turning-a-vague-request-into.html", "c1-baselines-what-happens-without-the.html"]},
-    {title: "What the AI actually is", files: ["m1-tokenisation.html", "m1-context-windows-and-the-kv.html", "m2-prompting-versus-rag-versus-fine.html", "m4-the-agent-loop-reason-act.html", "a4-hallucination-detection-and-groundedness.html", "b7-document-ai-for-trade-finance.html"]},
-    {title: "Running the project", files: ["pm3-estimating.html", "pm3-scheduling-critical-path.html", "pm3-budgets-and-cost-control.html", "pm4-risk-management.html", "pm4-change-control.html", "pm5-status-reporting.html"]},
-    {title: "AI projects in a Saudi bank", files: ["pm6-managing-ai-projects.html", "pm6-governance-in-a-bank.html", "g3-what-counts-as-a-model.html", "a12-cbuae-sama-and-sdaia-expectations.html", "a16-measuring-genai-value-honestly.html", "pm5-leading-without-authority.html", "c2-answer-first-the-executive-summary.html"]}
-  ],
-  optional: ["pm3-scheduling-critical-path.html", "a4-hallucination-detection-and-groundedness.html", "c2-answer-first-the-executive-summary.html"]
-};
-window.PATH.files = window.PATH.parts.flatMap(p => p.files);
-
 // Per-viewer progress, kept in this browser only. Every access is guarded: storage can be blocked.
 window.PROGRESS = (function () {
   const KEY = "gbac.progress.v1";
@@ -216,16 +202,17 @@ window.PROGRESS = (function () {
   return {
     done(file) { return !!(read().done || {})[file]; },
     setDone(file, on) { const s = read(); s.done = s.done || {}; if (on) s.done[file] = Date.now(); else delete s.done[file]; write(s); },
-    doneCount() { const d = read().done || {}; return window.CATALOG.filter(x => d[x.file]).length; },
+    doneCount() { const d = read().done || {}; return Object.values(d).filter(Boolean).length; },
     last() { return read().last || null; },
-    visit(file) { const s = read(); s.last = file; write(s); },
+    section() { return read().section || ""; },
+    visit(file, section = "") { const s = read(); s.last = file; s.section = section; write(s); },
     // Move ticks between copies of the site (each web address keeps its own). Export is the
     // list of done lesson files; import only adds ticks for lessons this site has, never removes.
     exportText() { return JSON.stringify({ gbacProgress: 1, done: Object.keys(read().done || {}) }); },
     importText(text) {
       let files;
       try { const o = JSON.parse(text); files = Array.isArray(o.done) ? o.done : Object.keys(o.done || {}); } catch (e) { return -1; }
-      const known = new Set(window.CATALOG.map(x => x.file));
+      const known = new Set([...window.CATALOG.map(x => x.file), ...Array.from(document.querySelectorAll("[data-key]"), a => a.dataset.key)]);
       const s = read(); s.done = s.done || {}; let added = 0;
       files.forEach(f => { if (typeof f === "string" && known.has(f) && !s.done[f]) { s.done[f] = Date.now(); added++; } });
       write(s); return added;
@@ -236,7 +223,7 @@ window.PROGRESS = (function () {
 // Theme: auto (follow the system), light or dark. Stored per viewer.
 window.THEME = (function () {
   const KEY = "gbac.theme";
-  const get = () => { try { return localStorage.getItem(KEY) || "dark"; } catch (e) { return "dark"; } };
+  const get = () => { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } };
   const apply = t => { if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); };
   apply(get());
   return {

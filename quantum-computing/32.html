@@ -11,7 +11,7 @@
 <header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
 <main>
 <article>
-<p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 44 of 56</p>
+<p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 52 of 71</p>
 <h1>Is the slope small or are the readings noisy?</h1>
 <p class="intro">Two shifted averages differ by 0.004. Half the difference gives a slope of 0.002. Each average has standard error 0.02. Would you trust the sign?</p>
 <div class="reading">
@@ -19,7 +19,12 @@
 <p>Add the two independent variances, then take the square root and halve it. For equal standard errors s, that gives √(s² + s²)/2 = s/√2 ≈ 0.014. That’s seven times the slope. Cutting the error tenfold takes about 100 times as many independent shots.</p>
 <h2>Check the calculation first</h2>
 <p>On a small exact simulator, compare the derivative with [f(θ + h) − f(θ − h)]/(2h) for several angles and step sizes h. This checks the implementation without spending shots.</p>
-<p>If gradients cluster ever closer to zero across random starts as the circuit grows, investigate a <strong>barren plateau</strong>. Compare multiple sizes and starts. Try a shallower circuit, a more local score or structured initial settings.</p>
+<h2>Test a case with a known answer</h2>
+<p>Use p(θ) = (1 − cos θ)/2 at θ = π/2. Its exact derivative is ½. The two nearby evaluations in the central difference give sin h/(2h). At h = 0.1 this is about 0.49917, and at 0.01 about 0.499992. If the result approaches 0.25, inspect the half-angle and division factors. Extremely small h can also lose precision when subtracting nearly equal numbers.</p>
+<h2>Separate poor resolution from a flat objective</h2>
+<p>For the opening example, reducing 0.014 to roughly 0.002 needs about (0.014/0.002)² = 49 times the shots, and even that leaves uncertainty comparable to the signal. With a fixed budget, test a small circuit exactly and compare several initial angles before committing to more shots.</p>
+<p>If gradients cluster ever closer to zero across random starts as the circuit grows, check how quickly their spread falls. Compare multiple sizes and starts. Try a shallower circuit, a more local score or structured initial settings.</p>
+<p>A slope near zero at a fitted minimum can be desirable. A <strong>barren plateau</strong> concern arises when variation across initial weights collapses as size grows, often exponentially. Plot or tabulate the variance across starts at each size separately from the variation across repeated shots at a fixed start. Those are different sources of variation.</p>
 <h2>Try it yourself</h2>
 <p>The exact gradient is 0.002. The sampled standard error is 0.014. Would quadrupling the shots typically make the sign clear?</p>
 <details><summary>Check your answer</summary><p>Four times the shots halves the standard error to about 0.007, still bigger than the signal. An exact small-case check can establish that the estimator is implemented correctly before you spend more shots.</p></details>
@@ -27,6 +32,10 @@
 
 <details><summary>What experiment separates an incorrect derivative from sampling noise?</summary><p>First compare exact shifted and finite-difference derivatives over several h values. Then run independent shot batches at increasing sizes. Sampling spread should shrink roughly as 1/√N under independent shots.</p></details>
 
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="31.html">← Lesson 51</a>
+<a rel="next" href="33.html">Lesson 53 →</a>
+</nav></footer>
 </article>
 </main>
 </body>

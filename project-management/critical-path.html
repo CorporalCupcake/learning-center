@@ -11,35 +11,59 @@
 <header><a href="index.html">Project Management</a></header>
 <main>
 <article>
-<p class="meta">Unit 2 · Build a realistic plan / Lesson 05 of 15</p>
+<p class="meta">Unit 2 · Build a realistic plan / Lesson 07 of 24</p>
 <h1>Which delay moves launch day?</h1>
-<p class="intro">Two engineers start together. The payment feed takes four days and the screens take three. Testing needs both. If the screens take one extra day, when can testing start?</p>
+<p class="intro">Two engineers start together. The payment feed takes four working days and the screens take three. Testing needs both. A screen engineer asks for one extra day. Do you have to move the test booking?</p>
 <div class="reading">
-<h2>Draw the two routes</h2>
-<table><thead><tr><th scope="col">Activity</th><th scope="col">Working days</th><th scope="col">Starts after</th></tr></thead><tbody>
-<tr><td>A · Agree requirements</td><td>2</td><td>Start</td></tr>
-<tr><td>B · Build status feed</td><td>4</td><td>A</td></tr>
-<tr><td>C · Build tracker screens</td><td>3</td><td>A</td></tr>
-<tr><td>D · Run user acceptance tests</td><td>2</td><td>B and C</td></tr>
-<tr><td>E · Review launch evidence</td><td>1</td><td>D</td></tr>
+<h2>Start at the first handoff</h2>
+<p>Give both engineers two days of agreed requirements first. If work starts on day 1, requirements finish at the end of day 2. The builders can start on day 3. The feed finishes at the end of day 6. The screens finish at the end of day 5. Even with that extra screen day, testing can start on day 7.</p>
+<p>Each wait for another result is a <strong>dependency</strong>. Write the immediate predecessors of each activity. Ask what evidence lets the next person start. Here every link requires the earlier activity to finish before the next starts, a <strong>finish-to-start</strong> link.</p>
+<table><thead><tr><th scope="col">Activity</th><th scope="col">Days</th><th scope="col">Waits for</th><th scope="col">Earliest working days</th></tr></thead><tbody>
+<tr><td>A · Agree requirements</td><td>2</td><td>Start</td><td>1–2</td></tr>
+<tr><td>B · Build feed</td><td>4</td><td>A</td><td>3–6</td></tr>
+<tr><td>C · Build screens</td><td>3</td><td>A</td><td>3–5</td></tr>
+<tr><td>D · Test with users</td><td>2</td><td>B and C</td><td>7–8</td></tr>
+<tr><td>E · Review evidence</td><td>1</td><td>D</td><td>9</td></tr>
 </tbody></table>
-<p>The feed route takes 2 + 4 + 2 + 1 = 9 working days. The screen route takes 8. The longer route sets the earliest finish. It’s the <strong>critical path</strong>.</p>
-<p>Testing still starts on day 7. The screens can slip one day without delaying launch. That allowance is <strong>total float</strong>.</p>
-<h2>What if one person builds both?</h2>
-<p>The builds run in sequence, taking 2 + 4 + 3 + 2 + 1 = 12 days. Check people’s calendars before promising nine.</p>
+<p>The review uses a day. The instant the review is complete is a <strong>milestone</strong>, a zero-duration marker. This small network assumes access, staff and approvals are available when needed. In the full plan add training, external bookings and other work that could hold up release.</p>
+<h2>Calculate in both directions</h2>
+<p>Use elapsed time to avoid counting a day twice. Start at time 0. An activity that starts at 0 and takes two days finishes at time 2. Its successor can start at time 2, the start of working day 3.</p>
+<p>Move forwards. Add duration to each start to get the finish. At a join take the latest incoming finish. D starts at max(6, 5) = 6, finishes at 8, and E finishes at 9. This <strong>forward pass</strong> finds the earliest possible finish.</p>
+<p>Now hold that finish at 9 and walk backwards. E must start by 8. D must start by 6. B and C must both finish by 6, so their latest starts are 2 and 3. A must finish by the earlier of those two starts, time 2. This <strong>backward pass</strong> finds how late each step can run.</p>
+<table><thead><tr><th scope="col">Step</th><th scope="col">Early start / finish</th><th scope="col">Late start / finish</th><th scope="col">Time to spare</th></tr></thead><tbody>
+<tr><td>A</td><td>0 / 2</td><td>0 / 2</td><td>0</td></tr>
+<tr><td>B</td><td>2 / 6</td><td>2 / 6</td><td>0</td></tr>
+<tr><td>C</td><td>2 / 5</td><td>3 / 6</td><td>1</td></tr>
+<tr><td>D</td><td>6 / 8</td><td>6 / 8</td><td>0</td></tr>
+<tr><td>E</td><td>8 / 9</td><td>8 / 9</td><td>0</td></tr>
+</tbody></table>
+<p>Subtract early start from late start. That difference is <strong>total float</strong>, the delay available while preserving the planned finish here. On C the same one day also leaves the next activity’s early start unchanged. That second measure is <strong>free float</strong>. They can differ if a successor can itself move.</p>
+<p>The feed route A → B → D → E takes 2 + 4 + 2 + 1 = 9 days. The screen route takes eight. The longest route sets the finish and is the <strong>critical path</strong>. If C takes four days both routes become critical. The day to spare has been used once and cannot be promised again.</p>
+<h2>Where can a delay hide?</h2>
+<p>Suppose the screen work is split into two days of layout followed immediately by one day of wiring the controls. The layout now finishes at time 4 and wiring can start at time 4. Layout has zero free float because a delay moves the wiring start. It still has one day of total float because wiring can finish at time 6 without delaying testing. Tell the wiring engineer before using that day.</p>
+<h2>Which arrows are real?</h2>
+<p>A signed interface may be essential before live integration. Waiting for all artwork before drafting test scripts may be a team preference. Challenge the second wait. If drafting can start as soon as screen design starts, record a start-to-start link and keep a separate final review against the finished screens. Document any enforced waiting period, such as a full day after submission, so it survives replanning.</p>
 </div>
-
 <h2>Lab · Try a delay on each path</h2>
 <div class="lab" data-lab="schedule"></div>
 <script src="labs.js"></script>
+<div class="reading">
+<p>With one engineer the two builds compete for the same time. Even without a technical dependency the agreed feed-first order now takes 2 + 4 + 3 + 2 + 1 = 12 days. Confirm calendars before offering a date.</p>
 <h2>Try it yourself</h2>
-<p>The screen estimate rises from three days to five and the feed still takes four. What changes?</p>
-<details><summary>Check your answer</summary><p>The screen branch becomes critical. The finish moves to day 10 and the feed now has one day of float, assuming separate engineers.</p></details>
+<p>Let screens take five days and the feed four with separate engineers. Then bring the review deadline forward to day 9. What should you report?</p>
+<details><summary>Check your answer</summary><p>Testing starts on working day 8. The screen route sets day 10 and the feed has one day of float against that finish. The imposed day 9 deadline gives the controlling route negative one day of float. Report the one-day gap and investigate a feasible recovery. A deadline alone cannot shorten the work.</p></details>
+</div>
 <details class="source-notes"><summary>Sources and further reading</summary>
+<p>The five activities model the route to an evidence review. The schedule guide also covers resource checks, calendars, risk and tracking actual progress.</p>
 <ul class="sources">
 <li><a href="https://www.gao.gov/products/gao-16-89g">GAO — Schedule Assessment Guide</a></li>
+<li><a href="https://www.apm.org.uk/v2/media/3r4jbodr/apm-project-management-qualification-handbook.pdf">APM — Project Management Qualification handbook, syllabus (PDF)</a></li>
 </ul>
 </details>
+<footer><nav aria-label="Lesson navigation">
+<a href="predictive-agile-hybrid.html">Previous 06 · Which parts can we plan now?</a>
+<a href="resources-and-recovery.html">Next 08 · Can the right people actually do this work?</a>
+</nav></footer>
 </article>
 </main>
 </body>

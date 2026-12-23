@@ -11,7 +11,7 @@
 <header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
 <main>
 <article>
-<p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 35 of 56</p>
+<p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 41 of 71</p>
 <h1>How can you find a flipped bit without reading the message?</h1>
 <p class="intro">Either 000 or 111 was sent. A middle flip gives 010 or 101. In both, the first pair disagrees and the second pair disagrees. You know which wire to fix without knowing the original string.</p>
 <div class="reading">
@@ -23,9 +23,14 @@
 <tr><td>Middle flip</td><td>11</td></tr>
 <tr><td>Right flip</td><td>01</td></tr>
 </tbody></table>
+<h2>Build a check with gates</h2>
+<p>Begin with a spare 0. Use data wire 1 to control a flip of the spare, then wire 2 to control another. Data 00 leaves it at 0. Data 11 flips it twice, also ending at 0. Either 01 or 10 flips it once. Repeat with a different spare and data wires 2 and 3. Read only the spares.</p>
+<p>The first check can be written Z ⊗ Z ⊗ I. Its score is +1 when the first two bits agree because multiplying two identical signs gives +1. Its score is −1 for disagreement. Reading a spare bit of 1 therefore records a negative score.</p>
 <h2>Why protect both possibilities?</h2>
 <p>The three-wire <strong>repetition code</strong> stores α|0⟩ + β|1⟩ as α|000⟩ + β|111⟩. A middle flip produces α|010⟩ + β|101⟩. Both terms give syndrome 11, so measuring the checks keeps their coherence. Reading every data bit would destroy it.</p>
 <p>Apply X to the middle wire to undo the flip. The table assumes at most one X error.</p>
+<h2>Prepare the encoded state</h2>
+<p>Attach two zeros to the unknown input, giving α|000⟩ + β|100⟩. Let the first wire control flips on both others. Only the second term changes, producing α|000⟩ + β|111⟩. If the input was plus, measuring a single data wire gives a fair bit while the complete encoded state still has a definite relative sign. This explains how the encoding avoids creating three independent copies of an unknown state.</p>
 <h2>Try it yourself</h2>
 <p>Flip both outside wires. Which one-flip error has the same syndrome? What would the one-flip decoder do?</p>
 <details><summary>Check your answer</summary><p>The outside flips give syndrome 11, the same as a middle flip. Correcting the middle wire then flips all three relative to the original, producing a logical bit flip.</p></details>
@@ -33,6 +38,10 @@
 
 <details><summary>Why does a Z on the first wire evade these checks?</summary><p>It reverses the sign of the 111 term without changing any bit agreement. The repetition code protects against a single X error. Phase protection needs additional checks in a complementary basis.</p></details>
 
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="channels.html">← Lesson 40</a>
+<a rel="next" href="24.html">Lesson 42 →</a>
+</nav></footer>
 </article>
 </main>
 </body>

@@ -32,6 +32,9 @@
     <span>Block 5 · Pharmacoepidemiology, real-world evidence, regulatory science and AI evaluation</span>
   </div>
 
+  <p>A reporting centre gets 20 reports about symptom X for product A and 40 for product B. There were 100 total reports for A and 1,000 for B. X accounts for 20% of A reports and 4% of B reports.</p>
+  <p>That difference may warrant review. We still lack the numbers of people using each product and how often complaints reach the centre. A share of reports cannot supply a patient’s risk.</p>
+
   <div class="callout key">
     <div class="callout-title">The point</div>
     <p>Trials are too small and too short to find rare or delayed harms. Most new drug safety problems are first noticed in reports from clinicians and patients. Pharmacovigilance turns millions of these reports into a short list of <em>signals</em>: possible new risks worth a closer look. Lecture 2.16 introduced the reporting odds ratio. This lecture covers what makes reports misleading, why small counts need Bayesian shrinkage, how a signal is validated and acted on, and where active surveillance and machine learning now fit. A signal is a reason to investigate, never a finding.</p>
@@ -56,13 +59,11 @@
     <h2>1. Spontaneous reporting systems</h2>
     <p class="point">A spontaneous reporting system collects case reports of suspected adverse reactions; it tells you that harms happen, not how often.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Clinicians, patients and manufacturers send reports of a suspected drug–event link to a national centre. Manufacturers are legally required to report; health professionals and patients mostly report voluntarily. Each report holds the drugs, the events (coded in MedDRA), and some patient detail and narrative. National databases feed the WHO global database, VigiBase, run by the Uppsala Monitoring Centre (UMC).</p>
       <p>The strength of the system is reach. Reports cover every patient on every drug, from launch onwards, at low cost. They are the main way rare, unexpected harms are first noticed, especially harms that a clinician recognises as unusual.</p>
       <p>The weakness is that there is no denominator. You know how many reports mention a drug and event, but not how many people took the drug, nor how many events went unreported. So read counts as “this has been seen”, not as a rate.</p>
     </div>
-    </details>
 
     <div class="table-wrap">
       <table>
@@ -81,9 +82,9 @@
       <p>Comparing raw report counts between drugs. A drug with 3,000 reports of bleeding is not “more dangerous” than one with 300. It may have ten times as many users, be newer, or have been in the news. Counts reflect use and reporting behaviour as much as risk.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>A complaints box. A spike in complaints about one dish tells you to check the kitchen. It does not tell you what share of diners got ill, because most never write in.</p>
-    </details>
+    </div>
 
     <div class="callout gulf">
       <div class="callout-title">In the Gulf</div>
@@ -96,13 +97,11 @@
     <h2>2. What drives reporting, beyond the drug</h2>
     <p class="point">Whether a reaction is reported depends on how serious, new and newsworthy it seems, so reporting is biased in predictable ways.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Three forces shape the database. <strong>Under-reporting</strong> means only a small and unknown share of reactions are ever reported, and the share varies by drug and event. <strong>Stimulated (notoriety) reporting</strong> means publicity, a regulatory warning or a lawsuit makes reports surge. <strong>Duplicates</strong> are the same case reported by the doctor, the patient and the company.</p>
       <p>All three matter because disproportionality compares reporting patterns, not risks. Anything that changes how one drug–event pair is reported changes its ratio, even if the true risk is unchanged. A ratio that doubles in the month after a safety warning tells you about the warning, not about the drug.</p>
       <p>So look at when reports arrived. A burst of reports just after a media story, mostly from lawyers or consumers, with thin clinical detail, points to stimulated reporting. Reports from clinicians, with dates and rechallenge information, are worth more.</p>
     </div>
-    </details>
 
     <div class="callout example">
       <div class="callout-title">Example · The Weber effect</div>
@@ -120,14 +119,12 @@
     <h2>3. Small counts and Bayesian shrinkage</h2>
     <p class="point">When a pair has only one or two reports, its observed-to-expected ratio is mostly noise; shrinkage pulls it towards 1 until the reports pile up.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Disproportionality compares <em>O</em>, the reports for a drug–event pair, with <em>E</em>, the number expected if drug and event were unrelated. E is the drug’s total reports times the event’s total reports, divided by all reports. Lecture 2.16 used the PRR and ROR. With millions of pairs, many have tiny E, so one report gives a huge ratio. Bayesian methods add a little prior information that shrinks ratios built on few reports.</p>
       <p>This is a massive multiple-testing problem. Without shrinkage, the top of the list fills with single-report pairs that are chance. Shrinkage ranks pairs by how sure we are of an excess, not by how big the raw ratio is.</p>
       <p>The two widely used methods report a shrunk estimate and a lower bound. UMC’s <strong>information component</strong> (IC, from the BCPNN method) is on a log2 scale; a signal is screened in when the lower 95% bound, <strong>IC025</strong>, is above 0. The FDA’s <strong>multi-item gamma Poisson shrinker</strong> (MGPS) gives the empirical Bayes geometric mean (<strong>EBGM</strong>); a common screening rule is a lower 5% bound, <strong>EB05</strong>, of at least 2.</p>
       <p>Because the IC is on a log2 scale, a rise from 0.5 to 2 means reports went from about 1.4 to 4 times the expected number. A rising IC025 means the excess is becoming more certain as reports accumulate.</p>
     </div>
-    </details>
 
     <p>A simple form of the IC, with shrinkage built in, is the one formula worth remembering:</p>
     <p>\[ \mathrm{IC} = \log_2 \frac{O + 0.5}{E + 0.5} \]</p>
@@ -164,13 +161,11 @@ print(ebout, threshold = 2)                               # pairs with EB05 at o
     <h2>4. Masking and other traps in the database</h2>
     <p class="point">Every ratio is relative to the rest of the database, so what else is in the database can hide or create a signal.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p><strong>Masking</strong> happens when one drug is reported very often with an event: it inflates the background rate of that event, so other drugs with a real excess look ordinary. <strong>Confounding by indication</strong> (Lecture 5.4) also works in reports: drugs for diabetes are reported with diabetic complications. <strong>Event coding</strong> matters too. The same harm split across several MedDRA terms can fall below every threshold.</p>
       <p>So a clean result does not mean no risk. Wang and colleagues (2010) showed that masking can hide real signals, especially for events dominated by one well-known drug.</p>
       <p>For an important null result, ask which drugs dominate the event’s reports, and re-run without them. Check whether grouping related MedDRA terms changes the picture. Compare against drugs with the same indication to reduce confounding by indication.</p>
     </div>
-    </details>
 
     <div class="callout example">
       <div class="callout-title">Example · Hidden by a famous neighbour</div>
@@ -188,13 +183,11 @@ print(ebout, threshold = 2)                               # pairs with EB05 at o
     <h2>5. From signal to action</h2>
     <p class="point">Statistical detection is the first of several steps; most of the work, and the decision, comes after it.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Signal management follows a fixed sequence, set out for the EU in EMA’s Good Pharmacovigilance Practices (GVP) Module IX. Detect a possible signal; validate it by reading the cases; prioritise by seriousness and public health impact; assess all the evidence; recommend action. Detection draws on spontaneous reports, the literature, studies and active surveillance.</p>
       <p>Most statistical signals are closed at validation: duplicates, a known reaction, an obvious other cause, or cases that do not hold up. The ones that survive get a structured assessment, often with a population study (Lectures 5.2–5.5).</p>
       <p>Validation is where clinical reading counts. Look for timing that fits, improvement when the drug stopped (dechallenge), return when restarted (rechallenge), and no better explanation. A few well-documented cases can outweigh hundreds of thin ones.</p>
     </div>
-    </details>
 
     <figure class="diagram">
       <div class="diagram-title">Diagram · The signal management cycle</div>
@@ -262,9 +255,9 @@ print(ebout, threshold = 2)                               # pairs with EB05 at o
       <p>Skipping validation because the statistics are strong. A high EB05 built on duplicated, lawyer-filed reports with no clinical detail is weaker evidence than five case reports with positive rechallenge. Always read the cases.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>Smoke alarms and fire investigators. The alarm (detection) is cheap and sensitive, and it often goes off for toast. The investigator (validation and assessment) decides whether there is a fire and what to do.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -272,13 +265,11 @@ print(ebout, threshold = 2)                               # pairs with EB05 at o
     <h2>6. Active surveillance and machine learning</h2>
     <p class="point">Active surveillance answers the questions reports cannot, with denominators from EHR and claims data; machine learning mostly helps with the volume of reports.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>The FDA’s <strong>Sentinel</strong> system queries claims and EHR data from partner organisations in a common data model. Its <strong>ARIA</strong> tools (Active Risk Identification and Analysis) run standard cohort and self-controlled analyses (Lecture 5.5) quickly. By law, the FDA must consider whether ARIA could answer a safety question before it requires a company to run a post-marketing study. In the EU, DARWIN EU plays a similar role (Lecture 5.11). Machine learning and natural language processing (NLP) are now used to read case narratives, find duplicates and triage reports.</p>
       <p>Active surveillance gives incidence and comparisons, so it can confirm or refute a signal from reports. That also means a result deserves the full Block 5 toolkit: new users, an active comparator, validated outcomes, time-related biases.</p>
       <p>Automation is growing too. The 2026 merger of FDA reporting systems into AEMS, and its use of AI, means more of the first pass will be automated. For an ML triage tool, ask what it misses: its sensitivity for <em>serious, unexpected</em> cases matters more than overall accuracy.</p>
     </div>
-    </details>
 
     <div class="table-wrap">
       <table>

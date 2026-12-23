@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can four sentences teach a computer to finish a fifth? · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 80 of 250</p><h1>Can four sentences teach a computer to finish a fifth?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#turn-counts-into-predictions">Turn counts into predictions</a></li><li><a href="#why-add-one">Why add one?</a></li><li><a href="#which-predictor-wins">Which predictor wins?</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>Start with “pets allowed” three times and “pets prohibited” once. Lowercase the text and split on spaces. For this exercise every word is one token. Count which token follows “pets”.</p>
+<h2 id="turn-counts-into-predictions">Turn counts into predictions</h2>
+<pre><code class="language-python">from collections import Counter
+
+pairs = [&quot;pets allowed&quot;] * 3 + [&quot;pets prohibited&quot;]
+counts = Counter(line.split()[1] for line in pairs)
+vocabulary = [&quot;allowed&quot;, &quot;prohibited&quot;, &quot;welcome&quot;]
+
+def probability(word, extra):
+    total = sum(counts.values()) + extra * len(vocabulary)
+    return (counts[word] + extra) / total
+
+assert probability(&quot;allowed&quot;, 0) == 0.75
+assert probability(&quot;welcome&quot;, 1) == 1 / 7
+</code></pre>
+<p>A model that predicts a word from just the previous one is a <strong>bigram model</strong>. Here we fitted only the row for “pets”. The word “welcome” has no count. Without adjustment it gets probability zero, so its negative log score on a future sentence is infinite.</p>
+<h2 id="why-add-one">Why add one?</h2>
+<p>Pretend each possible ending occurred once more. Counts become 4, 2 and 1 out of 7. This is <strong>add-one smoothing</strong>. One is a choice. Larger additions push all probabilities closer to equal. Choose the strength on separate text.</p>
+<p>A longer context could distinguish “service pets” from “all pets”. It also creates more combinations whose exact counts may be zero. Learned representations let a model share information across contexts.</p>
+<h2 id="which-predictor-wins">Which predictor wins?</h2>
+<p>The next two endings are “allowed” and “welcome”. Compare the probability each model assigns to the pair, assuming independent examples. Would the winner know Oak’s pet policy?</p>
+<details class="exercise" id="check-your-reasoning"><summary>Check your reasoning</summary>
+<p>The raw model gives the pair probability zero. The smoothed model gives 4/7 × 1/7 = 4/49. It handles this sample better. Neither has been shown Oak’s lease. Retrieve and verify the applicable clause before answering.</p>
+</details>
+
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="reference-13.html"><span class="k">Previous</span><span class="t">How does a word become a choice among numbers?</span></a><a class="pn next" rel="next" href="practice/m3-keyword-search-and-bm25.html"><span class="k">Next</span><span class="t">Why did a search for dogs miss the rule?</span></a></nav>
+    </article></main>
+</body>
+</html>

@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Model Efficiency and Compression · AI and machine learning</title>
+  <title>Will a smaller model make the queue shorter? · AI and machine learning</title>
   <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="ai-machine-learning"></script>
@@ -13,15 +15,16 @@
     <div class="shell header-row">
       <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
       <a href="index.html#contents">Contents</a>
-      <a href="index.html#cases">Cases</a>
       <a href="topics.html">Search</a>
 
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Model Efficiency and Compression</h1></div>
-    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-17">22.1 Quantization: storage, arithmetic, and calibration</a></li><li><a href="#section-61">22.2 Pruning and usable sparsity</a></li><li><a href="#section-82">22.3 Distillation, low-rank factors, and sharing</a></li><li><a href="#section-131">22.4 Conditional compute, architecture search, and edge deployment</a></li><li><a href="#section-167">22.5 Measure the Pareto frontier and integrate the system</a></li></ul></nav></aside>
-    <article class="prose reference"><p><strong>Competence.</strong></p>
+    <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 161 of 250</p><h1>Will a smaller model make the queue shorter?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-17">22.1 Quantization: storage, arithmetic, and calibration</a></li><li><a href="#section-61">22.2 Pruning and usable sparsity</a></li><li><a href="#section-82">22.3 Distillation, low-rank factors, and sharing</a></li><li><a href="#match-compression-to-the-resource-constraint">Match compression to the resource constraint</a></li><li><a href="#section-131">22.4 Conditional compute, architecture search, and edge deployment</a></li><li><a href="#section-167">22.5 Measure the Pareto frontier and integrate the system</a></li><li><a href="#worked-compression-decision-three-candidates">Worked compression decision: three candidates</a></li><li><a href="#quantization-outliers-and-calibration-failure">Quantization outliers and calibration failure</a></li><li><a href="#low-rank-and-early-exit-debugging">Low-rank and early-exit debugging</a></li><li><a href="#review-a-misleading-benchmark">Review a misleading benchmark</a></li><li><a href="#compression-release-checklist-with-reasons">Compression release checklist with reasons</a></li><li><a href="#22-6-review-and-practice">22.6 Review and practice</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>A request spends 80 milliseconds waiting for records and 20 computing a score. Halving compute time saves 10 milliseconds. The request still takes 90 milliseconds.</p><p>Measure the whole path. Reducing the precision of stored numbers can reduce memory use and speed up supported operations. That is quantisation. Whether the saving matters depends on the bottleneck.</p>
+       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
 <p>Compare compression candidates using measured quality, latency, memory, and cost on target hardware.</p>
 <p><strong>Prerequisites.</strong></p>
 <p>Neural objectives, optimization, tensor shapes, model serving, and GPU memory behavior.</p>
@@ -31,7 +34,8 @@
 <li>The document assistant may need a compact on-device classifier while its server needs higher throughput from a generator.</li>
 <li>Compression must be evaluated at the appropriate boundary, with no assumption that a synthetic demonstration proves a deployment benefit.</li>
 </ul>
-<h2 id="section-17">22.1 Quantization: storage, arithmetic, and calibration</h2>
+</details>
+       <h2 id="section-17">22.1 Quantization: storage, arithmetic, and calibration</h2>
 <p>Quantization represents numbers with a restricted set of values.</p>
 <ul>
 <li>For affine integer quantization, an approximate reconstruction is x_hat=s*(q-z), where s is a scale and z a zero point.</li>
@@ -365,6 +369,11 @@ assert np.max(np.abs(restored - weights)) &lt;= scale / 2 + 1e-6
 <li>Validate actual runtime operator support.</li>
 <li>Compare identical workloads and use paired quality cases.</li>
 </ul>
-</article></main>
+
+      <section class="exercise"><h2>Try it yourself</h2><p>If scoring took no time at all, what is the best speedup in this sequential example?</p>
+    <details><summary>Check your answer</summary><p>100 divided by 80 is 1.25 times. Queues and overlapping work change this model, so measure under realistic load before promising a result.</p></details></section>
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/a5-why-inference-got-cheap-moe.html"><span class="k">Previous</span><span class="t">Why have one model check another model’s draft?</span></a><a class="pn next" rel="next" href="replay.html"><span class="k">Next</span><span class="t">Why did yesterday’s model quote a different price today?</span></a></nav>
+    </article></main>
 </body>
 </html>

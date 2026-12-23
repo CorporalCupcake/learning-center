@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How do four loss scenarios get into a circuit? · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 9 · Finance on quantum hardware / Lesson 63 of 71</p>
+<h1>How do four loss scenarios get into a circuit?</h1>
+<p class="intro">Four fictional overnight cash losses are SAR 1, 2, 4 and 9 million. For the first experiment imagine a bag holding one slip of each kind. Draw, replace and mix. The question is how often loss exceeds 6 million.</p>
+<div class="reading">
+<h2>Calculate a reference before building anything</h2>
+<p>Only the slip marked 9 qualifies. With equal weights the exact chance is ¼. A programme making 400 independent draws expects 100 breaches. Its estimated fraction has standard error √[(¼)(¾)/400] ≈ 0.0217. This repeated random sampling is <strong>Monte Carlo simulation</strong>. Counting the four slips directly gives the exact answer here.</p>
+<h2>Prepare the same four cases</h2>
+<p>Label the cases 00, 01, 10 and 11 in order of loss. Apply H to each of two zero wires. The four amplitudes become ½ each. Append a zero flag. Flip it only if both label bits equal 1. The three-wire state is (|000⟩ + |010⟩ + |100⟩ + |111⟩)/2. The last bit is the flag. The first two retain the scenario label.</p>
+<p>For a longer list a circuit might calculate cash inflows and outflows into temporary wires, compare their difference with the threshold, copy the comparison to the flag and undo the arithmetic. Include the reversible arithmetic and the work wires in the estimate. A real database lookup does not automatically act coherently on a superposition.</p>
+<h2>Replace the equal slips</h2>
+<p>Now use probabilities 0.50, 0.25, 0.20 and 0.05. The left bit must be 1 a quarter of the time. Apply Ry(π/3) to it. Given left 0, the right bit needs probability 0.25/0.75 = ⅓ of being 1. Given left 1 it needs 0.05/0.25 = ⅕. Use a different right-wire rotation on each branch with angle 2 arcsin √p, the angle solving sin²(angle/2) = p.</p>
+<p>Multiplying back gives 0.75 × ⅓ = 0.25 for 01 and 0.25 × ⅕ = 0.05 for 11. An equal-split preparation would now overstate the breach probability fivefold. A general table can require many conditional rotations. A compact model for its structure can matter more than the final estimation step.</p>
+<h2>Try it yourself</h2>
+<p>For the unequal weights, what is the chance of loss at least 4 million? What is the mean loss?</p>
+<details><summary>Check your answer</summary><p>The qualifying branches are 10 and 11, so read the left bit for 0.20 + 0.05 = 0.25. The weighted mean is 0.50 + 0.50 + 0.80 + 0.45 = 2.25 million.</p></details>
+</div>
+<p class="meta">Further reading · <a href="https://arxiv.org/abs/1806.06893">Woerner and Egger · Quantum Risk Analysis</a></p>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="quantum-benchmarks.html">← Lesson 62</a>
+<a rel="next" href="amplitude-estimation.html">Lesson 64 →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

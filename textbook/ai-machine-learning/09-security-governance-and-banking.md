@@ -10,7 +10,7 @@ Log request reference, decision, time and service version for disputes. Retain p
 
 ## What changes at a bank?
 
-Ten review slots fill up. One branch flagged eight of 100 complete applications, another two of 100. These unnecessary reviews give **false-positive rates** of 8% and 2%. Use incomplete files to measure missed errors.
+Imagine a bank with ten spaces for staff to check incomplete applications. A tool sends eight complete files from one branch and two from another. All ten spaces are now occupied before a genuinely incomplete file arrives. Each branch had 100 complete applications. These unnecessary reviews give **false-positive rates** of 8% and 2%. If five of twenty incomplete files slipped through, the missed-error rate would be 5/20 = 25%. You need a separate check on files that bypassed review to know that number.
 
 ## Where would you look first?
 

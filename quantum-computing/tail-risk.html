@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How much cash is missing on the worst days? · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 9 · Finance on quantum hardware / Lesson 65 of 71</p>
+<h1>How much cash is missing on the worst days?</h1>
+<p class="intro">Return to equally likely losses of 1, 2, 4 and 9 million. A desk wants a loss level that covers at least three quarters of days. It also wants the average loss in the worst quarter. Those numbers answer different questions.</p>
+<div class="reading">
+<h2>Walk up the ordered list</h2>
+<p>A limit of 1 covers 25% of the probability, 2 covers 50%, 4 covers 75% and 9 covers 100%. The smallest loss with cumulative probability at least 75% is 4. This quantile is the model’s 75% <strong>value at risk</strong> (VaR). The worst quarter consists entirely of the 9 loss. Its average is 9, the 75% <strong>expected shortfall</strong> under the worst-fraction definition.</p>
+<h2>Change the probability weights</h2>
+<p>Use the preceding unequal probabilities 0.50, 0.25, 0.20 and 0.05. At 75% the quantile falls to 2. The worst quarter contains all the 4 and 9 losses. Its mean is (0.20 × 4 + 0.05 × 9)/0.25 = 5 million.</p>
+<p>At 90% the quantile is 4. The worst tenth contains all the 9 outcomes, representing 5% of days, and another 5% drawn from the days losing 4. Its mean is (0.05 × 9 + 0.05 × 4)/0.10 = 6.5. Taking only losses strictly above 4 would give 9 and include too little probability.</p>
+<h2>Design a calculation that handles ties</h2>
+<p>First estimate the cumulative chance of loss at or below a proposed boundary. Search the ordered loss grid for the first boundary reaching your target. If a confidence interval straddles the target, refine it before moving the boundary. At the selected quantile q, compute the excess max(loss − q, 0) on each path. Its mean divided by the tail fraction, plus q, gives the worst-fraction average.</p>
+<p>At q = 4 the mean excess is 0.05 × 5 = 0.25. Divide by 0.10 and add 4 to recover 6.5. An error of 0.02 million in that mean becomes 0.2 million in the result when q is fixed. Include the cost of every threshold estimate, the excess circuit, clipping any unbounded losses and scenario validation. Compare against exact enumeration here and against well-designed classical sampling for larger cases.</p>
+<h2>Try it yourself</h2>
+<p>Keep the unequal weights and use an 80% confidence level. What is the average loss in the worst 20%?</p>
+<details><summary>Check your answer</summary><p>The quantile is 4. The upper 20% includes 5% at 9 and 15% at 4. The mean is (0.45 + 0.60)/0.20 = 5.25 million. Equivalently, 4 + 0.25/0.20 = 5.25.</p></details>
+</div>
+<p class="meta">Further reading · <a href="https://arxiv.org/abs/1806.06893">Woerner and Egger · Threshold and tail calculations</a></p>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="amplitude-estimation.html">← Lesson 64</a>
+<a rel="next" href="settlement-order.html">Lesson 66 →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

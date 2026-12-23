@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Signal Processing · AI and machine learning</title>
+  <title>Why does a fast flicker look slow? · AI and machine learning</title>
   <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="ai-machine-learning"></script>
@@ -13,18 +15,20 @@
     <div class="shell header-row">
       <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
       <a href="index.html#contents">Contents</a>
-      <a href="index.html#cases">Cases</a>
       <a href="topics.html">Search</a>
 
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Signal Processing</h1></div>
-    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-9">23.1 Sampling and Nyquist</a></li><li><a href="#section-20">23.2 Fourier Transform and FFT</a></li><li><a href="#section-40">23.3 Power Spectral Density (PSD)</a></li><li><a href="#section-52">23.4 Filtering (Low-pass, High-pass, Band-pass, Notch)</a></li><li><a href="#section-64">23.5 FIR and IIR Filters; Filter Design and Phase Distortion</a></li><li><a href="#section-85">23.6 Spectrograms and Short-Time Fourier Transform (STFT)</a></li><li><a href="#section-97">23.7 Wavelet Transforms</a></li><li><a href="#section-109">23.8 Empirical Mode Decomposition (EMD) - Conceptual</a></li><li><a href="#section-120">23.9 Denoising and Baseline Wander / Artifact Removal</a></li><li><a href="#section-134">23.10 Peak Detection</a></li><li><a href="#section-146">23.11 Envelope Extraction</a></li><li><a href="#section-156">23.12 Resampling</a></li><li><a href="#section-168">23.13 Dynamic Time Warping (DTW)</a></li><li><a href="#section-182">23.14 Changepoint Detection</a></li><li><a href="#section-195">23.15 Cross-Correlation and Coherence</a></li><li><a href="#section-208">23.16 Granger Causality</a></li></ul></nav></aside>
-    <article class="prose reference"><p><strong>Prerequisites.</strong> Mathematics for AI and Data Science and Statistical Thinking: complex numbers, vectors, variance, and array operations. Neural methods are unnecessary for the first useful signal baseline.</p>
+    <div class="lesson-title"><a href="index.html#unit-8">Unit 8 · Signals, forecasts, images and networks</a><p>Lesson 113 of 250</p><h1>Why does a fast flicker look slow?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-9">23.1 Sampling and Nyquist</a></li><li><a href="#section-20">23.2 Fourier Transform and FFT</a></li><li><a href="#section-40">23.3 Power Spectral Density (PSD)</a></li><li><a href="#section-52">23.4 Filtering (Low-pass, High-pass, Band-pass, Notch)</a></li><li><a href="#section-64">23.5 FIR and IIR Filters; Filter Design and Phase Distortion</a></li><li><a href="#filter-choice-at-a-glance">Filter choice at a glance</a></li><li><a href="#section-85">23.6 Spectrograms and Short-Time Fourier Transform (STFT)</a></li><li><a href="#section-97">23.7 Wavelet Transforms</a></li><li><a href="#section-109">23.8 Empirical Mode Decomposition (EMD) - Conceptual</a></li><li><a href="#section-120">23.9 Denoising and Baseline Wander / Artifact Removal</a></li><li><a href="#section-134">23.10 Peak Detection</a></li><li><a href="#section-146">23.11 Envelope Extraction</a></li><li><a href="#section-156">23.12 Resampling</a></li><li><a href="#section-168">23.13 Dynamic Time Warping (DTW)</a></li><li><a href="#section-182">23.14 Changepoint Detection</a></li><li><a href="#section-195">23.15 Cross-Correlation and Coherence</a></li><li><a href="#section-208">23.16 Granger Causality</a></li><li><a href="#23-17-worked-measurement-and-filtering-checks">23.17 Worked measurement and filtering checks</a></li><li><a href="#review-boundaries">Review boundaries</a></li><li><a href="#23-18-review-and-practice">23.18 Review and practice</a></li><li><a href="#key-ideas-to-retain">Key ideas to retain</a></li><li><a href="#mental-models">Mental models</a></li><li><a href="#common-mistakes">Common mistakes</a></li><li><a href="#production-implications">Production implications</a></li><li><a href="#questions-i-should-be-able-to-answer">Questions I should be able to answer</a></li><li><a href="#practical-exercise">Practical exercise</a></li><li><a href="#hints-read-after-attempting">Hints - read after attempting</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>A lamp pulses nine times a second. Take ten evenly spaced samples each second. Each new sample catches the pulse one tenth of a turn earlier in its cycle. The sequence can look like one slow cycle per second.</p><p>Different continuous signals can give the same recorded samples. This is aliasing. Limit the incoming frequency range before sampling, then sample fast enough to distinguish the frequencies you need.</p>
+       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Mathematics for AI and Data Science and Statistical Thinking: complex numbers, vectors, variance, and array operations. Neural methods are unnecessary for the first useful signal baseline.</p>
 <p><strong>Competence after this chapter.</strong> You can check acquisition validity, explain what time-frequency features measure, choose a causal preprocessing chain, and distinguish association from causal evidence.</p>
 <p>The workflow is acquisition -&gt; clock and quality checks -&gt; justified filtering -&gt; time/frequency features -&gt; event or prediction model -&gt; uncertainty and operational decision. </p>
-<h2 id="section-9">23.1 Sampling and Nyquist</h2>
+</details>
+       <h2 id="section-9">23.1 Sampling and Nyquist</h2>
 <p>Sampling is a measurement operation, not just an array conversion.</p>
 <ul>
 <li>If x(t) is band-limited below B Hz, uniform ideal samples at a rate strictly above 2B permit ideal reconstruction.</li>
@@ -359,6 +363,11 @@ print(&#39;Aliasing and causal FIR state checks passed.&#39;)
 </ul>
 <h3 id="hints-read-after-attempting">Hints - read after attempting</h3>
 <p>Use a fixed observation duration and explicit sample indices. Test an impulse as well as a sinusoid. A causal filter can be correct yet late; separate timestamp correction from unavailable future information.</p>
-</article></main>
+
+      <section class="exercise"><h2>Try it yourself</h2><p>Would taking ten samples a second for twice as long separate these two ideal cosine waves?</p>
+    <details><summary>Check your answer</summary><p>No. A 9 Hz cosine and a 1 Hz cosine with matching starting phase can agree at every one of those samples. Change the sampling rate or use suitable filtering before measurement.</p></details></section>
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="06-patterns-in-photos-time-and-networks.html"><span class="k">Previous</span><span class="t">Where is the clue?</span></a><a class="pn next" rel="next" href="practice/fo1-forecasting-baselines-seasonality.html"><span class="k">Next</span><span class="t">Which day is the right starting point?</span></a></nav>
+    </article></main>
 </body>
 </html>

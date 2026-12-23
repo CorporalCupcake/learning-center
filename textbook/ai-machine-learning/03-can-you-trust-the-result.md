@@ -11,7 +11,7 @@ Three of five calls helped. That’s **precision**. We caught three of six mista
 | One | 3/5 = 60% | 3/6 = 50% |
 | Two | 4/10 = 40% | 4/6 ≈ 67% |
 
-Five extra calls buy one correction. Is that worth the time?
+Five extra calls buy one correction. If each call takes six minutes, the extra correction costs half an hour. That is worth it if the correction reliably saves an hour of later work. It may be a poor deal if the mistake takes two minutes to fix later.
 
 ## What would the old rule have found?
 
@@ -21,7 +21,7 @@ Train on January–March. Choose features and tree depth on April, the **validat
 
 ## Can we believe a 70% score?
 
-Only 40 of 100 listings scored near 70% contain errors. The model is overconfident. Checking probabilities against observed rates tests **calibration**. Halving every score preserves ranking but changes the odds used to justify extra calls.
+Suppose “70%” is meant to tell us the chance that the record is wrong. Across 100 comparable listings carrying that score we would expect roughly 70 errors. Only 40 contain errors. The model is overconfident. Checking probabilities against observed rates tests **calibration**. Halving every score preserves ranking but changes the odds used to justify extra calls.
 
 ## Why did Oak move down?
 

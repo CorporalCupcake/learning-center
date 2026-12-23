@@ -11,21 +11,27 @@
 <header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
 <main>
 <article>
-<p class="meta">Unit 3 · Mathematics of a qubit / Lesson 15 of 56</p>
+<p class="meta">Unit 3 · Mathematics of a qubit / Lesson 18 of 71</p>
 <h1>How do two gates undo each other?</h1>
 <p class="intro">Start at (1,0). One Hadamard gives (1,1)/√2. A second adds the equal entries for output 0 and subtracts them for output 1. You’re back at (1,0).</p>
 <div class="reading">
 <h2>Does that work for any input?</h2>
-<p>Try the H row twice with (a,b). The sums give a and the differences give b.</p>
+<p>Read each input pair as a column. The table gives the two entries after one operation. Try the H rule twice and see which terms cancel.</p>
 <table><thead><tr><th scope="col">Gate</th><th scope="col">Output amplitudes from (a,b)</th></tr></thead><tbody>
 <tr><td>X, bit flip</td><td><code>(b,a)</code></td></tr>
+<tr><td>Y, flip with phase</td><td><code>(−ib,ia)</code></td></tr>
 <tr><td>Z, sign flip</td><td><code>(a,−b)</code></td></tr>
 <tr><td>H, Hadamard</td><td><code>((a+b)/√2,(a−b)/√2)</code></td></tr>
 </tbody></table>
-<p>A gate’s <strong>matrix</strong> lists its outputs for (1,0) and (0,1) as columns. Weight them by a and b, then add. In ZH, H acts first.</p>
+<p>X, Y and Z are the <strong>Pauli matrices</strong>. For example Y sends (1,0) to (0,i) and a second Y gives (−i × i,0) = (1,0). A gate’s <strong>matrix</strong> lists its outputs for (1,0) and (0,1) as columns. Weight them by a and b, then add. In ZH, H acts first.</p>
+<h2>Check both rows</h2>
+<p>For H, the rows are (1,1)/√2 and (1,−1)/√2. Multiply the first row by the two outputs of the preceding H. This gives [(a+b)+(a−b)]/2 = a. The second gives [(a+b)−(a−b)]/2 = b. Each denominator is 2 because the two factors of √2 multiply.</p>
+<p>Try swapping the order of X and H. On |0⟩, X then H gives |−⟩. H then X gives |+⟩ because swapping equal entries changes nothing. A final H distinguishes them with certainty. Two circuits can contain the very same gates and answer different questions.</p>
 <h2>What reverses a different gate?</h2>
 <p>A unitary gate U has perpendicular unit columns. Transpose and conjugate its matrix to get U†, its inverse. U†U = I means every input returns unchanged.</p>
-<p>The T gate turns the second amplitude by π/4. Twice gives the S gate, multiplication by i on that component. H, T and controlled-NOT can approximate any unitary to a chosen accuracy. That makes them a <strong>universal gate set</strong>. Hardware may use different gates to implement them.</p>
+<p>The T gate turns the second amplitude by π/4, multiplying it by exp(iπ/4). Twice gives the S gate, multiplication by i on that component. Add a two-wire operation that flips the second wire only when the first carries 1. We will build this controlled-NOT in the next unit. Together H, T and controlled-NOT can approximate any unitary up to global phase to a chosen accuracy. That makes them a <strong>universal gate set</strong>. Hardware may use different gates to implement them.</p>
+<h2>Undo a phase gate</h2>
+<p>On (1,1)ᵀ/√2, S gives (1,i)ᵀ/√2. A second S gives (1,−1)ᵀ/√2, so replaying the gate fails to undo it. Its inverse S† multiplies the second entry by −i. Since (−i)i = 1 the original state returns. Three forward S gates supply that inverse because i³ = −i. The price of an inverse depends on the available operations.</p>
 <h2>Try it yourself</h2>
 <p>On <code>(1,1)/√2</code>, compare <code>ZH</code> with <code>HZ</code>. Which output would you read?</p>
 <details><summary>Check your answer</summary><p><code>ZH</code> applies H first, giving <code>(1,0)</code>, which Z leaves unchanged. <code>HZ</code> applies Z first, giving <code>(1,−1)/√2</code>, which H sends to <code>(0,1)</code>. The readouts are 0 and 1.</p></details>
@@ -34,6 +40,10 @@
 <details><summary>Can a gate map both basis states to |0⟩?</summary><p>The columns would be identical and have inner product 1. A unitary must preserve their original inner product of zero. Resetting a qubit requires a process that transfers information to an environment or measuring apparatus.</p></details>
 <p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/fundamentals-of-quantum-algorithms/quantum-algorithmic-foundations/measuring-computational-cost">IBM Quantum Learning — Gate sets and circuit cost</a></p>
 
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="matrices.html">← Lesson 17</a>
+<a rel="next" href="04.html">Lesson 19 →</a>
+</nav></footer>
 </article>
 </main>
 </body>

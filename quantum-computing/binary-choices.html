@@ -11,7 +11,7 @@
 <header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
 <main>
 <article>
-<p class="meta">Unit 9 · Finance on quantum hardware / Lesson 50 of 56</p>
+<p class="meta">Unit 9 · Finance on quantum hardware / Lesson 60 of 71</p>
 <h1>How do you turn an investment rule into bits?</h1>
 <p class="intro">You may buy A, B or neither. A earns 3 and B earns 2. Buying both breaks the rule. How can a machine that prefers smaller numbers choose A?</p>
 <div class="reading">
@@ -23,9 +23,14 @@
 <tr><td>01</td><td>B</td><td>−2</td></tr>
 <tr><td>11</td><td>Both, invalid</td><td>−5 + 6 = 1</td></tr></tbody></table>
 <p>The score is −3x − 2y + 6xy. This is <strong>quadratic unconstrained binary optimisation</strong> (QUBO). Terms involve at most two bits. The constraint is now a penalty. Six is just one choice. Check every sample against the original rule.</p>
+<h2>Find a penalty that changes the winner</h2>
+<p>Replace 6 by a variable P. The invalid pair scores −5 + P. For A alone at −3 to win outright, require −5 + P &gt; −3. Thus P must exceed 2. At exactly 2 the invalid pair ties A. At P = 3 it loses by one. Multiplying all scores by a positive constant leaves their order unchanged, but a device with limited control precision may blur small differences after rescaling a very large penalty.</p>
+<p>To use the gate model, let x = (I − Z₁)/2 and y = (I − Z₂)/2. Each gives zero on bit 0 and one on bit 1. Substitution gives −I − ½ Z₂ + 1.5 Z₁Z₂ for our original score. Check 10 by putting Z₁ = −1 and Z₂ = +1. You get −1 − ½ − 1.5 = −3. A phase operation can use this same score before a mixing step.</p>
 <h2>How many bits will a real limit take?</h2>
 <p>If at most three lots are allowed and you buy one, two slots go unused. That spare capacity is <strong>slack</strong>. Encode it as s = a + 2b using two extra bits and penalise (lots + s − 3)². Choose a precision before rounding continuous amounts into steps.</p>
 <p>Connect incompatible choices with lines. Picking the most points with no connecting line is a <strong>maximum independent set</strong>. Nearby atoms can discourage joint selections. Dense connections, signs or weights may require helper atoms called <strong>gadgets</strong>, approximations or a different method.</p>
+<h2>Check the extra bits</h2>
+<p>With one lot, choose a = 0 and b = 1. Slack is two, so the penalty is (1 + 2 − 3)² = 0. With four lots even zero slack gives (4 − 3)² = 1. Multiply by a coefficient large enough to outweigh any gain from that breach. When expanding a square, replace x² by x for each bit because 0² = 0 and 1² = 1. Cross-products of distinct bits remain. A single business limit can therefore connect many pairs.</p>
 <h2>Can an ordinary computer do better?</h2>
 <p>A mixed-integer programming (MIP) solver can maximise 3x + 2y with x + y ≤ 1 directly. Compare that with classical searches, including on graphics processing units (GPUs).</p>
 <p><strong>Simulated annealing</strong> accepts some worse moves early and becomes pickier. <strong>Tensor networks</strong> connect small arrays to represent larger calculations. Cost depends on the connections and information retained. A classical method borrowing quantum ideas is <strong>quantum-inspired</strong>. Its gains can come entirely from software.</p>
@@ -38,6 +43,10 @@
 <li><a href="https://arxiv.org/abs/2212.03223">Financial Risk Management on a Neutral Atom Quantum Processor · Figures 7–8 and conclusions</a></li>
 <li><a href="https://docs.pasqal.com/pulser/v1.5.7/register/">Pulser · Rydberg interactions and distance</a></li>
 </ul></details>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="pulse-layout.html">← Lesson 59</a>
+<a rel="next" href="collateral.html">Lesson 61 →</a>
+</nav></footer>
 </article>
 </main>
 </body>

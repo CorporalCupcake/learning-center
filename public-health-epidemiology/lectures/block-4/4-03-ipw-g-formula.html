@@ -32,6 +32,9 @@
     <span>Block 4 · Causal inference and policy evaluation</span>
   </div>
 
+  <p>A town is half younger and half older residents. Among those offered a service, only one quarter are older. Suppose the two age groups have 4% and 12% risk under the service. Their observed mix gives 6%, while equal shares give 8%.</p>
+  <p>We can average the two risks using the town’s shares or give each older observation twice its original weight and each younger one two thirds. Both reconstruct the same mix.</p>
+
   <div class="callout key">
     <div class="callout-title">The point</div>
     <p>Once an effect is identified (Lecture 4.1) and you have an adjustment set (Lecture 4.2), there are two classic ways to estimate it. <strong>Inverse probability weighting</strong> (IPW) models who gets treated and reweights people until treatment no longer depends on the confounders. The <strong>g-formula</strong> models the outcome and predicts what would happen to everyone under each strategy. Both give marginal effects, both extend to treatments that change over time, where ordinary regression fails, and they fail in different ways. Project 5A will use one or both, so the diagnostics here become its methods section.</p>
@@ -58,13 +61,11 @@
 
     \[ W_i = \frac{1}{\Pr[A = A_i \mid L_i]} \]
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>A treated person whose covariates made treatment unlikely (probability 0.2) gets weight 5: they stand in for themselves and four similar people who went untreated in the real data. An untreated person with the same covariates gets weight 1/0.8 = 1.25. In the weighted data, every stratum of \(L\) contributes its full size to both arms, so a simple weighted comparison of outcomes estimates the ATE.</p>
       <p>The appeal is that it separates the two modelling jobs: you model treatment (the propensity score) and then compare outcomes with almost no outcome model. It extends naturally to treatments that change over time (section 6), and it is the logic behind censoring weights for informative drop-out.</p>
       <p>The weights themselves tell you how much to trust it. Weights near 1–3 are comfortable. A handful of weights of 50 or more means a few people are carrying a large share of the analysis: the positivity warning from Lecture 4.1, in numbers. As treatment probabilities in a stratum move towards 0 or 1, the weights for the rare people in that stratum explode and the estimate becomes noisier, even though it stays unbiased in large samples.</p>
     </div>
-    </details>
 
     <div class="widget" data-widget="ipw-pseudo">
       <div class="widget-title">Weight a population until severity no longer predicts treatment</div>
@@ -76,9 +77,9 @@
       <p>Thinking the weighted analysis “has more patients”. Unstabilised weights sum to about twice the sample size, but there is no new information: standard errors must account for the weighting (robust or bootstrap), and the effective sample size is usually <em>smaller</em> than the real one.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>Survey weights (Lecture 3.4). A survey that under-samples young men gives each young man a larger weight so the sample looks like the population. IPW does the same, except the “population” it targets is everyone under treatment, and everyone under no treatment.</p>
-    </details>
+    </div>
 
   </section>
 
@@ -87,14 +88,12 @@
     <h2>2. The propensity score model</h2>
     <p class="point">The propensity model is judged by whether it balances the confounders, not by how well it predicts treatment.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>The <strong>propensity score model</strong> is a model for \(\Pr[A=1 \mid L]\), usually logistic regression with splines and the interactions clinicians would expect. The covariates are the adjustment set from your DAG. Adding pure predictors of the outcome usually helps precision; adding pure predictors of treatment (instruments) hurts (Brookhart and colleagues, 2006).</p>
       <p>IPW is only as good as this model. A misspecified propensity model leaves residual imbalance, and with it residual confounding, in a way the outcome comparison cannot repair.</p>
       <p>So fit it, weight, then check balance on every covariate, including squares and interactions you think matter. If balance is poor, revise the model (add a spline, an interaction) and check again. The outcome is never looked at during this loop, which keeps the analysis honest.</p>
       <p>Flexible models cut both ways. Switching from logistic regression to boosted trees or another ensemble can reduce bias when the true treatment model is both non-linear and non-additive (Lee, Lessler and Stuart, 2010). But a flexible model that overfits can also push scores towards 0 and 1 and create extreme weights. Judge it on balance and weights, not on cross-validated accuracy.</p>
     </div>
-    </details>
 
     <div class="callout trap">
       <div class="callout-title">Trap</div>
@@ -107,14 +106,12 @@
     <h2>3. Stabilised weights and weight diagnostics</h2>
     <p class="point">Before looking at any effect estimate, check three things: the weights are well-behaved, the effective sample size is reasonable, and the confounders are balanced.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p><strong>Stabilised weights</strong> put the marginal probability of the treatment received in the numerator: \(\Pr[A=A_i] / \Pr[A=A_i \mid L_i]\). They have mean close to 1 and smaller spread. <strong>Truncation</strong> caps weights at a percentile (often the 1st and 99th). <strong>Balance</strong> is measured by the <strong>standardised mean difference</strong> (SMD): the difference in a covariate’s mean between arms, divided by its pooled standard deviation.</p>
       <p>For a single time point, stabilising changes the variance of a saturated estimate little, but it makes problems visible: a mean stabilised weight far from 1 signals a misspecified model or positivity trouble (Cole and Hernán, 2008). For time-varying treatments and MSMs with few parameters, stabilisation genuinely improves precision.</p>
       <p>Report the mean, range and percentiles of the weights, and the effective sample size in each arm. An absolute SMD below 0.1 after weighting is the usual threshold for adequate balance (Austin, 2009). Show a Love plot: every covariate, SMD before and after.</p>
       <p>Truncation is a trade. Truncating at the 99th percentile instead of not at all usually cuts the largest weights sharply and narrows the interval, at the cost of some residual confounding. If the estimate moves a lot as you tighten truncation, the result depends on a few people, so report it as fragile.</p>
     </div>
-    </details>
 
     <div class="widget" data-widget="weight-diagnostics">
       <div class="widget-title">Diagnose a propensity model</div>
@@ -142,14 +139,12 @@ avg_comparisons(fit, variables = "anticoag")      # marginal risk difference, ro
     <h2>4. The g-formula: simulate each world</h2>
     <p class="point">The g-formula models the outcome, predicts every person’s outcome under “everyone treated” and again under “no one treated”, and compares the two averages.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>The <strong>g-formula</strong> is also called standardisation or g-computation. Fit an outcome model given treatment and confounders; set treatment to 1 for everyone and predict; set it to 0 and predict; average each set of predictions over the sample. This is the standardisation formula from Lecture 4.1, with a model filling in strata too small to estimate directly.</p>
       <p>It gives a marginal effect on any scale (risk difference, risk ratio, survival at 90 days) from any outcome model, including one with interactions. It is usually more precise than IPW, because it borrows strength from the outcome model.</p>
       <p>The catch is that the estimate is only as good as the outcome model, including where data are sparse: with poor overlap the model extrapolates silently, where IPW would at least show large weights. Use a bootstrap or a delta method for intervals.</p>
       <p>That is why running both is worthwhile. If IPW and the g-formula disagree, one of the two models is wrong, or overlap is poor. The disagreement is useful: it is the motivation for doubly robust estimators (Lecture 4.4).</p>
     </div>
-    </details>
 
     <pre><code>om &lt;- glm(death ~ anticoag * (ns(age, 3) + ns(sofa, 3) + bleed_risk + creat + sex),
           family = binomial, data = d)
@@ -177,13 +172,11 @@ avg_comparisons(om, variables = "anticoag", newdata = subset(anticoag == 1))  # 
     <h2>5. Time-varying treatment: why regression fails</h2>
     <p class="point">When a confounder is affected by earlier treatment, regression cannot both adjust for it and leave the earlier treatment’s effect intact; IPW and the g-formula can.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Treatment is decided again at each time (A0, A1, …). A covariate measured in between, L1, is caused by A0, and it influences both A1 and the outcome. The question is the effect of a <strong>strategy</strong>, such as “anticoagulate every day” versus “never”, not of a single dose.</p>
       <p>Ordinary regression has no way out here. Including L1 adjusts away the part of A0’s effect that runs through L1, and, if an unmeasured factor affects both L1 and the outcome, opens a collider path. Leaving L1 out leaves A1 confounded. There is no right set of regression covariates.</p>
       <p>So look for covariates that are updated over follow-up, drive treatment decisions and respond to treatment: CD4 count under antiretroviral therapy, blood pressure under antihypertensives, platelet count under heparin. If one exists, the analysis needs g-methods.</p>
     </div>
-    </details>
 
     <figure class="diagram">
       <div class="diagram-title">Diagram · Treatment–confounder feedback with two decision points</div>
@@ -239,13 +232,11 @@ avg_comparisons(om, variables = "anticoag", newdata = subset(anticoag == 1))  # 
     <h2>6. Marginal structural models and the parametric g-formula</h2>
     <p class="point">For time-varying treatment, IPW multiplies the weights over time to fit a marginal structural model, while the parametric g-formula simulates the whole history forward under each strategy; they rest on different models and fail differently.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>A <strong>marginal structural model</strong> (MSM) is a model for the counterfactual outcome as a function of the treatment history, such as the risk of death by day 90 by number of days anticoagulated. It is fitted to data weighted by the <em>product</em> over time of each day’s stabilised weight, with that day’s confounders in the denominator. The <strong>parametric g-formula</strong> fits a model for every time-varying confounder and for the outcome, then simulates a cohort day by day with treatment set by the strategy, letting the confounders evolve as the models say.</p>
       <p>Both answer strategy questions that regression cannot. The g-formula can also compare dynamic strategies (“anticoagulate while platelets stay above a threshold”) and gives absolute risk curves directly. IPW for MSMs needs only the treatment models, which are usually better understood than the biology of every covariate.</p>
       <p>Each has its own diagnostic. For IPW, it is the cumulative weights: their product grows over time, so check mean, spread and percentiles at each time, not just overall. If they blow up after day 5, positivity is failing late in follow-up; restrict the horizon or consider grace periods (Lecture 4.5). For the g-formula, the check is whether the simulated “natural course” (no intervention) reproduces the observed risks and covariate trends. If it misses the observed risk curve, the covariate or outcome models are wrong.</p>
     </div>
-    </details>
 
     <div class="table-wrap">
       <table>

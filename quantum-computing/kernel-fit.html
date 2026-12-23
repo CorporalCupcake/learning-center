@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How can a bank turn similarity counts into a prediction? · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 49 of 71</p>
+<h1>How can a bank turn similarity counts into a prediction?</h1>
+<p class="intro">Two fictional days had utilization of 0% and 100%. The first needed no extra funding. The second needed a manual funding review. Give those outcomes scores −1 and +1. A third day at two thirds utilization is waiting for a prediction.</p>
+<div class="reading">
+<h2>Turn the new day into a row</h2>
+<p>Use x = πu. Compare x = 2π/3 first with zero and then with π. The zero-return chances are cos²(π/3) = ¼ and cos²(−π/6) = ¾. A similarity-weighted score using the two labels is −¼ + ¾ = ½. A rule that flags positive scores therefore sends this case to review.</p>
+<h2>Fit the weights instead of guessing them</h2>
+<p>Suppose we want a score w₁K(x,0) + w₂K(x,π). On the two training days the similarity table is the identity. Each example predicts its own weight. Large weights can make a model very sensitive, so add a penalty λ times the sum of their squares. In this identity example each weight solves a separate problem.</p>
+<div class="example"><p>For a label y, minimize (w − y)² + λw². Completing the square gives (1 + λ)[w − y/(1 + λ)]² plus a constant. The best weight is y/(1 + λ).</p></div>
+<p>At λ = 1 the weights become −½ and +½. Our new score becomes ¼. The sign stays positive, but a cutoff of 0.3 now leads to a different decision. The score itself is a signed model output. Estimating an actual probability of review requires calibration against outcomes.</p>
+<h2>Make a fair test</h2>
+<p>For a general kernel ridge fit, solve (K + λI)w = y with a positive penalty and use the test-to-training similarity row to score new cases. Choose λ and any threshold on a validation period. Keep a later period untouched. Compare with the direct cosine formula, a utilization threshold and a conventional model using the same information.</p>
+<p>Here K(x,π) − K(x,0) = −cos x. The sign is positive exactly above 50% utilization on our chosen interval. A simple threshold duplicates the decision at zero cutoff. Two invented examples establish the arithmetic and give no estimate of performance on future funding days.</p>
+<h2>Try it yourself</h2>
+<p>At one third utilization, what are the two similarities and the score with λ = 1?</p>
+<details><summary>Check your answer</summary><p>They are ¾ and ¼. The score is −(½)(¾) + (½)(¼) = −¼. The zero-cutoff rule leaves this example unflagged.</p></details>
+</div>
+<p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/quantum-machine-learning/quantum-kernel-methods">IBM Quantum Learning · Quantum kernel methods</a></p>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="29.html">← Lesson 48</a>
+<a rel="next" href="30.html">Lesson 50 →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

@@ -32,6 +32,9 @@
     <span>Block 3 · Biostatistics core</span>
   </div>
 
+  <p>Two clinics report twelve events each. One followed people for 600 person-years and the other for 1,200. For every 100 years of observation that is two events in the first clinic and one in the second.</p>
+  <p>A fair model should expect twice the count if we double the observation time without changing how often events occur. Make that scaling automatic before estimating differences between clinics.</p>
+
   <div class="callout key">
     <div class="callout-title">The point</div>
     <p>You already know GLM theory. What health data adds is a set of choices that reviewers check: which <strong>measure</strong> you report (risk ratio, odds ratio, rate ratio), whether rates carry <strong>person-time</strong> as an offset, whether the variance is honest (<strong>overdispersion</strong>, robust standard errors), and whether the model fits. Project 3 needs all of them: cardiovascular deaths per person-year by sodium-to-potassium ratio, and prevalence ratios for common outcomes such as hypertension.</p>
@@ -57,13 +60,11 @@
     <h2>1. Start from the measure you want to report</h2>
     <p class="point">Pick the family and link from the effect measure your readers need, then check the variance; never let the software default pick your measure.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>A GLM has two choices to make. The <strong>link</strong> sets the scale on which covariates add up, so it fixes what an exponentiated coefficient means: a log link gives ratios of means (risk, rate or prevalence ratios), a logit link gives odds ratios, an identity link gives differences. The <strong>family</strong> sets how the variance grows with the mean, which drives the standard errors.</p>
       <p>Put simply, the link decides the answer’s meaning and the variance decides its honesty. You can get a correct point estimate with the wrong family (Poisson for a binary outcome) as long as you repair the variance with robust standard errors (section 6).</p>
       <p>So in a methods section, look for three things stated plainly: family, link and how standard errors were computed. If the paper reports “relative risk” from a logistic model, the words and the model disagree.</p>
     </div>
-    </details>
 
     <div class="table-wrap">
       <table>
@@ -189,13 +190,11 @@
     <h2>2. Binary outcomes: risk ratios, not odds ratios</h2>
     <p class="point">For common outcomes the odds ratio sits further from 1 than the risk ratio, and readers will read it as a risk ratio; fit a model that reports the risk ratio directly.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>There are two ways to get risk (or prevalence) ratios with covariates. <strong>Log-binomial</strong> uses the binomial family with a log link; it is exact but often fails to converge, because fitted risks must stay below 1. <strong>Modified Poisson</strong> uses the Poisson family and log link on the 0/1 outcome, with robust standard errors (Zou 2004). The Poisson variance is wrong for binary data, but the coefficients are consistent and the sandwich fixes the standard errors.</p>
       <p>You need them because the outcomes in Project 3 and most survey analyses are common: hypertension, obesity, diabetes in older adults, statin use. If the outcome is under about 10% in every group, OR and RR are close and logistic is fine. Above that, expect the OR to exaggerate. An OR of 2.0 with a baseline risk of 30% is an RR of about 1.5, and Lecture 2.1 showed an OR of about 0.6 that was really an RR of about 0.93.</p>
       <p>That’s why switching from logistic to modified Poisson pulls estimates towards 1 for common outcomes. It is not a loss of effect; it is the effect stated on the scale people actually read.</p>
     </div>
-    </details>
 
 <pre><code>library(sandwich); library(lmtest)
 # Prevalence ratio of hypertension by Na/K ratio quartile
@@ -221,7 +220,6 @@ exp(cbind(PR = coef(m_rr), ci))                           # prevalence ratios</c
     <h2>3. Rates: Poisson with a person-time offset</h2>
     <p class="point">A count means nothing until you divide it by the person-time that produced it; the offset does that division inside the model.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>An <strong>offset</strong> is a covariate with its coefficient fixed at 1. With log person-time as the offset, the model describes the log <em>rate</em>, and each exponentiated coefficient is a <strong>rate ratio</strong>:
         \[ \log \mathbb{E}[\text{events}] = \log(\text{person-time}) + \beta_0 + \beta_1 x \]</p>
@@ -229,7 +227,6 @@ exp(cbind(PR = coef(m_rr), ci))                           # prevalence ratios</c
       <p>Poisson regression on individual follow-up gives the same estimates as on data collapsed into covariate cells with summed events and person-years, so large cohorts can be aggregated.</p>
       <p>Adding the offset changes a coefficient by exactly the extent to which person-time differs between the groups it compares. So if adding it barely moves anything, the groups had similar person-time.</p>
     </div>
-    </details>
 
     <div class="widget" data-widget="offset-demo">
       <div class="widget-title">Why rates need person-time</div>
@@ -253,13 +250,11 @@ exp(cbind(PR = coef(m_rr), ci))                           # prevalence ratios</c
     <h2>4. Overdispersion</h2>
     <p class="point">Real health counts are usually more variable than Poisson allows; ignore that and every interval is too narrow.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Poisson assumes the variance equals the mean. <strong>Overdispersion</strong> means the variance is larger, usually because units differ in ways the model does not capture (unmeasured risk, clustering, outbreaks). The coefficients stay roughly right, but the standard errors are too small. Confidence intervals that should cover the truth 95% of the time may cover it 70% of the time, and spurious “significant” differences between regions or hospitals follow.</p>
       <p>The check is the <strong>dispersion statistic</strong>, Pearson χ² divided by residual degrees of freedom, which should be near 1. At 2, Poisson standard errors are about \(\sqrt{2} \approx 1.4\) times too small. Values well above 2 are common for counts by hospital, region or day.</p>
       <p>Moving from Poisson to negative binomial usually leaves rate ratios similar and widens intervals. If the rate ratios move a lot, the two models weight units differently and the mean model may be wrong (section 7).</p>
     </div>
-    </details>
 
     <div class="table-wrap">
       <table>
@@ -282,9 +277,9 @@ exp(cbind(PR = coef(m_rr), ci))                           # prevalence ratios</c
       <p>Treating negative binomial as a cure for a bad model. Overdispersion is often a symptom: a missing confounder, a missing time trend, or clustering. Look at residuals against covariates and time before reaching for a new family.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>Raindrops on paving stones land at random: Poisson. Drips from trees land in clumps under each tree: overdispersed. Counting more stones under the same few trees doesn’t make your estimate as precise as it would be with scattered rain.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -292,12 +287,10 @@ exp(cbind(PR = coef(m_rr), ci))                           # prevalence ratios</c
     <h2>5. Too many zeros</h2>
     <p class="point">Many zeros are not the same as too many zeros; reach for zero-inflated models only when a separate process makes some people unable to have any events.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p><strong>Zero-inflated</strong> models mix a “never” group (structural zeros) with a count model. <strong>Hurdle</strong> models split the question into “any events?” (logistic) and “how many, if any?” (truncated count).</p>
       <p>Lots of zeros alone don’t justify either. A low-mean Poisson or a negative binomial already produces lots of zeros, and zero-inflated models add parameters that are hard to interpret and easy to overfit. So compare observed zeros with the zeros the negative binomial predicts (section 7). If they match, stop. If not, and there is a clear structural reason, a hurdle model is usually easier to explain.</p>
     </div>
-    </details>
 
     <div class="callout example">
       <div class="callout-title">Example</div>
@@ -315,22 +308,20 @@ exp(cbind(PR = coef(m_rr), ci))                           # prevalence ratios</c
     <h2>6. Robust (sandwich) standard errors</h2>
     <p class="point">Sandwich standard errors protect your intervals when the variance model is wrong; they do nothing for coefficients that are biased.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>The sandwich estimator measures the spread of the estimates from the residuals themselves rather than from the family’s variance formula. The <strong>cluster-robust</strong> version adds up residuals within clusters (clinic, household, person with repeated visits), allowing correlation inside each one.</p>
       <p>It turns up everywhere. It makes modified Poisson valid, it is an alternative to quasi-Poisson for overdispersion, and it is the engine of GEE (Lecture 3.8) and of design-based survey variance (Lecture 3.4).</p>
       <p>Comparing it with the model-based SEs is a diagnostic in itself. If they agree, the variance model was fine. If robust SEs are much larger, there is overdispersion or clustering; trust the robust ones and ask why. Robust SEs twice the model-based ones mean the model-based intervals were half as wide as they should be, so the “significant” findings need re-checking.</p>
     </div>
-    </details>
 
     <div class="callout trap">
       <div class="callout-title">Trap</div>
       <p>Two over-claims. “Robust SEs make the model robust”: they do not fix a wrong mean model, an omitted confounder or a missing offset. And “cluster-robust always works”: with few clusters (a few dozen or fewer) it underestimates the variance; use small-sample corrections (Lecture 3.8).</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>A sandwich SE is a speedometer that measures speed from the road passing by, not from what the engine manual says. It tells you honestly how fast you are going; it doesn’t tell you whether you are on the right road.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -338,13 +329,11 @@ exp(cbind(PR = coef(m_rr), ci))                           # prevalence ratios</c
     <h2>7. Checking fit and reporting</h2>
     <p class="point">Check three things before you report a count model: dispersion, residual patterns, and whether the model reproduces the observed counts, zeros included.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Three checks cover most count models. <strong>Dispersion</strong>: Pearson χ²/df near 1. <strong>Residuals</strong>: Pearson or deviance residuals are hard to read for small counts, but <em>randomised quantile residuals</em> (the DHARMa package simulates them) should look uniform if the model is right. <strong>Observed vs expected counts</strong>: a rootogram or a simple table of how many 0s, 1s, 2s the model predicts.</p>
       <p>Poisson and negative binomial can be compared by AIC (quasi-Poisson has no likelihood). A curve in residuals against a covariate means a non-linear effect (try a spline); a trend against time means a missing time term.</p>
       <p>These checks also answer reviewers, who ask how you handled overdispersion and why you chose the family. A short fit paragraph in the methods, with a residual plot in the supplement, pre-empts most of those comments.</p>
     </div>
-    </details>
 
 <pre><code>library(MASS); library(DHARMa)
 # Cardiovascular deaths per person-year, by Na/K ratio quartile

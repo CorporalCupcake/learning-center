@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How can a late arrival check yesterday’s record? · Blockchain, Cryptocurrency &amp; Stablecoins</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="blockchain-crypto-stablecoins"></script>
+<header><a href="index.html">Blockchain, Cryptocurrency &amp; Stablecoins</a></header>
+<main>
+<article>
+<p class="meta">Unit 2 · From a pending payment to a shared history / Lesson 07 of 41</p>
+<h1>How can a late arrival check yesterday’s record?</h1>
+<p class="intro">East sends a new participant a page of transfers. West sends a page with the same page number but a different first payment. The new participant needs to identify the exact page that later entries relied on.</p>
+<div class="reading">
+<h2>Give each page a reproducible label</h2>
+<p>Imagine a public calculation that reads a file and returns a short fixed-length label. The same bytes always give the same result. Even a tiny edit will ordinarily give a very different result. Anyone can repeat the calculation. This is a <strong>hash</strong>. We will use invented labels like H40 in place of real outputs.</p>
+<p>A label helps identify exact content. It cannot tell you that the courier really delivered the parcel. It also cannot hide information that was published in the file.</p>
+<h2>Put the previous label inside the next page</h2>
+<table><thead><tr><th scope="col">Page</th><th scope="col">Previous label inside page</th><th scope="col">Ordered contents</th><th scope="col">Page label</th></tr></thead><tbody>
+<tr><td>40</td><td>H39</td><td>Opening record</td><td>H40</td></tr>
+<tr><td>41</td><td>H40</td><td>Courier gets 6</td><td>H41</td></tr>
+<tr><td>42</td><td>H41</td><td>Courier returns 2</td><td>H42</td></tr>
+</tbody></table>
+<p>Each ordered batch and its identifying information form a <strong>block</strong>. Its compact summary, the <strong>header</strong>, includes a reference to the preceding block. In Bitcoin the header also includes a summary of the ordered transactions. This linked record is a <strong>blockchain</strong>. A distributed ledger can organise records in other ways.</p>
+<p>Replace the courier payment on 41 with a warehouse payment. The new summary changes the header and its label, say to J41. Page 42 still points to H41. It belongs to the other history. A node can detect the mismatch and can also check whether the courier actually had two to return.</p>
+<h2>How can a short header cover many entries?</h2>
+<p>Take four receipts A, B, C and D. Give each a hash. Combine the first two labels in order and hash that pair. Do the same for the last two. Finally hash the two pair labels together. The result is a <strong>Merkle root</strong>. To check C against that root you can use C, D’s label and the first pair’s label, with their positions.</p>
+<p>That check connects C to a particular summary. A full node still checks spending rules. And if East and West both produce internally consistent pages extending 40, the labels distinguish them without telling us which one to follow.</p>
+<h2>How do the copies come back together?</h2>
+<p>Suppose East and West both apply the same rule and, once they have seen the later pages, both settle on H41. A newcomer following the same rules can reach that result too. This process of converging on one accepted history among valid alternatives is <strong>consensus</strong>. Validation rules exclude impermissible payments. Consensus rules resolve ordering when several admissible histories compete.</p>
+</div>
+<h2>Try it yourself</h2>
+<p>One page lists the same four receipts in reverse order. The ending balances happen to match. Should its header have the same transaction summary?</p>
+<details><summary>Check your answer</summary><p>Expect a different root because the pairs and positions changed. Ordering matters whenever one payment depends on an earlier receipt. The next question is how participants choose among valid competing histories.</p></details>
+<details class="source-notes"><summary>Sources and further reading</summary>
+<ul class="sources">
+<li><a href="https://developer.bitcoin.org/devguide/block_chain.html">Bitcoin Developer Guide · Blocks, consensus and the Merkle tree</a></li>
+<li><a href="https://ocw.mit.edu/courses/15-s12-blockchain-and-money-fall-2018/pages/calendar/">MIT Blockchain and Money</a></li>
+</ul>
+</details>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="nodes-and-validation.html">← 06 · What if two payments need the same money?</a>
+<a href="index.html#unit-2">Unit 2 outline</a>
+<a rel="next" href="bitcoin-and-ethereum.html">08 · Where does the change go when you spend bitcoin? →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

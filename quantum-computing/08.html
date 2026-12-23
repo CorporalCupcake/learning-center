@@ -11,7 +11,7 @@
 <header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
 <main>
 <article>
-<p class="meta">Unit 4 · Registers and quantum information / Lesson 20 of 56</p>
+<p class="meta">Unit 4 · Registers and quantum information / Lesson 23 of 71</p>
 <h1>How can one wire decide whether another flips?</h1>
 <p class="intro">Start with 00. Apply H on the left. You now have equal amplitudes for 00 and 10. Flip the right bit only in the second branch. The possible readings become 00 and 11.</p>
 <div class="reading">
@@ -24,8 +24,16 @@
 <tr><td>11</td><td>10</td></tr>
 </tbody></table>
 <p>Write the rule as (a,b) → (a,b ⊕ a). The ⊕ adds bits and keeps the remainder after division by two.</p>
+<h2>Draw the schedule</h2>
+<pre aria-label="Left wire passes through H and then controls a flip on the right wire">left   |0⟩ ── H ── ● ──
+                   │
+right  |0⟩ ─────── ⊕ ──</pre>
+<p>The dot and cross share a column because they describe one two-wire operation. A circuit line tracks a physical or logical qubit over time. The vertical connector tells you which wires interact. No detector sits on the dot.</p>
+<p>Change the starting target to 1. H on the left now gives (|01⟩ + |11⟩)/√2. The 01 contribution stays put. The 11 contribution moves to 10. You now get opposite bits every time. A second CNOT restores both original contributions because adding the same control bit twice gives zero modulo two.</p>
 <h2>How many steps take time?</h2>
 <p>Read the circuit from left to right. H and CNOT both need the left wire, so they take two layers. Gates on separate wires can share a layer in an ideal schedule. The number of layers is the circuit’s <strong>depth</strong>.</p>
+<h2>Check what the gate can copy</h2>
+<p>With a blank target, inputs 0 and 1 become 00 and 11. A genuine second copy of |+⟩ would give |+⟩ ⊗ |+⟩ with four nonzero amplitudes. Our circuit gives only two. In fact any linear device that copies those two basis inputs with the same blank and no other change must send their superposition to the sum of those outputs. It cannot also copy every unknown state. This is the core of the <strong>no-cloning theorem</strong>.</p>
 <h2>Try it yourself</h2>
 <p>Starting from any two-wire state, apply H on the left and X on the right, then CNOT. What is the gate count and ideal depth?</p>
 <details><summary>Check your answer</summary><p>The gate count is three. The first two use different wires and can share a layer, so the depth is two. Real timing can depend on which physical gates are available.</p></details>
@@ -33,6 +41,10 @@
 
 <details><summary>What happens if CNOT runs before H on 00?</summary><p>The initial control is zero, so CNOT leaves 00 unchanged. The final terms are 00 and 10. Reversing the order destroys the intended correlation.</p></details>
 
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="07.html">← Lesson 22</a>
+<a rel="next" href="09.html">Lesson 24 →</a>
+</nav></footer>
 </article>
 </main>
 </body>

@@ -1,10 +1,10 @@
 # What are 300 extra square feet worth?
 
-A 1,000-square-foot home sells for $300,000 and a 2,000-square-foot home for $400,000. Halfway between them, Oak’s listed 1,500 square feet suggests $350,000.
+The agent calls back. Oak’s listing left out 300 square feet. To decide whether that explains the gap, find two similar sales. One buyer paid $300,000 for 1,000 square feet and another paid $400,000 for 2,000. If each extra foot adds the same amount, the listed 1,500 square feet puts Oak halfway between them at $350,000.
 
 ## Where did the $30,000 come from?
 
-The extra 1,000 square feet bought $100,000. That’s $100 per square foot, the line’s **slope**. The agent confirms 300 extra square feet. Add $30,000. Oak’s estimate rises to $380,000. Its $30,000 gap still beats Pine’s $20,000.
+The price difference is $100,000 across 1,000 extra square feet. That’s $100 per square foot, the line’s **slope**. The agent confirms 300 extra square feet. Add $30,000. Oak’s estimate rises to $380,000. Its $30,000 gap still beats Pine’s $20,000.
 
 `estimate = $300,000 + $100 × (square feet − 1,000)`
 
@@ -30,7 +30,7 @@ Like Oak, the third home is near the station. Suppose that adds $30,000. Write O
 
 The starting $200,000 is the **intercept**. Oak’s ordered inputs form a **feature vector**. Multiplying matching entries by weights and adding gives a **dot product**. Stack homes into a **matrix** to repeat the calculation.
 
-Pine would now get the call. But one new kitchen could also explain that sale. Check more homes.
+Oak’s estimate now matches its asking price exactly. Pine still has a $20,000 gap, so Pine gets the call. But one new kitchen could also explain that sale. Check more homes.
 
 ## Could we ask a question instead?
 

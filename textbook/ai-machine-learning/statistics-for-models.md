@@ -12,7 +12,7 @@ On one home the line misses by $40,000 and the forest by $25,000. Record a $15,0
 
 ## Why divide by ten?
 
-Suppose savings average $10,000 with a typical spread, or **standard deviation**, of $30,000. For 100 independent sales of equal variance, the average has one hundredth the variance. Its spread is therefore one tenth as large.
+Suppose savings average $10,000 with a typical spread, or **standard deviation**, of $30,000. Imagine drawing a fresh group of 100 sales and computing the average again. Individual surprises can partly cancel. For independent sales with the same spread, adding 100 of them multiplies the squared spread (the **variance**) by 100. Dividing that sum by 100 to get an average divides its variance by 100². That leaves 1/100 of the original variance, or 1/10 of the spread.
 
 `$30,000 ÷ √100 = $3,000`
 

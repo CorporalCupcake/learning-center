@@ -32,6 +32,9 @@
     <span>Block 4 · Causal inference and policy evaluation</span>
   </div>
 
+  <p>On 1 January a clinic lists 100 eligible people. In March an analyst divides them into those who enrolled by March and everyone else, then starts counting outcomes from January. Anyone who died in February had less chance to join.</p>
+  <p>Imagine assigning the strategies on 1 January. Write down who was eligible, when each strategy began and which outcomes would count. Then see how closely the records can reproduce that comparison.</p>
+
   <div class="callout key">
     <div class="callout-title">The point</div>
     <p>Before analysing observational data, write the protocol of the randomised trial you would run if you could, then copy it as closely as the data allow. This does not remove confounding, but it removes the <strong>self-inflicted</strong> biases (immortal time, prevalent users, eligibility defined by the future) that come from starting the clock at the wrong moment. Most famous observational–trial disagreements trace back to those design errors rather than to the statistics. Project 5A is built on this frame: the protocol table in section 2 is a draft of its methods section.</p>
@@ -57,22 +60,20 @@
     <h2>1. Ask the trial question first</h2>
     <p class="point">A target trial is the hypothetical randomised trial that would answer your question; emulating it forces you to say exactly which intervention, in whom, from when.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Target trial emulation has two steps (Hernán and Robins, 2016). First, specify the <strong>target trial</strong>: the protocol of a pragmatic randomised trial you would ideally run. Second, <strong>emulate</strong> it: apply each component to observational data, and note every place the emulation falls short.</p>
       <p>The protocol forces a vague question to become a causal one. “Does anticoagulation help AF patients in the ICU?” is not yet causal. “Does starting therapeutic anticoagulation within 48 hours of new-onset AF, compared with not starting it, change 90-day death and stroke in ICU patients without contraindications?” is. The sharper version tells you who to include, when the clock starts, and what to compare; the vague version lets the data decide those things by accident.</p>
       <p>So in a paper, look for an explicit protocol table with both columns, target and emulation. If the authors cannot name time zero or the treatment strategies, they have not emulated a trial, whatever the title says. And because the strategies define the question, changing them (start within 24 versus 72 hours, or therapeutic versus any dose) changes the answer. Different emulations of “the same” drug question can disagree simply because they emulate different trials.</p>
     </div>
-    </details>
 
     <div class="callout trap">
       <div class="callout-title">Trap</div>
       <p>Thinking the target trial must be feasible or ethical. It only has to be well defined. You will never randomise ICU patients to have AF, but you can imagine randomising those who develop it to two anticoagulation strategies. If you cannot even imagine the trial (randomising sex, or “obesity”), the question needs rewriting as an intervention.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>Writing the recipe before shopping. Walk into the market without one and you come home with whatever was on offer, then call it dinner. The recipe makes clear what you need, and what substitutions you made.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -80,12 +81,10 @@
     <h2>2. The protocol, component by component</h2>
     <p class="point">Seven components define the trial; each one becomes a column entry for the emulation, and the gaps between the two columns are your limitations section.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>The protocol has seven components: eligibility criteria, treatment strategies, assignment procedure, follow-up (starting at time zero), outcome, causal contrast, and analysis plan. Time zero is part of follow-up but deserves its own row, because it is where most errors happen.</p>
       <p>Each component maps to a specific bias if done wrong. Eligibility that uses future information gives selection bias; strategies defined by what happened later give immortal time; no confounder adjustment leaves confounding; an outcome ascertained differently by arm gives information bias. That’s why a good emulation column is concrete: which codes, which table, which time window. “Patients on anticoagulants” is not a strategy; “therapeutic-dose heparin infusion or a therapeutic dose of a direct oral anticoagulant started within 48 hours of time zero” is.</p>
     </div>
-    </details>
 
     <div class="table-wrap">
       <table>
@@ -119,14 +118,12 @@
     <h2>3. Eligibility, assignment and time zero must coincide</h2>
     <p class="point">In a trial, a patient becomes eligible, is assigned and starts follow-up at the same moment; an emulation that separates these three creates bias before any model is fitted.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Three moments must line up. <strong>Eligibility</strong> is when the person meets the criteria, <strong>assignment</strong> is when their strategy is fixed, and <strong>time zero</strong> is when outcome counting starts.</p>
       <p>Each misalignment has its own bias. If follow-up starts before assignment, the treated must survive until treatment to be called treated: <strong>immortal time</strong> (Lecture 2.2). If follow-up starts after assignment, you study <strong>prevalent users</strong>, who survived the early period of treatment while early failures have gone (Lecture 2.16). If eligibility uses information from after time zero (“had at least two days of ICU stay”), you select on the future.</p>
       <p>So for any observational treatment study, ask: at the moment the clock starts, could I have known who is eligible and which group each person is in? If the answer needs information from later, there is a time-related bias. Hernán and colleagues (2016) showed that many classic biases are of this kind and disappear once the target trial is specified.</p>
       <p>The size of the bias can be large. A hazard ratio that moves from 0.6 to 1.0 when you realign time zero was mostly bias. The shift grows with the delay to treatment and with early mortality, which is why the ICU, with high early death rates and staggered treatment starts, is a dangerous setting.</p>
     </div>
-    </details>
 
     <figure class="diagram">
       <div class="diagram-title">Diagram · Aligned and misaligned starts</div>
@@ -181,13 +178,11 @@
     <h2>4. Grace periods and clone–censor–weight</h2>
     <p class="point">When a strategy allows treatment to start any time within a window, people are compatible with both strategies at time zero; cloning them, censoring each clone when it deviates and weighting for that censoring keeps time zero aligned.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Real trials and real clinicians allow a window in which a strategy may begin, called the <strong>grace period</strong> (here 48 hours). At time zero, nobody’s strategy is yet revealed, so you <strong>clone</strong> each patient into both arms. You then <strong>censor</strong> a clone when its data stop matching its strategy: a “start within 48 h” clone not started by 48 h, or a “no start” clone that starts within 48 h. Finally you <strong>weight</strong> the remaining clones by the inverse probability of staying uncensored, given measured prognostic factors.</p>
       <p>This solves immortal time without throwing away the early deaths. A patient who dies at 20 hours without treatment is consistent with both strategies, so counts as an event in both. But the censoring is artificial and depends on prognosis (sicker patients are less often started), so without the weights it creates selection bias of its own.</p>
       <p>When you read such a paper, check that it says what happened to deaths during the grace period, how censoring weights were modelled (with time-varying covariates such as SOFA), how extreme the weights got, and that confidence intervals come from a bootstrap, because each person appears twice. Compare the unweighted and weighted clone analyses too. If they differ a lot, censoring was strongly related to prognosis, and the answer now leans heavily on the censoring model. A longer grace period means more censoring and more weight on that model.</p>
     </div>
-    </details>
 
     <div class="widget" data-widget="time-zero">
       <div class="widget-title">Start the clock four ways</div>
@@ -224,13 +219,11 @@ clones &lt;- bind_rows(arm1, arm0)
     <h2>5. Sequential trials</h2>
     <p class="point">When people become eligible again and again (every day without treatment, every clinic visit), emulate a new trial at each eligible moment and pool them.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Sequential trials start a trial at each time point (each hour block, day or month). Each one includes everyone eligible at that moment, classifies them as initiating or not, and follows them. A person not treated today may be a non-initiator in today’s trial and an initiator in next week’s. You then pool the trials, adjusting for the trial start time.</p>
       <p>This uses all the data without picking one arbitrary eligible moment per person, and it handles questions like “start now versus wait” naturally. Danaei and colleagues (2013) emulated sequential trials of statin initiation for primary prevention in UK primary-care records. Initiators against non-initiators gave a coronary heart disease HR of 0.89 (95% CI 0.73–1.09), whereas a conventional current-versus-never-user comparison gave 1.31, a reversal they attributed to confounding.</p>
       <p>Because the same person appears in many trials, use robust or bootstrap standard errors. Check how many trials contribute and whether the effect varies by trial start (for example by time since AF onset).</p>
     </div>
-    </details>
 
     <div class="callout trap">
       <div class="callout-title">Trap</div>
@@ -243,17 +236,15 @@ clones &lt;- bind_rows(arm1, arm0)
     <h2>6. Intention-to-treat and per-protocol analogues</h2>
     <p class="point">Observational data have no randomisation record, so the intention-to-treat effect becomes “initiating versus not”, and the per-protocol effect needs adherence handled with weights.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>The <strong>ITT analogue</strong> compares people by the strategy they began at time zero, whatever they did later. The <strong>per-protocol analogue</strong> compares people as if they had followed their strategy throughout: censor at deviation, and weight by the inverse probability of continuing to adhere, given time-varying factors.</p>
       <p>Clinicians and patients usually want the per-protocol answer (“what if I take it as intended?”). But stopping is often driven by prognosis (bleeding, a procedure, deterioration), so naive censoring at stopping is biased, and the weights must capture why people deviate. Note also that when strategies have a grace period, an ITT analogue is not well defined, because treatment is not decided at time zero; clone–censor–weight is a per-protocol design. Say this plainly rather than labelling the result “ITT”.</p>
       <p>A gap between the two is informative. An ITT-analogue risk ratio of 0.95 alongside a per-protocol one of 0.80 suggests that many stopped or switched, diluting the effect. Before believing the larger effect, look at the adherence weights: if they are extreme, the per-protocol estimate is fragile.</p>
     </div>
-    </details>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>A gym membership. ITT asks what buying the membership does for your fitness; per-protocol asks what going three times a week does. The second is the more interesting question, but the people who keep going differ from those who quit.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -261,13 +252,11 @@ clones &lt;- bind_rows(arm1, arm0)
     <h2>7. What emulation cannot fix, and how to report it</h2>
     <p class="point">Target trial emulation fixes design errors; it does nothing for unmeasured confounding, poorly measured treatments or outcomes, or missing overlap.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>The emulation’s assignment row is an assumption: no unmeasured confounding given the baseline covariates. In the ICU, the doctor’s judgement of bleeding risk and frailty drives anticoagulation and is only partly in the record. Treatment and outcome misclassification (dose category, stroke codes) and positivity (Lecture 4.4) remain too.</p>
       <p>So a clean protocol table can make a confounded study look trial-like. Reviewers now expect the emulation label to come with a frank list of where the emulation departs from the trial, and with quantitative bias analysis.</p>
       <p>A few tools help you judge how much to trust it. Benchmarks: if your emulation of a question already answered by a trial reproduces the trial result, trust in the new question rises (Lecture 5.9). Negative-control outcomes, which the treatment cannot plausibly affect, detect residual confounding. E-values (Lecture 2.13) say how strong an unmeasured confounder would need to be. An E-value of 1.3 for your main result means quite modest unmeasured confounding by indication could explain it; 3 would take a strong confounder. In the ICU, with judgement-driven prescribing, even large E-values should be argued, not assumed.</p>
     </div>
-    </details>
 
     <div class="callout key">
       <div class="callout-title">Reporting: the TARGET guideline</div>

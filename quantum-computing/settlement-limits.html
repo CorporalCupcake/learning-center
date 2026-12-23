@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What if the cheapest payment order breaks a deadline? · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 10 · Testing a quantum banking claim / Lesson 67 of 71</p>
+<h1>What if the cheapest payment order breaks a deadline?</h1>
+<p class="intro">Keep the three instructions. A can open with at most 2 million, B with 7 and C with 6. Now BC must settle first. The earlier 8 million schedules both start with a different payment. Can the queue still clear?</p>
+<div class="reading">
+<h2>Remove impossible choices before searching</h2>
+<p>With BC fixed first, only two sequences remain. BC then AB needs A to supply all 8 before receiving anything. Its cap is 2, so reject it. BC then CA then AB allows C to reuse 6 of its receipt. A adds 2 to the incoming 6. The opening vector is (2,7,0) and the total is 9.</p>
+<p>An extra million in the opening total is the price of this deadline in the toy model. A solver reporting 8 has either ignored a constraint or used different assumptions about credit or timing.</p>
+<h2>Write the restrictions so a solver can check them</h2>
+<p>Let xᵢₜ be one when instruction i occupies slot t. Each instruction must appear once and each slot must hold exactly one instruction. Fix x for BC in slot 1 to one. Give bank j an opening amount Lⱼ between zero and its cap. Each instruction contributes a signed flow Fⱼᵢ to that bank, positive for receipts and negative for payments.</p>
+<div class="example"><p>For each bank and each slot t require Lⱼ + Σ Fⱼᵢ xᵢₛ ≥ 0, summing over all instructions i and slots s up to t. Minimize the sum of Lⱼ across banks.</p></div>
+<p>For A through slot two the test is Lₐ + 6 times the CA indicators so far − 8 times the AB indicators so far. In the valid order this is 2 + 6 = 8. In the rejected order it is 2 − 8 = −6. Testing only closing balances misses this breach.</p>
+<h2>What would a binary sampler pay for?</h2>
+<p>One way to enforce the row rule is to add a multiple of (sum of row bits − 1)² for each payment. Repeat for columns. A nonnegative balance inequality needs a bounded amount for unused balance or an external calculation. With BC fixed, a single remaining choice bit can instead select the order of AB and CA. Score both classically before considering a device.</p>
+<p>If incoming funds are delayed for a slot, the immediate-reuse rule fails. Replay with timestamped availability and check every participant separately. In a pilot the operator must also have authority over the instructions it reorders.</p>
+<h2>Try it yourself</h2>
+<p>Suppose B can open with at most 6 million, with BC still first and no credit line. What should a solver return?</p>
+<details><summary>Check your answer</summary><p>No feasible schedule. B needs 7 before any receipt can arrive. Relaxing the priority or adding credit changes the problem and must be reported explicitly.</p></details>
+</div>
+<p class="meta">Further reading · <a href="https://www.bis.org/publications/201304-standards-monitoring-tools-intraday-liquidity-management">Basel Committee · Intraday liquidity monitoring</a></p>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="settlement-order.html">← Lesson 66</a>
+<a rel="next" href="time-to-solution.html">Lesson 68 →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

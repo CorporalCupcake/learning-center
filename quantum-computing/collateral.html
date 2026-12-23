@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which securities can cover a cash need at the lowest cost? · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 9 · Finance on quantum hardware / Lesson 61 of 71</p>
+<h1>Which securities can cover a cash need at the lowest cost?</h1>
+<p class="intro">A fictional treasury desk must raise at least SAR 9 million for one day. It can pledge whole lots of three securities. The lender credits only part of each market value. The desk wants the lowest total daily cost while keeping a reserve lot available.</p>
+<div class="reading">
+<h2>Convert prices to usable amounts</h2>
+<p>A is worth 6 million and loses 10% for lending purposes. B is worth 5 million and loses 20%. C is worth 4 million and loses 5%. The deduction is called a <strong>haircut</strong>. Multiply each market value by one minus its haircut. The credited amounts are 5.4, 4.0 and 3.8 million. Assume daily costs of SAR 400, 250 and 180 respectively, including the value of alternative uses.</p>
+<table><thead><tr><th>Lots pledged</th><th>Credit in millions</th><th>Daily cost</th><th>Decision</th></tr></thead><tbody><tr><td>A and B</td><td>9.4</td><td>650</td><td>Eligible</td></tr><tr><td>A and C</td><td>9.2</td><td>580</td><td>Eligible</td></tr><tr><td>B and C</td><td>7.8</td><td>430</td><td>Short by 1.2</td></tr><tr><td>All three</td><td>13.2</td><td>830</td><td>No reserve</td></tr></tbody></table>
+<p>No single lot can raise 9. Among valid pairs, A and C save 70 relative to A and B. This tiny enumeration is an exact reference for any candidate solver.</p>
+<h2>Build two equivalent formulations</h2>
+<p>Use bits a,b,c. A mixed-integer solver minimizes 400a + 250b + 180c subject to 54a + 40b + 38c ≥ 90 and a + b + c ≤ 2. The amounts now use tenths of a million. Since all single lots fail here, every feasible answer uses exactly two. That observation lets this instance replace the second inequality by an equality.</p>
+<p>For a binary energy model add P(a+b+c−2)² and P(54a+40b+38c−90−s)². The excess s is nonnegative. Among pairs the largest excess is four units. Three bits encoding 1, 2 and 4 units suffice. For A and C choose s = 2. For B and C the excess would have to be negative, so no bit setting erases the penalty.</p>
+<p>A conservative P = 1,000 exceeds the entire unpenalized cost range. Every violation is at least one integer unit. This guarantees the desired minimum in exact arithmetic but produces very large coefficients after expansion. Compare a direct constrained solver before adding bits or accepting reduced precision.</p>
+<h2>Stress the decision</h2>
+<p>If C’s haircut rises to 15%, it contributes 3.4 and A plus C drops to 8.8. Switch to A and B if both are eligible and can settle on time. Recheck unrounded prices, legal eligibility, settlement location and any prior pledges before treating a sampled string as usable. These invented terms illustrate a calculation. An actual facility supplies its own rules.</p>
+<h2>Try it yourself</h2>
+<p>If the cash target becomes 9.3 million under the original haircuts, which pair is usable and what is the extra cost?</p>
+<details><summary>Check your answer</summary><p>Only A and B reach 9.3. They leave 0.1 million above target and cost 650, an increase of 70. Recalculate the slack bounds whenever the target changes.</p></details>
+</div>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="binary-choices.html">← Lesson 60</a>
+<a rel="next" href="quantum-benchmarks.html">Lesson 62 →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

@@ -22,4 +22,6 @@ If both groups compete for the last slot, consider assigning whole markets and m
 
 ## Why ever show a less promising home?
 
-Try a new home to learn, or show a favourite to win a click. That’s **exploration versus exploitation**. A **bandit** learns from immediate rewards. If bookings change tomorrow’s options, **reinforcement learning** can learn a policy across changing states. Compare with simply reserving some slots.
+Show only Pine and you never find out whether Oak’s low score was bad luck. Reserve one slot in ten for less familiar homes and you learn more, at the possible cost of bookings today. One in ten is a choice you can test. This tension is the **exploration–exploitation trade-off**.
+
+A **bandit** learns from the immediate reward on the home you showed. Now suppose booking the last slot blocks a more valuable viewing tomorrow. The decision changes what you can do next. **Reinforcement learning** can learn a rule for choosing actions across these changing states. Compare its long-run results with a simple reservation policy.

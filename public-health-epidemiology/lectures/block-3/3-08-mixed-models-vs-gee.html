@@ -32,6 +32,9 @@
     <span>Block 3 · Biostatistics core</span>
   </div>
 
+  <p>One clinic measures ten people once. Another measures one person ten times. Both send ten rows. Only the first tells us how much ten different people vary.</p>
+  <p>Repeated observations still help us see change within one person. Decide whether you need a population average or a prediction for a particular person before choosing how to use that dependence.</p>
+
   <div class="callout key">
     <div class="callout-title">The point</div>
     <p>Health data come in clumps: visits within patients, patients within clinics, clinics within regions. Observations in a clump resemble each other, so treating them as independent gives you false precision. Mixed models and GEE both fix this, but they answer <strong>different questions</strong>. A mixed model describes what happens to an individual (or a hospital); GEE describes what happens to the population on average. For a logistic model those two numbers differ, and both are correct. This lecture is about choosing between them before you fit anything.</p>
@@ -57,13 +60,11 @@
     <h2>1. Why clustering matters</h2>
     <p class="point">Twenty measurements from one patient are not twenty patients’ worth of information; ignore that and your standard errors shrink for no reason.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Data are <em>clustered</em> when observations share a unit that makes them alike: repeated visits of one person (longitudinal data), patients of one clinic, residents of one district. The <em>intraclass correlation</em> (ICC) measures how alike: the share of total variance that lies between clusters. ICC 0 means the cluster tells you nothing; ICC 1 means everyone in a cluster is identical.</p>
       <p>Typical values depend on the cluster. For patients within the same practice, ICCs are usually small: across 31 primary care studies the median was 0.01 (Adams et al. 2004). For repeated measurements within the same person they are usually large, because people differ far more from each other than from themselves next month.</p>
       <p>This matters because standard regression assumes every row is independent. With clustering, each extra row adds less than one row of information. For anything that varies <em>between</em> clusters (a clinic’s treatment arm, a region’s policy), ignoring clustering makes standard errors too small and p-values too optimistic. Even small ICCs matter when clusters are big, because the penalty grows with cluster size as well as ICC. That is the design effect you met in Lecture 3.4.</p>
     </div>
-    </details>
 
     \[ \text{DEFF} = 1 + (m-1)\,\rho \]
     <p>Here \(m\) is the average cluster size and \(\rho\) the ICC. Divide your sample size by the design effect to get the effective sample size. With 50 patients per clinic and an ICC of 0.02, the design effect is about 2: your 5,000 patients carry the information of about 2,500 independent ones.</p>
@@ -121,14 +122,12 @@
     <h2>2. Random intercepts and random slopes</h2>
     <p class="point">A mixed model gives every cluster its own starting level (random intercept) and, if needed, its own rate of change (random slope), drawn from a common distribution.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>“Mixed” means fixed effects plus random effects. Fixed effects are the average intercept and slopes you report. Random effects are each patient’s or clinic’s deviation from them, assumed to come from a normal distribution whose variance the model estimates. A random intercept lets levels differ; a random slope lets trajectories differ.</p>
       <p>The random-effect variance is the clustering. Modelling it gives correct standard errors, uses every observation (patients with one visit still count), and tells you how much clusters differ, which is often a finding in its own right.</p>
       <p>Read the fixed effects like ordinary regression coefficients, and read the random-effect SD on the outcome scale. A between-patient intercept SD of 12 mmHg means about 95% of patients start within ±24 mmHg of the average. Compare it with the residual SD to see where the variation lives.</p>
       <p>Random slopes deserve the same attention. If a random slope variance is large, the average slope describes few individuals. And leaving out a random slope that is really there makes the standard error of the average slope too small.</p>
     </div>
-    </details>
 
     <figure class="diagram">
       <div class="diagram-title">Diagram · Spaghetti plots: random intercepts vs random slopes</div>
@@ -184,9 +183,9 @@ performance::icc(m1)                 # share of variance between clusters</code>
       <p>Ignoring a <code>boundary (singular) fit</code> message. It means a variance was estimated as zero or a correlation as ±1: the data cannot support that random-effects structure. Simplify it (drop the random-slope correlation, then the slope) and say so. Do not report a model that lme4 has warned you about.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>Runners in a marathon: a random intercept is everyone starting from a different spot on the road; a random slope is everyone running at a different pace. The fixed effect is the pace of the average runner.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -194,13 +193,11 @@ performance::icc(m1)                 # share of variance between clusters</code>
     <h2>3. Partial pooling: borrowing strength</h2>
     <p class="point">A mixed model’s estimate for each cluster is a weighted average of that cluster’s own data and the overall mean, and small clusters lean hardest on the mean.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>There are three ways to estimate each hospital’s mortality. <em>No pooling</em> uses each hospital’s raw rate. <em>Complete pooling</em> uses one rate for all. <em>Partial pooling</em> uses the mixed model’s predicted random effects (BLUPs, “best linear unbiased predictors”), which pull each raw rate toward the mean. The weight on a hospital’s own data rises with its size and with how much hospitals truly differ.</p>
       <p>Raw rates from small hospitals are mostly noise. Rank hospitals by raw rate and the top and bottom of the table fill with the smallest ones, through luck. Partial pooling gives estimates that are, on average, closer to the truth. So a hospital estimate that barely moved from its raw rate is well informed by its own data, and one pulled almost to the mean carries little information of its own, whatever its raw rate.</p>
       <p>The amount of shrinkage depends on the between-hospital variance. As it goes to zero, every estimate collapses to the overall mean (complete pooling). As it grows, the estimates return to the raw rates (no pooling). The model estimates this variance from the data, so it chooses its own amount of shrinkage.</p>
     </div>
-    </details>
 
     <div class="widget" data-widget="partial-pooling">
       <div class="widget-title">Shrink the hospital league table</div>
@@ -224,13 +221,11 @@ performance::icc(m1)                 # share of variance between clusters</code>
     <h2>4. Subject-specific vs population-averaged effects</h2>
     <p class="point">For a logistic model, the odds ratio for one person and the odds ratio for the population are different numbers, and the population one is always closer to 1.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>A mixed model’s coefficient is <em>conditional</em> (subject-specific): the change in odds for a given person, holding their random effect fixed. A GEE coefficient is <em>marginal</em> (population-averaged): the change in the odds of the population’s average risk. Averaging S-shaped curves that sit at different heights gives a flatter S, so the marginal effect is smaller.</p>
       <p>The two estimate different things, so they will disagree even when both are fitted correctly. Comparing a GLMM odds ratio with a GEE or cohort odds ratio without saying which is which is a common error in meta-analyses and discussions.</p>
       <p>How far apart they sit depends on the link. With identity (linear) links the two coincide. With log links only the intercept differs. With logit and probit links the slopes differ, and the gap grows with the random-intercept variance: roughly, if \(\sigma\) is the random-intercept SD on the log-odds scale, the log odds ratio shrinks by a factor of \(1/\sqrt{1 + 0.35\,\sigma^2}\). With \(\sigma = 2\), a subject-specific odds ratio of 3 corresponds to a population-averaged odds ratio of about 2. Nothing is wrong with either; they answer different questions.</p>
     </div>
-    </details>
 
     <div class="widget" data-widget="marginal-conditional">
       <div class="widget-title">Average the S-curves</div>
@@ -247,9 +242,9 @@ performance::icc(m1)                 # share of variance between clusters</code>
       <p>A smoking-cessation programme is evaluated by whether patients are abstinent at each visit. A health ministry asks, “if we roll this out, by how much will the abstinence rate rise?” That is a population-averaged question: GEE or a marginalised estimate from the GLMM. A clinician asks, “how much does this raise my patient’s odds of quitting?” That is subject-specific: the GLMM coefficient.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>Raising the bar by 10 cm makes little difference to the very best and very worst high jumpers: one clears it anyway, the other fails anyway. The effect is concentrated in the middle of the field. Averaged over everyone, the change in the share who clear the bar looks smaller than it does for a typical jumper.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -257,13 +252,11 @@ performance::icc(m1)                 # share of variance between clusters</code>
     <h2>5. GEE: working correlation and robust standard errors</h2>
     <p class="point">GEE fits an ordinary GLM for the population average, makes a guess about the correlation, and then uses a robust (sandwich) standard error that stays valid even if the guess is wrong.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Generalised estimating equations (Liang and Zeger 1986) model only the mean and a <em>working correlation</em> within clusters. No distribution is assumed for the cluster effects. The sandwich variance estimates the standard error from the observed spread of the cluster-level residuals, not from the assumed correlation.</p>
       <p>That makes GEE robust and simple: the coefficients are consistent if the mean model is right, whatever the true correlation. The price is that it needs many clusters, gives no cluster-level estimates, and is weaker with missing data.</p>
       <p>The working correlation therefore affects efficiency, not validity. A good choice narrows the confidence intervals; a poor one widens them but leaves them honest, provided there are enough clusters. If robust and model-based standard errors differ a lot, your working correlation is a poor guess. Report the robust ones.</p>
     </div>
-    </details>
 
     <div class="table-wrap">
       <table>
@@ -298,13 +291,11 @@ m2 &lt;- glmer(controlled ~ months + arm + (1 | patient), data = bp,
     <h2>6. Dropout and missing data</h2>
     <p class="point">Mixed models fitted by likelihood are valid when dropout depends on what you have already observed; standard GEE is not.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>In longitudinal studies people miss visits and drop out. In the language of Lecture 3.5, standard GEE is unbiased if missingness is completely at random or depends only on covariates in the model. Likelihood-based mixed models are unbiased under missing at random (MAR), where dropout may depend on earlier observed outcomes, provided the model is right.</p>
       <p>The difference matters because dropout is rarely random. Patients whose BP stays high may stop attending, or be moved to another treatment. If that depends on their last recorded BP, the data are MAR, and an unweighted GEE will be biased. So look at the dropout pattern first: plot mean outcome over time separately for completers and for each dropout time. Diverging lines before dropout mean missingness relates to observed outcomes.</p>
       <p>To keep GEE under MAR, weight each observation by the inverse probability of remaining in the study (weighted GEE), or multiply impute first. Neither method rescues you if dropout depends on the unseen value itself (MNAR); that needs a sensitivity analysis.</p>
     </div>
-    </details>
 
     <div class="callout trap">
       <div class="callout-title">Trap</div>
@@ -334,12 +325,10 @@ m2 &lt;- glmer(controlled ~ months + arm + (1 | patient), data = bp,
       </table>
     </div>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>Few clusters are a problem for the sandwich estimator, because it learns the variance from the clusters themselves. With 10 or 15 clusters it is too small and tests reject too often: Mancl and DeRouen (2001) found plain robust tests with two to three times their nominal size in small samples. Use their correction (R package <code>geesmv</code>), a mixed model with Kenward–Roger degrees of freedom, or analyse cluster-level summaries.</p>
       <p>The same logic governs cluster randomised trials. When clinics, schools or villages are randomised, the cluster is the unit of inference. The sample size must include the design effect, the analysis must account for clustering, and the ICC must be reported (CONSORT extension for cluster trials, Campbell et al. 2012).</p>
     </div>
-    </details>
 
     <div class="callout example">
       <div class="callout-title">Example</div>

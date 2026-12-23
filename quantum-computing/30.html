@@ -11,15 +11,19 @@
 <header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
 <main>
 <article>
-<p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 42 of 56</p>
+<p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 50 of 71</p>
 <h1>Can one adjustable angle separate two examples?</h1>
 <p class="intro">The lab should predict 0 at input 0 and 1 at input π. Set w/π to 0.5. Both scores are ½. Set it to zero. The scores become 0 and 1.</p>
 <div class="reading">
 <h2>What did the slider change?</h2>
 <p>Start at |0⟩. Rotate about Y by input x and again by a shared angle w. The turns add, so the probability of reading 1 is p = sin²((x + w)/2). Predict class 1 only above ½. This adjustable decision rule is a <strong>variational classifier</strong>.</p>
+<h2>Check an intermediate weight</h2>
+<p>Set w/π = 0.25. At x = 0 the probability of 1 is sin²(π/8) ≈ 0.1464. At x = π it is sin²(5π/8) ≈ 0.8536. The two misses are +0.1464 and −0.1464. Both decisions are correct under a ½ cutoff, but their mean squared loss is about 0.0214. The zero-weight solution gives the same classes and a smaller loss. This is why the choice of training objective matters.</p>
 <h2>Which setting wins?</h2>
 <p>For each correct label y, square the miss (p − y)². The average falls from 0.25 to zero. Choosing w this way is training. Freeze it before checking unseen inputs. Move x between the endpoints to see what the model learned.</p>
 <p>More consecutive turns about Y still add to one angle. More knobs here give the same family of predictions.</p>
+<h2>Look for a pattern the model cannot fit</h2>
+<p>With w fixed, p(0) + p(π) = sin²(w/2) + cos²(w/2) = 1. If both endpoints need class 1, they cannot both exceed ½. No optimizer can overcome that identity. Try a different input map or circuit and check its held-out loss against a simple classical curve. The lab’s x slider changes the individual prediction. Its loss always refers to the two fixed training endpoints.</p>
 <h2>Try it yourself</h2>
 <p>At weight 0 the endpoint labels are fitted perfectly. What score does the same model give at <code>x = π/2</code> and what class does it assign?</p>
 <details><summary>Check your answer</summary><p>The score is <code>sin²(π/4) = 0.5</code>. With the strict above-0.5 rule the label is 0 at the exact boundary. Two correctly fitted endpoints give no evidence about the true label of the middle example.</p></details>
@@ -29,6 +33,10 @@
 <script src="labs.js"></script>
 <details><summary>Can this circuit distinguish x = 0 from x = 2π for any w?</summary><p>No. Its squared sine repeats every 2π in x. Change the input scaling or feature map if those values require different labels.</p></details>
 <p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/quantum-machine-learning">IBM Quantum Learning — Quantum machine learning</a></p>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="kernel-fit.html">← Lesson 49</a>
+<a rel="next" href="31.html">Lesson 51 →</a>
+</nav></footer>
 </article>
 </main>
 </body>

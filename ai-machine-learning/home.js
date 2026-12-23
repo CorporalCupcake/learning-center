@@ -9,14 +9,37 @@ for (const listing of listings) {
   });
 }
 
-function selectPath() {
-  const active = location.hash === '#cases' ? '#cases' : '#contents';
-  for (const link of document.querySelectorAll('.paths a')) {
-    const selected = link.hash === active;
-    document.querySelector(link.hash).hidden = !selected;
-    if (selected) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
+// Restore the last lesson without changing a visitor’s place on a new visit.
+if (location.hash === '#cases') location.replace('#contents');
+const resume = document.querySelector('#resume');
+function showProgress() {
+  const last = window.PROGRESS.last();
+  let total = 0;
+  for (const unit of document.querySelectorAll('.unit')) {
+    let done = 0;
+    for (const row of unit.querySelectorAll('[data-key]')) {
+      const key = row.dataset.key;
+      const complete = window.PROGRESS.done(key);
+      row.classList.toggle('complete', complete);
+      if (complete) done++;
+      if (key === last) {
+        resume.href = row.href;
+        resume.hash = window.PROGRESS.section();
+        resume.textContent = 'Resume · ' + row.querySelector('strong').textContent;
+        resume.hidden = false;
+      }
+    }
+    total += done;
+    unit.querySelector('.completed').textContent = done ? done + ' complete' : '';
   }
+  document.querySelector('#completed').textContent = total ? total + ' complete' : '';
 }
-selectPath();
-window.addEventListener('hashchange', selectPath);
+window.addEventListener('pageshow', showProgress);
+window.addEventListener('storage', showProgress);
+showProgress();
+function openUnit() {
+  const unit = document.getElementById(location.hash.slice(1));
+  if (unit?.matches('.unit')) unit.open = true;
+}
+openUnit();
+window.addEventListener('hashchange', openUnit);

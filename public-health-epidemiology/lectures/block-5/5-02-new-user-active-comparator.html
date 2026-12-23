@@ -32,6 +32,9 @@
     <span>Block 5 · Pharmacoepidemiology, real-world evidence, regulatory science and AI evaluation</span>
   </div>
 
+  <p>One file lists people who have stayed on a medicine for five years. Another lists people starting a different medicine today. Anyone who stopped the first medicine in week one is missing from the first file.</p>
+  <p>Find people starting either option for a similar reason and follow both groups from that decision. Now early events have a chance to appear on both sides.</p>
+
   <div class="callout key">
     <div class="callout-title">The point</div>
     <p>Lecture 2.16 gave you the idea: follow people from the day they start a drug, and compare them with people starting an alternative for the same condition. This lecture is the practice. What “new” means and how far back you must look; what question the design answers and how switching changes it; how to choose a comparator; and why “non-users” and “adherent users” are the most persuasive and most misleading groups in pharmacoepidemiology. It ends with the hardest case, Project 5A, where there is no natural active comparator.</p>
@@ -67,13 +70,11 @@
       </table>
     </div>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>None of the three can be fixed by adjusting for time on treatment. The people who are missing are missing because of the drug and the outcome, which is selection bias (Lecture 2.7), not confounding.</p>
       <p>So the design has to prevent them, and a methods section tells you whether it did. Look for the words “new users”, “initiators” or “incident users”, a stated washout, and covariates measured before the first dispensing. “Current users” compared with “non-users” at a calendar date is a prevalent-user design.</p>
       <p>The biases also leave a trace when studies disagree. If a prevalent-user study and a new-user study of the same drug disagree, and the new-user hazard ratio is higher early in follow-up, early harm plus depletion is the first explanation to test.</p>
     </div>
-    </details>
 
     <div class="callout trap">
       <div class="callout-title">Trap</div>
@@ -87,13 +88,11 @@
     <h2>2. Lookback, washout and who counts as new</h2>
     <p class="point">A “new user” is only new relative to what your data can see; the lookback window defines that, and it must be long enough to catch prior use and short enough to keep a usable cohort.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>The <strong>lookback</strong> is the period before the index date in which you check eligibility and measure covariates. The <strong>washout</strong> is the requirement of no use of the study drugs during it. People must also be observable for the whole window (continuous enrolment in claims, a prior visit in EHRs), otherwise “no use” just means “no data”.</p>
       <p>Its length is a trade-off. Too short a washout lets prevalent users with a refill gap back in as “new”. Too long a washout excludes people with short enrolment, often younger, poorer or more mobile patients, which narrows who the result applies to. Six to twelve months is typical in claims data for chronic drugs.</p>
       <p>When you read a protocol, check that the washout covers both arms (new to A <em>and</em> to B), and whether “new” means new to the drug, the class or all treatment for the condition. A sensitivity analysis shows whether the choice mattered: if lengthening the washout from 6 to 24 months moves the estimate, some “new users” in the short version were returning users, whose risk differs.</p>
     </div>
-    </details>
 
     <div class="table-wrap">
       <table>
@@ -135,13 +134,11 @@ WHERE f.index_date &gt;= op.observation_period_start_date + INTERVAL '365 days'
     <h2>3. The ACNU design and its estimand</h2>
     <p class="point">An active-comparator, new-user (ACNU) study emulates a pragmatic head-to-head trial: among people who need treatment, what happens if they start A instead of B; how you handle switching decides the exact question.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>The design sets the index date at the first dispensing of A or B, takes eligibility and covariates from the lookback, and starts follow-up from the index date. In target trial language (Lecture 4.5), assignment, eligibility and time zero coincide, and the treatment strategies are “start A” versus “start B”.</p>
       <p>So the estimand is the effect of initiating A versus B in people for whom both were plausible choices. It is not the effect of A versus nothing, and not the effect in people who would never be offered either drug.</p>
       <p>Read the result as a head-to-head comparison. A hazard ratio of 0.85 for A versus B means starting A rather than B is associated with 15% lower hazard. But if B itself is beneficial, A can still be worse than no treatment would be for some outcome; the design cannot tell you.</p>
     </div>
-    </details>
 
     <figure class="diagram">
       <div class="diagram-title">Diagram · One patient, three ways to count follow-up</div>
@@ -213,9 +210,9 @@ WHERE f.index_date &gt;= op.observation_period_start_date + INTERVAL '365 days'
       <p>Censoring at discontinuation without weights and calling it “per-protocol”. People stop an anticoagulant after a minor bleed, before a procedure, or when they become frail. Censoring them removes exactly the people at highest risk, so the remaining “adherent” users look safe. Censoring is only valid if you model why people stop (inverse probability of censoring weights) using measured predictors.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>Comparing two airlines by booking (row 1), by the plane you are on at the moment (row 2), or only for passengers who never rebooked (row 3). The rebooked passengers are not random: they were the ones whose first flight went wrong.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -234,12 +231,10 @@ WHERE f.index_date &gt;= op.observation_period_start_date + INTERVAL '365 days'
       </table>
     </div>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>A good comparator does something statistics cannot. Propensity scores (Lecture 5.4) can only balance what is measured. A well-chosen comparator balances the unmeasured parts of “needs this kind of treatment”: severity, health-seeking, contact with care.</p>
       <p>You can see whether it worked before fitting any model. After choosing the comparator, look at the unadjusted baseline table. If the arms already look similar before any weighting, the comparator is doing its job. Large differences in frailty markers mean channelling, and the propensity model is being asked to do too much.</p>
     </div>
-    </details>
 
     <div class="callout example">
       <div class="callout-title">Example · SGLT2 inhibitors vs DPP-4 inhibitors</div>
@@ -257,13 +252,11 @@ WHERE f.index_date &gt;= op.observation_period_start_date + INTERVAL '365 days'
     <h2>5. Non-users and the healthy adherer</h2>
     <p class="point">Non-users have no index date, often no indication and less contact with care; adherent users are healthier in ways the data do not record; both comparisons can make a useless drug look strongly protective.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>A <strong>non-user comparator</strong> is anyone not taking the drug. Three problems come with it: non-users may not have the indication, those with the indication may be untreated because they are too frail (confounding by contraindication), and there is no first dispensing to set their time zero. The <strong>healthy adherer effect</strong> is that people who take any medicine faithfully, even a placebo, have better outcomes.</p>
       <p>That effect is large. In the Coronary Drug Project, men in the placebo arm who took at least 80% of their capsules had a five-year mortality of 15.1%, against 28.3% for poor adherers. A meta-analysis by Simpson and colleagues (2006) found good adherence to placebo associated with lower mortality (OR 0.56). Adherence marks prognosis; it is not a treatment.</p>
       <p>Implausible benefits give these biases away: a drug that reduces deaths from accidents or infections, or a benefit that appears within weeks for a drug that acts over years. These are natural negative control outcomes.</p>
     </div>
-    </details>
 
     <div class="widget" data-widget="comparator-choice">
       <div class="widget-title">Four comparisons of a drug that does nothing</div>
@@ -280,9 +273,9 @@ WHERE f.index_date &gt;= op.observation_period_start_date + INTERVAL '365 days'
       <p>Many patients in the GCC use both public and private care. In a single health system’s records, a “non-user” may be filling the same drug at a private pharmacy, and many expatriate residents leave the region, so their follow-up ends for reasons unrelated to health. Non-user groups built from one system’s records therefore mix true non-users, users seen elsewhere and people no longer observed. An active comparator taken from the same system avoids most of this, because both arms are defined by records in that system.</p>
     </div>
 
-    <details class="lecture-detail"><summary>Analogy</summary>
+    <div class="callout analogy">
       <p>Judging a gym by comparing members who come three times a week with people who never joined. The regulars would be healthier with or without the gym.</p>
-    </details>
+    </div>
   </section>
 
   <!-- ===================================================== -->
@@ -290,13 +283,11 @@ WHERE f.index_date &gt;= op.observation_period_start_date + INTERVAL '365 days'
     <h2>6. The comparator problem in Project 5A</h2>
     <p class="point">For anticoagulation in new-onset AF during critical illness there is no drug a clinician would give “instead”, so the comparator is a strategy, not a drug, and the design has to make up for that.</p>
 
-    <details class="lecture-detail"><summary>Read the explanation</summary>
     <div class="facets">
       <p>The clinical choice is between starting therapeutic anticoagulation and not starting it, while almost everyone receives prophylactic-dose heparin (Lecture 5.1). The natural target trial compares “start therapeutic anticoagulation within a set number of hours of ECG-defined AF onset” with “do not start it during that window”.</p>
       <p>But “not started” is the non-user problem in its sharpest form. Patients who are bleeding, have low platelets, are about to have surgery or are close to death are not anticoagulated. They will die more often for reasons that have nothing to do with the drug.</p>
       <p>There is already a large study to beat. Walkey and colleagues (<em>JAMA Cardiology</em>, 2016) studied about 27,000 propensity-matched patients with AF during sepsis in a US hospital database. In-hospital ischaemic stroke was similar with and without parenteral anticoagulation (1.3% vs 1.4%), and clinically significant bleeding was more common with it (8.6% vs 7.2%). Your study must improve on this, not repeat it: better onset timing from the ECG and a cleaner time zero.</p>
     </div>
-    </details>
 
     <div class="table-wrap">
       <table>

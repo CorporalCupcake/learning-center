@@ -1,6 +1,6 @@
 # Should the agency roll it out?
 
-Five calls found three mistakes. The director gives you two minutes. Would you roll out the new rule?
+Five calls found three mistakes. Last week’s rule would have found two on the same mornings. The director gives you two minutes. Would you roll out the new rule?
 
 ## Give the director a decision
 
@@ -16,7 +16,7 @@ Oak’s $60,000 gap falls to $30,000 after adding 300 square feet. Pine’s is $
 
 Allow one call per branch daily. Save both lists. Hide which rule picked each listing from the reviewer. Count confirmed mistakes. To compare staff time, randomly assign workflows across comparable branch-days.
 
-Two branches over 20 working days provide at most 40 branch-days. Repeated listings, earlier corrections and shared busy days reduce independent evidence. Report uncertainty.
+Two branches over 20 working days provide at most 40 branch-days. One extra correction every five calls would mean eight extra corrections over 40 calls if that small early gain persisted. Treat eight as a scenario to test. Repeated listings, earlier corrections and shared busy days reduce independent evidence. Report uncertainty.
 
 ## What if the feed slips a week?
 

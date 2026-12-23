@@ -11,15 +11,20 @@
 <header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
 <main>
 <article>
-<p class="meta">Unit 4 · Registers and quantum information / Lesson 24 of 56</p>
+<p class="meta">Unit 4 · Registers and quantum information / Lesson 28 of 71</p>
 <h1>Where did the minus sign go?</h1>
 <p class="intro">In the lab start at 00. Press H left, then CNOT. Both 00 and 11 have probability ½. Press Z left. The 11 amplitude changes sign but its probability stays put.</p>
 <div class="reading">
 <h2>Make the sign visible</h2>
 <p>Press CNOT and H left again. You get 10. Repeat without Z and you get 00. The other gates undo themselves in reverse order.</p>
+<h2>Trace the last two operations</h2>
+<p>Just after Z the four entries are (1,0,0,−1)/√2. The second CNOT moves the minus into slot 10, giving (1,0,−1,0)/√2. For H left take the old values at 00 and 10 together. Their sum divided by √2 is zero and their difference divided by √2 is one. The other pair stays zero. That leaves (0,0,1,0).</p>
+<p>If you write the new 00 entry back before computing the difference, you use zero in place of 1/√2 and lose half the total probability. Save both old values before updating either. A sum-of-squares check catches this bug. It would miss a mistaken swap of the two wires, so also test a known asymmetric input.</p>
 <h2>How does the computer keep track?</h2>
 <p>A <strong>statevector simulator</strong> starts with (1,0,0,0) in order 00, 01, 10, 11. H left pairs 00 with 10 and 01 with 11. Replace each pair (a,b) together with ((a+b)/√2,(a−b)/√2). CNOT swaps the final two entries. Check that squared magnitudes still sum to one.</p>
 <p>Here H, X, Z and CNOT keep real inputs real and each is its own inverse. General circuits need complex amplitudes. At 16 bytes each, 2³⁰ entries already take 16 GiB.</p>
+<h2>Simulate an actual readout</h2>
+<p>Reset and stop just after H left and CNOT. Lay the outcome probabilities end to end on the interval from zero to one. A uniform random draw below ½ selects 00. A draw at or above ½ selects 11. Repeating these draws models independent shots of the same final state. For a measurement halfway through a circuit, select a branch, rescale it and continue from that branch instead. The lab shows the complete pre-readout column so you can inspect the signs.</p>
 <h2>Try it yourself</h2>
 <p>In the lab, from 00 press H right and then CNOT. Predict the displayed strings before trying it.</p>
 <details><summary>Check your answer</summary><p>H right creates <code>(|00⟩ + |01⟩)/√2</code>. CNOT changes neither term because the control is zero in both. The 00 and 01 rows keep probability ½ each.</p></details>
@@ -29,6 +34,10 @@
 <script src="labs.js"></script>
 <details><summary>If a simulator stored only the probabilities after Z left, which part of the lab would stop working?</summary><p>The simulator would lose the relative sign between 00 and 11. It could no longer distinguish the run with Z from the run without it, even though the correct final outcomes are 10 and 00 respectively.</p></details>
 <p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information">IBM Quantum Learning — Basics of quantum information</a></p>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="11.html">← Lesson 27</a>
+<a rel="next" href="13.html">Lesson 29 →</a>
+</nav></footer>
 </article>
 </main>
 </body>

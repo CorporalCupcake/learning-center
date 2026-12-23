@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Can a photo help us spot an attic? · AI and machine learning</title>
   <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="ai-machine-learning"></script>
@@ -13,15 +15,14 @@
     <div class="shell header-row">
       <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
       <a href="index.html#contents">Contents</a>
-      <a href="index.html#cases">Cases</a>
       <a href="topics.html">Search</a>
 
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><h1>Can a photo help us spot an attic?</h1></div>
+    <div class="lesson-title"><a href="index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 54 of 250</p><h1>Can a photo help us spot an attic?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#start-with-three-patches-of-light">Start with three patches of light</a></li><li><a href="#what-happens-at-the-other-edge">What happens at the other edge?</a></li><li><a href="#who-chooses-the-weights">Who chooses the weights?</a></li><li><a href="#how-do-we-know-what-it-learned">How do we know what it learned?</a></li></ul></nav></aside>
-    <article class="prose">
+    <article class="prose reference">
       <p>Oak’s skylight has a bright edge. Could a computer find it even if the photographer moves?</p>
 <h2 id="start-with-three-patches-of-light">Start with three patches of light</h2>
 <p>Read three brightnesses across the glass, <code>[0.1, 0.2, 0.9]</code>. Subtract left from right. You get 0.8. A plain wall scores zero. Sliding the same weights <code>[−1, 0, 1]</code> across the photo finds the edge wherever it moves. That’s a <strong>convolutional layer</strong>.</p>
@@ -41,15 +42,14 @@ loss = (scores[0] - 1).square()
 loss.backward()
 print(scores.detach(), weights.grad)
 </code></pre>
-<p>The scores are about 0.8, 0 and 0. The last weight’s gradient is −0.36, so increasing it slightly helps. Computing these gradients backwards is <strong>backpropagation</strong>. An optimiser uses them to update weights.</p>
+<p>The scores are about 0.8, 0 and 0. Why is the last weight’s gradient −0.36? The first patch misses by −0.2. Squaring gives the loss a slope of 2 × (−0.2) = −0.4 with respect to the score. A change in the last weight is multiplied by that pixel’s brightness, 0.9. Multiply the two effects to get −0.36. Increasing the weight slightly helps. Only the first patch appears in the loss, so this step teaches the network nothing about the other two targets. Computing these gradients backwards is <strong>backpropagation</strong>. An optimiser uses them to update weights.</p>
 <h2 id="how-do-we-know-what-it-learned">How do we know what it learned?</h2>
 <p>Try fitting eight verified photos. If that fails, check labels and updates. Test on unseen houses. Cover any photographer logo shared by attic photos. Does the score fall?</p>
 <p>Hide patches and predict the original pixels. They supply their own labels, hence <strong>self-supervised learning</strong>. Then train on labelled attics and compare against training directly on those labels.</p>
 
-      <div class="related"><h2>Try another case</h2><ul class="entries"><li><a class="entry" href="case-f5-neurons-layers-and-backpropagation.html"><strong>Read the attic photos</strong><span class="entry-summary">Follow a clue through a network and test what it learned.</span></a></li>
-<li><a class="entry" href="case-r5-superposition-and-sparse-autoencoders.html"><strong>Look inside the model</strong><span class="entry-summary">Test what internal features mean and when training generalizes.</span></a></li></ul></div>
-      <nav class="neighbors" aria-label="Reading order"><a href="03-can-you-trust-the-result.html" rel="prev"><span>Previous</span>Did we check the right house?</a><a href="05-language-search-and-assistants.html" rel="next"><span>Next</span>Can I bring my dog to Oak Street?</a></nav>
-    </article>
-  </main>
+
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/r8-modern-a-b-testing-cuped.html"><span class="k">Previous</span><span class="t">Can yesterday’s workload sharpen today’s experiment?</span></a><a class="pn next" rel="next" href="practice/f5-neurons-layers-and-backpropagation.html"><span class="k">Next</span><span class="t">How much does a small adjustment change the final score?</span></a></nav>
+    </article></main>
 </body>
 </html>
