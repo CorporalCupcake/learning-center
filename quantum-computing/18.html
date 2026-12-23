@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Product formulas and simulation error · Quantum Computing &amp; Quantum AI</title>
+<title>Can alternating two turns imitate both at once? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 </head>
 <body>
@@ -12,16 +12,15 @@
 <main>
 <article>
 <p class="meta">Unit 5 · Algorithms and physical simulation / Lesson 30 of 56</p>
-<h1>Product formulas and simulation error</h1>
-<p class="intro">If you can implement two pieces of an evolution separately, you can alternate small steps to approximate their combined action.</p>
+<h1>Can alternating two turns imitate both at once?</h1>
+<p class="intro">In the lab set time to 2. Turn around Z for two time units, then around X for two. Compare the result with the exact motion under both influences together.</p>
 <div class="reading">
-<h2>Split time into slices</h2>
-<p>Say the Hamiltonian is <code>A+B</code>. If <code>AB = BA</code>, the operators commute and sequential evolution for time <code>t</code> under each gives the exact combined evolution. For noncommuting operators, divide time into <code>r</code> slices of length <code>δ = t/r</code>. In each slice apply the B evolution and then the A evolution.</p>
-<p><code>U(t) ≈ [exp(−iAδ) exp(−iBδ)]<sup>r</sup></code></p>
-<h2>Why shorten the slices?</h2>
-<p>The leading difference per slice is proportional to <code>δ²(AB − BA)</code>. Across <code>r</code> slices this gives an error bound proportional to <code>t²/r</code> for fixed bounded operators. A symmetric A half-step, B full step, and A half-step cancels the leading local error. Finer slicing still takes more gates.</p>
-<div class="example"><h3>Compare the approximation with the exact rotation</h3><p>Set <code>A = X/2</code> and <code>B = Z/2</code>. One slice is <code>R<sub>z</sub>(δ)</code> followed by <code>R<sub>x</sub>(δ)</code>. In the lab keep time at 2 and try 1, 2, 4, and 8 slices. The exact column of X, Y, and Z means stays fixed. Record the vector distance from the sliced result to that reference.</p></div>
-<h2>Check the cost of a finer approximation</h2>
+<h2>Try shorter turns</h2>
+<p>Use two rounds of one unit per turn. Then try four and eight rounds. The exact reference stays fixed. Watch the distance between the two sets of X, Y and Z averages.</p>
+<p>Here A = X/2 and B = Z/2. With r slices of length δ = t/r, apply B then A each time. The approximation [exp(−iAδ) exp(−iBδ)]ʳ is a <strong>product formula</strong>.</p>
+<h2>Why does slicing help?</h2>
+<p>If order doesn’t matter, AB = BA and the split is exact. Otherwise the leading discrepancy per slice scales with δ²(AB − BA). Over r slices the first-order bound scales as t²/r for fixed bounded operators. A half A step on each side of B cancels that leading local error, at the cost of more operations.</p>
+<h2>Try it yourself</h2>
 <p>At fixed time, compare 2 slices with 8 slices. How does the first-order error bound change and how many elementary rotations does each use?</p>
 <details><summary>Check your answer</summary><p>The <code>1/r</code> bound is four times smaller at 8 slices. There are two rotations per slice, so the rotation count rises from 4 to 16 before any compilation.</p></details>
 </div>

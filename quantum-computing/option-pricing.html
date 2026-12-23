@@ -13,15 +13,15 @@
 <article>
 <p class="meta">Unit 10 · Testing a quantum banking claim / Lesson 55 of 56</p>
 <h1>Can you check an option price before simulating it?</h1>
-<p class="intro">A one-year call lets its holder buy an asset for 100. The asset costs 100 today. In a simple model its only possible prices next year are 120 and 80. The risk-free rate is 5%.</p>
+<p class="intro">An asset costs 100. In a year it will be worth either 120 or 80. You can buy it then for 100 if you wish. That right pays 20 or zero. What should it cost today?</p>
 <div class="reading">
-<h2>Find a price you can verify</h2>
-<p>The call pays 20 in the up state and zero in the down state. Assume no dividends or trading costs. Choose a pricing weight p so the weighted future asset price equals today’s price grown at the risk-free rate. Solve 120p + 80(1 − p) = 105. That gives p = 0.625.</p>
-<p>This is a <strong>risk-neutral probability</strong> used for valuation in this model. It need not equal the real-world chance of an increase. The discounted option value is (0.625 × 20 + 0.375 × 0) ÷ 1.05 ≈ <strong>11.90</strong>.</p>
-<div class="example"><h3>Check by replicating the payment</h3><p>Buy half an asset and borrow 40 ÷ 1.05 today. At expiry the half is worth 60 or 40. Repay 40 and you have 20 or zero. The setup costs 50 − 40 ÷ 1.05 ≈ 11.90. Two routes give the same answer.</p></div>
-<h2>What would a quantum routine have to do?</h2>
-<p>Prepare the two branches with amplitudes √0.625 and √0.375. Divide each payoff by the maximum 20 and encode that fraction as a flag probability. The overall flag probability is 0.625. Estimate it, multiply by 20 and discount. An error of 0.01 in probability means a price error of about 0.19.</p>
-<p>For a path-dependent contract, include every observation, exercise test and reversible arithmetic step. Compare with a formula or lattice when available. For simulation, try variance reduction, such as using a related payoff with known price to subtract shared noise. Measure preparation, discretisation and sampling error separately.</p>
+<h2>Copy the payments</h2>
+<p>Assume a 5% risk-free rate, no dividends and no trading costs. Buy half the asset and borrow 40/1.05. Next year your half is worth 60 or 40. Repay 40 and you have 20 or zero. This <strong>replicating portfolio</strong> costs 50 − 40/1.05 ≈ 11.90, the call price.</p>
+<h2>Which probabilities give that price?</h2>
+<p>Choose p so the asset grows at 5% on average. Solving 120p + 80(1 − p) = 105 gives p = 0.625. This <strong>risk-neutral probability</strong> is a pricing weight. Actual odds may differ. The option costs 0.625 × 20/1.05 ≈ 11.90.</p>
+<h2>What must the circuit reproduce?</h2>
+<p>Prepare branches with amplitudes √0.625 and √0.375. Divide payoffs by 20 for flag probabilities. Estimate the overall probability, multiply by 20 and discount. A probability error of 0.01 costs about 0.19 in price.</p>
+<p>For paths, include every observation, exercise test and reversible calculation. Benchmark against formulas, lattices or simulations that reduce noise using related known prices. Budget separately for preparation, rounding and sampling.</p>
 </div>
 <h2>Try it yourself</h2>
 <p>The desk requires an absolute price error below 0.05. What probability error can you afford if other errors are zero?</p>

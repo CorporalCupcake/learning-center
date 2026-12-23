@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Learning from quantum data · Quantum Computing &amp; Quantum AI</title>
+<title>Which measurement identifies the source? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 </head>
 <body>
@@ -12,15 +12,14 @@
 <main>
 <article>
 <p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 46 of 56</p>
-<h1>Learning from quantum data</h1>
-<p class="intro">When data come from a quantum device, the first choice is which measurements to use as features. That choice affects accuracy and acquisition cost.</p>
+<h1>Which measurement identifies the source?</h1>
+<p class="intro">One source sends |+⟩, another |−⟩. Measuring Z gives a fair split for either. Switch to X. Their ideal averages are +1 and −1, so a cutoff at zero separates them.</p>
 <div class="reading">
-<h2>Turn repeated preparations into features</h2>
-<p>If a source supplies repeated copies from the same preparation, estimate the means of X, Y, and Z using three separate batches. Call them <code>x,y,z</code>. They identify a single-qubit density matrix as <code>ρ = (I + xX + yY + zZ)/2</code>. A classical model can use the means to predict a source label or calibration setting.</p>
-<div class="example"><h3>Separate two sources using one feature</h3><p>One source prepares <code>|+⟩</code> and the other <code>|−⟩</code>. Both give 50/50 in Z. In X, the ideal means are +1 and −1. A threshold at zero on the X mean is enough for this task, saving the shots for the other bases.</p></div>
-<h2>Test the conditions you expect at deployment</h2>
-<p>Shots from one session share calibration and drift. Keep the session together when splitting training and evaluation data. Hold out days if deployment will use new days, and hold out devices if it will use new devices. Report the number of preparations and shots needed to form one feature vector.</p>
-<h2>Name the actual unit of evaluation</h2>
+<h2>How much data do you need?</h2>
+<p>Here the X average alone is enough as a model input, or <strong>feature</strong>. For a general qubit, estimate X, Y and Z on three fresh batches. Their means x, y, z give the density matrix ρ = (I + xX + yY + zZ)/2.</p>
+<h2>Would the rule work tomorrow?</h2>
+<p>Shots in one session share calibration and drift. Splitting them randomly can flatter the model. Hold out whole days if you expect new days, or whole devices for new devices. Count all preparations and shots used for each prediction.</p>
+<h2>Try it yourself</h2>
 <p>Two days produce 1,000 shots each. You intend to predict the source on a new day. What unit belongs in the train/test split?</p>
 <details><summary>Check your answer</summary><p>Split by day, so all shots from a day stay together. With only two days, the ability to estimate performance under future drift is limited even if each day contains many shots.</p></details>
 </div>

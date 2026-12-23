@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Resource accounting and evidence · Quantum Computing &amp; Quantum AI</title>
+<title>How did one training run need 13 million shots? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 </head>
 <body>
@@ -12,15 +12,15 @@
 <main>
 <article>
 <p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 47 of 56</p>
-<h1>Resource accounting and evidence</h1>
-<p class="intro">A comparison is meaningful when both methods solve the same task, meet the same quality target, and count costs over the same stages.</p>
+<h1>How did one training run need 13 million shots?</h1>
+<p class="intro">A model has six angles. Updating each needs two shifted evaluations. Add the original prediction and you have 13 evaluations per example.</p>
 <div class="reading">
-<h2>Define the task and the alternatives</h2>
-<p>Describe the inputs, allowed preprocessing, output, and error tolerance. For prediction, use the same training and test examples and comparable tuning budgets. Compare against a simple baseline and a strong classical method, including a direct implementation if the circuit has a known classical formula.</p>
-<h2>Keep separate counts for separate costs</h2>
-<p>Count parameter settings and circuit evaluations, shots per evaluation, device runtime, queue delay, and time spent on classical preprocessing or training. Repeat measurements when needed to see how variable the results are. A simulator can verify circuit behavior. Its runtime is the cost of running that classical simulation.</p>
-<div class="example"><h3>Count the cost of a gradient-based fit</h3><p>Suppose six angles each require two shifted circuit evaluations. Including the forward run gives 13 evaluations per example per update. For 20 examples and 50 updates that is <code>13 × 20 × 50 = 13,000</code> circuit evaluations. At 1,000 shots each, that is 13 million shots. Submitting several circuits together can reduce the number of jobs while leaving the shot count at 13 million.</p></div>
-<h2>Write an evidence request for a bank pilot</h2>
+<h2>Count the repetitions</h2>
+<p>For 20 examples and 50 updates that’s 13 × 20 × 50 = 13,000 evaluations. At 1,000 shots each, you need 13 million shots. Grouping circuits into one job can reduce queue visits while leaving this count unchanged.</p>
+<h2>What belongs on the clock?</h2>
+<p>Include input preparation, tuning, queueing, execution and processing the output. Repeat to measure variability. Simulator timing measures the classical simulation itself.</p>
+<p>Use the same inputs, held-out cases, quality targets and comparable tuning budgets. Compare against a simple rule and a strong classical method. If a formula gives the same predictions, time it too.</p>
+<h2>Try it yourself</h2>
 <p>A vendor reports that the circuit itself ran in 2 ms. What other times and quality measures would you need to compare against an existing risk model?</p>
 <details><summary>Check your answer</summary><p>Ask for end-to-end runtime including data preparation, all shots, post-processing, and any queue delay relevant to deployment. Use the same held-out inputs and tolerances. For a risk-model pilot, agree on decision-quality measures and errors by relevant customer or transaction groups.</p></details>
 </div>

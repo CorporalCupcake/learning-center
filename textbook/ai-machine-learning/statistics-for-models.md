@@ -1,23 +1,23 @@
 # How much can two sales tell us?
 
-Two sales of $300,000 and $400,000 average $350,000. Both are on the most expensive street. How well does that estimate describe the town?
+Two homes sold for $300,000 and $400,000. Both sit on the town’s most expensive street. Would you quote $350,000 for the whole town?
 
 ## Which homes did we get to see?
 
-**Variability** is how much an estimate moves across repeated samples. **Bias** is how far its long-run average is from the quantity you want. More sales from the same street can stabilize its average while leaving it too high for the town. Sample across streets and represent each type of home in the right proportion.
+Take more sales from that street. The average may settle down and still be too high. How much it moves between samples is **variability**. How far its long-run average misses the town value is **bias**. Sample across streets in the right proportions.
 
 ## Which estimate came closer?
 
-Use 100 later sales. For each home, subtract the forest’s absolute error from the line’s. On a home where the line misses by $40,000 and the forest by $25,000, record +$15,000. If the forest misses by $5,000 more on the next home, record −$5,000. This **paired comparison** tests both models on the same easy and difficult homes.
+On one home the line misses by $40,000 and the forest by $25,000. Record a $15,000 saving. If the forest does $5,000 worse on the next, record −$5,000. Repeat for 100 later homes. This **paired comparison** gives both models the same easy and difficult sales.
 
 ## Why divide by ten?
 
-Suppose the average saving is $10,000 and the **standard deviation** across homes is $30,000. For independent observations with the same variance, the variance of the mean is the individual variance divided by the sample size. The **standard error** estimates how far the mean typically moves across samples.
+Suppose savings average $10,000 with a typical spread, or **standard deviation**, of $30,000. For 100 independent sales of equal variance, the average has one hundredth the variance. Its spread is therefore one tenth as large.
 
-`$30,000 / √100 = $3,000`
+`$30,000 ÷ √100 = $3,000`
 
-With a reasonable normal approximation, use about two standard errors on either side. The result is a **95% confidence interval** of roughly $4,000 to $16,000 for the average saving. Under the assumptions, this procedure covers the true average in about 95% of repeated studies. A single home can still favor the line.
+That’s the estimated **standard error**. With a reasonable normal approximation, go about two such errors either way. The **95% confidence interval** runs from roughly $4,000 to $16,000. Repeating this procedure covers the true average about 95% of the time under those assumptions. Individual homes can still favour the line.
 
 ## What if 50 sales came from one building?
 
-A renovation can affect all 50 sales together. Treating them as independent can make the interval too narrow. For a **cluster bootstrap**, resample whole buildings with replacement and recompute the paired average each time, keeping each building’s sales together. With only two buildings, collect more independent buildings before relying on the interval.
+A renovation could move all 50 together. Counting them as independent could make the interval too narrow. Resample whole buildings with replacement, keeping their sales together. Recompute the average each time. This **cluster bootstrap** needs enough independent buildings. Two won’t do.

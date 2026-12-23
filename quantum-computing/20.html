@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Connectivity and compilation · Quantum Computing &amp; Quantum AI</title>
+<title>Why can one gate become seven? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 </head>
 <body>
@@ -12,15 +12,15 @@
 <main>
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 32 of 56</p>
-<h1>Connectivity and compilation</h1>
-<p class="intro">A circuit may ask two wires to interact even when their physical qubits cannot. A compiler chooses where the wires live and routes their states so the gate can run.</p>
+<h1>Why can one gate become seven?</h1>
+<p class="intro">Three qubits sit in a line A—B—C. Only neighbours can interact directly. You want A to control a flip on C.</p>
 <div class="reading">
-<h2>Map wires onto the device</h2>
-<p>A <strong>coupling graph</strong> lists the pairs of physical qubits that can interact directly. The compiler places logical wires on these qubits, translates the circuit into the device’s native gates, and schedules operations that can run together.</p>
-<h2>Move a state to a neighbor</h2>
-<p>A <strong>SWAP</strong> exchanges the states on two wires. With CNOTs available in both directions, it takes three gates: first control left, then right, then left again. The compiler keeps track of the new wire locations. If only measurements remain, it can interpret the measured bits using that mapping.</p>
-<div class="example"><h3>Route a gate across A—B—C</h3><p>Suppose you need CNOT from the logical wire at A to the one at C. SWAP A and B using three CNOTs. The control now lives at B and can interact with C in one more CNOT. If later gates require the original mapping, swap back for three more. Routing choices can give the same ideal result with different depth and error.</p></div>
-<h2>Track the output mapping</h2>
+<h2>Move the control</h2>
+<p>Exchange the states at A and B. This <strong>SWAP</strong> takes three CNOTs if both directions work. Control from A, then B, then A again. Now one CNOT from B to C finishes the job.</p>
+<div class="example"><p>That’s four gates. Restore the original positions with another swap and it’s seven. If you only need the readout, relabel the results instead.</p></div>
+<h2>Who keeps track?</h2>
+<p>The line is the device’s <strong>coupling graph</strong>. A <strong>compiler</strong> uses it to place wires, translate operations into available gates and schedule them. Starting the control at B could save both swaps, reducing time and opportunities for error.</p>
+<h2>Try it yourself</h2>
 <p>After SWAP A with B, then run CNOT on B and C. If you measure all three physical qubits, which wire now carries the result for the logical input that started at A?</p>
 <details><summary>Check your answer</summary><p>Read that logical wire from physical B. Physical A carries the wire that started at B. Decode the output with the final mapping before comparing it with the logical circuit predictions.</p></details>
 </div>

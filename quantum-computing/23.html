@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Syndromes and repetition codes · Quantum Computing &amp; Quantum AI</title>
+<title>How can you find a flipped bit without reading the message? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 </head>
 <body>
@@ -12,22 +12,21 @@
 <main>
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 35 of 56</p>
-<h1>Syndromes and repetition codes</h1>
-<p class="intro">To correct a bit flip without learning the logical value, measure which pairs of qubits disagree.</p>
+<h1>How can you find a flipped bit without reading the message?</h1>
+<p class="intro">Either 000 or 111 was sent. A middle flip gives 010 or 101. In both, the first pair disagrees and the second pair disagrees. You know which wire to fix without knowing the original string.</p>
 <div class="reading">
-<h2>Store one state across three wires</h2>
-<p>Encode <code>α|0⟩ + β|1⟩</code> as <code>α|000⟩ + β|111⟩</code>. This is a three-qubit repetition code. In both terms, adjacent bits agree before any error.</p>
-<p>Use two extra qubits, called <strong>ancillas</strong>, to record the parity of pairs 1–2 and 2–3. Each parity is 1 for disagreement and 0 for agreement. The two parity results together are the <strong>syndrome</strong>.</p>
+<h2>Ask only about agreement</h2>
+<p>Use 1 for disagreement and 0 for agreement. Two spare qubits, called <strong>ancillas</strong>, hold these pair checks. Each checks <strong>parity</strong>. Their combined result is the <strong>syndrome</strong>.</p>
 <table><thead><tr><th scope="col">Error</th><th scope="col">Syndrome</th></tr></thead><tbody>
 <tr><td>None</td><td>00</td></tr>
 <tr><td>Left flip</td><td>10</td></tr>
 <tr><td>Middle flip</td><td>11</td></tr>
 <tr><td>Right flip</td><td>01</td></tr>
 </tbody></table>
-<h2>Why does the check preserve the state?</h2>
-<p>For a given flip, both encoded terms give the same syndrome. The parity readout reveals the error location without revealing which logical term supplied it. Measuring all three data bits individually would distinguish the two terms and remove the coherence between them.</p>
-<div class="example"><h3>Correct the middle wire</h3><p>A middle X changes the state to <code>α|010⟩ + β|101⟩</code>. Both adjacent pairs disagree in both terms, so the syndrome is 11. Apply X to the middle wire again and you recover the encoded state. The table assumes at most one X error.</p></div>
-<h2>When does the syndrome point to the wrong wire?</h2>
+<h2>Why protect both possibilities?</h2>
+<p>The three-wire <strong>repetition code</strong> stores α|0⟩ + β|1⟩ as α|000⟩ + β|111⟩. A middle flip produces α|010⟩ + β|101⟩. Both terms give syndrome 11, so measuring the checks keeps their coherence. Reading every data bit would destroy it.</p>
+<p>Apply X to the middle wire to undo the flip. The table assumes at most one X error.</p>
+<h2>Try it yourself</h2>
 <p>Flip both outside wires. Which one-flip error has the same syndrome? What would the one-flip decoder do?</p>
 <details><summary>Check your answer</summary><p>The outside flips give syndrome 11, the same as a middle flip. Correcting the middle wire then flips all three relative to the original, producing a logical bit flip.</p></details>
 </div>

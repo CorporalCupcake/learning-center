@@ -22,7 +22,7 @@
     <div class="lesson-title"><h1>Which listing would you check first?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#what-would-you-look-for">What would you look for?</a></li><li><a href="#why-take-the-middle-sale">Why take the middle sale?</a></li><li><a href="#what-can-we-know-at-nine">What can we know at nine?</a></li><li><a href="#how-much-code-does-the-rule-need">How much code does the rule need?</a></li></ul></nav></aside>
     <article class="prose">
-      <p>You have time for one call. Which listing looks more unusual for its area?</p>
+      <p>You can make one call at nine. Which asking price looks unusual for its street?</p>
 <table>
 <thead>
 <tr>
@@ -46,12 +46,14 @@
 </tr>
 </tbody></table>
 <h2 id="what-would-you-look-for">What would you look for?</h2>
-<p>Call Oak first. Its photos show a finished attic, but the listing says 1,500 square feet. Did the agent leave out 300 square feet? The score tells you where to look. The agent decides whether the record needs correcting.</p>
-<p>The <strong>decision rule</strong> determines which gaps count. If Oak asked $290,000, its $60,000 shortfall would still win under a rule that checks both directions. Under an overpriced-only rule, Pine would win.</p>
+<p>Call Oak. Its photos show a finished attic. Did the agent omit 300 square feet from the listed 1,500?</p>
+<p>If Oak asked $290,000, it would still be $60,000 away in the opposite direction. Check both directions and Oak wins. Check only overpriced homes and Pine wins. That choice is your <strong>decision rule</strong>. The agent still has to verify the record.</p>
 <h2 id="why-take-the-middle-sale">Why take the middle sale?</h2>
-<p>Replace Oak’s $360,000 comparable with a $600,000 outlier. The <strong>median</strong>, the middle of the ordered prices, stays $350,000. The <strong>mean</strong>, the sum divided by the count, rises to $430,000. Use the median when a single unusual sale would distort the mean, and check that the homes are actually comparable. Keep this method as a <strong>baseline</strong> to beat on the same listings.</p>
+<p>Replace Oak’s $360,000 sale with $600,000. The middle price stays $350,000. That’s the <strong>median</strong>. Add all three and divide by three. The <strong>mean</strong> jumps to $430,000.</p>
+<p>Check the homes are comparable. Use the median as a <strong>baseline</strong>, the simple estimate any new method must beat.</p>
 <h2 id="what-can-we-know-at-nine">What can we know at nine?</h2>
-<p>When replaying that morning, use the original size and asking price. Save Oak’s eventual $395,000 sale price separately as the <strong>target</strong>, the value you’re trying to predict. Leave a withdrawn listing’s sale price unknown. Using the later area correction as an input would cause <strong>leakage</strong> because the agent couldn’t know it at nine.</p>
+<p>Replay the morning with the original listing. Using a later correction would give the model information unavailable at nine. That’s <strong>leakage</strong>.</p>
+<p>Keep the eventual $395,000 sale separately as the <strong>target</strong> to predict. A withdrawn home’s sale price remains unknown.</p>
 <h2 id="how-much-code-does-the-rule-need">How much code does the rule need?</h2>
 <pre><code class="language-python">def review_gap(asking, estimate):
     return abs(asking - estimate)
@@ -61,7 +63,7 @@ pine = review_gap(470000, 450000)
 assert oak &gt; pine
 assert review_gap(290000, 350000) == oak
 </code></pre>
-<p>The second check captures the choice to flag both directions. Replace <code>abs(asking - estimate)</code> with <code>max(asking - estimate, 0)</code> to flag overpriced homes only. The first check still passes and the second fails.</p>
+<p>The second check tests both directions. For overpriced homes only, replace the return value with <code>max(asking - estimate, 0)</code>. The first check still passes. The second fails.</p>
 
       <div class="related"><h2>Try another case</h2><ul class="entries"><li><a class="entry" href="case-f3-eda-quality-visualisation.html"><strong>Build a reliable sales table</strong><span class="entry-summary">Trace duplicated prices, late corrections and mismatched records.</span></a></li></ul></div>
       <nav class="neighbors" aria-label="Reading order"><a href="02-from-data-to-models.html" rel="next"><span>Next</span>What are 300 extra square feet worth?</a></nav>

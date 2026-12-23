@@ -1,18 +1,20 @@
 # Can a photo help us spot an attic?
 
-An Oak Street photo shows a skylight. Start with a detector for one edge.
+Oak’s skylight has a bright edge. Could a computer find it even if the photographer moves?
 
 ## Start with three patches of light
 
-Take three brightness values across the glass, `[0.1, 0.2, 0.9]`. Multiply by weights `[−1, 0, 1]` and add. The right-minus-left score is 0.8. A plain wall `[0.4, 0.4, 0.4]` scores zero. A **convolutional layer** slides the same weights across the image, so the response moves when the skylight moves.
+Read three brightnesses across the glass, `[0.1, 0.2, 0.9]`. Subtract left from right. You get 0.8. A plain wall scores zero. Sliding the same weights `[−1, 0, 1]` across the photo finds the edge wherever it moves. That’s a **convolutional layer**.
 
 ## What happens at the other edge?
 
-Reverse the patch and the score becomes −0.8. **ReLU** keeps positive scores and sets negatives to zero. Use a second filter with opposite signs for the reverse edge. The bend at zero lets layers combine active edges into shapes. Without a nonlinear step, stacked multiply-and-add layers reduce to one such layer. The patterns passed along are the network’s **representation**.
+Reverse the patch. The score becomes −0.8. Keep positives and replace negatives with zero. This rule is **ReLU**. An opposite filter catches the reverse edge.
+
+The bend at zero lets layers combine active edges into shapes. Without a nonlinear step, stacked linear layers collapse to one. The patterns passed on are the network’s **representation**.
 
 ## Who chooses the weights?
 
-**Backpropagation** computes how each weight affects the loss. An optimizer uses those gradients to update the weights. This PyTorch example takes a gradient for the first patch only.
+We want the first patch to score 1. Would increasing the last weight help? Ask PyTorch to trace the squared miss backwards to each weight.
 
 ```python
 import torch
@@ -27,10 +29,10 @@ loss.backward()
 print(scores.detach(), weights.grad)
 ```
 
-The scores are about 0.8, 0 and 0. The last weight’s gradient is −0.36. Raising it slightly brings the first score closer to 1.
+The scores are about 0.8, 0 and 0. The last weight’s gradient is −0.36, so increasing it slightly helps. Computing these gradients backwards is **backpropagation**. An optimiser uses them to update weights.
 
 ## How do we know what it learned?
 
-First try fitting eight verified photos. If that fails, check the labels and updates. For the real test, hold out entire houses. If every attic photo shares a logo, cover it and see whether the score drops.
+Try fitting eight verified photos. If that fails, check labels and updates. Test on unseen houses. Cover any photographer logo shared by attic photos. Does the score fall?
 
-With unlabeled photos, try masking patches and training the model to reconstruct them. This is **self-supervised learning** because the original pixels provide the target. Fit an attic detector using labeled photos, then compare with direct training on those labels using the same unseen houses.
+Hide patches and predict the original pixels. They supply their own labels, hence **self-supervised learning**. Then train on labelled attics and compare against training directly on those labels.

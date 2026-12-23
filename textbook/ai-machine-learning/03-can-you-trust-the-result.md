@@ -1,28 +1,30 @@
 # Did we check the right house?
 
-The agent made five calls and found three mistakes. An independent audit of all 50 listings found six mistakes in total.
+Five calls uncover three mistakes. An independent check of all 50 listings finds six. Were the calls useful? How much did we miss?
 
 ## Three out of which five?
 
-| Daily review slots | Useful calls out of all calls (precision) | Mistakes found out of all mistakes (recall) |
+Three of five calls helped. That’s **precision**. We caught three of six mistakes. That’s **recall**. Try a second daily slot over the same five days.
+
+| Daily review slots | Precision | Recall |
 | --- | ---: | ---: |
 | One | 3/5 = 60% | 3/6 = 50% |
 | Two | 4/10 = 40% | 4/6 ≈ 67% |
 
-The full audit tells you how many mistakes you missed. A second slot buys one more correction for five more calls. Decide whether that trade is worth the time.
+Five extra calls buy one correction. Is that worth the time?
 
 ## What would the old rule have found?
 
-On the same week and budget the baseline would have found two mistakes, so the new rule found one more. Try more weeks before treating that gain as typical.
+With five calls the baseline would have found two mistakes. Try more weeks before trusting a gain of one.
 
-Train on January–March, use April’s **validation set** to choose tree depth and features, and save May as the **test set** for the final comparison. Tuning on May means you need a fresh test period. Replay each morning with the data available then and count a repeated listing’s correction once.
+Train on January–March. Choose features and tree depth on April, the **validation set**. Reserve May for the final comparison, the **test set**. Tune on May and you’ll need a fresh test. Use only facts known each morning and count a repeated correction once.
 
 ## Can we believe a 70% score?
 
-Audit 100 listings scored near a 70% chance of error. If only 40 contain mistakes, the scores are overconfident. **Calibration** checks whether predicted probabilities match observed frequencies. Halving every score preserves the ranking but changes the probabilities you’d use to justify paying for an extra review.
+Only 40 of 100 listings scored near 70% contain errors. The model is overconfident. Checking probabilities against observed rates tests **calibration**. Halving every score preserves ranking but changes the odds used to justify extra calls.
 
 ## Why did Oak move down?
 
-Change only the area from 1,500 to 1,800 in the saved model. A $30,000 jump tells you how the model used the corrected input. It gives no estimate of what building an attic would earn.
+Change only Oak’s area from 1,500 to 1,800. The $30,000 jump shows how the model uses area. It can’t tell us what building an attic would earn.
 
-Retrain without the area field and compare on the same later homes. This **ablation** tests the field’s contribution. If results barely change, check whether another input such as room count supplies similar information.
+Retrain without area and compare on the same later sales. That’s an **ablation**. If little changes, room count may carry similar information.

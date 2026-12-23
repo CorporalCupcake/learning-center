@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Capstone · audit a quantum classifier · Quantum Computing &amp; Quantum AI</title>
+<title>Will two runs send the same payment to review? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 </head>
 <body>
@@ -12,23 +12,17 @@
 <main>
 <article>
 <p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 48 of 56</p>
-<h1>Capstone · audit a quantum classifier</h1>
-<p class="intro">Audit the one-angle classifier by fitting it once and comparing exact, sampled, and classical predictions on the same held-out examples.</p>
+<h1>Will two runs send the same payment to review?</h1>
+<p class="intro">A score of 0.49 clears a payment. A score of 0.51 sends it to review. In the lab two test cases sit exactly at 0.5. Can repeating the same calculation change the decision?</p>
 <div class="reading">
-<h2>Fix the data and fit the weight</h2>
-<ol>
-<li>Use 24 inputs <code>x = 2πj/24</code> for <code>j = 0,…,23</code>. The label is 1 if <code>cos(x + π/4)</code> is negative and 0 otherwise. Treat exact zeros as class 0.</li>
-<li>Train on the 12 even indices and test on the 12 odd ones. Try the 24 weights <code>w = 2πk/24</code> using exact predictions <code>sin²((x+w)/2)</code> and mean squared loss on training data.</li>
-<li>Break any tie using the smallest <code>k</code>. Freeze the weight before looking at test scores. The lab already runs this fit and displays the chosen weight and training loss.</li>
-</ol>
-<h2>Run the comparison</h2>
-<p>Compare three exact test scores: a constant score equal to the training fraction of positives, the classical formula <code>[1 − cos(x+w)]/2</code>, and the exact circuit probability. Then collect the sampled circuit’s results at 32, 128, and 512 shots per test point, using seeds 1 through 5 at each setting. Choose class 1 only for scores above 0.5.</p>
-<div class="example"><h3>Read one lab run</h3><p>Set the shot exponent to 5 for <code>2⁵ = 32</code> shots per test point. With 12 test points, that is 384 test shots for one seed. Copy the reported test mean squared error, classification errors, and boundary estimates. Raise the exponent to 7 and 9 for 128 and 512 shots, then repeat for each seed.</p></div>
-<h2>Write the audit</h2>
-<p>Include the frozen split and weight, the exact comparison, and a table of sampled losses, error counts, and shot costs. Summarize the ranges across seeds. At test indices 3 and 15 the exact probability is 0.5. Use them to explain how estimates can get closer to 0.5 while their threshold decisions still vary. State which claims the results support. The solution gives expected findings and a grading rubric.</p>
-<h2>Translate the result into a bank decision</h2>
-<p>Imagine the score determined whether a payment went to manual review. A score moving from 0.49 to 0.51 would go from straight-through processing to review, even though the underlying change is small. In a real evaluation, measure false positives and missed cases on held-out payment data, estimate the impact on review capacity, and compare with the existing decision rule. This lab uses a known synthetic label and can test the workflow and shot uncertainty.</p>
-<h2>Explain the result to a model-risk reviewer</h2>
+<h2>Fit once</h2>
+<p>The lab spaces 24 inputs evenly around a circle, x = 2πj/24 for j from 0 to 23. The label is 1 when cos(x + π/4) is negative and 0 otherwise. Exact zeros get label 0.</p>
+<p>Train on even indices, test on odd ones. The lab tries the same 24 angles as weights w. It chooses the lowest mean squared error for sin²((x + w)/2), breaking ties by the smallest index. Freeze that weight.</p>
+<h2>Change only the sampling</h2>
+<ol><li>Compare the exact circuit with the training fraction of positives and the classical formula [1 − cos(x + w)]/2.</li><li>Set exponent 5. That’s 32 shots × 12 test points = 384 shots per seed. Repeat at 7 and 9 for 128 and 512 shots per point. Use seeds 1–5 each time.</li><li>Record losses, errors, costs and ranges across seeds. Assign class 1 only above ½. Watch indices 3 and 15.</li></ol>
+<h2>What would the bank need?</h2>
+<p>Explain why a more precise estimate near ½ can still change sides. This synthetic audit tests sampling. A bank would also compare false alarms, misses and review capacity with its current rule on held-out payments.</p>
+<h2>Try it yourself</h2>
 <p>The exact and classical test losses match. In a sampled run two boundary decisions flip. Which result should the reviewer attribute to the model, and which to estimation?</p>
 <details><summary>Check your answer</summary><p>The exact equivalence comes from the two formulas representing the same score. The unstable decisions come from sampling a probability of exactly 0.5. A production design would have to specify how to handle uncertain scores near its threshold.</p></details>
 </div>

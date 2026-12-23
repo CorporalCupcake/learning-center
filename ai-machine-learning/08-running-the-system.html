@@ -22,16 +22,17 @@
     <div class="lesson-title"><h1>Why did Oak appear twice?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#which-number-identifies-a-repeat">Which number identifies a repeat?</a></li><li><a href="#which-size-belonged-in-the-morning-report">Which size belonged in the morning report?</a></li><li><a href="#why-are-agents-still-waiting">Why are agents still waiting?</a></li><li><a href="#how-do-we-try-a-new-version">How do we try a new version?</a></li></ul></nav></aside>
     <article class="prose">
-      <p>The server saved Oak’s listing. The acknowledgment was lost, so the agency resent it and both copies appeared in the morning report.</p>
+      <p>The server saved Oak’s listing but the receipt went missing. The agency resent it. Now Oak appears twice.</p>
 <h2 id="which-number-identifies-a-repeat">Which number identifies a repeat?</h2>
-<p>Put a database uniqueness constraint on <code>(listing ID, revision)</code>. It handles two workers trying to write at the same time. A repeat leaves the same result as one delivery, a property called <strong>idempotence</strong>. A new revision can still correct the area, and an old retry leaves the newer revision current.</p>
+<p>Allow only one row per <code>(listing ID, revision)</code>. A database uniqueness constraint enforces this even with simultaneous writes. Repeating a delivery now leaves the same result. That’s <strong>idempotence</strong>. Corrections get new revisions. Old retries must leave newer ones current.</p>
 <h2 id="which-size-belonged-in-the-morning-report">Which size belonged in the morning report?</h2>
-<p>The attic existed before nine, but you learned about it at 9:15. Store when a fact applied and when it became known. Use the latter to replay the report. Save the new revision and update the current pointer in one <strong>transaction</strong> so both changes succeed or fail together.</p>
+<p>The attic existed at nine. The correction arrived at 9:15. Save both times and use the second to replay what agents knew. Save the revision and update the current pointer together so both succeed or fail. That’s a <strong>transaction</strong>.</p>
 <h2 id="why-are-agents-still-waiting">Why are agents still waiting?</h2>
-<p>Of 100 requests, 95 took 0.2 seconds and five took ten. The mean is 0.69 seconds. The nearest-rank <strong>99th percentile</strong>, the 99th sorted value, is ten seconds. If a slow request spends nine seconds fetching sales and one second predicting, halving prediction time only saves half a second. Consider caching comparable sales with a rule to expire them when relevant data change.</p>
+<p>Of 100 requests, 95 take 0.2 seconds and five take ten. The mean is 0.69 seconds. Sort them. The 99th value is ten seconds, the nearest-rank <strong>99th percentile</strong>.</p>
+<p>If fetching sales takes nine seconds and predicting takes one, halving prediction saves just half a second. Cache comparable sales and expire them when data change.</p>
 <h2 id="how-do-we-try-a-new-version">How do we try a new version?</h2>
-<p>In a <strong>shadow test</strong>, the new version builds a second list while agents use the old one. Compare gaps, missing records and times. To see how agents respond, give one branch the new list. Set a rollback trigger such as any duplicate and keep the old model, transformations and input schema together.</p>
-<p>Watch for <strong>drift</strong>, a change in the input distribution. If typical area falls from 1,500 to 140 overnight, check for a switch from square feet to square metres before retraining.</p>
+<p>Build a second list while agents keep using the first. This <strong>shadow test</strong> compares gaps, missing records and timing. Then trial one branch. Roll back on a duplicate. Keep the old model, transformations and input schema together.</p>
+<p>If typical area falls from 1,500 to 140 overnight, check for a switch to square metres. That shift in input distribution is <strong>drift</strong>. Check units before retraining.</p>
 
       <div class="related"><h2>Try another case</h2><ul class="entries"><li><a class="entry" href="case-p1-warehouses-lakes-and-lakehouses.html"><strong>Keep the list current</strong><span class="entry-summary">Match historical data to live decisions and recover earlier versions.</span></a></li>
 <li><a class="entry" href="case-p2-prompt-versioning-and-llm-tracing.html"><strong>Run the service within budget</strong><span class="entry-summary">Trace costs, speed, infrastructure and recovery behavior.</span></a></li>

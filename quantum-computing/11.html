@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Teleportation and classical communication · Quantum Computing &amp; Quantum AI</title>
+<title>How can two bits tell Bob which correction to make? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 </head>
 <body>
@@ -12,23 +12,21 @@
 <main>
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 23 of 56</p>
-<h1>Teleportation and classical communication</h1>
-<p class="intro">Quantum teleportation transfers a state using a shared Bell pair and two ordinary bits. The bits tell the receiver which correction to make.</p>
+<h1>How can two bits tell Bob which correction to make?</h1>
+<p class="intro">Alice wants Bob to end up with her qubit’s state. Suppose the input is |+⟩ and Bob ends up with |−⟩. One Z restores |+⟩. How can Bob know to choose Z without knowing the input?</p>
 <div class="reading">
-<h2>Set up three qubits</h2>
-<p>Alice has the unknown input <code>|ψ⟩</code> and one qubit of a Bell pair. Bob has the other Bell qubit. Alice applies CNOT from her input to her Bell qubit, then H to the input. She reads both, calling the input bit <code>a</code> and the Bell bit <code>b</code>.</p>
-<h2>Find Bob’s correction</h2>
-<p>Each of Alice’s four results has probability ¼. Conditioned on the result, Bob has <code>X<sup>b</sup>Z<sup>a</sup>|ψ⟩</code>. A power of 0 means skip that gate. Alice sends both bits, and Bob undoes the gates in reverse order.</p>
+<h2>Share a pair first</h2>
+<ol><li>Alice and Bob each take half of a Bell pair. Alice also holds the input.</li><li>Alice applies CNOT from the input to her half, then H to the input. She reads the input bit a and her pair bit b.</li><li>Each message ab has probability ¼. Alice sends both bits. Bob undoes the indicated changes.</li></ol>
 <table><thead><tr><th scope="col">Alice’s bits ab</th><th scope="col">Bob applies in order</th></tr></thead><tbody>
 <tr><td>00</td><td>Neither gate</td></tr>
 <tr><td>01</td><td>X</td></tr>
 <tr><td>10</td><td>Z</td></tr>
 <tr><td>11</td><td>X, then Z</td></tr>
 </tbody></table>
-<div class="example"><h3>Send the plus state</h3><p>If <code>a = 1</code> and <code>b = 0</code>, Bob holds <code>Z|+⟩ = |−⟩</code>. Applying Z recovers <code>|+⟩</code>. Before the bits arrive, Bob’s predictions average over all four branches, giving the same mixed state for every input. Alice’s input has already been measured. At the end Bob holds the recovered state.</p></div>
-<h2>What if the message is two ordinary bits?</h2>
-<p>In <strong>superdense coding</strong>, Alice and Bob start with a shared Bell pair. Alice can apply I, X, Z, or both X and Z to her half to encode one of four messages. She sends her qubit to Bob. Bob can distinguish the resulting four Bell states by applying CNOT and then H to decode two bits. Sending the qubit and sharing the pair in advance are both part of the cost.</p>
-<h2>Correct a branch with both bits set</h2>
+<p>Our example corresponds to 10. In general Bob has XᵇZᵃ|ψ⟩ before correction. Zero means skip that gate. Without the message he sees the same mixture for every input. Alice has already measured her original. This transfer is <strong>quantum teleportation</strong>.</p>
+<h2>Can you send two ordinary bits instead?</h2>
+<p>Share a fresh pair. Alice applies I, X, Z or both X and Z, then sends her qubit. Bob decodes the four possible Bell states with CNOT and H. This is <strong>superdense coding</strong>. Count the shared pair as well as the transmitted qubit.</p>
+<h2>Try it yourself</h2>
 <p>Alice reports 11 and the input was <code>|0⟩</code>. Follow Bob’s state before and after the correction.</p>
 <details><summary>Check your answer</summary><p>Before correction he holds <code>XZ|0⟩ = |1⟩</code>. Applying X and then Z gives <code>|0⟩</code>. The general correction has the opposite matrix order, <code>ZX</code>.</p></details>
 </div>

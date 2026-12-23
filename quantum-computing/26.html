@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Variational energy estimation · Quantum Computing &amp; Quantum AI</title>
+<title>Which angle gives the lowest energy? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 </head>
 <body>
@@ -12,15 +12,15 @@
 <main>
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 38 of 56</p>
-<h1>Variational energy estimation</h1>
-<p class="intro">A variational quantum eigensolver searches for a state with low average energy. The circuit prepares a trial state and a classical optimizer changes it.</p>
+<h1>Which angle gives the lowest energy?</h1>
+<p class="intro">You want the lowest sum of two readings, Z and X. Rotate |0⟩ about Y by π. Z averages −1 and X averages zero. Could you do better by letting Z rise?</p>
 <div class="reading">
-<h2>Why does low energy help?</h2>
-<p>In the energy basis, measuring a state gives each energy eigenvalue with some probability. The average is a weighted sum of those energies. The exact average for a valid state is at least the ground energy. A trial-state family that can reach the ground state can attain that bound.</p>
-<h2>Search over states you can prepare</h2>
-<p>Choose a parameterized circuit family, called an <strong>ansatz</strong>. For each set of parameters, measure the Hamiltonian’s terms in suitable bases and add their weighted means. The optimizer uses that energy estimate to try new parameters. A limited family may miss the ground state, and finite-shot error can put an estimate below the exact bound.</p>
-<div class="example"><h3>Minimize the energy of H = Z + X</h3><p>For <code>R<sub>y</sub>(θ)|0⟩</code>, the Z mean is <code>cos θ</code> and the X mean is <code>sin θ</code>. Add them to get <code>√2 cos(θ−π/4)</code>. At <code>θ = 5π/4</code> that gives <code>−√2</code>. Minimizing Z alone leads to <code>θ = π</code> and misses the lower combined energy.</p></div>
-<h2>Recognize a noisy estimate</h2>
+<h2>Try 5π/4</h2>
+<p>Now both averages are about −0.707. Together they reach −√2. In general the energy for H = Z + X is cos θ + sin θ = √2 cos(θ − π/4). Its minimum is −√2.</p>
+<h2>Why search over angles?</h2>
+<p>Each circuit setting prepares a candidate state. The family of candidates is the <strong>ansatz</strong>. Measure each energy term on fresh copies, add the weighted averages and let a classical program choose the next setting. This method is a <strong>variational quantum eigensolver</strong>.</p>
+<p>An exact average weights possible energies by their probabilities. It cannot fall below the lowest, or ground, energy. A restricted family may never reach that state. Finite samples can make the estimate look lower.</p>
+<h2>Try it yourself</h2>
 <p>Your reference gives a ground energy of <code>−√2</code>. One finite-shot estimate is −1.45. Is that evidence you found a better physical state?</p>
 <details><summary>Check your answer</summary><p>The exact average for any state is bounded below by <code>−√2 ≈ −1.414</code>. Compare repeated estimates and their uncertainty, and check the measurement calculation and calibration.</p></details>
 </div>

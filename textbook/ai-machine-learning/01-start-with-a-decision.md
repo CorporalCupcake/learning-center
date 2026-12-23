@@ -1,6 +1,6 @@
 # Which listing would you check first?
 
-You have time for one call. Which listing looks more unusual for its area?
+You can make one call at nine. Which asking price looks unusual for its street?
 
 | Listing | Asking price | Comparable sales | Gap from the middle sale |
 | --- | ---: | --- | ---: |
@@ -9,17 +9,21 @@ You have time for one call. Which listing looks more unusual for its area?
 
 ## What would you look for?
 
-Call Oak first. Its photos show a finished attic, but the listing says 1,500 square feet. Did the agent leave out 300 square feet? The score tells you where to look. The agent decides whether the record needs correcting.
+Call Oak. Its photos show a finished attic. Did the agent omit 300 square feet from the listed 1,500?
 
-The **decision rule** determines which gaps count. If Oak asked $290,000, its $60,000 shortfall would still win under a rule that checks both directions. Under an overpriced-only rule, Pine would win.
+If Oak asked $290,000, it would still be $60,000 away in the opposite direction. Check both directions and Oak wins. Check only overpriced homes and Pine wins. That choice is your **decision rule**. The agent still has to verify the record.
 
 ## Why take the middle sale?
 
-Replace Oak’s $360,000 comparable with a $600,000 outlier. The **median**, the middle of the ordered prices, stays $350,000. The **mean**, the sum divided by the count, rises to $430,000. Use the median when a single unusual sale would distort the mean, and check that the homes are actually comparable. Keep this method as a **baseline** to beat on the same listings.
+Replace Oak’s $360,000 sale with $600,000. The middle price stays $350,000. That’s the **median**. Add all three and divide by three. The **mean** jumps to $430,000.
+
+Check the homes are comparable. Use the median as a **baseline**, the simple estimate any new method must beat.
 
 ## What can we know at nine?
 
-When replaying that morning, use the original size and asking price. Save Oak’s eventual $395,000 sale price separately as the **target**, the value you’re trying to predict. Leave a withdrawn listing’s sale price unknown. Using the later area correction as an input would cause **leakage** because the agent couldn’t know it at nine.
+Replay the morning with the original listing. Using a later correction would give the model information unavailable at nine. That’s **leakage**.
+
+Keep the eventual $395,000 sale separately as the **target** to predict. A withdrawn home’s sale price remains unknown.
 
 ## How much code does the rule need?
 
@@ -33,4 +37,4 @@ assert oak > pine
 assert review_gap(290000, 350000) == oak
 ```
 
-The second check captures the choice to flag both directions. Replace `abs(asking - estimate)` with `max(asking - estimate, 0)` to flag overpriced homes only. The first check still passes and the second fails.
+The second check tests both directions. For overpriced homes only, replace the return value with `max(asking - estimate, 0)`. The first check still passes. The second fails.

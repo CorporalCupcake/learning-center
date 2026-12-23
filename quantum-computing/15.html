@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fourier basis and periodic signals · Quantum Computing &amp; Quantum AI</title>
+<title>How can a repeating pattern make half the outputs disappear? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 </head>
 <body>
@@ -12,16 +12,15 @@
 <main>
 <article>
 <p class="meta">Unit 5 · Algorithms and physical simulation / Lesson 27 of 56</p>
-<h1>Fourier basis and periodic signals</h1>
-<p class="intro">A Fourier transform reveals repeating structure by asking which phase patterns line up with the input amplitudes.</p>
+<h1>How can a repeating pattern make half the outputs disappear?</h1>
+<p class="intro">Use four labels, 0 to 3. Give 0 and 2 equal amplitudes. At each output, let the 0 contribution point right. Let the 2 contribution alternate right, left, right, left.</p>
 <div class="reading">
-<h2>What does the transform do?</h2>
-<p>Label the basis states by integers <code>x = 0,…,N−1</code>. The <strong>quantum Fourier transform</strong> sends one input <code>|x⟩</code> to a state whose amplitude at output label <code>k</code> is <code>e<sup>2πixk/N</sup>/√N</code>. Across the output labels, that factor rotates in the complex plane at a rate set by <code>x</code>.</p>
-<p>If several input amplitudes are nonzero, multiply each one by its Fourier factor and add the results at each <code>k</code>. Directions that line up reinforce each other. The inverse Fourier transform uses the opposite sign in the exponent.</p>
-<div class="example"><h3>Four labels and two input terms</h3><p>Take <code>N = 4</code> and input <code>(|0⟩ + |2⟩)/√2</code>. The 0 term contributes <code>1/√8</code> to every output. The 2 term contributes <code>(−1)<sup>k</sup>/√8</code>. For odd <code>k</code> they cancel. For even <code>k</code> they add, giving 0 and 2 with probability ½ each.</p></div>
-<h2>What can you read out?</h2>
-<p>For a register with a power-of-two number of labels, a circuit uses Hadamards, controlled phase rotations, and wire reordering. One measurement samples one frequency label. Recovering all the complex coefficients would require additional measurements and inference.</p>
-<h2>Try a single input label</h2>
+<h2>Which labels survive?</h2>
+<p>Each contribution has length 1/√8. At 0 and 2 they add to 1/√2, giving probability ½ each. At 1 and 3 they cancel.</p>
+<h2>Where did the alternating signs come from?</h2>
+<p>The <strong>quantum Fourier transform</strong> makes input x turn through x full cycles across N output positions. For x = 2 and N = 4 that’s half a turn per step.</p>
+<p>At label k, multiply each input amplitude by exp(2πixk/N)/√N and add. The inverse uses the opposite sign in the exponent. With a power of two labels, Hadamards, controlled phase turns and wire reordering implement the transform. One readout samples one frequency label. Recovering the whole pattern takes more measurements.</p>
+<h2>Try it yourself</h2>
 <p>Take <code>N = 4</code> and input <code>|1⟩</code>. List the phases of the four output amplitudes and predict the measured distribution.</p>
 <details><summary>Check your answer</summary><p>The amplitudes are <code>(1,i,−1,−i)/2</code>. Each outcome has probability ¼. A relative phase pattern by itself can be invisible until a further operation, such as the inverse transform, combines the entries.</p></details>
 </div>

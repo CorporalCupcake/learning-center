@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quantum kernels and similarity · Quantum Computing &amp; Quantum AI</title>
+<title>How similar are two rotations? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 </head>
 <body>
@@ -12,15 +12,16 @@
 <main>
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 41 of 56</p>
-<h1>Quantum kernels and similarity</h1>
-<p class="intro">A kernel tells a classical model how similar two examples are. A quantum kernel can define similarity by the overlap of the states that encode those examples.</p>
+<h1>How similar are two rotations?</h1>
+<p class="intro">Turn a qubit by π/2 about Y, then undo exactly that turn. You always read 0. Undo only a zero-angle turn instead and you read 0 half the time.</p>
 <div class="reading">
-<h2>Turn an overlap into a count</h2>
-<p>For states <code>|φ(x)⟩</code> and <code>|φ(z)⟩</code>, define <code>K(x,z) = |⟨φ(z)|φ(x)⟩|²</code>. Prepare the state using <code>U(x)</code>, then apply <code>U(z)†</code> and read all wires. The fraction of all-zero outcomes estimates the kernel entry. If the states match up to global phase, the ideal fraction is one.</p>
-<h2>Build the similarity matrix</h2>
-<p>Use one row and column per training input. The exact matrix is positive semidefinite, meaning its eigenvalues are nonnegative. The reason is that the entries are inner products <code>Tr(ρₓρ_z)</code> of the pure-state density matrices. For <code>n</code> training examples, symmetry and the known diagonal leave <code>n(n−1)/2</code> off-diagonal pairs to estimate.</p>
-<div class="example"><h3>Work out a one-qubit kernel</h3><p>For <code>R<sub>y</sub></code> angle encoding, the combined circuit is <code>R<sub>y</sub>(x−z)</code>. The zero probability is <code>cos²((x−z)/2)</code>. With inputs 0, π/2, and π, the first row is <code>(1,½,0)</code>. The same value follows classically from <code>(1 + cos x cos z + sin x sin z)/2</code>, so you can compute a direct baseline.</p></div>
-<h2>Budget the test entries as well</h2>
+<h2>Use the return rate as a score</h2>
+<p>For inputs x and z the remaining turn is x − z. The chance of returning to zero is cos²((x − z)/2). Compare 0 with 0, π/2 and π. The scores are 1, ½ and 0.</p>
+<p>A similarity rule like this is a <strong>kernel</strong>. More generally, prepare with U(x), undo with U(z)† and count all-zero readings. Their fraction estimates K(x,z) = |⟨φ(z)|φ(x)⟩|².</p>
+<h2>How many comparisons?</h2>
+<p>Build a row and column per example. Symmetry and diagonal ones leave n(n − 1)/2 pairs. The exact <strong>Gram matrix</strong> has nonnegative eigenvalues because its entries are inner products Tr(ρₓρ_z) of the density matrices.</p>
+<p>Here a classical computer can calculate the same score as (1 + cos x cos z + sin x sin z)/2. Use that as a benchmark.</p>
+<h2>Try it yourself</h2>
 <p>You have 20 training examples and 5 new examples. How many distinct off-diagonal training entries and how many test-to-training entries are needed?</p>
 <details><summary>Check your answer</summary><p>Training needs <code>20 × 19/2 = 190</code> entries. Prediction needs <code>5 × 20 = 100</code> cross entries. Each measured entry can require many shots.</p></details>
 </div>

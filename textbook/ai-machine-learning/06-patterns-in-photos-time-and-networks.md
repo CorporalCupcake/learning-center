@@ -1,25 +1,25 @@
 # Where is the clue?
 
-Choose the output that answers the question, whether you’re looking at a photo, a sound, a booking history or a map.
+The reviewer wants the area of glass in Oak’s skylight. Would a box around the window include the frame?
 
 ## What should we draw on the photo?
 
-**Classification** labels the whole photo “attic.” **Object detection** draws a box around each skylight. **Segmentation** labels individual pixels, so you can measure just the glass.
+“Attic” labels the photo (**classification**). A box locates each skylight (**object detection**). Marking glass pixels individually (**segmentation**) lets you measure just the glass.
 
-If the model marks 80 pixels and the reviewer marks 100, with 70 in common, the union contains `80 + 100 − 70 = 110`. **Intersection over union** is `70/110 ≈ 64%`.
+The model marks 80 pixels, the reviewer 100. They share 70. Together they cover 80 + 100 − 70 = 110. The overlap score, **intersection over union**, is 70/110 ≈ 64%.
 
 ## What if the clue is a sound?
 
-Sample a 100 Hz fan hum exactly 100 times a second and you can catch the same point each cycle, making it look constant. At 1,000 samples per second you get ten samples per cycle. **Aliasing** occurs when different frequencies produce the same samples.
+Sample a 100 Hz fan hum 100 times a second. Catching the same point each cycle makes it look constant. Different frequencies giving identical samples is **aliasing**. At 1,000 samples a second you get ten per cycle.
 
-To capture a signal limited to frequencies below 400 Hz, sample above 800 Hz and filter out higher frequencies before sampling. A **Fourier transform** shows which frequencies are present. Short overlapping windows can show when the fan switched on.
+For frequencies below 400 Hz, filter out higher ones and sample above 800 Hz. A **Fourier transform** separates frequencies. Repeat on short overlapping windows to see when the fan started.
 
 ## How busy will Saturday be?
 
-The last three Saturdays had 18, 22 and 20 viewings. Start with last Saturday’s 20 as a baseline for the weekly **seasonality**. If this Saturday has 23, the error is three and next week’s guess is 23. That moving test is **rolling evaluation**. At each forecast date, use only what you knew at the intended lead time.
+The last three Saturdays had 18, 22 and 20 visits. Predict 20 using last Saturday to capture the weekly pattern, or **seasonality**. If 23 arrive, the miss is three and next week’s guess becomes 23. This **rolling evaluation** uses only information available at each forecast deadline.
 
 ## Which homes are actually close?
 
-Oak and Pine are across a river. Model the streets as a **graph** with junctions as nodes and walkable streets as edges weighted by minutes. A three-edge route of `3 + 3 + 2` is faster than a two-edge route of `4 + 5`.
+A river separates Oak and Pine. Walking 3 + 3 + 2 minutes beats 4 + 5. Junctions are **nodes** and streets are **edges** weighted by time. Together they form a **graph**.
 
-Each junction can send its best known time to neighbors, who add the street’s time and keep the smallest offer. After two rounds, routes of up to two edges can reach a node. This is **message passing**. A graph neural network learns how to combine neighbors’ information for tasks such as predicting foot traffic.
+Each junction sends neighbours its best time. They add street times and keep the smallest offer. After two rounds, routes up to two edges can contribute. That’s **message passing**. A graph neural network learns how to combine messages, for example to predict foot traffic.

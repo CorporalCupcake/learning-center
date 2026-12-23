@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Statevector simulation lab · Quantum Computing &amp; Quantum AI</title>
+<title>Where did the minus sign go? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 </head>
 <body>
@@ -12,19 +12,15 @@
 <main>
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 24 of 56</p>
-<h1>Statevector simulation lab</h1>
-<p class="intro">A statevector simulator keeps the amplitudes, applies one gate at a time, and squares magnitudes when you want readout probabilities.</p>
+<h1>Where did the minus sign go?</h1>
+<p class="intro">In the lab start at 00. Press H left, then CNOT. Both 00 and 11 have probability ½. Press Z left. The 11 amplitude changes sign but its probability stays put.</p>
 <div class="reading">
-<h2>Update the amplitudes</h2>
-<ol>
-<li>Keep one entry per basis string in the order 00, 01, 10, 11. Start from <code>(1,0,0,0)</code> for <code>|00⟩</code>.</li>
-<li>For H on the left, pair 00 with 10 and 01 with 11. For each pair <code>(a,b)</code>, replace both entries together with <code>((a+b)/√2,(a−b)/√2)</code>.</li>
-<li>For CNOT with the left wire controlling, swap the amplitudes for 10 and 11. Check that all squared magnitudes still sum to one.</li>
-</ol>
-<h2>Check an implementation</h2>
-<p>Undo a circuit by applying the inverse gates in reverse order. H, X, Z, and CNOT are each their own inverse. This lab uses real amplitudes because its gates preserve real amplitudes. A general simulator uses complex numbers. At 16 bytes per complex amplitude, a dense 30-qubit statevector requires 16 GiB before working storage.</p>
-<div class="example"><h3>Find a sign that readout hides</h3><p>Reset the lab. Apply H left and CNOT. Confirm that 00 and 11 each have probability ½. Apply Z left. The probabilities stay fixed, while the 11 amplitude changes sign. Apply CNOT and then H left again. The sign change becomes a definite 10 outcome. Repeating the sequence without Z should return 00.</p></div>
-<h2>Read the simulator like a circuit trace</h2>
+<h2>Make the sign visible</h2>
+<p>Press CNOT and H left again. You get 10. Repeat without Z and you get 00. The other gates undo themselves in reverse order.</p>
+<h2>How does the computer keep track?</h2>
+<p>A <strong>statevector simulator</strong> starts with (1,0,0,0) in order 00, 01, 10, 11. H left pairs 00 with 10 and 01 with 11. Replace each pair (a,b) together with ((a+b)/√2,(a−b)/√2). CNOT swaps the final two entries. Check that squared magnitudes still sum to one.</p>
+<p>Here H, X, Z and CNOT keep real inputs real and each is its own inverse. General circuits need complex amplitudes. At 16 bytes each, 2³⁰ entries already take 16 GiB.</p>
+<h2>Try it yourself</h2>
 <p>In the lab, from 00 press H right and then CNOT. Predict the displayed strings before trying it.</p>
 <details><summary>Check your answer</summary><p>H right creates <code>(|00⟩ + |01⟩)/√2</code>. CNOT changes neither term because the control is zero in both. The 00 and 01 rows keep probability ½ each.</p></details>
 </div>

@@ -1,23 +1,23 @@
 # Can I bring my dog to Oak Street?
 
-The brochure says “Pets welcome.” The current lease says dogs need written approval from the owner. How do we get the assistant to use the lease?
+Oak’s brochure says “Pets welcome.” The current lease requires written approval for dogs. Which passage should the assistant quote?
 
 ## How did we find the wrong answer?
 
-Filter to the right building and lease version. Use exact matching for names and unit numbers. For varied wording, compare **embeddings**, numerical vectors that put related passages near each other. Both “Dogs welcome” and “Dogs prohibited” can score as similar to the question, so inspect the rule itself.
+Filter by building and lease version. Match names and unit numbers exactly. For varied wording, represent passages as number lists that put similar meanings close together. These **embeddings** can put “Dogs welcome” near “Dogs prohibited”. Check the actual rule.
 
 ## How does the assistant read the sentence?
 
-The model splits text into **tokens**, or pieces. In “Dogs require written approval. It must come from the owner,” **attention** lets the token “it” pull information from earlier tokens such as “approval.” Each position scores the information others offer and mixes it using those weights.
+“Dogs require written approval. It must come from the owner.” What does “it” mean? The model splits text into pieces called **tokens**. At “it”, the model can weight earlier pieces such as “approval” and mix their information. That’s **attention**.
 
-**Softmax** converts scores into probabilities. Suppose the only possible next tokens score 1,001 and 1,000. Subtract the maximum for numerical stability, exponentiate 0 and −1, and divide by their sum. The first gets about 73%. That measures the model’s next-token choice.
+Suppose two possible next pieces score 1,001 and 1,000. Subtract the maximum to avoid huge numbers. Exponentiate 0 and −1, then divide each result by their sum. This **softmax** calculation gives the first about 73%. It measures next-token choice.
 
 ## Where should the answer come from?
 
-**Retrieval-augmented generation** looks up evidence before drafting. Supply the lease’s section 4, keep the written-approval condition, and cite the clause. If the relevant paragraph is cut off, fetch the next page or explain what still needs verifying.
+Fetch section 4 before drafting. Quote the written-approval condition and cite the lease. Looking up evidence first is **retrieval-augmented generation**. If the clause stops mid-page, fetch the rest or explain what remains uncertain.
 
-Test separately whether search retrieves section 4 and whether the answer preserves the condition when given section 4 directly.
+Test search and writing separately. Did search find section 4? Given section 4 directly, did the answer keep the condition?
 
 ## What if the buyer says yes?
 
-Confirm the property and time and get a clear booking request. The calendar service checks permissions and availability. If the buyer taps twice, use the same booking reference so the second request returns the existing reservation.
+Before booking a viewing, confirm the request, property and time. The calendar checks access and availability. Reuse the booking reference on a double tap so it returns the existing reservation.

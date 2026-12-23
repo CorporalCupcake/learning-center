@@ -13,21 +13,22 @@
 <article>
 <p class="meta">Unit 9 · Finance on quantum hardware / Lesson 50 of 56</p>
 <h1>How do you turn an investment rule into bits?</h1>
-<p class="intro">You can buy A or B, or leave the cash unused. You cannot buy both. A earns 3 units and B earns 2. How would a machine know which answer you prefer?</p>
+<p class="intro">You may buy A, B or neither. A earns 3 and B earns 2. Buying both breaks the rule. How can a machine that prefers smaller numbers choose A?</p>
 <div class="reading">
-<h2>Write the score for every choice</h2>
-<p>Let x and y be 1 for a purchase and 0 otherwise. A mixed-integer solver can maximise 3x + 2y subject to x + y ≤ 1. For a sampler that favours low energies, minimise <strong>−3x − 2y + 6xy</strong>. The last term adds a penalty only when both bits are 1.</p>
+<h2>Score the four choices</h2>
+<p>Give each purchase a bit, x for A and y for B. Make earnings negative. Add 6 only when both bits equal 1.</p>
 <table><thead><tr><th>Bits</th><th>Purchase</th><th>Energy</th></tr></thead><tbody>
 <tr><td>00</td><td>Neither</td><td>0</td></tr>
 <tr><td>10</td><td>A</td><td>−3</td></tr>
 <tr><td>01</td><td>B</td><td>−2</td></tr>
 <tr><td>11</td><td>Both, invalid</td><td>−5 + 6 = 1</td></tr></tbody></table>
-<p>This is <strong>quadratic unconstrained binary optimisation (QUBO)</strong>. Products contain at most two bits. The rule has moved into the score. The best answer is 10. Sampling can still return 11, so check the original rules on every candidate.</p>
-<h2>Why can a small book need many atoms?</h2>
-<p>A lot can need several bits to specify where it goes. To encode a cap of three lots, introduce unused capacity, or <strong>slack</strong>. For a chosen count n, penalise (n + s − 3)² with s = a + 2b. Two extra bits represent slack from 0 to 3. Continuous amounts first need a unit of precision.</p>
-<p>Draw a point for each choice and connect incompatible pairs. Picking the most points with no connecting edge is a <strong>maximum independent set</strong>. Nearby atoms can discourage simultaneous choices. Dense connections, different penalty strengths and arbitrary signs may need extra helper atoms called gadgets, approximations or another method. A general QUBO does not map directly to every device.</p>
-<h2>What should it compete against?</h2>
-<p>Use a tuned mixed-integer programming (MIP) solver and a classical search on the same cases. <strong>Simulated annealing</strong> sometimes accepts a worse move early to explore more choices, then becomes pickier. A <strong>tensor network</strong> represents a large calculation as connected smaller arrays. Its cost depends on how they connect and how much information is retained. Both can use graphics processing units (GPUs). Methods that borrow ideas from quantum physics but run on classical computers are often called <strong>quantum-inspired</strong>. Simulated annealing itself is a classical thermal search. A gain from that software alone is a classical gain.</p>
+<p>The score is −3x − 2y + 6xy. This is <strong>quadratic unconstrained binary optimisation</strong> (QUBO). Terms involve at most two bits. The constraint is now a penalty. Six is just one choice. Check every sample against the original rule.</p>
+<h2>How many bits will a real limit take?</h2>
+<p>If at most three lots are allowed and you buy one, two slots go unused. That spare capacity is <strong>slack</strong>. Encode it as s = a + 2b using two extra bits and penalise (lots + s − 3)². Choose a precision before rounding continuous amounts into steps.</p>
+<p>Connect incompatible choices with lines. Picking the most points with no connecting line is a <strong>maximum independent set</strong>. Nearby atoms can discourage joint selections. Dense connections, signs or weights may require helper atoms called <strong>gadgets</strong>, approximations or a different method.</p>
+<h2>Can an ordinary computer do better?</h2>
+<p>A mixed-integer programming (MIP) solver can maximise 3x + 2y with x + y ≤ 1 directly. Compare that with classical searches, including on graphics processing units (GPUs).</p>
+<p><strong>Simulated annealing</strong> accepts some worse moves early and becomes pickier. <strong>Tensor networks</strong> connect small arrays to represent larger calculations. Cost depends on the connections and information retained. A classical method borrowing quantum ideas is <strong>quantum-inspired</strong>. Its gains can come entirely from software.</p>
 </div>
 <h2>Try it yourself</h2>
 <p>Replace 6xy with xy. Which answer now has the lowest energy?</p>

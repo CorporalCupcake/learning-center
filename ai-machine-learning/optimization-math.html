@@ -22,17 +22,17 @@
     <div class="lesson-title"><h1>How far should we move the guess?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why-does-the-first-step-help">Why does the first step help?</a></li><li><a href="#how-do-we-know-which-way-to-go">How do we know which way to go?</a></li><li><a href="#why-did-1-work-so-well">Why did 1 work so well?</a></li><li><a href="#what-happens-when-size-comes-back">What happens when size comes back?</a></li></ul></nav></aside>
     <article class="prose">
-      <p>Give one estimate for homes that sold for $300,000 and $400,000. Work in thousands and start at 300.</p>
+      <p>Two homes sold for $300,000 and $400,000. Give both one guess. Work in thousands and start at 300.</p>
 <h2 id="why-does-the-first-step-help">Why does the first step help?</h2>
-<p>The sum of squared errors falls from 10,000 at 300 to 6,250 at 325 and 5,000 at 350. At 375 it rises to 6,250. Use this scaled loss for the calculation:</p>
+<p>At 300 the misses are 0 and 100. Their squares total 10,000. At 325 the total falls to 6,250, at 350 to 5,000 and at 375 back to 6,250.</p>
+<p>Call the guess p. Divide the total by four to simplify the slope. Scaling changes steepness but keeps the minimum.</p>
 <p><code>L(p) = [(p − 300)² + (p − 400)²] / 4</code></p>
-<p>Positive scaling keeps the best guess in the same place and changes the steepness.</p>
 <h2 id="how-do-we-know-which-way-to-go">How do we know which way to go?</h2>
-<p>Differentiate each squared error to get <code>L′(p) = p − 350</code>. At 300 the slope is −50, so a small increase lowers the loss. <strong>Gradient descent</strong> subtracts the slope times a <strong>learning rate</strong> on each step.</p>
+<p>At 300 you’re 50 below the midpoint. Move halfway towards it to 325, then halfway again to 337.5. Why halfway? Try other fractions.</p>
 <table>
 <thead>
 <tr>
-<th align="right">Learning rate</th>
+<th align="right">Fraction of the gap</th>
 <th align="right">Start</th>
 <th align="right">First step</th>
 <th align="right">Second step</th>
@@ -63,12 +63,12 @@
 <td align="right">300</td>
 </tr>
 </tbody></table>
-<p>At 1.5 the guesses cross 350 and get closer. At 2 they keep bouncing between 300 and 400.</p>
+<p>The slope is <code>L′(p) = p − 350</code>. Subtracting a chosen multiple of it is <strong>gradient descent</strong>. That multiple is the <strong>learning rate</strong>. At 1.5 you overshoot but converge. At 2 you bounce forever.</p>
 <h2 id="why-did-1-work-so-well">Why did 1 work so well?</h2>
-<p>The slope increases by one per unit of <code>p</code>, so the <strong>curvature</strong> is one. <strong>Newton’s method</strong> subtracts slope divided by curvature and lands at 350 in one step for this quadratic. Curvature can change along a more complicated loss.</p>
+<p>Raise the guess by one and the slope rises by one. That rate of change, the <strong>curvature</strong>, is one. Subtract slope divided by curvature and you land at 350 immediately. This is <strong>Newton’s method</strong>. More complicated losses can change curvature.</p>
 <h2 id="what-happens-when-size-comes-back">What happens when size comes back?</h2>
-<p>Use <code>b + w × x</code> with <code>x</code> in thousands of square feet, <code>b = 300</code> and <code>w = 0</code>. The two loss slopes are −50 for <code>b</code> and −100 for <code>w</code>. Together they form the <strong>gradient</strong>. The larger home has <code>x = 2</code>, so a unit change in <code>w</code> changes its prediction by two. Following that effect through to the loss is the <strong>chain rule</strong>.</p>
-<p>Using only the smaller home would give a zero update at this starting point. Using small random batches saves work per step and gives a noisier gradient.</p>
+<p>Use <code>b + w × x</code> with x in thousands of square feet, b = 300 and w = 0. The larger home has x = 2. Raising w by one moves its prediction by two. Following that effect through the loss is the <strong>chain rule</strong>.</p>
+<p>Slopes of −50 for b and −100 for w form the <strong>gradient</strong>. The smaller home alone gives zero update here. Small random batches cost less but give noisier directions.</p>
 
       <div class="related"><h2>Try another case</h2><ul class="entries"><li><a class="entry" href="case-f1-vectors-matrices-geometry.html"><strong>Put numbers on a home</strong><span class="entry-summary">What can we learn from a handful of sales?</span></a></li></ul></div>
       <nav class="neighbors" aria-label="Reading order"><a href="02-from-data-to-models.html" rel="prev"><span>Previous</span>What are 300 extra square feet worth?</a><a href="statistics-for-models.html" rel="next"><span>Next</span>How much can two sales tell us?</a></nav>

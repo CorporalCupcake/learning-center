@@ -13,16 +13,16 @@
 <article>
 <p class="meta">Unit 10 · Testing a quantum banking claim / Lesson 53 of 56</p>
 <h1>Can a different payment order free up cash?</h1>
-<p class="intro">Bank A owes B 8 million. B owes C 7 million. C owes A 6 million. Each payment settles in full, one at a time. Money received can fund the next payment.</p>
+<p class="intro">A owes B 8 million, B owes C 7 million and C owes A 6 million. Settle in that order. A starts with 8 and each recipient reuses what arrived. Only 8 is needed across all banks.</p>
 <div class="reading">
-<h2>Compute the benchmark by hand</h2>
-<p>If A pays first, A needs 8. B uses the receipt to pay 7 and C uses that receipt to pay 6. The system needs 8 million of opening liquidity. If C pays first, C needs 6 and A needs another 2 to send 8. Again the total is 8.</p>
-<p>Now put A first and C second. C has yet to receive the 7 from B, so it needs 6 of its own. Total opening liquidity rises to 14. All three orders leave the same final net payments.</p>
-<h2>How would you encode the choice?</h2>
-<p>Let xᵢₜ equal 1 when payment i uses slot t. Three instructions and three slots give nine binary variables. Each row and column must sum to one. Of 2⁹ = 512 bit strings only 3 × 2 × 1 = 6 describe valid orders before deadlines. Fixing a slot or removing a forbidden choice can shrink the model.</p>
-<p>For each bank, take the largest cumulative amount sent minus received, with a floor at zero. That is its minimum opening cash for this schedule. Minimise the sum across banks. A classical mixed-integer model can use a cash variable for each bank and enforce a nonnegative balance after every slot. A binary sampler needs additional encoding or a classical scoring step.</p>
-<h2>When does the comparison matter?</h2>
-<p>Enumerate the six schedules first. For bigger batches compare with the actual operating order, a simple rule that releases incoming liquidity early, and a tuned solver with the same time budget. Preserve priority, deadlines and each participant’s credit limit. A bank cannot reorder another participant’s payments unilaterally.</p>
+<h2>Swap the last two payments</h2>
+<p>Now C must pay before receiving from B. It needs 6 of its own. Opening cash rises to 14 even though the final net payments are identical.</p>
+<p>For each bank, find the largest cumulative amount sent minus received, floored at zero. That’s its minimum opening cash. Add the three amounts to score the schedule.</p>
+<h2>How do we encode the order?</h2>
+<p>Use one bit per payment and time slot. A 1 assigns the payment to that slot. Each row and column must total one. Nine bits give 512 strings but only six valid orders before deadlines.</p>
+<p>A mixed-integer solver can choose opening cash while keeping every balance nonnegative. A binary sampler needs extra encoding or a classical scoring step. Removing forbidden slots can shrink the problem.</p>
+<h2>Which method wins?</h2>
+<p>Try all six orders. For larger batches compare the current schedule, a simple early-release rule and a tuned solver under equal deadlines, priorities and credit limits. Reordering another bank’s payments also requires authority.</p>
 </div>
 <h2>Lab · Test the decision</h2>
 <div class="lab" id="sequence">

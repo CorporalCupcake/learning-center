@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Logical error and fault tolerance · Quantum Computing &amp; Quantum AI</title>
+<title>When do three unreliable wires beat one? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 </head>
 <body>
@@ -12,15 +12,16 @@
 <main>
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 36 of 56</p>
-<h1>Logical error and fault tolerance</h1>
-<p class="intro">An error-correcting code can make the encoded qubit more reliable. Fault tolerance also asks what happens when the correction circuit itself can fail.</p>
+<h1>When do three unreliable wires beat one?</h1>
+<p class="intro">Suppose each wire flips independently in 1% of runs. With perfect checks, a three-wire repetition code repairs any one flip. It fails if two or three wires flip together.</p>
 <div class="reading">
-<h2>Measure success at the logical level</h2>
-<p>A <strong>physical qubit</strong> is one device carrier. A <strong>logical qubit</strong> is encoded across physical qubits. A logical error occurs when the noise and recovery together change the encoded information.</p>
-<div class="example"><h3>When does the three-wire code fail?</h3><p>Assume independent X flips of probability <code>p</code> and perfect syndrome checks and recovery. With two or three flips, the one-flip correction fails. There are three ways to choose the two flipped wires, giving total failure probability <code>3p²(1−p) + p³</code>. At <code>p = 0.01</code> it is 0.000298. A shared event that flips all three wires with probability 0.01 would already erase that improvement.</p></div>
-<h2>Include the checks themselves</h2>
-<p>A quantum code of distance <code>d</code> can correct arbitrary errors on up to <code>⌊(d−1)/2⌋</code> qubits of unknown location with ideal recovery. A <strong>fault-tolerant</strong> implementation also limits how faults spread during gates and syndrome checks. The error level below which larger codes improve reliability depends on the hardware, noise, and decoding method. Count the extra physical qubits, repeated checks, gates, and decoding when estimating cost.</p>
-<h2>Compare physical and logical rates under assumptions</h2>
+<h2>Count those failures</h2>
+<p>Three different pairs can flip. Add the chance all three flip. With p = 0.01, the total is 3p²(1 − p) + p³ = 0.000298, about three failures in 10,000.</p>
+<p>The information spread across physical wires is a <strong>logical qubit</strong>. A <strong>logical error</strong> remains after recovery. If one shared event flips all three wires 1% of the time, that alone wipes out the gain.</p>
+<h2>What if the checks fail?</h2>
+<p><strong>Fault tolerance</strong> limits how faults spread during gates and checks. With ideal recovery, a general quantum code of distance d corrects arbitrary errors on up to ⌊(d − 1)/2⌋ unknown locations. Our simple code protects against flips only.</p>
+<p>Larger codes help below an error threshold that depends on the device, noise and decoder. Count extra wires, repeated checks, gates and decoding time.</p>
+<h2>Try it yourself</h2>
 <p>With independent X errors of probability 0.1 and perfect recovery, what is the three-wire logical error rate?</p>
 <details><summary>Check your answer</summary><p>The two-flip contribution is <code>3 × 0.1² × 0.9 = 0.027</code>, and the three-flip contribution is 0.001. The total is 0.028. Correlated errors or faulty checks can change this comparison.</p></details>
 </div>
