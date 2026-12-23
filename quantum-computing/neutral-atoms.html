@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How far apart should two qubits be? · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 9 · Finance on quantum hardware / Lesson 49 of 56</p>
+<h1>How far apart should two qubits be?</h1>
+<p class="intro">On a neutral-atom processor, moving two atoms farther apart changes how strongly they interact. That makes the physical layout part of the program.</p>
+<div class="reading">
+<h2>What occupies a site?</h2>
+<p>A focused laser beam can act as an <strong>optical tweezer</strong>, trapping a neutral atom. A trap is an available position. An occupied trap holds an atom. On Pasqal’s analog system each selected rubidium atom carries one physical qubit. Laser pulses couple its ground state to a highly excited <strong>Rydberg state</strong>.</p>
+<p>Exciting one atom can make it much harder to excite a neighbour. This is the <strong>Rydberg blockade</strong>. For the usual van der Waals interaction, strength falls as 1/r⁶. Double the distance and the interaction drops to 1/64. The effect fades continuously. The minimum allowed spacing is a placement rule, separate from the blockade range.</p>
+<h2>Read a device sheet</h2>
+<p>A quantum processing unit (QPU) is the hardware that runs the experiment. Pasqal lists FRESNEL_SA1 at Aramco in Dhahran as an analog Orion Gamma device. The card gives 140–200 qubits and the generation ceiling is 200. Orion Beta has a ceiling of 100. Here are three separate Gamma layout tests. A micrometre (µm) is a millionth of a metre.</p>
+<ul><li><strong>Spacing.</strong> Keep any two atoms at least 5 µm apart, measured centre to centre.</li>
+<li><strong>Radius.</strong> Each atom must be within 70 µm of the array centre. The full diameter is 140 µm.</li>
+<li><strong>Filling.</strong> With a maximum fraction of 0.45, a layout of 20 traps allows at most 9 occupied sites. Use the number of traps in the chosen layout as the denominator.</li></ul>
+<p>The generation table also lists 200 layout traps. If that count and 0.45 both apply to a layout, it allows 90 occupied sites. The headline qubit count alone cannot settle which register will run. Check the current device configuration and validate the actual layout in Pulser, Pasqal’s open-source programming toolkit.</p>
+<h2>How does the machine compute?</h2>
+<p>In <strong>analog mode</strong>, set the positions and vary the laser pulses. The atoms evolve under the resulting Hamiltonian. Measure them to get a string of bits. In <strong>digital mode</strong>, a program specifies a sequence of gates. An analog-digital device combines controls. A hybrid workflow can simply mean a classical computer and a QPU sharing work. Neither description guarantees error correction.</p>
+</div>
+<h2>Lab · Move one atom</h2>
+<div class="lab" id="atoms">
+<p>One atom sits at the centre. Move a second along the horizontal axis. The shaded disk shows the allowed radius. The small layout below illustrates filling separately.</p>
+<svg style="display:block;width:100%;max-width:28rem;margin:auto" viewBox="0 0 320 228" role="img" aria-label="Two atoms and a separate twenty-trap layout. Filled dots indicate occupied sites.">
+<circle cx="160" cy="83" r="70" fill="var(--wash)" stroke="var(--muted)" stroke-dasharray="4 3"/>
+<path d="M160 83V13" stroke="var(--muted)"/>
+<text x="165" y="49" fill="currentColor" font-size="12">70 µm</text>
+<path d="M70 83H250" stroke="var(--muted)" opacity=".5"/>
+<circle cx="160" cy="83" r="2" fill="currentColor"/>
+<circle id="atom" cx="170" cy="83" r="2" fill="var(--accent)" stroke="var(--accent)"/>
+<g id="traps"></g></svg>
+<label>Separation (µm) <input type="range" id="distance" min="1" max="80" value="10"></label>
+<label>Atoms in 20 traps <input type="range" id="occupied" min="1" max="20" value="9"></label>
+<output for="distance occupied"></output>
+</div>
+<script src="finance-labs.js"></script>
+<h2>Try it yourself</h2>
+<p>Positions are −68 µm and +68 µm on one axis through the centre. Do these two atoms pass the distance tests?</p>
+<details><summary>Check your answer</summary><p>Yes. Both are 68 µm from the centre and their separation is 136 µm. Their mutual interaction may be too weak for the intended operation. Geometry alone does not guarantee a useful program.</p></details>
+<details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
+<li><a href="https://docs.pasqal.com/pulser/v1.5.7/register/">Pulser · Rydberg interactions and distance</a></li>
+<li><a href="https://docs.pasqal.com/qpu-emulators/qpus/">Pasqal · QPU cards and generation specifications</a></li>
+<li><a href="https://docs.pasqal.com/pulser/hardware/">Pulser · What the layout limits mean</a></li>
+<li><a href="https://www.aramco.com/en/news-media/news/2026/Aramco-and-Pasqal-launch-commercial-Quantum-Computing-as-a-Service-platform">Aramco · Cloud access in Dhahran</a></li>
+<li><a href="https://www.aramco.com/en/news-media/news/2024/aramco-signs-agreement-with-pasqal-to-deploy-first-quantum-computer-in-the-kingdom-of-saudi-arabia">Aramco · Original deployment plan</a></li>
+</ul></details>
+</article>
+</main>
+</body>
+</html>

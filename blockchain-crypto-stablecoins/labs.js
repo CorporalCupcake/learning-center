@@ -37,13 +37,13 @@ function select(labelText, options) {
 }
 
 function reserves() {
-  description('The issuer owes $100m and has $25m in cash and $75m face value in bills. Start with a $35m redemption request. Then allow $20m face value of bills to be sold today at a 2% haircut.');
+  description('The issuer owes $100m and has $25m in cash and $75m face value in bills. Start with a $35m redemption request. Then allow $20m face value of bills to be sold today at a 2% discount.');
   const requested = slider('Redemption requests ($m)', 0, 100, 35);
   const saleable = slider('Bills saleable today ($m face value)', 0, 75, 0);
-  const haircut = slider('Bill haircut (%)', 0, 20, 2);
+  const discount = slider('Bill sale discount (%)', 0, 20, 2);
   const dollars = (amount) => '$' + amount.toFixed(1) + 'm';
   return () => {
-    const factor = 1 - haircut() / 100;
+    const factor = 1 - discount() / 100;
     const stressedBacking = 25 + 75 * factor;
     const availableToday = 25 + saleable() * factor;
     const gap = Math.max(0, requested() - availableToday);
@@ -110,7 +110,41 @@ function reconcile() {
   };
 }
 
-const setUp = { reserves, route, reconcile };
+function ladder() {
+  description('Amounts in $ millions. Start with 20 cash and 80 in bills. Requests are 15, 10 and 20. Sell 30 face value of bills.');
+  const frozen = slider('Cash inaccessible through Monday', 0, 20, 0);
+  const discount = slider('Sale discount (%)', 0, 10, 1);
+  const settlement = select('Sale proceeds arrive', {Monday: 'Monday', Tuesday: 'Tuesday'});
+  return () => {
+    const cash = 20 - frozen();
+    const loss = 30 * discount() / 100;
+    const received = settlement() === 'Monday' ? 30 - loss : 0;
+    const queue = requests => Math.max(0, requests - cash).toFixed(1);
+    return [
+      'Unpaid Friday $' + queue(15) + 'm · Saturday $' + queue(25) + 'm',
+      'Unpaid Monday $' + Math.max(0, 45 - cash - received).toFixed(1) + 'm',
+      'Cash left available Monday $' + Math.max(0, cash + received - 45).toFixed(1) + 'm',
+      'Loss on sale $' + loss.toFixed(1) + 'm · frozen cash assumed recoverable'
+    ];
+  };
+}
+
+function margin() {
+  description('Annual fixed costs are SAR 200,000. Each payment saves SAR 15 before review costs.');
+  const volume = slider('Annual payments (thousands)', 1, 100, 25);
+  const repairs = slider('Payments needing repair (%)', 0, 30, 4);
+  return () => {
+    const contribution = 15 - 3 - 50 * repairs() / 100;
+    return [
+      'Contribution per payment SAR ' + contribution.toFixed(2),
+      'Annual net SAR ' + (volume() * 1000 * contribution - 200000).toLocaleString('en-US'),
+      contribution > 0 ? 'Break-even at ' + Math.ceil(200000 / contribution).toLocaleString('en-US') + ' payments'
+        : 'No volume covers fixed costs at this contribution.'
+    ];
+  };
+}
+
+const setUp = { reserves, route, reconcile, ladder, margin };
 const calculate = setUp[lab.dataset.lab]();
 function render() {
   result.textContent = calculate().join('\n');

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can a quantum computer estimate a loss faster? · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 9 · Finance on quantum hardware / Lesson 52 of 56</p>
+<h1>Can a quantum computer estimate a loss faster?</h1>
+<p class="intro">Suppose you want the probability of losing more than SAR 6 million. A classical simulation counts breaches. A quantum algorithm can encode the same probability in a qubit.</p>
+<div class="reading">
+<h2>Start with four equally likely losses</h2>
+<p>The losses are 1, 2, 4 and 9 million. Only 9 exceeds the limit, so the probability is ¼. A classical Monte Carlo program draws random scenarios and counts the fraction above 6. With only four possibilities you can just enumerate them. The question becomes interesting when there are many paths.</p>
+<h2>What does the circuit estimate?</h2>
+<ol><li>Prepare a superposition of scenarios with squared amplitudes matching their probabilities. Reversibly calculate the loss and set a flag qubit to 1 when it exceeds 6.</li>
+<li>Measuring the flag yields 1 with probability p = ¼. The length of the flagged component is √p = ½. Repeating that measurement alone still gives ordinary sampling error.</li>
+<li>Write p = sin² θ. Quantum amplitude estimation (QAE) uses coherent operations that rotate between flagged and unflagged components. Different numbers of rotations reveal information about θ. From θ recover p.</li></ol>
+<p>Change the threshold and repeat to find the loss threshold for a chosen percentile, called value at risk (VaR). For an average, encode a scaled payoff as the flag probability on each path. For example, dividing these losses by 10 gives average flag probability 0.4. Multiplying by 10 recovers the mean loss of 4 million. Tail averages require an additional tail calculation.</p>
+<h2>Why the hardware matters</h2>
+<p>At fixed confidence, ordinary independent sampling typically takes work proportional to 1/ε² for additive error ε. Ideal QAE uses roughly 1/ε coherent calls, ignoring constants and variant-specific factors. Preparing paths, computing payments, undoing operations and correcting errors can make a call expensive. This comparison concerns calls, not elapsed seconds.</p>
+<p>A study of two specific derivatives estimated about 8,000 <strong>logical</strong> qubits and 54 million sequential layers of a costly gate type (T-depth), with execution on the order of a second needed for advantage. Logical qubits require protection using many physical resources. This estimate is specific to those contracts. A short analog pulse program cannot substitute for that digital computation.</p>
+</div>
+<h2>Lab · Tighten the error target</h2>
+<div class="lab" id="accuracy">
+<label>Make the error target smaller by <select id="factor"><option>2</option><option>4</option><option selected>10</option><option>100</option></select></label>
+<p>Each method starts from its own original workload. Only the scaling changes.</p>
+<output for="factor"></output>
+</div>
+<script src="finance-labs.js"></script>
+<h2>Try it yourself</h2>
+<p>If a bank leaves early withdrawals out of its model, will a faster estimate fix the result?</p>
+<details><summary>Check your answer</summary><p>No. Both methods estimate the quantity encoded by the model. Validate cash flows and behaviour first, then compare against efficient classical and GPU simulations at equal accuracy.</p></details>
+<details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
+<li><a href="https://arxiv.org/abs/1806.06893">Woerner and Egger · Quantum Risk Analysis</a></li>
+<li><a href="https://arxiv.org/abs/2012.03819">Chakrabarti et al. · A Threshold for Quantum Advantage in Derivative Pricing</a></li>
+</ul></details>
+</article>
+</main>
+</body>
+</html>

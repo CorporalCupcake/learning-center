@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How do you turn an investment rule into bits? · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 9 · Finance on quantum hardware / Lesson 50 of 56</p>
+<h1>How do you turn an investment rule into bits?</h1>
+<p class="intro">You can buy A or B, or leave the cash unused. You cannot buy both. A earns 3 units and B earns 2. How would a machine know which answer you prefer?</p>
+<div class="reading">
+<h2>Write the score for every choice</h2>
+<p>Let x and y be 1 for a purchase and 0 otherwise. A mixed-integer solver can maximise 3x + 2y subject to x + y ≤ 1. For a sampler that favours low energies, minimise <strong>−3x − 2y + 6xy</strong>. The last term adds a penalty only when both bits are 1.</p>
+<table><thead><tr><th>Bits</th><th>Purchase</th><th>Energy</th></tr></thead><tbody>
+<tr><td>00</td><td>Neither</td><td>0</td></tr>
+<tr><td>10</td><td>A</td><td>−3</td></tr>
+<tr><td>01</td><td>B</td><td>−2</td></tr>
+<tr><td>11</td><td>Both, invalid</td><td>−5 + 6 = 1</td></tr></tbody></table>
+<p>This is <strong>quadratic unconstrained binary optimisation (QUBO)</strong>. Products contain at most two bits. The rule has moved into the score. The best answer is 10. Sampling can still return 11, so check the original rules on every candidate.</p>
+<h2>Why can a small book need many atoms?</h2>
+<p>A lot can need several bits to specify where it goes. To encode a cap of three lots, introduce unused capacity, or <strong>slack</strong>. For a chosen count n, penalise (n + s − 3)² with s = a + 2b. Two extra bits represent slack from 0 to 3. Continuous amounts first need a unit of precision.</p>
+<p>Draw a point for each choice and connect incompatible pairs. Picking the most points with no connecting edge is a <strong>maximum independent set</strong>. Nearby atoms can discourage simultaneous choices. Dense connections, different penalty strengths and arbitrary signs may need extra helper atoms called gadgets, approximations or another method. A general QUBO does not map directly to every device.</p>
+<h2>What should it compete against?</h2>
+<p>Use a tuned mixed-integer programming (MIP) solver and a classical search on the same cases. <strong>Simulated annealing</strong> sometimes accepts a worse move early to explore more choices, then becomes pickier. A <strong>tensor network</strong> represents a large calculation as connected smaller arrays. Its cost depends on how they connect and how much information is retained. Both can use graphics processing units (GPUs). Methods that borrow ideas from quantum physics but run on classical computers are often called <strong>quantum-inspired</strong>. Simulated annealing itself is a classical thermal search. A gain from that software alone is a classical gain.</p>
+</div>
+<h2>Try it yourself</h2>
+<p>Replace 6xy with xy. Which answer now has the lowest energy?</p>
+<details><summary>Check your answer</summary><p>11 scores −4 and beats the valid answer 10 at −3. The weak penalty rewards breaking the rule. Tune penalties on small cases with known answers and check feasibility independently.</p></details>
+<details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
+<li><a href="https://teratec.eu/media/wp-content/uploads/2025/06/7_Dalyac_TQCI_2025.pdf">Dalyac · TQCI 2025, slides 7 and 11</a></li>
+<li><a href="https://arxiv.org/abs/2212.03223">Financial Risk Management on a Neutral Atom Quantum Processor · Figures 7–8 and conclusions</a></li>
+<li><a href="https://docs.pasqal.com/pulser/v1.5.7/register/">Pulser · Rydberg interactions and distance</a></li>
+</ul></details>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can a different payment order free up cash? · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 10 · Testing a quantum banking claim / Lesson 53 of 56</p>
+<h1>Can a different payment order free up cash?</h1>
+<p class="intro">Bank A owes B 8 million. B owes C 7 million. C owes A 6 million. Each payment settles in full, one at a time. Money received can fund the next payment.</p>
+<div class="reading">
+<h2>Compute the benchmark by hand</h2>
+<p>If A pays first, A needs 8. B uses the receipt to pay 7 and C uses that receipt to pay 6. The system needs 8 million of opening liquidity. If C pays first, C needs 6 and A needs another 2 to send 8. Again the total is 8.</p>
+<p>Now put A first and C second. C has yet to receive the 7 from B, so it needs 6 of its own. Total opening liquidity rises to 14. All three orders leave the same final net payments.</p>
+<h2>How would you encode the choice?</h2>
+<p>Let xᵢₜ equal 1 when payment i uses slot t. Three instructions and three slots give nine binary variables. Each row and column must sum to one. Of 2⁹ = 512 bit strings only 3 × 2 × 1 = 6 describe valid orders before deadlines. Fixing a slot or removing a forbidden choice can shrink the model.</p>
+<p>For each bank, take the largest cumulative amount sent minus received, with a floor at zero. That is its minimum opening cash for this schedule. Minimise the sum across banks. A classical mixed-integer model can use a cash variable for each bank and enforce a nonnegative balance after every slot. A binary sampler needs additional encoding or a classical scoring step.</p>
+<h2>When does the comparison matter?</h2>
+<p>Enumerate the six schedules first. For bigger batches compare with the actual operating order, a simple rule that releases incoming liquidity early, and a tuned solver with the same time budget. Preserve priority, deadlines and each participant’s credit limit. A bank cannot reorder another participant’s payments unilaterally.</p>
+</div>
+<h2>Lab · Test the decision</h2>
+<div class="lab" id="sequence">
+<p>AB means A pays B. Change the settlement order and compare each bank’s required opening cash in millions.</p>
+<label>Order <select id="order"><option>AB BC CA</option><option>AB CA BC</option><option>BC AB CA</option><option>BC CA AB</option><option>CA AB BC</option><option>CA BC AB</option></select></label>
+<output for="order"></output>
+</div>
+<script src="finance-labs.js"></script>
+<h2>Try it yourself</h2>
+<p>The system total falls to 8, but A can provide only 2. Which optimal order can work if B starts with zero?</p>
+<details><summary>Check your answer</summary><p>C pays A first using 6, A adds 2 and pays B 8, then B pays C 7. Confirm C can provide 6. A minimum total alone can hide an infeasible allocation.</p></details>
+<details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
+<li><a href="https://www.bankofcanada.ca/2022/12/staff-working-paper-2022-53/">Bank of Canada · Payment sequencing and liquidity</a></li>
+<li><a href="https://www.bankofcanada.ca/2026/09/staff-working-paper-2026-32/">Bank of Canada · Quantum reordering applied to TARGET2</a></li>
+</ul></details>
+</article>
+</main>
+</body>
+</html>
