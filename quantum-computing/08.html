@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controlled gates and circuit depth · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 4 · Registers and quantum information / Lesson 20 of 48</p>
+<h1>Controlled gates and circuit depth</h1>
+<p class="intro">A controlled gate applies an operation on one wire according to the state of another. CNOT is the simplest example.</p>
+<div class="reading">
+<h2>Track what happens to each string</h2>
+<p>CNOT takes the left bit as its control and the right bit as its target. When the control is 1, flip the target. When it is 0, leave the target alone. In symbols the rule is <code>(a,b) → (a,b ⊕ a)</code>, with <code>⊕</code> meaning addition modulo two.</p>
+<table><thead><tr><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>
+<tr><td>00</td><td>00</td></tr>
+<tr><td>01</td><td>01</td></tr>
+<tr><td>10</td><td>11</td></tr>
+<tr><td>11</td><td>10</td></tr>
+</tbody></table>
+<p>For a superposition, move the amplitude for each input string to its output string. The gate acts coherently and preserves the relative phases. Both branches still contribute to later operations.</p>
+<h2>Count the layers</h2>
+<p>Read circuit diagrams from left to right. Gates on disjoint wires can share a layer in an ideal schedule. Gates that share a wire must run in separate layers. <strong>Depth</strong> counts the number of layers, so one long chain can make a circuit deep even with few gates elsewhere.</p>
+<div class="example"><h3>H on the first wire, then CNOT</h3><p>From 00, the H gate gives <code>(|00⟩ + |10⟩)/√2</code>. CNOT leaves 00 fixed and moves 10 to 11. Both gates use the first wire, so they require two layers.</p></div>
+<h2>Place three gates into layers</h2>
+<p>Starting from any two-wire state, apply H on the left and X on the right, then CNOT. What is the gate count and ideal depth?</p>
+<details><summary>Check your answer</summary><p>The gate count is three. The first two use different wires and can share a layer, so the depth is two. Real timing can depend on which physical gates are available.</p></details>
+</div>
+
+<details><summary>What happens if CNOT runs before H on 00?</summary><p>The initial control is zero, so CNOT leaves 00 unchanged. The final terms are 00 and 10. Reversing the order destroys the intended correlation.</p></details>
+
+</article>
+</main>
+</body>
+</html>

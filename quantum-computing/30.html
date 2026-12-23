@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Variational classifiers · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 42 of 48</p>
+<h1>Variational classifiers</h1>
+<p class="intro">A variational classifier uses a circuit probability as its score. Training chooses a circuit setting that gives useful scores on labeled examples.</p>
+<div class="reading">
+<h2>Build one predictor</h2>
+<p>Prepare <code>|0⟩</code> and apply <code>R<sub>y</sub>(x)</code> to encode the input. Apply a second rotation <code>R<sub>y</sub>(w)</code>, where <code>w</code> is the weight shared across all examples. The angles add, so the score for class 1 is <code>p = sin²((x+w)/2)</code>. Assign class 1 when the score is above 0.5 and class 0 otherwise.</p>
+<h2>Train and test</h2>
+<p>On each training example compare the score with its label <code>y</code> using squared loss <code>(p−y)²</code>. Average the loss and choose a weight that makes it small. Freeze the weight before evaluating on held-out examples. Several consecutive rotations about the same axis still add to one angle, so adding weights this way leaves the same family of predictors.</p>
+<div class="example"><h3>Fit the two endpoints in the lab</h3><p>The examples are <code>(0,0)</code> and <code>(π,1)</code>. Set <code>w/π = 0.5</code>. Both scores are 0.5, giving mean loss 0.25. Set <code>w/π = 0</code>. The scores become 0 and 1, giving zero loss. Now move <code>x/π</code> between the endpoints. The score changes even though the fitted weight stays fixed.</p></div>
+<h2>Test whether one parameter fits a new example</h2>
+<p>At weight 0 the endpoint labels are fitted perfectly. What score does the same model give at <code>x = π/2</code> and what class does it assign?</p>
+<details><summary>Check your answer</summary><p>The score is <code>sin²(π/4) = 0.5</code>. With the strict above-0.5 rule the label is 0 at the exact boundary. Two correctly fitted endpoints give no evidence about the true label of the middle example.</p></details>
+</div>
+<h2>Lab · Classifier response</h2>
+<div class="lab" data-unit="5"></div>
+<script src="labs.js"></script>
+<details><summary>Can this circuit distinguish x = 0 from x = 2π for any w?</summary><p>No. Its squared sine repeats every 2π in x. Change the input scaling or feature map if those values require different labels.</p></details>
+<p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/quantum-machine-learning">IBM Quantum Learning — Quantum machine learning</a></p>
+</article>
+</main>
+</body>
+</html>

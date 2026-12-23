@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy-Enhancing Technologies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); } .pic .d-mut { fill: var(--neutral); }
+  .pic .bar { fill: var(--accent); fill-opacity: .75; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 7 · Production, security and governance</span>
+    <span>Module P6 · Responsible AI and model risk</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>P6.3</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>Privacy-Enhancing Technologies</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Four tools for four different questions</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Privacy-enhancing technologies are <b>tools that let you use or share data while limiting what anyone can learn about individuals</b>. Each protects something different and costs something different.</div>
+        <ul>
+          <li><b>Our case:</b> a bank group in three countries. A mule-account ring (accounts used to pass stolen money along) moves money through all of them.</li>
+          <li><b>The problem:</b> each subsidiary sees only a slice. A group view would catch far more, but each country restricts moving customer data.</li>
+          <li><b>The plan:</b> one tool per step, each answering a question the last cannot.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Publish a number safely: differential privacy</h2></div>
+      <div class="prose">
+        <p class="lead">Add random noise to a published number, so no one person can be spotted.</p>
+        <p><b>Why:</b> even a count can give someone away.</p>
+        <ul>
+          <li><b>Example:</b> Subsidiary A publishes how many customers hold a product: 1,200.</li>
+          <li><b>The leak:</b> if last week's count was 1,199 and now it is 1,200, you know Hessa just joined.</li>
+          <li><b>The fix:</b> add random noise, like a fogged window that shows the crowd but not one face. The answer is then almost equally likely whether or not she is in the data.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Two worlds, one noisy answer</span></div>
+        <svg class="pic" viewBox="0 0 620 230" role="img" aria-label="Two heavily overlapping bell curves: the published count if Hessa is not in the data and if she is, one higher">
+          <path class="ink" d="M40,170C130,170 150,50 250,50C350,50 370,170 460,170"/>
+          <path class="acc" d="M70,170C160,170 180,50 280,50C380,50 400,170 490,170"/>
+          <path class="ink" d="M30,170H500"/>
+          <text class="lab" x="236" y="198">published count</text>
+          <text class="lab" x="40" y="30">Without her</text>
+          <text class="acc-t" x="400" y="30">With her (true count 1 higher)</text>
+          <text class="lab" x="40" y="222">The curves overlap almost fully, so the number says little about her.</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <h3 class="sub" id="eps">How to read it</h3>
+        <ul>
+          <li><strong>The dial is epsilon (ε).</strong> Small ε means strong privacy and noisy answers. ε near 1 is strong and above 10 is largely symbolic.</li>
+          <li><strong>Noise has a fixed size.</strong> One person changes a count by at most 1, so the noise is about 1 ÷ ε counts, whatever the dataset size.</li>
+          <li><strong>Privacy is a budget.</strong> Every query spends some ε. Ten dashboard counts sharing ε = 1 get 0.1 each, so each carries noise of about 10.</li>
+          <li><strong>Small groups suffer.</strong> Noise of 10 is under 1% of 1,200, but it ruins a group of 15, and small groups are the ones you most want to protect.</li>
+          <li><strong>Averages need a cap.</strong> One customer with AED 80 million can swing a mean balance, so values are clipped. Too high a cap adds noise; too low biases the answer down.</li>
+          <li><strong>Check the unit.</strong> A customer with 4,000 transactions is 4,000 rows, so a guarantee per row says little about the customer.</li>
+        </ul>
+        <p class="next">This protects what is published, but A still sees only its own slice of the ring.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Join two banks' data: clean rooms</h2></div>
+      <div class="prose">
+        <p class="lead">To see the ring, A joins data with partner bank B in a clean room, with approved analyses only.</p>
+        <ul>
+          <li><b>Clean room:</b> holds both on a shared key. Analysts run only approved analyses: no row-level output, a minimum group size, an audit log.</li>
+          <li><b>Trust, not cryptography:</b> mostly access control and contract, so the operator, or a bug, could in principle see the joined data.</li>
+          <li><b>Small groups still leak:</b> a query returning 3 people, plus one with an extra filter, isolates someone. Check minimum group sizes and query logs.</li>
+          <li><b>Private set intersection:</b> the cryptographic cousin. Two parties learn which identifiers they share and nothing about the rest. It answers "does an account on A's mule list appear at B?".</li>
+        </ul>
+        <p class="next">Both still trust a platform, and neither gives a group total across three entities.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Compute on data nobody can read: secret sharing</h2></div>
+      <div class="prose">
+        <p class="lead">Secret sharing adds up entities' numbers without revealing any of them.</p>
+        <p><b>Case:</b> the subsidiaries want the group's total mule losses: A lost 5, B lost 8, C lost 3 (AED millions).</p>
+        <ul>
+          <li><b>Homomorphic encryption:</b> a server computes on data it cannot read, like a locked glovebox.</li>
+          <li><b>The catch is cost:</b> it is orders of magnitude slower. Training large networks under encryption is out of reach today, while private lookups and sums work.</li>
+        </ul>
+        <p><b>Secret sharing</b> is simpler and does more practical work:</p>
+        <ol>
+          <li>Each entity splits its number into random-looking shares, such as A's 5 into 7, −4 and 2.</li>
+          <li>It gives one share to each party.</li>
+          <li>Any incomplete set of shares is pure randomness.</li>
+          <li>Adding everyone's shares gives the exact total: 5 + 8 + 3 = 16.</li>
+        </ol>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">One entity's loss of 5 split into three shares</span></div>
+        <svg class="pic" viewBox="0 0 620 170" role="img" aria-label="A loss of 5 is split into shares 7, minus 4 and 2, which add back to 5">
+          <rect class="card" x="20" y="50" width="120" height="50" rx="8"/><text class="lab" x="36" y="80">Loss: 5</text>
+          <path class="thin" d="M140,75L236,34M140,75L236,75M140,75L236,116"/>
+          <rect class="card" x="240" y="14" width="110" height="40" rx="8"/><text class="lab" x="256" y="39">share: 7</text>
+          <rect class="card" x="240" y="56" width="110" height="40" rx="8"/><text class="lab" x="256" y="81">share: −4</text>
+          <rect class="card" x="240" y="98" width="110" height="40" rx="8"/><text class="lab" x="256" y="123">share: 2</text>
+          <text class="acc-t" x="380" y="70">7 − 4 + 2 = 5</text>
+          <text class="lab" x="380" y="92">Any one or two shares alone</text>
+          <text class="lab" x="380" y="112">look like random numbers.</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Secure aggregation:</b> secret sharing across several entities.</li>
+          <li><b>Its limit:</b> it hides individual inputs, not what the total reveals. B and C, knowing the total of 16 and their own 8 and 3, recover A's 5 exactly.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Train a model without moving data: federated learning</h2></div>
+      <div class="prose">
+        <p class="lead">A total is not a detector. To train a group fraud model, send the model to the data instead.</p>
+        <ol>
+          <li>A server sends the current model to each entity.</li>
+          <li>Each entity trains it locally for a few steps.</li>
+          <li>Each returns only the change (the update).</li>
+          <li>The server averages the updates. Repeat.</li>
+        </ol>
+        <ul>
+          <li><b>Different countries:</b> different customers and fraud patterns, so each entity pulls the model its own way and the average can suit nobody.</li>
+          <li><b>Not a privacy guarantee:</b> updates are computed from the data, and attacks can reconstruct inputs from them.</li>
+          <li><b>Stack the tools:</b> use secure aggregation (Step 3) so the server sees only the sum, and differential privacy (Step 1) so the sum leaks little.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>One question, one tool</h2></div>
+      <ol class="chain">
+        <li>Publish a result without exposing a person: <b>differential privacy</b> (protects the output).</li>
+        <li>Join two parties' data: <b>clean room</b> or <b>private set intersection</b>.</li>
+        <li>Compute on inputs nobody can read: <b>encryption</b> or <b>secret sharing</b>.</li>
+        <li>Train without moving data: <b>federated learning</b>, stacked with the others.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">When to use them</h3>
+        <ul>
+          <li><b>Start with the question</b> (publish, join, compute or train), then ask what the tool protects, from whom, and at what cost.</li>
+          <li><b>Each leaves a gap</b> because it protects something different: noise protects the output, not raw data; a clean room is mostly governance; encryption is slow; updates can leak.</li>
+          <li><b>Ready today:</b> differential privacy for statistics on large groups, clean rooms (widely sold), encryption for sums and lookups, federated learning pilots across a few entities.</li>
+          <li><b>None is a legal basis on its own.</b></li>
+          <li><b>Most failures are agreements,</b> not maths: one label definition, one feature schema, one model owner.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+          <p><b>Noise size for a count</b> ≈ 1 ÷ ε. Halving ε doubles the typical error. With a budget split over q queries, each gets ε ÷ q, so its noise is q times bigger.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">"It is differentially private" with no ε</div><p>The guarantee depends on ε, on what one unit protects (row, customer, account) and on how many releases share the budget. Ask for all three.</p></li>
+        <li><div class="t">"The data never leaves, so it is anonymous"</div><p>Federated updates are computed from the data and can be inverted. Ask who sees individual updates.</p></li>
+        <li><div class="t">Encryption oversold</div><p>Encrypted computation is far slower, so a demo on 1,000 rows is not production. Ask for speed on real-sized data.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

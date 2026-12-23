@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keyword and Semantic Search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 5 · LLM systems: retrieval, agents and evaluation</span>
+    <span>Module S1 · Retrieval (RAG)</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>S1.1</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>Keyword and Semantic Search</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Match the words, or match the meaning</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Retrieval fetches the few passages worth showing a language model: <b>keyword search</b> scores passages by the words you typed, and <b>semantic search</b> scores them by what you meant.</div>
+        <ul>
+          <li><b>Our case:</b> one bank help centre of 10,000 short passages, in five steps.</li>
+          <li><b>Examples:</b> "Reset your online banking password", "Report a lost or stolen card", "Report an unauthorised transaction".</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>The simplest search: count matching words</h2></div>
+      <div class="prose">
+        <p class="lead">Score each passage by how many query words it contains.</p>
+        <ul>
+          <li><b>Prepare the text</b> identically for passages and queries: lower-case it, split it into words, sometimes trim endings ("transfers" becomes "transfer").</li>
+          <li><b>Build an index,</b> like a textbook's: for each word, the passages containing it. Lookup is fast and needs no GPU.</li>
+                  </ul>
+        <p>A customer asks <b>"report stolen card"</b>:</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Passage</th><th>Shared words</th><th>Score</th></tr>
+        <tr><td>Report a lost or stolen card</td><td>report, stolen, card</td><td>3</td></tr>
+        <tr><td>Report an unauthorised transaction</td><td>report</td><td>1</td></tr>
+        <tr><td>Card delivery times</td><td>card</td><td>1</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <p>The right passage wins, but two tie.</p>
+        <p class="next">Every word counts the same, though "report" and "card" are everywhere and "stolen" nearly names the answer.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Fix 1: weight each word by how rare it is</h2></div>
+      <div class="prose">
+        <p class="lead">Give each word a weight that grows as fewer passages contain it, called <b>IDF</b>.</p>
+        <p><b>Example:</b> "card" is in 3,000 of the 10,000 passages, "report" in 800 and "stolen" in 40. The weights come out at 1.20, 2.53 and 5.51.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Passage</th><th>Sum of weights</th><th>Score</th></tr>
+        <tr><td>Report a lost or stolen card</td><td>2.53 + 5.51 + 1.20</td><td>9.24</td></tr>
+        <tr><td>Report an unauthorised transaction</td><td>2.53</td><td>2.53</td></tr>
+        <tr><td>Card delivery times</td><td>1.20</td><td>1.20</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Tie broken.</b> In a bank, "MT103" (a wire message type) is rare and worth a lot; "account" is worth little.</li>
+          <li><b>TF-IDF:</b> count × rarity (term frequency × IDF) is the classic score. Fed to logistic regression, it is still a good first model for sorting text.</li>
+          <li><b>Problem 1:</b> a "Card delivery times" page repeating "card" 20 times scores 20 × 1.20 = 24, beating the right answer.</li>
+          <li><b>Problem 2:</b> a 3,000-word manual mentions words by chance.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Fix 2: flatten repeats and discount long passages. That is BM25</h2></div>
+      <div class="prose">
+        <p class="lead">Flatten repeats and discount length: that is BM25.</p>
+        <p><b>Repeats</b> should help, with diminishing returns. A setting k1 (usually 1.2) shapes the curve below: it flattens towards a ceiling of k1 + 1 = 2.2.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Repeats add less each time, so keyword stuffing stops paying</span></div>
+        <svg class="pic" viewBox="0 0 620 240" role="img" aria-label="A curve rising from 0 to 1.00 at one mention, 1.77 at five and 2.08 at twenty, flattening below a ceiling of 2.2">
+          <path class="ink" d="M60,20V200H580"/>
+          <path class="thin" d="M60,35H580"/>
+          <path class="acc" d="M60.0,200.0L73.0,151.5L86.0,125.0L99.0,108.3L112.0,96.9L125.0,88.5L138.0,82.1L151.0,77.1L164.0,73.1L177.0,69.7L190.0,66.9L203.0,64.6L216.0,62.5L229.0,60.7L242.0,59.1L255.0,57.8L268.0,56.5L281.0,55.4L294.0,54.4L307.0,53.5L320.0,52.7L333.0,51.9L346.0,51.2L359.0,50.6L372.0,50.0L385.0,49.5L398.0,48.9L411.0,48.5L424.0,48.0L437.0,47.6L450.0,47.2L463.0,46.9L476.0,46.5L489.0,46.2L502.0,45.9L515.0,45.6L528.0,45.3L541.0,45.1L554.0,44.8L567.0,44.6L580.0,44.3"/>
+          <circle class="d-ink" cx="86" cy="125" r="5"/><circle class="d-ink" cx="190" cy="66.9" r="5"/><circle class="d-ink" cx="580" cy="44.3" r="5"/>
+          <text class="mut" x="70" y="30">ceiling 2.2 (k1 + 1)</text>
+          <text class="lab" x="96" y="142">1 mention: 1.00</text>
+          <text class="lab" x="200" y="88">5: 1.77</text>
+          <text class="lab" x="570" y="66" text-anchor="end">20: 2.08</text>
+          <text class="mut" x="60" y="14">repeat factor</text>
+          <text class="mut" x="60" y="218" text-anchor="middle">0</text><text class="mut" x="190" y="218" text-anchor="middle">5</text><text class="mut" x="320" y="218" text-anchor="middle">10</text><text class="mut" x="450" y="218" text-anchor="middle">15</text><text class="mut" x="580" y="218" text-anchor="middle">20</text>
+          <text class="lab" x="320" y="236" text-anchor="middle">times the word appears</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Stuffed page:</b> now 1.20 × 2.08 = 2.50, below the right answer's 9.24 (its words appear once each, factor 1.00).</li>
+          <li><b>Length</b> matters because a match in a 20-word answer is stronger evidence than one in a manual.</li>
+          <li><b>Discount:</b> a setting b (usually 0.75) controls it. One match counts 1.26 in a passage half the average length, 1.00 at average and 0.45 at four times the average.</li>
+          <li><b>BM25:</b> for each query word, rarity × repeat factor (adjusted for length), summed.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+          <p>Per query word, score = <b>rarity × count × (k1 + 1) ÷ (count + k1 × length penalty)</b>. Count sits on both top and bottom, so the term flattens towards k1 + 1 instead of growing without limit. The length penalty is larger for long passages, scaled by b.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>The problem: no shared words. The fix: search by meaning</h2></div>
+      <div class="prose">
+        <p class="lead">When no words match, search by meaning instead.</p>
+        <ul>
+          <li><b>The failure:</b> a customer types <b>"my money was taken by a thief"</b>. No word appears in "Report an unauthorised transaction", so every score is 0. BM25 only adds matching words.</li>
+          <li><b>Semantic search</b> uses an <b>embedding model</b> that reads a text and outputs a <b>vector</b>: typically hundreds to thousands of numbers.</li>
+          <li><b>How it learned:</b> by pulling matching pairs, such as a question and its answer, together. So "I can't log in" sits near "Reset your password" without sharing a word.</li>
+          <li><b>Embed</b> every passage once, ahead of time, and the query with the same model.</li>
+          <li><b>Cosine similarity</b> finds the nearest vectors by comparing the direction of two arrows.</li>
+        </ul>
+        <p>Here the vectors have two numbers instead of hundreds:</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Similar meaning points the same way</span></div>
+        <svg class="pic" viewBox="0 0 620 245" role="img" aria-label="Arrows from one origin: the query and the unauthorised-transaction passage point almost the same way, cosine 0.99; the password passage points far away, cosine 0.43; the savings passage is at right angles, cosine 0.">
+          <path class="thin" d="M80,135L200,87"/>
+          <path class="thin" d="M80,135L104,15"/>
+          <path class="thin" d="M80,135L104,231"/>
+          <path class="ink" d="M80,135L176,111"/>
+          <circle class="d-acc" cx="200" cy="87" r="5"/><circle class="d-ink" cx="104" cy="15" r="5"/><circle class="d-ink" cx="104" cy="231" r="5"/><circle class="d-ink" cx="176" cy="111" r="5"/>
+          <text class="acc-t" x="210" y="91">Report an unauthorised transaction: cosine 0.99</text>
+          <text class="lab" x="186" y="127">query: "my money was taken by a thief"</text>
+          <text class="lab" x="114" y="19">Reset your password: cosine 0.43</text>
+          <text class="lab" x="114" y="235">Open a savings account: cosine 0.00</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Its own blind spot, so use both</h2></div>
+      <div class="prose">
+        <p class="lead">Semantic search blurs short exact strings, so use both kinds.</p>
+        <ul>
+          <li><b>The blur:</b> one vector captures a passage's overall topic, so a short exact string barely moves it.</li>
+          <li><b>Look-alikes:</b> references like TXN4471 and TXN9920 look almost identical to it, as do the Platinum and Gold card limit pages. BM25 treats each code as one rare word.</li>
+        </ul>
+        <p>The blind spots are opposite, so run both and merge the results: <a href="m3-hybrid-search-and-reciprocal-rank.html">hybrid search</a>.</p>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in five lines</h2></div>
+      <ol class="chain">
+        <li>Index the words and count matches: fast and exact.</li>
+        <li>Weight by rarity, so the telling words win.</li>
+        <li>Flatten repeats and discount length: that is BM25.</li>
+        <li>When no words match, compare vectors by cosine: that is semantic search.</li>
+        <li>Their blind spots are opposite, so use both.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="read-scores">How to read the scores</h3>
+        <ul>
+          <li><b>BM25 only ranks.</b> A score of 12 means little alone. Zero means no query word matched.</li>
+          <li><b>Do not compare across queries:</b> a long query with rare words scores higher whatever the quality.</li>
+          <li><b>Cosine runs from −1 to 1:</b> near 1 is the same direction, near 0 unrelated. It is not a percentage, and "close" differs between models, so only rank by it.</li>
+          <li><b>Similar is not relevant</b> (Step 5): the nearest passage to "daily ATM limit for a Platinum card" may be the Gold one.</li>
+          <li><b>Check text preparation first</b> when an expected match fails. In Arabic, "والتحويلات" (and the transfers) is a different token from "تحويل" (transfer) unless prefixes are stripped.</li>
+        </ul>
+        <h3 class="sub" id="when">When to use which</h3>
+        <ul>
+          <li><b>Keyword</b> for exact strings (account numbers, product codes, SWIFT message types): no GPU, and you can show the matched words. It fails on vocabulary mismatch (Step 4).</li>
+          <li><b>Semantic</b> for paraphrase and multilingual questions, because it matches meaning. It fails on identifiers and near-duplicates (Step 5).</li>
+          <li><b>One embedding model throughout:</b> vectors from different models are not comparable, so changing model means re-embedding everything. Check its model card: a skipped prefix such as "query: " quietly lowers quality.</li>
+          <li><b>Test on your own questions,</b> not a leaderboard such as MTEB, which averages tasks and languages you may not care about.</li>
+          <li><b>Method:</b> take 100 to 300 questions with known answers. Measure how often the right passage is in the top 5 (recall@5), in Arabic too.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Dense-only or keyword-only</div><p>Dense-only loses pasted reference numbers (Step 5). Keyword-only returns nothing for a complaint in the customer's own words (Step 4). Test both kinds of query.</p></li>
+                <li><div class="t">Default text preparation for Arabic</div><p>Letter variants, the definite article and attached prefixes break word matching. Search with and without the prefix; results should not change.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

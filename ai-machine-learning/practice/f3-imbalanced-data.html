@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Imbalanced Data: When What You Want Is Rare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 660px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .miss { stroke: var(--bad); stroke-width: 2.4; }
+  .pic .q { fill: var(--sunk); stroke: var(--line); }
+  .pic .yes { fill: var(--accent); fill-opacity: .18; stroke: var(--accent); }
+  .pic .no { fill: var(--bad); fill-opacity: .14; stroke: var(--bad); }
+  .pic .wn { fill: var(--warn); fill-opacity: .16; stroke: var(--warn); }
+  .pic .p-bad { fill: var(--bad); } .pic .p-ok { fill: var(--neutral); fill-opacity: .55; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 2 · Machine learning</span>
+    <span>Module ML2 · Testing a model honestly</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>ML2.2</span>
+        <span>About 5 minutes</span>
+      </div>
+      <h1>Imbalanced Data: When What You Want Is Rare</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>When the thing you want is rare, accuracy lies</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Data is <b>imbalanced</b> when the thing you want to find is rare, so a model that never finds it still looks accurate.</div>
+        <ul>
+          <li><b>Running example:</b> card payments, where 1 in 200 is fraud.</li>
+          <li><b>Plan:</b> find what goes wrong, then fix it in five steps.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>The problem: the accuracy trap</h2></div>
+      <div class="prose">
+        <p class="lead">A model that never finds the rare case still looks accurate.</p>
+        <p><b>Example:</b> 200 payments, with the one fraud in red. A "model" that says "legitimate" every time is right 199 times in 200.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">A model that says "legitimate" every time</span></div>
+        <svg class="pic" viewBox="0 0 660 230" role="img" aria-label="A grid of 200 payments with one red fraud. A model that always says legitimate is 99.5 percent accurate and catches no fraud.">
+          <circle class="p-ok" cx="30" cy="24" r="6"/><circle class="p-ok" cx="52" cy="24" r="6"/><circle class="p-ok" cx="74" cy="24" r="6"/><circle class="p-ok" cx="96" cy="24" r="6"/><circle class="p-ok" cx="118" cy="24" r="6"/><circle class="p-ok" cx="140" cy="24" r="6"/><circle class="p-ok" cx="162" cy="24" r="6"/><circle class="p-ok" cx="184" cy="24" r="6"/><circle class="p-ok" cx="206" cy="24" r="6"/><circle class="p-ok" cx="228" cy="24" r="6"/><circle class="p-ok" cx="250" cy="24" r="6"/><circle class="p-ok" cx="272" cy="24" r="6"/><circle class="p-ok" cx="294" cy="24" r="6"/><circle class="p-ok" cx="316" cy="24" r="6"/><circle class="p-ok" cx="338" cy="24" r="6"/><circle class="p-ok" cx="360" cy="24" r="6"/><circle class="p-ok" cx="382" cy="24" r="6"/><circle class="p-ok" cx="404" cy="24" r="6"/><circle class="p-ok" cx="426" cy="24" r="6"/><circle class="p-ok" cx="448" cy="24" r="6"/><circle class="p-ok" cx="30" cy="44" r="6"/><circle class="p-ok" cx="52" cy="44" r="6"/><circle class="p-ok" cx="74" cy="44" r="6"/><circle class="p-ok" cx="96" cy="44" r="6"/><circle class="p-ok" cx="118" cy="44" r="6"/><circle class="p-ok" cx="140" cy="44" r="6"/><circle class="p-ok" cx="162" cy="44" r="6"/><circle class="p-ok" cx="184" cy="44" r="6"/><circle class="p-ok" cx="206" cy="44" r="6"/><circle class="p-ok" cx="228" cy="44" r="6"/><circle class="p-ok" cx="250" cy="44" r="6"/><circle class="p-ok" cx="272" cy="44" r="6"/><circle class="p-ok" cx="294" cy="44" r="6"/><circle class="p-ok" cx="316" cy="44" r="6"/><circle class="p-ok" cx="338" cy="44" r="6"/><circle class="p-ok" cx="360" cy="44" r="6"/><circle class="p-ok" cx="382" cy="44" r="6"/><circle class="p-ok" cx="404" cy="44" r="6"/><circle class="p-ok" cx="426" cy="44" r="6"/><circle class="p-ok" cx="448" cy="44" r="6"/><circle class="p-ok" cx="30" cy="64" r="6"/><circle class="p-ok" cx="52" cy="64" r="6"/><circle class="p-ok" cx="74" cy="64" r="6"/><circle class="p-ok" cx="96" cy="64" r="6"/><circle class="p-ok" cx="118" cy="64" r="6"/><circle class="p-ok" cx="140" cy="64" r="6"/><circle class="p-ok" cx="162" cy="64" r="6"/><circle class="p-ok" cx="184" cy="64" r="6"/><circle class="p-ok" cx="206" cy="64" r="6"/><circle class="p-ok" cx="228" cy="64" r="6"/><circle class="p-ok" cx="250" cy="64" r="6"/><circle class="p-ok" cx="272" cy="64" r="6"/><circle class="p-ok" cx="294" cy="64" r="6"/><circle class="p-ok" cx="316" cy="64" r="6"/><circle class="p-ok" cx="338" cy="64" r="6"/><circle class="p-ok" cx="360" cy="64" r="6"/><circle class="p-ok" cx="382" cy="64" r="6"/><circle class="p-ok" cx="404" cy="64" r="6"/><circle class="p-ok" cx="426" cy="64" r="6"/><circle class="p-ok" cx="448" cy="64" r="6"/><circle class="p-ok" cx="30" cy="84" r="6"/><circle class="p-ok" cx="52" cy="84" r="6"/><circle class="p-ok" cx="74" cy="84" r="6"/><circle class="p-ok" cx="96" cy="84" r="6"/><circle class="p-ok" cx="118" cy="84" r="6"/><circle class="p-ok" cx="140" cy="84" r="6"/><circle class="p-ok" cx="162" cy="84" r="6"/><circle class="p-ok" cx="184" cy="84" r="6"/><circle class="p-ok" cx="206" cy="84" r="6"/><circle class="p-ok" cx="228" cy="84" r="6"/><circle class="p-ok" cx="250" cy="84" r="6"/><circle class="p-ok" cx="272" cy="84" r="6"/><circle class="p-ok" cx="294" cy="84" r="6"/><circle class="p-ok" cx="316" cy="84" r="6"/><circle class="p-ok" cx="338" cy="84" r="6"/><circle class="p-ok" cx="360" cy="84" r="6"/><circle class="p-ok" cx="382" cy="84" r="6"/><circle class="p-ok" cx="404" cy="84" r="6"/><circle class="p-ok" cx="426" cy="84" r="6"/><circle class="p-ok" cx="448" cy="84" r="6"/><circle class="p-ok" cx="30" cy="104" r="6"/><circle class="p-ok" cx="52" cy="104" r="6"/><circle class="p-ok" cx="74" cy="104" r="6"/><circle class="p-ok" cx="96" cy="104" r="6"/><circle class="p-ok" cx="118" cy="104" r="6"/><circle class="p-ok" cx="140" cy="104" r="6"/><circle class="p-ok" cx="162" cy="104" r="6"/><circle class="p-ok" cx="184" cy="104" r="6"/><circle class="p-ok" cx="206" cy="104" r="6"/><circle class="p-ok" cx="228" cy="104" r="6"/><circle class="p-ok" cx="250" cy="104" r="6"/><circle class="p-ok" cx="272" cy="104" r="6"/><circle class="p-ok" cx="294" cy="104" r="6"/><circle class="p-bad" cx="316" cy="104" r="6"/><circle class="p-ok" cx="338" cy="104" r="6"/><circle class="p-ok" cx="360" cy="104" r="6"/><circle class="p-ok" cx="382" cy="104" r="6"/><circle class="p-ok" cx="404" cy="104" r="6"/><circle class="p-ok" cx="426" cy="104" r="6"/><circle class="p-ok" cx="448" cy="104" r="6"/><circle class="p-ok" cx="30" cy="124" r="6"/><circle class="p-ok" cx="52" cy="124" r="6"/><circle class="p-ok" cx="74" cy="124" r="6"/><circle class="p-ok" cx="96" cy="124" r="6"/><circle class="p-ok" cx="118" cy="124" r="6"/><circle class="p-ok" cx="140" cy="124" r="6"/><circle class="p-ok" cx="162" cy="124" r="6"/><circle class="p-ok" cx="184" cy="124" r="6"/><circle class="p-ok" cx="206" cy="124" r="6"/><circle class="p-ok" cx="228" cy="124" r="6"/><circle class="p-ok" cx="250" cy="124" r="6"/><circle class="p-ok" cx="272" cy="124" r="6"/><circle class="p-ok" cx="294" cy="124" r="6"/><circle class="p-ok" cx="316" cy="124" r="6"/><circle class="p-ok" cx="338" cy="124" r="6"/><circle class="p-ok" cx="360" cy="124" r="6"/><circle class="p-ok" cx="382" cy="124" r="6"/><circle class="p-ok" cx="404" cy="124" r="6"/><circle class="p-ok" cx="426" cy="124" r="6"/><circle class="p-ok" cx="448" cy="124" r="6"/><circle class="p-ok" cx="30" cy="144" r="6"/><circle class="p-ok" cx="52" cy="144" r="6"/><circle class="p-ok" cx="74" cy="144" r="6"/><circle class="p-ok" cx="96" cy="144" r="6"/><circle class="p-ok" cx="118" cy="144" r="6"/><circle class="p-ok" cx="140" cy="144" r="6"/><circle class="p-ok" cx="162" cy="144" r="6"/><circle class="p-ok" cx="184" cy="144" r="6"/><circle class="p-ok" cx="206" cy="144" r="6"/><circle class="p-ok" cx="228" cy="144" r="6"/><circle class="p-ok" cx="250" cy="144" r="6"/><circle class="p-ok" cx="272" cy="144" r="6"/><circle class="p-ok" cx="294" cy="144" r="6"/><circle class="p-ok" cx="316" cy="144" r="6"/><circle class="p-ok" cx="338" cy="144" r="6"/><circle class="p-ok" cx="360" cy="144" r="6"/><circle class="p-ok" cx="382" cy="144" r="6"/><circle class="p-ok" cx="404" cy="144" r="6"/><circle class="p-ok" cx="426" cy="144" r="6"/><circle class="p-ok" cx="448" cy="144" r="6"/><circle class="p-ok" cx="30" cy="164" r="6"/><circle class="p-ok" cx="52" cy="164" r="6"/><circle class="p-ok" cx="74" cy="164" r="6"/><circle class="p-ok" cx="96" cy="164" r="6"/><circle class="p-ok" cx="118" cy="164" r="6"/><circle class="p-ok" cx="140" cy="164" r="6"/><circle class="p-ok" cx="162" cy="164" r="6"/><circle class="p-ok" cx="184" cy="164" r="6"/><circle class="p-ok" cx="206" cy="164" r="6"/><circle class="p-ok" cx="228" cy="164" r="6"/><circle class="p-ok" cx="250" cy="164" r="6"/><circle class="p-ok" cx="272" cy="164" r="6"/><circle class="p-ok" cx="294" cy="164" r="6"/><circle class="p-ok" cx="316" cy="164" r="6"/><circle class="p-ok" cx="338" cy="164" r="6"/><circle class="p-ok" cx="360" cy="164" r="6"/><circle class="p-ok" cx="382" cy="164" r="6"/><circle class="p-ok" cx="404" cy="164" r="6"/><circle class="p-ok" cx="426" cy="164" r="6"/><circle class="p-ok" cx="448" cy="164" r="6"/><circle class="p-ok" cx="30" cy="184" r="6"/><circle class="p-ok" cx="52" cy="184" r="6"/><circle class="p-ok" cx="74" cy="184" r="6"/><circle class="p-ok" cx="96" cy="184" r="6"/><circle class="p-ok" cx="118" cy="184" r="6"/><circle class="p-ok" cx="140" cy="184" r="6"/><circle class="p-ok" cx="162" cy="184" r="6"/><circle class="p-ok" cx="184" cy="184" r="6"/><circle class="p-ok" cx="206" cy="184" r="6"/><circle class="p-ok" cx="228" cy="184" r="6"/><circle class="p-ok" cx="250" cy="184" r="6"/><circle class="p-ok" cx="272" cy="184" r="6"/><circle class="p-ok" cx="294" cy="184" r="6"/><circle class="p-ok" cx="316" cy="184" r="6"/><circle class="p-ok" cx="338" cy="184" r="6"/><circle class="p-ok" cx="360" cy="184" r="6"/><circle class="p-ok" cx="382" cy="184" r="6"/><circle class="p-ok" cx="404" cy="184" r="6"/><circle class="p-ok" cx="426" cy="184" r="6"/><circle class="p-ok" cx="448" cy="184" r="6"/><circle class="p-ok" cx="30" cy="204" r="6"/><circle class="p-ok" cx="52" cy="204" r="6"/><circle class="p-ok" cx="74" cy="204" r="6"/><circle class="p-ok" cx="96" cy="204" r="6"/><circle class="p-ok" cx="118" cy="204" r="6"/><circle class="p-ok" cx="140" cy="204" r="6"/><circle class="p-ok" cx="162" cy="204" r="6"/><circle class="p-ok" cx="184" cy="204" r="6"/><circle class="p-ok" cx="206" cy="204" r="6"/><circle class="p-ok" cx="228" cy="204" r="6"/><circle class="p-ok" cx="250" cy="204" r="6"/><circle class="p-ok" cx="272" cy="204" r="6"/><circle class="p-ok" cx="294" cy="204" r="6"/><circle class="p-ok" cx="316" cy="204" r="6"/><circle class="p-ok" cx="338" cy="204" r="6"/><circle class="p-ok" cx="360" cy="204" r="6"/><circle class="p-ok" cx="382" cy="204" r="6"/><circle class="p-ok" cx="404" cy="204" r="6"/><circle class="p-ok" cx="426" cy="204" r="6"/><circle class="p-ok" cx="448" cy="204" r="6"/>
+          <text class="big" x="486" y="70">Always say "legit"</text>
+          <text class="lab" x="486" y="100">Accuracy: 99.5%</text>
+          <text class="bad-t" x="486" y="124">Fraud caught: 0</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Useless, yet 99.5%.</b> When almost every case is the same, accuracy mostly measures how easy the common case is.</li>
+          <li><b>What limits you</b> is the number of <i>rare cases</i>, not rows. 5 million rows with 80 frauds is, for this purpose, about 80 examples.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>The fix: measure recall and precision</h2></div>
+      <div class="prose">
+        <p class="lead">Sort every payment into four boxes, then measure recall and precision.</p>
+        <p><b>Example:</b> 10,000 payments, of which 50 are fraud. A decent model catches 35 and wrongly flags about 100 good payments (1% of them).</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The four outcomes for 10,000 payments</span></div>
+        <svg class="pic" viewBox="0 0 560 230" role="img" aria-label="Table: of 50 real frauds, 35 flagged and 15 missed. Of 9,950 legitimate payments, about 100 flagged and about 9,850 passed.">
+          <text class="big" x="200" y="22">Model flags it</text><text class="big" x="390" y="22">Model passes it</text>
+          <text class="big" x="10" y="85">Really fraud</text><text class="mut" x="10" y="103">50 payments</text>
+          <text class="big" x="10" y="175">Really legit</text><text class="mut" x="10" y="193">9,950 payments</text>
+          <rect class="yes" x="160" y="36" width="180" height="84" rx="8"/><text class="acc-t" x="178" y="72">35 caught</text><text class="lab" x="178" y="94">alerts that are real</text>
+          <rect class="no" x="350" y="36" width="190" height="84" rx="8"/><text class="bad-t" x="368" y="72">15 missed</text><text class="lab" x="368" y="94">fraud that got through</text>
+          <rect class="wn" x="160" y="130" width="180" height="84" rx="8"/><text class="big" x="178" y="166">≈ 100 false alarms</text><text class="lab" x="178" y="188">good customers flagged</text>
+          <rect class="q" x="350" y="130" width="190" height="84" rx="8"/><text class="big" x="368" y="166">≈ 9,850 fine</text><text class="lab" x="368" y="188">correctly passed</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Recall</b> is the share of real fraud you catch: 35 of 50 is <b>70%</b>.</li>
+          <li><b>Precision</b> is the share of your alerts that are real: 35 of 135 alerts is only <b>26%</b>.</li>
+          <li><b>Accuracy</b> is about 98.9%: superb-looking, and telling you nothing.</li>
+        </ul>
+        <p><b>Low precision is normal here:</b></p>
+        <ul>
+          <li><b>Why:</b> good payments outnumber fraud 200 to 1, so even a 1% false-alarm rate gives more false alarms than frauds.</li>
+          <li><b>Precision depends on how common fraud is,</b> not just on the model. At 5% fraud the same model would show far higher precision.</li>
+          <li><b>So:</b> always test at the real fraud rate, and never balance the test set.</li>
+        </ul>
+        <p><b>Counts of rare cases are small:</b></p>
+        <ul>
+          <li><b>Wide margin:</b> with 100 frauds in the test set, recall of 70% is good to about 9 points either way.</li>
+          <li><b>No winner on thin data:</b> do not pick between 78% and 84% on 40 cases.</li>
+          <li><b>ROC-AUC can also mislead,</b> since a high one ignores how common fraud is.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formulas</summary><div class="ans">
+          <p><b>Recall</b> = frauds caught ÷ all real frauds. <b>Precision</b> = frauds caught ÷ all alerts raised.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Next: move the threshold</h2></div>
+      <div class="prose">
+        <p class="lead">Move the alert line to trade recall against precision, with no change to the data.</p>
+        <p><b>How:</b> a model gives each payment a score, and you choose the line above which it raises an alert. Lowering it lets more payments over the line, real and false alike.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Alert line</th><th>Frauds caught (of 50)</th><th>False alarms</th><th>Recall</th><th>Precision</th></tr>
+        <tr><td>High</td><td>25</td><td>25</td><td>50%</td><td>50%</td></tr>
+        <tr><td>Middle (Step 2)</td><td>35</td><td>100</td><td>70%</td><td>26%</td></tr>
+        <tr><td>Low</td><td>44</td><td>400</td><td>88%</td><td>10%</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>The right line depends on cost:</b> a missed fraud against the work of checking a false alarm.</li>
+          <li><b>Probabilities stay honest,</b> because the threshold changes nothing in the data.</li>
+        </ul>
+        <p class="next">It cannot help if the model never learned what rare cases look like.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>If it still ignores the rare class: class weights</h2></div>
+      <div class="prose">
+        <p class="lead">Tell the model a missed fraud counts several times as much as a false alarm.</p>
+        <ul>
+          <li><b>Effect:</b> mistakes on rare cases cost more in training, so the model pays them real attention.</li>
+          <li><b>Safe:</b> no data is thrown away or invented.</li>
+          <li><b>Price:</b> fraud probabilities come out too high, because the model was told fraud matters more than it is common. Resampling (Step 5) has the same effect.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Last resort: resample the training data</h2></div>
+      <div class="prose">
+        <p class="lead">Resampling changes the training data so fraud looks more common.</p>
+        <p><b>Why split first:</b> resample inside training only. Otherwise copies or invented neighbours leak into the test and scores jump for the wrong reason.</p>
+        <ul>
+          <li><b>Undersampling</b> drops most common cases at random. It trains faster on huge tables but throws information away.</li>
+          <li><b>Oversampling</b> copies the rare cases. It is cheap, but a flexible model can memorise the copies.</li>
+          <li><b>SMOTE</b> invents new rare cases by blending a real one with its nearest rare neighbours. It suits numeric features, and struggles with categories or overlapping classes.</li>
+        </ul>
+        <p><b>The side effect:</b> the model sees fraud as more common than it is.</p>
+        <ul>
+          <li><b>Example:</b> keep 1 legitimate payment in 100 and the odds come out about 100 times too high. A displayed 33% is really about 0.5%.</li>
+          <li><b>Ranking is unchanged,</b> but any rule using the probability itself (such as "alert above 10%") breaks.</li>
+          <li><b>Fix:</b> scale the odds back down, or recalibrate on untouched data.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in five lines</h2></div>
+      <ol class="chain">
+        <li>Accuracy rewards ignoring the rare case, so never quote it alone.</li>
+        <li>Measure recall and precision, on a test set at the real rate.</li>
+        <li>Move the threshold first: it changes nothing in the data.</li>
+        <li>Add class weights if the model still ignores the rare class.</li>
+        <li>Resample last, then recalibrate the probabilities.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">When each helps</h3>
+        <ul>
+          <li><b>Threshold:</b> simple and keeps probabilities honest, but cannot teach the model what it never saw.</li>
+          <li><b>Class weights:</b> easy, loses nothing, but inflates probabilities.</li>
+          <li><b>Resampling:</b> can help weak models, but undersampling discards information and oversampling invites memorising. Strong models gain little.</li>
+          <li><b>More rare cases beat any trick.</b> Doubling the months of data adds real frauds, while doubling legitimate rows adds almost nothing the model lacks.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Rare-event problems:</b> fraud, default and money-laundering models.</li>
+          <li><b>What regulators and risk teams expect:</b> precision, recall and cost at the real rate, never plain accuracy.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Quoting accuracy</div><p>"Never flag anything" scores 99.5% (Step 1), so always compare with that do-nothing baseline.</p></li>
+        <li><div class="t">Balancing the test set</div><p>Precision depends on how common fraud is (Step 2), so precision on a 50/50 sample says nothing about live precision.</p></li>
+        <li><div class="t">Using resampled probabilities as they are</div><p>They are inflated (Step 5). Correct or recalibrate before using a fixed cut-off or expected-loss figure.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chunking and Vector Search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .miss { stroke: var(--bad); stroke-width: 2.4; fill: none; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); }
+  .pic .box { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 2; }
+  .pic .box0 { fill: var(--neutral); fill-opacity: .12; stroke: var(--muted); stroke-width: 1.5; }
+  .pic .good { fill: var(--accent); fill-opacity: .14; stroke: var(--accent); stroke-width: 1.5; }
+  .pic .bad { fill: var(--warn); fill-opacity: .14; stroke: var(--warn); stroke-width: 1.5; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 5 · LLM systems: retrieval, agents and evaluation</span>
+    <span>Module S1 · Retrieval (RAG)</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>S1.2</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>Chunking and Vector Search</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Cut it up, then find the right piece fast</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span><b>Chunking</b> cuts documents into passages small enough to search and show to a language model, and <b>vector search</b> finds the passages closest in meaning to a question without comparing against every one.</div>
+        <ul>
+          <li><b>Our case:</b> a copilot answering from a 400-page credit policy manual, built in six steps.</li>
+          <li><b>The question:</b> <b>"Can we lend to a self-employed customer with 18 months of trading history, banked with us for six years?"</b></li>
+          <li><b>The answer:</b> section 4.2 requires 24 months, but the next sentence allows 12 for long-standing customers, with approval. So yes, but only if both sentences are found.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>The simplest cut, and where it fails</h2></div>
+      <div class="prose">
+        <p class="lead">The simplest chunker cuts every 14 words, and it splits the exception from its rule.</p>
+        <p>Real systems count <b>tokens</b>, the word-pieces a model reads. Section 4.2 has 46 words: four chunks.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">A blind cut splits the exception; a section cut keeps it whole</span></div>
+        <svg class="pic" viewBox="0 0 600 220" role="img" aria-label="Top: section 4.2 as a bar of sentences cut every 14 words into four chunks, the cuts falling inside the exception sentence. Bottom: the same section kept as one chunk.">
+          <text class="lab" x="10" y="22">Blind cut every 14 words</text>
+          <rect class="box0" x="10" y="40" width="37.8" height="40"/>
+          <rect class="box0" x="47.8" y="40" width="100.9" height="40"/>
+          <rect class="bad" x="148.7" y="40" width="264.8" height="40"/>
+          <rect class="box0" x="413.5" y="40" width="100.8" height="40"/>
+          <rect class="box0" x="514.3" y="40" width="75.7" height="40"/>
+          <text class="mut" x="28.9" y="65" text-anchor="middle">4.2</text>
+          <text class="lab" x="98.3" y="65" text-anchor="middle">24 months</text>
+          <text class="lab" x="281.1" y="65" text-anchor="middle">Exception: 12 months</text>
+          <text class="mut" x="463.9" y="65" text-anchor="middle">Other</text>
+          <path class="miss" d="M186.5,30V90M363,30V90M539.6,30V90"/>
+          <text class="mut" x="98.3" y="106" text-anchor="middle">Chunk 1</text>
+          <text class="mut" x="274.8" y="106" text-anchor="middle">Chunk 2</text>
+          <text class="mut" x="451.3" y="106" text-anchor="middle">Chunk 3</text>
+          <text class="mut" x="564.8" y="106" text-anchor="middle">Chunk 4</text>
+          <text class="lab" x="10" y="128">Only chunk 1 names the customer type, so only it matches the question well.</text>
+          <text class="lab" x="10" y="160">Cut at the section's own boundaries</text>
+          <rect class="good" x="10" y="172" width="580" height="40" rx="6"/>
+          <text class="lab" x="300" y="197" text-anchor="middle">4.2 Self-employed customers: rule and exception together</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Result:</b> the exception is cut in pieces, and no piece says who it is for. Chunk 1 is the best match, so the model reads "24 months required" and answers <b>"No"</b>: fluent, confident and wrong.</li>
+          <li><b>Overlap</b> repeats a few words of each chunk at the start of the next. It saves short facts, but the exception is 21 words, longer than any sensible overlap.</li>
+          <li><b>The cause:</b> a blind cut ignores where an idea ends.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>The fix: cut where the document already divides</h2></div>
+      <div class="prose">
+        <p class="lead">Cut where the document already divides: headings first, then paragraphs, then sentences.</p>
+        <ul>
+          <li><b>Structure-aware chunking:</b> go finer only when a piece is too big.</li>
+          <li><b>Result:</b> section 4.2 stays whole, so rule and exception arrive together.</li>
+        </ul>
+        <p>Keep two things with each chunk:</p>
+        <ul>
+          <li><b>The heading path</b>, such as "Retail Credit Policy › 4 Eligibility › 4.2 Self-employed customers", because "Exception: 12 months is acceptable" means nothing alone.</li>
+          <li><b>Metadata</b>: document, date, version, language, who may see it. Without dates, old and new limits are both retrieved and blended.</li>
+        </ul>
+        <p><b>The catch:</b> the cutter only follows structure the parser found. If a scan has lost its headings (<a href="m3-parsing-messy-pdfs-and-scans.html">parsing messy PDFs</a>), you are back to the blind cut.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>The problem: how big should a chunk be?</h2></div>
+      <div class="prose">
+        <p class="lead"><b>Separate what you search from what you show</b> (<b>parent-child</b> chunking): search small chunks, show the larger section.</p>
+        <p><b>Why:</b> the real section 4.2 may run to 3,000 words and ten rules.</p>
+        <ul>
+          <li><b>One big vector</b> blends every topic, so it matches no question sharply.</li>
+          <li><b>A one-sentence chunk</b> is sharp but misses surrounding facts.</li>
+          <li><b>How:</b> hand the model the larger section containing the match.</li>
+          <li><b>Heading path:</b> put it in front of each small chunk before embedding it.</li>
+          <li><b>Our case:</b> the small chunk "Self-employed customers: the Bank may accept 12 months..." matches sharply, and the model receives the whole 46-word section.</li>
+          <li><b>Size:</b> start at 200 to 800 tokens, then use the shortest self-contained unit, such as a FAQ pair.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Turn chunks into vectors and search them</h2></div>
+      <div class="prose">
+        <p class="lead">An embedding model turns each chunk into a <b>vector</b>. The nearest vectors to the question are the hits.</p>
+        <ul>
+          <li><b>Vector:</b> a list of numbers (say 1,024), similar for passages of similar meaning.</li>
+          <li><b>Exact search:</b> compare the question with every stored vector. It is perfect, and fine up to roughly a million vectors.</li>
+          <li><b>The problem:</b> with 5 million chunks, each question needs 5 million comparisons, about 5 billion multiplications. Too slow for hundreds of staff at once.</li>
+          <li><b>Why:</b> cost grows with every chunk added.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>The fix: an index that skips most vectors</h2></div>
+      <div class="prose">
+        <p class="lead">An <b>index</b> works like a library catalogue: it jumps to the right neighbourhood and compares only the vectors there.</p>
+        <ul>
+          <li><b>Approximate nearest-neighbour (ANN) search:</b> the jump is a guess, so the true best match may sit in an unvisited neighbourhood.</li>
+          <li><b>The trade:</b> say, 95 of the true top 100 for a hundredfold speed-up.</li>
+        </ul>
+        <p><b>IVF (group first).</b> Sort the 5 million vectors into 1,000 "rooms" of about 5,000.</p>
+        <ul>
+          <li><b>Search:</b> compare the question with the 1,000 room centres, then scan the 10 nearest rooms.</li>
+          <li><b>Cost:</b> 1,000 + 10 × 5,000 = 51,000 comparisons, about 1%.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">IVF skips rooms, so a neighbour just across a border is missed</span></div>
+        <svg class="pic" viewBox="0 0 600 205" role="img" aria-label="Three rooms of dots. The question sits in room 2 near the border with room 3. Only room 2 is searched, so the true nearest dot, just inside room 3, is missed.">
+          <rect class="box0" x="10" y="30" width="190" height="140" rx="8"/>
+          <rect class="box" x="205" y="30" width="190" height="140" rx="8"/>
+          <rect class="box0" x="400" y="30" width="190" height="140" rx="8"/>
+          <text class="mut" x="105" y="22" text-anchor="middle">room 1</text><text class="mut" x="300" y="22" text-anchor="middle">room 2 (searched)</text><text class="mut" x="495" y="22" text-anchor="middle">room 3</text>
+          <circle class="d-ink" cx="60" cy="70" r="4"/><circle class="d-ink" cx="110" cy="140" r="4"/><circle class="d-ink" cx="150" cy="60" r="4"/>
+          <circle class="d-ink" cx="330" cy="60" r="4"/><circle class="d-ink" cx="270" cy="145" r="4"/><circle class="d-ink" cx="250" cy="80" r="4"/>
+          <circle class="d-ink" cx="470" cy="60" r="4"/><circle class="d-ink" cx="520" cy="140" r="4"/><circle class="d-ink" cx="560" cy="90" r="4"/>
+          <path class="thin" d="M380,100L410,110"/>
+          <circle class="miss" cx="410" cy="110" r="8"/><circle class="d-ink" cx="410" cy="110" r="4"/>
+          <circle class="d-acc" cx="380" cy="100" r="7"/>
+          <text class="acc-t" x="376" y="124" text-anchor="end">question</text>
+          <text class="bad-t" x="590" y="194" text-anchor="end">True nearest, one step over the border: never checked</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p>Scanning more rooms recovers the miss, at higher cost.</p>
+        <p><b>HNSW (a map you walk).</b> Link each vector to its neighbours and hop to whichever linked vector is closer to the question.</p>
+        <ul>
+          <li><b>Speed:</b> a few dozen hops. A wider beam gives higher recall but is slower.</li>
+          <li><b>Memory:</b> the links form a graph held in memory, so it is memory-hungry. Deleting a vector breaks links through it.</li>
+        </ul>
+        <p><b>PQ (compress).</b> Five million 1,024-number vectors at 4 bytes a number take about 20 GB. As 64-byte codes, about 0.3 GB.</p>
+        <ul>
+          <li><b>Re-rank:</b> compressed distances are approximate, so shortlist about 100 candidates and re-score only those exactly.</li>
+          <li><b>Why it works:</b> the true top 10 usually sit inside the compressed top 100.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step6">
+      <div class="part-head"><span class="num">Step 6</span><h2>The last problem: real queries come with filters</h2></div>
+      <div class="prose">
+        <p class="lead">Real queries come with filters, and the index covers everything, so filtering is a second problem.</p>
+        <p><b>Example:</b> "nearest to this vector, among documents this user may see, in Arabic or English, effective after January 2026".</p>
+        <ul>
+          <li><b>Search first, filter after:</b> if the user may see only one of the top 10, the answer rests on one chunk.</li>
+          <li><b>Filter first:</b> in HNSW most links lead to excluded chunks, so the walk gets stuck and recall falls.</li>
+        </ul>
+        <ul>
+          <li><b>Test recall</b> with real filters.</li>
+          <li><b>Enforce access control in retrieval,</b> never in the prompt, because the model can repeat anything in its prompt.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in five lines</h2></div>
+      <ol class="chain">
+        <li>Cut where ideas end, so a rule stays with its exception.</li>
+        <li>Keep heading path and dates with each chunk.</li>
+        <li>Search small chunks, return the larger section.</li>
+        <li>Exact search is perfect, but its cost grows with every chunk.</li>
+        <li>An index compares a small fraction, accepting some misses; test it with real filters.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="ix-read">How to read the numbers</h3>
+        <ul>
+          <li><b>ANN recall:</b> the share of the true top results the index returns. 0.95 means 95 of the true best 100.</li>
+          <li><b>Retrieval recall@k:</b> the share of real questions with a correct passage in the top k. 0.8 at k = 5 means 8 in 10 questions.</li>
+          <li><b>They differ.</b> ANN recall only says the index copies exact search faithfully. If exact search ranks the right passage low, a perfect index returns the wrong chunk efficiently.</li>
+        </ul>
+        <h3 class="sub" id="when">When to use what</h3>
+        <ul>
+          <li><b>Under a few hundred thousand chunks, use exact search:</b> it never misses, and there is little to speed up.</li>
+          <li><b>IVF</b> is cheap but misses boundary neighbours; <b>HNSW</b> gives high recall but uses memory; <b>PQ with re-ranking</b> suits memory limits.</li>
+          <li><b>Evaluate chunking first.</b> A missed exception never shows in the answer, so measure recall@5 under each chunking on 50 to 200 real questions with known sources.</li>
+          <li><b>Plan for change.</b> A new embedding model means re-embedding every chunk: vectors from different models cannot be compared.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">A rule separated from its exception</div><p>The rule chunk matches the question and the exception chunk does not (Step 1). Test clauses with known exceptions.</p></li>
+        <li><div class="t">Chunks that make no sense alone</div><p>"As described above, the Bank may..." has no subject. Read twenty random chunks; if you cannot tell what they are about, neither can the search.</p></li>
+        <li><div class="t">Measuring only the index</div><p>"Recall is 98%" compares the index with exact search, not with right answers. Also measure recall@k.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

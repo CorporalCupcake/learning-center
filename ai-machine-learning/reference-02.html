@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mathematics for AI · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Mathematics for AI</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-11">3.1 Vectors, matrices, and fundamental operations</a></li><li><a href="#section-44">3.2 Matrix multiplication, rank, basis, pseudo-inverse</a></li><li><a href="#section-67">3.3 Orthogonality and projections</a></li><li><a href="#section-83">3.4 Eigenvalues and eigenvectors</a></li><li><a href="#section-97">3.5 SVD, PCA mathematics, and matrix decompositions</a></li><li><a href="#section-152">3.6 Condition number and numerical stability</a></li><li><a href="#section-165">3.7 Derivatives, partial derivatives, and gradients</a></li><li><a href="#section-219">3.8 Chain rule and Jacobians</a></li><li><a href="#section-243">3.9 Hessians</a></li><li><a href="#section-260">3.10 Automatic differentiation</a></li><li><a href="#section-281">3.11 Random variables, expectations, variance, and covariance</a></li><li><a href="#section-302">3.12 Conditional probability and Bayes&#39; theorem</a></li><li><a href="#section-321">3.13 Common probability distributions and exponential family</a></li><li><a href="#section-339">3.14 Law of Large Numbers and Central Limit Theorem</a></li><li><a href="#section-352">3.15 Markov chains</a></li><li><a href="#section-366">3.16 Concentration inequalities</a></li><li><a href="#section-378">3.17 Sampling and Estimation</a></li><li><a href="#section-385">3.18 Maximum Likelihood and MAP</a></li><li><a href="#section-395">3.19 Confidence intervals, hypothesis testing, power, and multiple-comparison correction</a></li><li><a href="#section-416">3.20 Bias-variance trade-off</a></li><li><a href="#section-424">3.21 Bayesian inference</a></li><li><a href="#section-436">3.22 Bootstrap and Jackknife</a></li><li><a href="#section-474">3.23 Permutation tests and effect sizes</a></li><li><a href="#section-497">3.24 Entropy and Cross-entropy</a></li><li><a href="#section-512">3.25 KL divergence and Jensen-Shannon divergence</a></li><li><a href="#section-521">3.26 Mutual information and Perplexity</a></li><li><a href="#section-536">3.27 Minimum Description Length</a></li><li><a href="#section-555">3.28 Gradient descent and stochastic optimization</a></li><li><a href="#section-562">3.29 Convexity</a></li><li><a href="#section-570">3.30 Constrained optimization, Lagrangians, and KKT conditions</a></li><li><a href="#section-580">3.31 Duality</a></li><li><a href="#section-588">3.32 Second-order methods</a></li><li><a href="#section-604">3.33 Loss landscapes and sharpness</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Prerequisites:</strong> Chapter 2&#39;s arrays, numerical stability, and executable contracts; algebra and basic function notation. Shapes and units are introduced before calculus and probability.</p>
+<p><strong>Competence:</strong> Interpret model equations, choose stable linear algebra, trace gradients, reason about sampling uncertainty, distinguish likelihood from posterior inference, and understand constrained optimization.</p>
+<p><strong>Why this matters:</strong> Mathematics exposes the behavior hidden behind libraries.</p>
+<ul>
+<li>It explains why a coefficient is unstable, a probability is miscalibrated, a gradient vanishes, or a benchmark improvement is inconclusive.</li>
+</ul>
+<h2 id="section-11">3.1 Vectors, matrices, and fundamental operations</h2>
+<h3 id="start-with-objects-meanings-and-shapes">Start with objects, meanings, and shapes</h3>
+<p>A scalar is one number.</p>
+<ul>
+<li>A vector is an ordered list.</li>
+<li>A matrix is a rectangular collection.</li>
+<li>In machine learning, X in R to the n by d usually means n observations and d features.</li>
+<li>A weight vector w in R to the d has one coefficient per feature.</li>
+</ul>
+<p>The product Xw is valid because the inner dimensions match; its output has one score per observation.</p>
+<ul>
+<li>Write the shape beside each expression.</li>
+<li>It catches errors and forces you to say whether a row represents a customer, a time step, or a token.</li>
+</ul>
+<p>A dot product multiplies corresponding vector entries and sums them. Matrix multiplication is many such dot products. It composes linear transformations and is generally not commutative: changing order changes the story.</p>
+<p>Let a customer feature vector be <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">x=(2,3)</annotation></semantics></math></span> and weights be <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mo stretchy="false">(</mo><mn>4</mn><mo separator="true">,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">w=(4,-1)</annotation></semantics></math></span>.</p>
+<ul>
+<li>Their dot product is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi>T</mi></msup><mi>w</mi><mo>=</mo><mn>8</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">x^T w=8-3=5</annotation></semantics></math></span>.</li>
+<li>Each term is a feature contribution on the score scale, so changing a feature&#39;s units requires a corresponding coefficient change.</li>
+<li>The L1 norm is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mn>2</mn><mi mathvariant="normal">∣</mi><mo>+</mo><mi mathvariant="normal">∣</mi><mn>3</mn><mi mathvariant="normal">∣</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">|2|+|3|=5</annotation></semantics></math></span>, the L2 norm is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>13</mn></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{13}</annotation></semantics></math></span>, and the maximum norm is 3.</li>
+<li>A norm&#39;s geometry changes which directions a penalty treats as costly.</li>
+</ul>
+<p>Cosine similarity is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi>T</mi></msup><mi>y</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi mathvariant="normal">∥</mi><mi>x</mi><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub><mi mathvariant="normal">∥</mi><mi>y</mi><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">x^T y/(\|x\|_2\|y\|_2)</annotation></semantics></math></span> for nonzero vectors.</p>
+<ul>
+<li>It compares angle, ignoring magnitude.</li>
+<li>Dot product includes magnitude.</li>
+<li>If embeddings are normalized, their dot product equals cosine similarity.</li>
+<li>If not, a vector with a larger norm can outrank another even when its angle is worse.</li>
+<li>Zero vectors require an explicit policy; adding a tiny denominator changes the computation and should not disguise a failed encoder.</li>
+</ul>
+<h2 id="section-44">3.2 Matrix multiplication, rank, basis, pseudo-inverse</h2>
+<h3 id="separate-directions-from-coordinates">Separate directions from coordinates</h3>
+<p>The span of vectors is everything reachable by weighting and adding them. Linear independence means no vector can be made from the others. A basis is an independent set that spans the space. Rank counts independent directions in a matrix.</p>
+<p>When feature columns are redundant, a model can have many coefficient choices that fit equally well.</p>
+<ul>
+<li>The pseudo-inverse gives a least-squares solution without explicitly inverting an unstable matrix.</li>
+<li>This is why high correlation can make individual regression coefficients unstable even if predictions remain reasonable.</li>
+</ul>
+<p>A matrix is a transformation, not only a container.</p>
+<ul>
+<li>If <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span> has shape <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>m</mi><mo separator="true">,</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(m,n)</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span> has shape <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>n</mi><mo separator="true">,</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(n,p)</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">AB</annotation></semantics></math></span> has shape <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>m</mi><mo separator="true">,</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(m,p)</annotation></semantics></math></span> and applies <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span> first.</li>
+<li>With a batch <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span> shaped <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(b,d)</annotation></semantics></math></span> and weights <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span> shaped <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>d</mi><mo separator="true">,</mo><mi>h</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(d,h)</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">XW</annotation></semantics></math></span> yields <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mi>h</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(b,h)</annotation></semantics></math></span>.</li>
+<li>Inconsistent row-versus-column conventions cause transpose errors; select one and annotate it.</li>
+</ul>
+<p>The pseudoinverse solution <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><msup><mi>X</mi><mo>+</mo></msup><mi>y</mi></mrow><annotation encoding="application/x-tex">w=X^+y</annotation></semantics></math></span> minimizes squared residuals and selects a minimum-norm solution among tied fits.</p>
+<ul>
+<li>Exact rank deficiency means some parameter direction cannot be identified from the design.</li>
+<li>Nearly dependent columns produce sensitivity even when the numerical rank is full.</li>
+<li>Rank computation uses a tolerance, so report singular values and scale rather than interpreting one rank integer as intrinsic truth.</li>
+</ul>
+<h2 id="section-67">3.3 Orthogonality and projections</h2>
+<h3 id="projection-is-the-closest-permitted-approximation">Projection is the closest permitted approximation</h3>
+<p>Orthogonal vectors have dot product zero.</p>
+<ul>
+<li>Projection asks for the portion of x lying along direction u.</li>
+<li>First measure alignment with a dot product; divide by u&#39;s squared length so scaling u changes nothing; multiply by u to return a vector in that direction.</li>
+</ul>
+<p>The residual after projection is orthogonal to u. Least squares uses the same geometry: it chooses a prediction in the model&#39;s allowed space whose residual is as short as possible. The residual is perpendicular to every available model direction.</p>
+<p>For <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mo stretchy="false">(</mo><mn>3</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">v=(3,1)</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">u=(1,1)</annotation></semantics></math></span>, the projection coefficient is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msup><mi>u</mi><mi>T</mi></msup><mi>v</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><msup><mi>u</mi><mi>T</mi></msup><mi>u</mi><mo stretchy="false">)</mo><mo>=</mo><mn>4</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">(u^Tv)/(u^Tu)=4/2=2</annotation></semantics></math></span>.</p>
+<ul>
+<li>The projected vector is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(2,2)</annotation></semantics></math></span> and the residual is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1,-1)</annotation></semantics></math></span>, whose dot product with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi></mrow><annotation encoding="application/x-tex">u</annotation></semantics></math></span> is zero.</li>
+<li>This numerical check explains least squares: the prediction is the closest vector the design matrix can express, and the residual is orthogonal to each included feature direction.</li>
+</ul>
+<h2 id="section-83">3.4 Eigenvalues and eigenvectors</h2>
+<p>For a square matrix A, an <strong>eigenvector</strong> v is a nonzero vector such that A v = λ v for some scalar λ, the <strong>eigenvalue</strong>.</p>
+<ul>
+<li>Eigenvectors point in directions that A only scales; eigenvalues are the scaling factors.</li>
+<li>For real symmetric matrices, an orthonormal eigenbasis can be chosen and eigenvalues are real.</li>
+<li>Arbitrarily chosen vectors within a repeated eigenspace need not be orthogonal.</li>
+</ul>
+<p>For a covariance matrix, eigenvectors describe directions of variation and eigenvalues their variance.</p>
+<ul>
+<li>A negative covariance eigenvalue larger than rounding noise can signal an invalid estimate or construction bug.</li>
+<li>Repeated eigenvalues permit many equivalent bases in that subspace, so individual eigenvectors can rotate without changing the underlying transformation.</li>
+<li>Comparing component signs between runs also requires care: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">-v</annotation></semantics></math></span> describe the same eigendirection.</li>
+</ul>
+<h2 id="section-97">3.5 SVD, PCA mathematics, and matrix decompositions</h2>
+<h3 id="pca-finds-variation-not-importance">PCA finds variation, not importance</h3>
+<p>SVD writes X as U times Sigma times V transpose. U and V give orthogonal directions; singular values in Sigma rank their strength. Keeping the largest few components gives the best low-rank squared-error reconstruction.</p>
+<p>PCA centers each feature before finding maximum-variance directions. Without centering, the average value can dominate. Scale when units differ, otherwise a high-unit feature can dominate solely because of measurement scale.</p>
+<p>Fit PCA only on training data. PCA can reduce noise and compress data, but it can discard low-variance predictive signal and makes features harder to interpret. High variance is not causality or business value.</p>
+<p>QR decomposes <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mi>Q</mi><mi>R</mi></mrow><annotation encoding="application/x-tex">X=QR</annotation></semantics></math></span> with orthonormal columns in <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span> and an upper-triangular <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span>.</p>
+<ul>
+<li>Solve least squares using <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>w</mi><mo>=</mo><msup><mi>Q</mi><mi>T</mi></msup><mi>y</mi></mrow><annotation encoding="application/x-tex">Rw=Q^Ty</annotation></semantics></math></span> rather than explicitly forming an inverse.</li>
+<li>Cholesky decomposes a symmetric positive-definite matrix into <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><msup><mi>L</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">LL^T</annotation></semantics></math></span> and solves two triangular systems.</li>
+<li>A singular or indefinite covariance cannot be repaired by assuming Cholesky must work; investigate rank, estimation, and any justified regularization.</li>
+</ul>
+<p>For centered <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span>, the covariance is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi>T</mi></msup><mi>X</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X^TX/(n-1)</annotation></semantics></math></span>.</p>
+<ul>
+<li>If <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">X=U\Sigma V^T</annotation></semantics></math></span>, the columns of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span> are principal directions and variance along direction <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span> is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>j</mi><mn>2</mn></msubsup><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\sigma_j^2/(n-1)</annotation></semantics></math></span>.</li>
+<li>This connects SVD with PCA without forming a potentially less stable covariance eigensystem.</li>
+<li>Scaling changes the geometry and must be chosen using feature units.</li>
+<li>PCA learns variation without labels, so a low-variance but highly predictive direction can be discarded. <a href="https://scikit-learn.org/stable/modules/decomposition.html">Scikit-learn decomposition documentation</a></li>
+</ul>
+<h3 id="numerical-experiment-a-stable-linear-solve">Numerical experiment: a stable linear solve</h3>
+<pre><code class="language-python">import numpy as np
+X = np.array([[1., 1.], [1., 1.000001], [1., 0.999999]])
+y = np.array([2., 2.000001, 1.999999])
+w, residuals, rank, singular_values = np.linalg.lstsq(X, y, rcond=None)
+assert X.shape == (3, 2) and w.shape == (2,)
+assert np.allclose(X @ w, y)
+</code></pre>
+<p>The columns are nearly the same, so the smaller singular value is much weaker than the larger.</p>
+<ul>
+<li>The solver estimates a best-fit coefficient vector without explicitly inverting the normal equations.</li>
+<li>Inspect singular values before interpreting the coefficients: a tiny perturbation in labels can shift them substantially.</li>
+<li>The prediction residual and coefficient stability answer separate questions.</li>
+<li>Running this example demonstrates the mechanism; it does not establish a universal solver tolerance for production data.</li>
+</ul>
+<p>Centering and scaling can improve unit-related conditioning, but cannot turn duplicate measurements into independent information.</p>
+<ul>
+<li>A ridge penalty changes the objective by adding a preference for smaller coefficients.</li>
+<li>That preference may be useful and should be selected using permitted validation data.</li>
+</ul>
+<h3 id="choosing-a-matrix-decomposition">Choosing a matrix decomposition</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Useful structure</th>
+<th>Practical implication</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cholesky</td>
+<td>Symmetric positive-definite system</td>
+<td>Exploit structure; confirm the assumption</td>
+</tr>
+<tr>
+<td>QR</td>
+<td>Least-squares system</td>
+<td>Avoid squaring the condition number through normal equations</td>
+</tr>
+<tr>
+<td>SVD</td>
+<td>Rank uncertainty or low-rank structure</td>
+<td>Inspect singular values; choose a justified cutoff</td>
+</tr>
+</tbody></table>
+<h2 id="section-152">3.6 Condition number and numerical stability</h2>
+<ul>
+<li>The <strong>condition number</strong> κ(A) = σ_max / σ_min (ratio of largest to smallest singular value) measures how sensitive a linear system is to perturbations.</li>
+<li>A large condition number means small changes in data yield large changes in the solution - the system is ill-conditioned. κ(A) = 1 (well-conditioned) means the matrix is well-behaved; the numerical risk depends on κ(A), the chosen precision, and the algorithm; a fixed threshold is not universal.</li>
+</ul>
+<p>You encounter condition numbers when solving A x = b (linear systems), doing regression (feature scaling helps), or working with covariance matrices. Ill-conditioning is why we standardize features and use regularization.</p>
+<p>For <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span> with condition number <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi></mrow><annotation encoding="application/x-tex">\kappa</annotation></semantics></math></span>, forming <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi>T</mi></msup><mi>X</mi></mrow><annotation encoding="application/x-tex">X^TX</annotation></semantics></math></span> roughly squares the condition number in the 2-norm.</p>
+<ul>
+<li>This is one reason direct normal-equation inversion is a fragile least-squares implementation.</li>
+<li>Ill-conditioning can come from unit scales or genuine redundancy; standardization helps the former, while ridge regularization adds information or preference along weak directions.</li>
+<li>Compare residual quality and coefficient stability under small perturbations.</li>
+</ul>
+<h2 id="section-165">3.7 Derivatives, partial derivatives, and gradients</h2>
+<p>The <strong>derivative</strong> of a scalar function f(x) is the instantaneous rate of change: f&#39;(x) = lim_{h -&gt; 0} (f(x+h) - f(x)) / h.</p>
+<ul>
+<li>For multivariate functions, <strong>partial derivatives</strong> ∂f/∂x_i measure rate of change along each dimension.</li>
+<li>The <strong>gradient</strong> ∇f is the vector of all partial derivatives; it points in the direction of steepest ascent.</li>
+</ul>
+<p>You use derivatives whenever you optimize (gradient descent), evaluate sensitivity (elasticity), or implement backpropagation. Gradients are the foundation of machine learning: they tell you which way to adjust parameters to minimize loss.</p>
+<h3 id="a-gradient-is-a-local-map-of-loss-change">A gradient is a local map of loss change</h3>
+<p>A derivative describes how a tiny input change affects output.</p>
+<ul>
+<li>With several parameters, partial derivatives change one coordinate at a time.</li>
+<li>Stack them into the gradient.</li>
+<li>The gradient has the same number of entries as the parameter vector and points toward steepest local increase under L2 distance.</li>
+</ul>
+<p>Gradient descent moves a small step in the negative gradient direction.</p>
+<ul>
+<li>The result is local: a large step may not reduce the loss, particularly where curvature changes quickly.</li>
+<li>Write both shape and units of the loss and gradient to keep derivations meaningful.</li>
+</ul>
+<p>For a squared-loss model <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">∥</mi><mi>X</mi><mi>w</mi><mo>−</mo><mi>y</mi><msubsup><mi mathvariant="normal">∥</mi><mn>2</mn><mn>2</mn></msubsup><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">L(w)=\|Xw-y\|_2^2/(2n)</annotation></semantics></math></span>, the residual is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>X</mi><mi>w</mi><mo>−</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">r=Xw-y</annotation></semantics></math></span> with shape <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>n</mi><mo separator="true">,</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(n,)</annotation></semantics></math></span>.</p>
+<ul>
+<li>The gradient is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi>T</mi></msup><mi>r</mi><mi mathvariant="normal">/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">X^Tr/n</annotation></semantics></math></span> with shape <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>d</mi><mo separator="true">,</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(d,)</annotation></semantics></math></span>.</li>
+<li>A positive residual combined with a positive feature pushes the corresponding gradient upward, so a negative-gradient update lowers the score.</li>
+<li>This interpretation matters more than memorizing the expression: it lets you diagnose a reversed sign or reduction factor.</li>
+</ul>
+<h3 id="numerical-experiment-verify-the-gradient">Numerical experiment: verify the gradient</h3>
+<pre><code class="language-python">import numpy as np
+X = np.array([[1., 2.], [3., 1.]])
+y = np.array([1., 2.])
+w = np.array([0.2, -0.1])
+def loss(v):
+    return np.mean((X @ v - y) ** 2) / 2
+analytic = X.T @ (X @ w - y) / len(y)
+h = 1e-5
+numeric = np.empty_like(w)
+for j in range(len(w)):
+    direction = np.zeros_like(w)
+    direction[j] = h
+    numeric[j] = (loss(w + direction) - loss(w - direction)) / (2*h)
+assert np.allclose(analytic, numeric, atol=1e-7)
+</code></pre>
+<p>Forward execution produces two scores, subtracts two labels, squares and averages residuals.</p>
+<ul>
+<li>Backward algebra multiplies residuals by each feature and averages across observations.</li>
+<li>The numerical version estimates the same local slope by controlled perturbation.</li>
+<li>A factor-of-two disagreement often means the loss reduction or the one-half convention changed; a shape disagreement often means an accidental broadcast.</li>
+<li>This is a debugging instrument for a small deterministic computation, not a reason to use finite differences during large-model training.</li>
+</ul>
+<h2 id="section-219">3.8 Chain rule and Jacobians</h2>
+<p>The <strong>chain rule</strong> says d/dx f(g(x)) = f&#39;(g(x)) · g&#39;(x).</p>
+<ul>
+<li>For multivariate functions, the <strong>Jacobian matrix</strong> J collects all first partial derivatives: J_{ij} = ∂f_i / ∂x_j.</li>
+<li>If f: R^n  -&gt;  R^m, the Jacobian is m × n.</li>
+<li>Backpropagation in neural networks is repeated application of the chain rule via Jacobians.</li>
+</ul>
+<h3 id="backpropagation-reuses-the-chain-rule">Backpropagation reuses the chain rule</h3>
+<p>Models compose functions.</p>
+<ul>
+<li>If input x produces z, which produces loss L, the effect of x on L is the effect of x on z times the effect of z on L.</li>
+<li>A Jacobian stores every output derivative with respect to every input coordinate.</li>
+</ul>
+<p>Backpropagation applies this rule from a scalar loss backward through the computational graph. It reuses intermediate values rather than differentiating every parameter path separately. Matrix order and transpose choices become clear when you annotate shapes.</p>
+<p>Consider <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msup><mi>w</mi><mi>T</mi></msup><mi>x</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">s=w^Tx+b</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p=\sigma(s)</annotation></semantics></math></span>, and binary cross-entropy <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mo>−</mo><mi>y</mi><mi>log</mi><mo>⁡</mo><mi>p</mi><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>y</mi><mo stretchy="false">)</mo><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">L=-y\log p-(1-y)\log(1-p)</annotation></semantics></math></span>.</p>
+<ul>
+<li>The chain rule combines the sigmoid derivative with the loss derivative to give <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>L</mi><mi mathvariant="normal">/</mi><mi>d</mi><mi>s</mi><mo>=</mo><mi>p</mi><mo>−</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">dL/ds=p-y</annotation></semantics></math></span>.</li>
+<li>Then <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>L</mi><mi mathvariant="normal">/</mi><mi>d</mi><mi>w</mi><mo>=</mo><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mi>y</mi><mo stretchy="false">)</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">dL/dw=(p-y)x</annotation></semantics></math></span>.</li>
+<li>A confident incorrect prediction has a strong score-gradient even though the sigmoid alone saturates.</li>
+<li>Fusing the loss with logits preserves this behavior numerically without computing unstable intermediate logarithms.</li>
+</ul>
+<h2 id="section-243">3.9 Hessians</h2>
+<p>The <strong>Hessian matrix</strong> H of a scalar function f is the matrix of second partial derivatives: H_{ij} = ∂²f / ∂x_i ∂x_j.</p>
+<ul>
+<li>For smooth functions, H is symmetric.</li>
+<li>The Hessian tells you about curvature: positive definite (all eigenvalues &gt; 0) means the function is locally convex (curves upward).</li>
+<li>At a stationary point, an indefinite Hessian signals saddle curvature; negative eigenvalues alone do not distinguish a saddle from a local maximum.</li>
+</ul>
+<p>You use Hessians in second-order optimization (Newton&#39;s method), analyzing critical points, and understanding loss landscapes. In neural networks, the Hessian governs convergence rates and identifies flat vs. sharp minima.</p>
+<h3 id="curvature-explains-difficult-optimization">Curvature explains difficult optimization</h3>
+<p>A gradient describes slope. The Hessian describes how slope changes. A positive-definite Hessian means locally bowl-shaped curvature; an indefinite Hessian signals a saddle with downhill and uphill directions.</p>
+<ul>
+<li>Second-order methods can rescale a step using curvature, but storing or inverting a large Hessian is expensive and can be unstable.</li>
+<li>Even when you use first-order optimization, curvature explains conditioning, slow directions, and why a single learning rate may behave poorly.</li>
+</ul>
+<h2 id="section-260">3.10 Automatic differentiation</h2>
+<p>Automatic differentiation computes local derivatives of elementary operations and composes them along the executed computation graph.</p>
+<ul>
+<li>Forward mode propagates a directional derivative with the computation; reverse mode starts from outputs and propagates sensitivities backward.</li>
+<li>Reverse mode is efficient for a scalar loss with many parameters.</li>
+<li>Arithmetic remains finite precision, and derivative rules at nondifferentiable points depend on the operation&#39;s convention.</li>
+</ul>
+<p>In reverse-mode AD, each operation records enough local information to propagate an incoming derivative to its inputs.</p>
+<ul>
+<li>Shared inputs receive sums from every path.</li>
+<li>Backpropagation computes vector-Jacobian products rather than materializing each large Jacobian.</li>
+<li>A detached tensor or a conversion to an ordinary array breaks this graph; an in-place change can destroy saved values.</li>
+</ul>
+<p>A finite-difference check estimates coordinate <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span> using <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">(</mo><mi>w</mi><mo>+</mo><mi>h</mi><msub><mi>e</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mi>L</mi><mo stretchy="false">(</mo><mi>w</mi><mo>−</mo><mi>h</mi><msub><mi>e</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>h</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(L(w+he_j)-L(w-he_j))/(2h)</annotation></semantics></math></span>.</p>
+<ul>
+<li>Too small <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span> magnifies rounding; too large <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span> measures nonlinear curvature instead of the local derivative.</li>
+<li>Check a small deterministic function in double precision and compare relative and absolute error.</li>
+<li>Symbolic differentiation transforms expressions; AD propagates derivatives through executed operations. They share the chain rule but are different computational methods.</li>
+</ul>
+<h2 id="section-281">3.11 Random variables, expectations, variance, and covariance</h2>
+<p>A <strong>random variable</strong> X is a function from outcomes to real numbers; its <strong>distribution</strong> P(X=x) or p(x) tells you probabilities.</p>
+<ul>
+<li>The <strong>expectation</strong> E[X] = Σ x P(X=x) is the mean; <strong>variance</strong> Var(X) = E[(X - E[X])²] measures spread.</li>
+<li><strong>Covariance</strong> Cov(X,Y) measures how two variables move together; correlation is covariance normalized by standard deviations.</li>
+</ul>
+<h3 id="probability-requires-a-generative-story">Probability requires a generative story</h3>
+<p>A random variable maps uncertain outcomes to numbers. A distribution assigns probability mass to discrete outcomes or density to continuous values. Expectation is a weighted average; variance measures squared spread; covariance measures linear co-movement.</p>
+<p>Before applying a distribution, ask what generates observations, whether trials are independent, whether rates are stable, and what values are possible. A formula is not a justification for its assumptions.</p>
+<p>Correlation is scaled covariance. It does not establish causation, can be distorted by confounding/outliers, and may miss nonlinear dependence.</p>
+<p>For correlated variables, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>a</mi><mi>r</mi><mo stretchy="false">(</mo><mi>X</mi><mo>+</mo><mi>Y</mi><mo stretchy="false">)</mo><mo>=</mo><mi>V</mi><mi>a</mi><mi>r</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>+</mo><mi>V</mi><mi>a</mi><mi>r</mi><mo stretchy="false">(</mo><mi>Y</mi><mo stretchy="false">)</mo><mo>+</mo><mn>2</mn><mi>C</mi><mi>o</mi><mi>v</mi><mo stretchy="false">(</mo><mi>X</mi><mo separator="true">,</mo><mi>Y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Var(X+Y)=Var(X)+Var(Y)+2Cov(X,Y)</annotation></semantics></math></span>.</p>
+<ul>
+<li>Ignoring covariance underestimates uncertainty when measurements co-move.</li>
+<li>In a temporal pipeline, several rows from one customer or one market episode are not independent observations.</li>
+<li>A million dependent records can contain much less information than their count suggests.</li>
+</ul>
+<h2 id="section-302">3.12 Conditional probability and Bayes&#39; theorem</h2>
+<p><strong>Conditional probability</strong> P(A|B) = P(A ∩ B) / P(B) is the probability of A given B occurred.</p>
+<ul>
+<li><strong>Bayes&#39; theorem</strong> states P(A|B) = P(B|A) P(A) / P(B).</li>
+<li>This formula is the backbone of Bayesian inference: if A is a hypothesis and B is data, Bayes&#39; theorem updates your belief about A given observed B.</li>
+</ul>
+<h3 id="bayes-updates-evidence-without-losing-the-base-rate">Bayes updates evidence without losing the base rate</h3>
+<p>Conditional probability restricts attention to cases where some evidence occurred. Bayes theorem combines a prior belief with how compatible the evidence is under each hypothesis, then normalizes to a posterior belief.</p>
+<p>The essential discipline is base-rate reasoning. A rare condition can remain unlikely after a positive imperfect test because false positives among the large non-condition group may outnumber true positives. State the prior, likelihood, and what observations were conditioned on.</p>
+<p>Imagine 1,000 events with 1% truly problematic cases.</p>
+<ul>
+<li>A detector catches 90% of those and incorrectly flags 10% of the others.</li>
+<li>Expected true positives are 9 and false positives 99, so a flag has probability <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>9</mn><mo>+</mo><mn>99</mn><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">9/(9+99)=1/12</annotation></semantics></math></span> of indicating the problem. These are illustrative assumptions, not detector performance evidence.</li>
+<li>They show why sensitivity alone cannot determine investigation workload or precision.</li>
+</ul>
+<h2 id="section-321">3.13 Common probability distributions and exponential family</h2>
+<p><strong>Common distributions</strong>: Normal (N(μ,σ²)), Bernoulli (p), Binomial (n,p), Poisson (λ), Exponential (λ).</p>
+<ul>
+<li>The <strong>exponential family</strong> is a class of distributions parameterized as p(x|η) = h(x) exp(η^T T(x) - A(η)), where T(x) are sufficient statistics.</li>
+<li>Most common distributions belong to this family, which has nice theoretical properties.</li>
+</ul>
+<p>A Bernoulli variable records one binary event; a binomial counts successes in a fixed number of conditionally independent trials with common probability.</p>
+<ul>
+<li>Poisson counts use a mean that also equals their variance; overdispersion suggests heterogeneity or dependence and motivates alternatives.</li>
+<li>An exponential waiting time has a memoryless constant-rate mechanism.</li>
+<li>A normal approximation is useful for additive variation, but should not assign negative support to inherently nonnegative quantities without checking the consequence.</li>
+</ul>
+<p>In exponential-family notation, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h(x)</annotation></semantics></math></span> is a base measure, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">T(x)</annotation></semantics></math></span> sufficient statistics, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi></mrow><annotation encoding="application/x-tex">\eta</annotation></semantics></math></span> natural parameters, and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo stretchy="false">(</mo><mi>η</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">A(\eta)</annotation></semantics></math></span> the log normalizer.</p>
+<ul>
+<li>Differentiating <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span> yields means and covariances of sufficient statistics.</li>
+<li>This is the structural connection between probability models, likelihoods, and generalized linear models in Chapter 4.</li>
+</ul>
+<h2 id="section-339">3.14 Law of Large Numbers and Central Limit Theorem</h2>
+<ul>
+<li>The <strong>Law of Large Numbers</strong> says that the sample mean converges to the population mean as sample size grows: (X₁ + ... + Xₙ)/n  -&gt;  E[X] in probability.</li>
+<li>The <strong>Central Limit Theorem</strong> says that the sample mean is approximately normally distributed (even if the underlying distribution is not) for large n: √n(X̄ - μ) ≈ N(0, σ²).</li>
+</ul>
+<p>These are why statistics works: LLN justifies using sample averages to estimate parameters; CLT justifies using normal approximations and confidence intervals.</p>
+<p>The familiar independent identically distributed LLN needs appropriate moment assumptions; the common CLT requires finite variance and yields a distribution for the normalized error, not normal observations.</p>
+<ul>
+<li>Heavy tails, severe dependence, or a changing population can make naive approximations fail.</li>
+<li>More data does not remove measurement bias.</li>
+<li>Inspect dependence and tail behavior before turning a standard error into an interval.</li>
+</ul>
+<h2 id="section-352">3.15 Markov chains</h2>
+<p>A <strong>Markov chain</strong> is a sequence of random variables where future state depends only on the current state, not history: P(X_{t+1}|X_t, X_{t-1}, ...) = P(X_{t+1}|X_t).</p>
+<ul>
+<li>The <strong>transition matrix</strong> P gives P_{ij} = P(X_{t+1}=j|X_t=i).</li>
+<li>After many steps, Markov chains often converge to a stationary distribution.</li>
+</ul>
+<p>With transition matrix <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span>, a row-vector state distribution advances as <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>π</mi><mi>t</mi></msub><mi>P</mi></mrow><annotation encoding="application/x-tex">\pi_{t+1}=\pi_tP</annotation></semantics></math></span>.</p>
+<ul>
+<li>A stationary distribution satisfies <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>=</mo><mi>π</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">\pi=\pi P</annotation></semantics></math></span>.</li>
+<li>Stationarity does not alone imply convergence from every initial state; periodicity or disconnected communicating classes can prevent it.</li>
+<li>The Markov assumption is a modeling choice about sufficient state.</li>
+<li>Add relevant history to the state when the next outcome depends on it rather than claiming the raw process is memoryless.</li>
+</ul>
+<h2 id="section-366">3.16 Concentration inequalities</h2>
+<p><strong>Concentration inequalities</strong> (Markov, Chebyshev, Chernoff bounds) quantify how tightly a random variable concentrates around its mean. They provide high-probability bounds without knowing the full distribution.</p>
+<p>You use these to prove convergence guarantees, generalization bounds, and robustness of averaging algorithms.</p>
+<p>For nonnegative <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span>, Markov gives <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>X</mi><mo>≥</mo><mi>a</mi><mo stretchy="false">)</mo><mo>≤</mo><mi>E</mi><mo stretchy="false">[</mo><mi>X</mi><mo stretchy="false">]</mo><mi mathvariant="normal">/</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">P(X\ge a)\le E[X]/a</annotation></semantics></math></span>.</p>
+<ul>
+<li>Chebyshev applies it to squared deviation: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi mathvariant="normal">∣</mi><mi>X</mi><mo>−</mo><mi>μ</mi><mi mathvariant="normal">∣</mi><mo>≥</mo><mi>t</mi><mo stretchy="false">)</mo><mo>≤</mo><mi>V</mi><mi>a</mi><mi>r</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">P(|X-\mu|\ge t)\le Var(X)/t^2</annotation></semantics></math></span>. These bounds are broad and can be loose.</li>
+<li>Hoeffding-style exponential bounds for bounded independent averages are sharper but need stronger assumptions.</li>
+<li>Before using a generalization bound, identify which samples are independent, which values are bounded, and whether model selection reused the same evidence.</li>
+</ul>
+<h2 id="section-378">3.17 Sampling and Estimation</h2>
+<p><strong>Sampling</strong> draws a subset of data from a population; <strong>estimation</strong> uses samples to infer population parameters (θ).</p>
+<ul>
+<li>A <strong>sample statistic</strong> (like the mean) is an estimator of a population parameter.</li>
+<li><strong>Bias</strong> measures systematic error; <strong>consistency</strong> means the estimator converges to truth as n -&gt; ∞.</li>
+</ul>
+<h2 id="section-385">3.18 Maximum Likelihood and MAP</h2>
+<p><strong>Maximum Likelihood Estimation (MLE)</strong> finds parameters by maximizing P(data|θ). <strong>Maximum A Posteriori (MAP)</strong> maximizes P(θ|data) ∝ P(data|θ)P(θ), incorporating a prior belief about θ. MLE is frequentist; MAP is Bayesian.</p>
+<p>For binary labels, the Bernoulli log likelihood is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mi>log</mi><mo>⁡</mo><msub><mi>p</mi><mi>i</mi></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\sum_i y_i\log p_i+(1-y_i)\log(1-p_i)</annotation></semantics></math></span>.</p>
+<ul>
+<li>Minimizing its negative is cross-entropy training.</li>
+<li>With a Gaussian prior on weights, negative log posterior adds a quadratic penalty to the negative log likelihood, connecting MAP with ridge-style regularization.</li>
+<li>MAP returns one posterior mode; it does not represent the full uncertainty, and its location can depend on parameterization.</li>
+</ul>
+<h2 id="section-395">3.19 Confidence intervals, hypothesis testing, power, and multiple-comparison correction</h2>
+<p>A <strong>confidence interval</strong> is a range [L, U] such that if you repeated the experiment many times, ~95% of intervals would contain the true parameter.</p>
+<ul>
+<li><strong>Hypothesis testing</strong> uses a test statistic to decide whether to reject a null hypothesis (e.g., &quot;the effect is zero&quot;).</li>
+<li><strong>Statistical power</strong> is the probability of correctly rejecting a false null.</li>
+<li><strong>Multiple-comparison correction</strong> (Bonferroni, FDR) adjusts p-value thresholds when testing many hypotheses to avoid false positives.</li>
+</ul>
+<p>You use these in A/B testing, validating model improvements, and scientific integrity.</p>
+<p>A p-value is the probability, under the specified null and test procedure, of a statistic at least as extreme as the observed one.</p>
+<ul>
+<li>It is not the probability the null is true.</li>
+<li>Power depends on effect size, noise, sample size, dependence, and significance policy.</li>
+<li>A narrow interval around a negligible improvement may be statistically convincing and operationally useless.</li>
+</ul>
+<p>Bonferroni limits family-wise error by allocating a smaller threshold across a specified family.</p>
+<ul>
+<li>False-discovery-rate procedures control a different quantity, the expected proportion of false discoveries under their assumptions.</li>
+<li>Define the family and selection process; running many undocumented experiments and reporting the best is still multiple testing.</li>
+</ul>
+<h2 id="section-416">3.20 Bias-variance trade-off</h2>
+<p>The mean squared error of an estimator decomposes as: MSE = Bias² + Variance + (irreducible error).</p>
+<ul>
+<li>Bias measures systematic error; variance measures sensitivity to data.</li>
+<li>In many model families, increasing flexibility can reduce approximation bias and increase sampling sensitivity; this is not a universal monotonic law.</li>
+<li>Choose using valid evaluation.</li>
+</ul>
+<h2 id="section-424">3.21 Bayesian inference</h2>
+<p><strong>Bayesian inference</strong> updates a prior P(θ) with data via Bayes&#39; rule to get a posterior P(θ|data). The posterior is a distribution over θ, not a point estimate, capturing uncertainty. Predictions integrate over the posterior.</p>
+<p>Bayesian methods are useful when posterior uncertainty and prior knowledge match the question. They still require a sound model, explicit selection policy, and validation.</p>
+<p>Posterior inference combines prior and likelihood and normalizes over parameters.</p>
+<ul>
+<li>A posterior predictive distribution integrates predictions over that uncertainty, unlike a single fitted parameter.</li>
+<li>Check whether the prior encodes plausible scales, inspect prior-predictive behavior, and evaluate posterior-predictive discrepancies.</li>
+<li>Bayesian inference does not make a misspecified data-generating model correct.</li>
+</ul>
+<h2 id="section-436">3.22 Bootstrap and Jackknife</h2>
+<p><strong>Bootstrap</strong> resamples data with replacement to estimate the distribution of a statistic, forming confidence intervals without distributional assumptions. <strong>Jackknife</strong> leaves one point out at a time to estimate bias and variance.</p>
+<p>You use bootstrap when you don&#39;t know the distribution of a statistic, or when analytical formulas are unavailable.</p>
+<p>Resample the independent unit: customers for repeated customer rows, blocks for dependent time series, and pairs when comparing models on the same cases.</p>
+<ul>
+<li>A row bootstrap can underestimate uncertainty by breaking dependence.</li>
+<li>A jackknife systematically leaves out units and measures estimator sensitivity; nonsmooth statistics and rare events can make it unstable.</li>
+<li>Neither technique corrects a biased sampling process.</li>
+</ul>
+<h3 id="resampling-preserves-the-unit-of-evidence">Resampling preserves the unit of evidence</h3>
+<p>Suppose each of four customers contributes several monthly records.</p>
+<ul>
+<li>To estimate uncertainty in mean per-customer loss, first compute one mean loss for each customer, then sample customers with replacement and average their means.</li>
+<li>Sampling all months independently would pretend the observations within a customer are unrelated.</li>
+<li>If customer counts differ and the estimand is mean loss per transaction, the estimator and resampling calculation require a different weighting scheme.</li>
+<li>Specify the estimand before the algorithm.</li>
+</ul>
+<pre><code class="language-python">import random
+loss_by_customer = [0.2, 0.4, 0.1, 0.8]
+rng = random.Random(7)
+replicates = [
+    sum(rng.choices(loss_by_customer, k=4)) / 4
+    for _ in range(1000)
+]
+assert len(replicates) == 1000
+</code></pre>
+<p>This generates a distribution of estimated means under the simple independent-customer bootstrap.</p>
+<ul>
+<li>A percentile interval takes stated quantiles of those replicates.</li>
+<li>Four units are too few to treat the resulting interval as strong evidence; the example demonstrates resampling mechanics.</li>
+<li>For paired model comparison, resample each customer&#39;s paired difference or recompute both metrics on the same sampled identities.</li>
+</ul>
+<h2 id="section-474">3.23 Permutation tests and effect sizes</h2>
+<p><strong>Permutation tests</strong> assess whether an observed difference is significant by shuffling labels and re-computing; if the observed value is extreme, the labels matter. <strong>Effect size</strong> (Cohen&#39;s d, Cramér&#39;s V) quantifies the magnitude of an effect, separate from statistical significance.</p>
+<p>You use permutation tests for non-parametric hypothesis testing. Effect sizes tell you whether a statistically significant result is practically important.</p>
+<h3 id="a-sample-is-a-noisy-partial-view">A sample is a noisy partial view</h3>
+<p>An estimator maps sample data to an unknown population quantity. MLE chooses parameter values that make the observed data likely. MAP adds a prior, which can stabilize small-data estimates but can also impose bias.</p>
+<p>A confidence interval describes repeated-sampling coverage, not the posterior chance a fixed parameter lies in one computed interval.</p>
+<ul>
+<li>A p-value is probability of data at least this extreme under a null model, not probability the null is true.</li>
+<li>Power is the chance of detecting a real effect at the planned threshold.</li>
+</ul>
+<p>Bootstrap resampling approximates uncertainty by resampling observed units. It inherits bias and dependence from the original data, so resample at the right unit, such as customer rather than event when events repeat per customer.</p>
+<p>A permutation test rearranges labels or signs according to the null&#39;s exchangeability structure.</p>
+<ul>
+<li>It does not independently resample two new groups with replacement.</li>
+<li>In paired comparisons, swap each pair&#39;s model assignments or flip paired difference signs when justified.</li>
+<li>Report an effect size and interval with the test result; standardized differences can conceal the original business units.</li>
+</ul>
+<h2 id="section-497">3.24 Entropy and Cross-entropy</h2>
+<p><strong>Entropy</strong> H(X) = -Σ p(x) log p(x) measures the average information (uncertainty) in a distribution.</p>
+<ul>
+<li><strong>Cross-entropy</strong> H(p, q) = -Σ p(x) log q(x) measures the average bits needed to encode samples from p using a code designed for q.</li>
+<li>If q = p, cross-entropy equals entropy; if q differs from p, cross-entropy is larger.</li>
+</ul>
+<p>In machine learning, cross-entropy loss is used for classification: it penalizes model predictions q that differ from true distribution p.</p>
+<p>A certain binary event has zero entropy, while a fair binary event has one bit with base-two logarithms.</p>
+<ul>
+<li>Natural logarithms measure nats.</li>
+<li>A one-hot target cross-entropy becomes the negative log predicted probability of the observed class; assigning 0.9 yields a smaller loss than assigning 0.1.</li>
+<li>Averaging this loss across held-out data tests the probability model, not only its most likely class.</li>
+</ul>
+<h2 id="section-512">3.25 KL divergence and Jensen-Shannon divergence</h2>
+<p><strong>KL divergence</strong> D_KL(p||q) = Σ p(x) log(p(x)/q(x)) measures how different two distributions are (asymmetric).</p>
+<ul>
+<li>D_KL(p||q) = 0 iff p = q; it&#39;s always ≥ 0.</li>
+<li><strong>Jensen-Shannon divergence</strong> is the symmetric version: JS(p||q) = (D_KL(p||m) + D_KL(q||m)) / 2, where m = (p+q)/2.</li>
+</ul>
+<p>KL divergence appears in variational inference (lower-bounding the likelihood), GANs, and analyzing model misspecification.</p>
+<h2 id="section-521">3.26 Mutual information and Perplexity</h2>
+<p><strong>Mutual information</strong> I(X;Y) = H(X) - H(X|Y) measures how much knowing Y tells you about X.</p>
+<ul>
+<li>It&#39;s always ≥ 0; I(X;Y) = 0 iff X and Y are independent.</li>
+<li><strong>Perplexity</strong> = 2^H(X) is the effective number of outcomes; low perplexity = concentrated distribution.</li>
+</ul>
+<p>Mutual information quantifies feature-target dependencies. Perplexity measures how &quot;surprised&quot; a language model is by text.</p>
+<p>Language-model test perplexity is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><msub><mo>∑</mo><mi>t</mi></msub><mi>log</mi><mo>⁡</mo><mi>q</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\exp(-\frac1N\sum_t\log q(x_t\mid x_{&lt;t}))</annotation></semantics></math></span> when logs are natural.</p>
+<ul>
+<li>It is exponentiated empirical cross-entropy, not automatically the entropy of the true source.</li>
+<li>Compare perplexities only under compatible tokenization, preprocessing, conditioning, and evaluation data.</li>
+<li>A lower value can coexist with worse factual usefulness or task safety.</li>
+</ul>
+<h2 id="section-536">3.27 Minimum Description Length</h2>
+<p><strong>Minimum Description Length (MDL)</strong> frames learning as finding the shortest code for the data under a model. A shorter code means a simpler model that fits better - it&#39;s a principled formalization of Occam&#39;s razor.</p>
+<h3 id="measure-uncertainty-and-probability-mismatch">Measure uncertainty and probability mismatch</h3>
+<p>Entropy measures uncertainty in a distribution. Cross-entropy measures the expected cost of using predicted probabilities Q when data comes from P. This is why classification loss penalizes confident wrong predictions strongly.</p>
+<p>KL divergence is a directional mismatch: it is not symmetric and becomes infinite when Q assigns zero probability to an event possible under P.</p>
+<ul>
+<li>Jensen-Shannon divergence is a smoothed symmetric alternative.</li>
+<li>Mutual information measures statistical dependence, not causal direction or fairness.</li>
+</ul>
+<p>MDL balances the bits needed to describe a model and the bits needed to describe residual data given that model.</p>
+<ul>
+<li>A complex model can fit observations but cost more to specify.</li>
+<li>Coding conventions and model class affect the comparison.</li>
+<li>The lesson for engineering is to account for complexity and generalization rather than treating training fit as free evidence of a better explanation.</li>
+</ul>
+<h2 id="section-555">3.28 Gradient descent and stochastic optimization</h2>
+<ul>
+<li><strong>Gradient descent</strong> iteratively moves in the negative gradient direction: θ_{t+1} = θ_t - α ∇L(θ_t), where α is the learning rate.</li>
+<li><strong>Stochastic gradient descent (SGD)</strong> uses a mini-batch estimate of the gradient instead of the full batch, introducing noise that can help escape sharp minima.</li>
+</ul>
+<p>Gradient descent is how neural networks learn. The learning rate is crucial: too large and you diverge; too small and learning is slow.</p>
+<h2 id="section-562">3.29 Convexity</h2>
+<p>A function is convex if <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>λ</mi><mi>x</mi><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false">)</mo><mi>y</mi><mo stretchy="false">)</mo><mo>≤</mo><mi>λ</mi><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false">)</mo><mi>f</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(\lambda x+(1-\lambda)y)\le\lambda f(x)+(1-\lambda)f(y)</annotation></semantics></math></span> for <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>λ</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\le\lambda\le1</annotation></semantics></math></span>.</p>
+<ul>
+<li>On a convex feasible set, a local minimum of a convex objective is global.</li>
+<li>Convergence of a particular algorithm still requires appropriate step sizes and regularity; convexity alone does not guarantee every iteration succeeds.</li>
+<li>Logistic regression with fixed features has a convex negative log likelihood, though perfect separation can prevent a finite unregularized optimum.</li>
+</ul>
+<h2 id="section-570">3.30 Constrained optimization, Lagrangians, and KKT conditions</h2>
+<p>For minimization subject to <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g_i(x)\le0</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>j</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h_j(x)=0</annotation></semantics></math></span>, use <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">L</mi><mo>=</mo><mi>f</mi><mo>+</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>λ</mi><mi>i</mi></msub><msub><mi>g</mi><mi>i</mi></msub><mo>+</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>ν</mi><mi>j</mi></msub><msub><mi>h</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\mathcal L=f+\sum_i\lambda_i g_i+\sum_j\nu_j h_j</annotation></semantics></math></span>.</p>
+<ul>
+<li>Inequality multipliers are nonnegative; equality multipliers are unrestricted.</li>
+<li>KKT conditions combine primal feasibility, dual feasibility, stationarity, and complementary slackness <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>i</mi></msub><msub><mi>g</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda_i g_i=0</annotation></semantics></math></span>.</li>
+<li>Under suitable constraint qualifications they are necessary, and in convex problems they can be sufficient.</li>
+</ul>
+<p>Minimize <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">x^2</annotation></semantics></math></span> subject to <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x\ge1</annotation></semantics></math></span>. Write <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g=1-x\le0</annotation></semantics></math></span>, so <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">L</mi><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>λ</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathcal L=x^2+\lambda(1-x)</annotation></semantics></math></span>. Stationarity gives <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>−</mo><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2x-\lambda=0</annotation></semantics></math></span>. The solution <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn><mo separator="true">,</mo><mi>λ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x=1,\lambda=2</annotation></semantics></math></span> satisfies feasibility and complementarity. The positive multiplier expresses the local cost of tightening the active constraint.</p>
+<h2 id="section-580">3.31 Duality</h2>
+<p>The dual function <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false">(</mo><mi>λ</mi><mo separator="true">,</mo><mi>ν</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mrow><mi>inf</mi><mo>⁡</mo></mrow><mi>x</mi></msub><mi mathvariant="script">L</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>λ</mi><mo separator="true">,</mo><mi>ν</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q(\lambda,\nu)=\inf_x\mathcal L(x,\lambda,\nu)</annotation></semantics></math></span> is a lower bound on the primal minimization value for dual-feasible multipliers.</p>
+<ul>
+<li>Maximizing it gives the best bound in that family.</li>
+<li>Weak duality holds broadly; strong duality requires additional conditions such as Slater&#39;s condition in appropriate convex problems.</li>
+<li>A duality gap can reveal incomplete optimization, but zero gap is not automatic for every constrained problem.</li>
+</ul>
+<h2 id="section-588">3.32 Second-order methods</h2>
+<p><strong>Newton&#39;s method</strong> uses the Hessian: θ_{t+1} = θ_t - H(θ_t)^{-1} ∇L(θ_t).</p>
+<ul>
+<li>Under appropriate smoothness and local nonsingular-curvature conditions, Newton iterations can converge quadratically near a solution; practical implementations solve for a direction and may need damping.</li>
+<li><strong>Quasi-Newton methods</strong> (BFGS, L-BFGS) approximate the Hessian without explicitly computing it.</li>
+</ul>
+<p>You use second-order methods when you need few iterations and can afford the Hessian computation, or when the problem is well-conditioned.</p>
+<p>Compute a Newton direction by solving <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mi>d</mi><mo>=</mo><mo>−</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">Hd=-g</annotation></semantics></math></span>, not by explicitly inverting <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span>.</p>
+<ul>
+<li>Damping or a trust region protects against excessive or indefinite-curvature steps.</li>
+<li>Quasi-Newton methods estimate curvature from successive gradients.</li>
+<li>L-BFGS stores a limited history rather than a dense parameter-by-parameter matrix.</li>
+<li>Their advantages depend on objective smoothness and reliable gradients; a noisy minibatch loss can undermine curvature estimates.</li>
+</ul>
+<h2 id="section-604">3.33 Loss landscapes and sharpness</h2>
+<p><strong>Sharp minima</strong> have large eigenvalues of the Hessian (steep); <strong>flat minima</strong> have small eigenvalues (shallow). Flat minima often generalize better. The <strong>loss landscape</strong> (plot of loss over parameter space) reveals structure: valleys (modes), ridges, and plateaus.</p>
+<p>Understanding loss landscapes helps explain generalization, the role of batch size, and why certain optimizers work better.</p>
+<h3 id="turn-a-goal-into-a-controlled-update">Turn a goal into a controlled update</h3>
+<p>Optimization chooses parameters that minimize a loss. Gradient descent takes a negative-gradient step; learning rate controls size. Too large overshoots, too small is slow. Minibatch stochastic optimization uses a noisy cheap gradient estimate, trading smoothness for scale.</p>
+<p>Convex problems have strong global guarantees. Neural objectives are usually non-convex, so use training/validation curves and diagnostics rather than assuming a global optimum.</p>
+<p>Constraints represent budget, risk, capacity, or policy limits. Lagrangians attach multipliers to constraints; KKT conditions describe optima under appropriate assumptions; duality gives a related bound problem. These are practical tools for allocation problems, not only theory.</p>
+<p>Sharpness changes under parameter rescaling even when the represented function stays the same.</p>
+<ul>
+<li>Therefore raw Hessian magnitude is not a universal predictor of generalization.</li>
+<li>Use it to understand local optimization behavior while evaluating held-out performance directly.</li>
+<li>A training loss landscape is not the business objective landscape.</li>
+</ul>
+<h2 id="3-34-review-and-deliberate-practice">3.34 Review and deliberate practice</h2>
+<h3 id="key-ideas-and-mental-models">Key ideas and mental models</h3>
+<p>A matrix maps directions; rank counts identifiable directions; decompositions expose geometry and enable stable solves.</p>
+<ul>
+<li>Derivatives describe local sensitivity, and backpropagation composes those sensitivities.</li>
+<li>Probability needs a data-generating story.</li>
+<li>Statistical evidence is conditional on sampling and testing assumptions.</li>
+<li>Losses define the optimization problem; constraints define acceptable solutions.</li>
+</ul>
+<h3 id="common-mistakes-and-production-implications">Common mistakes and production implications</h3>
+<ul>
+<li>Wrong multiplication order, normal-equation inversion, uncentered PCA, confusing symbolic differentiation with AD, interpreting p-values as posterior probabilities, naive row bootstraps, and assuming convexity guarantees arbitrary optimizer convergence all produce apparently plausible outputs.</li>
+<li>Shape assertions, stable solves, gradient checks, dependence-aware intervals, and explicit constraints are practical defenses.</li>
+</ul>
+<h3 id="concept-checks">Concept checks</h3>
+<ol>
+<li>Why does rank deficiency affect coefficients more than fitted predictions?</li>
+<li>How does a vector-Jacobian product avoid storing a full Jacobian?</li>
+<li>Why is the mean of many records not necessarily a reliable population estimate?</li>
+<li>How do MLE, MAP, and posterior-predictive inference differ?</li>
+<li>Why is Jensen-Shannon divergence not averaged forward-and-reverse KL?</li>
+<li>Which assumptions make KKT conditions sufficient?</li>
+</ol>
+<h3 id="practical-exercises">Practical exercises</h3>
+<ol>
+<li>Compute the projection of a feature vector onto a chosen direction and verify orthogonality of the residual.</li>
+<li>Derive a logistic-loss gradient and compare it with central finite differences on a small batch.</li>
+<li>Create nearly redundant columns and compare an explicit inverse with a least-squares solver and ridge under perturbation.</li>
+<li>Implement a paired permutation test for two methods&#39; per-customer errors and explain the null exchangeability rule.</li>
+<li>Derive the constrained one-variable KKT example under the opposite inequality notation and verify sign consistency.</li>
+</ol>
+<h3 id="exercise-hints">Exercise hints</h3>
+<p>For exercise 1, divide by the direction&#39;s squared norm.</p>
+<ul>
+<li>For exercise 2, use double precision and try several finite-difference step sizes.</li>
+<li>For exercise 3, inspect singular values and prediction error separately from coefficient differences.</li>
+<li>For exercise 4, preserve customer pairing and do not resample new independent groups.</li>
+<li>For exercise 5, write the inequality convention before the Lagrangian.</li>
+</ul>
+</article></main>
+</body>
+</html>

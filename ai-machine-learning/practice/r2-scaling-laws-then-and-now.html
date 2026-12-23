@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scaling Laws</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); } .pic .d-mut { fill: var(--neutral); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 10 · Research frontier</span>
+    <span>Module R2 · Training and reasoning</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>R2.1</span>
+        <span>About 6 minutes</span>
+      </div>
+      <h1>Scaling Laws</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>A predictable curve for bigger models</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>A scaling law is a <b>smooth, predictable curve</b> showing how a model's error falls as you add parameters (size), text (tokens) or compute.</div>
+        <ul>
+          <li><b>Analogy:</b> make an analyst cleverer (more parameters) or have her read more (more tokens).</li>
+          <li><b>Our example:</b> a lab with a fixed training budget of <b>5.9 × 10<sup>21</sup> operations</b>, deciding what to build.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Small runs fall on a line</h2></div>
+      <div class="prose">
+        <p class="lead">Small runs fall on a straight line, so a big model can be forecast cheaply.</p>
+        <ul>
+          <li><b>Problem:</b> the lab cannot afford to test big models.</li>
+          <li><b>Method:</b> train five cheap models. Plot their <b>loss</b> (average surprise per token on unseen text; lower is better) against compute on log-log axes, where each step is a multiplication.</li>
+          <li><b>Result:</b> a straight line, which the lab can extend.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Small runs predict the big one</span></div>
+        <svg class="pic" viewBox="0 0 620 250" role="img" aria-label="Log-log chart: five small training runs fall on a straight line of loss against compute, and a dashed extension forecasts the loss of a much bigger model.">
+          <path class="ink" d="M70,20V210H580"/>
+          <text class="lab" x="78" y="30">loss (log scale)</text>
+          <text class="lab" x="250" y="238">compute spent (log scale)</text>
+          <path class="thin" d="M320,105L540,160"/>
+          <path class="acc" d="M100,50L320,105"/>
+          <circle class="d-acc" cx="120" cy="55" r="6"/><circle class="d-acc" cx="170" cy="67" r="6"/><circle class="d-acc" cx="220" cy="80" r="6"/><circle class="d-acc" cx="270" cy="92" r="6"/><circle class="d-acc" cx="320" cy="105" r="6"/>
+          <text class="acc-t" x="110" y="130">five cheap small runs</text>
+          <circle class="d-ink" cx="540" cy="160" r="8"/>
+          <text class="lab" x="430" y="196">big model: forecast</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>An observation, not physics:</b> fitted only to small runs, so a forecast far beyond them is a guess.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>What the line is made of: two penalties</h2></div>
+      <div class="prose">
+        <p class="lead">Loss = a fixed floor + a penalty for small size + a penalty for too little text.</p>
+        <ul>
+          <li><b>Two knobs:</b> parameters (N) and tokens (D). Kaplan et al. (OpenAI, 2020) found the power-law shape, and Hoffmann et al. (DeepMind, 2022) the combined form.</li>
+          <li><b>The floor:</b> the randomness of text itself.</li>
+          <li><b>Each penalty</b> shrinks as a power law with a small exponent, about 0.3 to 0.4. Halving one means multiplying its input by roughly seven: returns diminish fast.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+          <p><b>Loss = E + A ÷ N<sup>0.35</sup> + B ÷ D<sup>0.37</sup></b>, roughly. E is the floor; the two fractions are the size penalty and the text penalty.</p>
+          <p><b>Compute C ≈ 6 × N × D.</b> For a fixed C, a bigger N means a smaller D, which is what makes the valley in Step 3.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Fixed budget: where is the best split? Chinchilla</h2></div>
+      <div class="prose">
+        <p class="lead">For a fixed budget, the best split is about 20 tokens per parameter.</p>
+        <p><b>Why:</b> training costs about 6 operations per parameter per token, so the lab's 5.9 × 10<sup>21</sup> buys a trade-off. N × D is fixed, so a bigger model sees less text:</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Model</th><th>Tokens it can afford</th><th>Tokens per parameter</th><th>Problem</th></tr>
+        <tr><td>0.7B</td><td>1.4T</td><td>2,000</td><td>Too small to use the text</td></tr>
+        <tr><td>7B</td><td>140B</td><td>20</td><td>The best split</td></tr>
+        <tr><td>70B</td><td>14B</td><td>0.2</td><td>Starved of text</td></tr>
+      </table></div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">One budget, many model sizes</span></div>
+        <svg class="pic" viewBox="0 0 620 250" role="img" aria-label="A valley-shaped curve of loss against model size for a fixed budget, with the best split at the bottom and a GPT-3-style model on the oversized side.">
+          <path class="ink" d="M70,20V210H580"/>
+          <path class="acc" d="M90,60Q300,230 510,60"/>
+          <circle class="d-ink" cx="300" cy="145" r="7"/>
+          <text class="lab" x="210" y="180">best split: about 20 tokens per parameter</text>
+          <circle class="d-mut" cx="470" cy="89" r="6"/>
+          <text class="lab" x="440" y="135">GPT-3 style</text>
+          <text class="lab" x="90" y="45">too small</text>
+          <text class="lab" x="440" y="45">starved of text</text>
+          <text class="lab" x="78" y="30">loss</text>
+          <text class="lab" x="170" y="238">model size, for the same compute budget</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>A valley:</b> each penalty in Step 2 shrinks as its input grows, so loss across sizes forms a valley.</li>
+          <li><b>The bottom:</b> DeepMind (2022) found it by training over 400 models: grow parameters and tokens together, at about <b>20 tokens per parameter</b>.</li>
+          <li><b>Proof:</b> their 70B Chinchilla (1.4T tokens) beat the 280B Gopher (300B tokens) on the same compute. GPT-3 (175B, 300B tokens) sat on the oversized side.</li>
+          <li><b>Forgiving:</b> the valley is flat near the bottom, so a factor of two off costs little.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>The problem: training is not the only bill. Overtraining</h2></div>
+      <div class="prose">
+        <p class="lead">Serving can cost more than training, so smaller, overtrained models can win.</p>
+        <ul>
+          <li><b>The gap:</b> Chinchilla counted only training. Serving costs about 2 operations per parameter per token.</li>
+          <li><b>Our lab:</b> if its 7B model answers 1.4 trillion tokens in its life, serving costs 2 × 7B × 1.4T = 2 × 10<sup>22</sup>, <b>3.3 times the training bill</b>.</li>
+          <li><b>So</b> a smaller model on far more text can win. Sardana and Frankle (2023) showed the best tokens-per-parameter ratio rises with expected demand.</li>
+          <li><b>Llama 3 8B</b> saw about 15T tokens, roughly 1,900 per parameter, nearly 100 times the Chinchilla ratio.</li>
+        </ul>
+        <p class="next">Overtraining needs a lot of text.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>The next problem: running out of text</h2></div>
+      <div class="prose">
+        <p class="lead">Good text is finite, and the law assumes every token is fresh.</p>
+        <ul>
+          <li><b>Supply:</b> Epoch AI estimates public human-written text runs out around 2028, with a wide range.</li>
+          <li><b>Repeating data</b> is like re-reading a textbook. Up to about four passes is nearly as good as fresh text; beyond about sixteen, close to worthless (Muennighoff et al., 2023).</li>
+          <li><b>Quality helps instead:</b> filtering a crawl with a small classifier gave better models from less data (FineWeb-Edu, DCLM, both 2024).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole build in four lines</h2></div>
+      <ol class="chain">
+        <li>Small runs fall on a log-log line, so a big model can be forecast.</li>
+        <li>Loss = floor + size penalty + text penalty, each shrinking slowly.</li>
+        <li>For a fixed budget, the loss has a valley: about 20 tokens per parameter.</li>
+        <li>Serving cost pushes toward smaller, overtrained models, and finite text limits how far.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="how">How to read the numbers</h3>
+        <ul>
+          <li><b>7B parameters and 140B tokens</b> is 20 per parameter: best for training cost alone (Step 3).</li>
+          <li><b>Forecasting:</b> stay within about ten times your largest run, because the line was fitted only to small runs.</li>
+        </ul>
+        <h3 class="sub" id="when">When to use it, and when it breaks</h3>
+        <ul>
+          <li><b>Compute-optimal (20 per parameter)</b> when you train once and serve little. For heavy serving use an <b>overtrained small model</b> instead, because Step 4 shows serving can cost more than training.</li>
+          <li><b>Fine-tune an open model</b> suits almost every bank: you need behaviour and domain, not new foundations.</li>
+          <li><b>It cannot predict skills.</b> Loss is smooth but tasks are not, so web-text loss says little about Arabic contract extraction.</li>
+          <li><b>It is not precise.</b> A 2024 Epoch AI replication found errors in the published fit: the broad picture is robust, the third decimal place is not.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Almost no bank pretrains,</b> so use these ideas to choose among open models, estimate serving cost, and ask suppliers sharp questions about training data and Arabic coverage.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Extrapolating far beyond the fitted range</div><p>The line comes from small runs, so a forecast a thousand times out is a guess.</p></li>
+        <li><div class="t">Treating 20 tokens per parameter as a law</div><p>It minimises training cost only (Step 3), so for a heavily served model it is the wrong target.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Communication and Influence · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Communication and Influence</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-10">35.1 Lead with the decision and build a shared argument</a></li><li><a href="#section-38">35.2 Design documents and decision memos</a></li><li><a href="#section-74">35.3 Communicate uncertainty and set realistic ML expectations</a></li><li><a href="#section-103">35.4 Stakeholders, risk partners, and constructive negotiation</a></li><li><a href="#section-134">35.5 Reviews, decision records, updates, and handover</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Prerequisites.</strong> Problem Framing and enough technical knowledge to distinguish evidence from assumptions.</p>
+<p><strong>Competence after this chapter.</strong> You can write a reviewable recommendation, connect technical evidence to an accountable decision, negotiate constraints, and preserve rationale for future engineers.</p>
+<ul>
+<li>Communication is part of the engineering control loop.</li>
+<li>This chapter owns writing and stakeholder alignment; the next owns explanations and live presentations.</li>
+</ul>
+<h2 id="section-10">35.1 Lead with the decision and build a shared argument</h2>
+<p>BLUF, or bottom line up front, places the useful point before supporting detail.</p>
+<ul>
+<li>A decision-maker should learn what you recommend, why it matters, and what action is requested in the first paragraph.</li>
+<li>The pyramid principle then groups supporting reasons under that conclusion and evidence under each reason.</li>
+<li>If the answer is unresolved, lead with that state and the decision needed to resolve it.</li>
+</ul>
+<p>A mixed-audience document needs a shared spine: the same decision, evidence, and definitions across executive summary, technical rationale, and operational instructions.</p>
+<ul>
+<li>Vary detail without changing meaning.</li>
+<li>An engineer needs assumptions, tests, and interface boundaries; an operator needs triggers, actions, and escalation; a risk reviewer needs evidence, limitations, and accountability.</li>
+<li>A short summary can link to deeper material instead of forcing everyone through identical detail.</li>
+</ul>
+<p>Connect findings to decisions.</p>
+<ul>
+<li>&#39;AUC improved from 0.81 to 0.85&#39; is a model comparison.</li>
+<li>&#39;At the current review budget, the new ranker finds more confirmed cases, while average feature-fetch latency adds 12 ms&#39; begins to describe an operational choice.</li>
+<li>These figures are illustrative, not experimental results.</li>
+<li>State the population, time window, and error definition with the number.</li>
+<li>Avoid translating calibration as accuracy: calibrated 20% risk means approximately 20% of comparable predictions become positive, not that the model is 20% correct.</li>
+</ul>
+<p>An effective opening for a synthetic project is: &#39;I recommend a two-week shadow pilot of the new queue ranker.</p>
+<ul>
+<li>Historical chronological evaluation suggests it may improve review ordering, but delayed labels and changed customer mix limit confidence.</li>
+<li>The pilot keeps current decisions, logs disagreements, and ends with an operations-led review.&#39; The paragraph supplies a recommendation, evidence status, boundary, and next step.</li>
+<li>Presentation mechanics belong in Communication and Presentation; this chapter concentrates on written reasoning and stakeholder alignment.</li>
+</ul>
+<h2 id="section-38">35.2 Design documents and decision memos</h2>
+<p>A design document connects requirements to a concrete system.</p>
+<ul>
+<li>Begin with the problem, users, scope, success criteria, and constraints from Problem Framing.</li>
+<li>Then show the execution path and component responsibilities.</li>
+<li>Explain why each boundary exists: an asynchronous worker protects request latency; a review queue contains uncertainty; an idempotency key prevents duplicate side effects.</li>
+<li>Interface definitions, data ownership, failure behavior, and rollout strategy make the design reviewable.</li>
+</ul>
+<p>Options should be plausible alternatives, including a simple baseline.</p>
+<ul>
+<li>Compare them on the decision-relevant criteria: latency, cost, operational load, failure recovery, evidence quality, and maintenance.</li>
+<li>&#39;We accept stale item embeddings for up to one hour because catalog attributes rarely change; inventory eligibility is checked live&#39; is precise enough to challenge.</li>
+</ul>
+<p>A decision memo is shorter and centers on one choice.</p>
+<ul>
+<li>Include the recommendation, current problem, alternatives, evidence, assumptions, risks, owner, and required next action.</li>
+<li>Distinguish reversible decisions from expensive commitments.</li>
+<li>An architecture choice can be conditionally approved subject to a load test or a data contract; record those conditions instead of implying full certainty.</li>
+</ul>
+<p>Review a document by tracing one normal input and one failure through it.</p>
+<ul>
+<li>If a dependency times out after performing an action, how does the caller know whether to retry?</li>
+<li>If an extraction contradicts the source, who sees the exception?</li>
+<li>Keep implementation detail sufficient for this reasoning and place lower-level specifications in linked appendices.</li>
+</ul>
+<h3 id="choose-the-written-artifact">Choose the written artifact</h3>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Reader&#39;s main need</th>
+<th>Content that makes it reviewable</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Design document</td>
+<td>Understand the proposed system</td>
+<td>Requirements, execution path, boundaries, failure behavior</td>
+</tr>
+<tr>
+<td>Decision memo</td>
+<td>Choose among plausible options</td>
+<td>Recommendation, evidence, assumptions, consequences</td>
+</tr>
+<tr>
+<td>Decision record</td>
+<td>Reconstruct why a choice was made</td>
+<td>Context, rationale, conditions for revision</td>
+</tr>
+<tr>
+<td>Project update</td>
+<td>Know what changed and what to do</td>
+<td>Impact on commitments, next action, precise help needed</td>
+</tr>
+<tr>
+<td>Handover / runbook</td>
+<td>Operate and recover the system</td>
+<td>Versions, ownership, triggers, permitted actions, escalation</td>
+</tr>
+</tbody></table>
+<h2 id="section-74">35.3 Communicate uncertainty and set realistic ML expectations</h2>
+<p>Uncertainty has multiple sources: sampling variation, model misspecification, incomplete labels, measurement error, distribution shift, and operational failure.</p>
+<ul>
+<li>A confidence interval typically addresses a particular estimator&#39;s sampling behavior under assumptions; it does not include every one of these risks.</li>
+<li>A credible interval describes posterior uncertainty under a Bayesian model.</li>
+<li>Say which quantity and population an interval concerns and why its width matters to the decision.</li>
+</ul>
+<p>A useful translation is: &#39;The estimate is 72% recall on matured historical cases.</p>
+<ul>
+<li>Resampling under this evaluation design gives an interval of 65-78%.</li>
+<li>This excludes unresolved labels and assumes future cases resemble the evaluation population.</li>
+<li>The pilot will test that assumption.&#39; The values are synthetic.</li>
+<li>Avoid promising that a review catches most mistakes unless review performance has been measured.</li>
+<li>A safeguard is a proposed mechanism, not evidence of effectiveness.</li>
+</ul>
+<p>ML capabilities depend on available evidence and the workflow.</p>
+<ul>
+<li>Prediction cannot establish treatment benefit; generative fluency cannot establish factual accuracy; confidence cannot replace source verification.</li>
+<li>Explain the boundary at the moment it affects a choice.</li>
+<li>An assistant can draft a memo from verified records, but it should expose missing inputs and require an accountable decision-maker.</li>
+</ul>
+<p>Set expectations through success criteria and failure examples.</p>
+<ul>
+<li>Specify what the first release supports, what it routes for review, how performance is measured, and what evidence is needed to expand scope.</li>
+<li>Use ranges or scenario costs where point estimates would imply false precision.</li>
+<li>Explain what further data or experiment would reduce uncertainty, and identify who owns it.</li>
+<li>A limitation without an operational consequence is easily ignored; connect it to scope, review, or rollback.</li>
+</ul>
+<h2 id="section-103">35.4 Stakeholders, risk partners, and constructive negotiation</h2>
+<p>The power-interest grid organizes engagement by influence over the decision and stake in its outcome.</p>
+<ul>
+<li>High power/high interest usually needs close involvement; high interest/low formal power may need accessible updates and a route to surface impact.</li>
+<li>The grid is a snapshot, not a ranking of human worth.</li>
+<li>Operators and affected users can reveal failures executives never see.</li>
+<li>Reassess when ownership or project consequences change.</li>
+</ul>
+<p>Adapt messages to real concerns rather than caricatures.</p>
+<ul>
+<li>Product may care about utility and timing; engineering about dependencies and recoverability; operations about exception volume; risk about evidence and restrictions on use.</li>
+<li>Ask which decision the person must make and what evidence would change it.</li>
+<li>A shared decision log prevents separate conversations from quietly producing incompatible commitments.</li>
+</ul>
+<p>Work with risk, compliance, and audit early.</p>
+<ul>
+<li>Risk helps assess uncertainty and harm; compliance interprets applicable obligations; audit may independently examine controls and evidence.</li>
+<li>These functions are not interchangeable approvals.</li>
+<li>Bring the intended use, data flow, limitations, change controls, and sample evidence.</li>
+<li>Ask for concrete review criteria and document unresolved interpretation.</li>
+<li>Do not describe a technically successful test as legal compliance.</li>
+</ul>
+<p>Constructive pushback explains a concern, consequence, and feasible option.</p>
+<ul>
+<li>&#39;The proposed launch date leaves no time to validate delayed labels.</li>
+<li>We can launch a read-only shadow trial on that date, or move automated decisions until evaluation is complete&#39; gives a decision.</li>
+<li>Avoid pretending there is no trade-off or using technical complexity as authority.</li>
+<li>Negotiate scope, resources, timing, and accepted uncertainty separately.</li>
+<li>Escalate when a requirement is infeasible or conflicts with an accountable constraint; preserve the reasoning and owner rather than silently compromising it.</li>
+</ul>
+<h2 id="section-134">35.5 Reviews, decision records, updates, and handover</h2>
+<p>A focused review has an explicit question, relevant evidence, and the people able to decide or challenge it.</p>
+<ul>
+<li>Send material beforehand, distinguish information sharing from decision-making, and list unresolved issues.</li>
+<li>During the meeting, separate design correctness, implementation detail, and product scope so one debate does not obscure another.</li>
+<li>Close each issue with a decision, owner, due date, or stated need for more evidence.</li>
+</ul>
+<p>A decision record stores context, options, choice, rationale, consequences, and conditions for revisiting.</p>
+<ul>
+<li>It should explain why the choice made sense at the time, not defend it forever.</li>
+<li>Unresolved questions belong in the record.</li>
+<li>Link to evidence and implementation versions, because an identical title can hide changed data or assumptions.</li>
+<li>Superseding a record preserves history while documenting new reasoning.</li>
+</ul>
+<p>Project updates state outcome or status first, then changed evidence, impact on commitments, next action, and help needed.</p>
+<ul>
+<li>&#39;Feature retrieval exceeded the latency budget in yesterday&#39;s load test; shadow launch remains possible, automated scoring is blocked; infrastructure and ML owners are testing a bounded cache today&#39; is actionable.</li>
+<li>A list of completed activities without implications leaves the reader to infer project health.</li>
+</ul>
+<p>A request for help supplies the goal, observed behavior, expected behavior, what was tried, smallest reproducible evidence, and the precise decision or expertise needed.</p>
+<ul>
+<li>A handover explains service purpose, ownership, data/model versions, known limitations, runbook, access route, pending work, and rollback.</li>
+<li>Verify handover by having the recipient execute one routine and one failure-recovery task.</li>
+<li>Mentoring and feedback mechanics are taught in Leadership, Management, People Management, and Project Management; here the emphasis is preserving operational knowledge in written artifacts.</li>
+</ul>
+<h2 id="35-6-worked-decision-package-and-review-trace">35.6 Worked decision package and review trace</h2>
+<p>The following package concerns a synthetic document assistant.</p>
+<ul>
+<li>It is deliberately concrete enough to review, but its numbers are illustrative assumptions rather than observed performance.</li>
+<li>The team is choosing between immediate autonomous answers, source-backed draft answers with review, and a search-only interface.</li>
+<li>The decision is about an initial workflow, not whether language models are generally useful.</li>
+</ul>
+<h3 id="a-concise-decision-memo">A concise decision memo</h3>
+<p><strong>Recommendation.</strong> Start with source-backed drafts for a restricted internal policy collection, with human review before any consequential action.</p>
+<ul>
+<li>Compare this with the existing search workflow in a four-week pilot.</li>
+<li>The accountable owner is the operations lead; engineering owns retrieval, access enforcement, and evidence logging.</li>
+</ul>
+<p><strong>Reason.</strong> Users currently spend time locating and assembling policy passages.</p>
+<ul>
+<li>Retrieval-backed drafting may reduce that effort while making evidence inspectable.</li>
+<li>Autonomous answers add a risk of unsupported interpretation that the first release does not have enough evidence to justify.</li>
+<li>Search-only is the baseline and fallback, preserving a useful workflow when drafting confidence or source coverage is inadequate.</li>
+</ul>
+<p><strong>Evidence needed.</strong> A frozen, representative set of questions with authorized sources; retrieval recall; unsupported-answer rate; reviewer correction rate; time to an accepted answer; and permission-boundary tests.</p>
+<ul>
+<li>Evidence must include ambiguous, conflicting, and missing-source questions rather than only examples chosen for a demo.</li>
+<li>The pilot also measures whether review introduces enough burden to erase the benefit.</li>
+</ul>
+<p><strong>Decision conditions.</strong> Proceed only if access controls apply before retrieval, sources retain versions, failures remain visible, and the reviewer workflow is usable.</p>
+<ul>
+<li><p>Stop or reduce scope after an unauthorized-source retrieval, repeated unsupported consequential claims, or unacceptable queue delay.</p>
+</li>
+<li><p>The exact numerical thresholds must be agreed from operational needs rather than borrowed from an unrelated benchmark.</p>
+</li>
+<li><p>A reader can challenge the assumptions, evaluation population, and review workload.</p>
+</li>
+</ul>
+<h3 id="a-design-note-that-makes-the-recommendation-real">A design note that makes the recommendation real</h3>
+<p>Trace one query: authenticated user -&gt; authorization-filtered collection -&gt; retrieval -&gt; source ranking -&gt; supported draft -&gt; evidence validation -&gt; reviewer -&gt; accepted answer record.</p>
+<ul>
+<li>Authentication identifies the user; authorization decides which sources they may read.</li>
+<li>A final-output filter cannot repair a retrieval step that already exposed forbidden content to the model or logs.</li>
+</ul>
+<p>Trace a missing-source query separately.</p>
+<ul>
+<li>Retrieval returns no adequate evidence; the assistant shows the gap, offers permitted search results if useful, and routes clarification. It does not fill the gap from general model memory.</li>
+<li>The reviewer sees that evidence is absent rather than a polished draft with concealed uncertainty.</li>
+<li>The design specifies what constitutes adequate evidence and how that rule is tested.</li>
+</ul>
+<p>Trace conflicting policies.</p>
+<ul>
+<li>The assistant identifies both source versions, effective dates if available, and the conflict.</li>
+<li>An accountable policy owner resolves interpretation.</li>
+<li>A language model&#39;s preference for the newer-looking text is not sufficient.</li>
+<li>Source freshness and semantic authority are different properties; the document must state how they are determined.</li>
+</ul>
+<p>Trace a tool timeout.</p>
+<ul>
+<li>If the draft-generation request fails before side effects, a retry may be safe under a bounded deadline.</li>
+<li>If an external action was attempted, the system must determine whether it completed before repeating it.</li>
+<li>The initial scope keeps the assistant read-only, while future side effects require idempotency and completion records.</li>
+</ul>
+<h3 id="a-review-agenda-with-decision-questions">A review agenda with decision questions</h3>
+<p>First confirm whether the pilot&#39;s target population and data access are appropriate.</p>
+<ul>
+<li>Then inspect the evaluation set and source-authority rules.</li>
+<li>Next trace normal and failed requests.</li>
+<li>Finally compare alternatives and record conditions for proceeding.</li>
+<li>Invite operations, engineering, data ownership, and applicable risk partners because each holds facts about a different boundary.</li>
+</ul>
+<p>Separate debate about the initial workflow from debate about future features.</p>
+<ul>
+<li>A participant may prefer autonomous action eventually while agreeing that source-backed review is the smallest useful test now.</li>
+<li>Record unresolved questions with an owner and date rather than allowing them to become hidden assumptions.</li>
+<li>If a reviewer requests new evidence, state which decision depends on it.</li>
+</ul>
+<h3 id="an-illustrative-decision-record">An illustrative decision record</h3>
+<p><strong>Context:</strong> users need faster source-based answers, and consequences vary by question.</p>
+<ul>
+<li><p><strong>Options:</strong> search-only, source-backed drafts, autonomous answers.</p>
+</li>
+<li><p><strong>Choice:</strong> source-backed drafts under restricted pilot scope.</p>
+</li>
+<li><p><strong>Rationale:</strong> it tests assembly value while exposing sources and retaining accountability.</p>
+</li>
+<li><p><strong>Consequences:</strong> added review workload and evidence storage; limited supported collections.</p>
+</li>
+<li><p><strong>Revisit:</strong> after pilot evidence, a policy change, or a material source-access failure.</p>
+</li>
+<li><p>If circumstances change, create a superseding record rather than rewriting the original rationale to make the new decision appear inevitable.</p>
+</li>
+</ul>
+<h3 id="an-update-when-evidence-changes">An update when evidence changes</h3>
+<p>A useful update is: &#39;The restricted-source prototype passes current permission tests, but reviewer correction is concentrated in conflicting-policy questions.</p>
+<ul>
+<li><p>We are extending the evaluation set and retaining those questions in search-only mode.</p>
+</li>
+<li><p>The pilot launch remains conditional on policy-owner review by Friday.</p>
+</li>
+<li><p>We need confirmation of source precedence, not additional model tuning.&#39;</p>
+</li>
+<li><p>It connects findings to scope and a precise request.</p>
+</li>
+<li><p>Report uncertainty as a dependency or limitation with a consequence, not a generic caution attached to the end.</p>
+</li>
+</ul>
+<h3 id="a-handover-test">A handover test</h3>
+<p>Give a recipient the runbook and ask them to handle three cases: missing evidence, denied retrieval, and generation timeout.</p>
+<ul>
+<li>Observe where they must ask the original author for undocumented context.</li>
+<li>Add the missing information, then repeat once.</li>
+<li>A handover is successful when another engineer can act within permissions and identify escalation, not when a document has been sent.</li>
+</ul>
+<p>Runbook steps should say what to inspect, what observable state means, what action is permitted, and when to stop/escalate.</p>
+<ul>
+<li>Link to dashboards and logs using stable identifiers, with ownership and access routes.</li>
+<li>Include model/source versions and known failure patterns.</li>
+<li>The recipient should know how to restore the baseline search interface if drafting fails.</li>
+</ul>
+<h3 id="negotiation-under-a-fixed-date">Negotiation under a fixed date</h3>
+<p>If a stakeholder insists on a fixed launch date, offer concrete scope choices: a search interface with source previews; source-backed drafts for a smaller validated collection; or a later reviewed launch.</p>
+<ul>
+<li>Explain costs and evidence gaps for each.</li>
+<li>Avoid claiming that all three dimensions - scope, date, and assurance - can remain unchanged simply through additional effort.</li>
+</ul>
+<p>A constructive response names the constraint without attributing bad intent.</p>
+<ul>
+<li>Ask which outcome matters most, identify what evidence is missing, and show an alternative that preserves useful value.</li>
+<li>Escalation is appropriate when an accountable decision exceeds the team&#39;s authority.</li>
+<li>Preserve the discussion in the decision log so later teams do not repeat the argument from incomplete memory.</li>
+</ul>
+<h3 id="what-this-package-teaches">What this package teaches</h3>
+<ul>
+<li>Audience-specific summaries change detail while preserving that spine.</li>
+<li>Mixed-audience writing succeeds when a reviewer can reason from evidence to action and an operator can reason from failure to recovery.</li>
+<li>Communication and Presentation teaches how to turn this package into a live explanation; Leadership, Management, People Management, and Project Management teaches ownership and team support.</li>
+</ul>
+<h2 id="35-7-checklists-that-improve-rather-than-replace-reasoning">35.7 Checklists that improve rather than replace reasoning</h2>
+<p>A checklist is valuable when it preserves a known failure boundary.</p>
+<ul>
+<li>For a design review, useful questions include: what information exists at the decision time; who owns each side effect; what happens after a timeout; what evidence supports the action threshold; and how a changed source invalidates an answer.</li>
+<li>The checklist should prompt a concrete trace and evidence, not a ritual affirmative answer.</li>
+</ul>
+<p>For a mixed audience, test terminology.</p>
+<ul>
+<li>If &#39;precision&#39; means positive predictive value in the model report but &#39;measurement precision&#39; in a sensor discussion, define it rather than assuming shared usage.</li>
+<li>Use denominators and examples to remove ambiguity.</li>
+<li>A technical term can be efficient once its meaning is established; replacing it with vague language reduces accuracy.</li>
+</ul>
+<p>For an uncertainty statement, ask which quantity is uncertain, which assumptions it depends on, how the estimate was obtained, and what decision changes at the unfavorable end.</p>
+<ul>
+<li>If none changes, the interval may belong in supporting detail; if it changes the action, it belongs near the recommendation.</li>
+<li>Distinguish a scenario range from a statistically estimated interval.</li>
+</ul>
+<p>For a request for help, name the smallest decision or investigation that unlocks progress.</p>
+<ul>
+<li>&#39;Please review the system&#39; creates an unbounded task.</li>
+<li>&#39;Please check whether this permission-filtered retrieval can expose a source through the debug log, using the attached failed-request trace&#39; gives an inspectable boundary and evidence.</li>
+<li>Summarize the current hypothesis without presenting it as a fact.</li>
+</ul>
+<p>For a handover, ask the recipient to execute the instructions under realistic access and failure conditions.</p>
+<ul>
+<li>Missing permissions or undocumented dashboards are part of the handover defect, not evidence that the recipient lacks competence.</li>
+<li>Update ownership, escalation, and pending assumptions after the test.</li>
+</ul>
+<p>Finally, preserve the difference between persuasion and evidence.</p>
+<ul>
+<li>A polished recommendation should make the choice easier to assess, including reasons to reject it.</li>
+<li>If the strongest objection is absent, the document may secure agreement while weakening the decision.</li>
+</ul>
+<h2 id="35-8-evidence-traces-in-disagreement">35.8 Evidence traces in disagreement</h2>
+<p>Disagreement can concern facts, assumptions, objectives, constraints, or authority.</p>
+<ul>
+<li>Name which layer is disputed before arguing for a solution.</li>
+<li>If two reviewers disagree about a latency measurement, reproduce the experiment.</li>
+<li>If they agree on latency but value timeliness differently, discuss the decision cost.</li>
+<li>If one believes a legal constraint applies, obtain accountable interpretation rather than treating it as a benchmark contest.</li>
+</ul>
+<p>A written response should restate the objection accurately, show supporting or contrary evidence, state the remaining uncertainty, and identify the decision owner.</p>
+<ul>
+<li>An unresolved assumption can become an explicit experiment or a condition on approval.</li>
+</ul>
+<p>When a recommendation changes, explain the changed evidence and consequence directly.</p>
+<ul>
+<li>Preserving a position for consistency is less useful than preserving the rationale and history.</li>
+<li>A decision log should allow a future engineer to see why the original choice was reasonable and why it was superseded.</li>
+</ul>
+<p>Be precise about the status of numbers.</p>
+<ul>
+<li>Measured results, synthetic examples, forecasts, estimates, and targets play different roles.</li>
+<li>A table with unlabeled projected benefit can be mistaken for observed success.</li>
+<li>Put status and scope near the number, and keep the strongest limitation near the recommendation when it changes the action.</li>
+</ul>
+<h2 id="35-9-review-and-practice">35.9 Review and practice</h2>
+<h3 id="key-ideas-to-retain">Key ideas to retain</h3>
+<p>Lead with the useful decision; support it with evidence whose scope is explicit. Audience adaptation changes detail, not truth. Reviewable designs show failure behavior and ownership. Decision records preserve context and conditions for revision.</p>
+<h3 id="mental-models">Mental models</h3>
+<p>Read every document as a chain: decision -&gt; reasons -&gt; evidence -&gt; limitations -&gt; action. If one link is absent, the reader must invent it.</p>
+<h3 id="common-mistakes">Common mistakes</h3>
+<p>Activity-only updates conceal implications. A point metric without a population or cost misleads. A safeguard described as if already validated exaggerates confidence. Sending risk partners a near-final design prevents useful early correction.</p>
+<h3 id="production-implications">Production implications</h3>
+<p>Runbooks, decision logs, and handovers are operational artifacts. Version them with the implementation and test whether another engineer can use them under pressure.</p>
+<h3 id="questions-i-should-be-able-to-answer">Questions I should be able to answer</h3>
+<ol>
+<li>What decision does this document enable?</li>
+<li>Which uncertainty could change the recommendation?</li>
+<li>What evidence would cause a reviewer to reject or revise it?</li>
+<li>Who owns unresolved questions and review conditions?</li>
+</ol>
+<h3 id="practical-exercise">Practical exercise</h3>
+<p>Write a 250-word decision memo for a synthetic retrieval assistant choosing between direct answers and source-backed drafts with review.</p>
+<ul>
+<li>Write a one-page design note tracing missing evidence, denied retrieval, and tool timeout.</li>
+<li>Ask a reader from another specialty to state the decision, risk, and next step without prompting.</li>
+</ul>
+<h3 id="hints-read-after-attempting">Hints - read after attempting</h3>
+<p>Use a baseline, one plausible alternative, and explicit revision conditions. Separate historical evaluation from pilot expectations. Rewrite any sentence that mixes a confirmed fact with an unverified assumption.</p>
+</article></main>
+</body>
+</html>

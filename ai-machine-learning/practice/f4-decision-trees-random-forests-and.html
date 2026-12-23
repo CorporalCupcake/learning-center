@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Decision Trees, Random Forests and Boosting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .cut { stroke: var(--ink); stroke-width: 2.4; fill: none; stroke-dasharray: 7 5; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+  .pic .q { fill: var(--sunk); stroke: var(--line); }
+  .pic .yes { fill: var(--accent); fill-opacity: .18; stroke: var(--accent); }
+  .pic .no { fill: var(--bad); fill-opacity: .14; stroke: var(--bad); }
+  .pic .r-yes { fill: var(--accent); fill-opacity: .14; }
+  .pic .r-no { fill: var(--bad); fill-opacity: .10; }
+  .pic .p-yes { fill: var(--accent); } .pic .p-no { fill: var(--surface); stroke: var(--bad); stroke-width: 1.8; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.yt { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.nt { fill: var(--bad); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .two-pics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: center; }
+  @media (max-width: 760px) { .two-pics { grid-template-columns: minmax(0, 1fr); } }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin-right: 6px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track F · Foundations</span>
+    <span>Module F4 · Classical machine learning</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>F4.3 · F4.4</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>Decision Trees, Random Forests and Boosting</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Questions, then crowds of questions</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>A decision tree is a <b>flowchart of yes/no questions</b> learned from data; random forests and boosting <b>combine many small trees</b> into one stronger model.</div>
+        <ul>
+          <li><b>Our case:</b> ten students and whether each passed an exam. We build all three models in five steps.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Find the best single question</h2></div>
+      <div class="prose">
+        <p class="lead">Pick the single question that splits the students into the purest groups.</p>
+        <p>For each student: hours studied, hours slept the night before, and the result.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Student</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th><th>I</th><th>J</th></tr>
+        <tr><td>Studied (h)</td><td>1</td><td>2</td><td>3</td><td>5</td><td>5</td><td>6</td><td>6</td><td>7</td><td>8</td><td>9</td></tr>
+        <tr><td>Slept (h)</td><td>8</td><td>7</td><td>9</td><td>4</td><td>7</td><td>5</td><td>8</td><td>6</td><td>9</td><td>7</td></tr>
+        <tr><td>Result</td><td>fail</td><td>fail</td><td>fail</td><td>fail</td><td>pass</td><td>fail</td><td>pass</td><td>pass</td><td>pass</td><td>fail</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Pure group:</b> mostly one result. A good question makes two of them.</li>
+          <li><b>Gini impurity</b> scores a group from 0 (all the same) to 0.5 (an even mix). Lower is better.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Question</th><th>Yes group</th><th>No group</th><th>Impurity</th></tr>
+        <tr><td>None yet</td><td colspan="2">10 students, 4 pass</td><td>0.48</td></tr>
+        <tr><td><b>Studied ≥ 4 h?</b></td><td>7 students, 4 pass</td><td>3 students, 0 pass</td><td><b>0.34</b></td></tr>
+        <tr><td>Slept ≥ 6 h?</td><td>8 students, 4 pass</td><td>2 students, 0 pass</td><td>0.40</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Search:</b> the computer tries every cut on every input and keeps the lowest score.</li>
+          <li><b>Winner:</b> <b>"Studied ≥ 4 hours?"</b> All three students below 4 failed.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula: Gini impurity</summary><div class="ans">
+          <p>Impurity = 1 − (share who passed)² − (share who failed)². A 50/50 group scores 0.5; a pure group scores 0.</p>
+          <p>For "Studied ≥ 4 h?": the yes group (4 of 7 passed) scores 1 − (4/7)² − (3/7)² = 0.49 and the no group scores 0. Weighting by size: 0.7 × 0.49 + 0.3 × 0 = 0.34.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>The yes group is still mixed: ask again inside each group</h2></div>
+      <div class="prose">
+        <p class="lead">Repeat the search inside each mixed group. The result is a decision tree.</p>
+        <ul>
+          <li><b>The problem:</b> the yes group still has 4 passes and 3 fails.</li>
+          <li><b>The fix:</b> <b>repeat the search inside each group</b>. The no group is pure, so it stops.</li>
+          <li><b>In the yes group</b> the best cut is <b>"Slept ≥ 6 hours?"</b>.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The same tree, drawn two ways</span></div>
+        <div class="two-pics">
+          <svg class="pic" viewBox="0 0 320 250" role="img" aria-label="Flowchart: studied at least 4 hours? If no, fail (3 of 3). If yes, slept at least 6 hours? If no, fail (2 of 2); if yes, pass (4 of 5).">
+            <rect class="q" x="80" y="8" width="160" height="38" rx="8"/><text class="lab" x="160" y="32" text-anchor="middle">Studied ≥ 4 hours?</text>
+            <path class="thin" d="M130,46L60,104M190,46L235,104"/>
+            <text class="mut" x="84" y="80" text-anchor="end">no</text><text class="mut" x="224" y="80">yes</text>
+            <rect class="no" x="20" y="104" width="80" height="46" rx="8"/><text class="nt" x="60" y="123" text-anchor="middle">Fail</text><text class="mut" x="60" y="140" text-anchor="middle">3 of 3</text>
+            <rect class="q" x="165" y="104" width="140" height="38" rx="8"/><text class="lab" x="235" y="128" text-anchor="middle">Slept ≥ 6 hours?</text>
+            <path class="thin" d="M215,142L185,196M255,142L275,196"/>
+            <text class="mut" x="195" y="172" text-anchor="end">no</text><text class="mut" x="272" y="172">yes</text>
+            <rect class="no" x="145" y="196" width="80" height="46" rx="8"/><text class="nt" x="185" y="215" text-anchor="middle">Fail</text><text class="mut" x="185" y="232" text-anchor="middle">2 of 2</text>
+            <rect class="yes" x="235" y="196" width="80" height="46" rx="8"/><text class="yt" x="275" y="215" text-anchor="middle">Pass</text><text class="mut" x="275" y="232" text-anchor="middle">4 of 5</text>
+          </svg>
+          <svg class="pic" viewBox="0 0 300 250" role="img" aria-label="The ten students plotted by hours studied and hours slept, with a vertical cut at 4 hours studied and a horizontal cut at 6 hours slept on the right side; student J, who studied 9 hours and failed, sits in the pass box">
+            <rect class="r-no" x="40" y="10" width="100" height="200"/>
+            <rect class="r-yes" x="140" y="10" width="150" height="128.6"/>
+            <rect class="r-no" x="140" y="138.6" width="150" height="71.4"/>
+            <path class="ink" d="M40,10V210H290"/>
+            <path class="cut" d="M140,10V210M140,138.6H290"/>
+            <circle class="p-no" cx="65" cy="67.1" r="5"/><text class="mut" x="73" y="71.1">A</text>
+            <circle class="p-no" cx="90" cy="95.7" r="5"/><text class="mut" x="98" y="99.7">B</text>
+            <circle class="p-no" cx="115" cy="38.6" r="5"/><text class="mut" x="123" y="42.6">C</text>
+            <circle class="p-no" cx="165" cy="181.4" r="5"/><text class="mut" x="173" y="185.4">D</text>
+            <circle class="p-yes" cx="165" cy="95.7" r="5"/><text class="mut" x="173" y="99.7">E</text>
+            <circle class="p-no" cx="190" cy="152.9" r="5"/><text class="mut" x="198" y="156.9">F</text>
+            <circle class="p-yes" cx="190" cy="67.1" r="5"/><text class="mut" x="198" y="71.1">G</text>
+            <circle class="p-yes" cx="215" cy="124.3" r="5"/><text class="mut" x="223" y="128.3">H</text>
+            <circle class="p-yes" cx="240" cy="38.6" r="5"/><text class="mut" x="248" y="42.6">I</text>
+            <circle class="p-no" cx="265" cy="95.7" r="5"/><text class="mut" x="273" y="99.7">J</text>
+            <text class="nt" x="48" y="30">Fail</text><text class="nt" x="250" y="200">Fail</text><text class="yt" x="150" y="28">Pass</text>
+            <text class="mut" x="140" y="226" text-anchor="middle">4</text><text class="mut" x="90" y="226" text-anchor="middle">2</text><text class="mut" x="190" y="226" text-anchor="middle">6</text><text class="mut" x="240" y="226" text-anchor="middle">8</text>
+            <text class="mut" x="34" y="185" text-anchor="end">4</text><text class="mut" x="34" y="128" text-anchor="end">6</text><text class="mut" x="34" y="71" text-anchor="end">8</text>
+            <text class="lab" x="165" y="244" text-anchor="middle">hours studied</text>
+            <text class="lab" x="10" y="110" text-anchor="middle" transform="rotate(-90 10 110)">hours slept</text>
+          </svg>
+        </div>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>The right-hand picture is the key.</b> Every question is a straight cut across one input, so the tree chops the grid into boxes, and everyone in a box gets the same answer.</li>
+          <li><b>Leaf:</b> each end box gives an answer and its evidence, such as "4 of 5 passed". A leaf of 3 students is close to a guess.</li>
+          <li><b>When it stops:</b> when a group is pure, too small, or at a depth limit.</li>
+          <li><b>Why this matters:</b> each question splits the students first, so the next can differ by group: sleep matters only for those who studied. A regression adds one fixed weight per input, so it cannot say "only if".</li>
+          <li><b>The price:</b> each box gives one flat answer, so predictions are steps, not smooth slopes.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>The problem: a tree keeps going until it has learned luck</h2></div>
+      <div class="prose">
+        <p class="lead">Left alone, a tree keeps splitting until it has learned luck.</p>
+        <ul>
+          <li><b>Example:</b> student J studied 9 hours and failed, probably bad luck. One more question ("Studied ≥ 9 h? then fail") cuts J off and makes training perfect, but the rule now says <b>studying more makes you fail</b>.</li>
+          <li><b>Overfitting:</b> a tree splits until its groups are pure, so with enough depth it boxes every odd student, uselessly for new ones.</li>
+        </ul>
+        <p>Slide the depth and compare.</p>
+      </div>
+      <figure class="figure" id="sim">
+        <div class="fig-head"><span class="fig-title">Grow the tree deeper and watch it overfit</span><span class="fig-tag">Try it</span></div>
+        <p class="try"><b>Try:</b> accuracy on <em>new</em> students peaks at depth 3 (about 80%), then slips towards 75% while training accuracy climbs to 100%.</p>
+        <div class="controls">
+          <div class="ctl"><label for="depth">Tree depth (questions in a row) <output for="depth" id="d-out"></output></label><input id="depth" type="range" min="1" max="10" step="1" value="1"></div>
+        </div>
+        <div class="chart-wrap"></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>passed</span><span><i style="background:var(--surface);box-shadow:inset 0 0 0 2px var(--bad)"></i>failed</span></div>
+        <div class="stats">
+          <div class="stat"><div class="k">Boxes (leaves)</div><div class="v" id="s-leaves"></div></div>
+          <div class="stat"><div class="k">Accuracy on training students</div><div class="v" id="s-train"></div></div>
+          <div class="stat" id="s-test-box"><div class="k">Accuracy on new students</div><div class="v" id="s-test"></div></div>
+        </div>
+        <p class="sim-note">Simulated: 150 training students, 2,000 new ones. True rule: studied ≥ 4 h and slept ≥ 6 h; 15% of results flipped by luck.</p>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Unstable:</b> Step 1's scores were close (0.34 against 0.40), so changing a few rows can change the top question and everything below it.</li>
+          <li><b>Capping depth is crude:</b> depth 2 gives at most 4 boxes.</li>
+        </ul>
+        <p class="next">The better fix is many trees together, in two ways.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Fix one: many trees vote. That is a random forest</h2></div>
+      <div class="prose">
+        <p class="lead">Grow many trees on different resamples of the students, then let them vote.</p>
+        <ul>
+          <li><b>Resample:</b> ten draws with replacement. Some students appear twice, some not at all.</li>
+          <li><b>Example:</b> three trees and a new student, Maryam, who studied 6 hours and slept 6.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Tree</th><th>Students it saw</th><th>Questions it learned</th><th>Maryam</th></tr>
+        <tr><td>1</td><td>A A D E G H H H J J</td><td>Studied ≥ 3, but ≥ 8 means fail</td><td>pass</td></tr>
+        <tr><td>2</td><td>A A B C D F F G H I</td><td>Studied ≥ 7 means pass</td><td>fail</td></tr>
+        <tr><td>3</td><td>C C E E E F G G H J</td><td>Studied ≥ 4, but ≥ 8 means fail</td><td>pass</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Result:</b> the forest says <b>pass, by 2 votes to 1</b>. Tree 2 never saw E or J, so it drew a different line.</li>
+          <li><b>Why it works:</b> each tree overfits to its own sample's luck, so their mistakes differ and tend to cancel in a vote, while the shared pattern remains.</li>
+          <li><b>Real forests</b> also give each question a random handful of inputs.</li>
+          <li><b>Tuning:</b> more trees is safer but slower (a few hundred). Little else needs tuning.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Fix two: trees take turns fixing errors. That is boosting</h2></div>
+      <div class="prose">
+        <p class="lead">Boosting builds small trees in turn, each fixing what the trees so far still get wrong.</p>
+        <ul>
+          <li><b>Versus a forest:</b> a forest's trees ignore each other. Boosting trains each tree on <b>what the trees so far still get wrong</b>, like putts correcting the distance left.</li>
+          <li><b>Set-up:</b> pass is 1, fail is 0, and everyone starts at the pass rate, 0.4.</li>
+          <li><b>Each tree</b> is one question fitted to the remaining errors. We add half its correction (the <b>learning rate</b>, 0.5).</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Student</th><th>Result</th><th>Start</th><th>After tree 1</th><th>After tree 2</th><th>After tree 3</th></tr>
+        <tr><td>D</td><td>0</td><td>0.40</td><td>0.49</td><td>0.24</td><td>0.27</td></tr>
+        <tr><td>E, H</td><td>1</td><td>0.40</td><td>0.49</td><td>0.55</td><td>0.58</td></tr>
+        <tr><td>J</td><td>0</td><td>0.40</td><td>0.49</td><td>0.55</td><td>0.27</td></tr>
+        <tr><td><b>Total squared error, all 10</b></td><td></td><td>2.40</td><td>1.89</td><td>1.44</td><td>1.19</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Tree 1</b> asks "Studied ≥ 4 h?" and fixes the big miss.</li>
+          <li><b>Tree 2</b> asks "Slept ≥ 6 h?" and pulls D down, which tree 1 pushed too high.</li>
+          <li><b>Tree 3</b> asks "Studied ≥ 9 h?": it only chases J, the unlucky fail.</li>
+          <li><b>Error keeps falling,</b> but tree 3 gains by memorising noise: each tree shrinks whatever error is left, luck included.</li>
+          <li><b>Early stopping:</b> add trees until held-out accuracy stops improving.</li>
+          <li><b>Tuning:</b> a smaller learning rate is safer but needs more trees. Keep trees small (3 to 8 levels).</li>
+          <li><b>XGBoost, LightGBM and CatBoost</b> share this idea.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula: the boosted prediction</summary><div class="ans">
+          <p>Prediction = start + learning rate × tree 1 + learning rate × tree 2 + learning rate × tree 3 + … Each tree is fitted to the errors left by all the earlier ones. For yes/no outcomes, real libraries add these corrections on a log-odds scale, as in logistic regression, rather than on 0 and 1.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole build in five lines</h2></div>
+      <ol class="chain">
+        <li>A tree asks the question that makes the groups purest, then repeats inside each group.</li>
+        <li>Left alone it memorises luck (J).</li>
+        <li>Forest: many trees on different resamples vote, so mistakes cancel.</li>
+        <li>Boosting: small trees in turn, each fitted to the errors still left.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">When to use which</h3>
+        <ul>
+          <li><b>Boosting</b> is usually the most accurate on tables, because each tree targets errors the others still make. It needs early stopping.</li>
+          <li><b>Random forest</b> is the safe baseline: voting averages away luck, so little tuning. It usually trails boosting because its trees never target remaining errors.</li>
+          <li><b>One shallow tree</b> when a person must follow the rule: it is a short list of questions.</li>
+          <li><b>Trees suit spreadsheet data:</b> questions work group by group, so interactions come free, and only order matters, so scale and extremes do not.</li>
+          <li><b>They are weak beyond the data.</b> Each box answers with what its training students did, so a tree trained on houses up to $1m never predicts $2m. On images, text and sound, one question on one raw pixel says little.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Gradient boosting</b> is the workhorse for credit scoring and fraud detection.</li>
+          <li><b>Often a simple scorecard</b> runs alongside it, for regulators.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Trusting one deep tree</div><p>Its training score is near perfect because it has boxed every odd student (Step 3). Judge on students it has not seen.</p></li>
+        <li><div class="t">Boosting without early stopping</div><p>Late trees shrink an error that is mostly noise. Stop when held-out accuracy stops improving.</p></li>
+        <li><div class="t">Reading feature importance as cause</div><p>"Used in many splits" means predictive, not causal. The default score favours inputs with many distinct values (more candidate cuts). Shuffling an input and measuring the accuracy drop is more honest.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+<script>
+(function () {
+  // Seeded random numbers so the data is the same every visit.
+  function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function make(n, seed) {
+    const r = rng(seed), out = [];
+    for (let i = 0; i < n; i++) {
+      const s = r() * 10, h = 3 + r() * 7;           // hours studied 0–10, hours slept 3–10
+      let y = s >= 4 && h >= 6 ? 1 : 0;
+      if (r() < 0.15) y = 1 - y;                      // luck flips 15% of results
+      out.push([s, h, y]);
+    }
+    return out;
+  }
+  const TRAIN = make(150, 7), TEST = make(2000, 99);
+
+  function gini(rows) { if (!rows.length) return 0; const p = rows.reduce((a, r) => a + r[2], 0) / rows.length; return 2 * p * (1 - p); }
+  function grow(rows, depth, box) {
+    const p = rows.reduce((a, r) => a + r[2], 0) / rows.length;
+    const leaf = { leaf: true, y: p >= 0.5 ? 1 : 0, box };
+    if (depth === 0 || rows.length < 2 || p === 0 || p === 1) return leaf;
+    let best = null, base = gini(rows);
+    for (let f = 0; f < 2; f++) {
+      const vals = [...new Set(rows.map(r => r[f]))].sort((a, b) => a - b);
+      for (let i = 1; i < vals.length; i++) {
+        const t = (vals[i - 1] + vals[i]) / 2;
+        const L = rows.filter(r => r[f] < t), R = rows.filter(r => r[f] >= t);
+        const g = (L.length * gini(L) + R.length * gini(R)) / rows.length;
+        if (!best || g < best.g) best = { f, t, g, L, R };
+      }
+    }
+    if (!best || best.g >= base - 1e-9) return leaf;
+    const bl = box.slice(), br = box.slice();
+    if (best.f === 0) { bl[1] = best.t; br[0] = best.t; } else { bl[3] = best.t; br[2] = best.t; }
+    return { f: best.f, t: best.t, l: grow(best.L, depth - 1, bl), r: grow(best.R, depth - 1, br) };
+  }
+  const predict = (n, x) => n.leaf ? n.y : predict(x[n.f] < n.t ? n.l : n.r, x);
+  const leaves = (n, acc = []) => { if (n.leaf) acc.push(n); else { leaves(n.l, acc); leaves(n.r, acc); } return acc; };
+  const acc = (tree, data) => data.filter(r => predict(tree, r) === r[2]).length / data.length;
+
+  const W = 440, H = 330, PL = 44, PR = 12, PT = 10, PB = 40;
+  const X = v => PL + v / 10 * (W - PL - PR), Y = v => H - PB - (v - 3) / 7 * (H - PT - PB);
+  const wrap = document.querySelector("#sim .chart-wrap"), sl = document.getElementById("depth");
+  function draw() {
+    const d = +sl.value; document.getElementById("d-out").textContent = d;
+    const tree = grow(TRAIN, d, [0, 10, 3, 10]);
+    const ls = leaves(tree);
+    let g = "";
+    ls.forEach(l => { const [x0, x1, y0, y1] = l.box; g += `<rect class="${l.y ? "r-yes" : "r-no"}" x="${X(x0)}" y="${Y(y1)}" width="${X(x1) - X(x0)}" height="${Y(y0) - Y(y1)}" style="stroke:var(--line);stroke-width:1"/>`; });
+    TRAIN.forEach(r => { g += `<circle class="${r[2] ? "p-yes" : "p-no"}" cx="${X(r[0])}" cy="${Y(r[1])}" r="4"/>`; });
+    let ax = `<path class="ax" d="M${PL},${PT}V${H - PB}H${W - PR}"/>`;
+    for (let t = 0; t <= 10; t += 2) ax += `<text x="${X(t) - 4}" y="${H - PB + 16}">${t}</text>`;
+    for (let t = 4; t <= 10; t += 2) ax += `<text x="${PL - 20}" y="${Y(t) + 4}">${t}</text>`;
+    ax += `<text x="${PL + 110}" y="${H - 6}">hours studied →</text><text x="12" y="${PT + 150}" transform="rotate(-90 12 ${PT + 150})">hours slept →</text>`;
+    wrap.innerHTML = `<svg class="pic" viewBox="0 0 ${W} ${H}" style="max-width:480px" aria-label="Training students and the boxes the tree draws">${g}${ax}</svg>`;
+    const tr = acc(tree, TRAIN), te = acc(tree, TEST);
+    document.getElementById("s-leaves").textContent = ls.length;
+    document.getElementById("s-train").textContent = Math.round(tr * 100) + "%";
+    document.getElementById("s-test").textContent = Math.round(te * 100) + "%";
+    document.getElementById("s-test-box").className = "stat " + (te >= 0.79 ? "ok" : te >= 0.765 ? "warn" : "bad");
+  }
+  sl.addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>

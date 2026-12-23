@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build a reliable sales table · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a class="practice" href="01-start-with-a-decision.html">Oak Street · Which listing would you check first?</a><h1>Build a reliable sales table</h1></div>
+    <aside class="section-rail"><nav aria-label="Questions"><ul><li><a href="#case-f3-eda-quality-visualisation">Why is there a second peak at 140?</a></li><li><a href="#case-f3-sql-thinking">Where did the extra $410,000 come from?</a></li><li><a href="#case-f3-feature-engineering">How far away is December from January?</a></li><li><a href="#case-f3-leakage-point-in-time">Why did yesterday’s model know so much?</a></li><li><a href="#case-f11-numpy-arrays-broadcasting-and-vectorisation">Why did the right prices land on the wrong homes?</a></li><li><a href="#case-f10-reading-python-fluently">Which test catches the policy change?</a></li></ul></nav></aside>
+    <article class="prose"><section class="case" id="case-f3-eda-quality-visualisation">
+      <h2>Why is there a second peak at 140?</h2>
+      <p>Oak’s feed usually shows sizes near 1,500. A new group appears around 140. Before calling them tiny homes, read one original form. It says square metres. What would conversion do?</p>
+      <p>Multiply 140 by about 10.76. The second peak lands near 1,506 square feet. Plot each supplier separately to locate the change.</p>
+      <p>Exploratory analysis uses patterns to suggest checks. A histogram groups sizes into ranges. Changing the width of those ranges can hide the second peak entirely.</p>
+
+      <a class="practice" href="practice/f3-eda-quality-visualisation.html">Interactive practice · Exploring Data, Checking Quality and Honest Charts</a>
+    </section>
+<section class="case" id="case-f3-sql-thinking">
+      <h2>Where did the extra $410,000 come from?</h2>
+      <p>Oak has one asking price and two photos. Match listings to photos and Oak appears twice. Adding the price column now gives $820,000. How can we count photos while keeping one price?</p>
+      <p>Count photos per listing first, then attach that one count to Oak. Keep listings with zero matches if you need the full inventory.</p>
+      <p>A join creates a row per matching pair. GROUP BY collapses rows per key. A window function can rank Oak’s two photos while retaining both rows, so summing the repeated price still double counts.</p>
+
+      <a class="practice" href="practice/f3-sql-thinking.html">Interactive practice · SQL Thinking: Joins, Windows and Aggregation</a>
+    </section>
+<section class="case" id="case-f3-feature-engineering">
+      <h2>How far away is December from January?</h2>
+      <p>A listing posted in December and another in January are a month apart. The numbers 12 and 1 put them eleven units apart. How could a model see that winter continues across New Year?</p>
+      <p>Put the months around a clock and store each point’s horizontal and vertical coordinates. Adjacent months now stay close around the join.</p>
+      <p>Feature engineering changes how the same information reaches a model. Sine and cosine of the month angle supply the two clock coordinates. Using just one coordinate would collapse opposite sides of the dial.</p>
+
+      <a class="practice" href="practice/f3-feature-engineering.html">Interactive practice · Feature Engineering</a>
+    </section>
+<section class="case" id="case-f3-leakage-point-in-time">
+      <h2>Why did yesterday’s model know so much?</h2>
+      <p>A corrected floor area appears at 9:15. The historical export overwrites the original 9:00 value. A replay gets the price right every time. Which record should we use?</p>
+      <p>Keep the latest revision available by nine. Replaying with the final export silently supplies future information.</p>
+      <p>This is temporal leakage. Use the time a fact became available to the system, even if the correction says the attic existed years earlier.</p>
+
+      <a class="practice" href="practice/f3-leakage-point-in-time.html">Interactive practice · Data Leakage: When the Model Sees the Future</a>
+    </section>
+<section class="case" id="case-f11-numpy-arrays-broadcasting-and-vectorisation">
+      <h2>Why did the right prices land on the wrong homes?</h2>
+      <p>Sort the sizes by area but leave prices in arrival order. Pairing them by position can now give Oak Pine’s price. What survives both sorts?</p>
+      <p>A stable listing ID. Align the tables on that key, check uniqueness, then convert aligned columns to arrays.</p>
+      <p>A pandas merge can check that keys are unique on each side with validate=&quot;one_to_one&quot;. A NumPy array carries positions, so save the ordered IDs when converting.</p>
+
+      <a class="practice" href="practice/f11-numpy-arrays-broadcasting-and-vectorisation.html">Interactive practice · Python Data Tools: NumPy, pandas, Dates and Plotting</a>
+    </section>
+<section class="case" id="case-f10-reading-python-fluently">
+      <h2>Which test catches the policy change?</h2>
+      <p>Oak asks $60,000 above its estimate. Both an absolute gap and a positive-only gap return $60,000. Would a test using Oak catch a switch between rules?</p>
+      <p>Try a house $60,000 below its estimate. The first rule returns $60,000 and the second returns zero.</p>
+      <p>That example is a regression test. Add a tie at zero to pin down the boundary and a missing estimate to check how invalid input is handled.</p>
+
+      <a class="practice" href="practice/f10-reading-python-fluently.html">Interactive practice · Reading, Testing and Structuring Code</a>
+    </section>
+    <section class="exercise"><h2>Try it yourself</h2><p>Oak has two photos and three viewing records. Join both tables directly to the listing. How many rows appear?</p>
+    <details><summary>Check your answer</summary><p>Six. Each photo pairs with each viewing. Aggregate each child table separately before joining if you need one row per listing.</p></details></section>
+    <nav class="neighbors"><a rel="prev" href="case-f2-uncertainty-intervals-bootstrap.html"><span>Previous</span>Test a promising result</a><a rel="next" href="case-f2-regression-glms.html"><span>Next</span>Choose a prediction rule</a></nav>
+    </article></main>
+</body>
+</html>

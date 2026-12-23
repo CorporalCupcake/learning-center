@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Leakage: When the Model Sees the Future</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .miss { stroke: var(--bad); stroke-width: 2.4; fill: none; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .pic .cardbad { fill: var(--sunk); stroke: var(--bad); stroke-width: 2; }
+  .pic .cardacc { fill: var(--sunk); stroke: var(--accent); stroke-width: 2; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); } .pic .d-bad { fill: var(--bad); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track F · Foundations</span>
+    <span>Module F3 · Working with data</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>F3.4</span>
+        <span>About 5 minutes</span>
+      </div>
+      <h1>Data Leakage: When the Model Sees the Future</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>The model must only see what it would have known</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Data leakage is when <b>your model is trained or tested using information it would not have had at the moment of the real decision</b>, so its scores look great and then collapse live.</div>
+        <ul>
+          <li><b>Our example:</b> on 15 March a university predicts which students will fail.</li>
+          <li><b>Test AUC:</b> 0.98. (AUC ranks how well a model separates two groups: 0.5 is a coin flip, 1.0 perfect.) <b>Live,</b> a term later: 0.60.</li>
+          <li><b>Plan:</b> the cause, then the defences.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Find the cause: a number from the future</h2></div>
+      <div class="prose">
+        <p class="lead">The culprit was a number from the future.</p>
+        <p><b>The feature:</b> "average attendance over the last 30 days", worked out on 30 April (the day the data was pulled), not 15 March.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Student</th><th>Known 15 Mar</th><th>Pulled 30 Apr</th><th>Outcome</th></tr>
+        <tr><td>Lina</td><td>90%</td><td>0%</td><td>Left on 2 April, failed</td></tr>
+        <tr><td>Omar</td><td>85%</td><td>88%</td><td>Passed</td></tr>
+        <tr><td>Noor</td><td>60%</td><td>62%</td><td>Passed</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>In the pulled data,</b> 0% marks failures perfectly, because dropouts stopped attending <i>after</i> the decision.</li>
+          <li><b>On 15 March</b> Lina looked fine, so live the model has nothing to use.</li>
+          <li><b>The effect:</b> it read the answer, like an exam with the key in your bag.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Only what is left of the line</span></div>
+        <svg class="pic" viewBox="0 0 620 220" role="img" aria-label="A timeline with a decision date. Data before the decision is allowed; data after it, such as later attendance, is leakage">
+          <rect x="30" y="86" width="270" height="68" rx="6" fill="var(--accent)" fill-opacity=".14"/>
+          <rect x="300" y="86" width="290" height="68" rx="6" fill="var(--bad)" fill-opacity=".14"/>
+          <path class="ink" d="M30,170H590"/>
+          <path class="ink" d="M300,60V180"/>
+          <text class="big" x="300" y="48" text-anchor="middle">Decision date: 15 March</text>
+          <text class="acc-t" x="60" y="112">Known: safe to use</text>
+          <text class="lab" x="60" y="136">attendance so far, past grades</text>
+          <text class="bad-t" x="330" y="112">Not yet known: leakage</text>
+          <text class="lab" x="330" y="136">later attendance, final grade</text>
+          <text class="mut" x="60" y="200">past</text><text class="mut" x="540" y="200">future</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <div class="callout"><span class="k">Hold onto this</span>For every number the model sees, ask: <b>when did we first know this, and was that before the decision?</b> If you cannot answer, do not use it.</div>
+        <ul>
+          <li><b>Not overfitting,</b> which fresh data reveals. Leakage contaminates the test itself, so no number warns you.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>The next problem: "when" has three answers</h2></div>
+      <div class="prose">
+        <p class="lead">"When" has three answers. Use knowledge time.</p>
+        <ul>
+          <li><b>Event time:</b> when it happened. A grade was earned on 1 March.</li>
+          <li><b>Knowledge time:</b> when our systems first held it. The grade was entered on 22 April.</li>
+          <li><b>Decision time:</b> when we had to act: 15 March.</li>
+        </ul>
+        <ul>
+          <li><b>The rule:</b> a value may feed a decision only if its <i>knowledge</i> time is on or before the decision time.</li>
+          <li><b>Event time is not enough:</b> that grade happened before 15 March, but nobody had it until 22 April.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Four ways the rule gets broken</h2></div>
+      <div class="prose">
+        <p class="lead">Four patterns break the rule.</p>
+        <ul>
+          <li><b>Target leakage:</b> a feature that exists because of the outcome. "At-risk letters sent" predicts failure perfectly, because letters only go out once a student is already failing.</li>
+          <li><b>Time leakage:</b> a window running past the decision date, like the attendance average.</li>
+          <li><b>Restated data:</b> a value corrected months later, joined to old rows as if it had always been that.</li>
+          <li><b>Contamination:</b> the same student in both training and test, so the model recognises them.</li>
+          <li><b>The cost:</b> a leaky feature looks stronger than any honest one, so the model leans on it. Live that weight is wasted: it can end up worse than a clean model while its test score says the opposite.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Fix the features: look up what was on file that day</h2></div>
+      <div class="prose">
+        <p class="lead">Join as of each decision date.</p>
+        <ul>
+          <li><b>As-of join:</b> asks "what did our records say on 15 March?" and attaches the latest value known by then.</li>
+          <li><b>A normal join</b> to a table overwritten in place gives every old row today's values: Step 1's leak, and restated data.</li>
+          <li><b>It needs history:</b> every dated version, or a snapshot at each decision. Treat a table overwritten in place as unusable for training until someone shows its history.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Fix the test: split the way the model will be used</h2></div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Honest ways to split the data</span></div>
+        <svg class="pic" viewBox="0 0 620 230" role="img" aria-label="Random split shuffles train and test rows across all months; temporal split trains on early months and tests on later months">
+          <text class="big" x="20" y="30">Random split</text>
+          <rect class="card" x="20" y="42" width="580" height="30" rx="4"/>
+          <rect class="d-acc" x="30" y="48" width="30" height="18"/><rect class="d-bad" x="70" y="48" width="30" height="18"/><rect class="d-acc" x="110" y="48" width="30" height="18"/><rect class="d-acc" x="150" y="48" width="30" height="18"/><rect class="d-bad" x="190" y="48" width="30" height="18"/><rect class="d-acc" x="230" y="48" width="30" height="18"/><rect class="d-acc" x="270" y="48" width="30" height="18"/><rect class="d-acc" x="310" y="48" width="30" height="18"/><rect class="d-bad" x="350" y="48" width="30" height="18"/><rect class="d-acc" x="390" y="48" width="30" height="18"/><rect class="d-acc" x="430" y="48" width="30" height="18"/><rect class="d-bad" x="470" y="48" width="30" height="18"/><rect class="d-acc" x="510" y="48" width="30" height="18"/><rect class="d-acc" x="550" y="48" width="30" height="18"/>
+          <text class="mut" x="20" y="96">Test rows (red) sit between training rows (blue): the model has seen the neighbours.</text>
+          <text class="big" x="20" y="140">Temporal split</text>
+          <rect class="card" x="20" y="152" width="580" height="30" rx="4"/>
+          <rect class="d-acc" x="30" y="158" width="380" height="18"/><rect class="d-bad" x="430" y="158" width="150" height="18"/>
+          <text class="mut" x="20" y="206">Train on the past, test on what came later: how the model is really used.</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p class="lead">Split the way the model will be used.</p>
+        <ul>
+          <li><b>Random split:</b> fine only if rows are independent and nothing drifts; else test rows sit among training neighbours.</li>
+          <li><b>Temporal split:</b> train on an earlier period, test on a later one, as in real use. Use whenever time matters.</li>
+          <li><b>Grouped split:</b> keep each student on one side, so the model cannot memorise them.</li>
+          <li><b>Embargo:</b> leave a gap between train and test as long as the label window (the wait to see the outcome), or training labels reach into the test.</li>
+        </ul>
+        <p><b>A leak with no time in it:</b> any step that learns (choosing features, scaling, tuning) must use training rows only.</p>
+        <ul>
+          <li><b>Feature picking:</b> choosing the best 20 of 2,000 on every row, then cross-validating, is like picking winners after the race. Pure noise scores far above the true 0.5.</li>
+          <li><b>Tuning:</b> 200 settings, best one reported, picks the luckiest noise.</li>
+          <li><b>Fix:</b> refit every step inside each fold, in a pipeline.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+      <ol class="chain">
+        <li>A leak is any number the model could not have had on the decision date.</li>
+        <li>Judge each fact by when we knew it, not when it happened.</li>
+        <li>Rebuild features as of each decision date, from history.</li>
+        <li>Test on later periods and unseen people, learning only from training rows.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="spot">Spotting a leak</h3>
+        <p><b>Benchmark:</b> hard human-behaviour problems such as loan-default scorecards typically reach an AUC of 0.70 to 0.80. <b>Treat anything far above as a leak until proved otherwise.</b></p>
+        <ul>
+          <li><b>Score each feature alone.</b> No honest single input is that strong, so 0.9 means a leak or a join mistake.</li>
+          <li><b>Test on a later period.</b> A big drop means time leakage or drift, because it copies real use.</li>
+          <li><b>Search the SQL</b> for CURRENT_DATE or NOW(), which anchor windows to the pull date.</li>
+          <li><b>Do not trust importance charts:</b> a leaked feature looks like a great feature.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Classic cases:</b> a credit score corrected months later; collections-stage fields used to predict default.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Using outcome fields as inputs</div><p>Notes or status codes written after the case was resolved exist because of the outcome (Step 3). Ask who sets the field and when.</p></li>
+        <li><div class="t">Random split on grouped or time-ordered data</div><p>The same person on both sides, or months shuffled together, lets the model recognise rather than predict (Step 5).</p></li>
+        <li><div class="t">Immature labels in the newest group</div><p>Recent cases look good because the outcome has not had time to happen. A sharp recent fall in the outcome rate by start month shows it.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

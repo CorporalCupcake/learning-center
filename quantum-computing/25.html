@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Observables and hybrid objectives · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 37 of 48</p>
+<h1>Observables and hybrid objectives</h1>
+<p class="intro">A hybrid algorithm needs a number the classical optimizer can compare across circuit settings. Often that number comes from a measurement average.</p>
+<div class="reading">
+<h2>Turn counts into an expectation</h2>
+<p>An <strong>observable</strong> specifies a measurement and its numerical outcomes. For Z, label bit 0 as +1 and bit 1 as −1. If the counts are <code>n₀</code> and <code>n₁</code> with total <code>N</code>, the mean is <code>(n₀−n₁)/N</code>. In state-vector notation the exact expectation of an observable <code>O</code> is <code>⟨ψ|O|ψ⟩</code>.</p>
+<h2>Use the measured value in a loop</h2>
+<ol>
+<li>Choose the circuit parameters on a classical computer.</li>
+<li>Prepare, run, and measure the circuit on fresh shots.</li>
+<li>Estimate the objective from those outcomes.</li>
+<li>Let the optimizer choose the next parameters. Save the circuit settings, measurement bases, and counts so you can reproduce the estimate.</li>
+</ol>
+<div class="example"><h3>Estimate Z from 1,000 shots</h3><p>With 750 zeros and 250 ones, the estimated mean is 0.5. Every outcome has square 1, so the estimated per-shot variance is about <code>1−0.5² = 0.75</code>. With independent shots the standard error of the mean is about <code>√(0.75/1000) = 0.027</code>.</p></div>
+<h2>Turn two batches into one objective</h2>
+<p>Suppose separate readouts give an X mean of 0.2 and a Z mean of −0.4. What is the estimate for <code>O = X + 2Z</code>?</p>
+<details><summary>Check your answer</summary><p>Add the weighted means: <code>0.2 + 2(−0.4) = −0.6</code>. Each basis uses its own preparations. Save the two batch sizes and counts so the uncertainty can be estimated.</p></details>
+</div>
+
+<details><summary>How would you estimate 2Z + X on one qubit?</summary><p>Prepare separate batches for Z and X, applying H before the X readout. Multiply the Z mean by two and add the X mean. Independent batches give variance 4 Var(mean Z) + Var(mean X).</p></details>
+
+</article>
+</main>
+</body>
+</html>

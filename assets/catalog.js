@@ -1,6 +1,5 @@
-// Gulf Bank AI Curriculum — the list of built lessons, in study order.
-// The hub uses it for lesson cards and topic links; lessons use it for previous/next and progress.
-// To add a lesson: add one entry here. `codes` are the hub topic codes the lesson covers.
+// AI & Machine Learning — interactive practice topics, in study order.
+// The course builder uses this list to pair cases with practice pages.
 window.CATALOG = [
   {file: "f1-vectors-matrices-geometry.html", module: "F1", title: "Vectors and Matrices: Lists of Numbers as Arrows", codes: ["F1.1"], label: "F1.1", minutes: 4},
   {file: "f1-gradients-optimisation.html", module: "F1", title: "Gradient Descent: How Models Learn", codes: ["F1.2"], label: "F1.2", minutes: 6},

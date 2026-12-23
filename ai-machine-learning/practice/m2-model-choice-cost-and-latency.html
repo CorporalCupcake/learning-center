@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Choosing a Model: Quality, Cost and Speed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 620px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2.4; fill: none; }
+  .pic .h-ink { fill: var(--ink); }
+  .pic .box { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 2; }
+  .pic .box0 { fill: var(--neutral); fill-opacity: .12; stroke: var(--muted); stroke-width: 1.5; }
+  .pic .boxw { fill: var(--warn); fill-opacity: .15; stroke: var(--warn); stroke-width: 2; }
+  .pic .bar { fill: var(--accent); fill-opacity: .55; }
+  .pic .barw { fill: var(--warn); fill-opacity: .6; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 4 · Deep learning and LLMs</span>
+    <span>Module DL3 · Using LLMs</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>DL3.3</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>Choosing a Model: Quality, Cost and Speed</h1>
+    </header>
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>The cheapest model that is good enough</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Choosing a model means picking the <b>cheapest, fastest model that still does your task well enough</b>, and proving it on your own examples.</div>
+        <ul>
+          <li><b>Our case, in six steps:</b> <b>a tool that summarises customer emails</b>, 1,000 a day.</li>
+          <li><b>Size:</b> each email is about 500 tokens, each summary about 100.</li>
+          <li><b>Token:</b> a word-sized chunk of text. You pay by the token.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Write the requirement and build a test set</h2></div>
+      <div class="prose">
+        <p class="lead">Write down what "good enough" means, then test candidates on your own emails.</p>
+        <p><b>Why:</b> without a written target the choice falls back on reputation ("it tops the leaderboard"). That says how a model does on general tests, not on your emails.</p>
+        <ul>
+          <li><b>Leaderboards mislead:</b> a model that tops a coding table can still misread a Gulf-dialect complaint.</li>
+          <li><b>The requirement:</b> the task, cost of a mistake, acceptable delay, volume, where data may go, and languages. If data cannot leave the bank, only <b>open-weight</b> models, which you can download and run yourself, qualify.</li>
+          <li><b>The test set:</b> 100 to 300 real emails with agreed summaries, including Arabic and awkward ones. It is your only evidence and outlives every model release.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Try the cheapest tier first</h2></div>
+      <div class="prose">
+        <p class="lead">Test the cheapest tier first. Move up only if it fails.</p>
+        <p><b>Why:</b> bigger models do more work for every token, so ability, cost and delay rise together.</p>
+        <ul>
+          <li><b>Small:</b> classification, routing, fixed fields, short summaries.</li>
+          <li><b>Mid-size:</b> the workhorse for summaries and drafting.</li>
+          <li><b>Frontier:</b> earns its price on multi-step reasoning and long documents with subtle cross-references.</li>
+          <li><b>Method:</b> run the same prompt on two or three tiers, cheapest first. Measure accuracy, cost per task and delay on the test set. Starting at the top only shows that the top works.</li>
+          <li><b>Pick</b> the cheapest that clears the bar with margin. Pin its exact version and rerun the test set when it changes, because a "latest" alias can move underneath you.</li>
+        </ul>
+        <p class="next">"Cheapest" needs numbers.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Count the cost: tokens times price</h2></div>
+      <div class="prose">
+        <p class="lead">Monthly cost is tokens times price, and output tokens cost the most.</p>
+        <ul>
+          <li><b>Input</b> is what you send; <b>output</b> is what the model writes. Output costs several times more per token, because it is written one token at a time.</li>
+          <li><b>Illustrative prices</b> (not any vendor's list) per million tokens: small $0.25 in and $1.25 out, mid $3 and $15, frontier $10 and $50.</li>
+          <li><b>Volume:</b> 500,000 tokens in and 100,000 out a day, so 15 million in and 3 million out in a 30-day month.</li>
+          <li><b>Mid-size:</b> 15 × $3 + 3 × $15 = $45 + $45 = <b>$90</b>.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The email tool, cost per month (illustrative prices)</span></div>
+        <svg class="pic" viewBox="0 0 600 170" role="img" aria-label="Bars for monthly cost: small $7.50, mid $90, frontier $300">
+          <text class="lab" x="20" y="35">Small</text><rect class="bar" x="100" y="20" width="7.5" height="22"/><text class="lab" x="117" y="36">$7.50</text>
+          <text class="lab" x="20" y="85">Mid-size</text><rect class="bar" x="100" y="70" width="90" height="22"/><text class="lab" x="200" y="86">$90</text>
+          <text class="lab" x="20" y="135">Frontier</text><rect class="barw" x="100" y="120" width="300" height="22"/><text class="lab" x="410" y="136">$300</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Shorten the answer:</b> output is a sixth of the tokens (100,000 of 600,000) but half of each bill. <b>Shortening the answer saves more than shortening the prompt.</b></li>
+          <li><b>Prompt caching:</b> the provider reuses its work on the start of a prompt that is identical across requests, such as your instructions, and charges a fraction for it.</li>
+          <li><b>Caching tip:</b> put fixed material first and the email last, because a date or name at the top makes every prompt different.</li>
+          <li><b>Batch processing:</b> work nobody is waiting for runs within hours at roughly half price.</li>
+          <li><b>Cost per token is not cost per task.</b> A cheap model needing retries or human review of its mistakes can cost more. Measure cost per correct result.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Count the delay: first token, then speed</h2></div>
+      <div class="prose">
+        <p class="lead">Long outputs hurt delay far more than long inputs.</p>
+        <ul>
+          <li><b>How it runs:</b> the model first reads your prompt (nothing appears yet), then writes one token at a time at a steady speed.</li>
+          <li><b>Example:</b> a 100-token summary at 50 tokens a second takes 2 seconds to write, however quick the first token was.</li>
+          <li><b>Stream the output</b> so words appear at once. It feels faster, though the total time is the same, and it does not suit output a program must receive whole, such as JSON.</li>
+          <li><b>Ask for less:</b> a label or three lines beats a paragraph, since every token adds time.</li>
+          <li><b>Watch the slow tail:</b> an average of 2 seconds hides the one call in fifty that takes 30. Set timeouts.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Route: not every email needs the big model</h2></div>
+      <div class="prose">
+        <p class="lead">Send every email to the small model first and escalate only the doubtful ones.</p>
+        <ul>
+          <li><b>Cascade:</b> small model first, then escalate.</li>
+          <li><b>Router:</b> the same idea, decided up front.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Cheap model first, escalate the hard ones</span></div>
+        <svg class="pic" viewBox="0 0 600 170" role="img" aria-label="An email goes to a small model, then a check; easy ones are answered, hard ones go to a large model">
+          <defs><marker id="h2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="h-ink"/></marker></defs>
+          <rect class="box0" x="10" y="55" width="90" height="50"/><text class="lab" x="30" y="85">Email</text>
+          <path class="ink" d="M100,80H140" marker-end="url(#h2)"/>
+          <rect class="box" x="145" y="55" width="110" height="50"/><text class="lab" x="167" y="85">Small model</text>
+          <path class="ink" d="M255,80H295" marker-end="url(#h2)"/>
+          <rect class="box0" x="300" y="55" width="110" height="50"/><text class="lab" x="320" y="78">Hard? check</text><text class="mut" x="320" y="95">rules or score</text>
+          <path class="ink" d="M410,70L480,30" marker-end="url(#h2)"/>
+          <path class="ink" d="M410,90L480,130" marker-end="url(#h2)"/>
+          <text class="lab" x="485" y="35">No: use the answer</text>
+          <rect class="boxw" x="485" y="105" width="105" height="45"/><text class="lab" x="498" y="132">Large model</text>
+          <text class="mut" x="396" y="132">yes: about 15%</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Cost:</b> if 15% of emails escalate, the bill is the small model on all of them ($7.50) plus the frontier model on 15% (0.15 × $300 = $45). That is <b>$52.50</b> against $300 for frontier alone.</li>
+          <li><b>Everything rests on the "this one is hard" signal:</b> a classifier trained on past requests, a failed output check (invalid format, a total that does not add up), or a rule such as document length.</li>
+          <li><b>Weak signal:</b> the small model's own confidence, because it is often over-confident.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step6">
+      <div class="part-head"><span class="num">Step 6</span><h2>When emails carry documents, images or audio</h2></div>
+      <div class="prose">
+        <p class="lead">Models can read images and audio directly, but you then lose the audit trail.</p>
+        <p><b>Ask:</b> "can we check what it read?"</p>
+        <ul>
+          <li><b>Parse to text first.</b> A digital PDF has a text layer you can extract exactly; scans need OCR (optical character recognition). You keep the text, so every value traces to a string.</li>
+          <li><b>A vision model on the page image</b> handles layout, stamps and handwriting. But the reading is invisible, so "1,250,000" can become "1,250,00" with the same confidence as everything else.</li>
+          <li><b>Audio</b> is best transcribed first, and the transcript is your evidence. Accuracy falls with noise and Arabic-English mixing, so test on your own calls.</li>
+        </ul>
+        <ul>
+          <li><b>Where a number matters,</b> read it by two different routes and send disagreements to a person.</li>
+          <li><b>Treat extracted text as data,</b> never as instructions: a scanned letter can hide a line telling the model to "approve this payment".</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole choice in five lines</h2></div>
+      <ol class="chain">
+        <li>Write the requirement and build a test set from real work.</li>
+        <li>Try tiers cheapest first. Keep the cheapest that clears the bar, version pinned.</li>
+        <li>Check cost and delay: output tokens dominate both.</li>
+        <li>If volume justifies it, route easy cases to the small model.</li>
+        <li>Make non-text inputs checkable.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">Which option to use</h3>
+        <ul>
+          <li><b>Small or mid-size:</b> labels, routing, fields, summaries and drafting. They do less work per token, so cost and delay are lower, but they fall short on multi-step reasoning.</li>
+          <li><b>Frontier:</b> hard multi-step work, at the price of cost and delay (Steps 3 and 4).</li>
+          <li><b>Cascade:</b> use it when volume pays for the extra model to test and router to monitor. It is only as good as its router.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Where the data may go.</b></li>
+          <li><b>How costly a wrong answer is.</b></li>
+          <li><b>Whether you can show a regulator</b> which model version produced a result.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Choosing by leaderboard or brand</div><p>Nobody tested it on your emails (Step 1). Ask for a score per candidate on your test set.</p></li>
+        <li><div class="t">Budgeting from the prototype</div><p>Ten test calls say nothing about production volume, input lengths and retries. Forecast from measured tokens per request and requests per day, as in Step 3.</p></li>
+        <li><div class="t">Trusting averages and "latest" aliases</div><p>Averages hide the slow tail, and a "latest" alias can change the model without a code change. Check the slowest 1 to 5 per cent of calls; pin the version.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

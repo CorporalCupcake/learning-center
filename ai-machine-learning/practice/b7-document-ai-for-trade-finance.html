@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Document AI and Contact-Centre AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 620px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .h-ink { fill: var(--ink); }
+  .pic .bx { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.8; }
+  .pic .bar { fill: var(--accent); fill-opacity: .8; }
+  .pic .barw { fill: var(--warn); fill-opacity: .85; }
+  .pic .barb { fill: var(--bad); fill-opacity: .8; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .pic text.sm { fill: var(--muted); font-family: var(--font-body); font-size: 11.5px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 6 · AI in banking</span>
+    <span>Module B3 · Customers, treasury and operations</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>B3.4</span>
+        <span>About 6 minutes</span>
+      </div>
+      <h1>Document AI and Contact-Centre AI</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>From a page to a checked field</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Document AI and contact-centre AI turn <b>pages and phone calls into fields in a bank system</b>, and flag the fields they are unsure about for a person to check.</div>
+        <ul>
+          <li><b>Our example:</b> a letter of credit (LC). An importer in Jebel Ali buys steel from a Turkish supplier. The bank pays only if the documents match the LC.</li>
+          <li><b>Discrepancy:</b> a mismatch. The bank pays against documents, not goods.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Turn the page into named fields</h2></div>
+      <div class="prose">
+        <p class="lead">Turn each page into named fields, each with a confidence score.</p>
+        <ul>
+          <li><b>Capture and classify:</b> a 40-page bundle arrives. Clean the image, split it, label each page (invoice, bill of lading).</li>
+          <li><b>Read:</b> with OCR, or a <b>vision-language model (VLM)</b> that reads from a prompt (flexible, slower).</li>
+          <li><b>Extract:</b> text is not a record yet. It pulls named fields, each with a confidence and the page box it came from, so a person can check.</li>
+          <li><b>Unlike plain OCR,</b> it knows "250,000" is an amount. <b>Unlike a chatbot,</b> its output feeds a system.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Field</th><th>Read from the documents</th><th>Confidence</th></tr>
+        <tr><td>Amount</td><td>USD 250,000</td><td>99%</td></tr>
+        <tr><td>Goods</td><td>"rebar B500B"</td><td>96%</td></tr>
+        <tr><td>Shipped on</td><td>16 March</td><td>88%</td></tr>
+        <tr><td>Buyer</td><td>Al Nur Trading LLC</td><td>91%</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <p><b>The problem:</b> a wrong read looks as normal as a right one. The model must be right <i>and know when it is not</i>.</p>
+        <p class="next">Nothing is compared with the LC yet.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Check against the LC: code for exact, a model for fuzzy</h2></div>
+      <div class="prose">
+        <p class="lead">Use code for exact checks, a model for fuzzy ones, and a person for disputed ones.</p>
+        <p><b>The LC asks for:</b> USD 250,000, "reinforcing steel bars, grade 500B", shipment by 15 March, and buyer "Al Noor Trading LLC".</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Field</th><th>Checked by</th><th>Result</th></tr>
+        <tr><td>Amount</td><td>Code (exact)</td><td>Matches</td></tr>
+        <tr><td>Shipped on</td><td>Code (exact)</td><td>After 15 March: discrepancy</td></tr>
+        <tr><td>Goods</td><td>Language model (fuzzy)</td><td>Same steel: matches</td></tr>
+        <tr><td>Buyer</td><td>Language model (fuzzy)</td><td>"Nur" for "Noor": probably a typo, not certain</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Code:</b> does exact checks perfectly and shows the rule that fired.</li>
+          <li><b>A model:</b> needed only where wording varies.</li>
+          <li><b>A person:</b> the last row is genuinely disputed.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Route: confident fields through, doubtful ones to a person</h2></div>
+      <div class="prose">
+        <p class="lead">Confident fields go straight through; doubtful ones go to a person.</p>
+        <ul>
+          <li><b>Cut-off:</b> one per field, say 95%. Amount and goods pass. The date (88%) and buyer (91%) go to a person with the problem highlighted.</li>
+          <li><b>Straight-through processing (STP):</b> documents with no human touch. Raising it saves money but lets errors through.</li>
+          <li><b>Confidence helps only if honest.</b> A model is <b>calibrated</b> if, of fields scored 99% sure, about 1% are wrong. Of 1,000 such fields, 10 errors is fine; 40 means overconfident, so your cut-off lets too much through.</li>
+          <li><b>Misses cost more than false alarms.</b> A false flag costs a few minutes; a missed discrepancy may mean paying on bad documents. So accept false alarms: high <b>recall</b> (real problems caught) matters more than <b>precision</b> (flags that are real).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>The same problem with phone calls</h2></div>
+      <div class="prose">
+        <p class="lead">Phone calls pose the same problem. One error rate hides what matters.</p>
+        <ul>
+          <li><b>Example:</b> a customer rings in Gulf Arabic, slipping into English for "transfer".</li>
+          <li><b>ASR:</b> automatic speech recognition turns audio into text.</li>
+          <li><b>WER:</b> <b>word error rate</b>, the share of words substituted, dropped or invented. At 20%, one word in five is wrong.</li>
+          <li><b>Then:</b> a language model writes the summary and picks the queue.</li>
+        </ul>
+        <p><b>The problem:</b> one WER says nothing about names or numbers.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">One WER, very different outcomes</span></div>
+        <svg class="pic" viewBox="0 0 560 170" role="img" aria-label="At a 20 percent word error rate: call topic right 99 percent, three-word name 51 percent, twelve-digit number 7 percent">
+          <text class="lab" x="10" y="47">Call topic</text><rect class="bar" x="150" y="30" width="317" height="26" rx="4"/><text class="big" x="475" y="49">99%</text>
+          <text class="lab" x="10" y="87">3-word name</text><rect class="barw" x="150" y="70" width="164" height="26" rx="4"/><text class="big" x="322" y="89">51%</text>
+          <text class="lab" x="10" y="127">12-digit number</text><rect class="barb" x="150" y="110" width="22" height="26" rx="4"/><text class="big" x="180" y="129">7%</text>
+          <text class="sm" x="150" y="18">Chance it is captured fully right when 1 word in 5 is wrong (20% WER)</text>
+          <path class="thin" d="M150,26V146"/>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>A topic</b> needs one cue word out of a few ("card", "stolen"), so it usually survives.</li>
+          <li><b>A name</b> needs every word right.</li>
+          <li><b>A 12-digit number</b> needs every digit right. One wrong digit is a wrong account: use keypad entry, a look-up or read-back.</li>
+          <li><b>Vendor figures mislead:</b> 8% WER on clean studio Modern Standard Arabic can be 30% on your Gulf calls, as dialect, mixed English and phone compression add error.</li>
+        </ul>
+        <details class="reveal"><summary>Show the arithmetic</summary><div class="ans">
+          <p>If each word fails independently at rate w, a run of n words is all right with probability (1 &minus; w)<sup>n</sup>. At w = 0.2: three words give 0.8&sup3; &asymp; 51%, twelve digits give 0.8&sup1;&sup2; &asymp; 7%. A topic survives if any one of three cue words does: 1 &minus; 0.2&sup3; &asymp; 99%. Real errors cluster, so treat this as a guide.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Decide how much to automate</h2></div>
+      <div class="prose">
+        <p class="lead">Automate only as far as the cost of an error allows.</p>
+        <p><b>Choose by:</b> cost of an error, whether it can be undone, and whether a person sees it first.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Level</th><th>Who decides</th><th>Example</th></tr>
+        <tr><td><b>Assist</b></td><td>Person decides, AI suggests</td><td>LC discrepancies, transfers, limit increases</td></tr>
+        <tr><td><b>Automate with sampling</b></td><td>AI acts, people audit a sample</td><td>Call summaries, routing</td></tr>
+        <tr><td><b>Automate fully</b></td><td>AI alone, monitored</td><td>Low-stakes, reversible steps</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Strong at</b> clearing routine pages fast, and scoring every call, not a 2% sample.</li>
+          <li><b>Weak at forgeries.</b> Extraction only reads the page, so a perfectly read fake is still fake.</li>
+          <li><b>Weak at names across scripts.</b> "Mohammed", "Muhammad" and "&#1605;&#1581;&#1605;&#1583;" are one person but look different to a matcher.</li>
+          <li><b>Weak at faithful summaries.</b> A fluent summary can drop a promised call-back or invent an amount, so check these in code.</li>
+          <li><b>Onboarding packs</b> (trade licence, passports): same pipeline, plus authenticity and liveness checks, cross-script name matching, and care over where passport images are processed.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The document pipeline: page in, checked fields out</span></div>
+        <svg class="pic" viewBox="0 0 640 110" role="img" aria-label="Six stages from a scanned page to a checked field: capture, classify, read, extract, check, route">
+          <defs><marker id="p1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="h-ink"/></marker></defs>
+          <rect class="bx" x="8" y="20" width="88" height="50" rx="8"/><text class="lab" x="52" y="50" text-anchor="middle">Capture</text>
+          <path class="ink" style="stroke-width:1.6" d="M98,45L110,45" marker-end="url(#p1)"/>
+          <rect class="bx" x="112" y="20" width="88" height="50" rx="8"/><text class="lab" x="156" y="50" text-anchor="middle">Classify</text>
+          <path class="ink" style="stroke-width:1.6" d="M202,45L214,45" marker-end="url(#p1)"/>
+          <rect class="bx" x="216" y="20" width="88" height="50" rx="8"/><text class="lab" x="260" y="50" text-anchor="middle">Read</text>
+          <path class="ink" style="stroke-width:1.6" d="M306,45L318,45" marker-end="url(#p1)"/>
+          <rect class="bx" x="320" y="20" width="88" height="50" rx="8"/><text class="lab" x="364" y="50" text-anchor="middle">Extract</text>
+          <path class="ink" style="stroke-width:1.6" d="M410,45L422,45" marker-end="url(#p1)"/>
+          <rect class="bx" x="424" y="20" width="88" height="50" rx="8"/><text class="lab" x="468" y="50" text-anchor="middle">Check</text>
+          <path class="ink" style="stroke-width:1.6" d="M514,45L526,45" marker-end="url(#p1)"/>
+          <rect class="bx" x="528" y="20" width="88" height="50" rx="8"/><text class="lab" x="572" y="50" text-anchor="middle">Route</text>
+          <text class="sm" x="320" y="98" text-anchor="middle">anything doubtful goes to a person at the last stage</text>
+        </svg>
+      </figure>
+      <ol class="chain">
+        <li>Capture, classify, read, then extract named fields with a confidence.</li>
+        <li>Check: code for the exact, a model for the fuzzy, a person for the disputed.</li>
+        <li>Route by a per-field cut-off, measured on your own documents and audio.</li>
+        <li>Automate only as far as the cost of an error allows.</li>
+      </ol>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">One headline accuracy</div><p>"97% accurate" averages easy fields (document type) with costly ones (amount, date). Ask for accuracy per field.</p></li>
+        <li><div class="t">Trusting a demo</div><p>Vendor numbers come from clean documents and audio. Hand-label about 200 of your own and measure yourself.</p></li>
+        <li><div class="t">Silent drift</div><p>A supplier changes its layout and accuracy halves unnoticed, because nobody looks at auto-accepted fields. Sample them weekly.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">&larr; Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

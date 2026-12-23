@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Other Classic Models and Tuning Them</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .cut { stroke: var(--ink); stroke-width: 2.4; fill: none; stroke-dasharray: 7 5; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+  .pic .r-yes { fill: var(--accent); fill-opacity: .14; }
+  .pic .p-yes { fill: var(--accent); } .pic .p-no { fill: var(--surface); stroke: var(--bad); stroke-width: 1.8; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 17px; font-weight: 700; }
+  .figure .pic text.yt { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.nt { fill: var(--bad); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .two-pics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: center; }
+  @media (max-width: 760px) { .two-pics { grid-template-columns: minmax(0, 1fr); } }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 2 · Machine learning</span>
+    <span>Module ML1 · Core models</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>ML1.4</span>
+        <span>About 5 minutes</span>
+      </div>
+      <h1>Other Classic Models and Tuning Them</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Three older models, and their settings</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>k-nearest neighbours, support vector machines and naive Bayes are three older classifiers, each built on <b>one simple assumption</b>; tuning picks their settings honestly.</div>
+        <ul>
+          <li><b>Example:</b> eight labelled houses, and a new one of 105 m², 3 km from the centre.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Copy the neighbours: k-nearest neighbours</h2></div>
+      <div class="prose">
+        <p class="lead">kNN copies the neighbours: the <b>k</b> most similar houses vote.</p>
+        <ul>
+          <li><b>Assumption:</b> similar houses sell for similar prices.</li>
+          <li><b>No training:</b> measure the gap from the new house to every house, then take the k nearest (say 3).</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>House</th><th>Size (m²)</th><th>Centre (km)</th><th>Label</th><th>Gap</th></tr>
+        <tr><td>A</td><td>90</td><td>12</td><td>cheap</td><td>17.5</td></tr>
+        <tr><td>B</td><td>100</td><td>11</td><td>cheap</td><td>9.4</td></tr>
+        <tr><td>C</td><td>120</td><td>2</td><td>expensive</td><td>15.0</td></tr>
+        <tr><td>D</td><td>140</td><td>3</td><td>expensive</td><td>35.0</td></tr>
+        <tr><td>E</td><td>150</td><td>14</td><td>cheap</td><td>46.3</td></tr>
+        <tr><td>F</td><td>80</td><td>4</td><td>cheap</td><td>25.0</td></tr>
+        <tr><td>G</td><td>130</td><td>8</td><td>expensive</td><td>25.5</td></tr>
+        <tr><td>H</td><td>85</td><td>1</td><td>expensive</td><td>20.1</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Result:</b> the nearest three are B, A and C: two cheap, one expensive, so kNN says <b>cheap</b>.</li>
+          <li><b>Catch:</b> A and B are 11 to 12 km out. C, like the new house, is 3 km out.</li>
+          <li><b>Choosing k:</b> with k = 1 one odd house decides. With k = 8 every house gets the overall majority. So k needs tuning (Step 5).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Size swamps distance: rescale</h2></div>
+      <div class="prose">
+        <p class="lead">Rescale first, or bigger numbers decide everything.</p>
+        <ul>
+          <li><b>Problem:</b> size gaps run to tens of m², distance gaps to a few km. The gap adds them, so size decides almost every comparison.</li>
+          <li><b>Fix:</b> divide each gap by that feature's range (70 m², 13 km), so both run from 0 to 1.</li>
+          <li><b>Result:</b> the nearest three are C (0.23, expensive), H (0.32, expensive) and F (0.37, cheap): <b>expensive</b>. Rescaling alone flipped the answer, and SVMs need it too.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>kNN keeps every house: draw one road</h2></div>
+      <div class="prose">
+        <p class="lead">A <b>support vector machine (SVM)</b> draws one line with the <b>widest empty road</b> between the groups, on rescaled values.</p>
+        <ul>
+          <li><b>Contrast:</b> kNN keeps and checks every house for each prediction.</li>
+          <li><b>Assumption:</b> a wide road keeps separating new houses.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The widest empty road, on rescaled values</span></div>
+        <svg class="pic" viewBox="0 0 300 250" role="img" aria-label="Expensive and cheap houses separated by a diagonal line with a dashed margin on each side. Houses E, F and G on the edges of the road are circled. The new house, marked with a question mark, falls on the expensive side.">
+          <path class="ink" d="M40,10V210H290"/>
+          <path class="thin" d="M55,176.8L275,50"/>
+          <path class="cut" d="M55,156.9L275,30.1M55,196.7L275,69.9"/>
+          <circle class="p-no" cx="86.4" cy="55.4" r="5.5"/><text class="mut" x="95.4" y="59.4">A</text>
+          <circle class="p-no" cx="117.9" cy="68.1" r="5.5"/><text class="mut" x="126.9" y="72.1">B</text>
+          <circle class="p-yes" cx="180.7" cy="182.3" r="5.5"/><text class="mut" x="189.7" y="186.3">C</text>
+          <circle class="p-yes" cx="243.6" cy="169.6" r="5.5"/><text class="mut" x="252.6" y="173.6">D</text>
+          <circle class="p-no" cx="275" cy="30" r="5.5"/><text class="mut" x="262" y="22">E</text><circle class="ink" cx="275" cy="30" r="10"/>
+          <circle class="p-no" cx="55" cy="156.9" r="5.5"/><text class="mut" x="64" y="150">F</text><circle class="ink" cx="55" cy="156.9" r="10"/>
+          <circle class="p-yes" cx="212.1" cy="106.2" r="5.5"/><text class="mut" x="221" y="110">G</text><circle class="ink" cx="212.1" cy="106.2" r="10"/>
+          <circle class="p-yes" cx="70.7" cy="195" r="5.5"/><text class="mut" x="80" y="199">H</text>
+          <text class="big" x="133.6" y="176" text-anchor="middle">?</text>
+          <text class="nt" x="48" y="24">Cheap side</text><text class="yt" x="282" y="204" text-anchor="end">Expensive side</text>
+          <text class="lab" x="165" y="244" text-anchor="middle">size (rescaled) →</text>
+          <text class="lab" x="12" y="110" text-anchor="middle" transform="rotate(-90 12 110)">distance to centre (rescaled) →</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Edge houses</b> (circled E, F, G) alone fix the road. Shift any other house, short of the road, and the line stays.</li>
+          <li><b>New house:</b> lands on the expensive side.</li>
+          <li><b>High C</b> (strictness): every training house must be on its correct side, so one odd house can bend the road (overfitting).</li>
+          <li><b>Low C</b> allows a few mistakes for a wider road.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Many inputs: add up evidence (naive Bayes)</h2></div>
+      <div class="prose">
+        <p class="lead"><b>Naive Bayes</b> takes each input on its own and adds up the evidence.</p>
+        <p><b>Why:</b> with hundreds of inputs, such as a message's words, everything is about equally far from everything, so kNN's neighbours mean little.</p>
+        <p>Use two yes/no inputs: big (100 m² or more) and near (under 6 km).</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Group (4 houses each)</th><th>Big</th><th>Near</th></tr>
+        <tr><td>Expensive (C, D, G, H)</td><td>3 of 4</td><td>3 of 4</td></tr>
+        <tr><td>Cheap (A, B, E, F)</td><td>2 of 4</td><td>1 of 4</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>New house</b> (big and near). Expensive: ½ (share of houses) × ¾ × ¾ = 0.28. Cheap: ½ × ½ × ¼ = 0.06.</li>
+          <li><b>Scaled</b> to total 100%, that is <b>82% expensive</b>.</li>
+          <li><b>The "naive" part:</b> multiplying inputs assumes they are independent, almost never true.</li>
+          <li><b>Over-confident:</b> big and near probably go together, so the evidence is counted twice and 82% is too high. It still ranks well on text, where each word is a small clue.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula: naive Bayes</summary><div class="ans">
+          <p>Score for a group = how common the group is overall × (how common input 1 is in the group) × (how common input 2 is in the group) × … Compute it for every group, pick the highest, and divide by the total to get probabilities.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Who chooses k and C? Tuning</h2></div>
+      <div class="prose">
+        <p class="lead">k and C are <b>hyperparameters</b>: settings chosen before training.</p>
+        <p><b>Why:</b> the model cannot learn them from the data. Try values and keep the best on held-out data.</p>
+        <ul>
+          <li><b>Grid search:</b> try every combination of a few listed values. Fine for one or two settings. Each extra one multiplies the trials.</li>
+          <li><b>Random search:</b> try, say, 30 random combinations. Usually better: only one or two settings matter a lot, and a grid repeats the same few values of them.</li>
+          <li><b>Bayesian search:</b> a helper model guesses where to try next. Worth it when trials are slow.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Same 9 trials: grid (left) and random (right)</span></div>
+        <div class="two-pics">
+          <svg class="pic" viewBox="0 0 300 260" role="img" aria-label="A 3 by 3 grid of trials. Only three distinct values of C are tried, and none falls in the shaded best zone.">
+            <rect class="r-yes" x="168" y="10" width="34" height="200"/>
+            <path class="ink" d="M20,10V210H290"/>
+            <circle class="p-yes" cx="70" cy="60" r="6"/><circle class="p-yes" cx="70" cy="110" r="6"/><circle class="p-yes" cx="70" cy="160" r="6"/>
+            <circle class="p-yes" cx="140" cy="60" r="6"/><circle class="p-yes" cx="140" cy="110" r="6"/><circle class="p-yes" cx="140" cy="160" r="6"/>
+            <circle class="p-yes" cx="235" cy="60" r="6"/><circle class="p-yes" cx="235" cy="110" r="6"/><circle class="p-yes" cx="235" cy="160" r="6"/>
+            <text class="lab" x="30" y="232">C (matters a lot) →</text>
+            <text class="lab" x="30" y="252">Grid: 3 values, misses the best zone</text>
+          </svg>
+          <svg class="pic" viewBox="0 0 300 260" role="img" aria-label="Nine random trials. Nine distinct values of C are tried, and two fall in the shaded best zone.">
+            <rect class="r-yes" x="168" y="10" width="34" height="200"/>
+            <path class="ink" d="M20,10V210H290"/>
+            <circle class="p-yes" cx="55" cy="100" r="6"/><circle class="p-yes" cx="85" cy="180" r="6"/><circle class="p-yes" cx="110" cy="50" r="6"/>
+            <circle class="p-yes" cx="140" cy="140" r="6"/><circle class="p-yes" cx="175" cy="85" r="6"/><circle class="p-yes" cx="195" cy="170" r="6"/>
+            <circle class="p-yes" cx="220" cy="115" r="6"/><circle class="p-yes" cx="245" cy="60" r="6"/><circle class="p-yes" cx="268" cy="150" r="6"/>
+            <text class="lab" x="30" y="232">C (matters a lot) →</text>
+            <text class="lab" x="30" y="252">Random: 9 values, hits the zone</text>
+          </svg>
+        </div>
+      </figure>
+      <div class="prose">
+        <p><b>Scale:</b> search C on a log scale (0.001, 0.01, 0.1). A tenfold change matters, not a fixed step.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step6">
+      <div class="part-head"><span class="num">Step 6</span><h2>The trap: the best score flatters</h2></div>
+      <div class="prose">
+        <p class="lead">The best score among many trials is partly luck, so it flatters.</p>
+        <ul>
+          <li><b>Picture:</b> among 20 equally able students, the quiz winner got lucky. Try 20 settings and the winner is likewise partly lucky.</li>
+          <li><b>Three sets, one job each:</b> <b>training</b> fits the model, <b>validation</b> picks the settings, <b>test</b> is used once at the end.</li>
+          <li><b>Peeking:</b> peek, change something and peek again, and the test set has become validation data.</li>
+          <li><b>Cap the trials</b> in advance.</li>
+        </ul>
+        
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The build in four lines</h2></div>
+      <ol class="chain">
+        <li>kNN: the nearest houses vote; rescale first.</li>
+        <li>SVM: the widest road; only edge houses matter.</li>
+        <li>Naive Bayes: multiply separate evidence; fast, over-confident.</li>
+        <li>Tune k and C on validation data; touch the test set once.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">When to use which</h3>
+        <ul>
+          <li><b>kNN:</b> small data, or "find items like this one". It checks every stored house, so it predicts slowly.</li>
+          <li><b>SVM:</b> small to medium data with many inputs, such as text. Slow on big data; it gives a side of the line, not a probability.</li>
+          <li><b>Naive Bayes:</b> a fast text baseline, because it only counts. Its probabilities are over-confident.</li>
+          <li><b>For most tables,</b> start with logistic regression or gradient boosting. These three rarely win.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Baselines and components,</b> such as nearest-neighbour lookup for similar transactions.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Forgetting to rescale for kNN and SVM</div><p>A feature with big numbers dominates the distance (Step 2).</p></li>
+        <li><div class="t">Tuning on the test set</div><p>Every peek turns it into validation data, so the score is optimistic.</p></li>
+        <li><div class="t">Quoting the best trial as the expected score</div><p>The winner is partly lucky; use fresh data.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

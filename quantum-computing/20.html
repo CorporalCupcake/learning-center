@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connectivity and compilation · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 32 of 48</p>
+<h1>Connectivity and compilation</h1>
+<p class="intro">A circuit may ask two wires to interact even when their physical qubits cannot. A compiler chooses where the wires live and routes their states so the gate can run.</p>
+<div class="reading">
+<h2>Map wires onto the device</h2>
+<p>A <strong>coupling graph</strong> lists the pairs of physical qubits that can interact directly. The compiler places logical wires on these qubits, translates the circuit into the device’s native gates, and schedules operations that can run together.</p>
+<h2>Move a state to a neighbor</h2>
+<p>A <strong>SWAP</strong> exchanges the states on two wires. With CNOTs available in both directions, it takes three gates: first control left, then right, then left again. The compiler keeps track of the new wire locations. If only measurements remain, it can interpret the measured bits using that mapping.</p>
+<div class="example"><h3>Route a gate across A—B—C</h3><p>Suppose you need CNOT from the logical wire at A to the one at C. SWAP A and B using three CNOTs. The control now lives at B and can interact with C in one more CNOT. If later gates require the original mapping, swap back for three more. Routing choices can give the same ideal result with different depth and error.</p></div>
+<h2>Track the output mapping</h2>
+<p>After SWAP A with B, then run CNOT on B and C. If you measure all three physical qubits, which wire now carries the result for the logical input that started at A?</p>
+<details><summary>Check your answer</summary><p>Read that logical wire from physical B. Physical A carries the wire that started at B. Decode the output with the final mapping before comparing it with the logical circuit predictions.</p></details>
+</div>
+
+<details><summary>How could a better initial layout remove the overhead?</summary><p>Place the interacting logical pair on A and B initially. One CNOT suffices for this isolated operation. For a longer circuit, consider future interactions before committing to a mapping.</p></details>
+
+</article>
+</main>
+</body>
+</html>

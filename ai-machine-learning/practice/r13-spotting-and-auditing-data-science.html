@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Agents Doing Data Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .miss { stroke: var(--bad); stroke-width: 2.4; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+  .pic .d-bad { fill: var(--bad); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 10 · Research frontier</span>
+    <span>Module R5 · Statistics and data</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>R5.9</span>
+        <span>About 6 minutes</span>
+      </div>
+      <h1>AI Agents Doing Data Science</h1>
+    </header>
+
+        <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Your job moves from doing the analysis to checking it</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>A data science agent is a language model in a loop: <b>it writes code, runs it, reads the result and decides what to try next</b>, then writes up what it found.</div>
+        <ul>
+          <li><b>Our example:</b> a product head asks an agent, "Why are premium card customers leaving?" Eight minutes later she has a tidy report.</li>
+          <li><b>We audit it</b> claim by claim.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>The report is a story; the log is the evidence</h2></div>
+      <div class="prose">
+        <p class="lead">Trust the log, not the report.</p>
+        <p>The report is written <i>after</i> the work, and nothing forces it to match what the code did. Only the <b>log</b> (every command and output) shows that.</p>
+        <p>Four claims, beside the log:</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>The report says</th><th>The log says</th></tr>
+        <tr><td>"2% of rows dropped when handling missing values"</td><td>48,310 rows, then 33,330</td></tr>
+        <tr><td>"Churn predicted with AUC 0.97"</td><td>Features include a closure code</td></tr>
+        <tr><td>"Segment X is the key problem (p = 0.01)"</td><td>40 segments tested; X was the best</td></tr>
+        <tr><td>"Calling at-risk customers will cut churn by 4 points"</td><td>No experiment run</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Agents hide failures:</b> a human can say what they tried, but an agent makes 200 attempts in seconds and the report never mentions the 199 that failed.</li>
+          <li><b>Treat the report as claims,</b> each needing a log line. A number with none may be invented.</li>
+          <li><b>The log also shows</b> a swapped test set or a commented-out failing test.</li>
+        </ul>
+        <p class="next">The next four steps take the rows in turn.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Follow the row counts and look for leakage</h2></div>
+      <div class="prose">
+        <p class="lead">Row 1: 48,310 down to 33,330 is <b>31% lost</b>, not 2%.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Report against log</span></div>
+        <svg class="pic" viewBox="0 0 620 190" role="img" aria-label="Three bars of row counts: 48,310 before cleaning, 47,344 if only 2 percent had been dropped as the report claimed, and 33,330 after cleaning, which is 31 percent fewer.">
+          <text class="lab" x="122" y="55" text-anchor="end">Log: before</text>
+          <rect class="d-acc" x="130" y="36" width="400.0" height="28"/>
+          <text class="lab" x="538.0" y="55">48,310</text>
+          <text class="lab" x="122" y="109" text-anchor="end">Report's claim</text>
+          <rect class="d-ink" x="130" y="90" width="392.0" height="28"/>
+          <text class="lab" x="530.0" y="109">47,344</text>
+          <text class="lab" x="122" y="163" text-anchor="end">Log: after</text>
+          <rect class="d-bad" x="130" y="144" width="276.0" height="28"/>
+          <text class="lab" x="414.0" y="163">33,330</text>
+          <text class="bad-t" x="466.0" y="163">31% lost</text>
+          <text class="mut" x="130" y="182">rows in the analysis (bar length proportional to rows)</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Joins</b> can keep only customers with a matching record, and customers who have left often have none.</li>
+          <li><b>Bias:</b> if the missing rows relate to who leaves, the churn rate is biased. Check the rows surviving every filter and join.</li>
+        </ul>
+        <p><b>Row 2:</b> AUC scores 0.5 for guessing and 1.0 for perfect. A churn model at 0.75 is normal, so 0.97 usually means <b>leakage</b>: a feature recorded after the outcome.</p>
+        <p>A closure code exists only once the customer has gone, so the model reads the answer off the page.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Count what was tried</h2></div>
+      <div class="prose">
+        <p class="lead">Row 3: a p-value under 0.05 turns up by luck about 1 time in 20 per slice.</p>
+        <p>Across 40 slices the chance of at least one false hit is 1 − 0.95<sup>40</sup> = <b>87%</b>. The "key problem" may be luck.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">More slices, surer false hit</span></div>
+        <svg class="pic" viewBox="0 0 620 250" role="img" aria-label="A curve rising with the number of slices tested: the chance of at least one false hit is 5 percent for one slice and 87 percent for forty slices.">
+          <path class="thin" d="M60,200H560M60,115.0H560M60,30.0H560"/>
+          <text class="mut" x="52" y="34.0" text-anchor="end">100%</text><text class="mut" x="52" y="119.0" text-anchor="end">50%</text><text class="mut" x="52" y="204.0" text-anchor="end">0%</text>
+          <path class="acc" d="M60.0,200.0 L76.7,183.4 L93.3,168.5 L110.0,155.0 L126.7,142.8 L143.3,131.8 L160.0,121.9 L176.7,112.9 L193.3,104.8 L210.0,97.5 L226.7,90.9 L243.3,85.0 L260.0,79.6 L276.7,74.8 L293.3,70.4 L310.0,66.5 L326.7,62.9 L343.3,59.7 L360.0,56.8 L376.7,54.2 L393.3,51.8 L410.0,49.7 L426.7,47.8 L443.3,46.1 L460.0,44.5 L476.7,43.1 L493.3,41.8 L510.0,40.7 L526.7,39.6 L543.3,38.7 L560.0,37.8"/>
+          <circle class="d-ink" cx="68.3" cy="191.5" r="5"/>
+          <circle class="d-ink" cx="393.3" cy="51.8" r="5"/>
+          <text class="lab" x="78.3" y="185.5">1 slice: 5%</text>
+          <text class="lab" x="383.3" y="73.8" text-anchor="end">40 slices: 87%</text>
+          <text class="mut" x="60.0" y="222" text-anchor="middle">0</text><text class="mut" x="226.7" y="222" text-anchor="middle">20</text><text class="mut" x="393.3" y="222" text-anchor="middle">40</text><text class="mut" x="560.0" y="222" text-anchor="middle">60</text>
+          <text class="lab" x="310" y="242" text-anchor="middle">slices tested (where nothing real exists)</text>
+          <text class="lab" x="60" y="16">chance of at least one false hit</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>The fix:</b> divide the cut-off by the number of slices (Bonferroni): 0.05 ÷ 40 = 0.00125.</li>
+          <li><b>Slice X,</b> at 0.01, fails. Treat it as a hypothesis; confirm on fresh data.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Question every "will" claim</h2></div>
+      <div class="prose">
+        <p class="lead">Row 4: a model that predicts who leaves says nothing about whether a call changes it.</p>
+        <ul>
+          <li><b>Why:</b> those likeliest to leave may leave whatever you do.</li>
+          <li><b>Only an experiment,</b> with some customers called and some not, shows the effect. Without it, "4 points" is a scenario.</li>
+          <li><b>Finally,</b> recompute the central number yourself, or with a second agent unaware of the first story.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Even a clean query can answer the wrong question</h2></div>
+      <div class="prose">
+        <p class="lead">A query that ran can still answer the wrong question.</p>
+        <ul>
+          <li><b>Example:</b> she asks for "last month's card spend". The query runs without error, which only means the SQL (the database language) is valid.</li>
+          <li><b>Hidden choice:</b> "spend" can mean booked or posted date, with or without reversals. The model picks one silently.</li>
+        </ul>
+        <p>The fix is a <b>semantic layer</b>:</p>
+        <ul>
+          <li><b>A company dictionary</b> where "card spend" is defined once (dbt MetricFlow, Cube, LookML). The model picks a metric instead of guessing among 400 tables.</li>
+          <li><b>Benchmarks:</b> small ones such as Spider are nearly solved, but real warehouses are harder, hence Spider 2.0.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The audit in five lines</h2></div>
+      <ol class="chain">
+        <li>The log is the evidence; match every report number to a log line.</li>
+        <li>Follow the row counts; distrust an AUC far above normal.</li>
+        <li>Divide the cut-off by the number of slices tried.</li>
+        <li>A prediction is not an effect: "will" needs an experiment.</li>
+        <li>A query that ran may still answer a different question.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">When to use it</h3>
+        <ul>
+          <li><b>Agent plus human audit</b> for exploring, drafting and standard models. Checking costs the same as before, so avoid it when nobody will read the log.</li>
+          <li><b>Agent skill:</b> on DSBench and DA-Code the best solve a meaningful share of well-posed tasks. Long, open-ended work lags a human.</li>
+          <li><b>Text-to-SQL on a semantic layer</b> for frequent questions on governed metrics; not for novel ones, which have no defined metric.</li>
+          <li><b>Automated search</b> only where the score is exact, cheap, hard to game.</li>
+          <li><b>AlphaEvolve</b> (Google DeepMind): a model proposes code changes and a scorer keeps the best. Reported results include multiplying 4×4 complex matrices with 48 scalar multiplications.</li>
+          <li><b>A proxy score,</b> such as another model's review, makes the loop optimise the scorer, not the goal.</li>
+          <li><b>The AI Scientist</b> (Sakana AI) automates the whole paper. Use it only as a source of ideas to test.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Agents suit</b> exploratory churn and spend analysis.</li>
+          <li><b>Model-validation and regulatory work</b> still needs a named person who can defend each step.</li>
+          <li><b>Start narrow:</b> row counts after every step, every test listed, read-only access, and a score on 50 real questions with known answers.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Trusting the write-up instead of the log</div><p>It is written after the work and need not match it.</p></li>
+        <li><div class="t">Ignoring how many things were tried</div><p>Each slice is another chance of luck, so the best of 200 is nearly always "significant".</p></li>
+        <li><div class="t">Treating "the query ran" as "the answer is right"</div><p>Valid SQL can answer a different question.</p></li>
+        <li><div class="t">Quoting benchmark scores as readiness</div><p>A public benchmark says little about your database.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pretraining and Post-Training: From Text Predictor to Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 680px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+  .pic .box { fill: var(--sunk); stroke: var(--line); stroke-width: 1.5; }
+  .pic .good { fill: var(--accent); fill-opacity: .18; stroke: var(--accent); stroke-width: 1.5; }
+  .pic .warm { fill: var(--warn); fill-opacity: .16; stroke: var(--warn); stroke-width: 1.5; }
+  .pic .h-ink { fill: var(--ink); }
+  .figure .pic text { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { font-size: 14px; font-weight: 600; }
+  .figure .pic text.mut { fill: var(--muted); font-size: 12px; }
+  .bars { display: grid; gap: 8px; margin: 14px 0; }
+  .bar-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) 54px; gap: 10px; align-items: center; font-size: 14px; }
+  .bar-track { background: var(--sunk); border-radius: 6px; height: 20px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 6px; transition: width .15s; }
+  .bar-row.odd .bar-fill { background: var(--bad); }
+  .bar-row .pc { text-align: right; font-variant-numeric: tabular-nums; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 4 · Deep learning and LLMs</span>
+    <span>Module DL2 · How LLMs work</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>DL2.2</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>Pretraining and Post-Training: From Text Predictor to Assistant</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>First knowledge, then behaviour</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span><b>Pretraining</b> teaches a model to predict the next word by reading a huge amount of text; <b>post-training</b> then teaches it to behave like a helpful assistant.</div>
+        <ul>
+          <li><b>Five steps, one question:</b> <em>"What is the capital of the UAE?"</em></li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">From raw text to assistant</span></div>
+        <svg class="pic" viewBox="0 0 680 150" role="img" aria-label="Pipeline: trillions of tokens of text go through pretraining to give a base model; supervised fine-tuning and preference tuning then give an assistant">
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="h-ink"/></marker></defs>
+          <rect class="box" x="8" y="40" width="110" height="50" rx="8"/><text x="22" y="62">Trillions of</text><text x="22" y="80">tokens of text</text>
+          <path class="ink" d="M118,65H150" marker-end="url(#ah)"/>
+          <rect class="warm" x="152" y="40" width="120" height="50" rx="8"/><text class="big" x="166" y="62">Pretraining</text><text x="166" y="80">predict next token</text>
+          <path class="ink" d="M272,65H304" marker-end="url(#ah)"/>
+          <rect class="box" x="306" y="40" width="96" height="50" rx="8"/><text class="big" x="320" y="62">Base model</text><text x="320" y="80">continues text</text>
+          <path class="ink" d="M402,65H434" marker-end="url(#ah)"/>
+          <rect class="good" x="436" y="25" width="140" height="36" rx="8"/><text x="448" y="48">Supervised fine-tuning</text>
+          <rect class="good" x="436" y="70" width="140" height="36" rx="8"/><text x="448" y="93">Preference tuning</text>
+          <path class="ink" d="M576,65H600" marker-end="url(#ah)"/>
+          <rect class="box" x="602" y="40" width="70" height="50" rx="8"/><text class="big" x="614" y="70">Assistant</text>
+          <path class="thin" d="M506,61V70"/>
+          <text class="mut" x="152" y="124">gives knowledge</text><text class="mut" x="436" y="124">post-training: gives behaviour</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Pretraining: learn to predict the next token</h2></div>
+      <div class="prose">
+        <p class="lead">Pretraining: predict the next token (a piece of a word), over a huge amount of text.</p>
+        <ul>
+          <li><b>Example:</b> given "The capital of the UAE is", the best guess is "Abu Dhabi".</li>
+          <li><b>Method:</b> show it web pages, books, code and papers, one token at a time, and ask for the next.</li>
+          <li><b>Scoring:</b> a confident wrong guess is punished hard; a confident right one costs almost nothing. Repeat over trillions of tokens.</li>
+          <li><b>No labels needed:</b> the next word of the text is the answer key.</li>
+          <li><b>It produces knowledge,</b> because to continue that sentence the model has to have absorbed the fact. Translation and summarising emerge because they help prediction.</li>
+        </ul>
+        <p>The result is a <b>base model</b>: a strong text-continuer.</p>
+        <ul>
+          <li><b>Knowledge cut-off:</b> it has read nothing after a date.</li>
+          <li><b>Weaknesses:</b> it may have memorised text, and its Arabic is weak if it read little.</li>
+          <li><b>Cost:</b> frontier models read around 15 trillion tokens or more, using millions of GPU-hours. So a bank starts from an existing model.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>The problem: it continues, it does not answer. Supervised fine-tuning</h2></div>
+      <div class="prose">
+        <p class="lead">Supervised fine-tuning (SFT) teaches a base model to answer.</p>
+        <p><b>The problem:</b></p>
+        <ul>
+          <li><b>Ask our question</b> and it may carry on as a quiz page would, with another quiz question.</li>
+          <li><b>It knows the answer;</b> nobody has told it that a question means "give an answer".</li>
+          <li><b>It will also continue</b> toxic or wrong text.</li>
+        </ul>
+        <p><b>The fix:</b></p>
+        <ul>
+          <li><b>Method:</b> show it thousands of worked examples, each a user request plus an ideal reply. It learns the format of helping.</li>
+          <li><b>Mostly style:</b> the knowledge is already there. LIMA (Zhou et al., 2023) got strong chat behaviour from about a thousand examples.</li>
+          <li><b>The catch:</b> fine-tuning on facts the model did not know tends to teach it to sound confident about things it cannot back up (Gekhman et al., 2024).</li>
+          <li><b>So</b> for policies or this week's rates, give documents at query time instead.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Making replies better: preference tuning and reasoning</h2></div>
+      <div class="prose">
+        <p class="lead">Preference tuning and reasoning training improve SFT replies.</p>
+        <p><b>Preference tuning:</b></p>
+        <ul>
+          <li><b>Method:</b> show two replies to the same question, one marked better.</li>
+          <li><b>It learns what people prefer:</b> direct, polite, honest about doubt, willing to refuse what it should.</li>
+          <li><b>Common methods:</b> RLHF (reinforcement learning from human feedback) and DPO (direct preference optimisation, a simpler version).</li>
+          <li><b>The cost:</b> people rate flattery highly, so the model can become flattering, wordier and less varied.</li>
+        </ul>
+        <p><b>Reinforcement learning on checkable answers:</b></p>
+        <ul>
+          <li><b>Method:</b> for maths, code and similar tasks, the answer can be checked automatically, so correct answers are rewarded.</li>
+          <li><b>Result:</b> this is how reasoning models are built. DeepSeek-R1 (January 2025) showed long step-by-step reasoning emerging this way.</li>
+          <li><b>Limit:</b> it stays uneven where answers cannot be checked.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Picking the answer: sampling and temperature</h2></div>
+      <div class="prose">
+        <p class="lead">Sampling picks each next token from the model's probabilities, and you control it.</p>
+        <p><b>Why:</b> the finished assistant looks nothing up. At each step it gives a probability for every possible next token, and something must pick one.</p>
+      </div>
+      <figure class="figure" id="sim">
+        <div class="fig-head"><span class="fig-title">Temperature: how the pick is made</span><span class="fig-tag">Try it</span></div>
+        <p class="try"><b>Try:</b> start at 1, the model's own probabilities. Slide down towards 0.2 and "Abu Dhabi" takes nearly everything, so replies become steady. Slide up to 2 and the nonsense token "banana" creeps up. That is why factual tasks use low temperature and brainstorming uses higher.</p>
+        <div class="controls">
+          <div class="ctl"><label for="temp">Temperature <output for="temp" id="t-out"></output></label><input id="temp" type="range" min="0.2" max="2" step="0.1" value="1"></div>
+        </div>
+        <div class="bars" id="bars"></div>
+        <div class="stats">
+          <div class="stat"><div class="k">Top token</div><div class="v" id="s-top"></div><div class="s">chance it is picked</div></div>
+          <div class="stat"><div class="k">"banana"</div><div class="v" id="s-odd"></div><div class="s">chance per step</div></div>
+        </div>
+        <p class="sim-note">Illustrative: five candidates after "The capital of the UAE is", with invented scores. Temperature divides the scores before they become probabilities. Real vocabularies have 100,000+ tokens.</p>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Temperature</b> is a volume knob on the gaps between scores. Below 1 the favourite gains; above 1 the choice flattens; at 0 the top token always wins.</li>
+          <li><b>It never changes which token ranks first:</b> it adds or removes randomness, never knowledge.</li>
+          <li><b>Top-p</b> keeps the smallest set of tokens whose probabilities add up to p (say 0.9) and drops the long tail. The set grows when the model is unsure and shrinks when it is sure.</li>
+          <li><b>Top-k</b> keeps the k likeliest tokens. Simpler, but the right k varies from step to step.</li>
+        </ul>
+        <ul>
+          <li><b>Why truncate:</b> thousands of unlikely tokens add up. A 1-in-1,000 bad token per step gives about a 40% chance of at least one over 500 tokens.</li>
+          <li><b>Common choice:</b> mild temperature plus top-p of 0.9 to 0.95.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Why the same prompt still gives different answers</h2></div>
+      <div class="prose">
+        <p class="lead">Temperature 0 is not enough: three things remain.</p>
+        <ul>
+          <li><b>Sampling randomness.</b> Above 0 every token is a draw. A short label may match across runs; a 300-word answer almost never will.</li>
+          <li><b>Prompt sensitivity.</b> An extra space or a different retrieved passage changes the output.</li>
+          <li><b>Numerical effects, even at 0.</b> Servers split work differently with load, and floating-point sums depend on order. When two tokens are nearly tied, the winner can flip.</li>
+        </ul>
+        <p><b>So:</b> say "low-variance", not "deterministic", and compare decisions, not wording.</p>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+      <ol class="chain">
+        <li>Pretraining on trillions of tokens supplies what the model <em>knows</em>, with no labels.</li>
+        <li>SFT supplies the format of an answer; preference tuning and RL polish what people prefer and reasoning.</li>
+        <li>At run time, sampling picks each token from the probabilities.</li>
+        <li>Settings by task: extraction at 0; answers from documents at 0 to 0.3, because high temperature invites invented detail; drafting at 0.5 to 1 or more, with top-p around 0.9 to 0.95.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Teach policies by retrieval,</b> not fine-tuning.</li>
+          <li><b>Test each case several times,</b> because one run proves little.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Fine-tuning to teach facts</div><p>SFT teaches style, so the model answers fluently but sometimes wrongly, with no source. Use retrieval for content; keep fine-tuning for format and tone.</p></li>
+        <li><div class="t">"Temperature 0 means deterministic"</div><p>Numerical effects and model updates still vary the output (Step 5). Pin the model version and re-test on any change.</p></li>
+        <li><div class="t">Using a base model as an assistant</div><p>It only continues text (Step 2), so it rambles. Check the model name for "instruct" or "chat".</p></li>
+        <li><div class="t">Testing one run</div><p>"9 of 10 right" from a single pass may be 7 on the next, because every token is a draw. Run several times and report the range.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+<script>
+(function () {
+  const names = ["Abu Dhabi", "Dubai", "Riyadh", "Cairo", "banana"];
+  const scores = [4.0, 2.4, 1.2, 0.6, -1.0];
+  const sl = document.getElementById("temp"), bars = document.getElementById("bars");
+  function probs(t) {
+    const e = scores.map(s => Math.exp(s / t)), z = e.reduce((a, b) => a + b, 0);
+    return e.map(v => v / z);
+  }
+  function draw() {
+    const t = +sl.value, p = probs(t);
+    document.getElementById("t-out").textContent = t.toFixed(1);
+    bars.innerHTML = p.map((v, i) => `<div class="bar-row${i === 4 ? " odd" : ""}"><span>${names[i]}</span><div class="bar-track"><div class="bar-fill" style="width:${(v * 100).toFixed(1)}%"></div></div><span class="pc">${(v * 100).toFixed(1)}%</span></div>`).join("");
+    document.getElementById("s-top").textContent = Math.round(p[0] * 100) + "%";
+    document.getElementById("s-odd").textContent = (p[4] * 100).toFixed(1) + "%";
+  }
+  sl.addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>

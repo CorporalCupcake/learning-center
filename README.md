@@ -1,27 +1,21 @@
-# Learning Library
+# Learning Center
 
-Open the [Learning Library](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/) to switch between the four courses.
+[Open the Learning Center](https://corporalcupcake.github.io/learning-center/).
 
-## Choose a starting point
+- [AI & Machine Learning](ai-machine-learning/) follows one house listing through 12 short lessons. The same course includes 186 worked cases and interactive exercises, plus 1,242 searchable reference entries.
+- [Quantum Computing](quantum-computing/) starts with measurement and builds up to circuits and an audit of a quantum classifier.
+- [Blockchain, Cryptocurrency & Stablecoins](blockchain-crypto-stablecoins/) traces a Saudi-to-UAE supplier payment from ledger entry through settlement.
+- [Project Management](project-management/) follows a bank payment tracker through planning, delivery, launch, and handover.
+- [Public Health & Epidemiology](public-health-epidemiology/) covers epidemiology, biostatistics, and real-world evidence. Its course outline distinguishes available lectures from planned ones.
 
-- [Original catalog](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/catalog.html) — browse 186 interactive lessons by topic and track progress.
-- [AI from One House Listing](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/conversational/) — follow Oak Street through 12 lessons or explore 186 cases in 29 collections.
-- [Quantum Computing & Quantum AI](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/quantum/) — 48 lessons and eight labs.
-- [Public Health & Epidemiology](https://corporalcupcake.github.io/public-health/) — nine study blocks.
-- [Find a topic](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/conversational/topics.html) — search the cases and 1,242 textbook entries.
-- [Short study plan](https://corporalcupcake.github.io/gulf-bank-ai-curriculum/study-plan.html) — follow the shorter route through the interactive lessons.
+## Build the site
 
-## Maintain the site
-
-The full curriculum uses [the lesson catalog](assets/catalog.js) for study order and progress. Each interactive lesson lives in [lessons](lessons/). Shared styles and interactions live in [assets](assets/).
-
-Edit the [story chapters](textbook/conversational/), [cases](textbook/cases.json) and [collection exercises](textbook/collections.json) in the textbook directory. The topic index matches section headings and line numbers in the [source chapters](textbook/chapters/).
-
-Rebuild the conversational reader from the repository root with Node.js 22 or later.
+Edit the [AI story lessons](textbook/ai-machine-learning/), [worked cases](textbook/cases.json), and [collection exercises](textbook/collections.json) in the textbook directory. The [reference manuscripts](textbook/chapters/) support the searchable subject index.
 
 ```sh
 npm ci --prefix textbook
-node textbook/build_conversational.mjs
+node textbook/build_ai_machine_learning.mjs
+python3 public-health-epidemiology/build.py
 ```
 
-Commit the generated pages in [conversational](conversational/) alongside the sources. GitHub Pages publishes from the root of the main branch.
+The other courses are edited directly as HTML. GitHub Pages publishes the site from the root of `main`.

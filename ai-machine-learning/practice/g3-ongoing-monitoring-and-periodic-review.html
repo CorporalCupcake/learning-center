@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Periodic Reviews and Vendor Models</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .miss { stroke: var(--bad); stroke-width: 2.4; fill: none; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); } .pic .d-wrn { fill: var(--warn); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 7 · Production, security and governance</span>
+    <span>Module P6 · Responsible AI and model risk</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>P6.5</span>
+        <span>About 5 minutes</span>
+      </div>
+      <h1>Periodic Reviews and Vendor Models</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>An approval lasts only until the next review</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>A model is approved for one use, under set conditions, <b>until the next review</b>: periodic review re-checks the whole model and its use every year or so, and vendor governance applies the same checks to models you did not build.</div>
+        <ul>
+          <li><b>Our case:</b> a credit scorecard that predicts which loan customers will default.</li>
+          <li><b>Four steps.</b></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>The problem: an approval goes stale</h2></div>
+      <div class="prose">
+        <p class="lead">Validation looks back once, so an approval goes stale. Models decay, like a car that passed its January inspection.</p>
+        <p><b>Why:</b> validation showed the scorecard was sound on last year's data. It says nothing about next year's customers, its new products or the rules around it.</p>
+        <p>Two controls keep watching:</p>
+        <ul>
+          <li><b>Monitoring</b> is the dashboard light: continuous, narrow and automatic, a fixed list of numbers (see <a href="f7-drift-monitoring-psi-ks-and.html">Drift and Monitoring</a> and <a href="p7-designing-monitoring.html">Designing Model Monitoring</a>).</li>
+          <li><b>Periodic review</b> is the service: occasional, broad and done by people.</li>
+          <li><b>Why both:</b> a dashboard cannot ask whether its own list is still the right one, or whether the model is still used for the job it was approved for.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Weekly monitoring between reviews, and a review that can come early</span></div>
+        <svg class="pic" viewBox="0 0 620 170" role="img" aria-label="Timeline from approval: many small weekly monitoring checks, a red breach partway along that triggers an early review, and a scheduled periodic review box at the end that ends in one of four decisions: continue, recalibrate, redevelop or retire.">
+          <path class="ink" d="M30,70H455"/>
+          <circle class="d-acc" cx="30" cy="70" r="7"/>
+          <circle class="d-ink" cx="70" cy="70" r="3.5"/><circle class="d-ink" cx="100" cy="70" r="3.5"/><circle class="d-ink" cx="130" cy="70" r="3.5"/><circle class="d-ink" cx="160" cy="70" r="3.5"/><circle class="d-ink" cx="190" cy="70" r="3.5"/><circle class="d-ink" cx="220" cy="70" r="3.5"/><circle class="d-ink" cx="250" cy="70" r="3.5"/>
+          <circle class="d-wrn" cx="290" cy="70" r="7"/>
+          <circle class="d-ink" cx="330" cy="70" r="3.5"/><circle class="d-ink" cx="360" cy="70" r="3.5"/><circle class="d-ink" cx="390" cy="70" r="3.5"/><circle class="d-ink" cx="420" cy="70" r="3.5"/>
+          <rect class="cardacc" x="470" y="40" width="130" height="60" rx="8"/><text class="acc-t" x="488" y="66">Periodic review</text><text class="lab" x="488" y="86">12 to 36 months</text>
+          <path class="miss" d="M290,78V128H535V104"/><path class="miss" d="M529,112l6,-8l6,8"/>
+          <text class="lab" x="20" y="38">approved</text>
+          <text class="mut" x="70" y="100">weekly checks on a fixed list</text>
+          <text class="bad-t" x="300" y="148">red breach: review early</text>
+          <text class="lab" x="470" y="124">continue, recalibrate,</text><text class="lab" x="470" y="142">redevelop or retire</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>What a review checks, and the one decision it ends in</h2></div>
+      <div class="prose">
+        <p class="lead">A review re-opens the approval file, checks what a dashboard cannot see, and ends in one decision.</p>
+        <p><b>Start from the monitoring log,</b> because it holds a year of evidence that would otherwise have to be rebuilt. Then check:</p>
+        <ul>
+          <li><b>Use:</b> has it widened? A retail scorecard now applied to small businesses is outside its approved use. No number on the retail dashboard shows it, because the dashboard watches the model's metrics, not who uses it.</li>
+          <li><b>Performance on matured outcomes:</b> a year of defaults has now arrived.
+            <ul>
+              <li><b>Gini</b> measures how well the score ranks good customers above bad. A steady fall below the validated level is a red flag.</li>
+              <li><b>Calibration</b> asks whether the predicted default rate matches the actual one. A model can rank perfectly yet predict 40% too few defaults, because ranking ignores the level.</li>
+              <li><b>By segment too:</b> a total can hide one product failing.</li>
+            </ul>
+          </li>
+          <li><b>Data and regulation:</b> a changed data feed, a new rule or a market shock can break assumptions the approval relied on.</li>
+          <li><b>Overlays:</b> manual adjustments on top of the model must be documented and owned, or they become undocumented models.</li>
+        </ul>
+        <p><b>The one decision.</b> The two performance checks point to different outcomes:</p>
+        <ul>
+          <li><b>Recalibrate:</b> good ranking but wrong level. Adjust the probabilities.</li>
+          <li><b>Redevelop:</b> ranking itself has fallen.</li>
+          <li><b>Continue:</b> neither is needed.</li>
+          <li><b>Retire:</b> the use has gone.</li>
+          <li><b>Reporting:</b> findings and breaches go to the model oversight committee. The UAE Central Bank's Model Management Standards expect that reporting at least quarterly.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>When to review: risk sets the rhythm, triggers break it</h2></div>
+      <div class="prose">
+        <p class="lead">Risk sets how often a model is reviewed. A trigger brings a review forward.</p>
+        <p><b>Why:</b> reviewing every model every year would waste effort on small ones.</p>
+        <ul>
+          <li><b>Tier:</b> each model gets one from its materiality (money affected), complexity, opacity and automation. <a href="p7-inventory-and-risk-tiering.html">Model Inventory and Risk Tiering</a> shows how tiers are scored.</li>
+          <li><b>Frequency follows risk.</b> A wrong high-tier model costs more, so it is reviewed more often: for example every 12, 24 or 36 months.</li>
+          <li><b>Triggers beat the calendar.</b> A red breach, a material change, a new use or a market shock forces an early review, because waiting leaves a known problem running.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Models you did not build: vendor governance</h2></div>
+      <div class="prose">
+        <p class="lead">You cannot open a vendor model, but the bank stays accountable for it. Review it in four layers.</p>
+        <ul>
+          <li><b>Examples:</b> bureau scores, sanctions engines, fraud platforms and AI model APIs.</li>
+          <li><b>Accountability stays with the bank:</b> if a vendor fraud score blocks thousands of customers, that is the bank's model risk.</li>
+          <li><b>The contract</b> decides how much evidence you can get.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Layer</th><th>What you do</th><th>It protects against</th></tr>
+        <tr><td><b>1. Due diligence</b></td><td>Ask for method, data, validation results, limits, change history</td><td>Buying a model built for another market</td></tr>
+        <tr><td><b>2. Test on your data</b></td><td>Score your customers with known outcomes; check ranking and calibration by segment</td><td>"Works on average, somewhere else"</td></tr>
+        <tr><td><b>3. Monitoring and change control</b></td><td>The same plan as an own model, plus a fixed reference set re-scored per release</td><td>Silent updates that shift scores overnight</td></tr>
+        <tr><td><b>4. Contract and exit</b></td><td>Audit and testing rights, change notices, incident reporting, an exit plan</td><td>Lock-in and vendor failure becoming a bank outage</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <p><b>Layer 2 matters most and is skipped most.</b> A vendor calibrates on a pooled population, and your portfolio may sit in a corner of it.</p>
+        <ul>
+          <li><b>Example:</b> 10,000 loans, 8,000 salaried and 2,000 self-employed. The vendor predicts 2.0% defaults for everyone, so 200 in all.</li>
+          <li><b>Actual:</b> salaried default at 1.4% (112), self-employed at 4.4% (88). The total is exactly 200, so the overall check passes.</li>
+          <li><b>Salaried:</b> 160 predicted against 112 actual, 48 too many.</li>
+          <li><b>Self-employed:</b> 40 predicted against 88, 48 too few.</li>
+          <li><b>Lesson:</b> the errors cancel in the total and hide in the segments, so check by segment.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+      <ol class="chain">
+        <li>Validation looks back once, so an approval goes stale unnoticed.</li>
+        <li>Periodic review re-checks use, outcomes by segment, data and overlays, and ends in one decision: continue, recalibrate, redevelop or retire.</li>
+        <li>Risk sets how often; a trigger brings a review forward.</li>
+        <li>Vendor models get the same review, tested on your data by segment, with the evidence secured in the contract.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>The test:</b> for any model, when is its next review, what would bring it forward, and who decides?</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Review by calendar only</div><p>Re-dating last year's report checks nothing. Look at the use, the data, the outcomes and the breaches.</p></li>
+        <li><div class="t">Unowned overlays</div><p>A manual adjustment nobody documented is a model nobody validated, so it escapes every control above.</p></li>
+        <li><div class="t">Trusting a vendor brochure</div><p>Average performance elsewhere says little about your segments, and the totals can hide them (Step 4).</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eigenvalues and phase estimation · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 5 · Algorithms and physical simulation / Lesson 28 of 48</p>
+<h1>Eigenvalues and phase estimation</h1>
+<p class="intro">Phase estimation turns an eigenvalue’s phase into a number you can read. Think of it as measuring the phase that a known rotation places on a state.</p>
+<div class="reading">
+<h2>Start with a state that picks up one phase</h2>
+<p>Suppose <code>U|u⟩ = e<sup>2πiφ</sup>|u⟩</code>. This makes <code>|u⟩</code> an eigenstate of <code>U</code>. Applying <code>U</code> once advances the phase by <code>φ</code> turns. Applying it <code>k</code> times advances it by <code>kφ</code> turns. Phase wraps after a full turn, so use <code>0 ≤ φ &lt; 1</code>.</p>
+<h2>Put the phase on a register</h2>
+<ol>
+<li>Prepare <code>m</code> control qubits in a uniform superposition. The register’s integer labels run from 0 to <code>2<sup>m</sup>−1</code>.</li>
+<li>Let each binary place control the matching power of <code>U</code>, using exponents 1, 2, 4, and so on. On control value <code>k</code>, these exponents add to <code>k</code>. Phase kickback puts the factor <code>e<sup>2πikφ</sup></code> on that control amplitude.</li>
+<li>Apply the inverse Fourier transform to the controls. If <code>2<sup>m</sup>φ</code> is an integer, it is the readout. Otherwise the distribution peaks near that bin, wrapping around at the ends.</li>
+</ol>
+<div class="example"><h3>Read three-eighths of a turn</h3><p>With three controls there are eight bins. For <code>φ = 3/8</code> the phase pattern matches Fourier label 3, so the output is 011. If controlled powers are built by repetition, the run uses <code>1 + 2 + 4 = 7</code> controlled applications. A target in a superposition of eigenstates gives a distribution weighted by their squared overlaps.</p></div>
+<h2>Read an on-grid phase</h2>
+<p>With four control wires the output is 0101. What phase does that label estimate, in turns?</p>
+<details><summary>Check your answer</summary><p>The integer is 5 and the grid has 16 bins, so the estimate is <code>5/16</code> of a turn. With an exact eigenstate and on-grid phase, this result is certain in the ideal circuit.</p></details>
+</div>
+
+<details><summary>What does one extra control buy and cost?</summary><p>Bin width falls from 1/8 to 1/16. A new controlled eighth power is required, bringing the repeated-use total to 15. Precision has a physical depth cost.</p></details>
+
+</article>
+</main>
+</body>
+</html>

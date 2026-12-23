@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Messy Documents: Parsing PDFs, Searching Page Images and Fixing RAG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  .pic .bad { stroke: var(--bad); stroke-width: 2.4; fill: none; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .pic .cardacc { fill: var(--accent); fill-opacity: .14; stroke: var(--accent); }
+  .pic .cardbad { fill: var(--bad); fill-opacity: .12; stroke: var(--bad); }
+  .pic .cell { fill: var(--surface); stroke: var(--line); }
+  .pic .hit { fill: var(--accent); fill-opacity: .6; stroke: var(--accent); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mono { fill: var(--ink); font-family: var(--font-mono); font-size: 12px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 5 · LLM systems: retrieval, agents and evaluation</span>
+    <span>Module S1 · Retrieval (RAG)</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>S1.5</span>
+        <span>About 8 minutes</span>
+      </div>
+      <h1>Messy Documents: Parsing PDFs, Searching Page Images and Fixing RAG</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>If the text is wrong, everything after it is wrong</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Parsing is <b>turning a PDF or scan into clean text that keeps the structure</b>, and if it goes wrong, every step after it (search, the model) works from garbage.</div>
+        <ul>
+          <li><b>RAG</b> (retrieval-augmented generation): finding relevant passages in your documents, then letting a language model answer from them. Parsing is its first step.</li>
+          <li><b>Our case:</b> one Al Noor facility letter, in six steps. A manager asks, <b>"What is the overdraft limit?"</b></li>
+          <li><b>The failure:</b> the real limit is AED 750,000, but the assistant answers "AED 5,000,000", with a citation. We find out why, and how to stop it.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>What kind of page is it?</h2></div>
+      <div class="prose">
+        <p class="lead">Ask what each page contains, then send it to the right tool.</p>
+        <p><b>Why:</b> a PDF is a drawing, not a text file. It records where to paint each letter, with no sentences, tables or reading order.</p>
+        <ul>
+          <li><b>Born-digital:</b> exported from Word or a banking system. It already contains text, so the job is rebuilding structure.</li>
+          <li><b>Scanned:</b> only pixels. OCR (optical character recognition, software that reads letters from an image) comes first, and it can misread characters.</li>
+          <li><b>Hybrid:</b> an old scan with a hidden OCR text layer of unknown quality, confidently wrong with nothing flagging it.</li>
+        </ul>
+        <ul>
+          <li><b>Check:</b> count extractable characters per page. Zero means a scan, non-words mean a bad hidden layer.</li>
+          <li><b>Our letter</b> is born-digital, so the text exists.</li>
+        </ul>
+        <p class="next">Text is not structure.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Rebuild the structure, above all tables</h2></div>
+      <div class="prose">
+        <p class="lead">A naive extractor reads a table down its columns, losing which number belongs to which name.</p>
+        <p><b>Why:</b> our limits sit in a table, and the pairing was lost before the model saw anything.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">A table read the wrong way</span></div>
+        <svg class="pic" viewBox="0 0 620 230" role="img" aria-label="A two-row table of facility and limit is read down its columns, producing a jumbled text in which overdraft sits next to 5,000,000, so the answer is wrong">
+          <rect class="card" x="20" y="20" width="230" height="110" rx="8"/>
+          <text class="big" x="36" y="44">What a person sees</text>
+          <text class="mono" x="36" y="74">Murabaha line   5,000,000</text>
+          <text class="mono" x="36" y="100">Overdraft          750,000</text>
+          <path class="ink" d="M262,75H340M330,68l10,7l-10,7"/>
+          <text class="lab" x="262" y="62">read by column</text>
+          <rect class="cardbad" x="352" y="20" width="250" height="110" rx="8"/>
+          <text class="big" x="368" y="44">What the text says</text>
+          <text class="mono" x="368" y="74">Murabaha line</text>
+          <text class="mono" x="368" y="94">Overdraft</text>
+          <text class="mono" x="368" y="114">5,000,000   750,000</text>
+          <path class="bad" d="M477,130V168M470,160l7,8l7-8"/>
+          <rect class="cardbad" x="352" y="176" width="250" height="38" rx="8"/>
+          <text class="bad-t" x="368" y="200">Overdraft limit? "5,000,000"</text>
+          <text class="lab" x="20" y="200">Nothing later in the pipeline</text>
+          <text class="lab" x="20" y="218">can restore the lost pairing.</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p>A modern parser works in stages; the one that failed tells you where to look:</p>
+        <ol>
+          <li><b>Find the layout.</b> Label regions: paragraph, table, header, stamp.</li>
+          <li><b>Put regions in reading order.</b> Columns and footnotes break "top to bottom".</li>
+          <li><b>Read each region.</b> Extract or OCR the text; send tables to a table model.</li>
+          <li><b>Write it out</b> as Markdown or JSON, with page numbers.</li>
+          <li><b>Clean up.</b> Remove repeated headers such as "Strictly confidential", which make chunks look alike to search.</li>
+        </ol>
+        <ul>
+          <li><b>The table fix:</b> write each row with its headers, such as "Facility: Overdraft; Limit (AED): 750,000".</li>
+          <li><b>Keep units too:</b> if "AED thousands" in the title is left behind, every number is off by 1,000.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>The hard cases, and choosing a parser</h2></div>
+      <div class="prose">
+        <p class="lead">The hard cases are stamps, mixed Arabic and English, and small OCR errors.</p>
+        <ul>
+          <li><b>Stamps and signatures.</b> A stamp mixes its letters into the paragraph. A signature is not text, but its presence is often the fact you need: store it as metadata.</li>
+          <li><b>Arabic and English together.</b> Right-to-left text can come out reversed, and Arabic-Indic digits (٧٥٠) mix with Western ones (750), so a search for "750,000" misses the amount. Normalise for search; keep the original for display.</li>
+          <li><b>Small OCR errors add up.</b> At a 1% character error rate, a 24-character account number is right only about 79% of the time (0.99<sup>24</sup>).</li>
+        </ul>
+        <p>Three approaches:</p>
+        <ul>
+          <li><b>Text-layer extraction</b> is fast and exact on born-digital files, but fails on scans, tables and some Arabic because it reads only the text layer, not the layout.</li>
+          <li><b>A layout-aware pipeline</b> keeps structure and positions for citations. It chains several models, so early errors cascade.</li>
+          <li><b>A vision-language model reading the page image</b> copes with odd layouts, stamps and mixed scripts, but can skip or invent content and does not guarantee exact digits.</li>
+        </ul>
+        <p>Two rules:</p>
+        <ul>
+          <li><b>Never trust one reading of a high-stakes number:</b> extract it two ways and flag disagreements.</li>
+          <li><b>Keep provenance:</b> store page number and position with every chunk, so a reviewer can check the picture.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Skip parsing: search the page as a picture (ColPali)</h2></div>
+      <div class="prose">
+        <p class="lead">Skip parsing: search the page as a picture instead.</p>
+        <p><b>Why:</b> even a good pipeline can lose a stamp on a skewed scan before you search.</p>
+        <ul>
+          <li><b>ColPali</b> (Faysse et al., ICLR 2025): a vision-language model, PaliGemma-3B, <b>looks at the page as a picture</b>. Each question word finds the part of the page that matches it best.</li>
+        </ul>
+        <ol>
+          <li>Cut the page image into patches.</li>
+          <li>Turn each patch into a vector (128 numbers): about 1,000 per page.</li>
+          <li>Turn each word-piece of the question into a vector too.</li>
+          <li>For each question word, find the single most similar patch.</li>
+          <li>Add up those best matches: the page's score (MaxSim).</li>
+        </ol>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Each question word finds its best patch</span></div>
+        <svg class="pic" viewBox="0 0 620 220" role="img" aria-label="A page drawn as a grid of patches. The words overdraft, limit and stamp each point to their single best matching patch, and the three best matches are added up into the page score">
+          <g class="cell">
+            <rect x="240" y="20" width="40" height="30"/><rect x="280" y="20" width="40" height="30"/><rect x="320" y="20" width="40" height="30"/><rect x="360" y="20" width="40" height="30"/>
+            <rect x="240" y="50" width="40" height="30"/><rect class="hit" x="280" y="50" width="40" height="30"/><rect x="320" y="50" width="40" height="30"/><rect x="360" y="50" width="40" height="30"/>
+            <rect x="240" y="80" width="40" height="30"/><rect x="280" y="80" width="40" height="30"/><rect class="hit" x="320" y="80" width="40" height="30"/><rect x="360" y="80" width="40" height="30"/>
+            <rect x="240" y="110" width="40" height="30"/><rect x="280" y="110" width="40" height="30"/><rect x="320" y="110" width="40" height="30"/><rect class="hit" x="360" y="110" width="40" height="30"/>
+          </g>
+          <text class="big" x="240" y="164">The page, as patches</text>
+          <text class="mono" x="30" y="70">"overdraft"</text><path class="acc" d="M100,66H276"/>
+          <text class="mono" x="30" y="100">"limit"</text><path class="acc" d="M90,96H316"/>
+          <text class="mono" x="30" y="130">"stamp"</text><path class="acc" d="M90,126H356"/>
+          <path class="ink" d="M410,95H452M444,88l8,7l-8,7"/>
+          <rect class="cardacc" x="462" y="60" width="140" height="70" rx="8"/>
+          <text class="acc-t" x="478" y="86">page score</text>
+          <text class="lab" x="478" y="108">sum of 3 best matches</text>
+          <text class="lab" x="30" y="200">Nothing is averaged, so a small stamp can still score fully.</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Why this finds small things:</b> one vector per page is its average meaning, so a stamp covering 3% of the page gets about 3% of the average and is outvoted by pages that talk at length about amounts.</li>
+          <li><b>Late interaction:</b> one vector per patch keeps the detail.</li>
+          <li><b>Reading a score:</b> each best match is at most 1, so a 12-word question scores at most 12. Compare scores only for the same question.</li>
+          <li><b>The cost:</b> a page is about 264 kB against about 2 kB for one vector, roughly 130 times more, because it keeps about 1,000 vectors.</li>
+          <li><b>To shrink it:</b> average neighbouring patches, store smaller numbers, or score only a few hundred cheaply chosen candidates.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Give each chunk its context</h2></div>
+      <div class="prose">
+        <p class="lead">Store a one-sentence context with each chunk.</p>
+        <p><b>Why:</b> the chunk "Overdraft: 750,000" does not say whose facility it is, so it looks like thousands of others.</p>
+        <ul>
+          <li><b>Contextual retrieval</b> (Anthropic, September 2024): an LLM reads the whole document and writes one situating sentence per chunk ("From the Al Noor facility letter, limits table"), stored with it.</li>
+          <li><b>Result:</b> about 49% fewer failed retrievals, about 67% with a reranker (Anthropic's own benchmarks; verify before quoting).</li>
+          <li><b>Check a sample:</b> a wrong sentence becomes a wrong fact in the index.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step6">
+      <div class="part-head"><span class="num">Step 6</span><h2>When it still fails: find the first broken step</h2></div>
+      <div class="prose">
+        <p class="lead">Find the first broken step: everything after it is a consequence.</p>
+        <p><b>Why:</b> a RAG system is a chain, and a better prompt cannot rescue a wrong chunk.</p>
+        <p>With a test set of real questions and known right passages and answers, take each failure in order:</p>
+        <ol>
+          <li><b>Is the answer in the parsed text?</b> If not, parsing failed: page skipped, table scrambled or OCR misread.</li>
+          <li><b>Was the right passage retrieved?</b> Not in the top k means different wording, a badly cut chunk, or an exact term that needs keyword search.</li>
+          <li><b>Was it buried?</b> In the top 20 but not the top 5 is a ranking failure.</li>
+          <li><b>In the context, yet the answer is wrong?</b> Generation failure: the model ignored it, merged it with a look-alike or answered from memory.</li>
+          <li><b>Was the "right" answer right?</b> The gold answer or grader may be wrong; check by hand.</li>
+        </ol>
+        <p>Measure the <b>hit rate</b> (how often the right passage reached the model) and, separately, how often the answer is right when it did.</p>
+        <div class="read-ex">
+          <div><b>Hit rate 60%, correct when found 95%</b><br>The model is fine. Fix parsing and retrieval.</div>
+          <div><b>Hit rate 95%, correct when found 60%</b><br>Retrieval is fine. Fix the prompt, the context or the model.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in five lines</h2></div>
+      <ol class="chain">
+        <li>Find out whether each page has text, pixels or a doubtful hidden layer.</li>
+        <li>Rebuild structure; keep every table row with its headers and units.</li>
+        <li>Cross-check high-stakes numbers; keep page and position for every chunk.</li>
+        <li>For stamps and skewed scans, search page patches (ColPali); add context to chunks.</li>
+        <li>When the answer is wrong, find the first broken step.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>A wrong number in a facility letter</b> is a different fact, not slightly worse text.</li>
+          <li><b>High-stakes figures</b> need a second reading and a link to the source page.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Tuning the model when parsing is broken</div><p>Embeddings and a bigger model change how text is found and read, not how it was extracted. First check the parsed text.</p></li>
+        <li><div class="t">Dropping table headers and units</div><p>"12,430" means nothing without its column name and "AED thousands". Keep them with every row.</p></li>
+        <li><div class="t">Trusting public benchmark scores</div><p>Page-image benchmarks use mostly English and French public documents. Test on 100 to 200 of your own queries, by language and document type.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

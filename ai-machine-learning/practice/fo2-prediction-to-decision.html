@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>From Prediction to Decision: Optimising Under Uncertainty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 3 · Forecasting and optimisation</span>
+    <span>Module FO2 · Optimisation and decisions</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>FO2.6</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>From Prediction to Decision: Optimising Under Uncertainty</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Choose for the whole range, not for the forecast</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Optimising under uncertainty means <b>choosing the plan that does best given the whole range of things that might happen</b>, not the plan that would be best if the forecast were exactly right.</div>
+        <ul>
+          <li><b>Umbrella:</b> a 30% chance of rain still sends most people out with one, because being soaked costs more than carrying it.</li>
+          <li><b>The point:</b> the forecast is the same for everyone. The decision depends on what each mistake costs.</li>
+          <li><b>Our case, in five steps:</b> <b>how many croissants should Shop 3 bake on Thursday?</b> The figure is the map.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Predict, then optimise: the pipeline, and where it goes wrong</span></div>
+        <svg class="pic" viewBox="0 0 620 160" role="img" aria-label="Four boxes in a row: forecast, optimiser, plan, check, with a dashed loop back from check to forecast labelled what actually happened">
+          <text class="acc-t" x="150" y="13" text-anchor="middle">pass on the range</text>
+          <rect class="card" x="10" y="22" width="124" height="70" rx="8"/><text class="big" x="22" y="44">1 Forecast</text><text class="lab" x="22" y="62">a range of</text><text class="lab" x="22" y="80">likely demand</text>
+          <rect class="card" x="167" y="22" width="124" height="70" rx="8"/><text class="big" x="179" y="44">2 Optimiser</text><text class="lab" x="179" y="62">costs, limits,</text><text class="lab" x="179" y="80">best plan</text>
+          <rect class="card" x="324" y="22" width="124" height="70" rx="8"/><text class="big" x="336" y="44">3 Plan</text><text class="lab" x="336" y="62">how much to</text><text class="lab" x="336" y="80">bake and staff</text>
+          <rect class="card" x="481" y="22" width="124" height="70" rx="8"/><text class="big" x="493" y="44">4 Check</text><text class="lab" x="493" y="62">does it make</text><text class="lab" x="493" y="80">sense? Then act</text>
+          <path class="ink" d="M134,57H164M158,52L164,57L158,62"/>
+          <path class="ink" d="M291,57H321M315,52L321,57L315,62"/>
+          <path class="ink" d="M448,57H478M472,52L478,57L472,62"/>
+          <path class="thin" d="M543,92V128H72V96M67,102L72,96L77,102"/>
+          <text class="lab" x="307" y="150" text-anchor="middle">what actually happened: measure the decision, not just the forecast</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Start with the obvious plan: bake the forecast</h2></div>
+      <div class="prose">
+        <p class="lead">Baking the forecast looks obvious, but the two mistakes are not equal.</p>
+        <ul>
+          <li><b>Demand on Thursday:</b> 100, 110, 120, 130 or 140 croissants, with chances of 10%, 20%, 40%, 20% and 10%. The average is 120, so the forecast says 120.</li>
+          <li><b>Costs:</b> a croissant costs SAR 2 to make and sells for SAR 8. Unsold ones are thrown away.</li>
+          <li><b>Mistakes:</b> a lost sale costs SAR 6 of margin and a wasted croissant costs SAR 2.</li>
+        </ul>
+        <p>Bake 120 and profit in each case is:</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Demand</th><th>100</th><th>110</th><th>120</th><th>130</th><th>140</th></tr>
+        <tr><td><b>Chance</b></td><td>10%</td><td>20%</td><td>40%</td><td>20%</td><td>10%</td></tr>
+        <tr><td><b>Profit if we bake 120</b></td><td>SAR 560</td><td>SAR 640</td><td>SAR 720</td><td>SAR 720</td><td>SAR 720</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Average profit:</b> 0.1 × 560 + 0.2 × 640 + 0.4 × 720 + 0.3 × 720 = <b>SAR 688</b>. Is that the best we can do?</li>
+          <li><b>The problem:</b> the single number 120 hides that.</li>
+          <li><b>The fix:</b> give the optimiser the whole range, with the cost of each mistake.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Optimise on the range: the best bake is 130</h2></div>
+      <div class="prose">
+        <p class="lead">Give the optimiser the scenarios with probabilities, and it picks the best average: here, 130.</p>
+        <p>Work out the average profit for each bake quantity as in Step 1. This is <b>stochastic optimisation</b>.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Bake</th><th>Average profit</th><th>Note</th></tr>
+        <tr><td>110</td><td>SAR 652</td><td></td></tr>
+        <tr><td>120</td><td>SAR 688</td><td>the forecast average</td></tr>
+        <tr><td><b>130</b></td><td><b>SAR 692</b></td><td>best plan</td></tr>
+        <tr><td>140</td><td>SAR 680</td><td></td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>The best plan bakes <i>more</i> than the forecast,</b> because a lost sale (SAR 6) costs three times a wasted croissant (SAR 2). A few too many is the smaller mistake.</li>
+          <li><b>A decision can differ from the forecast on purpose.</b></li>
+        </ul>
+        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+          <p><b>Critical ratio</b> = cost of one too few ÷ (cost of one too few + cost of one too many). Bake the smallest quantity whose chance of covering demand reaches that ratio.</p>
+          <p>Croissant: 6 ÷ (6 + 2) = 0.75. Covering demand has a 90% chance at 130 but only 70% at 120, so bake 130. Check: 130 cost SAR 260, and profits across the five demands are 540, 620, 700, 780 and 780, averaging 0.1 × 540 + 0.2 × 620 + 0.4 × 700 + 0.3 × 780 = SAR 692. <a href="fo1-forecasting-in-practice.html">FO1.6</a> has the single-product version.</p>
+        </div></details>
+        <p class="next">Is "bake above the forecast" a general rule? No, as the next step shows.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Flip the costs and the decision flips</h2></div>
+      <div class="prose">
+        <p class="lead">Flip the costs and the decision flips.</p>
+        <ul>
+          <li><b>Custard cake:</b> SAR 22 to make, sells for SAR 30. Demand is 28, 34, 40, 46 or 52, with the same chances (average 40).</li>
+          <li><b>Mistakes:</b> a lost sale costs SAR 8 but a wasted cake costs SAR 22.</li>
+          <li><b>Critical ratio:</b> 8 ÷ 30 = 0.27, so the best plan bakes <i>fewer</i> than the forecast.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Custard cakes baked</th><th>Average profit</th><th>Note</th></tr>
+        <tr><td>34</td><td><b>SAR 254</b></td><td>best plan</td></tr>
+        <tr><td>40</td><td>SAR 248</td><td>the forecast average</td></tr>
+        <tr><td>46</td><td>SAR 170</td><td></td></tr>
+      </table></div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Same shape of uncertainty, opposite decisions</span></div>
+        <svg class="pic" viewBox="0 0 620 180" role="img" aria-label="Two bell curves of demand. For croissants the bake quantity of 130 sits right of the forecast of 120. For custard cakes the bake quantity of 34 sits left of the forecast of 40.">
+          <path class="ink" d="M10,130C70,130 100,50 155,50C210,50 240,130 300,130"/>
+          <path class="thin" d="M155,38V130"/><path class="acc" d="M203,38V130"/>
+          <text class="lab" x="151" y="32" text-anchor="end">forecast 120</text><text class="acc-t" x="209" y="32">bake 130</text>
+          <text class="big" x="10" y="14">Croissant</text>
+          <text class="lab" x="155" y="150" text-anchor="middle">lost sale SAR 6, waste SAR 2</text><text class="acc-t" x="155" y="168" text-anchor="middle">so bake above the forecast</text>
+          <path class="ink" d="M330,130C390,130 420,50 475,50C530,50 560,130 620,130"/>
+          <path class="thin" d="M475,38V130"/><path class="acc" d="M427,38V130"/>
+          <text class="acc-t" x="421" y="32" text-anchor="end">bake 34</text><text class="lab" x="481" y="32">forecast 40</text>
+          <text class="big" x="330" y="14">Custard cake</text>
+          <text class="lab" x="475" y="150" text-anchor="middle">lost sale SAR 8, waste SAR 22</text><text class="acc-t" x="475" y="168" text-anchor="middle">so bake below the forecast</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>A deliberately high forecast</b> can give better decisions than an unbiased one, so "fixing" that bias would hurt.</li>
+          <li><b>Judge a forecast by the decisions it leads to,</b> not only by MAE or MAPE (see <a href="f7-forecast-and-regression-metrics-mae.html">forecast metrics</a>).</li>
+        </ul>
+        <p class="next">Step 2 trusted the chances. What if they are shaky?</p>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>When the chances are shaky: plan for a bad day</h2></div>
+      <div class="prose">
+        <p class="lead">Robust optimisation picks the plan that holds up in the bad scenarios.</p>
+        <p><b>Cost:</b> it may give up some average profit. Compare three croissant plans.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Plan</th><th>Average profit</th><th>Profit on the worst day (demand 100)</th></tr>
+        <tr><td>Bake 100</td><td>SAR 600</td><td>SAR 600</td></tr>
+        <tr><td>Bake 120 (the forecast)</td><td>SAR 688</td><td>SAR 560</td></tr>
+        <tr><td>Bake 130 (best average)</td><td>SAR 692</td><td>SAR 540</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Baking 100</b> never wastes anything, so it earns SAR 600 whatever happens, but it gives up SAR 92 on average.</li>
+          <li><b>When to use it:</b> when one bad outcome is very costly or the probabilities cannot be trusted. Otherwise the average-based plan wins.</li>
+          <li><b>The top of an optimum is flat:</b> 120, 130 and 140 are within SAR 12 of each other. Choose a plan that is good in every plausible world rather than perfect in one.</li>
+        </ul>
+        <p class="next">A plan can look right and be wrong: a missing limit, a bad input. Check it, then score it.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Check the plan, then score the decision</h2></div>
+      <div class="prose">
+        <p class="lead">Check the plan five ways, then score the decision.</p>
+        <ul>
+          <li><b>Re-add the limits by hand.</b> A limit missing from the model gives a perfect-looking, impossible plan.</li>
+          <li><b>Replay the past.</b> Run the method on the last eight weeks and compare its result with what was done, using actual demand.</li>
+          <li><b>Nudge the inputs</b> by 10%. A plan that changes wildly needs a hedge, because it is leaning on one estimate.</li>
+          <li><b>Compare with a simple rule</b> and with last month's real plan. If the optimiser cannot beat the rule by a margin that matters, use the rule.</li>
+          <li><b>Score the decision,</b> not only the forecast: did we lose less money than before? (The dashed loop in the figure.)</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole build in five lines</h2></div>
+      <ol class="chain">
+        <li>Name the decision and put a price on each kind of mistake.</li>
+        <li>Give the optimiser the range of demand, not one number.</li>
+        <li>The best plan leans towards the cheaper mistake: above the forecast for croissants, below for custard cakes.</li>
+        <li>If the chances are shaky, favour a plan that holds up on a bad day.</li>
+        <li>Check the plan, then score the decision.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="values">How to read a plan</h3>
+      </div>
+      <div class="read-ex">
+        <div><b>Bake 130, forecast 120</b><br>Not a bug and not bias to remove: a lost croissant costs three times a wasted one. If someone "corrects" the gap, ask what the costs are first.</div>
+        <div><b>Expected profit SAR 692</b><br>An average over the inputs the optimiser was given, not a promise. If the inputs were optimistic, the plan usually lands below it.</div>
+        <div><b>The plan puts nearly everything in one place</b><br>Suspect the input, not the world. Optimisers lean on whichever estimate happens to be too high, so the winner's estimate is often the most optimistic one.</div>
+        <div><b>A small input change flips the plan, but profit barely moves</b><br>Many plans are almost equally good (the flat top, Step 4). Pick the most robust and simplest.</div>
+      </div>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="price">Price decisions, with care</h3>
+        <ul>
+          <li><b>Same pattern</b> turns a demand prediction into a price.</li>
+          <li><b>Elasticity:</b> how much sales fall when price rises. -2 means a 1% rise loses about 2% of sales.</li>
+          <li><b>The test:</b> the shop tested four croissant prices for two weeks each (cost SAR 2).</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Price</th><th>Sales per day</th><th>Elasticity from the step before</th><th>Daily profit</th></tr>
+        <tr><td>SAR 6</td><td>150</td><td></td><td>SAR 600</td></tr>
+        <tr><td>SAR 7</td><td>140</td><td>-0.4</td><td>SAR 700</td></tr>
+        <tr><td><b>SAR 8</b></td><td>120</td><td>-1.0</td><td><b>SAR 720</b></td></tr>
+        <tr><td>SAR 9</td><td>90</td><td>-2.0</td><td>SAR 630</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Reading it:</b> below SAR 8 customers barely react, so a rise pays. Above it they react strongly, so it does not.</li>
+          <li><b>Noise:</b> SAR 7 is only SAR 20 below the peak, and weather, Eid and a competitor's offer are mixed into each two-week run. Treat SAR 8 as "about right".</li>
+          <li><b>Stay inside the tested range.</b> A recommendation of SAR 11 is extrapolation, and the optimiser always pushes towards the edge of what it knows.</li>
+          <li><b>Also</b> check consumer-protection and pricing rules, and test small and live first.</li>
+        </ul>
+        <h3 class="sub" id="when">When to use it</h3>
+        <ul>
+          <li><b>Plug in the average</b> when mistakes cost about the same either way, because then the middle of the range is the right target.</li>
+          <li><b>Use scenarios (stochastic)</b> when costs are lopsided, as with spoilage or stock-outs, and you trust the forecast range.</li>
+          <li><b>Use a bad-case (robust) plan</b> when one outcome is very costly or the probabilities are shaky.</li>
+          <li><b>Use a simple rule</b> ("forecast plus a buffer") when the optimiser's gain is smaller than the noise in its inputs, because the gain is then imaginary.</li>
+          <li><b>Also</b> when the decision repeats thousands of times with tiny stakes, when nobody trusts the plan (an overridden plan is worth nothing), or when you do not know the costs of being wrong.</li>
+          <li><b>Optimisers shine</b> with shared limits (oven hours, budget, staff) and many linked decisions, such as <a href="fo2-linear-programming.html">linear programming</a> with a range as input.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>The same pattern</b> sets ATM cash loads (idle cash costs funding, running out costs customers), contact-centre staffing, liquidity buffers and campaign budgets.</li>
+          <li><b>The costs of being short and long differ,</b> so the best plan is rarely the middle of the forecast.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Judging only by forecast accuracy</div><p>The forecast with the lowest MAE ignores that one error costs more than the other. Compare decision cost, such as waste plus lost sales, before and after.</p></li>
+        <li><div class="t">Removing a deliberate bias</div><p>Baking above or below the forecast average is correct when costs are lopsided. Write the costs down so nobody "fixes" it.</p></li>
+        <li><div class="t">Trusting the optimiser's promised profit</div><p>It optimises the inputs, including their errors. Replay history, nudge the inputs, and quote a range.</p></li>
+        <li><div class="t">Extrapolating price or spend response</div><p>Recommendations far outside past prices rest on no evidence. Stay in range and test small.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Likelihood and Entropy: The Maths Behind Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); }
+  .pic .bar { fill: var(--accent); fill-opacity: .75; }
+  .pic .gap { fill: var(--warn); fill-opacity: .5; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 1 · Foundations: maths, statistics and data</span>
+    <span>Module F1 · Maths as pictures</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>F1.4</span>
+        <span>About 5 minutes</span>
+      </div>
+      <h1>Likelihood and Entropy: The Maths Behind Training</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Training is hunting for the least surprising setting</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Likelihood is <b>how probable your data would be, if a particular setting were true</b>. Training a model means picking the setting that makes the data you saw least surprising.</div>
+        <ul>
+          <li><b>Our case:</b> a coin tossed 10 times that lands heads 8 times.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Try a setting, ask how likely the data is</h2></div>
+      <div class="prose">
+        <p class="lead">Guess a heads rate, then ask how likely the data is.</p>
+        <p><b>Example:</b> is the coin fair? "If this were the rate, how likely is 8 heads in 10?"</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">8 heads in 10: how likely under each rate?</span></div>
+        <svg class="pic" viewBox="0 0 600 220" role="img" aria-label="A hill-shaped curve peaking at a heads rate of 0.8, with the fair-coin rate of 0.5 much lower">
+          <path class="ink" d="M60,170H540"/>
+          <path class="acc" d="M60.0,170.0L64.8,170.0L69.6,170.0L74.4,170.0L79.2,170.0L84.0,170.0L88.8,170.0L93.6,170.0L98.4,170.0L103.2,170.0L108.0,170.0L112.8,170.0L117.6,170.0L122.4,170.0L127.2,170.0L132.0,170.0L136.8,170.0L141.6,170.0L146.4,170.0L151.2,170.0L156.0,170.0L160.8,170.0L165.6,169.9L170.4,169.9L175.2,169.9L180.0,169.8L184.8,169.8L189.6,169.7L194.4,169.6L199.2,169.5L204.0,169.3L208.8,169.1L213.6,168.9L218.4,168.7L223.2,168.4L228.0,168.0L232.8,167.6L237.6,167.1L242.4,166.5L247.2,165.8L252.0,165.0L256.8,164.1L261.6,163.1L266.4,162.0L271.2,160.7L276.0,159.3L280.8,157.7L285.6,155.9L290.4,153.9L295.2,151.8L300.0,149.4L304.8,146.8L309.6,144.0L314.4,141.0L319.2,137.7L324.0,134.2L328.8,130.5L333.6,126.5L338.4,122.3L343.2,117.9L348.0,113.3L352.8,108.5L357.6,103.5L362.4,98.3L367.2,93.1L372.0,87.7L376.8,82.2L381.6,76.7L386.4,71.3L391.2,65.8L396.0,60.6L400.8,55.4L405.6,50.6L410.4,46.0L415.2,41.8L420.0,38.0L424.8,34.8L429.6,32.1L434.4,30.1L439.2,28.9L444.0,28.4L448.8,28.9L453.6,30.3L458.4,32.7L463.2,36.1L468.0,40.7L472.8,46.3L477.6,53.0L482.4,60.8L487.2,69.5L492.0,79.2L496.8,89.7L501.6,100.7L506.4,112.2L511.2,123.7L516.0,135.0L520.8,145.7L525.6,155.1L530.4,162.8L535.2,168.1L540.0,170.0"/>
+          <path class="thin" d="M300.0,149.4V170M444.0,28.4V170"/>
+          <circle class="d-ink" cx="300.0" cy="149.4" r="5"/><circle class="d-acc" cx="444.0" cy="28.4" r="5"/>
+          <text class="lab" x="240.0" y="139.4">fair coin: 0.04</text>
+          <text class="acc-t" x="334.0" y="18.4">best guess 0.8: 0.30</text>
+          <text class="lab" x="52" y="190">0</text><text class="lab" x="297.0" y="190">0.5</text><text class="lab" x="435.0" y="190">0.8</text><text class="lab" x="534" y="190">1</text>
+          <text class="lab" x="200" y="212">guessed heads rate</text>
+          <text class="lab" x="62" y="22">chance of seeing 8 of 10</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Maximum likelihood estimate (MLE):</b> the tallest point, 0.8. It is the observed share, about seven times better than a fair coin.</li>
+          <li><b>Likelihood is not probability.</b> Probability fixes the setting and asks about the data. Likelihood fixes the data and asks which setting fits.</li>
+          <li><b>The curve does not add up to 1,</b> so it is not a chance a setting is true.</li>
+        </ul>
+        <p class="next">Real models have thousands of examples, and likelihood multiplies one chance per example.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>The fix: take the log. That gives the loss</h2></div>
+      <div class="prose">
+        <p class="lead">Take the log, then flip the sign. That is the loss.</p>
+        <p><b>Example:</b> for this exact order of tosses, a 0.8 rate gives each head 0.8 and each tail 0.2: 0.8<sup>8</sup> × 0.2<sup>2</sup> = 0.0067.</p>
+        <p><b>Why:</b> over thousands of examples such a product is too tiny for a computer to hold.</p>
+        <ul>
+          <li><b>Log:</b> turns a product into a sum.</li>
+          <li><b>Minus sign:</b> makes "good" mean "low".</li>
+          <li><b>Surprise</b> of a toss: minus the log of the chance the model gave what happened. A head under 0.8 costs 0.32 bits, a tail 2.32.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Heads rate</th><th>Chance of this sequence</th><th>Total surprise</th></tr>
+        <tr><td>0.5</td><td>0.00098</td><td>10.0 bits</td></tr>
+        <tr><td>0.8</td><td>0.0067</td><td>7.2 bits</td></tr>
+        <tr><td>0.99</td><td>0.000092</td><td>13.4 bits</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <div class="callout key"><span class="k">In one sentence</span>The <b>negative log-likelihood</b> is a loss: <b>the surprise your model felt at each example, added up</b>. Training is making it small.</div>
+        <ul>
+          <li><b>The log never reorders settings,</b> so the lowest total is still at 0.8.</li>
+          <li><b>The 0.99 model is worst:</b> each tail costs 6.64 bits.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>How low can the loss go? Entropy, cross-entropy and KL</h2></div>
+      <div class="prose">
+        <p class="lead">Split the loss into noise (entropy) and the model's fault (KL).</p>
+        <p><b>Method:</b> treat the coin's real split as 80/20 and divide each total by 10.</p>
+        <ul>
+          <li><b>Cross-entropy:</b> the average surprise per toss, the usual training loss.</li>
+          <li><b>Entropy:</b> the floor. No model can go below 0.72, because the coin itself is random. It is the average surprise when the model is exactly right. A certain outcome has 0; a fair coin 1 bit, the most.</li>
+          <li><b>KL divergence:</b> the gap above the floor: the price of wrong chances.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Three models of one 80/20 coin</span></div>
+        <svg class="pic" viewBox="0 0 600 200" role="img" aria-label="Bars of average surprise per toss: model 80/20 is 0.72 bits, all unavoidable; model 50/50 is 1.00 bits, with 0.28 of KL; model 99/1 is 1.34 bits, with 0.62 of KL">
+          <text class="lab" x="20" y="40">Model says 80/20</text>
+          <rect class="bar" x="170" y="24" width="173.3" height="26"/>
+          <text class="lab" x="351" y="42">0.72 bits (KL 0)</text>
+          <text class="lab" x="20" y="100">Model says 50/50</text>
+          <rect class="bar" x="170" y="84" width="173.3" height="26"/><rect class="gap" x="343.3" y="84" width="66.7" height="26"/>
+          <text class="lab" x="418" y="102">1.00 bits (KL 0.28)</text>
+          <text class="lab" x="20" y="160">Model says 99/1</text>
+          <rect class="bar" x="170" y="144" width="173.3" height="26"/><rect class="gap" x="343.3" y="144" width="148.4" height="26"/>
+          <text class="lab" x="500" y="162">1.34 bits</text><text class="mut" x="500" y="178">(KL 0.62)</text>
+          <text class="mut" x="170" y="194">blue: unavoidable noise (entropy) · orange: the model's fault (KL)</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p><b>Same job:</b> minimising cross-entropy or KL, because the truth fixes the entropy part.</p>
+        <details class="reveal"><summary>Show the formulas</summary><div class="ans">
+          <p><b>Surprise</b> of an outcome with chance p = −log p. <b>Entropy</b> = the average surprise = −Σ p log p.</p>
+          <p><b>Cross-entropy</b> = −Σ p log q, where p is the truth and q the model. <b>KL</b> = cross-entropy − entropy.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>The same recipe for other outcomes: familiar losses</h2></div>
+      <div class="prose">
+        <p class="lead">Assume another kind of noise and a familiar loss falls out.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>If the outcome is…</th><th>The loss is</th><th>Used for</th></tr>
+        <tr><td>A number, bell-curve noise</td><td><b>Squared error</b></td><td>House prices</td></tr>
+        <tr><td>Yes or no</td><td><b>Log loss</b></td><td>Fraud, default models</td></tr>
+        <tr><td>Many categories</td><td><b>Cross-entropy</b></td><td>Language models</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Squared error:</b> a bell curve gives it because its log is a squared distance.</li>
+          <li><b>Choosing a loss</b> is choosing a belief about the noise.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+      <ol class="chain">
+        <li>Likelihood: how probable the data is under a setting. The best is the MLE.</li>
+        <li>Chances multiply to nothing, so take the negative log: the loss.</li>
+        <li>Average surprise is cross-entropy; the floor is entropy; the excess is KL.</li>
+        <li>Each belief about noise gives a familiar loss.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="how">How to read the numbers</h3>
+        <ul>
+          <li><b>One confident miss</b> can dominate, because surprise grows without limit as the chance nears 0 (the 99/1 model). Check the worst losses.</li>
+        </ul>
+        <h3 class="sub" id="when">When to use it</h3>
+        <ul>
+          <li><b>MLE:</b> fits a model's settings.</li>
+          <li><b>Cross-entropy:</b> trains and scores classifiers and language models, because it rewards honest chances.</li>
+          <li><b>KL:</b> measures drift between two distributions.</li>
+          <li><b>Weak on small samples.</b> The MLE trusts only the data (Step 1), so 0 faulty bulbs in 15 gives a 0% fault rate. A prior belief pulls it back.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Default models</b> are trained on log loss.</li>
+          <li><b>The population stability index</b> (a drift check on applicants) adds up KL divergence in both directions.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Reading likelihood as the chance a setting is true</div><p>The curve does not add up to 1; only ratios mean anything.</p></li>
+        <li><div class="t">Clipping probabilities to tidy log loss</div><p>The huge surprises are confident misses. Clipping hides them.</p></li>
+        <li><div class="t">Mixing up units and directions</div><p>Bits use log base 2, nats (what training code reports) the natural log: bits × 0.693 = nats.</p><p>KL changes if you swap truth and model, because it averages over whichever you call the truth.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

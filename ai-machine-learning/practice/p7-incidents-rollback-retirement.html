@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Model Incidents, Rollback and Retirement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .band { fill: var(--accent); fill-opacity: .14; }
+  .pic .badl { stroke: var(--bad); stroke-width: 2.4; fill: none; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 7 · Production, security and governance</span>
+    <span>Module P7 · Governance, validation and monitoring in practice</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>P7.7</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>Model Incidents, Rollback and Retirement</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>A fire drill for live models</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>A model incident is <b>any moment a live model behaves outside what was approved and could harm customers or the bank</b>, and incident management is the pre-agreed routine for stopping the harm, telling the right people, fixing the cause and learning from it.</div>
+        <ul>
+          <li><b>Like a fire drill:</b> exits and authority are settled in advance, so the first minutes go on acting, not arguing.</li>
+          <li><b>Our incident, in six stages:</b> at 01:00 the bank's card-fraud model (high materiality) starts blocking 3.1% of card payments instead of the usual 0.4%.</li>
+          <li><b>The harm:</b> genuine customers abroad and online are being declined.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Detect: someone must notice</h2></div>
+      <div class="prose">
+        <p class="lead">Monitoring with a threshold must notice the fault before angry customers do.</p>
+        <p><b>Why:</b> nothing has crashed. A model can be "up" and still be wrong, so no IT alarm fires.</p>
+        <p><b>The fix:</b> monitoring with a threshold (see <a href="p7-designing-monitoring.html">Designing Model Monitoring</a>). Here, an alert if the block rate passes 1%.</p>
+        <ul>
+          <li><b>01:00:</b> the block rate jumps to 3.1%.</li>
+          <li><b>01:20:</b> the alert fires. A signal, not yet an incident.</li>
+          <li><b>01:30:</b> the on-call model owner confirms the rise is real and not a dashboard glitch. Now it is an incident.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Contain: stop the harm before finding the cause</h2></div>
+      <div class="prose">
+        <p class="lead">Contain first and diagnose afterwards, using a response agreed in advance.</p>
+        <p><b>Why:</b> every minute of investigating is another minute of declined customers.</p>
+        <ul>
+          <li><b>Fallback:</b> what the bank does while the model is off. For the chatbot, route the topic to a human agent.</li>
+          <li><b>Lighter options first:</b> watch closely, or widen human review.</li>
+        </ul>
+        <p><b>Options for fraud, beyond those:</b></p>
+        <ul>
+          <li><b>Roll back</b> if a recent change caused it and the old version works. It loses the improvement.</li>
+          <li><b>Fallback rules</b> if the model cannot be trusted now. They catch less fraud and need more manual work.</li>
+          <li><b>Kill switch</b> if harm is serious and no fallback is safe. Humans take over, so there is a service gap.</li>
+        </ul>
+        <p><b>Two things make a fallback usable at 01:30:</b></p>
+        <ul>
+          <li><b>Test it:</b> one nobody has run is a hope, so rehearse it each quarter.</li>
+          <li><b>Pre-authorise it:</b> name who may flip the switch without asking, so no committee is needed at night.</li>
+          <li><b>Here:</b> the on-call owner flips it at 01:40 and the fallback rules are live at 01:50.</li>
+        </ul>
+      </div>
+<figure class="figure">
+        <div class="fig-head"><span class="fig-title">The fraud incident on a timeline: the harm lasts until containment</span></div>
+        <svg class="pic" viewBox="0 0 620 236" role="img" aria-label="Line chart of the share of card payments blocked. It sits at 0.4% until 01:00, jumps to 3.1% until the fallback goes live at 01:50, then returns to 0.4%. An alert at 01:20 crosses the 1% threshold.">
+          <rect class="band" x="200" y="62" width="217" height="108"/>
+          <path class="ink" d="M70,170H590M70,30V170"/>
+          <path class="thin" d="M70,135H590"/>
+          <path class="thin" d="M287,30V170M417,30V170"/>
+          <path class="badl" d="M70,156H200V62H417V156H590"/>
+          <text class="lab" x="62" y="174" text-anchor="end">0%</text>
+          <text class="lab" x="62" y="104" text-anchor="end">2%</text>
+          <text class="lab" x="62" y="34" text-anchor="end">4%</text>
+          <text class="lab" x="76" y="148">normal: 0.4%</text>
+          <text class="lab" x="194" y="52" text-anchor="end">jump at 01:00</text>
+          <text class="bad-t" x="352" y="96" text-anchor="middle">3.1% blocked</text>
+          <text class="lab" x="590" y="128" text-anchor="end">alert threshold 1%</text>
+          <text class="acc-t" x="287" y="22" text-anchor="middle">01:20 alert</text>
+          <text class="acc-t" x="417" y="22" text-anchor="middle">01:50 contained</text>
+          <text class="lab" x="70" y="192">00:30</text>
+          <text class="lab" x="200" y="192" text-anchor="middle">01:00</text>
+          <text class="lab" x="330" y="192" text-anchor="middle">01:30</text>
+          <text class="lab" x="460" y="192" text-anchor="middle">02:00</text>
+          <text class="lab" x="590" y="192" text-anchor="end">02:30</text>
+          <path class="acc" d="M200,204H287M287,204H417"/>
+          <text class="lab" x="243" y="224" text-anchor="middle">detect: 20 min</text>
+          <text class="lab" x="352" y="224" text-anchor="middle">contain: 30 min</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Time to detect</b> (01:00 to 01:20): 20 minutes.</li>
+          <li><b>Time to contain</b> (01:20 to 01:50): 30 minutes.</li>
+          <li><b>Harm lasted 50 minutes,</b> and every extra minute adds customers.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Communicate: size it and tell the right people</h2></div>
+      <div class="prose">
+        <p class="lead">Size the harm, then tell the right people at the right speed.</p>
+        <ul>
+          <li><b>Extra customers affected:</b> payments in the window times the extra block rate.</li>
+          <li><b>Our numbers:</b> at about 4,000 payments an hour overnight, 50 minutes is about 3,333 payments. 3,333 × (0.031 − 0.004) ≈ 90 genuine customers.</li>
+          <li><b>If unnoticed until 07:00,</b> it would be about 650.</li>
+          <li><b>Severity</b> follows from that. It sets how fast people respond and how high it escalates. These levels are illustrative.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Level</th><th>Example</th><th>Response</th></tr>
+        <tr><td><b>Sev 1</b></td><td>The same fault at the midday peak, declining hundreds of genuine payments an hour, or harm with no safe fallback</td><td>Minutes, any hour. Senior executives told.</td></tr>
+        <tr><td><b>Sev 2</b></td><td>The 01:00 fault (about 90 customers). The chatbot quoting a SAR 15 transfer fee that is now SAR 25, to about 190 customers</td><td>Same day. Owner and risk team involved.</td></tr>
+        <tr><td><b>Sev 3</b></td><td>Input drift amber for two weeks, no harm seen</td><td>Fix within an agreed time.</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Same fault, two levels:</b> Sev 2 at 01:00 and Sev 1 at midday, because more customers are hit each minute. Severity follows exposure, not cause.</li>
+          <li><b>Tell:</b> fraud operations, the contact centre, model risk and the owner's manager.</li>
+          <li><b>Update hourly,</b> even if it says "no change".</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Fix: find the cause and restore safely</h2></div>
+      <div class="prose">
+        <p class="lead">Find the cause, then restore through an approved route, not a rushed fix.</p>
+        <ul>
+          <li><b>The cause:</b> the data team changed a merchant feed at 00:55, and <i>merchant country</i> began arriving empty. The model read an empty country as unusual.</li>
+          <li><b>The repair:</b> fix the feed, replay a day of payments, and confirm scores look normal before moving back to the model.</li>
+          <li><b>The danger:</b> a rushed fix can cause the second incident. Rolling back to an approved version is usually pre-authorised; a <i>new</i> fix needs emergency approval and a full review afterwards.</li>
+        </ul>
+        <p><b>Many incidents start with a change.</b> Match the route to how far the change can move the model:</p>
+        <ul>
+          <li><b>Threshold tweak within its approved range:</b> a log and sign-off.</li>
+          <li><b>Retrain or new vendor LLM version:</b> re-validation in proportion to risk, and regression tests, because behaviour may differ from what was approved.</li>
+          <li><b>A new use:</b> a new model.</li>
+          <li><b>Upstream change, like this feed:</b> notice to the model owner before release. That was missing.</li>
+          <li><b>Vendor models are the trap:</b> the vendor can change a model behind the same name. Pin the version where possible, and rerun your tests on any change.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Learn: a blameless review with owned actions</h2></div>
+      <div class="prose">
+        <p class="lead">Within a week, review "what let this happen?", not "who did it?".</p>
+        <ul>
+          <li><b>Why:</b> if the story ends at the fix, the next feed change repeats it.</li>
+          <li><b>No blame:</b> blame teaches people to hide problems, which become the next incident.</li>
+          <li><b>Our review</b> might end with these actions:</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Action</th><th>Owner</th><th>Due</th></tr>
+        <tr><td>Alert when the share of empty <i>merchant country</i> values rises above 5%</td><td>Data engineering lead</td><td>14 days</td></tr>
+        <tr><td>Feed changes need a model-impact notice to the model owner before release</td><td>Change manager</td><td>30 days</td></tr>
+        <tr><td>Rehearse the fallback switch each quarter and record the time</td><td>Fraud model owner</td><td>First drill next month</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>"Be more careful"</b> would change nothing.</li>
+          <li><b>A good action</b> is specific, has an owner and a date, and changes a system or a rule.</li>
+          <li><b>Keep the incident log</b> (timeline, severity, decisions, customers affected, actions). It is the evidence audit asks for (see <a href="p7-audit-ready-evidence.html">Audit-Ready Evidence</a>).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step6">
+      <div class="part-head"><span class="num">Step 6</span><h2>Retire: end the model's life in a controlled way</h2></div>
+      <div class="prose">
+        <p class="lead">Retire a model as a controlled change, not by switching it off.</p>
+        <ul>
+          <li><b>When:</b> a model is replaced, cannot be repaired, or its vendor withdraws it.</li>
+          <li><b>Why:</b> simply switching it off leaves a forgotten "zombie" that still costs money and turns up in audits, with records lost.</li>
+        </ul>
+        <ol>
+          <li><b>Approve:</b> the committee records the retirement and reason.</li>
+          <li><b>Find consumers:</b> list every system, report and person using the scores.</li>
+          <li><b>Switch off:</b> remove serving, jobs, access keys and compute.</li>
+          <li><b>Archive:</b> keep the final version, documents, validation reports, approvals, monitoring history and decision logs for as long as retention policy and regulators require. A retired model can be asked about years later.</li>
+          <li><b>Update the inventory:</b> status "retired", date, and where the records are.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The routine in six lines</h2></div>
+      <ol class="chain">
+        <li>An alert fires; a person confirms it matters. Now it is an incident.</li>
+        <li>Contain first, with a rehearsed, pre-authorised fallback.</li>
+        <li>Size the harm, set the severity, and tell the right people.</li>
+        <li>Find the cause, and restore through an approved route.</li>
+        <li>Review without blame, with dated actions.</li>
+        <li>Retire deliberately, and keep the archive.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">Strengths and limits</h3>
+        <ul>
+          <li><b>Strong at</b> cutting harm and ending arguments about who decides, because authority and fallback are agreed beforehand.</li>
+          <li><b>Weak at</b> undoing what happened: blocked payments stay declined and wrong answers have been read. Keep a list of what the bad version decided, so each customer can be put right.</li>
+          <li>A chatbot error found by complaints after four days means monitoring missed it. That gap is the real finding.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Treat it like any operational-risk event:</b> log it in the bank's incident system and involve operational risk and compliance.</li>
+          <li><b>The regulator:</b> they decide whether and when to tell it, using the current SAMA and CBUAE text.</li>
+          <li><b>Customers who paid more than they were told</b> may be owed the difference: up to about SAR 1,900 here, SAR 10 on each of about 190 chats.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">A fallback that has never been run</div><p>On paper it works, but then the old version will not install or nobody has the access to switch. Rehearse and time it every quarter.</p></li>
+        <li><div class="t">Diagnosing before containing</div><p>The team investigates for two hours while customers are still declined, because each minute adds more harm. Stop the harm first, then find the cause.</p></li>
+        <li><div class="t">An emergency fix pushed live untested</div><p>A rushed patch is itself an unreviewed change, so it can cause the second incident. Roll back to an approved version if you can.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evaluation, Validation and Reliability · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Evaluation, Validation and Reliability</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-9">6.1 Accuracy, Precision, Recall, F1, and related metrics</a></li><li><a href="#section-29">6.2 AUROC and AUPRC, threshold selection</a></li><li><a href="#section-46">6.3 Cost-based threshold optimization</a></li><li><a href="#section-77">6.4 MAE, MSE, RMSE, R²</a></li><li><a href="#section-91">6.5 MAPE and SMAPE</a></li><li><a href="#section-100">6.6 Quantile loss and pinball loss</a></li><li><a href="#section-107">6.7 Precision@K, Recall@K, Hit rate</a></li><li><a href="#section-115">6.8 MAP and MRR</a></li><li><a href="#section-124">6.9 NDCG</a></li><li><a href="#section-165">6.10 Coverage and diversity</a></li><li><a href="#section-174">6.11 Reliability diagrams, ECE, MCE</a></li><li><a href="#section-187">6.12 Brier score and decomposition</a></li><li><a href="#section-196">6.13 Temperature scaling, Platt scaling, isotonic regression</a></li><li><a href="#section-247">6.14 Calibration under distribution shift</a></li><li><a href="#section-257">6.15 Aleatoric vs. epistemic uncertainty</a></li><li><a href="#section-267">6.16 MC Dropout and predictive intervals</a></li><li><a href="#section-275">6.17 Deep ensembles</a></li><li><a href="#section-285">6.18 Bayesian neural networks</a></li><li><a href="#section-293">6.19 Conformal prediction</a></li><li><a href="#section-347">6.20 Selective prediction and abstention</a></li><li><a href="#section-356">6.21 Bootstrap confidence intervals and repeated cross-validation</a></li><li><a href="#section-384">6.22 DeLong test and McNemar&#39;s test for model comparison</a></li><li><a href="#section-393">6.23 Multiple-comparison correction</a></li><li><a href="#section-403">6.24 Decision curve analysis and net benefit</a></li><li><a href="#section-412">6.25 Stress testing and sensitivity analysis</a></li><li><a href="#section-420">6.26 Subgroup and slice-based evaluation</a></li><li><a href="#section-431">6.27 Adversarial evaluation</a></li><li><a href="#section-439">6.28 Out-of-distribution detection</a></li><li><a href="#section-447">6.29 Backtesting and temporal generalization</a></li><li><a href="#section-457">6.30 External validation</a></li><li><a href="#section-467">6.31 Latency and throughput</a></li><li><a href="#section-478">6.32 Memory usage and GPU utilization</a></li><li><a href="#section-488">6.33 Cost considerations</a></li><li><a href="#section-499">6.34 Online vs. offline evaluation and metric gaps</a></li><li><a href="#section-507">6.35 A/B testing and interleaving experiments</a></li><li><a href="#section-515">6.36 Guardrail metrics</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Prerequisites:</strong> Chapters 1-5: decision costs, sampling, probability, calibration concepts, leakage-free validation, and supervised modeling.</p>
+<p><strong>Competence:</strong> Construct a task-specific evaluation, select thresholds with costs and capacity, compare models using paired evidence, diagnose calibration and shift, quantify uncertainty without overstating guarantees, and evaluate the entire production workflow.</p>
+<p><strong>Why this matters:</strong> Evaluation is the bridge between a fitted function and a justified decision. A high benchmark score is insufficient when the threshold is wrong, labels are delayed, subgroups fail, uncertainty is misinterpreted, or operational capacity is exceeded.</p>
+<h2 id="section-9">6.1 Accuracy, Precision, Recall, F1, and related metrics</h2>
+<p>A confusion matrix counts true positives TP, false positives FP, true negatives TN, and false negatives FN at one threshold.</p>
+<ul>
+<li>Accuracy is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>T</mi><mi>P</mi><mo>+</mo><mi>T</mi><mi>N</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">(TP+TN)/N</annotation></semantics></math></span>, precision is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>P</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">TP/(TP+FP)</annotation></semantics></math></span>, recall is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>P</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">TP/(TP+FN)</annotation></semantics></math></span>, specificity is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>N</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>T</mi><mi>N</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">TN/(TN+FP)</annotation></semantics></math></span>, and F1 is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>T</mi><mi>P</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2TP/(2TP+FP+FN)</annotation></semantics></math></span>.</li>
+<li>Balanced accuracy averages recall and specificity in binary classification.</li>
+<li>State a policy for undefined denominators: if no alerts occur, precision is not evidence of excellent performance.</li>
+</ul>
+<p>With TP=8, FP=12, TN=970, FN=10, accuracy is 97.8%, precision is 40%, and recall is about 44.4%.</p>
+<ul>
+<li>These illustrative counts expose a system that appears accurate while missing more than half of the positive events.</li>
+<li>Investigators see twenty alerts, twelve of which are false.</li>
+<li>The business therefore needs both workload and outcome measures.</li>
+</ul>
+<p>MCC normalizes <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>T</mi><mi>P</mi><mo>⋅</mo><mi>T</mi><mi>N</mi><mo>−</mo><mi>F</mi><mi>P</mi><mo>⋅</mo><mi>F</mi><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(TP\cdot TN-FP\cdot FN)</annotation></semantics></math></span> by the square root of all four marginal products.</p>
+<ul>
+<li>It summarizes association between binary predictions and labels and can use all confusion cells, but undefined margins still need handling.</li>
+<li>Cohen&#39;s kappa adjusts observed agreement for an expected agreement calculated from marginal rates; it is sensitive to prevalence and the chosen agreement model.</li>
+<li>Neither score directly represents action utility.</li>
+</ul>
+<h2 id="section-29">6.2 AUROC and AUPRC, threshold selection</h2>
+<p><strong>Threshold selection:</strong> A threshold converts scores into decisions. For fixed scores, lowering it cannot reduce recall and cannot reduce the false-positive count; precision need not change monotonically. Choose the threshold using validation utility and workload rather than assuming 0.5 is appropriate.</p>
+<p>A ROC curve plots true-positive rate versus false-positive rate across thresholds.</p>
+<ul>
+<li>AUROC has a pairwise ranking interpretation: the probability a randomly chosen positive gets a higher score than a randomly chosen negative, accounting for ties under the chosen convention.</li>
+<li>At low prevalence, a small false-positive rate can still mean a large alert burden.</li>
+</ul>
+<p>A precision-recall curve emphasizes positive detection and alert precision.</p>
+<ul>
+<li>Its baseline depends on prevalence.</li>
+<li>Average precision and a trapezoidal area under a PR curve are not identical calculations; report the exact implementation.</li>
+<li>Compare deployment-like prevalence and the relevant capacity region, not only a whole-curve scalar.</li>
+<li>Select a threshold on validation data and evaluate the fixed policy on untouched test data.</li>
+<li>Tuning on the test set makes it selection data.</li>
+</ul>
+<h2 id="section-46">6.3 Cost-based threshold optimization</h2>
+<p>At each candidate threshold compute the full loss table, not just class balance.</p>
+<ul>
+<li>A simple cost is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>F</mi><mi>N</mi></mrow></msub><mi>F</mi><mi>N</mi><mo>+</mo><msub><mi>C</mi><mrow><mi>F</mi><mi>P</mi></mrow></msub><mi>F</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">C_{FN}FN+C_{FP}FP</annotation></semantics></math></span>; more realistic costs vary by amount, action, and outcome.</li>
+<li>Include review cost even for correct alerts if review consumes capacity.</li>
+<li>A top-K policy can be more appropriate than a fixed threshold when workload is capped.</li>
+<li>Cost parameters are assumptions; conduct sensitivity analysis to reveal when the recommendation changes.</li>
+</ul>
+<pre><code class="language-python">def policy_cost(labels, scores, threshold, fp_cost, fn_cost):
+    false_positive = false_negative = 0
+    for y, score in zip(labels, scores, strict=True):
+        predicted = score &gt;= threshold
+        false_positive += predicted and not y
+        false_negative += (not predicted) and y
+    return fp_cost * false_positive + fn_cost * false_negative
+</code></pre>
+<p>This evaluates one supplied policy on aligned observations. It does not learn a threshold or estimate the causal benefit of acting. Test score-label alignment, boundary equality, empty input, and valid probability assumptions before adding a threshold search.</p>
+<h3 id="choose-a-metric-for-the-decision">Choose a metric for the decision</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Useful measure</th>
+<th>Interpretation limit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>How many selected cases are relevant?</td>
+<td>Precision</td>
+<td>Depends on prevalence and threshold</td>
+</tr>
+<tr>
+<td>How many relevant cases are found?</td>
+<td>Recall</td>
+<td>Does not price false positives</td>
+</tr>
+<tr>
+<td>Are cases ranked usefully?</td>
+<td>AUROC or AUPRC</td>
+<td>Ranking does not establish calibration or utility</td>
+</tr>
+<tr>
+<td>Does the policy create value?</td>
+<td>Expected cost or net benefit</td>
+<td>Requires explicit costs and action assumptions</td>
+</tr>
+</tbody></table>
+<h2 id="section-77">6.4 MAE, MSE, RMSE, R²</h2>
+<p>MAE averages absolute residuals and has the same units as the target; it favors conditional medians under unconstrained point prediction.</p>
+<ul>
+<li>MSE averages squared residuals, penalizing large errors strongly and favoring conditional means.</li>
+<li>RMSE restores target units but remains sensitive to large errors.</li>
+<li>R-squared compares squared error with a mean-prediction reference on a specified dataset and can be negative out of sample. It is not the percentage of predictions that are correct.</li>
+</ul>
+<p>Report residuals by magnitude, time, and operational slice.</p>
+<ul>
+<li>For demand, an overestimate and an underestimate can have different cost; one symmetric metric can hide this.</li>
+<li>For heavy-tailed amounts, a handful of records can dominate RMSE, so audit those records rather than declaring the whole model poor or silently deleting them.</li>
+</ul>
+<h2 id="section-91">6.5 MAPE and SMAPE</h2>
+<p><strong>MAPE</strong> (Mean Absolute Percentage Error) averages the per-observation ratios <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mi mathvariant="normal">∣</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">∣</mi><msub><mi>y</mi><mi>i</mi></msub><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">|y_i-\hat y_i|/|y_i|</annotation></semantics></math></span>, usually multiplied by 100 to express a percentage. It is undefined at zero and can be dominated by near-zero actuals. <strong>SMAPE</strong> (Symmetric Mean Absolute Percentage Error) uses a denominator involving both actual and predicted magnitudes; its convention and zero handling must be stated.</p>
+<ul>
+<li>Near-zero actuals can dominate.</li>
+<li>SMAPE has several conventions, often <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">∣</mi><mi>y</mi><mo>−</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi mathvariant="normal">∣</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi mathvariant="normal">∣</mi><mi>y</mi><mi mathvariant="normal">∣</mi><mo>+</mo><mi mathvariant="normal">∣</mi><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi mathvariant="normal">∣</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2|y-\hat y|/(|y|+|\hat y|)</annotation></semantics></math></span>; zero-zero behavior and percentage scale must be specified.</li>
+<li>Relative-error metrics can overemphasize small cases when business value depends on large amounts.</li>
+<li>Compare absolute, relative, and cost-weighted views instead of assuming a metric&#39;s name guarantees comparability.</li>
+</ul>
+<h2 id="section-100">6.6 Quantile loss and pinball loss</h2>
+<p>Pinball and quantile loss are names for the same asymmetric residual loss: with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>y</mi><mo>−</mo><msub><mover accent="true"><mi>q</mi><mo>^</mo></mover><mi>τ</mi></msub></mrow><annotation encoding="application/x-tex">u=y-\hat q_\tau</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mi>τ</mi></msub><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo>=</mo><mi>τ</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">\rho_\tau(u)=\tau u</annotation></semantics></math></span> for <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u\ge0</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>τ</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">(\tau-1)u</annotation></semantics></math></span> otherwise.</p>
+<ul>
+<li>At a high quantile, underprediction is penalized more.</li>
+<li>A prediction interval formed from lower and upper conditional quantiles should be evaluated for coverage and width together; a very broad interval can cover everything without helping a decision.</li>
+</ul>
+<h2 id="section-107">6.7 Precision@K, Recall@K, Hit rate</h2>
+<p>For each query, precision@K is relevant retrieved items divided by K under the stated short-list convention; recall@K is relevant retrieved items divided by the total relevant set.</p>
+<ul>
+<li>Hit rate asks whether at least one relevant item appears.</li>
+<li>A corpus with incomplete relevance labels can undercount useful results.</li>
+<li>Track whether authorization filters remove candidates and whether the remaining results contain sufficient answer evidence, not merely related keywords.</li>
+</ul>
+<h2 id="section-115">6.8 MAP and MRR</h2>
+<p>MRR averages <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">1/r</annotation></semantics></math></span> for the first relevant result at rank <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span>, with zero for no relevant result.</p>
+<ul>
+<li>It prioritizes getting one useful item early.</li>
+<li>Average precision averages precision at relevant-result ranks under a specified denominator; MAP averages that per-query value.</li>
+<li>MAP and MRR can disagree when one method finds the first item quickly but misses the remaining evidence.</li>
+<li>Distinguish this MAP from maximum a posteriori estimation in Chapter 3.</li>
+</ul>
+<h2 id="section-124">6.9 NDCG</h2>
+<p>DCG discounts lower-ranked gains, commonly using gain <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mi>r</mi><mi>e</mi><mi>l</mi></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^{rel}-1</annotation></semantics></math></span> and discount <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mo stretchy="false">(</mo><mi>r</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\log_2(r+1)</annotation></semantics></math></span>.</p>
+<ul>
+<li>NDCG divides by the ideal ranking&#39;s DCG.</li>
+<li>Define relevance grades, cutoff, and zero-ideal convention.</li>
+<li>A grade assigned by an evaluator is measurement with potential disagreement; document the rubric.</li>
+<li>For document assistance, a redundant set of individually relevant excerpts may still fail to cover the answer&#39;s distinct requirements.</li>
+</ul>
+<h3 id="calculate-ranking-metrics-on-one-evidence-query">Calculate ranking metrics on one evidence query</h3>
+<p>Suppose a query returns three excerpts with binary relevance <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(0,1,1)</annotation></semantics></math></span>, and there are four known relevant excerpts in the corpus.</p>
+<ul>
+<li>Precision@3 is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">2/3</annotation></semantics></math></span>, recall@3 is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">2/4</annotation></semantics></math></span>, and reciprocal rank is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math></span> because the first relevant result is second.</li>
+<li>Average precision for this truncated list depends on the declared denominator: dividing by all four known relevant items differs from a convention restricted to a cutoff.</li>
+<li>Report the exact convention rather than silently changing it between experiments.</li>
+</ul>
+<p>With binary gain and logarithmic discount, DCG@3 is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo><mo>+</mo><mn>1</mn><mi mathvariant="normal">/</mi><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mo stretchy="false">(</mo><mn>4</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">1/\log_2(3)+1/\log_2(4)</annotation></semantics></math></span>.</p>
+<ul>
+<li>The ideal top three are all relevant, so the ideal denominator includes gains at ranks one, two, and three.</li>
+<li>NDCG therefore rewards improvements in both the count and position of relevant items.</li>
+<li>A missing evidence passage that resolves a policy exception can matter more to task completion than any scalar ranking metric implies.</li>
+</ul>
+<pre><code class="language-python">import math
+
+def dcg(relevance):
+    return sum((2**grade - 1) / math.log2(rank + 1)
+               for rank, grade in enumerate(relevance, start=1))
+
+actual = dcg([0, 1, 1])
+ideal = dcg([1, 1, 1])
+assert 0 &lt; actual / ideal &lt; 1
+</code></pre>
+<p>The gain rule allows graded labels but requires a defined scale; a grade of two carries gain three under this convention.</p>
+<ul>
+<li>Before comparing rankers, inspect duplicate excerpts and relevance-label completeness.</li>
+<li>Ranking the same supporting sentence several times should not masquerade as broad answer coverage.</li>
+<li>Evaluate authorization and evidence sufficiency after ranking, because a correct but inaccessible document cannot be supplied to the user.</li>
+</ul>
+<h2 id="section-165">6.10 Coverage and diversity</h2>
+<p>Coverage can mean fraction of queries served, fraction of catalog items exposed, or evidence requirements covered.</p>
+<ul>
+<li>Diversity can mean sources, categories, or semantic dissimilarity.</li>
+<li>Name which meaning you use.</li>
+<li>More diversity is not inherently better when one authoritative policy is sufficient; more coverage is not better if unsupported questions receive invented answers.</li>
+<li>Evaluate these as constrained properties of the workflow.</li>
+</ul>
+<h2 id="section-174">6.11 Reliability diagrams, ECE, MCE</h2>
+<p><strong>Reliability diagram</strong>: bin predictions by confidence, plot actual frequency vs. predicted probability. Points on the diagonal = well calibrated.
+<strong>ECE</strong> (Expected Calibration Error): mean absolute difference between predicted probability and actual frequency across bins.
+<strong>MCE</strong> (Maximum Calibration Error): worst-case bin.</p>
+<p>Calibration means that among cases assigned probability approximately <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span>, the event occurs approximately a fraction <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span> of the time in the population being evaluated.</p>
+<ul>
+<li>A reliability diagram groups probabilities and compares predicted means with observed rates.</li>
+<li>ECE averages absolute bin discrepancies weighted by bin size; MCE takes the largest.</li>
+<li>Both depend on bins, sample size, and estimator noise.</li>
+<li>A model assigning every case the base rate can be calibrated but uninformative, so calibration and discrimination must be evaluated together.</li>
+</ul>
+<h2 id="section-187">6.12 Brier score and decomposition</h2>
+<p>For a binary event, Brier score is the mean <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mi>y</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(p-y)^2</annotation></semantics></math></span>.</p>
+<ul>
+<li>Under appropriate decomposition, it combines uncertainty of the population, resolution of predictions, and reliability error.</li>
+<li>A perfectly calibrated model can still improve Brier by distinguishing meaningful risk groups.</li>
+<li>Finite bins give an approximate decomposition, and choosing many bins with little data can make it unstable.</li>
+<li>Compare Brier with log loss and a base-rate predictor.</li>
+</ul>
+<h2 id="section-196">6.13 Temperature scaling, Platt scaling, isotonic regression</h2>
+<p>These methods post-process predictions to improve calibration without retraining.
+<strong>Temperature scaling</strong>: scale logits by a temperature parameter T before softmax.
+<strong>Platt scaling</strong>: fit a logistic regression to predicted probabilities and true labels.
+<strong>Isotonic regression</strong>: fit a non-parametric monotonic function.</p>
+<p>Temperature scaling divides logits by a positive learned temperature fitted on separate calibration data.</p>
+<ul>
+<li>It changes confidence without changing an ordinary multiclass argmax.</li>
+<li>Platt scaling fits a sigmoid of a score, allowing slope and intercept adjustment.</li>
+<li>Isotonic regression fits a nondecreasing mapping and can express flexible corrections but overfit small calibration sets.</li>
+<li>Cross-fit or reserve calibration data; fitting the calibrator on final test labels invalidates the estimate.</li>
+<li>Store the calibrator with its training population and score convention.</li>
+</ul>
+<h3 id="same-ranking-different-probability-quality">Same ranking, different probability quality</h3>
+<p>Consider two probabilities for one positive and one negative example.</p>
+<ul>
+<li>Model A assigns <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0.8</mn><mo separator="true">,</mo><mn>0.2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(0.8,0.2)</annotation></semantics></math></span>; model B assigns <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0.99</mn><mo separator="true">,</mo><mn>0.8</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(0.99,0.8)</annotation></semantics></math></span>.</li>
+<li>Both rank the positive above the negative, so their pairwise discrimination on these two cases is identical.</li>
+<li>Their probability quality differs: B is highly confident in the negative being positive.</li>
+<li>Its Brier loss is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mn>0.99</mn><mo>−</mo><mn>1</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><msup><mn>0.8</mn><mn>2</mn></msup><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">((0.99-1)^2+0.8^2)/2</annotation></semantics></math></span>, substantially above A&#39;s <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mn>0.8</mn><mo>−</mo><mn>1</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><msup><mn>0.2</mn><mn>2</mn></msup><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">((0.8-1)^2+0.2^2)/2</annotation></semantics></math></span>.</li>
+<li>These exact illustrative values explain how a ranking score can conceal bad decisions at a fixed probability threshold.</li>
+</ul>
+<p>Temperature scaling preserves ordinary multiclass ranking within a record because division by a positive scalar preserves score order.</p>
+<ul>
+<li>It changes the probability concentration.</li>
+<li>An intercept or prior correction may be needed when the issue is a systematic prevalence offset; one temperature cannot represent every calibration defect.</li>
+<li>Fit the chosen family using independent calibration cases and evaluate its limitations by slice.</li>
+</ul>
+<pre><code class="language-python">import math
+
+def sigmoid(score):
+    if score &gt;= 0:
+        return 1 / (1 + math.exp(-score))
+    e = math.exp(score)
+    return e / (1 + e)
+
+assert sigmoid(4) &gt; sigmoid(1)
+assert sigmoid(4 / 2) &gt; sigmoid(1 / 2)
+assert sigmoid(4 / 2) &lt; sigmoid(4)
+</code></pre>
+<p>The code verifies monotonicity and reduced confidence for positive logits under a larger temperature.</p>
+<ul>
+<li>It does not fit a calibrator.</li>
+<li>In production, store the score interpretation and calibration population.</li>
+<li>If a model version changes, the old calibrator may no longer map its logits correctly.</li>
+</ul>
+<h2 id="section-247">6.14 Calibration under distribution shift</h2>
+<p>If the test distribution differs from training (class imbalance changes, feature distribution shifts), calibration can degrade. Monitor ECE on each subgroup and retrain calibration if needed.</p>
+<p>Calibration is population dependent.</p>
+<ul>
+<li>If prevalence or feature-outcome relationships change, yesterday&#39;s predicted probabilities can become wrong while ranking remains useful.</li>
+<li>Diagnose calibration across time, sources, and subgroups, accounting for delayed labels.</li>
+<li>Recalibration needs representative recent outcomes and a selection policy; only observing reviewed alerts biases the available labels.</li>
+</ul>
+<h2 id="section-257">6.15 Aleatoric vs. epistemic uncertainty</h2>
+<p><strong>Aleatoric uncertainty</strong> is irreducible noise in the data (measurement error, natural stochasticity). <strong>Epistemic uncertainty</strong> is due to lack of knowledge and decreases with more training data.</p>
+<p>Aleatoric uncertainty describes variability that remains under the chosen observation and model representation; epistemic uncertainty concerns uncertainty about learned structure or parameters.</p>
+<ul>
+<li>The division depends on the representation: adding a relevant sensor can make formerly irreducible variation predictable.</li>
+<li>Neither is directly observable from one softmax confidence.</li>
+<li>Models can be confidently wrong out of distribution.</li>
+</ul>
+<h2 id="section-267">6.16 MC Dropout and predictive intervals</h2>
+<p>MC dropout samples predictions with selected dropout behavior active and aggregates variation.</p>
+<ul>
+<li>Batch normalization should not accidentally update statistics during these passes.</li>
+<li>This approximation depends on training and dropout assumptions, and narrow variation does not certify certainty.</li>
+<li>Predictive intervals concern future outcomes, while confidence or credible intervals concern parameters or summaries; a parameter estimate can be precise even when individual outcomes remain noisy.</li>
+</ul>
+<h2 id="section-275">6.17 Deep ensembles</h2>
+<p>Train multiple models with different initializations and/or data subsets, average predictions. Variance across ensemble members is an uncertainty estimate.</p>
+<p>Deep ensembles fit several predictors with differing initialization, data ordering, or resampling and average outputs.</p>
+<ul>
+<li>Their disagreement can reveal sensitivity to training choices, but shared architecture and data can preserve shared blind spots.</li>
+<li>Evaluate predictive quality, calibration, and coverage, and account for several models&#39; serving memory and latency.</li>
+<li>Ensemble dispersion is a diagnostic, not a distribution-free uncertainty guarantee.</li>
+</ul>
+<h2 id="section-285">6.18 Bayesian neural networks</h2>
+<p>Bayesian neural networks place distributions over parameters and approximate posterior prediction.</p>
+<ul>
+<li>Exact inference is generally infeasible for realistic networks; variational or sampling approximations introduce computational and modeling choices.</li>
+<li>Priors on weights do not automatically encode sensible priors on functions.</li>
+<li>Inspect predictive behavior and convergence or approximation diagnostics instead of treating the Bayesian label as a reliability certificate.</li>
+</ul>
+<h2 id="section-293">6.19 Conformal prediction</h2>
+<p>Split conformal prediction uses a fixed fitted model and a separate calibration set.</p>
+<ul>
+<li>For regression, compute nonconformity scores such as absolute residuals, choose the appropriate finite-sample order statistic near <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1-\alpha)(n+1)</annotation></semantics></math></span>, and return a set whose score is below that cutoff.</li>
+<li>Under exchangeability and the specified construction, marginal coverage is at least the target level, subject to finite-sample conventions.</li>
+<li>Marginal coverage is an average over new cases, not guaranteed coverage for every subgroup or input.</li>
+</ul>
+<p>Adaptive conformal methods adjust thresholds or score constructions to pursue coverage over changing sequences or heterogeneous difficulty under their own assumptions.</p>
+<ul>
+<li>They do not inherit every split-conformal guarantee unchanged.</li>
+<li>Covariate-shift weighting can be justified under additional assumptions and known or estimated density ratios; arbitrary concept shift can break validity.</li>
+<li>A held-out coverage audit remains essential. <a href="https://arxiv.org/abs/2107.07511">Conformal prediction tutorial</a></li>
+</ul>
+<h3 id="work-through-a-split-conformal-set">Work through a split-conformal set</h3>
+<p>Train a regression model without using calibration labels.</p>
+<ul>
+<li>Suppose ten calibration absolute residuals are <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mn>5</mn><mo separator="true">,</mo><mn>7</mn><mo separator="true">,</mo><mn>9</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1,2,2,3,3,4,4,5,7,9)</annotation></semantics></math></span> and the desired nominal error is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\alpha=0.2</annotation></semantics></math></span>.</li>
+<li>The finite-sample index is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false">)</mo><mo stretchy="false">⌉</mo><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">\lceil(n+1)(1-\alpha)\rceil=9</annotation></semantics></math></span>, so the ninth ordered residual is seven.</li>
+<li>A basic prediction at twenty becomes an interval from thirteen to twenty-seven.</li>
+<li>The numbers are a mechanism illustration, not a claim that the interval is well suited to any dataset.</li>
+</ul>
+<p>This construction shows why the cutoff differs from casually taking a library&#39;s default empirical percentile.</p>
+<ul>
+<li>With small calibration sets and a very high target coverage, the necessary index can exceed the number of finite scores; implementations must define the conservative convention, often an unbounded set.</li>
+<li>Ties and randomized variants also have specified policies.</li>
+<li>Keep the construction explicit.</li>
+</ul>
+<pre><code class="language-python">import math
+
+def conformal_cutoff(scores, alpha):
+    if not scores or not 0 &lt; alpha &lt; 1:
+        raise ValueError(&quot;need scores and 0 &lt; alpha &lt; 1&quot;)
+    ordered = sorted(scores)
+    index = math.ceil((len(ordered) + 1) * (1 - alpha))
+    return math.inf if index &gt; len(ordered) else ordered[index - 1]
+
+assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
+</code></pre>
+<p>The guarantee requires exchangeability of calibration and future scores under the valid procedure.</p>
+<ul>
+<li>If a new policy changes payment behavior, the future residual distribution may change and observed coverage can fall.</li>
+<li>If only difficult cases belong to one subgroup, average marginal coverage can hide poor coverage there.</li>
+<li>Report empirical slice coverage with uncertainty and width.</li>
+<li>A broad set that frequently triggers abstention also changes human workload; interval quality and routing quality belong in the same evaluation.</li>
+</ul>
+<p>Adaptive conformal methods address particular changing-data goals using their own assumptions, while covariate-shift weighting uses a specified population relation.</p>
+<ul>
+<li>Neither means a basic split interval is universally valid after arbitrary drift. This distinction is essential when uncertainty is used to authorize automation.</li>
+</ul>
+<h2 id="section-347">6.20 Selective prediction and abstention</h2>
+<p>Selective prediction adds an abstention policy.</p>
+<ul>
+<li>Plot error or utility against coverage, where coverage is the fraction receiving an automated prediction.</li>
+<li>Routing uncertain cases to humans changes workload and may concentrate the hardest cases.</li>
+<li>Define the human or fallback capacity, response time, and actual quality.</li>
+<li>An abstention threshold tuned on clean data can fail under shift; evaluate the entire route, not just the accepted subset.</li>
+</ul>
+<h2 id="section-356">6.21 Bootstrap confidence intervals and repeated cross-validation</h2>
+<p>Compare models on the same independent cases using paired differences.</p>
+<ul>
+<li>A paired bootstrap resamples units once and computes both metrics on that sample, preserving their correlation.</li>
+<li>Repeated cross-validation scores share training and evaluation observations, so they are not independent replicates.</li>
+<li>An ordinary t-test on folds can understate uncertainty.</li>
+<li>Decide whether the interval represents evaluation-sample variation, training variation, or both.</li>
+</ul>
+<h3 id="a-paired-comparison-starts-with-paired-data">A paired comparison starts with paired data</h3>
+<p>For each independent customer, compute the difference between candidate and baseline loss using the same eligible records.</p>
+<ul>
+<li>A negative difference favors the candidate when lower loss is better.</li>
+<li>Resample these customer identities together, recompute the mean difference, and form an interval under the stated bootstrap convention.</li>
+<li>Comparing separately resampled means discards covariance and answers a different question.</li>
+</ul>
+<p>When the metric is nonlinear, such as AUC, NDCG averaged by query, or utility under a capacity policy, resample the raw unit-level evaluation records and recompute the metric.</p>
+<ul>
+<li>Simply subtracting two per-row correctness values does not reproduce an AUC comparison.</li>
+<li>Preserve all records needed for the metric and avoid evaluating a changed threshold in each replicate unless the intended procedure explicitly includes retuning.</li>
+</ul>
+<p>A conclusion should report magnitude, uncertainty, denominators, and decision relevance.</p>
+<ul>
+<li>&quot;No significant difference&quot; does not prove equivalence.</li>
+<li>An equivalence or noninferiority question needs a prespecified acceptable margin and corresponding procedure.</li>
+<li>A wide interval spanning both useful improvement and unacceptable harm usually calls for more evidence, not for choosing whichever point estimate is larger.</li>
+</ul>
+<h2 id="section-384">6.22 DeLong test and McNemar&#39;s test for model comparison</h2>
+<p>DeLong&#39;s method estimates uncertainty and covariance for correlated ROC AUC estimates on paired cases under its assumptions.</p>
+<ul>
+<li>It tests an AUC difference, not calibration or business utility.</li>
+<li>McNemar&#39;s test uses the discordant cells: cases where only model A is correct and cases where only B is correct.</li>
+<li>It compares fixed classification decisions and can use an exact binomial formulation when discordance counts are small.</li>
+<li>Threshold tuning must remain separate from this final comparison.</li>
+</ul>
+<h2 id="section-393">6.23 Multiple-comparison correction</h2>
+<p>If you evaluate many metrics or many models, use correction (Bonferroni, Holm, FDR) to control false discovery rate.</p>
+<p>Experimenting with many models, thresholds, slices, and metrics creates multiple opportunities for a favorable result.</p>
+<ul>
+<li>Define primary comparisons and apply an appropriate family-wise or false-discovery policy to exploratory findings.</li>
+<li>Correlation among experiments does not remove selection bias.</li>
+<li>Report the number of candidates and distinguish discovery from confirmation.</li>
+</ul>
+<h2 id="section-403">6.24 Decision curve analysis and net benefit</h2>
+<p>Decision-curve analysis expresses net benefit relative to default policies using a threshold probability&#39;s implied harm-to-benefit ratio.</p>
+<ul>
+<li>A common binary formulation is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>P</mi><mi mathvariant="normal">/</mi><mi>N</mi><mo>−</mo><mo stretchy="false">(</mo><mi>F</mi><mi>P</mi><mi mathvariant="normal">/</mi><mi>N</mi><mo stretchy="false">)</mo><mtext> </mtext><msub><mi>p</mi><mi>t</mi></msub><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">TP/N-(FP/N)\,p_t/(1-p_t)</annotation></semantics></math></span>.</li>
+<li>The interpretation depends on whether that ratio matches the real decision.</li>
+<li>In business settings, explicit value and cost accounting may be clearer.</li>
+<li>Utility framing must include the action, capacity, outcome horizon, and harms rather than claiming one metric universally establishes value.</li>
+</ul>
+<h2 id="section-412">6.25 Stress testing and sensitivity analysis</h2>
+<p>Stress tests create plausible difficult conditions: missing feeds, larger inputs, uncommon languages, corrupted documents, delayed responses, or feature ranges beyond common history.</p>
+<ul>
+<li>Sensitivity analysis changes one modeling or cost assumption and observes the policy effect.</li>
+<li>Test transformations that preserve the intended label and transformations that deliberately change it, and state which is which.</li>
+<li>A stress suite supplements representative evaluation; it cannot estimate failure frequency without a sampling model.</li>
+</ul>
+<h2 id="section-420">6.26 Subgroup and slice-based evaluation</h2>
+<p>Robustness evaluation investigates changes in populations, measurements, operating conditions, and feature-outcome relationships. A single held-out sample cannot answer every transportability question.</p>
+<p>Covariate shift changes <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(x)</annotation></semantics></math></span> with a stable conditional <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(y\mid x)</annotation></semantics></math></span>; label shift changes <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(y)</annotation></semantics></math></span> with stable <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo>∣</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(x\mid y)</annotation></semantics></math></span>; concept shift changes the predictive relation.</p>
+<ul>
+<li>Real changes can mix all three.</li>
+<li>Subgroup and slice evaluation exposes concentrated failures hidden by averages.</li>
+<li>Define slices before results when they are release-critical, provide denominators and intervals, and protect sensitive identifiers in logs.</li>
+<li>Small slices often require more evidence rather than confident conclusions.</li>
+</ul>
+<h2 id="section-431">6.27 Adversarial evaluation</h2>
+<p>Adversarial evaluation deliberately searches for failure, including perturbations, malformed inputs, and manipulation of the surrounding workflow.</p>
+<ul>
+<li>The adversary&#39;s access and budget define the threat model.</li>
+<li>A perturbation that is invisible numerically may be invalid semantically, while a document instruction can be semantically harmful without small norm.</li>
+<li>Measure failure modes relevant to the task and the defenses actually deployed.</li>
+</ul>
+<h2 id="section-439">6.28 Out-of-distribution detection</h2>
+<p>OOD detection scores distance from a chosen training or reference distribution, using likelihood, embedding distances, uncertainty, or a discriminative detector.</p>
+<ul>
+<li>None universally detects every harmful novelty.</li>
+<li>A familiar-looking input can trigger a new failure, and an unfamiliar benign input can be rejected.</li>
+<li>Evaluate false rejection, missed novelty, and the fallback behavior; do not make the detector a substitute for authorization or output validation.</li>
+</ul>
+<h2 id="section-447">6.29 Backtesting and temporal generalization</h2>
+<p>If your data has a time dimension, evaluate on held-out future periods (forward-looking split, not random split). Catches temporal distribution shift.</p>
+<p>Backtesting replays decisions through time with training information, feature availability, label maturity, and policy state preserved at each date.</p>
+<ul>
+<li>A retrospective recalculated feature can make the replay unrealistically informed.</li>
+<li>Evaluate rolling windows and relevant regimes, and record changes in population or operations.</li>
+<li>A test must simulate what the actual scorer knew, not what analysts know now.</li>
+</ul>
+<h2 id="section-457">6.30 External validation</h2>
+<p>Test on data from a different source, domain, or population. Catches distribution shift that cross-validation can&#39;t.</p>
+<p>External validation uses a different site, source, institution, or period to challenge transportability.</p>
+<ul>
+<li>Specify which differences matter and whether the feature and label definitions remain compatible.</li>
+<li>Failure can reveal dataset shift, measurement incompatibility, or a genuinely different task.</li>
+<li>Calibration adaptation or refitting changes the method being evaluated and needs a new evidence boundary.</li>
+</ul>
+<h2 id="section-467">6.31 Latency and throughput</h2>
+<p><strong>Latency</strong>: how long does one prediction take? <strong>Throughput</strong>: predictions per second. Measure with <code>time.perf_counter()</code>.</p>
+<p>Latency is a distribution, not one average: report relevant percentiles, deadlines, and failed operations under a stated workload.</p>
+<ul>
+<li>Throughput measures completed work per time at specified concurrency and quality.</li>
+<li>Queue delay grows when arrival demand exceeds effective capacity.</li>
+<li>A benchmark that excludes waiting or errors can report a fast model inside a slow service.</li>
+<li>Vary input length, batch size, and concurrency to find the saturation point.</li>
+</ul>
+<h2 id="section-478">6.32 Memory usage and GPU utilization</h2>
+<p>For deep learning models, track memory and GPU. Smaller models = faster inference and lower cost.</p>
+<p>Measure peak memory, steady-state memory, and growth over repeated requests.</p>
+<ul>
+<li>Accelerator utilization is not proof of useful work; a kernel can saturate hardware while inefficient padding wastes computation.</li>
+<li>Host-device copies, data loading, synchronization, and fragmentation can dominate.</li>
+<li>Use profiling to relate resource counters to completed tasks and deadline behavior.</li>
+</ul>
+<h2 id="section-488">6.33 Cost considerations</h2>
+<p>Cost = (# requests per day) × (average latency in GPU-hours) × (GPU hourly rate) + storage + data.
+Smaller models and batch inference reduce cost.</p>
+<p>Compute cost per successful supported task: data access, model inference, retries, fallback, human review, and amortized indexing.</p>
+<ul>
+<li>Raw cost per call ignores completion rates.</li>
+<li>For temporal decisions, add action cost and outcome value to infrastructure cost.</li>
+<li>Preserve accounting assumptions so a change in usage or provider pricing can be evaluated without reconstructing the experiment.</li>
+</ul>
+<h2 id="section-499">6.34 Online vs. offline evaluation and metric gaps</h2>
+<p>Offline tests use fixed datasets and do not model every feedback loop.</p>
+<ul>
+<li>Online exposure changes which outcomes are observed, users adapt to the product, and latency affects behavior.</li>
+<li>An offline-online gap can reflect logging mismatch, retrieval freshness, permission filtering, policy response, or selection, rather than a mysteriously worse model.</li>
+<li>Trace the entire task from input through action and outcome.</li>
+</ul>
+<h2 id="section-507">6.35 A/B testing and interleaving experiments</h2>
+<p>A/B tests compare policies under controlled allocation with defined exposure and outcome rules.</p>
+<ul>
+<li>Interleaving places results from competing rankers into one list under a designed attribution mechanism; it can be sensitive for preference comparisons, but does not replace every business outcome experiment.</li>
+<li>Guard against position bias and contamination.</li>
+<li>Randomization and statistical analysis must match the experimental unit.</li>
+</ul>
+<h2 id="section-515">6.36 Guardrail metrics</h2>
+<p>Track metrics that <em>shouldn&#39;t break</em> (e.g., latency, diversity, coverage) alongside primary metrics (accuracy). Early warning system.</p>
+<p>Guardrail metrics are constraints on acceptable release behavior: unauthorized evidence, complaint burden, unsupported-answer severity, error rate, or subgroup harm.</p>
+<ul>
+<li>Define thresholds and escalation before testing.</li>
+<li>A model that improves primary utility but violates a hard authorization invariant cannot compensate by being more accurate elsewhere.</li>
+<li>Keep operational and quality guardrails in monitoring after release.</li>
+</ul>
+<h2 id="6-37-review-and-deliberate-practice">6.37 Review and deliberate practice</h2>
+<h3 id="key-ideas-and-mental-models">Key ideas and mental models</h3>
+<p>Prediction quality, probability calibration, decision utility, and service performance are separate dimensions.</p>
+<ul>
+<li>Every metric has a denominator and assumptions.</li>
+<li>Comparison should preserve pairing and independence.</li>
+<li>Uncertainty guarantees are conditional; abstention changes the workflow.</li>
+<li>Production evaluation includes failures, waiting, cost, authorization, and actual outcomes.</li>
+</ul>
+<h3 id="common-mistakes-and-production-implications">Common mistakes and production implications</h3>
+<ul>
+<li>Optimizing a threshold on the final test, ignoring prevalence, choosing bins to flatter calibration, treating conformal coverage as valid under arbitrary shift, testing dependent folds as independent, and counting only successful model calls distort readiness.</li>
+<li>Release evidence should identify population, split, model versions, threshold, calibration data, statistical policy, operational workload, and unresolved limits.</li>
+</ul>
+<h3 id="concept-checks">Concept checks</h3>
+<ol>
+<li>Why can an excellent AUROC coexist with too many false alerts?</li>
+<li>How can a constant base-rate predictor be calibrated but weak?</li>
+<li>What does marginal conformal coverage fail to guarantee?</li>
+<li>Why do paired comparisons usually need less uncertainty than independent comparisons?</li>
+<li>What does a negative out-of-sample R-squared mean?</li>
+<li>Why is cost per successful task different from cost per call?</li>
+</ol>
+<h3 id="practical-exercises">Practical exercises</h3>
+<ol>
+<li>Build a threshold report with confusion cells, precision, recall, workload, and business cost. Freeze the threshold before final evaluation.</li>
+<li>Evaluate calibrated and deliberately miscalibrated scores with equal rankings; compare ROC, Brier, log loss, and reliability diagrams.</li>
+<li>Construct split-conformal residual intervals, then shift the outcome mechanism. Measure how coverage changes and explain why the original guarantee no longer applies.</li>
+<li>Perform a paired per-customer bootstrap comparing two rankers; contrast it with an invalid row bootstrap.</li>
+<li>Define a load-test workload for the assistant, including long documents, timeouts, authorization failures, and retries.</li>
+</ol>
+<h3 id="exercise-hints">Exercise hints</h3>
+<p>For exercise 1, hold capacity and costs constant.</p>
+<ul>
+<li>For exercise 2, transform logits monotonically so ranking remains fixed.</li>
+<li>For exercise 3, keep calibration separate and name the changed assumption.</li>
+<li>For exercise 4, preserve customer grouping and model pairing.</li>
+<li>For exercise 5, include queue time and failed requests in the reported service behavior.</li>
+</ul>
+</article></main>
+</body>
+</html>

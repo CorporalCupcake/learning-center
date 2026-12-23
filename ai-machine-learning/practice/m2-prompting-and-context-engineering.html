@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prompting and Context Engineering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .q { fill: var(--sunk); stroke: var(--line); }
+  .pic .yes { fill: var(--accent); fill-opacity: .18; stroke: var(--accent); }
+  .pic .wn { fill: var(--warn); fill-opacity: .18; stroke: var(--warn); }
+  .pic .h-ink { fill: var(--ink); }
+  .figure .pic text { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { font-size: 15px; font-weight: 600; }
+  .figure .pic text.yt { fill: var(--accent); font-weight: 600; }
+  .figure .pic text.mt { fill: var(--muted); font-size: 12px; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 4 · Deep learning and LLMs</span>
+    <span>Module DL3 · Using LLMs</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>DL3.1</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>Prompting and Context Engineering</h1>
+    </header>
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>The model only sees what is on the desk</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>A language model only sees the text you send it on each call, so <b>prompting</b> is writing that text well, and <b>context engineering</b> is deciding what goes into it and what stays out.</div>
+        <ul>
+          <li><b>The analogy:</b> a capable analyst who arrives each morning with no memory of your company. Whatever is on their desk is all they know. They fill any gap with a plausible guess.</li>
+          <li><b>The desk</b> is the <b>context window</b>: the model's limited working space, measured in tokens (chunks of text, roughly three-quarters of a word each).</li>
+          <li><b>Our case:</b> five steps, for an assistant that reads customer emails and returns a category and urgency.</li>
+          <li><b>Test email:</b> <i>"My card was used in Dubai yesterday and I have never travelled. Please stop it now."</i></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Say what the job is</h2></div>
+      <div class="prose">
+        <p class="lead">Put a standing brief before the request, so the model knows the job.</p>
+        <p><b>Why:</b> sent alone, the email leaves the model guessing. It might reply "This looks like a fairly urgent card complaint, I'd say..." Fluent, but it cannot know you wanted a category.</p>
+        <ul>
+          <li><b>System</b> message: the standing brief, placed before the request.</li>
+          <li><b>User</b> message: the request itself.</li>
+          <li><b>The labels</b> are markers the model was trained to treat differently.</li>
+        </ul>
+      </div>
+      <div class="read-ex">
+        <div><b>System:</b> You sort customer emails into a category and an urgency level.</div>
+        <div><b>User:</b> the email, placed last, close to where the model starts writing.</div>
+      </div>
+      <div class="prose" style="margin-top:16px">
+        <p class="next">It now sorts, but with categories of its own invention, and nothing says what "urgent" means at this bank.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Add reference material and examples</h2></div>
+      <div class="prose">
+        <p class="lead">Add labelled reference material, varied examples and a rule for missing data.</p>
+        <ul>
+          <li><b>Reference material:</b> the category list and urgency policy, each labelled with its source so the model can tell data from instructions.</li>
+          <li><b>Examples:</b> two to five finished cases, including one tricky one. Five "approve" examples tilt the answer towards approve, so vary them.</li>
+          <li><b>Missing information:</b> say what to do ("answer UNKNOWN, do not guess"), because otherwise the model fills the gap with a plausible guess.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Everything the model knows on one call is on the desk</span></div>
+        <svg class="pic" viewBox="0 0 600 170" role="img" aria-label="Boxes for instructions, examples, documents and the customer email flow into the model, which returns a structured answer">
+          <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="h-ink"/></marker></defs>
+          <rect class="q" x="10" y="10" width="170" height="28" rx="6"/><text x="22" y="29">Instructions and role</text>
+          <rect class="q" x="10" y="46" width="170" height="28" rx="6"/><text x="22" y="65">Examples</text>
+          <rect class="q" x="10" y="82" width="170" height="28" rx="6"/><text x="22" y="101">Policy documents</text>
+          <rect class="yes" x="10" y="118" width="170" height="28" rx="6"/><text class="yt" x="22" y="137">The customer email</text>
+          <rect class="wn" x="215" y="40" width="130" height="86" rx="10"/><text class="big" x="248" y="78">The model</text><text class="mt" x="233" y="98">no memory between calls</text>
+          <path class="ink" d="M182,78H213" marker-end="url(#a1)"/>
+          <path class="ink" d="M347,83H400" marker-end="url(#a1)"/>
+          <rect class="yes" x="402" y="52" width="188" height="64" rx="8"/>
+          <text x="414" y="78">{"category": "card",</text><text x="414" y="98">&#160;"urgency": "high"}</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p class="next">The answer is still free text, and a program cannot route "I'd say fairly urgent".</p>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Ask for an answer a system can use</h2></div>
+      <div class="prose">
+        <p class="lead">Ask for a structured record that a system can route, such as a JSON object.</p>
+        <p><b>Example:</b> a JSON object (a record of named fields) like <b>{"category": "card", "urgency": "high"}</b>. There are three levels of reliability:</p>
+        <ul>
+          <li><b>Ask nicely</b> ("reply in JSON"). A stray sentence or missing field sometimes slips in, because it is only a request. Prototype only.</li>
+          <li><b>JSON mode.</b> The syntax is valid, but the fields may not be yours.</li>
+          <li><b>Schema-constrained output.</b> You supply a schema (the allowed fields and values) and the decoder blocks any token that would break it. Like a form that will not accept letters in a number box.</li>
+        </ul>
+        <ul>
+          <li><b>Design tips:</b> use fixed choices instead of free text, and add an "other" option so the model is not forced to invent.</li>
+          <li><b>Keep the schema small,</b> and put a short evidence quote before the decision field, since fields are written in order.</li>
+          <li><b>The limit:</b> constrained output guarantees the <i>form</i>, not the <i>truth</i>.</li>
+          <li><b>Errors compound:</b> if each field is right 97% of the time, a record of 12 fields is fully right only about 69% of the time (0.97<sup>12</sup>).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Manage the desk across many calls</h2></div>
+      <div class="prose">
+        <p class="lead">Treat context as a budget. A bigger window did not remove the need to manage it.</p>
+        <p><b>Why:</b> a real system makes thousands of calls. Everything on the desk costs money and time. Models use the start and end of a long prompt better than the middle. Four moves:</p>
+        <ul>
+          <li><b>Select.</b> Bring in only what this step needs. If the right clause is not on the desk, no wording will conjure it.</li>
+          <li><b>Compress.</b> Summarise old turns and trim tool results: a 400-line transaction dump becomes the 10 relevant rows.</li>
+          <li><b>Isolate.</b> Give sub-tasks their own small calls and pass back only the conclusions.</li>
+          <li><b>Persist.</b> Write facts needed later to a store and reload them on demand.</li>
+        </ul>
+        <ul>
+          <li><b>Reading the cost:</b> tokens times calls. A 10,000-token prefix sent 50,000 times a day is 500 million tokens a day. Cutting it to 4,000 leaves 200 million.</li>
+          <li><b>Stable text first:</b> providers cache a repeated prefix cheaply, and changing early text breaks the cache after it.</li>
+          <li><b>Before trimming,</b> confirm on labelled examples that accuracy holds.</li>
+        </ul>
+        <p class="next">The model still cannot look up a card's status.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Let the model ask: tool calling</h2></div>
+      <div class="prose">
+        <p class="lead">A model cannot look up a balance or block a card. It writes a request; your code decides.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The tool-calling loop</span></div>
+        <svg class="pic" viewBox="0 0 600 130" role="img" aria-label="Model emits a tool request, your code validates and runs it, the result goes back to the model as new context">
+          <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="h-ink"/></marker></defs>
+          <rect class="wn" x="10" y="30" width="130" height="50" rx="8"/><text class="big" x="42" y="60">Model</text>
+          <rect class="q" x="230" y="30" width="170" height="50" rx="8"/><text class="big" x="262" y="53">Your code</text><text class="mt" x="246" y="70">checks, then runs</text>
+          <rect class="yes" x="480" y="30" width="110" height="50" rx="8"/><text class="yt" x="500" y="60">The tool</text>
+          <path class="ink" d="M142,48H228" marker-end="url(#a2)"/><path class="ink" d="M402,48H478" marker-end="url(#a2)"/>
+          <path class="ink" d="M535,82V112H75V84" marker-end="url(#a2)"/>
+          <text x="152" y="40">"block card 483920"</text><text x="250" y="106">result goes back as new context</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>The description is part of the prompt.</b> "Gets data" leaves the model unable to tell when to call it. "Returns the status of one card for the signed-in customer; does not return transactions" works.</li>
+          <li><b>Separate reads from writes.</b> Blocking a card or moving money needs confirmation. The permission check lives in your code, using the real user's identity, because the model's own say-so can be wrong or manipulated.</li>
+          <li><b>MCP</b> (Model Context Protocol) lets one tool server serve many applications.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole desk in five lines</h2></div>
+      <ol class="chain">
+        <li>State the job in a system message, with the request last.</li>
+        <li>Add labelled reference material, varied examples and a rule for missing data.</li>
+        <li>Constrain the output to a schema so a system can use it.</li>
+        <li>Budget the context: select, compress, isolate, persist.</li>
+        <li>Give the model tools, with the checks in your code.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="nature">How to think about instructions</h3>
+        <ul>
+          <li><b>They are nudges, not rules.</b> The model predicts likely text, so it follows "never reveal an account number" most of the time, and "most" is the problem. A rule that must always hold belongs in code.</li>
+          <li><b>It is stateless</b> (Step 1), so "memory" means you resend earlier text and pay for it on every call.</li>
+          <li><b>Reasoning steps help on hard cases</b> but cost more tokens. The written reasoning is not a reliable account of why it answered, so it is not an audit trail.</li>
+        </ul>
+        <h3 class="sub" id="when">When to use it</h3>
+        <ul>
+          <li><b>Prompting is fast and flexible,</b> because only text changes: you can test a change in minutes, and one model handles many tasks. Unlike fine-tuning, it never touches the model.</li>
+          <li><b>Retrieval (RAG)</b> fills the desk by search.</li>
+          <li><b>It is weak at guarantees</b> (the model usually obeys, until it does not) <b>and at large or private knowledge,</b> because the desk is small and paid for on every call.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>A rule such as "no card is blocked without customer confirmation"</b> lives in the code that runs the tool. The prompt only repeats it.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Tuning the prompt on three examples</div><p>It works on the demo, then a long email or an Arabic dialect breaks it. Score it on a labelled set of real cases.</p></li>
+        <li><div class="t">Stuffing the window</div><p>"The window is 200,000 tokens, so put everything in" buries the key clause in the weak middle. Try only the top few passages.</p></li>
+        <li><div class="t">Treating a valid schema as a correct answer</div><p>Only the form is guaranteed (Step 3). Measure accuracy per field and per record against human labels.</p></li>
+        <li><div class="t">Keeping hard rules only in the prompt</div><p>Instructions are nudges. For every rule that must hold, find the code that enforces it.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

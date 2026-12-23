@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matrices and reversible gates · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 3 · Mathematics of a qubit / Lesson 15 of 48</p>
+<h1>Matrices and reversible gates</h1>
+<p class="intro">A gate is a matrix that turns one state vector into another. You can build the matrix by asking what the gate does to each basis input.</p>
+<div class="reading">
+<h2>Read a gate from its columns</h2>
+<p>Column one is the output for <code>|0⟩</code>. Column two is the output for <code>|1⟩</code>. For an input with amplitudes <code>(a,b)</code>, multiply the first column by <code>a</code> and the second by <code>b</code>, then add. Equivalently, take the dot product of each matrix row with the input column.</p>
+<table><thead><tr><th scope="col">Gate</th><th scope="col">Output amplitudes from (a,b)</th></tr></thead><tbody>
+<tr><td>X, bit flip</td><td><code>(b,a)</code></td></tr>
+<tr><td>Z, sign flip</td><td><code>(a,−b)</code></td></tr>
+<tr><td>H, Hadamard</td><td><code>((a+b)/√2,(a−b)/√2)</code></td></tr>
+</tbody></table>
+<h2>Undo a gate</h2>
+<p>For a unitary gate <code>U</code>, the columns have length one and are mutually orthogonal. This gives <code>U†U = I</code>. The dagger means conjugate transpose, and <code>I</code> is the identity, which leaves every state unchanged. Apply <code>U†</code> to reverse <code>U</code>. In a matrix product such as <code>ZX</code>, the rightmost gate acts first.</p>
+<h2>How many kinds of gate do you need?</h2>
+<p>The T gate multiplies the <code>|1⟩</code> amplitude by <code>e<sup>iπ/4</sup></code>. Apply it twice and you get S, which multiplies that amplitude by <code>i</code>. H, T and controlled-NOT form a <strong>universal gate set</strong>. This means circuits built from them can approximate any unitary operation to a chosen accuracy. A compiler may translate those gates into a different set the hardware supports.</p>
+<div class="example"><h3>Multiply two Hadamards</h3><p>On input <code>(1,0)</code> the first H gives <code>(1,1)/√2</code>. The second adds those equal components at output 0 and subtracts them at output 1, returning <code>(1,0)</code>. Using arbitrary inputs gives <code>H² = I</code>.</p></div>
+<h2>Check gate order with a vector</h2>
+<p>On <code>(1,1)/√2</code>, compare <code>ZH</code> with <code>HZ</code>. Which output would you read?</p>
+<details><summary>Check your answer</summary><p><code>ZH</code> applies H first, giving <code>(1,0)</code>, which Z leaves unchanged. <code>HZ</code> applies Z first, giving <code>(1,−1)/√2</code>, which H sends to <code>(0,1)</code>. The readouts are 0 and 1.</p></details>
+</div>
+
+<details><summary>Can a gate map both basis states to |0⟩?</summary><p>The columns would be identical and have inner product 1. A unitary must preserve their original inner product of zero. Resetting a qubit requires a process that transfers information to an environment or measuring apparatus.</p></details>
+<p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/fundamentals-of-quantum-algorithms/quantum-algorithmic-foundations/measuring-computational-cost">IBM Quantum Learning — Gate sets and circuit cost</a></p>
+
+</article>
+</main>
+</body>
+</html>

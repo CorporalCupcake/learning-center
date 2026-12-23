@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What are 300 extra square feet worth? · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><h1>What are 300 extra square feet worth?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#where-did-the-30-000-come-from">Where did the $30,000 come from?</a></li><li><a href="#what-if-a-third-house-spoils-the-line">What if a third house spoils the line?</a></li><li><a href="#what-else-might-explain-the-middle-sale">What else might explain the middle sale?</a></li><li><a href="#could-we-ask-a-question-instead">Could we ask a question instead?</a></li><li><a href="#what-if-one-sale-changes-the-first-question">What if one sale changes the first question?</a></li></ul></nav></aside>
+    <article class="prose">
+      <p>Two nearby sales anchor the estimate. A 1,000-square-foot home sold for $300,000 and a 2,000-square-foot home for $400,000. A straight line between them prices Oak’s listed 1,500 square feet at $350,000.</p>
+<h2 id="where-did-the-30-000-come-from">Where did the $30,000 come from?</h2>
+<p>The <strong>slope</strong> is $100,000 ÷ 1,000 = $100 per extra square foot. The agent confirms 300 extra square feet, so add $30,000. Oak’s new estimate is $380,000 and its gap falls to $30,000, still above Pine’s $20,000.</p>
+<p><code>estimate = $300,000 + $100 × (square feet − 1,000)</code></p>
+<p>Measuring in hundreds of square feet changes the slope to $10,000 per hundred, with the same predictions. The line assumes a constant price increase across sizes. Using that rule for a 6,000-square-foot mansion would be <strong>extrapolation</strong> beyond the sizes we’ve seen.</p>
+<h2 id="what-if-a-third-house-spoils-the-line">What if a third house spoils the line?</h2>
+<p>A 1,500-square-foot home sells for $380,000. Its <strong>residual</strong>, actual minus predicted, is +$30,000. Try moving the whole line up $10,000.</p>
+<table>
+<thead>
+<tr>
+<th>Residuals in thousands</th>
+<th align="right">Original</th>
+<th align="right">Shifted</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Small, middle, large</td>
+<td align="right">0, +30, 0</td>
+<td align="right">−10, +20, −10</td>
+</tr>
+<tr>
+<td>Sum of absolute errors</td>
+<td align="right">30</td>
+<td align="right">40</td>
+</tr>
+<tr>
+<td>Sum of squared errors</td>
+<td align="right">900</td>
+<td align="right">600</td>
+</tr>
+</tbody></table>
+<p>The <strong>loss</strong> is what you minimize. Absolute error favors the original line. Squaring penalizes a single large miss more heavily and favors the shifted line. <strong>Least-squares linear regression</strong> fits the slope and height to minimize the sum of squared errors.</p>
+<h2 id="what-else-might-explain-the-middle-sale">What else might explain the middle sale?</h2>
+<p>The middle home is near the station. Give Oak the <strong>feature vector</strong> <code>[1800, 1]</code>, where 1 means near the station and 0 means farther away. Stack one row per home to make a feature <strong>matrix</strong>.</p>
+<p><code>estimate = $200,000 + 1,800 × $100 + 1 × $30,000 = $410,000</code></p>
+<p>The <strong>intercept</strong> is $200,000, the model’s starting value when both features are zero. The remaining multiply-and-add is a <strong>dot product</strong>. This station premium would close Oak’s gap and put Pine first. Check more sales before trusting it. A new kitchen could explain the same $30,000 on that one sale.</p>
+<h2 id="could-we-ask-a-question-instead">Could we ask a question instead?</h2>
+<table>
+<thead>
+<tr>
+<th align="right">Square feet</th>
+<th align="left">Near station?</th>
+<th align="right">Sale price ($k)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">1,200</td>
+<td align="left">No</td>
+<td align="right">280</td>
+</tr>
+<tr>
+<td align="right">1,400</td>
+<td align="left">Yes</td>
+<td align="right">320</td>
+</tr>
+<tr>
+<td align="right">1,600</td>
+<td align="left">No</td>
+<td align="right">400</td>
+</tr>
+<tr>
+<td align="right">1,800</td>
+<td align="left">Yes</td>
+<td align="right">400</td>
+</tr>
+</tbody></table>
+<p>A <strong>regression tree</strong> tries yes-or-no splits. Each final group, or <strong>leaf</strong>, predicts its average price when the loss is squared error.</p>
+<ul>
+<li><strong>At most 1,500 square feet?</strong> Predict 300 below or at the cutoff and 400 above it. Squared error is 800 from two misses of 20.</li>
+<li><strong>Near the station?</strong> Predict 360 nearby and 340 farther away. Squared error is 10,400 from two misses of 40 and two of 60.</li>
+</ul>
+<p>Split by size first. Then ask about the station in the smaller group, where it separates 280 from 320. Both larger homes already sell for 400. Any cutoff strictly between 1,400 and 1,600 fits these data equally well, so a prediction near the cutoff can jump over a tiny size difference.</p>
+<h2 id="what-if-one-sale-changes-the-first-question">What if one sale changes the first question?</h2>
+<p>A <strong>random forest</strong> fits trees to samples drawn with replacement and considers a random subset of features at each split. If three trees predict $300k, $350k and $400k, their average is $350k. Averaging can soften unstable splits. A shared error in floor area can still affect every tree.</p>
+<p><strong>Gradient boosting</strong> builds trees in sequence. For squared error, each new tree fits the residuals. Start the four homes at 350. Their residuals are −70, −30, +50 and +50. A size split gives corrections of −50 and +50. At a learning rate of 0.1, apply only a tenth, giving predictions of 345 and 355. The next tree fits what remains.</p>
+<p>A deep tree can memorize these sales. Compare the line, tree, forest and boosted model on later homes they haven’t seen.</p>
+
+      <div class="related"><h2>Try another case</h2><ul class="entries"><li><a class="entry" href="case-f1-vectors-matrices-geometry.html"><strong>Put numbers on a home</strong><span class="entry-summary">What can we learn from a handful of sales?</span></a></li>
+<li><a class="entry" href="case-f2-regression-glms.html"><strong>Choose a prediction rule</strong><span class="entry-summary">Change the target, the neighbors and the training dates.</span></a></li></ul></div>
+      <nav class="neighbors" aria-label="Reading order"><a href="01-start-with-a-decision.html" rel="prev"><span>Previous</span>Which listing would you check first?</a><a href="optimization-math.html" rel="next"><span>Next</span>How far should we move the guess?</a></nav>
+    </article>
+  </main>
+</body>
+</html>

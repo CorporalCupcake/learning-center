@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Regression: Linear, Logistic and GLMs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .miss { stroke: var(--bad); stroke-width: 2.4; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 2 · Machine learning</span>
+    <span>Module ML1 · Core models</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>ML1.1</span>
+        <span>About 6 minutes</span>
+      </div>
+      <h1>Regression: Linear, Logistic and GLMs</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>One recipe, three kinds of answer</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Regression <b>adds up your inputs, each multiplied by a weight, then turns that total into the kind of answer you need</b>: a price, a probability or a count.</div>
+        <ul>
+          <li><b>One recipe:</b> linear regression, logistic regression and GLMs are not three subjects.</li>
+          <li><b>Our case:</b> houses for sale, in five steps.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Predict a number: linear regression</h2></div>
+      <div class="prose">
+        <p class="lead">Draw the straight line closest to past sales, then use it to predict a price.</p>
+        <p>Here are four houses that sold recently.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>House</th><th>Size</th><th>Sold for</th><th>Line's guess</th><th>Miss</th></tr>
+        <tr><td>A</td><td>60 m²</td><td>SAR 295k</td><td>280k</td><td>+15k</td></tr>
+        <tr><td>B</td><td>80 m²</td><td>SAR 325k</td><td>340k</td><td>−15k</td></tr>
+        <tr><td>C</td><td>100 m²</td><td>SAR 385k</td><td>400k</td><td>−15k</td></tr>
+        <tr><td>D</td><td>120 m²</td><td>SAR 475k</td><td>460k</td><td>+15k</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <p>Bigger houses sell for more, so draw the straight line that passes closest to all four. The best one here:</p>
+        <div class="callout"><span class="k">The line</span><b>price = 100k + 3k × size</b></div>
+        <ul>
+          <li><b>100k</b> is the <b>intercept</b>: where the line starts.</li>
+          <li><b>3k</b> is the <b>weight</b> (also called the coefficient) on size: each extra square metre adds SAR 3,000.</li>
+        </ul>
+        <p>To predict a 90 m² house: 100k + 3k × 90 = <b>SAR 370k</b>.</p>
+        <ul>
+          <li><b>How it picks the line:</b> each house has a miss (real price minus guess). The chosen line makes the squared misses add up to the smallest total, here 15² × 4 = 900, which no other line beats.</li>
+          <li><b>Name:</b> this is <b>least squares</b>.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The best line, and the four misses it keeps as small as possible</span></div>
+        <svg class="pic" viewBox="0 0 620 240" role="img" aria-label="Four houses plotted by size and price with a straight line through them and short red ticks showing each miss">
+          <path class="ink" d="M60,20V200H580"/>
+          <path class="acc" d="M60,188L580,26"/>
+          <path class="miss" d="M175.6,143V152M291.1,125V116M406.7,89V80M522.2,35V44"/>
+          <circle class="d-ink" cx="175.6" cy="143" r="5"/><circle class="d-ink" cx="291.1" cy="125" r="5"/><circle class="d-ink" cx="406.7" cy="89" r="5"/><circle class="d-ink" cx="522.2" cy="35" r="5"/>
+          <text class="acc-t" x="76" y="40">price = 100k + 3k × size</text>
+          <text class="bad-t" x="300" y="142">miss −15k</text>
+          <text class="mut" x="175.6" y="218" text-anchor="middle">60</text><text class="mut" x="291.1" y="218" text-anchor="middle">80</text><text class="mut" x="406.7" y="218" text-anchor="middle">100</text><text class="mut" x="522.2" y="218" text-anchor="middle">120</text>
+          <text class="lab" x="320" y="236" text-anchor="middle">size (m²)</text>
+          <text class="lab" x="52" y="16" text-anchor="end">price</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>More inputs work the same way.</b> Add bedrooms and you get price = intercept + weight × size + weight × bedrooms. Each weight is the effect of that input with the others held still.</li>
+          <li><b>Catch 1:</b> every m² gets the same 3k, so the model assumes each extra metre is worth the same, whether it is the 51st or the 500th.</li>
+          <li><b>Catch 2:</b> the weights are simply added, so size and bedrooms cannot affect each other.</li>
+          <li><b>Why it matters:</b> most of this model's limits, below, come from these two facts.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>The problem: a yes-or-no question</h2></div>
+      <div class="prose">
+        <p class="lead">A yes-or-no outcome breaks the straight-line recipe: it can give impossible probabilities.</p>
+        <ul>
+          <li><b>New question:</b> the estate agent asks <b>"Will this house sell within a month?"</b> The answer is yes (1) or no (0), and we want a probability.</li>
+          <li><b>Same recipe:</b> the input is how far the asking price sits above the valuation, in %.</li>
+        </ul>
+        <p>A straight line through past yes/no results might say:</p>
+        <ul>
+          <li>a house priced 20% <i>below</i> valuation: <b>130%</b> chance of selling;</li>
+          <li>a house priced 30% <i>above</i>: <b>−20%</b> chance.</li>
+        </ul>
+        <ul>
+          <li><b>Both are impossible.</b> A probability must stay between 0% and 100%.</li>
+          <li><b>What is wrong:</b> not the weighted sum, but <b>using the total directly as the answer</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>The fix: squeeze the total into 0–100%. That is logistic regression</h2></div>
+      <div class="prose">
+        <p class="lead">Keep the weighted sum as a score, then pass it through an S-curve to get a probability.</p>
+        <ul>
+          <li><b>Score:</b> the weighted sum. It can be any number.</li>
+          <li><b>S-shaped curve:</b> turns any number into a probability.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The S-curve turns any score into a probability</span></div>
+        <svg class="pic" viewBox="0 0 620 240" role="img" aria-label="An S-shaped curve rising from 0% to 100% as the score goes from minus 5 to plus 5, with two houses marked at 27% and 73%">
+          <path class="thin" d="M60,30H560M60,115H560M60,200H560"/>
+          <text class="mut" x="52" y="34" text-anchor="end">100%</text><text class="mut" x="52" y="119" text-anchor="end">50%</text><text class="mut" x="52" y="204" text-anchor="end">0%</text>
+          <path class="acc" d="M60,198.9L85,198.1L110,196.9L135,195.1L160,192L185,187.1L210,179.8L235,169.1L260,154.3L285,135.8L310,115L335,94.3L360,75.7L385,60.9L410,50.2L435,42.9L460,38L485,35.1L510,33.1L535,31.9L560,31.1"/>
+          <circle class="d-ink" cx="360" cy="75.7" r="6"/><circle class="d-ink" cx="260" cy="154.3" r="6"/>
+          <text class="lab" x="372" y="80">priced at valuation: score 1 → 73%</text>
+          <text class="lab" x="248" y="150" text-anchor="end">10% above: score −1 → 27%</text>
+          <text class="mut" x="60" y="222" text-anchor="middle">−5</text><text class="mut" x="310" y="222" text-anchor="middle">0</text><text class="mut" x="560" y="222" text-anchor="middle">+5</text>
+          <text class="lab" x="310" y="238" text-anchor="middle">score (the weighted sum)</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p><b>Worked example.</b> Say the fitted model is <b>score = 1 − 0.2 × (% above valuation)</b>.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Asking price</th><th>Score</th><th>Chance of selling within a month</th></tr>
+        <tr><td>At valuation (0%)</td><td>1 − 0 = 1</td><td>73%</td></tr>
+        <tr><td>5% above</td><td>1 − 1 = 0</td><td>50%</td></tr>
+        <tr><td>10% above</td><td>1 − 2 = −1</td><td>27%</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Always valid:</b> however extreme the score, the answer stays within 0–100%. Step 2's problem is gone.</li>
+          <li><b>Reading the weight:</b> −0.2 moves the <i>score</i>, not the probability.</li>
+          <li><b>Why:</b> the S-curve is steep in the middle and flat at the ends. The same score step moves the probability a lot near 50% and hardly at all near 95%, so there is no fixed "points per 1%".</li>
+          <li><b>What <i>is</i> fixed:</b> the effect on the <b>odds</b> (chance of yes ÷ chance of no). Each 1% above valuation multiplies the odds by 0.82, so 18% lower.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula: why the weight works on odds</summary><div class="ans">
+          <p>The S-curve is: probability = 1 ÷ (1 + e<sup>−score</sup>). Turn it round and you get: score = log(odds). So the score is just the odds on a log scale.</p>
+          <p>Adding −0.2 to a log means multiplying the odds by e<sup>−0.2</sup> = 0.82. Check it with the table: at valuation the odds are 73 ÷ 27 = 2.7; at 5% above, 50 ÷ 50 = 1. And 2.7 × 0.82<sup>5</sup> = 1.0.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Spot the pattern: that is a GLM</h2></div>
+      <div class="prose">
+        <p class="lead">Steps 1 and 3 share three parts. Those three parts are a GLM.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th></th><th>Step 1: price</th><th>Step 3: sells in a month?</th></tr>
+        <tr><td><b>1. Weighted sum</b></td><td>100k + 3k × size</td><td>1 − 0.2 × premium</td></tr>
+        <tr><td><b>2. Turn the total into an answer</b> (the <b>link</b>)</td><td>Use it as it is</td><td>S-curve to a probability</td></tr>
+        <tr><td><b>3. What kind of outcome</b> (the <b>distribution</b>)</td><td>Any number, scattered around the line</td><td>Yes or no</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Generalised linear model (GLM):</b> those three parts, nothing more.</li>
+          <li><b>A family:</b> linear regression and logistic regression are two members.</li>
+          <li><b>Pick the outcome type,</b> and the matching link follows.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Outcome</th><th>House example</th><th>Link</th><th>Name</th></tr>
+        <tr><td>Any number</td><td>Sale price</td><td>None</td><td>Linear regression</td></tr>
+        <tr><td>Yes / no</td><td>Sells within a month?</td><td>S-curve (logit)</td><td>Logistic regression</td></tr>
+        <tr><td>Count: 0, 1, 2…</td><td>Viewings per week</td><td>Exponential (log link)</td><td>Poisson regression</td></tr>
+        <tr><td>Positive amount</td><td>Repair bill</td><td>Exponential (log link)</td><td>Gamma regression</td></tr>
+      </table></div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Use the pattern: counting viewings</h2></div>
+      <div class="prose">
+        <p class="lead">For counts, raise e to the power of the score: the answer is always positive.</p>
+        <p><b>New question:</b> how many viewings will a house get per week? A count can never be negative, so we need a link that always gives a positive number.</p>
+        <p>Say the fitted model is <b>score = 1.5 + 0.3 × (has a garden: 1 or 0)</b>, and expected viewings = e<sup>score</sup>.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>House</th><th>Score</th><th>Expected viewings</th></tr>
+        <tr><td>No garden</td><td>1.5</td><td>e<sup>1.5</sup> = 4.5 a week</td></tr>
+        <tr><td>Garden</td><td>1.8</td><td>e<sup>1.8</sup> = 6.0 a week</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>A garden multiplies viewings</b> by e<sup>0.3</sup> = 1.35, which means 35% more.</li>
+          <li><b>General rule for a log link:</b> <b>weights multiply</b>, just as they multiplied the odds in Step 3.</li>
+          <li><b>One limit:</b> Poisson describes the counts with a single number, the average, so it forces the spread to equal the average.</li>
+          <li><b>The effect:</b> real viewings often vary more (a viral listing gets 40). The model thinks it is more certain than it is, so its error bars are too narrow.</li>
+          <li><b>The fix:</b> a <b>negative binomial</b> model has a second number just for the spread.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+      <ol class="chain">
+        <li>Add up the inputs, each times a weight learned from past data.</li>
+        <li>Answer is any number: use the total as it is. <b>Linear regression.</b></li>
+        <li>Answer is yes/no: squeeze the total through an S-curve. <b>Logistic regression.</b></li>
+        <li>Any outcome: pick the link that keeps answers sensible. <b>A GLM.</b> With a log or S-curve link, weights <i>multiply</i> rather than add.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="fit">Checking the fit</h3>
+        <ul>
+          <li><b>RMSE</b>: the typical miss. "RMSE 25k" means usually within about SAR 25k.</li>
+          <li><b>R²</b>: share of the variation explained, from 0 (no better than the average) to 1 (perfect). Judge it on houses the model has not seen.</li>
+          <li><b>Standard error</b>: how sure a weight is. 3k ± 0.5k is a clear effect; 3k ± 4k could be zero.</li>
+          <li><b>Plot the misses</b>: a curve means the pattern bends; a fan means big houses are harder to predict.</li>
+        </ul>
+        <h3 class="sub" id="when">When to use it</h3>
+        <ul>
+          <li><b>Use it</b> when you must explain every prediction. A prediction is just a sum of readable parts, so you can show exactly where each riyal or each point came from.</li>
+          <li><b>Also:</b> few weights means it learns well from modest data, so it is the baseline fancier models must beat.</li>
+          <li><b>Look elsewhere</b> when effects bend or depend on each other, such as "a garden only matters for family houses".</li>
+          <li><b>Why (Step 1):</b> each input has one fixed weight, added regardless of the others, so the model cannot see such patterns unless you build them in by hand.</li>
+          <li><b>Trees and boosting can,</b> because they split the data into groups and learn each group separately.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Logistic regression</b> is the standard credit scorecard, because a regulator can follow every point of every score.</li>
+          <li><b>Poisson and gamma</b> models are the usual first choice for claim counts and loss amounts.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Reading a weight as a cause</div><p>Past sales show only what went together. Bigger houses tend to be in better areas, so part of the 3k is location, not proof that an extension adds SAR 3,000 per m².</p></li>
+        <li><div class="t">Reading a logistic weight as percentage points</div><p>Because of the S-curve's shape (Step 3), the probability change depends on where you start. Quote the odds effect, or give the probability before and after.</p></li>
+        <li><div class="t">Trusting one weight when inputs move together</div><p>Size and rooms nearly always rise together, so few cases show one changing alone. The model splits credit almost at random: weights swing between samples, their total and predictions stay fine.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

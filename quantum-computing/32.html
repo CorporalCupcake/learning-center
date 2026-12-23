@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optimization and trainability · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 44 of 48</p>
+<h1>Optimization and trainability</h1>
+<p class="intro">A small estimated gradient can reflect a flat objective, an implementation mistake, or measurement noise. A few controlled comparisons help you tell which explanation fits.</p>
+<div class="reading">
+<h2>Start with exact values</h2>
+<p>Use a small circuit you can simulate exactly. Compare the analytic derivative with the central difference <code>[f(θ+h)−f(θ−h)]/(2h)</code> for several parameter values and step sizes <code>h</code>. Agreement over a range of step sizes gives you a check on the calculation.</p>
+<h2>Add shot noise and compare</h2>
+<p>Run independent shot batches at the two shifted parameters. If each mean has standard error <code>s</code>, half their difference has standard error <code>s/√2</code>. Compare this uncertainty with the size of the derivative.</p>
+<div class="example"><h3>A shift difference of 0.004</h3><p>The gradient estimate is 0.002. If each shifted mean has standard error 0.02, the gradient has standard error about 0.014. Its sign is hard to establish from this batch. Reducing the standard error by a factor of ten would take roughly 100 times as many independent shots.</p></div>
+<h2>Check whether the problem grows with size</h2>
+<p>A <strong>barren plateau</strong> is a concentration of gradients near zero across initializations as problem size grows. To test for it, measure the gradient spread at several sizes and initializations before interpreting a small gradient. Shallower circuits, more local objectives, or structured starting parameters change the experiment and can help diagnose the cause.</p>
+<h2>Decide what to measure next</h2>
+<p>The exact gradient is 0.002. The sampled standard error is 0.014. Would quadrupling the shots typically make the sign clear?</p>
+<details><summary>Check your answer</summary><p>Four times the shots halves the standard error to about 0.007, still bigger than the signal. An exact small-case check can establish that the estimator is implemented correctly before you spend more shots.</p></details>
+</div>
+
+<details><summary>What experiment separates an incorrect derivative from sampling noise?</summary><p>First compare exact shifted and finite-difference derivatives over several h values. Then run independent shot batches at increasing sizes. Sampling spread should shrink roughly as 1/√N under independent shots.</p></details>
+
+</article>
+</main>
+</body>
+</html>

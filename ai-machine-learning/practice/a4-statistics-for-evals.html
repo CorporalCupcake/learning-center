@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Statistics for Evals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .bad { stroke: var(--bad); stroke-width: 2.4; fill: none; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .pic .d-acc { fill: var(--accent); } .pic .d-bad { fill: var(--bad); }
+  .figure .pic text { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { font-size: 15px; font-weight: 600; }
+  .figure .pic text.acc-t { fill: var(--accent); font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-weight: 600; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 5 · LLM systems: retrieval, agents and evaluation</span>
+    <span>Module S3 · Evaluating LLM systems</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>S3.3</span>
+        <span>About 6 minutes</span>
+      </div>
+      <h1>Statistics for Evals</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>A score is an estimate, so it needs an error bar</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>An eval score is <b>an estimate from a sample of questions</b>, so it wobbles: a different set of questions would give a slightly different score, even with the model unchanged.</div>
+        <ul>
+          <li><b>Our case:</b> a credit-policy assistant tested on 100 questions. Version 1 gets 82 right, version 2 gets 85.</li>
+          <li><b>The pressure:</b> the slide says "+3 points" and a manager asks to ship.</li>
+          <li><b>The goal:</b> read a score honestly.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Give the score a range</h2></div>
+      <div class="prose">
+        <p class="lead">Give each score a <b>range of believable values</b>, a confidence interval.</p>
+        <p><b>Why:</b> the 100 questions are only a sample. A fresh 100 could give 79 and 84, or 86 and 83.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">82% and 85% on 100 questions: the ranges sit on top of each other</span></div>
+        <svg class="pic" viewBox="0 0 560 190" role="img" aria-label="Number line from 70 to 100 percent. Version 1 at 82 has a range from 73 to 88. Version 2 at 85 has a range from 77 to 91. The two ranges overlap heavily.">
+          <path class="ink" d="M40,150H520"/>
+          <path class="ink" d="M40,145v10M120,145v10M200,145v10M280,145v10M360,145v10M440,145v10M520,145v10"/>
+          <text x="40" y="174" text-anchor="middle">70</text><text x="120" y="174" text-anchor="middle">75</text><text x="200" y="174" text-anchor="middle">80</text><text x="280" y="174" text-anchor="middle">85</text><text x="360" y="174" text-anchor="middle">90</text><text x="440" y="174" text-anchor="middle">95</text><text x="520" y="174" text-anchor="middle">100%</text>
+          <text class="bad-t" x="93" y="36">Version 1: 82%, range 73 to 88</text>
+          <path class="bad" d="M93.3,50H332.8M93.3,43v14M332.8,43v14"/>
+          <circle class="d-bad" cx="232" cy="50" r="6"/>
+          <text class="acc-t" x="147" y="86">Version 2: 85%, range 77 to 91</text>
+          <path class="acc" d="M147.5,100H371.1M147.5,93v14M371.1,93v14"/>
+          <circle class="d-acc" cx="280" cy="100" r="6"/>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Reading it:</b> 85% on 100 questions means "somewhere around 77% to 91%", not 85% exactly.</li>
+          <li><b>Square-root rule:</b> the range shrinks only with the square root of the number of questions. 85% on 400 gives roughly 81% to 88%: four times the questions halves it.</li>
+          <li><b>The 3-point gap</b> is lost inside the range.</li>
+          <li><b>Simple rule fails:</b> "score plus or minus 2 standard errors" breaks near 0% and 100% (it can pass 100%).</li>
+          <li><b>Use the right interval:</b> the Wilson interval for percentages, and the bootstrap (resample the questions and watch the score move) for other metrics.</li>
+        </ul>
+              </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Compare the versions question by question</h2></div>
+      <div class="prose">
+        <p class="lead">Both versions answered the <b>same questions</b>, so pair the results and look only at the disagreements.</p>
+        <p><b>Why:</b> easy questions are easy for both and hard ones are hard for both, so that difficulty cancels in a pair. Two separate intervals throw that information away.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Only the disagreements decide it</span></div>
+        <svg class="pic" viewBox="0 0 560 220" role="img" aria-label="Four boxes: both right 78, both wrong 11, only version 2 right 7, only version 1 right 4. The two disagreement boxes are highlighted.">
+          <text x="200" y="22">Version 2 right</text><text x="380" y="22">Version 2 wrong</text>
+          <text x="40" y="82">Version 1 right</text><text x="40" y="162">Version 1 wrong</text>
+          <rect class="card" x="170" y="34" width="160" height="70" rx="8"/><text class="big" x="215" y="76">78 both right</text>
+          <rect class="card" x="340" y="34" width="160" height="70" rx="8" style="stroke:var(--accent);stroke-width:2.4"/><text class="acc-t" x="355" y="66">4 only version 1</text><text x="355" y="86">right</text>
+          <rect class="card" x="170" y="114" width="160" height="70" rx="8" style="stroke:var(--accent);stroke-width:2.4"/><text class="acc-t" x="185" y="146">7 only version 2</text><text x="185" y="166">right</text>
+          <rect class="card" x="340" y="114" width="160" height="70" rx="8"/><text class="big" x="375" y="156">11 both wrong</text>
+          <text x="40" y="209">Version 1: 82 right. Version 2: 85 right. Only the 4 against 7 carries information.</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>The gap is 7 minus 4.</b> A paired test (McNemar's test) asks whether 7 against 4 could be a coin-flip split of 11 disagreements.</li>
+          <li><b>It could:</b> a split this uneven or worse has about 55% chance. <b>Do not ship on this alone.</b></li>
+        </ul>
+        <p><b>How many questions would settle it?</b> Only disagreements count, and similar models rarely disagree, so the paired test is much sharper.</p>
+        <ul>
+          <li><b>Paired:</b> to detect a 3-point gain when the models disagree on 10% of questions, about 870 questions.</li>
+          <li><b>Separate question sets:</b> roughly 2,400 per model.</li>
+          <li><b>Smaller gains cost far more:</b> halving the gain you want to detect roughly quadruples the questions, since the range shrinks only with the square root.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula: how the paired sample size is found</summary><div class="ans">
+          <p>For a gain d and a share p of questions on which the versions disagree, questions needed = (1.96 &times; &radic;p + 0.84 &times; &radic;(p &minus; d&sup2;))&sup2; &divide; d&sup2;. With d = 0.03 and p = 0.10 that is about 870, at 5% significance and 80% power. Halving d to 0.015 gives about 3,500.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Check that 100 questions really means 100</h2></div>
+      <div class="prose">
+        <p class="lead">Count independent questions. Paraphrases and reruns do not add any.</p>
+        <p><b>Why:</b> the intervals above assume each question is an independent draw. Two things break that.</p>
+        <ul>
+          <li><strong>Paraphrases are not new questions.</strong> Ten rewordings of each of 50 scenarios are not 500 independent questions, because rewordings of one scenario tend to be right or wrong together. The honest sample size is closer to 50 (Miller, 2024, recommends clustered standard errors).</li>
+          <li><strong>The model itself is random.</strong> At a non-zero temperature the same question gets different answers, so rerunning does not replace more questions.</li>
+        </ul>
+        <p class="next">Free-text answers cannot be string-matched, so another LLM often grades them, adding its own noise and bias.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>When an LLM grades the answers</h2></div>
+      <div class="prose">
+        <p class="lead">An LLM judge is <b>a cheap, fast grader with predictable habits</b>.</p>
+        <ul>
+          <li><b>How it works:</b> a strong model sees the question, the answer and a rubric, and gives a verdict.</li>
+          <li><b>Agreement:</b> on open-ended chat it agrees with humans as often as they agree with each other (Zheng et al., 2023).</li>
+        </ul>
+        <p><b>Its habits:</b></p>
+        <ul>
+          <li><strong>Position bias:</strong> it favours the first (sometimes the second) answer regardless of content (Wang et al., 2023). Averaging both orders cancels it.</li>
+          <li><strong>Length bias:</strong> longer answers score higher even when the extra adds nothing (Dubois et al., 2024).</li>
+          <li><strong>Self-preference:</strong> it rates text from its own model family higher (Panickssery et al., 2024).</li>
+          <li><strong>Style over substance:</strong> a confident tone raises scores, so fluent wrong answers can pass. Judges may be less reliable in Arabic, so measure it.</li>
+        </ul>
+        <ul>
+          <li><b>Swapping order fixes only position bias.</b> Length and self-preference do not depend on order. They need length-matched comparisons or a judge from a different family.</li>
+          <li><b>Where a check can run</b> (execute the SQL), run it.</li>
+        </ul>
+        <p><b>Calibrate the judge.</b> Hand-grade a sample, then measure two rates:</p>
+        <ul>
+          <li><b>Sensitivity:</b> the share of truly good answers it passes.</li>
+          <li><b>Specificity:</b> the share of truly bad answers it fails.</li>
+          <li><b>Smoke-alarm picture:</b> at 80% specificity, one bad answer in five slips through as a pass, so the raw pass rate is inflated.</li>
+          <li><b>Worked case:</b> a judge that passes 78% with 92% sensitivity and 80% specificity implies a true pass rate of about 81%.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula: correcting the pass rate</summary><div class="ans">
+          <p>Corrected pass rate = (observed pass rate &minus; (1 &minus; specificity)) &divide; (sensitivity + specificity &minus; 1). Here (0.78 &minus; 0.20) &divide; 0.72 = 0.81. If sensitivity and specificity add to barely over 1, the bottom line is near 0: the judge is close to a coin flip and no correction helps.</p>
+        </div></details>
+        <ul>
+          <li><b>Two sources of uncertainty:</b> the two rates come from a small human-graded set.</li>
+          <li><b>Overconfident intervals:</b> one that ignores the calibration set (Lee et al., ICML 2026).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+      <ol class="chain">
+        <li>A score is an estimate, so give it a Wilson or bootstrap range. Four times the questions halves it.</li>
+        <li>Compare versions on the same questions and look only at the disagreements (7 against 4 is noise).</li>
+        <li>Count independent questions, not paraphrases or reruns.</li>
+        <li>If an LLM grades, correct its pass rate with sensitivity and specificity from a human-graded sample.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">What it can and cannot do</h3>
+        <ul>
+          <li><strong>It stops decisions based on noise,</strong> and sizes a test before you spend on it.</li>
+          <li><strong>It cannot remove bias.</strong> A bigger test set shrinks luck, but not a biased judge or unrepresentative questions, because those errors are the same on every question.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>No go-live on a "+3 points" slide</b> for a policy assistant.</li>
+          <li><b>Report the paired difference with an interval,</b> from a judge that has been checked against human reviewers.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Reporting a score with no interval</div><p>The range shrinks only with the square root of the questions, so on a few hundred questions most "improvements" sit inside the noise.</p></li>
+        <li><div class="t">Comparing two intervals instead of pairing</div><p>Separate intervals ignore that both versions faced the same questions, throwing away the difficulty cancellation.</p></li>
+        <li><div class="t">Counting paraphrases as independent</div><p>Rewordings of one scenario move together, so 500 questions from 50 scenarios behave like far fewer than 500.</p></li>
+        <li><div class="t">Picking the best of many prompts</div><p>The winner of 20 tries is inflated by luck. Confirm it on fresh questions, and do not keep adding questions until a result looks significant.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

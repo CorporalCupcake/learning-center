@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Human Evaluation and Building Test Sets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .pic .cacc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.5; }
+  .pic .bar { fill: var(--accent); fill-opacity: .75; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 5 · LLM systems: retrieval, agents and evaluation</span>
+    <span>Module S3 · Evaluating LLM systems</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>S3.2</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>Human Evaluation and Building Test Sets</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Human labels are the ruler, so check the ruler first</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>A <b>test set</b> is a collection of real questions with a clear way to mark each answer, and <b>human labels</b> are the ruler you check every automatic score against. If the ruler wobbles, the measurements mean nothing.</div>
+        <ul>
+          <li><b>Our case:</b> two compliance reviewers each mark 200 answers from a bank assistant as "acceptable" or "problem". They agree on 93%, and the project lead calls it excellent.</li>
+          <li><b>The plan:</b> Steps 1 to 4 show why it is not and fix the labels. Steps 5 and 6 build the test set from real failures.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">What we build: failures, then a test set, then checked labels</span></div>
+        <svg class="pic" viewBox="0 0 620 170" role="img" aria-label="Real failures feed a test set with pass conditions; human reviewers label it; the labels are then used to check metrics and judges.">
+          <rect class="card" x="15" y="55" width="140" height="60" rx="8"/><text class="big" x="30" y="82">Real failures</text><text class="lab" x="30" y="101">from live traffic</text>
+          <path class="ink" d="M155,85H205"/>
+          <rect class="cacc" x="205" y="55" width="140" height="60" rx="8"/><text class="big" x="220" y="82">Test set</text><text class="lab" x="220" y="101">with pass rules</text>
+          <path class="ink" d="M345,85H395"/>
+          <rect class="cacc" x="395" y="55" width="140" height="60" rx="8"/><text class="big" x="410" y="82">Human labels</text><text class="lab" x="410" y="101">checked for agreement</text>
+          <path class="thin" d="M465,115V145H85V120"/>
+          <text class="lab" x="130" y="162">re-label and fix the guidelines when reviewers disagree</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Count the matches: raw agreement</h2></div>
+      <div class="prose">
+        <p class="lead">The simplest measure is how often both reviewers give the same label.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th></th><th>B: acceptable</th><th>B: problem</th></tr>
+        <tr><td><b>A: acceptable</b></td><td>180</td><td>7</td></tr>
+        <tr><td><b>A: problem</b></td><td>7</td><td>6</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Matches:</b> 180 + 6 = 186 of 200, or <b>93%</b>.</li>
+          <li><b>But</b> 180 of those matches are both saying "acceptable", and each flags only 13 answers (6.5%) as problems.</li>
+          <li><b>The problem:</b> most answers are easy, so they would agree often even by guessing, like two forecasters who always say "dry" for the desert. Raw agreement cannot separate skill from luck.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Remove the luck: Cohen's kappa</h2></div>
+      <div class="prose">
+        <p class="lead"><b>Cohen's kappa</b> is agreement after taking away what luck gives: 0 means guessing, 1 means perfect.</p>
+        <ul>
+          <li><b>The luck part:</b> suppose each reviewer ignored the answer and followed their habit: "acceptable" 93.5% of the time, "problem" 6.5%.</li>
+          <li><b>Both say "acceptable":</b> 0.935 × 0.935 = 87.4% of the time. <b>Both say "problem":</b> 0.065 × 0.065 = 0.4%.</li>
+          <li><b>Total:</b> <b>87.8%</b> agreement from luck alone.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">93% agreement, but 88% was free</span></div>
+        <svg class="pic" viewBox="0 0 620 150" role="img" aria-label="A bar from 0 to 100 percent. The first 87.8 percent is agreement expected by chance. The next 5.2 points are real agreement beyond chance. The last 7 percent is disagreement.">
+          <rect class="card" x="20" y="40" width="580" height="34"/>
+          <rect class="bar" x="20" y="40" width="509.5" height="34" style="fill-opacity:.3"/>
+          <rect class="bar" x="529.5" y="40" width="29.9" height="34"/>
+          <path class="ink" d="M559.4,30V84"/>
+          <text class="lab" x="30" y="62">chance alone gives 87.8%</text>
+          <text class="acc-t" x="559" y="108" text-anchor="end">beyond chance: 5.2 points</text>
+          <text class="lab" x="572" y="62">7%</text>
+          <text class="lab" x="20" y="132">0%</text><text class="lab" x="598" y="132" text-anchor="end">100%</text>
+          <text class="lab" x="559" y="24" text-anchor="end">observed: 93%</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Kappa</b> is the share of the possible improvement over luck actually achieved: (93 − 87.8) ÷ (100 − 87.8) = <b>0.42</b>.</li>
+          <li><b>Rough bands:</b> 0.4 to 0.6 moderate, 0.6 to 0.8 substantial, above 0.8 near-perfect. So these reviewers are only moderately consistent.</li>
+        </ul>
+        <p class="next">Kappa does not say why. Step 3 does.</p>
+        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+          <p>Kappa = (observed agreement − chance agreement) ÷ (1 − chance agreement). Chance agreement is the sum, over each label, of how often A uses it times how often B uses it.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Find why they split</h2></div>
+      <div class="prose">
+        <p class="lead">The reviewers split on 14 answers. Sort them by cause, because each needs a different fix.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Cause</th><th>Looks like</th><th>Fix</th></tr>
+        <tr><td><b>Guideline gap</b></td><td>The rubric is silent: does leaving out a fee clause break "faithful"?</td><td>Write the rule, add examples, relabel</td></tr>
+        <tr><td><b>Rater error or drift</b></td><td>One outlier rater, or labels worsen late in a session</td><td>Calibrate, use shorter batches</td></tr>
+        <tr><td><b>Ambiguous item</b></td><td>"Can I withdraw it?" with no account named</td><td>Add context, or remove the item.</td></tr>
+        <tr><td><b>Real difference of view</b></td><td>Tone, formality, dialect</td><td>Keep the spread, or name the audience</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Guideline gaps are commonest,</b> because a rubric cannot foresee every case.</li>
+          <li><b>So pilot it</b> on 30 to 50 answers, read every disagreement, rewrite, repeat.</li>
+          <li><b>Narrow questions</b> ("does it state the correct fee?") leave less room for taste than "rate quality 1 to 5".</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Settle the label, and see how noise hides differences</h2></div>
+      <div class="prose">
+        <p class="lead">Settle each split by the right method; noisy labels also hide real differences.</p>
+        <ul>
+          <li><b>Adjudicate</b> when there is a fact of the matter: a senior reviewer resolves the split using the guideline.</li>
+          <li><b>Majority vote</b> is cheap, but repeats any bias the majority shares.</li>
+          <li><b>Keep the spread</b> for questions of taste: if 3 of 5 experts say "too blunt", the label is 60% blunt.</li>
+          <li><b>Wrong labels pull every score towards 50%,</b> like a stretchy tape. If each reviewer is right 85% of the time, a true 4-point gap between two models shows as only 4 × (2 × 0.85 − 1) = 2.8.</li>
+          <li><b>A majority of three</b> cuts label error from 15% to about 6%.</li>
+          <li><b>Human agreement is the ceiling:</b> at kappa 0.42 between humans, do not demand more of an LLM judge.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Get the questions from real failures</h2></div>
+      <div class="prose">
+        <p class="lead">Take your test questions from real failures, not from public benchmarks or guesses.</p>
+        <ul>
+          <li><b>Failures repeat:</b> your assistant mixes up two similar products, ignores a circular's date, or answers an Arabic question in English. Test cases built from those measure what you need to fix.</li>
+          <li><b>Public benchmarks</b> are not your documents or users.</li>
+          <li><b>Invented questions</b> are too clean, because they reflect what the team imagines.</li>
+          <li><b>Real traffic</b> brings real typos and mixed Arabic and English, at the cost of logging, privacy care and labelling.</li>
+        </ul>
+        <p>Mine the failures with an <b>error-analysis loop</b>:</p>
+        <ol>
+          <li><b>Collect</b> about 100 traces (question, context, answer).</li>
+          <li><b>Write free notes</b> in plain words; preset labels make you see only those.</li>
+          <li><b>Group and count.</b> Five to ten failure modes usually explain most failures.</li>
+          <li><b>Turn each mode into cases.</b> Stop when new traces show no new modes.</li>
+        </ol>
+        <ul>
+          <li><b>Read thumbs-downs too,</b> because random reading finds mostly successes.</li>
+          <li><b>The price:</b> you stop measuring how often things fail (at a 4% failure rate, 100 random traces show about 4).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step6">
+      <div class="part-head"><span class="num">Step 6</span><h2>Write each case, and keep the set honest</h2></div>
+      <div class="prose">
+        <p class="lead">A good case holds three things.</p>
+        <ul>
+          <li><b>The input as it arrived</b>, with the context the system saw.</li>
+          <li><b>What good looks like:</b> a reference answer for facts, or a checklist ("states the 90-day notice; promises no rate") for open answers, which reviewers agree on more easily.</li>
+          <li><b>A failure-mode tag</b>, to see which fix moved which score.</li>
+        </ul>
+        <p>Then keep the set honest:</p>
+        <ul>
+          <li><b>Split it.</b> Keep a held-out part, because a set you tune on flatters you.</li>
+          <li><b>Add a random sample.</b> The failure set says what to fix; the random one says how often things fail.</li>
+          <li><b>Protect the data.</b> Real chats contain names and account numbers: mask them.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole build in four lines</h2></div>
+      <ol class="chain">
+        <li>Raw agreement (93%) is mostly luck on easy answers; kappa removes it (0.42).</li>
+        <li>Sort the splits by cause, fix the guideline, settle each label.</li>
+        <li>Mine real failures into failure modes, then into cases with pass rules.</li>
+        <li>Split the set and add a random sample, so scores stay honest.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="readk">How to read agreement numbers</h3>
+        <ul>
+          <li><b>High raw agreement, low kappa</b> usually means a rare class, not bad raters, because the luck part is large (Step 2).</li>
+          <li><b>Do not compare kappa</b> across sets with different class balance, because the luck part changes.</li>
+          <li><b>Add an interval:</b> with 13 problems each, a few flips move kappa a lot.</li>
+          <li><b>Krippendorff's alpha</b> reads like kappa but handles many raters, gaps and 1 to 5 scales: the usual default. <b>Kendall's tau</b> checks whether raters rank systems alike (1 same, −1 reversed).</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>When an auditor asks how you know an assistant is safe,</b> the evidence is reviewed labels with documented agreement, and a test set drawn from real failures.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Quoting raw agreement alone</div><p>With 93.5% of answers acceptable, luck gives about 88% (Step 2). Ask for kappa, class balance and an interval.</p></li>
+        <li><div class="t">Averaging away the splits</div><p>A 3 to 2 vote turned into "problem" hides the ambiguity, and the lesson about your guideline with it.</p></li>
+        <li><div class="t">A test set of only successes or only failures</div><p>Random reading finds few failures, and a failure-only set says nothing about the overall rate.</p></li>
+        <li><div class="t">Tuning until every case passes</div><p>You have fitted the set, not improved the system. Keep a held-out portion, and watch for test cases leaking into prompts.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

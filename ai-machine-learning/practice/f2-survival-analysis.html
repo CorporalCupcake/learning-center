@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Survival Analysis: Modelling Time Until Something Happens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .miss { stroke: var(--bad); stroke-width: 2.4; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 2 · Machine learning</span>
+    <span>Module ML5 · Specialist methods</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>ML5.1</span>
+        <span>About 6 minutes</span>
+      </div>
+      <h1>Survival Analysis: Modelling Time Until Something Happens</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Counting time, including contracts that are not finished</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Survival analysis models <b>how long until something happens</b>, such as a customer cancelling, using every contract for exactly the months we watched it, even if it has not ended.</div>
+        <ul>
+          <li><b>Our case:</b> ten phone contracts, watched for up to six months.</li>
+          <li><b>Question:</b> what share cancel within six months?</li>
+          <li><b>In banking:</b> loans and defaults.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>The problem: some contracts are not finished</h2></div>
+      <div class="prose">
+        <p class="lead">Some contracts are unfinished. They are <b>censored</b>: we know only that they survived <i>up to that point</i>.</p>
+        <ul>
+          <li><b>C and D:</b> signed only 1 and 2 months ago, so they have not had time to cancel. That does not make them loyal.</li>
+          <li><b>F</b> left view too, by upgrading.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Contract</th><th>Months watched</th><th>What we saw</th></tr>
+        <tr><td>A</td><td>2</td><td>cancelled</td></tr>
+        <tr><td>B</td><td>3</td><td>cancelled</td></tr>
+        <tr><td>C</td><td>1</td><td>running (censored)</td></tr>
+        <tr><td>D</td><td>2</td><td>running (censored)</td></tr>
+        <tr><td>E</td><td>4</td><td>cancelled</td></tr>
+        <tr><td>F</td><td>4</td><td>upgraded (censored)</td></tr>
+        <tr><td>G</td><td>5</td><td>cancelled</td></tr>
+        <tr><td>H, I, J</td><td>6</td><td>running after all six months</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <p>Two obvious answers, both wrong:</p>
+        <ul>
+          <li><b>Cancelled ÷ signed</b> = 4 ÷ 10 = <b>40%</b>. Too low: C, D and F count as "no cancellation" after only a few months.</li>
+          <li><b>Drop C, D and F</b>: 4 ÷ 7 = <b>57%</b>. Too high: it discards contracts that did survive their early months but keeps every early cancellation.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>The fix: ask month by month, about contracts still watched</h2></div>
+      <div class="prose">
+        <p class="lead">Ask month by month, looking only at contracts still watched.</p>
+        <ul>
+          <li><b>Line up</b> contracts by months since signing.</li>
+          <li><b>Hazard:</b> for each month, the share that cancelled among contracts still watched at its start.</li>
+          <li><b>Censored contracts</b> count in each month watched, then leave.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Month</th><th>Watched</th><th>Cancelled</th><th>Hazard</th><th>Gets through</th></tr>
+        <tr><td>1</td><td>10</td><td>0</td><td>0%</td><td>100%</td></tr>
+        <tr><td>2</td><td>9</td><td>1 (A)</td><td>1 ÷ 9 = 11%</td><td>89%</td></tr>
+        <tr><td>3</td><td>7</td><td>1 (B)</td><td>1 ÷ 7 = 14%</td><td>86%</td></tr>
+        <tr><td>4</td><td>6</td><td>1 (E)</td><td>1 ÷ 6 = 17%</td><td>83%</td></tr>
+        <tr><td>5</td><td>4</td><td>1 (G)</td><td>1 ÷ 4 = 25%</td><td>75%</td></tr>
+        <tr><td>6</td><td>3</td><td>0</td><td>0%</td><td>100%</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <p class="next">Each hazard is now fair, but six monthly chances are not yet one answer.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Chain the months into one curve: Kaplan–Meier</h2></div>
+      <div class="prose">
+        <p class="lead">Multiply the chances of getting through each month. That gives the <b>Kaplan–Meier survival curve</b>.</p>
+        <ul>
+          <li><b>Why multiply:</b> to be running at month 6, a contract must get through every month in turn.</li>
+          <li><b>Last column:</b> 1 × 0.89 × 0.86 × 0.83 × 0.75 × 1 = 0.48.</li>
+          <li><b>Result:</b> about <b>48% still running</b>, so <b>52% cancel within six months</b>, between the two wrong answers of Step 1.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Share of contracts still running, month by month</span></div>
+        <svg class="pic" viewBox="0 0 620 256" role="img" aria-label="Survival curve stepping down from 100 percent to 48 percent over six months, with open circles for the three censored contracts and the number being watched each month underneath">
+          <path class="thin" d="M70,30H550M70,110H550M70,190H550"/>
+          <text class="mut" x="62" y="34" text-anchor="end">100%</text><text class="mut" x="62" y="114" text-anchor="end">50%</text><text class="mut" x="62" y="194" text-anchor="end">0%</text>
+          <path class="acc" d="M70,30H230V47.8H310V68.1H390V88.4H470V113.8H550"/>
+          <circle class="ink" cx="150" cy="30" r="4.5"/><circle class="ink" cx="230" cy="47.8" r="4.5"/><circle class="ink" cx="390" cy="88.4" r="4.5"/>
+          <circle class="ink" cx="410" cy="52" r="4.5"/><text class="mut" x="420" y="56">left view, not cancelled</text>
+          <text class="acc-t" x="550" y="136" text-anchor="end">48% still running at month 6</text>
+          <text class="mut" x="70" y="210" text-anchor="middle">0</text><text class="mut" x="150" y="210" text-anchor="middle">1</text><text class="mut" x="230" y="210" text-anchor="middle">2</text><text class="mut" x="310" y="210" text-anchor="middle">3</text><text class="mut" x="390" y="210" text-anchor="middle">4</text><text class="mut" x="470" y="210" text-anchor="middle">5</text><text class="mut" x="550" y="210" text-anchor="middle">6</text>
+          <text class="lab" x="310" y="228" text-anchor="middle">months since signing</text>
+          <text class="mut" x="62" y="248" text-anchor="end">watched:</text>
+          <text class="mut" x="110" y="248" text-anchor="middle">10</text><text class="mut" x="190" y="248" text-anchor="middle">9</text><text class="mut" x="270" y="248" text-anchor="middle">7</text><text class="mut" x="350" y="248" text-anchor="middle">6</text><text class="mut" x="430" y="248" text-anchor="middle">4</text><text class="mut" x="510" y="248" text-anchor="middle">3</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Survival</b> is the share still running. Hazard is the speedometer, survival the distance covered.</li>
+          <li><b>Never add hazards.</b> The five monthly hazards sum to 67%, not 52%, because each applies only to contracts that are left.</li>
+          <li><b>Check how many are watched.</b> The flat end rests on just 3 contracts. Trust it less.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+          <p><b>Survival at month t</b> = the product, over each month up to t, of (1 − cancellations that month ÷ contracts still watched that month). Each factor is the chance of getting through that month.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Compare groups: the hazard ratio</h2></div>
+      <div class="prose">
+        <p class="lead">Draw one curve per group, then size the gap with a hazard ratio.</p>
+        <ul>
+          <li><b>Question:</b> do customers who <b>never opened the app</b> (B) cancel faster than those who did (A)?</li>
+          <li><b>Log-rank test:</b> does the gap beat noise? It gives no size, and misses curves that cross.</li>
+          <li><b>Cox model:</b> regression for survival. Everyone shares one baseline hazard shape, scaled by their features.</li>
+          <li><b>Hazard ratio (HR):</b> suppose A cancels at 5% a month and B at 10%. HR = 2.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Group</th><th>Monthly hazard</th><th>Running at month 6</th><th>Cancelled by month 6</th></tr>
+        <tr><td>A: opened the app</td><td>5%</td><td>0.95<sup>6</sup> = 74%</td><td>26%</td></tr>
+        <tr><td>B: never opened it</td><td>10%</td><td>0.90<sup>6</sup> = 53%</td><td>47%</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>An HR is not a ratio of probabilities.</b> HR = 2, yet B's six-month chance of cancelling is only 1.8 times A's: B's contracts run out sooner, so fewer are left to cancel.</li>
+          <li><b>"Proportional" is an assumption.</b> One HR says the ratio is the same at every age. If an effect fades with age, one number averages a changing truth; check the curves per group.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>The credit version: one row per contract per month</h2></div>
+      <div class="prose">
+        <p class="lead">Write one row per contract per month, then fit a logistic regression.</p>
+        <p><b>Why:</b> banks want features that change monthly, such as days overdue.</p>
+        <ul>
+          <li><b>Discrete-time model:</b> one row per month a contract was watched, with target 1 if it cancelled that month.</li>
+          <li><b>Example:</b> B gives three rows (0, 0, 1). C gives one (0). Ten contracts become 39 rows.</li>
+          <li><b>Fit:</b> an ordinary logistic regression on month and the monthly features. It reuses standard bank tooling.</li>
+          <li><b>Split by contract, never by row:</b> a random split puts B's month 1 in training and its month 3 in testing, which leaks the answer.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step6">
+      <div class="part-head"><span class="num">Step 6</span><h2>Two assumptions the curve depends on</h2></div>
+      <div class="prose">
+        <p class="lead">Check two assumptions before trusting the curve.</p>
+        <ul>
+          <li><b>Censoring must carry no information.</b> Step 2 assumed a contract leaving view has the same future risk as those still watched.</li>
+          <li><b>Example:</b> if a retention team moves unhappy customers to new accounts, the riskiest vanish before cancelling and the curve looks too good.</li>
+          <li><b>Competing ends:</b> a contract can only end one way, and F upgraded. Treating F as censored assumes it stays at risk of cancelling, a world with no upgrades.</li>
+          <li><b>Cumulative incidence:</b> counting the upgrade as its own end, <b>49%</b> actually cancel, not 52%.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in five lines</h2></div>
+      <ol class="chain">
+        <li>Record months watched and whether it cancelled; unfinished ones are censored.</li>
+        <li>Each month, find the share of still-watched contracts that cancel: the hazard.</li>
+        <li>Multiply the chances of getting through each month: the survival curve.</li>
+        <li>Compare groups with a hazard ratio, or use monthly rows and logistic regression.</li>
+        <li>Check censoring is uninformative and competing ends are counted.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">When to use it</h3>
+        <ul>
+          <li><b>Use it</b> when some cases are unfinished, timing matters, or you need several horizons (12 months, lifetime) from one model. Each contract counts for exactly the months watched.</li>
+          <li><b>A yes/no flag</b> ("cancelled within 6 months?") cannot label C, D or F and treats a month-1 and a month-6 cancellation alike. It is safe only if every contract was watched the full period.</li>
+          <li><b>Mind the 12-month trap.</b> A rising hazard (risk builds with age) looks safe at 12 months but is far riskier over a lifetime.</li>
+          <li><b>Do not read a hazard ratio as causal.</b> It compares rates among those who survived so far, and groups differ in other ways.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>PD:</b> survival models give the probability of default for every future period.</li>
+          <li><b>IFRS 9</b> (the accounting standard for expected credit losses): Stage 1 loans carry a 12-month expected loss. Loans whose credit risk has risen significantly move to Stage 2 and carry a lifetime loss.</li>
+          <li><b>Expected loss</b> adds up PD × loss given default × exposure over those periods.</li>
+          <li><b>30 days past due</b> is a rebuttable presumption of a significant rise.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Treating unfinished contracts as loyal, or dropping them</div><p>Counting them as "never cancelled" understates risk. Dropping them overstates it (Step 1).</p></li>
+        <li><div class="t">Adding hazards to get a total chance</div><p>Each hazard applies only to contracts left that month, so the sum overshoots (67% against 52%). Multiply the chances of getting through.</p></li>
+        <li><div class="t">Trusting one hazard ratio blindly</div><p>One HR assumes a constant ratio at every age (Step 4). If the effect changes with age, it misleads.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

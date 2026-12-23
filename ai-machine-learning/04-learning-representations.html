@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can a photo help us spot an attic? · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><h1>Can a photo help us spot an attic?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#start-with-three-patches-of-light">Start with three patches of light</a></li><li><a href="#what-happens-at-the-other-edge">What happens at the other edge?</a></li><li><a href="#who-chooses-the-weights">Who chooses the weights?</a></li><li><a href="#how-do-we-know-what-it-learned">How do we know what it learned?</a></li></ul></nav></aside>
+    <article class="prose">
+      <p>An Oak Street photo shows a skylight. Start with a detector for one edge.</p>
+<h2 id="start-with-three-patches-of-light">Start with three patches of light</h2>
+<p>Take three brightness values across the glass, <code>[0.1, 0.2, 0.9]</code>. Multiply by weights <code>[−1, 0, 1]</code> and add. The right-minus-left score is 0.8. A plain wall <code>[0.4, 0.4, 0.4]</code> scores zero. A <strong>convolutional layer</strong> slides the same weights across the image, so the response moves when the skylight moves.</p>
+<h2 id="what-happens-at-the-other-edge">What happens at the other edge?</h2>
+<p>Reverse the patch and the score becomes −0.8. <strong>ReLU</strong> keeps positive scores and sets negatives to zero. Use a second filter with opposite signs for the reverse edge. The bend at zero lets layers combine active edges into shapes. Without a nonlinear step, stacked multiply-and-add layers reduce to one such layer. The patterns passed along are the network’s <strong>representation</strong>.</p>
+<h2 id="who-chooses-the-weights">Who chooses the weights?</h2>
+<p><strong>Backpropagation</strong> computes how each weight affects the loss. An optimizer uses those gradients to update the weights. This PyTorch example takes a gradient for the first patch only.</p>
+<pre><code class="language-python">import torch
+
+patches = torch.tensor([[0.1, 0.2, 0.9],
+                        [0.4, 0.4, 0.4],
+                        [0.9, 0.2, 0.1]])
+weights = torch.tensor([-1., 0., 1.], requires_grad=True)
+scores = torch.relu(patches @ weights)
+loss = (scores[0] - 1).square()
+loss.backward()
+print(scores.detach(), weights.grad)
+</code></pre>
+<p>The scores are about 0.8, 0 and 0. The last weight’s gradient is −0.36. Raising it slightly brings the first score closer to 1.</p>
+<h2 id="how-do-we-know-what-it-learned">How do we know what it learned?</h2>
+<p>First try fitting eight verified photos. If that fails, check the labels and updates. For the real test, hold out entire houses. If every attic photo shares a logo, cover it and see whether the score drops.</p>
+<p>With unlabeled photos, try masking patches and training the model to reconstruct them. This is <strong>self-supervised learning</strong> because the original pixels provide the target. Fit an attic detector using labeled photos, then compare with direct training on those labels using the same unseen houses.</p>
+
+      <div class="related"><h2>Try another case</h2><ul class="entries"><li><a class="entry" href="case-f5-neurons-layers-and-backpropagation.html"><strong>Read the attic photos</strong><span class="entry-summary">Follow a clue through a network and test what it learned.</span></a></li>
+<li><a class="entry" href="case-r5-superposition-and-sparse-autoencoders.html"><strong>Look inside the model</strong><span class="entry-summary">Test what internal features mean and when training generalizes.</span></a></li></ul></div>
+      <nav class="neighbors" aria-label="Reading order"><a href="03-can-you-trust-the-result.html" rel="prev"><span>Previous</span>Did we check the right house?</a><a href="05-language-search-and-assistants.html" rel="next"><span>Next</span>Can I bring my dog to Oak Street?</a></nav>
+    </article>
+  </main>
+</body>
+</html>

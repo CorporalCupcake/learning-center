@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turning a Vague Request into a Decision Problem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .h-ink { fill: var(--ink); }
+  .pic .box { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 2; }
+  .pic .boxw { fill: var(--warn); fill-opacity: .18; stroke: var(--warn); stroke-width: 2; }
+  .pic .box0 { fill: var(--neutral); fill-opacity: .12; stroke: var(--muted); stroke-width: 1.5; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 8 · Working as a data scientist</span>
+    <span>Module W1 · Framing and communicating</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>W1.1</span>
+        <span>About 6 minutes</span>
+      </div>
+      <h1>Turning a Vague Request into a Decision Problem</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Start from the decision, not the prediction</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Turning a vague request into a decision problem means finding out <b>who will do what differently</b> because of your model, and how you will know it worked.</div>
+        <ul>
+          <li><b>Request:</b> a retail bank's marketing head asks, "Can AI predict who will leave?"</li>
+          <li><b>Method:</b> five steps, with illustrative figures.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>The request names a prediction; the business needs a decision</h2></div>
+      <div class="prose">
+        <p class="lead">The request names a prediction, but the business needs a decision: someone acting on it.</p>
+        <ul>
+          <li><b>Prediction:</b> a number about the future, such as "this customer has a 30% chance of leaving".</li>
+          <li><b>Decision:</b> a choice someone makes using it, such as "call this customer this week".</li>
+          <li><b>Picture:</b> a weather forecast matters only if someone decides to carry an umbrella.</li>
+        </ul>
+        <p><b>Why:</b> a strong model nobody acts on is worth nothing. So ask who acts.</p>
+        <ul>
+          <li><b>Our case:</b> the retention team lead decides every Monday who gets a retention offer.</li>
+          <li><b>Options:</b> an offer (cost AED 100) or nothing.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Say what happens today, and what a win is</h2></div>
+      <div class="prose">
+        <p class="lead">Measure today's process first. Then state a win in money.</p>
+        <ul>
+          <li><b>Assumptions:</b> an offer keeps 20% of customers who would otherwise leave. A kept customer is worth AED 1,500.</li>
+          <li><b>Today:</b> no model. The team offers to customers whose balance fell last month, and 10 in 100 of them leave.</li>
+          <li><b>Cost:</b> 100 offers cost AED 10,000 and keep 100 × 10% × 20% = 2 customers.</li>
+          <li><b>Result:</b> <b>AED 5,000 per customer kept</b>, against a value of 1,500. Today's process loses money. This is the baseline (see <a href="c1-baselines-what-happens-without-the.html">Baselines</a>).</li>
+          <li><b>A win:</b> cost per kept customer falls below AED 1,500. Not "a higher AUC", which says nothing about worth.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Turn the decision into a table: unit, target, horizon</h2></div>
+      <div class="prose">
+        <p class="lead">Three choices build the table: unit, target and horizon. Each can quietly make the model useless.</p>
+        <p><b>Why:</b> a model learns from rows of past cases, with one column to predict.</p>
+        <ul>
+          <li><b>Unit:</b> what gets one score and one action. Here, a customer. It decides what one alert is, what a metric means, and how to split train from test: one customer's rows on both sides would leak.</li>
+          <li><b>Target:</b> the column predicted. Check its definition. "Account closed" misses customers who stay open but move their salary elsewhere, and the bank cares about the relationship.</li>
+          <li><b>Horizon:</b> how far ahead the label looks, such as "leaves within 3 months". A longer horizon gives more positives, but each is less imminent and labels take longer.</li>
+          <li><b>Leak rule:</b> use only what is known on the Monday of the decision. Anything known afterwards leaks the answer.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The horizon must be longer than the time the action needs</span></div>
+        <svg class="pic" viewBox="0 0 600 150" role="img" aria-label="A timeline: customers leaving in the first month cannot be saved, those leaving after that still can">
+          <path class="thin" d="M60,36H420"/>
+          <path class="ink" d="M60,30V42M420,30V42"/>
+          <text class="lab" x="95" y="26">Horizon: leaves within 3 months</text>
+          <rect class="boxw" x="60" y="52" width="120" height="30"/>
+          <rect class="box" x="180" y="52" width="240" height="30"/>
+          <text class="lab" x="60" y="104">Offer needs 1 month</text>
+          <text class="lab" x="196" y="104">Still reachable</text>
+          <text class="mut" x="60" y="132" text-anchor="middle">Monday</text>
+          <text class="mut" x="180" y="132" text-anchor="middle">+1 month</text>
+          <text class="mut" x="420" y="132" text-anchor="middle">+3 months</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p>If the offer takes a month to arrive, anyone leaving in that first month is gone before it lands.</p>
+        <p><b>Rule:</b> horizon at least as long as the action's lead time, and as short as the action's effect allows.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Let the economics set the cut-off</h2></div>
+      <div class="prose">
+        <p class="lead">An offer pays back only above a break-even chance of leaving. The economics set the cut-off.</p>
+        <ul>
+          <li><b>Earns:</b> 20% × 1,500 = AED 300, if the customer would really have left.</li>
+          <li><b>Costs:</b> AED 100.</li>
+          <li><b>Gain per offer:</b> chance of leaving × 300 − 100.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Customer</th><th>Chance of leaving</th><th>Gain per offer</th><th>Cost per customer kept</th></tr>
+        <tr><td>A</td><td>60%</td><td>+AED 80</td><td>AED 833</td></tr>
+        <tr><td>B</td><td>40%</td><td>+AED 20</td><td>AED 1,250</td></tr>
+        <tr><td>C</td><td>33%</td><td>AED 0</td><td>AED 1,500</td></tr>
+        <tr><td>D</td><td>15%</td><td>−AED 55</td><td>AED 3,333</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Break-even: a 33% chance of leaving.</b> Only customers above it pay back. The economics, not the word "likely", set the cut-off.</li>
+          <li><b>Capacity</b> can also set it. If the team makes only 300 offers a week, headcount does, and you rank customers.</li>
+          <li><b>Prediction is not persuasion.</b> Someone likely to leave may not be talkable round. So measure the 20%, usually with an experiment that holds some customers back.</li>
+          <li><b>If the true rate were 10%,</b> the break-even would double to 67%.</li>
+          <li><b>If no cut-off makes money,</b> the right answer is "no model". Say so in week one.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+          <p><b>Break-even chance of leaving</b> = cost of the action ÷ (success rate × value of success). Here 100 ÷ (0.20 × 1,500) = 0.33. Halve the success rate and the break-even doubles, because each offer then earns half as much.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Write it as one sentence</h2></div>
+      <div class="prose">
+        <p class="lead">Now the vague request fits one sentence. Any blank you cannot fill is your next question.</p>
+        <p><b>Template:</b> <em>"On [day], [person] decides whether to [action] for each [unit], using a score for [outcome] within [horizon]. It worked if [measure]."</em></p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The request becomes five answers</span></div>
+        <svg class="pic" viewBox="0 0 600 190" role="img" aria-label="A vague request on the left, five questions with their answers on the right">
+          <defs><marker id="h1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="h-ink"/></marker></defs>
+          <rect class="box0" x="10" y="55" width="180" height="80" rx="8"/>
+          <text class="lab" x="30" y="90">"Can AI predict</text>
+          <text class="lab" x="30" y="110">who will leave?"</text>
+          <path class="ink" d="M196,95H252" marker-end="url(#h1)"/>
+          <rect class="box" x="260" y="15" width="330" height="160" rx="8"/>
+          <text class="lab" x="276" y="45">Who decides?  (retention team lead)</text>
+          <text class="lab" x="276" y="72">What do they do?  (AED 100 offer, or nothing)</text>
+          <text class="lab" x="276" y="99">For each what?  (customer)</text>
+          <text class="lab" x="276" y="126">How far ahead?  (3 months)</text>
+          <text class="lab" x="276" y="153">Worked if?  (under AED 1,500 per kept)</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole build in five lines</h2></div>
+      <ol class="chain">
+        <li>Find the decision: who acts, with which options and costs.</li>
+        <li>Measure today's process and define a win in money.</li>
+        <li>Fix the unit, target and horizon, using only what is known on the day.</li>
+        <li>Let costs and payoff set the cut-off. If none pays, no model.</li>
+        <li>Write the one sentence. Blanks are your next questions.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="framing">Why stop only at the sentence</h3>
+        <ul>
+          <li><b>A vague request</b> ("use AI to improve the call centre") has no owner, action or measure. A pilot looks like a demo.</li>
+          <li><b>A prediction only</b> ("predict who will default") fits several decisions. One score could set a credit limit, trigger an early-warning call or feed IFRS 9 provisioning (accounting rules for expected loan losses). Each needs its own horizon and unit.</li>
+          <li><b>A decision problem</b> takes a day or two to write. It needs the decision owner in the room. Without them, wait.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Predicting what is easy to label</div><p>The data holds "account closed", so the model predicts closure. The bank cares about losing the relationship (Step 3).</p></li>
+        <li><div class="t">Horizon shorter than lead time</div><p>The score fires two weeks before leaving, but the offer takes four weeks. The customer is already gone.</p></li>
+        <li><div class="t">Only an AUC, no value</div><p>"We reached 0.83" says nothing about worth. It ignores what an offer costs and what a kept customer earns (Step 2).</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

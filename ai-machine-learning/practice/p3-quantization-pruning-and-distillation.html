@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Making Models Smaller and Faster: Quantization, Pruning and Distillation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+  .pic .q { fill: var(--sunk); stroke: var(--line); }
+  .pic .yes { fill: var(--accent); fill-opacity: .18; stroke: var(--accent); }
+  .pic .zero { fill: var(--sunk); stroke: var(--line); stroke-dasharray: 3 3; }
+  .pic .h-ink { fill: var(--ink); }
+  .pic .lv { stroke: var(--line); stroke-width: 1; }
+  .pic .o-dot { fill: var(--surface); stroke: var(--muted); stroke-width: 1.8; }
+  .pic .q-dot { fill: var(--accent); }
+  .figure .pic text { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { font-size: 15px; font-weight: 600; }
+  .figure .pic text.yt { fill: var(--accent); font-weight: 600; }
+  .figure .pic text.mut { fill: var(--muted); font-size: 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 7 · Production, security and governance</span>
+    <span>Module P3 · Speed, cost and infrastructure</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>P3.1</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>Making Models Smaller and Faster: Quantization, Pruning and Distillation</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Three ways to shrink a trained model</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Three ways to make a trained model <b>smaller and cheaper to run</b>: store its numbers with fewer bits (quantization), delete the numbers that barely matter (pruning), or train a small model to copy a big one (distillation).</div>
+        <ul>
+          <li><b>Our case:</b> a language model with 8 billion numbers (its <b>weights</b>), stored as 16-bit numbers: 16 GB.</li>
+          <li><b>Why size matters:</b> to produce each word the GPU must read all 16 GB, and it calculates faster than it fetches. So fewer bytes means faster answers, more users per GPU, and a model that fits hardware you own.</li>
+          <li><b>The plan:</b> five steps, each fixing what the last leaves.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Quantization: fewer bits per weight</h2></div>
+      <div class="prose">
+        <p class="lead">Keep every weight but store each coarsely, like rounding prices to the nearest 5 dirhams.</p>
+        <ol>
+          <li>Find the biggest weight in a block.</li>
+          <li>Lay out evenly spaced levels up to it: 256 levels at 8 bits, 16 at 4 bits.</li>
+          <li>Round each weight to its nearest level. Store the whole number plus the shared spacing, the <b>scale</b>.</li>
+          <li>At run time, turn the whole numbers back into approximate weights.</li>
+        </ol>
+        <p>Four weights at 4 bits. The biggest is 0.40, so the spacing is 0.40 ÷ 7 = 0.057:</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Weight</th><th>Stored whole number</th><th>Read back</th><th>Error</th></tr>
+        <tr><td>0.12</td><td>2</td><td>0.114</td><td>0.006</td></tr>
+        <tr><td>−0.31</td><td>−5</td><td>−0.286</td><td>0.024</td></tr>
+        <tr><td>0.25</td><td>4</td><td>0.229</td><td>0.021</td></tr>
+        <tr><td>0.40</td><td>7</td><td>0.400</td><td>0.000</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <p>The errors are small, and our 8B model shrinks to about 4 GB. Try it:</p>
+      </div>
+      <figure class="figure" id="sim">
+        <div class="fig-head"><span class="fig-title">Round the weights to fewer levels</span><span class="fig-tag">Try it</span></div>
+        <p class="try"><b>Try:</b> slide from 8 bits down to 4 and the dots snap to the grid lines with small error. At 3 and 2 bits most weights collapse onto a few levels and the error jumps.</p>
+        <div class="controls">
+          <div class="ctl"><label for="bits">Bits per weight <output for="bits" id="b-out"></output></label><input id="bits" type="range" min="2" max="8" step="1" value="8"></div>
+        </div>
+        <div class="chart-wrap"></div>
+        <div class="legend"><span><i style="background:var(--surface);box-shadow:inset 0 0 0 2px var(--muted)"></i>original weight</span><span><i style="background:var(--accent)"></i>after rounding</span><span>Lines: the available levels</span></div>
+        <div class="stats">
+          <div class="stat"><div class="k">Levels available</div><div class="v" id="s-lev"></div></div>
+          <div class="stat" id="s-err-box"><div class="k">Error</div><div class="v" id="s-err"></div><div class="s">of a typical weight</div></div>
+          <div class="stat"><div class="k">8B model size</div><div class="v" id="s-size"></div><div class="s">weights only</div></div>
+        </div>
+        <p class="sim-note">Simulated: 48 random weights, one shared scale. It measures the weights, not a real model's accuracy.</p>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>8 bits</b> is usually close to lossless.</li>
+          <li><b>4 bits</b> is the common sweet spot for big models.</li>
+          <li><b>3 bits or fewer:</b> only 8 levels remain, so quality drops fast, especially under about 10B weights.</li>
+        </ul>
+        <p class="next">The spacing depends on the biggest weight.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>The fix for outliers: a scale per group</h2></div>
+      <div class="prose">
+        <p class="lead">Give each small group of weights its own scale, so one outlier cannot ruin the rest.</p>
+        <p>Replace 0.40 with a freak weight of 3.2. The spacing becomes 3.2 ÷ 7 = 0.457, wider than most weights:</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Weight</th><th>Stored</th><th>Read back</th><th>Error</th></tr>
+        <tr><td>0.12</td><td>0</td><td>0.000</td><td>0.120</td></tr>
+        <tr><td>−0.31</td><td>−1</td><td>−0.457</td><td>0.147</td></tr>
+        <tr><td>0.25</td><td>1</td><td>0.457</td><td>0.207</td></tr>
+        <tr><td>3.2</td><td>7</td><td>3.200</td><td>0.000</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>The damage:</b> ordinary weights now carry errors as big as themselves.</li>
+          <li><b>The fix:</b> give each small group of weights (say 128) its <b>own scale</b>, so the freak sits in a group of its own and the rest keep Step 1's fine spacing.</li>
+          <li><b>The cost:</b> those extra scales mean "4-bit" really costs about 4.1 bits per weight.</li>
+          <li><b>Smarter rounding:</b> <b>GPTQ</b> nudges the remaining weights to cancel each rounding error. <b>AWQ</b> protects the roughly 1% of channels that matter most.</li>
+          <li><b>FP4</b> is a 4-bit floating-point grid that recent GPUs multiply directly, saving time as well as memory.</li>
+          <li><b>Near 2 bits,</b> QuIP# and AQLM work for the largest models only.</li>
+          <li><b>Caveat:</b> a GPU without 4-bit support may unpack weights to 16 bits first, so less memory is not always more speed.</li>
+          <li><b>Caveat:</b> rare skills such as long numbers or Arabic dialects degrade first, which an average score hides.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Pruning: delete the weights that barely matter</h2></div>
+      <div class="prose">
+        <p class="lead">Pruning sets weak weights to zero, but zeros only buy speed in a pattern the hardware can skip.</p>
+        <ul>
+          <li><b>Magnitude pruning</b> zeroes the weights closest to zero, since they change the output least. Quantization, by contrast, keeps all 8 billion.</li>
+          <li><b>How much:</b> many networks lose 80 to 90% of their weights this way with a little retraining.</li>
+          <li><b>The catch: zeros are not speed.</b> The matrix keeps its shape and ordinary GPU code multiplies the zeros anyway.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Scattered zeros versus a pattern</span></div>
+        <svg class="pic" viewBox="0 0 600 150" role="img" aria-label="Two rows of eight weights. Top row: zeros scattered anywhere. Bottom row: exactly two zeros in every group of four.">
+          <text x="20" y="20">Scattered zeros (unstructured): easy to lose, hard to speed up</text>
+          <g>
+            <rect class="yes" x="20" y="30" width="36" height="30" rx="4"/><rect class="zero" x="70" y="30" width="36" height="30" rx="4"/><rect class="zero" x="120" y="30" width="36" height="30" rx="4"/><rect class="yes" x="170" y="30" width="36" height="30" rx="4"/>
+            <rect class="yes" x="220" y="30" width="36" height="30" rx="4"/><rect class="yes" x="270" y="30" width="36" height="30" rx="4"/><rect class="zero" x="320" y="30" width="36" height="30" rx="4"/><rect class="yes" x="370" y="30" width="36" height="30" rx="4"/>
+          </g>
+          <text x="20" y="100">2:4 pattern: two of every four are zero, so GPUs can skip them</text>
+          <g>
+            <rect class="yes" x="20" y="110" width="36" height="30" rx="4"/><rect class="zero" x="70" y="110" width="36" height="30" rx="4"/><rect class="yes" x="120" y="110" width="36" height="30" rx="4"/><rect class="zero" x="170" y="110" width="36" height="30" rx="4"/>
+            <rect class="zero" x="220" y="110" width="36" height="30" rx="4"/><rect class="yes" x="270" y="110" width="36" height="30" rx="4"/><rect class="zero" x="320" y="110" width="36" height="30" rx="4"/><rect class="yes" x="370" y="110" width="36" height="30" rx="4"/>
+          </g>
+          <rect class="yes" x="450" y="38" width="22" height="16" rx="3"/><text class="mut" x="480" y="51">kept</text>
+          <rect class="zero" x="450" y="66" width="22" height="16" rx="3"/><text class="mut" x="480" y="79">zero</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Unstructured</b> (single weights): lowest accuracy cost, little speed-up, because the zeros are scattered.</li>
+          <li><b>Semi-structured 2:4</b> (NVIDIA GPUs from Ampere onward): the fixed pattern lets hardware skip zeros, at moderate cost.</li>
+          <li><b>Structured</b> (whole neurons, heads, layers): real speed anywhere, because the matrices truly shrink. But it removes useful weights too, so it costs the most accuracy and needs retraining.</li>
+          <li><b>Retraining a big model is expensive,</b> so one-shot methods dominate.</li>
+          <li><b>Wanda</b> scores each weight by its size times how large its input usually is, since a small weight on a busy input can matter more.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Distillation: a small model learns from a big one</h2></div>
+      <div class="prose">
+        <p class="lead">Distillation builds a <b>new</b> small model that learns from a big one.</p>
+        <p><b>Why:</b> the first two methods shrink the same model, so cannot go ten times smaller without damage.</p>
+        <ul>
+          <li><b>Teacher and student:</b> a large <b>teacher</b> answers many inputs; a small <b>student</b> learns to reproduce its answers.</li>
+          <li><b>Richer than a label:</b> a plain label says "legitimate"; the teacher also shows its hesitation.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The student learns the teacher's doubts</span></div>
+        <svg class="pic" viewBox="0 0 600 130" role="img" aria-label="A large teacher model produces soft answers: genuine 91 percent, card-testing 7.5 percent, takeover 1 percent. A small student model learns from them.">
+          <defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="h-ink"/></marker></defs>
+          <rect class="q" x="15" y="30" width="130" height="70" rx="8"/><text class="big" x="35" y="60">Teacher</text><text x="35" y="82">big model</text>
+          <path class="ink" d="M150,65H200" marker-end="url(#ah2)"/>
+          <rect class="q" x="205" y="20" width="195" height="90" rx="8"/>
+          <text x="222" y="48">genuine 91%</text><text x="222" y="70">card-testing 7.5%</text><text x="222" y="92">account takeover 1%</text>
+          <path class="ink" d="M405,65H455" marker-end="url(#ah2)"/>
+          <rect class="yes" x="460" y="30" width="125" height="70" rx="8"/><text class="big" x="480" y="60">Student</text><text x="480" y="82">small model</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Dark knowledge</b> (Hinton): these small probabilities. A <b>temperature</b> setting flattens the teacher's answers so they are big enough to learn from.</li>
+        </ul>
+        <p>Two forms for language models:</p>
+        <ul>
+          <li><b>Logit distillation:</b> match the teacher's probability for every next word. Richest signal, but it needs the teacher's internals, which closed APIs do not offer.</li>
+          <li><b>Sequence-level:</b> the student fine-tunes on text the teacher wrote. It works through any API, and is how the distilled DeepSeek-R1 models inherited step-by-step reasoning. Check the teacher's licence first.</li>
+        </ul>
+        <ul>
+          <li><b>Strength:</b> a student distilled for one job, such as sorting complaints in Arabic and English, can match a giant at that job.</li>
+          <li><b>Limit:</b> it only sees the teacher's answers, so it cannot beat the teacher and copies its mistakes.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>The same idea for conversation memory</h2></div>
+      <div class="prose">
+        <p class="lead">Conversation memory can shrink too, and two tricks cost no quality.</p>
+        <ul>
+          <li><b>KV cache:</b> the model's working memory of the text so far. Each user needs their own and it grows with conversation length, so many users eat the memory the smaller weights freed.</li>
+          <li><b>Quantizing it</b> is possible; dropping old tokens is lossy and can forget page 90.</li>
+          <li><b>FlashAttention:</b> same result, less memory traffic.</li>
+          <li><b>PagedAttention</b> in vLLM: cache in small pages, so little is wasted.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole build in five lines</h2></div>
+      <ol class="chain">
+        <li>Quantization rounds each weight to a coarse level: 16 GB becomes about 4 GB.</li>
+        <li>One outlier ruins the levels, so give each small group its own scale.</li>
+        <li>Pruning zeroes weak weights, but only a pattern such as 2:4 turns zeros into speed.</li>
+        <li>Distillation trains a new small model on a big one's answers, for one narrow job.</li>
+        <li>The KV cache can shrink too; FlashAttention and PagedAttention are free.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">When to use which</h3>
+        <ul>
+          <li><b>4-bit (GPTQ, AWQ):</b> a 30B to 70B model on one or two GPUs: 70B drops from 140 GB to about 36 GB, one 80 GB card, no retraining. Test small models on exact-number tasks first.</li>
+          <li><b>Pruning:</b> 2:4 on supporting GPUs, or when you can afford retraining. Scattered zeros on ordinary GPUs give no speed.</li>
+          <li><b>Distillation:</b> a narrow, steady, high-volume task, on CPU or edge. Avoid open-ended tasks, because a small student cannot hold broad knowledge.</li>
+        </ul>
+        <p><b>In practice:</b></p>
+        <ol>
+          <li>Switch on the free exact tricks.</li>
+          <li>Try 8-bit (close to lossless).</li>
+          <li>Try a published 4-bit model.</li>
+        </ol>
+        <p><b>Compare each</b> with full precision on 200 of your own examples, split by language and length.</p>
+        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+          <p><b>Weight memory</b> = number of weights × bits per weight ÷ 8 bytes. 8 billion × 16 ÷ 8 = 16 GB. At 4 bits: 4 GB. Scales and the KV cache add a little more.</p>
+        </div></details>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>It shows up in</b> on-premises assistants and Arabic document extraction under data-residency rules, and in complaint triage by a small distilled classifier.</li>
+          <li><b>It does not apply to</b> fraud and credit scorecards: they are already small tabular models.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Trusting "no loss"</div><p>The vendor measured English multiple-choice tasks; yours is Arabic contract extraction. Test on your own documents.</p></li>
+        <li><div class="t">Judging by the average</div><p>A 0.5-point drop on average can hide big losses on long numbers, negations and low-resource languages. Break results down by language and length.</p></li>
+        <li><div class="t">Expecting speed from small files</div><p>Scattered zeros and unpacked 4-bit weights save space, not time. Measure tokens per second on your target hardware.</p></li>
+        <li><div class="t">Forgetting the model changed</div><p>Model risk signed off the 16-bit model, and operations deploys a 4-bit one. The numbers differ, so each compressed version needs its own validation evidence.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+<script>
+(function () {
+  function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const r = rng(5), N = 48;
+  const gauss = () => { let s = 0; for (let i = 0; i < 6; i++) s += r(); return (s - 3) / 0.7; };
+  const W = Array.from({ length: N }, gauss);
+  const mx = Math.max(...W.map(Math.abs));
+  const wrap = document.querySelector("#sim .chart-wrap"), sl = document.getElementById("bits");
+  const VW = 480, VH = 220, PL = 14, PR = 14, PT = 12, PB = 12;
+  const X = i => PL + (i + 0.5) / N * (VW - PL - PR), Y = v => VH / 2 - v / mx * (VH / 2 - PT);
+  function draw() {
+    const b = +sl.value, half = Math.pow(2, b - 1) - 1, step = mx / half;
+    document.getElementById("b-out").textContent = b;
+    let g = "";
+    if (half <= 16) for (let k = -half; k <= half; k++) g += `<path class="lv" d="M${PL},${Y(k * step)}H${VW - PR}"/>`;
+    let se = 0, sw = 0;
+    W.forEach((w, i) => { const q = Math.round(w / step) * step; se += (w - q) ** 2; sw += w * w;
+      g += `<circle class="o-dot" cx="${X(i)}" cy="${Y(w)}" r="5"/><circle class="q-dot" cx="${X(i)}" cy="${Y(q)}" r="2.6"/>`; });
+    wrap.innerHTML = `<svg class="pic" viewBox="0 0 ${VW} ${VH}" style="max-width:520px" role="img" aria-label="Weights before and after rounding to the available levels">${g}</svg>`;
+    const err = Math.sqrt(se / sw);
+    document.getElementById("s-lev").textContent = Math.pow(2, b);
+    document.getElementById("s-err").textContent = (err * 100 < 1 ? "<1" : Math.round(err * 100)) + "%";
+    document.getElementById("s-size").textContent = b + " GB";
+    document.getElementById("s-err-box").className = "stat " + (err < 0.1 ? "ok" : err < 0.25 ? "warn" : "bad");
+  }
+  sl.addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>

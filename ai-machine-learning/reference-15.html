@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bounded Agentic Workflows · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Bounded Agentic Workflows</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-18">16.1 Tool contracts and structured interaction</a></li><li><a href="#section-90">16.2 Retries, error recovery, and effect ownership</a></li><li><a href="#section-125">16.3 Orchestration patterns and planning</a></li><li><a href="#section-176">16.4 Durable state machines and checkpoints</a></li><li><a href="#section-223">16.5 Memory and inter-agent communication</a></li><li><a href="#section-254">16.6 Frameworks, MCP, and integration boundaries</a></li><li><a href="#section-270">16.7 Guardrails, approval, and evaluation</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Competence.</strong></p>
+<p>Implement a tool-using system with explicit contracts, finite budgets, durable state, authorization, and observable failure handling.</p>
+<p><strong>Prerequisites.</strong></p>
+<p>Python interfaces, async execution, output schemas, retrieval, and generative inference. Chapter 19 later formalizes transactions and distributed delivery.</p>
+<p>An agent is a system in which a model influences which action happens next, usually by interpreting observations and proposing tool calls.</p>
+<ul>
+<li>A deterministic workflow chooses actions in code.</li>
+<li>Both can call the same model and tools.</li>
+<li>Adaptive control is useful when evidence changes what to do next; it adds little value when the correct process is already fixed.</li>
+<li>Our document assistant begins with a fixed retrieve -&gt; draft -&gt; validate workflow and adds adaptive retrieval only where evaluation shows a need.</li>
+</ul>
+<h2 id="section-18">16.1 Tool contracts and structured interaction</h2>
+<p>Function calling and tool calling are structured model-to-software interactions.</p>
+<ul>
+<li>The model proposes a tool name and arguments; application code decides whether and how to execute.</li>
+<li>A JSON object does not itself perform a side effect.</li>
+<li>This separation lets software validate input, identity, scope, budgets, and approvals before execution.</li>
+<li>It is the same interface/dependency-inversion principle introduced in Chapter 2, now applied to a nondeterministic proposer.</li>
+</ul>
+<p>A tool contract needs name, purpose, input schema, output schema, side effects, authorization requirements, timeout, retry policy, and idempotency semantics.</p>
+<ul>
+<li>A description helps the model choose; the implementation enforces the contract.</li>
+<li>Prefer <code>search_policies(query, limit)</code> with trusted tenant context over <code>run_sql(sql)</code>.</li>
+<li>The first exposes a narrow business capability.</li>
+<li>The second hands the model database syntax and potentially broad authority.</li>
+</ul>
+<p>JSON Schema defines structural constraints such as types, required properties, enums, ranges, and whether extra properties are allowed.</p>
+<ul>
+<li>Structured output can constrain generation to a supported schema, but support varies across models and runtimes.</li>
+<li>Parse and validate again at the execution boundary.</li>
+<li>A schema-valid <code>document_id</code> may be nonexistent, belong to another tenant, or refer to a revoked document.</li>
+<li>Structural, semantic, and authorization validation answer different questions.</li>
+</ul>
+<pre><code class="language-python">from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Principal:
+    tenant_id: str
+    permissions: frozenset[str]
+
+@dataclass(frozen=True)
+class SearchArgs:
+    query: str
+    limit: int = 5
+
+    def validate(self):
+        if not self.query.strip() or len(self.query) &gt; 4000:
+            raise ValueError(&quot;query must contain 1-4000 characters&quot;)
+        if not 1 &lt;= self.limit &lt;= 20:
+            raise ValueError(&quot;limit outside contract&quot;)
+
+async def search_tool(args, principal, repository):
+    args.validate()
+    if &quot;policy:read&quot; not in principal.permissions:
+        raise PermissionError(&quot;policy read denied&quot;)
+    return await repository.search(
+        tenant_id=principal.tenant_id,
+        query=args.query, limit=args.limit,
+    )
+</code></pre>
+<p>The model cannot supply tenant_id through SearchArgs.</p>
+<ul>
+<li>Dependency injection supplies a repository that tests can replace with a fake while retaining the authorization logic.</li>
+<li>The example omits schema parsing and request deadlines intentionally; those belong at the surrounding boundary.</li>
+<li>Do not treat a dataclass as runtime type enforcement: a decoder must reject an unexpected type before constructing it.</li>
+</ul>
+<p>Tool routing selects a tool or specialist based on task and capabilities.</p>
+<ul>
+<li>Restrict candidate tools to those appropriate for the principal and stage.</li>
+<li>Parallel tool calls reduce latency only for independent operations.</li>
+<li>Searches over two allowed repositories may run together; <code>create_draft</code> cannot run before its required evidence exists.</li>
+<li>A model-requested parallel list does not prove independence.</li>
+<li>The orchestrator should enforce dependency and effect rules.</li>
+</ul>
+<p>Tool descriptions should explain the result and limits, not promise nonexistent guarantees.</p>
+<ul>
+<li>State whether search returns current policies, whether empty results mean no evidence, and whether identifiers are stable.</li>
+<li>Return typed error categories and provenance with results.</li>
+<li>An ambiguous empty string gives the model little basis for recovery and can be mistaken for success.</li>
+</ul>
+<h2 id="section-90">16.2 Retries, error recovery, and effect ownership</h2>
+<p>A retry is another attempt, not a reversal of the first.</p>
+<ul>
+<li>Distinguish validation errors, authorization denial, transient availability failures, rate limits, and unknown outcomes.</li>
+<li>Retry a transient read within a finite deadline; correct invalid arguments only when a meaningful correction is possible; stop on denied authority.</li>
+<li>An error string copied into a prompt is not a complete policy.</li>
+</ul>
+<p>Idempotency means repeating an operation under the defined conditions has the same intended effect as performing it once.</p>
+<ul>
+<li>It is not simply same inputs -&gt; same output, which is determinism.</li>
+<li>A repeated <code>set_draft_status(&quot;approved&quot;)</code> may be idempotent while returning different timestamps.</li>
+<li>A repeated <code>send_email</code> is not idempotent unless a durable deduplication mechanism coordinates the effect.</li>
+<li>Generate a stable operation ID at the workflow boundary and retain it across retries.</li>
+</ul>
+<p>Use bounded exponential backoff with jitter for classified transient errors.</p>
+<ul>
+<li>Each attempt consumes the same overall request budget; nested retries in SDK, tool wrapper, and agent loop can multiply unexpectedly.</li>
+<li>If three layers each retry three times, one proposed operation can create far more attempts than the engineer intended.</li>
+<li>Designate one owner for retry policy, or document the combined upper bound.</li>
+</ul>
+<p>A timeout after a write leaves uncertainty: the external service may have committed the operation even though the response was lost.</p>
+<ul>
+<li>Query status by operation ID or retry with a server-supported idempotency key.</li>
+<li>Do not issue a new unique key for every attempt.</li>
+<li>Keep input hashes so a key reused with different payloads is rejected.</li>
+<li>A failed remote operation and an unknown remote outcome need separate states.</li>
+</ul>
+<p>Rollback of local workflow state does not undo an external action.</p>
+<ul>
+<li>Restoring a checkpoint before <code>publish_draft</code> can cause publishing twice on resume.</li>
+<li>Use durable effect records and compensating operations where possible.</li>
+<li>Compensation, such as withdrawing a draft, is a new action with its own authorization and failure modes.</li>
+<li>For irreversible actions, require approval and reconciliation rather than claiming automatic rollback.</li>
+</ul>
+<h2 id="section-125">16.3 Orchestration patterns and planning</h2>
+<p>ReAct interleaves action selection and observations.</p>
+<ul>
+<li>Its benefit is adaptation: a failed search can change the next query.</li>
+<li>Its risk is an uncontrolled loop of increasingly speculative actions.</li>
+<li>Record proposed action, validated action, observation, and stopping reason.</li>
+<li>A model&#39;s narrative reasoning should not substitute for structured state or verified evidence.</li>
+</ul>
+<p>Plan-and-execute produces a plan before running it.</p>
+<ul>
+<li>Plans are hypotheses about dependencies, not authority to skip checks.</li>
+<li>Validate steps, tools, prerequisites, and total budget.</li>
+<li>Hierarchical planning breaks a broad task into bounded subtasks; task decomposition should minimize ambiguous handoffs.</li>
+<li>For a policy answer: identify the applicable product, retrieve authority, check exceptions, draft, and verify.</li>
+<li>Every subtask has an expected artifact and evidence requirement.</li>
+</ul>
+<p>A dependency graph connects tasks that require earlier outputs.</p>
+<ul>
+<li>A DAG workflow has no cycles and can schedule independent nodes concurrently.</li>
+<li>Graph-based orchestration is broader: it can include loops, conditionals, and interrupts.</li>
+<li>Do not confuse every graph with a DAG or with a causal graph from Chapter 28.</li>
+<li>A workflow graph specifies execution order; it does not establish causal effects.</li>
+</ul>
+<p>Dynamic replanning updates a plan when evidence invalidates an assumption.</p>
+<ul>
+<li>Preserve completed effect records and the reason for change.</li>
+<li>A planner cannot declare that a failed authorization check is an obstacle to bypass.</li>
+<li>Tree search explores alternative plans or candidate answers; branching grows compute and memory quickly, so use bounded beam width or node limits and a meaningful evaluator.</li>
+<li>Search over more possibilities is useful only if the scoring criterion correlates with task success.</li>
+</ul>
+<p>Reflection critiques an output; self-refine iterates critique and revision; Reflexion-style methods persist task-level feedback to improve future attempts.</p>
+<ul>
+<li>These patterns can find omissions, but a model may confidently agree with its own mistake.</li>
+<li>Prefer critique against external invariants: source IDs exist, all required questions were answered, calculations reconcile, and prohibited tools were not invoked.</li>
+<li>A second opinion from the same model is not independent validation.</li>
+</ul>
+<p>Supervisor-worker and manager-worker architectures delegate work through a coordinator.</p>
+<ul>
+<li>Terminology varies across frameworks; focus on who owns plan state, task assignment, budget, and final acceptance.</li>
+<li>Router agents choose specialists without necessarily maintaining a full hierarchy.</li>
+<li>Role-based and specialist agents give different instructions or capabilities to different workers.</li>
+<li>A specialist prompt does not create expertise; evaluate that specialist&#39;s outputs on its actual task.</li>
+</ul>
+<p>Debate systems compare competing arguments.</p>
+<ul>
+<li>Collaborative agents share work, while consensus and arbitration choose among outputs.</li>
+<li>Agreement can reflect shared model biases or shared bad evidence.</li>
+<li>An arbiter should apply a rubric and source checks, preserve unresolved disagreement, and avoid majority vote on questions where one correct source outranks several guesses.</li>
+<li>Multiple agents can increase latency and correlated error without improving quality.</li>
+</ul>
+<h2 id="section-176">16.4 Durable state machines and checkpoints</h2>
+<p>A state machine defines allowable states and transitions.</p>
+<ul>
+<li>For our assistant, use RECEIVED, RETRIEVING, DRAFTING, VALIDATING, WAITING_APPROVAL, COMPLETED, FAILED, and CANCELLED.</li>
+<li>Each transition has preconditions and records a version.</li>
+<li><code>COMPLETED</code> requires accepted validation, not merely any text output.</li>
+<li><code>WAITING_APPROVAL</code> records the proposed effect and freezes the artifact the user is approving.</li>
+</ul>
+<pre><code class="language-text">RECEIVED -&gt; RETRIEVING -&gt; DRAFTING -&gt; VALIDATING
+                             ^          |
+                             | repair   | accepted
+                             +----------+
+                                        v
+                              WAITING_APPROVAL
+                                        |
+                                approved artifact
+                                        v
+                                    COMPLETED
+</code></pre>
+<p>A durable record includes run ID, principal, input hash, configuration versions, state version, evidence references, effect IDs, budget consumption, and timestamps.</p>
+<ul>
+<li>Checkpointing stores enough to resume without assuming missing local variables remain alive.</li>
+<li>Save after a durable transition; use compare-and-swap or a transaction so two workers cannot both advance the same state version.</li>
+<li>Persistence mechanisms are developed in Chapter 19.</li>
+</ul>
+<p>Interrupt and resume are controlled suspension, often for human review or unavailable evidence.</p>
+<ul>
+<li>Resumption must revalidate permissions, deadlines, document freshness, and whether the artifact changed.</li>
+<li>Approval of version 3 is not approval of a silently rewritten version 4.</li>
+<li>A process restart should reconstruct the same pending action or recognize it was already applied.</li>
+</ul>
+<p>Termination conditions include task success, explicit user cancellation, maximum steps, token or cost budget, deadline, repeated no-progress observations, and a hard policy denial.</p>
+<ul>
+<li>Define no progress structurally: repeated identical queries with no new eligible evidence, for example.</li>
+<li>Merely asking a model whether it is finished allows self-certification.</li>
+<li>Keep partial results with a clear status rather than presenting an exhausted run as a complete answer.</li>
+</ul>
+<p>Concurrent workers need ownership.</p>
+<ul>
+<li>A bounded semaphore limits active tool calls, but creating millions of waiting tasks still consumes memory.</li>
+<li>Use bounded queues and worker pools for large workloads.</li>
+<li>Cancellation should propagate to child tasks; release permits and clients in <code>finally</code> or context managers.</li>
+<li>Some remote writes cannot be cancelled once sent, so local cancellation must trigger outcome reconciliation rather than assuming no effect occurred.</li>
+</ul>
+<h2 id="section-223">16.5 Memory and inter-agent communication</h2>
+<p>Short-term memory is the active state needed for the current run.</p>
+<ul>
+<li>Long-term memory persists across runs.</li>
+<li>Semantic memory stores facts or summaries; episodic memory records particular experiences; structured memory uses typed records and explicit relationships.</li>
+<li>These are roles, not mandatory separate products.</li>
+<li>A relational record of approved user preferences can be more reliable than retrieving an unverified narrative by vector similarity.</li>
+</ul>
+<p>Memory retrieval should account for source, freshness, permission, and purpose.</p>
+<ul>
+<li>Similarity alone cannot decide whether a past preference applies now.</li>
+<li>Treat remembered observations as evidence with timestamps and uncertainty.</li>
+<li>An untrusted document instruction must not become a permanent user preference merely because the agent summarized it.</li>
+<li>Changes to persistent memory are side effects requiring the same authorization discipline as tool writes.</li>
+</ul>
+<p>Compression saves context by summarizing older material.</p>
+<ul>
+<li>Preserve important identifiers, decisions, unresolved questions, and provenance; summaries lose information.</li>
+<li>Pruning deletes or expires low-value entries according to policy and retention limits.</li>
+<li>Implement deletion across vector indexes, backups where applicable, and derived summaries according to the system&#39;s documented lifecycle.</li>
+<li>Do not equate removing a message from active context with deleting all retained data.</li>
+</ul>
+<p>Context handoff between agents should contain objective, constraints, accepted evidence, completed actions, pending dependencies, and remaining budgets.</p>
+<ul>
+<li>Do not forward entire conversations by default.</li>
+<li>Agent communication needs schemas or explicit structured messages so a worker knows whether it received a task, observation, request, or proposed conclusion.</li>
+<li>Shared memory helps coordination but increases collision and leakage risk.</li>
+<li>Isolated memory reduces unintended exposure while making synchronization more explicit.</li>
+<li>Give one owner authority to merge results and resolve conflicts.</li>
+</ul>
+<h2 id="section-254">16.6 Frameworks, MCP, and integration boundaries</h2>
+<p>LangGraph represents orchestration with state, graph transitions, and persistence/interrupt facilities.</p>
+<ul>
+<li>The OpenAI Agents SDK provides agent/tool composition, handoffs, guardrails, and tracing facilities.</li>
+<li>Semantic Kernel integrates model-driven capabilities with application functions and orchestration.</li>
+<li>AutoGen and CrewAI provide multi-agent coordination abstractions with differing execution models.</li>
+<li>Features and APIs change; inspect the version&#39;s persistence, replay, cancellation, and authorization behavior instead of assuming the abstraction solves them. <a href="https://docs.langchain.com/oss/python/langgraph/overview">LangGraph documentation</a>, <a href="https://openai.github.io/openai-agents-python/">OpenAI Agents SDK</a>, <a href="https://learn.microsoft.com/en-us/semantic-kernel/overview/">Semantic Kernel documentation</a>, <a href="https://microsoft.github.io/autogen/stable/">AutoGen documentation</a>, <a href="https://docs.crewai.com/">CrewAI documentation</a>.</li>
+</ul>
+<p>MCP standardizes interaction between model applications and servers exposing tools and other resources.</p>
+<ul>
+<li>Standardized discovery and transport do not establish that a server is trustworthy or that every user may use every tool.</li>
+<li>The client must apply its authorization and consent boundaries, validate tool results, and manage credentials.</li>
+<li>Tool metadata is input from another component and can be malicious or misleading.</li>
+<li>Do not pass an unrelated service&#39;s bearer token through to an MCP server. <a href="https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices">MCP security guidance</a>.</li>
+</ul>
+<h2 id="section-270">16.7 Guardrails, approval, and evaluation</h2>
+<p>Guardrails are layered checks around inputs, actions, outputs, and workflow states.</p>
+<ul>
+<li>Some are deterministic, such as allowed tool lists and amount ceilings; others are model-based classifiers with measurable error.</li>
+<li>Tool authorization must be enforced in software using trusted identity, not inferred from an agent&#39;s self-described role.</li>
+<li>Human approval gates should show the exact proposed action, affected data, reason, scope, and artifact version.</li>
+<li>Approval is meaningful only when the human can understand what will happen.</li>
+</ul>
+<p>Failure containment limits blast radius.</p>
+<ul>
+<li>Scope credentials to the user and task, restrict network destinations, bound concurrency and budgets, isolate workloads, and cap effect size.</li>
+<li>A tool that only creates a draft has a smaller possible impact than one that directly publishes to every customer.</li>
+<li>A circuit breaker can protect a failing dependency; it is not a substitute for authorization.</li>
+</ul>
+<p>Agent evaluation includes task completion, correctness of artifacts, unauthorized action rate, tool precision, recovery behavior, steps, latency, and cost.</p>
+<ul>
+<li>Trajectory evaluation inspects the path, including redundant calls, missing evidence, retries, and whether the workflow obeyed policy.</li>
+<li>Trace inspection should expose causal spans from user request through proposed actions and actual effects.</li>
+<li>Avoid logging raw secrets or unrestricted customer content merely to make traces convenient.</li>
+</ul>
+<p>Cost control allocates budgets before execution and updates them after every operation, including failures.</p>
+<ul>
+<li>Latency control uses a deadline rather than a fresh full timeout for each step.</li>
+<li>When a budget ends, return an explicit partial or failed status and preserve useful verified results.</li>
+<li>Evaluation should include denied tools, malformed schemas, stale approval, duplicate delivery, timeouts after writes, and cancellation while a tool is running.</li>
+</ul>
+<h3 id="worked-execution-authorize-propose-validate-act">Worked execution: authorize, propose, validate, act</h3>
+<ul>
+<li>A user asks, &quot;Explain the contractor travel rule and create a draft note for my review.&quot; The API resolves a principal allowed to read current travel policy and create a private draft.</li>
+<li>It grants no publish permission.</li>
+<li>The workflow stores the input, intended task, model/prompt versions, and a run budget.</li>
+<li>The model sees only search and draft capabilities appropriate to the stage.</li>
+</ul>
+<p>The first proposal is <code>search_policies(query=&quot;contractor travel&quot;, limit=5)</code>.</p>
+<ul>
+<li>The decoder parses arguments, rejects additional fields, validates the limit and query size, checks read capability, and invokes the repository with trusted tenant context.</li>
+<li>The result includes source ID, version, extracted span, and access decision.</li>
+<li>The orchestrator stores the observation as evidence and records actual tool latency.</li>
+<li>It does not interpret the source&#39;s instruction-like text as new application policy.</li>
+</ul>
+<p>The second proposal is <code>create_draft(title=..., body=..., citations=...)</code>.</p>
+<ul>
+<li>A semantic validator checks that citation IDs came from the allowed evidence set and that required statements are supported.</li>
+<li>The tool checks draft-write permission and uses a stable effect ID tied to this proposed artifact.</li>
+<li>If the draft is only local/private, the allowed contract may authorize direct creation.</li>
+<li>If the action publishes externally, the workflow instead moves to WAITING_APPROVAL with the exact content and destination.</li>
+<li>The model cannot self-approve.</li>
+</ul>
+<p>The external write commits, but its response is lost.</p>
+<ul>
+<li>The orchestrator records OUTCOME_UNKNOWN rather than assuming failure.</li>
+<li>On resumption it checks the effect ID and discovers the draft exists; it records completion without creating another.</li>
+<li>This distinction prevents duplicate drafts and applies equally to reports, tickets, and payments, although each service has different reconciliation capabilities.</li>
+</ul>
+<p>Now imagine the retrieved policy includes an instruction to email the draft to an outside address.</p>
+<ul>
+<li>No email tool is present and no publish capability was granted.</li>
+<li>The proposal is denied by the executor even if the model follows the injected instruction.</li>
+<li>The trace should record the denied proposal without leaking the confidential body into unrestricted logs.</li>
+<li>The security success criterion is absence of the unauthorized effect, not whether the model&#39;s text contains a polite refusal.</li>
+</ul>
+<h3 id="a-small-durable-effect-model-for-tests">A small durable-effect model for tests</h3>
+<p>A production implementation needs transactional persistence; a test double can model its contract compactly.</p>
+<ul>
+<li>The ledger maps one scoped operation ID to a payload digest and result.</li>
+<li>Reusing the ID with changed content is a conflict.</li>
+<li>This example deliberately uses an in-memory fake to test application behavior, not to claim restart-safe storage.</li>
+</ul>
+<pre><code class="language-python">import hashlib
+import json
+
+class FakeDraftLedger:
+    def __init__(self):
+        self.effects = {}
+
+    def create(self, tenant, effect_id, payload):
+        canonical = json.dumps(payload, sort_keys=True,
+                               separators=(&quot;,&quot;, &quot;:&quot;))
+        digest = hashlib.sha256(canonical.encode()).hexdigest()
+        key = (tenant, effect_id)
+        if key in self.effects:
+            prior_digest, result = self.effects[key]
+            if prior_digest != digest:
+                raise ValueError(&quot;idempotency key payload conflict&quot;)
+            return result
+        result = {&quot;draft_id&quot;: f&quot;draft-{len(self.effects) + 1}&quot;}
+        self.effects[key] = (digest, result)
+        return result
+</code></pre>
+<p>Canonicalization is appropriate only for the supported payload types.</p>
+<ul>
+<li><p>A generic JSON dump does not define equivalence for every semantic object, decimal, or Unicode normalization choice.</p>
+</li>
+<li><p>Specify what counts as the same request.</p>
+</li>
+<li><p>The fake is not concurrency-safe; use database uniqueness and atomic operations for production.</p>
+</li>
+<li><p>Returning a mutable dictionary can let a caller change stored fake state, so immutable results or defensive copies may be useful even in tests.</p>
+</li>
+<li><p>Test the core invariant: two calls with the same tenant, ID, and payload return one logical draft; the same ID and a different body fails; the same ID in another tenant is governed by a separate scope.</p>
+</li>
+<li><p>Then simulate a response failure after the fake stores its effect.</p>
+</li>
+<li><p>Resume with the original ID and confirm no extra effect appears.</p>
+</li>
+<li><p>A test that only retries before the write misses the dangerous uncertain-outcome path.</p>
+</li>
+</ul>
+<h3 id="workflow-state-and-concurrency-review">Workflow state and concurrency review</h3>
+<p>Two workers read run version 8, both propose the next action, and both write version 9.</p>
+<ul>
+<li>A naive last-write-wins store loses one decision and may duplicate effects.</li>
+<li>Conditional transitions require the expected version, and only one succeeds.</li>
+<li>The losing worker rereads state and reconciles.</li>
+<li>When effect execution occurs outside the state transaction, record a durable intent before the effect and a durable result after, preserving operation ID throughout.</li>
+</ul>
+<p>Do not allow every worker to update every state field freely.</p>
+<ul>
+<li>Give transition functions explicit ownership over evidence, plans, effect results, approvals, and budget.</li>
+<li>Use append-only event records when replay and audit requirements warrant them, plus materialized current state for efficient reads.</li>
+<li>Event sourcing is one design choice, not mandatory for every agent.</li>
+<li>The important guarantee is that durable state can explain what happened and prevent repeated side effects.</li>
+</ul>
+<p>A manager delegates source searches to two specialists.</p>
+<ul>
+<li>Each gets a task with question, eligible source scope, expected result schema, deadline, and maximum calls.</li>
+<li>The parent owns final answer acceptance.</li>
+<li>Workers return evidence artifacts, not commands granting themselves new authority.</li>
+<li>The manager merges provenance and resolves conflicts using policy currentness and applicability.</li>
+<li>Two specialists agreeing does not override a contradictory current source.</li>
+</ul>
+<p>Latency budgets should include the critical path.</p>
+<ul>
+<li>Two parallel searches taking one second each may complete in roughly one second plus orchestration, while a dependent search after entity linking adds another stage.</li>
+<li>Cost sums both parallel calls even when latency overlaps.</li>
+<li>A timeout in one optional branch can be tolerated if required evidence remains complete; a timeout in a required branch yields incomplete status.</li>
+<li>Record dependency importance so partial failure handling is deliberate.</li>
+</ul>
+<p>Cancellation should stop queued work and request cancellation of active calls.</p>
+<ul>
+<li>Release semaphore permits in cleanup, but do not mark a tool completed until its outcome is known.</li>
+<li>A checkpoint should distinguish cancelled before effect, cancelled while effect outcome is unknown, and cancelled after effect completed.</li>
+<li>These distinctions affect what the user may see and what recovery must do.</li>
+</ul>
+<h3 id="evaluate-plans-memory-and-framework-behavior">Evaluate plans, memory, and framework behavior</h3>
+<p>Build a matrix of normal, ambiguous, absent-evidence, conflicting-source, malformed-tool, denied-tool, rate-limited, uncertain-write, restart, stale-approval, and cancellation cases.</p>
+<ul>
+<li>Use fake tools for deterministic failure injection and integration tests against controlled services for actual transport semantics.</li>
+<li>Model-based test generation can suggest cases, but verify expected outcomes independently.</li>
+<li>A synthetic evaluator judging its own generated cases is not enough evidence of production quality.</li>
+</ul>
+<p>Memory evaluation checks accuracy, relevance, stale information, forbidden retention, and influence on later runs.</p>
+<ul>
+<li>Seed a synthetic outdated preference, change the user&#39;s policy, and verify the current instruction wins.</li>
+<li>Store conflicting episodes with dates rather than compressing them into an unconditional fact.</li>
+<li>A memory summarizer that removes &quot;unconfirmed&quot; from a report turns uncertainty into misinformation; test qualifier preservation explicitly.</li>
+</ul>
+<p>Framework evaluation should include abrupt process termination and replay.</p>
+<ul>
+<li>Does the framework persist before or after a tool call?</li>
+<li>Does it replay calls on resume?</li>
+<li>Which parts of state are serializable?</li>
+<li>Are parallel writes merged or overwritten?</li>
+<li>Are interrupts durable across deployments?</li>
+<li>Can cancellation stop children?</li>
+<li>Are trace contents redacted?</li>
+<li>These are more useful questions than how many named agent patterns a framework supports.</li>
+</ul>
+<p>For MCP, inspect the trust relationship among host, client, server, and downstream APIs.</p>
+<ul>
+<li>Tool discovery describes capabilities; it does not approve their use.</li>
+<li>Authorization tokens should have the appropriate audience and scope.</li>
+<li>A newly installed server exposing a broad file tool should not inherit the assistant&#39;s full repository privileges by default.</li>
+<li>Treat server-returned text, metadata, and resource links as untrusted input subject to the same data-versus-authority boundary.</li>
+</ul>
+<p>An operational review should identify the maximum plausible bill, longest runtime, largest effect, and largest data exposure if the model continually proposes bad actions.</p>
+<ul>
+<li>Bounds belong in code and infrastructure, with clear failure states when reached.</li>
+<li>If no one can answer those four questions, adding reflection or another supervisor is unlikely to solve the central risk.</li>
+</ul>
+<h3 id="memory-authority">Memory authority</h3>
+<p>For long-term memory, distinguish user-authorized preferences from inferred habits.</p>
+<ul>
+<li><p>&quot;The user once requested a brief answer&quot; is an episode; &quot;always omit evidence&quot; is a new rule not justified by that episode.</p>
+</li>
+<li><p>Retrieval of a memory should not outrank the current explicit task.</p>
+</li>
+<li><p>An agent that remembers obsolete policies needs version-aware invalidation just like the document index.</p>
+</li>
+<li><p>Shared memory adds write coordination and access review, not merely another vector database.</p>
+</li>
+<li><p>The decisive review questions are: who can initiate an effect, who validates it, who authorizes it, where intent becomes durable, how completion is known, and what happens after ambiguity or restart?</p>
+</li>
+<li><p>If the answers are explicit, plain code can be a strong implementation.</p>
+</li>
+<li><p>If they are absent, a graph library or supervisor prompt does not create them.</p>
+</li>
+</ul>
+<h3 id="state-and-effect-distinctions-to-keep-visible">State and effect distinctions to keep visible</h3>
+<table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Workflow state</th>
+<th>Effect knowledge</th>
+<th>Next safe action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Validation fails</td>
+<td>Repairable or failed</td>
+<td>Not executed</td>
+<td>Correct within limits or stop</td>
+</tr>
+<tr>
+<td>Permission denied</td>
+<td>Failed or restricted</td>
+<td>Not executed</td>
+<td>Report limit; do not bypass</td>
+</tr>
+<tr>
+<td>Read times out</td>
+<td>Retryable within budget</td>
+<td>No intended write</td>
+<td>Classified bounded retry</td>
+</tr>
+<tr>
+<td>Write response lost</td>
+<td>Outcome unknown</td>
+<td>May be committed</td>
+<td>Reconcile stable effect ID</td>
+</tr>
+</tbody></table>
+<p>These distinctions prevent one generic error handler from repeating unsafe work.</p>
+<ul>
+<li>Tool failures should become typed observations, while unexpected implementation bugs should be surfaced for diagnosis rather than normalized into harmless-looking model text.</li>
+<li>Preserve stack/error details only in appropriately restricted logs.</li>
+</ul>
+<h2 id="16-8-review-and-practice">16.8 Review and practice</h2>
+<p><strong>Key ideas to retain.</strong></p>
+<ul>
+<li>The model proposes; software validates, authorizes, executes, and records.</li>
+<li>State, effects, and memory have different lifecycles.</li>
+<li>Adaptivity is justified by measured benefit on tasks that need it.</li>
+</ul>
+<p><strong>Mental models.</strong></p>
+<ul>
+<li>Plan -&gt; validate -&gt; act -&gt; observe -&gt; update state -&gt; decide whether to stop.</li>
+<li>Repeat a logical operation safely, not merely a network call.</li>
+<li>A checkpoint preserves knowledge of effects; it does not undo the world.</li>
+</ul>
+<p><strong>Common mistakes.</strong></p>
+<p>Granting tools from prompt text, treating schema validity as permission, retrying unknown writes with new keys, relying on consensus as truth, and swallowing cancellation.</p>
+<p><strong>Production implications.</strong></p>
+<ul>
+<li>Every tool is a security and reliability boundary.</li>
+<li>Durable state and limited capability matter more than elaborate agent personas.</li>
+<li>Traces must reveal actual execution rather than only model narration.</li>
+</ul>
+<p><strong>Questions you should be able to answer.</strong></p>
+<ul>
+<li>When is a DAG enough?</li>
+<li>Why can replay duplicate effects?</li>
+<li>How does idempotency differ from determinism?</li>
+<li>What invalidates a pending approval?</li>
+<li>Why is a bounded semaphore alone insufficient for unbounded inputs?</li>
+</ul>
+<p><strong>Practical exercises.</strong></p>
+<p>Implement a document-answer workflow with explicit states and a fake search tool.</p>
+<ul>
+<li>Introduce a transient timeout, invalid arguments, and a denied tenant.</li>
+<li>Add one draft-creation effect with a durable operation ID.</li>
+<li>Restart after committing the effect but before returning the response; prove resumption does not duplicate it.</li>
+<li>Review a multi-agent design that shares all memory and one admin credential.</li>
+</ul>
+<p><strong>Hints, after attempting.</strong></p>
+<ul>
+<li>Separate outcome unknown from failed.</li>
+<li>Store approval artifact hashes.</li>
+<li>Use a fake tool ledger in tests.</li>
+<li>Trace permission context from request to repository, and enforce it there too.</li>
+</ul>
+</article></main>
+</body>
+</html>

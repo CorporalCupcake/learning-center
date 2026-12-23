@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mixture-of-Experts and Recurrent Challengers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 620px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2.2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+  .pic .h-ink { fill: var(--ink); } .pic .h-acc { fill: var(--accent); }
+  .pic .box { fill: var(--accent); fill-opacity: .15; stroke: var(--accent); stroke-width: 2; }
+  .pic .box0 { fill: var(--neutral); fill-opacity: .12; stroke: var(--muted); stroke-width: 1.5; }
+  .pic .boxw { fill: var(--warn); fill-opacity: .15; stroke: var(--warn); stroke-width: 2; }
+  .pic .boxb { fill: var(--bad); fill-opacity: .15; stroke: var(--bad); stroke-width: 2; }
+  .pic .div { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mid { fill: var(--ink); font-family: var(--font-body); font-size: 13px; text-anchor: middle; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.sm { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 10 · Research frontier</span>
+    <span>Module R1 · New architectures</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>R1.1</span>
+        <span>About 6 minutes</span>
+      </div>
+      <h1>Mixture-of-Experts and Recurrent Challengers</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Do less work per token</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>A mixture-of-experts (MoE) model is a network made of many small specialist blocks plus a <b>router</b> that picks just a few of them for each token, so only a small slice of the model does work at any moment.</div>
+        <ul>
+          <li><b>Our question:</b> how can a bank get a cheaper model that copes with very long files?</li>
+          <li><b>Five steps:</b> Steps 1 to 4 cover MoE; Step 5, recurrent models.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>The baseline: every token uses every parameter</h2></div>
+      <div class="prose">
+        <p class="lead">In a normal (<b>dense</b>) model, each token passes through all the parameters.</p>
+        <p><b>The cost:</b> knowledge lives in parameters, so a model that knows more costs more compute for every token.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Fix: split into experts and pick a few</h2></div>
+      <div class="prose">
+        <p class="lead">Split into experts, and let a router pick a few.</p>
+        <p><b>Analogy:</b> an operations floor of 256 specialists (sanctions, trade finance, card disputes). A triage clerk hands each case to the eight best-placed people.</p>
+        <p>An MoE does the same:</p>
+        <ol>
+          <li><b>Swap the feed-forward block.</b> In a transformer layer it holds most of the parameters. An MoE replaces it with many small copies, the experts.</li>
+          <li><b>Score the experts.</b> The router, one small linear layer, scores each expert for the current token.</li>
+          <li><b>Keep the top few</b> (typically 2 to 8). The others do not run at all.</li>
+          <li><b>Blend</b> their answers, weighted by score.</li>
+        </ol>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The router wakes up a few experts per token</span></div>
+        <svg class="pic" viewBox="0 0 600 170" role="img" aria-label="A token enters a router, which activates three of sixteen expert blocks">
+          <defs><marker id="m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="h-ink"/></marker></defs>
+          <rect class="box0" x="14" y="60" width="70" height="50" rx="6"/><text class="mid" x="49" y="90">token</text>
+          <path class="ink" d="M84,85H120" marker-end="url(#m1)"/>
+          <rect class="boxw" x="124" y="60" width="90" height="50" rx="6"/><text class="mid" x="169" y="90">router</text>
+          <path class="ink" d="M214,85H286" marker-end="url(#m1)"/>
+          <g class="box0">
+            <rect x="300" y="45" width="28" height="28"/><rect x="334" y="45" width="28" height="28"/><rect x="368" y="45" width="28" height="28"/><rect x="402" y="45" width="28" height="28"/><rect x="436" y="45" width="28" height="28"/><rect x="470" y="45" width="28" height="28"/><rect x="504" y="45" width="28" height="28"/><rect x="538" y="45" width="28" height="28"/>
+            <rect x="300" y="97" width="28" height="28"/><rect x="334" y="97" width="28" height="28"/><rect x="368" y="97" width="28" height="28"/><rect x="402" y="97" width="28" height="28"/><rect x="436" y="97" width="28" height="28"/><rect x="470" y="97" width="28" height="28"/><rect x="504" y="97" width="28" height="28"/><rect x="538" y="97" width="28" height="28"/>
+          </g>
+          <g class="box"><rect x="368" y="45" width="28" height="28"/><rect x="470" y="97" width="28" height="28"/><rect x="538" y="45" width="28" height="28"/></g>
+          <text class="sm" x="300" y="30">experts: only the coloured ones run</text>
+          <text class="sm" x="300" y="152">16 shown. Real models have 64 to 256 per layer.</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p>DeepSeek-V3 has 671 billion parameters but about 37 billion <i>active</i> per token: 37 &divide; 671 is 5.5% of the work.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>The problem: a few experts hog the work</h2></div>
+      <div class="prose">
+        <p class="lead">Left alone, a few experts win early, get all the practice, and keep winning.</p>
+        <ul>
+          <li><b>Speed:</b> the busiest expert also sets the speed of the whole step.</li>
+          <li><b>The fix is load balancing in training:</b> DeepSeek-V3 nudges each expert's score bias down if overloaded, up if idle.</li>
+          <li><b>Many small experts beat a few big ones.</b> Mixtral picked 2 of 8 large experts (28 possible pairs); newer models pick 8 of 256, a much finer mix.</li>
+          <li><b>Shared experts</b> are always on and hold common knowledge, freeing the others to specialise.</li>
+          <li><b>Experts are not neat topics.</b> They tend to specialise by token type or syntax, so there is no "sanctions expert".</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>The catch: memory, not compute</h2></div>
+      <div class="prose">
+        <p class="lead">MoE trades <b>memory for compute</b>: any token might need any expert, so all 671 billion parameters must sit in fast memory.</p>
+        <ul>
+          <li><b>Reading names:</b> "Qwen-30B-A3B" means 30 billion total, 3 billion active. Total sets the memory you need; active sets the arithmetic per token.</li>
+          <li><b>Quality</b> sits between dense models of each size, so compare on your own task.</li>
+          <li><b>Cheap per token is not always cheap to run.</b> Serving is mostly reading weights. One token touches about 3% of the experts (8 of 256), but 64 tokens together touch about 87% if choices are spread evenly.</li>
+          <li><b>So</b> the saving appears only when many users share a batch. A bank hosting one model for a few hundred staff often pays the full memory bill without the speed gain.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>A different cost: long inputs and recurrent models</h2></div>
+      <div class="prose">
+        <p class="lead">Attention memory grows with input length. A <b>state-space model (SSM)</b> keeps a summary instead.</p>
+        <ul>
+          <li><b>Attention</b> keeps every past token: costly for a 500,000-token case file.</li>
+          <li><b>An SSM</b> reads one token at a time and keeps a <b>fixed-size running summary</b>, so memory stays flat and decoding costs the same at token 100 or token 1,000,000.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Attention remembers everything; an SSM keeps a summary</span></div>
+        <svg class="pic" viewBox="0 0 600 200" role="img" aria-label="Attention keeps all past tokens; a state-space model squeezes them into one fixed box">
+          <defs><marker id="m2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="h-ink"/></marker></defs>
+          <text class="big" x="20" y="28">Attention</text>
+          <g class="box0"><rect x="20" y="60" width="30" height="30"/><rect x="56" y="60" width="30" height="30"/><rect x="92" y="60" width="30" height="30"/><rect x="128" y="60" width="30" height="30"/><rect x="164" y="60" width="30" height="30"/><rect x="200" y="60" width="30" height="30"/></g>
+          <text class="lab" x="20" y="125">keeps every past token</text>
+          <text class="sm" x="20" y="146">memory grows with length</text>
+          <path class="div" d="M300,20V180"/>
+          <text class="big" x="330" y="28">State-space model</text>
+          <g class="box0"><rect x="330" y="60" width="30" height="30"/><rect x="366" y="60" width="30" height="30"/><rect x="402" y="60" width="30" height="30"/><rect x="438" y="60" width="30" height="30"/></g>
+          <path class="ink" d="M468,75H498" marker-end="url(#m2)"/>
+          <rect class="box" x="504" y="55" width="76" height="40" rx="6"/><text class="mid" x="542" y="79">summary</text>
+          <text class="lab" x="330" y="125">squeezes the past into one box</text>
+          <text class="sm" x="330" y="146">memory stays flat</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>The price.</b> A compressed summary loses detail, so exact lookup ("what was the second clause's penalty rate?") is weaker than with attention, which fetches any token directly.</li>
+          <li><b>Mamba</b> (Gu and Dao, 2023) made the update <i>selective</i>: what to keep depends on the current token, so it skips filler and keeps a sanctioned name.</li>
+          <li><b>Hybrids</b> fix lookup by mixing mostly SSM layers with a few attention layers.</li>
+          <li><b>Examples:</b> Jamba (AI21) uses roughly one attention layer per seven or eight Mamba layers, plus MoE. Nemotron-H (NVIDIA) is mostly Mamba-2. Falcon-H1 (TII, Abu Dhabi) runs both side by side in each block, openly licensed.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole build in five lines</h2></div>
+      <ol class="chain">
+        <li>A dense model uses every parameter for every token.</li>
+        <li>MoE's router runs only a few experts per token: 5.5% of DeepSeek-V3's parameters.</li>
+        <li>Load balancing stops a few experts hogging the work.</li>
+        <li>All experts must stay in memory, so MoE pays off only with large batches.</li>
+        <li>SSMs keep a fixed summary for long inputs; hybrids add attention back for lookup.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="choose">Which to use</h3>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Option</th><th>Strong at</th><th>Weak at</th></tr>
+        <tr><td><b>Large MoE</b></td><td>Quality per unit of compute; many users</td><td>Few users, tight memory</td></tr>
+        <tr><td><b>Dense model</b></td><td>Simple serving, modest private traffic</td><td>Frontier knowledge at low cost</td></tr>
+        <tr><td><b>SSM or hybrid</b></td><td>Very long inputs, limited GPU memory</td><td>Exact recall, unless tested</td></tr>
+        <tr><td><b>Full attention</b></td><td>Under about 32K tokens; exact recall</td><td>Hundreds of thousands of tokens</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Usable today?</b> MoE is in production at scale, so you likely use one via an API already; hybrids ship in open models.</li>
+          <li><b>Self-host an MoE</b> only if concurrency fills big batches, and size memory from the <i>total</i> parameters.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Hybrids suit</b> long credit files and contracts.</li>
+          <li><b>First,</b> test retrieval on your own documents.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">"671B but only 37B, so it fits on a small machine"</div><p>Compute is small, memory is not: any token may need any expert (Step 4). Ask for the footprint in GB.</p></li>
+        <li><div class="t">Assuming cheap API prices mean cheap self-hosting</div><p>Prices reflect huge shared batches (Step 4); a lightly used private deployment idles.</p></li>
+        <li><div class="t">Believing "infinite context" claims for SSMs</div><p>A fixed summary cannot store everything (Step 5). Test exact lookups from the middle of your own documents.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

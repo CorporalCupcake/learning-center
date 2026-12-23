@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Model Documentation: What a Validator Needs to See</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .pic .cardacc { fill: var(--accent); fill-opacity: .14; stroke: var(--accent); }
+  .pic .band { fill: var(--accent); fill-opacity: .14; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 7 · Production, security and governance</span>
+    <span>Module P7 · Governance, validation and monitoring in practice</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>P7.3</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>Model Documentation: What a Validator Needs to See</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>A hand-over note for someone who was not there</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Model documentation is <b>the written record that lets someone who was not in the room understand, reproduce and challenge what you built</b>: what it is for, what went in, how it works, how well it works, where it breaks and how it will be watched.</div>
+        <ul>
+          <li><b>Why it matters:</b> a validator cannot phone you for every question, so the document is their main evidence.</li>
+          <li><b>Our case:</b> a development document, built section by section, for the in-house card-fraud model.</li>
+          <li><b>The model:</b> scores each transaction 0 to 1. 0.90 or more is blocked, 0.60 to 0.90 goes to an analyst. High materiality.</li>
+          <li><b>When to write:</b> as you build, not in the last week, because reconstruction invents tidy reasons.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Say what it is for, and what it is not for</h2></div>
+      <div class="prose">
+        <p class="lead">Write the intended use and the out-of-scope uses before the first model is trained.</p>
+        <p><b>Why:</b> a validator judges fitness for use. Without a stated use there is nothing to judge against.</p>
+        <p><b>Example:</b> <i>"Scores card transactions in real time to block or queue them. Not for account closure, credit decisions or staff monitoring."</i></p>
+        <p><b>Why out-of-scope matters:</b> a good fraud score is easily borrowed for decisions it was never tested for.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Record the data and every choice made on it</h2></div>
+      <div class="prose">
+        <p class="lead">State what went in and what was left out, with numbers.</p>
+        <p><b>Why:</b> "we used cleaned data" leaves the validator asking: cleaned how, which rows, how many? Without counts, that becomes a finding.</p>
+        <ul>
+          <li><b>The data:</b> 38 million transactions over 24 months ending 31 July 2026, with 19,000 confirmed frauds (about 1 in 2,000). Labels were pulled 61 days after the window closed, so most chargebacks had arrived. Late labels would otherwise look like genuine payments.</li>
+          <li><b>A decision log:</b> one line per choice, with its reason, kept as you go. For example: "Dropped cards under 30 days old (2.1% of rows): no history for the velocity features."</li>
+        </ul>
+        <ul>
+          <li><b>Datasheet:</b> the matching record for the dataset.</li>
+          <li><b>It holds:</b> source, period, row count, the definition of "fraud" (a confirmed chargeback or analyst-confirmed case), label delay, exclusions and gaps.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Explain the method, and show results honestly</h2></div>
+      <div class="prose">
+        <p class="lead">Answer "why this method, and what else was tried?", then show results by segment, with a range.</p>
+        <ul>
+          <li><b>Methodology here:</b> gradient boosting on 212 features, benchmarked against logistic regression and the current rules. The numbers show why boosting won.</li>
+          <li><b>Why not one number:</b> a headline number may be in-sample or hide a weak spot.</li>
+          <li><b>Performance:</b> test on later data the model never saw (the last 3 months), split by segment, with a range.</li>
+          <li><b>Recall:</b> the share of real frauds the model blocks or queues. The test used 2,400 confirmed frauds.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Segment</th><th>Frauds in test</th><th>Recall</th><th>95% range</th></tr>
+        <tr><td>Online (card not present)</td><td>1,560</td><td>81%</td><td>79 to 83%</td></tr>
+        <tr><td>In-store (chip and PIN)</td><td>640</td><td>76%</td><td>73 to 79%</td></tr>
+        <tr><td>ATM withdrawals</td><td>200</td><td>62%</td><td>55 to 69%</td></tr>
+        <tr><td><b>All cards</b></td><td><b>2,400</b></td><td><b>78%</b></td><td><b>76 to 80%</b></td></tr>
+        <tr><td>Current rules, all cards</td><td>2,400</td><td>61%</td><td></td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>The 78%</b> is the segment recalls weighted by their fraud counts: (1,560 × 81% + 640 × 76% + 200 × 62%) ÷ 2,400.</li>
+          <li><b>It beats the rules' 61%,</b> but the ATM row is weaker. Its range is wider because there are only 200 ATM frauds.</li>
+          <li><b>Generate every table from code,</b> never by typing. A typed 78% in the summary and a coded 77.6% in the appendix make the validator doubt every number.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>State the limits, with a number and a control</h2></div>
+      <div class="prose">
+        <p class="lead">The limitations section is where the document is judged. State each limit with a number and a control.</p>
+        <p><b>Why:</b> "Limitations: none identified" reads as "not looked for". The validator looks, and rates what they find higher than what you disclosed. The ATM row is a limit. Compare:</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Weak</th><th>Strong</th></tr>
+        <tr><td>"The model may not perform well in all situations."</td><td>"ATM recall is 62% (55 to 69%, 200 frauds), against 78% overall. ATM transactions keep the existing rules alongside the model (control C-07). Review if ATM frauds exceed 300 in a quarter."</td></tr>
+        <tr><td>"Fraud patterns may change over time."</td><td>"Trained on 24 months to July 2026. A tactic first seen after that date will not be recognised. Monthly monitoring plus quarterly retraining review."</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <p><b>Strong versions</b> give a number, the concern, a control and a trigger. Disclosed this way, a weak segment is sound design.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Describe the live system and how it is watched</h2></div>
+      <div class="prose">
+        <p class="lead">Record what actually runs, because a good test result means little if the live system differs.</p>
+        <ul>
+          <li><b>Implementation section:</b> thresholds 0.60 and 0.90, a feature list matching the live feature store, scoring time under 50 ms, and the fallback rules.</li>
+          <li><b>Monitoring plan:</b> metrics, thresholds and who acts (see <a href="p7-designing-monitoring.html">Designing Model Monitoring</a>).</li>
+          <li><b>A chatbot</b> has no feature list, so the document records the parts that decide its behaviour. Change any one and an old test no longer proves anything.</li>
+        </ul>
+      </div>
+<figure class="figure">
+        <div class="fig-head"><span class="fig-title">The chatbot: what to record at each stage</span></div>
+        <svg class="pic" viewBox="0 0 620 195" role="img" aria-label="Five boxes in a row: customer question, retrieval, prompt, vendor LLM, guardrails, each with what to record. The vendor LLM box is highlighted because the bank does not control it.">
+          <rect class="card" x="10" y="14" width="110" height="112" rx="8"/><text class="big" x="65" y="38" text-anchor="middle">Question</text><text class="lab" x="65" y="62" text-anchor="middle">channel and</text><text class="lab" x="65" y="80" text-anchor="middle">language,</text><text class="lab" x="65" y="98" text-anchor="middle">log retention</text>
+          <rect class="card" x="132" y="14" width="110" height="112" rx="8"/><text class="big" x="187" y="38" text-anchor="middle">Retrieval</text><text class="lab" x="187" y="62" text-anchor="middle">which policy</text><text class="lab" x="187" y="80" text-anchor="middle">documents,</text><text class="lab" x="187" y="98" text-anchor="middle">index date</text>
+          <rect class="card" x="254" y="14" width="110" height="112" rx="8"/><text class="big" x="309" y="38" text-anchor="middle">Prompt</text><text class="lab" x="309" y="62" text-anchor="middle">system prompt</text><text class="lab" x="309" y="80" text-anchor="middle">text, version</text><text class="lab" x="309" y="98" text-anchor="middle">and settings</text>
+          <rect class="cardacc" x="376" y="14" width="110" height="112" rx="8"/><text class="big" x="431" y="38" text-anchor="middle">Vendor LLM</text><text class="lab" x="431" y="62" text-anchor="middle">model name,</text><text class="lab" x="431" y="80" text-anchor="middle">version, date</text><text class="lab" x="431" y="98" text-anchor="middle">of last test</text>
+          <rect class="card" x="498" y="14" width="110" height="112" rx="8"/><text class="big" x="553" y="38" text-anchor="middle">Guardrails</text><text class="lab" x="553" y="62" text-anchor="middle">filters on</text><text class="lab" x="553" y="80" text-anchor="middle">input, output</text><text class="lab" x="553" y="98" text-anchor="middle">and handover</text>
+          <path class="ink" d="M120,70H132M127,65L132,70L127,75M242,70H254M249,65L254,70L249,75M364,70H376M371,65L376,70L371,75M486,70H498M493,65L498,70L493,75"/>
+          <text class="lab" x="431" y="148" text-anchor="middle">you do not control this one</text>
+          <text class="acc-t" x="310" y="178" text-anchor="middle">A change in any box means re-running the tests.</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Prompts:</b> store the full text under version control, like code. "We use a system prompt" is not documentation.</li>
+          <li><b>Retrieval sources:</b> list the policy documents, owners and the index rebuild date. A stale fee schedule is the chatbot's likeliest wrong answer.</li>
+          <li><b>Vendor model:</b> the vendor will not give you training data, so record the exact version, its documentation, the contract terms on changes, and your test results on that version.</li>
+          <li><b>Guardrails:</b> what is blocked, what triggers handover to a human, and how you tested both.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step6">
+      <div class="part-head"><span class="num">Step 6</span><h2>Freeze it, version it, keep it alive</h2></div>
+      <div class="prose">
+        <p class="lead">At submission, tag the document, the code and the data snapshot together as one version.</p>
+        <p><b>Why:</b> if the model changes and the document does not, the validator has approved something that no longer exists.</p>
+        <p>Then match the update to the change:</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Change</th><th>Example</th><th>What to update</th></tr>
+        <tr><td><b>Clarification</b></td><td>Fix a table label</td><td>Edit and log it; no new version</td></tr>
+        <tr><td><b>Setting change</b></td><td>Review threshold 0.60 to 0.65</td><td>Implementation and performance at the new threshold; v3.2 to v3.3; tell the validator</td></tr>
+        <tr><td><b>Retrain</b></td><td>Refit on 6 newer months</td><td>Data, performance, limits; v4.0; the validator decides if revalidation is needed</td></tr>
+        <tr><td><b>Material change</b></td><td>New algorithm, or the vendor swaps the chatbot's base model</td><td>A new document and a new validation</td></tr>
+      </table></div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole document in six lines</h2></div>
+      <ol class="chain">
+        <li>Purpose and out-of-scope first, so there is something to judge against.</li>
+        <li>Data with counts, and a decision log kept as you go.</li>
+        <li>Method, and results by segment on later data, generated from code.</li>
+        <li>Limits stated with a number, a control and a trigger.</li>
+        <li>The live system and monitoring plan, matching what was tested.</li>
+        <li>Frozen as one version, updated with every change.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="checking">Checking your draft</h3>
+        <ul>
+          <li><b>The test:</b> could a competent stranger, with the document and the data, reproduce your numbers and explain each choice without phoning you?</li>
+          <li><b>Try it:</b> have a colleague try one table. Each place they get stuck is a gap.</li>
+          <li><b>A document dated 14 months ago, model retrained 3 months ago</b> describes a model that no longer exists, so the approval is attached to the wrong thing.</li>
+        </ul>
+        <h3 class="sub" id="related">The related documents</h3>
+        <ul>
+          <li><b>Development document:</b> the full record for the validator, 20 to 40 pages for a high-materiality model.</li>
+          <li><b>Model card:</b> a one- or two-page front page a committee member can read in two minutes. It points to the full document and never replaces it.</li>
+          <li><b>For fraud, it shows:</b> owner, intended use, out of scope, "78% recall (76 to 80%) against 61% for the rules", the main limit (ATM recall 62%) and the last validation (2 October 2026, approved with conditions).</li>
+          <li><b>Validation report:</b> written by the validator, not you: a verdict on your document, not part of it.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Documentation is the first thing</b> a validator, internal audit and a supervisor ask for.</li>
+          <li><b>US guidance</b> now sits in SR 26-2, which replaced SR 11-7 in April 2026. Depth scales with materiality, but documentation stays a core expectation.</li>
+          <li><b>SAMA and CBUAE:</b> check the current official text.</li>
+          <li><b>Fraud documents</b> hold sensitive thresholds and tactics, so control who can open them.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Writing it after the model is finished</div><p>Reasons get invented and decisions forgotten. Keep the decision log from day one.</p></li>
+        <li><div class="t">Boilerplate that says nothing</div><p>"Cleaned data", "performs well", "none identified" cannot be checked. Each phrase needs a count, a number or a named limit beside it.</p></li>
+        <li><div class="t">Documenting the model but not what surrounds it</div><p>A prompt with no model version, or a fraud model without its thresholds. The behaviour depends on all of it.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The AI Governance Operating Model: Policy, Committees and Three Lines of Defence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .pic .band { fill: var(--accent); fill-opacity: .14; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 7 · Production, security and governance</span>
+    <span>Module P7 · Governance, validation and monitoring in practice</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>P7.1</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>The AI Governance Operating Model: Policy, Committees and Three Lines of Defence</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Rules for who may approve a model</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>AI governance is <b>the written set of rules that decides who may approve a model, on what evidence, and who can stop it</b>, and the habit of following them.</div>
+        <ul>
+          <li><b>Method:</b> five steps, adding one piece each time the previous set-up breaks.</li>
+          <li><b>Running case:</b> the yearly retrain of the bank's card-fraud model, version 3.2.</li>
+          <li><b>The model:</b> built in-house, scores about 1.2 million card transactions a day, blocks or queues high scores, and is rated high materiality.</li>
+          <li><b>The test at every step:</b> who decided it could go live, what evidence did they see, and who can switch it off tonight?</li>
+          <li><b>"Nobody knows"</b> means governance is missing.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Separate the builder from the judge</h2></div>
+      <div class="prose">
+        <p class="lead">Split the work into roles, so the people who build a model never judge it alone.</p>
+        <p><b>Why:</b> the fraud team has retrained v3.2 and believes it is better. If they alone decide it goes live, they mark their own homework and miss the weaknesses they have stopped noticing.</p>
+        <ul>
+          <li><b>Model owner:</b> accountable for the model and its risk. A named senior person (the Head of Card Fraud), never a team name, because a team cannot be held to account. The developer builds and documents it.</li>
+          <li><b>Validator:</b> independently tests whether it is fit for use, and can say no. The validator must not report to the owner. Otherwise the checker is paid by the person being checked, and independence is broken however good the work.</li>
+          <li><b>User:</b> acts on the output, such as the analyst reviewing a blocked payment.</li>
+        </ul>
+        <p><b>In practice:</b> the owner submits v3.2 with its development document. The validator returns a verdict and rated findings (see <a href="p7-validation-testing-techniques.html">How a Validator Tests a Model</a>).</p>
+        <p class="next">But a verdict is only an opinion. Who acts on it?</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>A committee turns the report into a decision</h2></div>
+      <div class="prose">
+        <p class="lead">A model risk or AI committee turns the validator's report into a recorded decision.</p>
+        <p><b>Why:</b> if the owner reads the report and says "fine, go ahead", nothing records who approved, or on what evidence.</p>
+        <p>In a committee, evidence meets a decision. Approval becomes a recorded group decision, not a favour between colleagues.</p>
+        <ul>
+          <li><b>Voting members:</b> a chair from risk, the head of model risk management (MRM), the head of validation, business heads, and Compliance, data protection and information security.</li>
+          <li><b>Owners present but do not vote,</b> because voting would mean approving their own model.</li>
+          <li><b>Quorum:</b> a stated minimum, such as five of eight including the chair and the head of MRM. A decision by four of eight, chair absent, is not valid.</li>
+          <li><b>Outcomes:</b> approve, approve with conditions, defer or reject.</li>
+        </ul>
+        <ul>
+          <li><b>Good minutes for v3.2:</b> "approved with conditions; close finding F-07 within 90 days".</li>
+          <li><b>What that means:</b> the model may run now, but the owner owes a dated action. If the date passes, it returns to the committee.</li>
+          <li><b>Bad minutes:</b> "chatbot discussed, noted". No decision, conditions or owner, so no evidence of governance.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Tiers decide who decides</h2></div>
+      <div class="prose">
+        <p class="lead">Give someone the job of keeping the model list and scaling the checking to the risk.</p>
+        <p><b>Why:</b> the bank has dozens of models. If every one waits for a monthly committee, launches stall, and the committee spends its hour on a branch-queue spreadsheet while the fraud model waits.</p>
+        <ul>
+          <li><b>The MRM function</b> owns the framework: the inventory, each model's tier, the validation schedule and the reporting (see <a href="p7-inventory-and-risk-tiering.html">Inventory and Risk Tiering</a>).</li>
+          <li><b>It does not own any single model's results,</b> because then it would be judging its own work.</li>
+          <li><b>Decision rights follow the tier.</b> Fraud is Tier 1 (highest), so the committee approves v3.2. A Tier 3 model might be approved by the head of MRM alone.</li>
+          <li><b>MRM then records</b> the decision, conditions and dates in the inventory.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Check the checkers: three lines of defence</h2></div>
+      <div class="prose">
+        <p class="lead">Add a layer whose only job is to judge whether the whole set-up works: the three lines of defence.</p>
+        <p><b>Why:</b> owner, validator, MRM and committee all exist now, but a committee can drift into rubber-stamping. Who finds out?</p>
+      </div>
+<figure class="figure">
+        <div class="fig-head"><span class="fig-title">Three lines, with the fraud model's people in each</span></div>
+        <svg class="pic" viewBox="0 0 620 286" role="img" aria-label="A board risk committee bar on top and three columns: first line owns the fraud model, second line sets rules and validates, third line is internal audit">
+          <rect class="band acc" x="10" y="8" width="600" height="40" rx="8"/><text class="lab" x="310" y="33" text-anchor="middle">Board risk committee: approves policy and risk appetite, sees the reports</text>
+          <path class="thin" d="M105,48V70M310,48V70M515,48V70"/>
+          <rect class="card" x="10" y="70" width="190" height="162" rx="8"/><text class="big" x="24" y="94">1st line</text><text class="acc-t" x="24" y="114">Owns the risk</text>
+          <text class="lab" x="24" y="144">Fraud analytics team</text><text class="lab" x="24" y="162">builds and tests</text><text class="lab" x="24" y="180">Head of Card Fraud</text><text class="lab" x="24" y="198">owner, monitors daily</text><text class="lab" x="24" y="216">Analysts act on scores</text>
+          <rect class="card" x="215" y="70" width="190" height="162" rx="8"/><text class="big" x="229" y="94">2nd line</text><text class="acc-t" x="229" y="114">Sets rules, challenges</text>
+          <text class="lab" x="229" y="144">Model risk (MRM) team</text><text class="lab" x="229" y="162">inventory, tiers</text><text class="lab" x="229" y="180">Independent validation</text><text class="lab" x="229" y="198">tests the fraud model</text><text class="lab" x="229" y="216">Compliance and privacy</text>
+          <rect class="card" x="420" y="70" width="190" height="162" rx="8"/><text class="big" x="434" y="94">3rd line</text><text class="acc-t" x="434" y="114">Checks the checkers</text>
+          <text class="lab" x="434" y="144">Internal audit</text><text class="lab" x="434" y="162">reports to the audit</text><text class="lab" x="434" y="180">committee</text><text class="lab" x="434" y="198">does not re-validate</text><text class="lab" x="434" y="216">the model itself</text>
+          <text class="acc-t" x="310" y="262" text-anchor="middle">Validation must not report to the model owner.</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>First line owns the risk:</b> the fraud team builds and monitors.</li>
+          <li><b>Second line sets the rules and challenges:</b> MRM, validation, Compliance and privacy, because someone independent of the business must be able to say no.</li>
+          <li><b>Third line, internal audit,</b> judges whether the framework works. It does not re-validate the model: it would be checking its own work.</li>
+        </ul>
+        <ul>
+          <li><b>Validation</b> is often in the second line. What matters is skill, independence from the owner, and the standing to force a change.</li>
+          <li><b>The board risk committee,</b> above all three, approves policy and risk appetite, but not individual models.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Write it down so it can be audited</h2></div>
+      <div class="prose">
+        <p class="lead">Write the rules in a four-level rule book, each level more specific, so they can be audited.</p>
+        <p><b>Why:</b> all this is habit until it is written. A policy that says "models are validated regularly" cannot be audited: how often, for which tier, by whom?</p>
+      </div>
+<figure class="figure">
+        <div class="fig-head"><span class="fig-title">The rule book has four levels, each more specific</span></div>
+        <svg class="pic" viewBox="0 0 620 256" role="img" aria-label="Four stacked levels: board risk appetite, policy, standards, procedures, each with an example from the fraud model">
+          <rect class="card" x="10" y="8" width="230" height="48" rx="8"/><text class="big" x="24" y="29">Board risk appetite</text><text class="lab" x="24" y="47">How much risk is acceptable</text>
+          <rect class="card" x="250" y="8" width="360" height="48" rx="8"/><text class="lab" x="264" y="37">Example: tolerance for wrongly blocked cards</text>
+          <path class="ink" d="M125,56V69M120,63l5,6l5,-6"/>
+          <rect class="card" x="10" y="70" width="230" height="48" rx="8"/><text class="big" x="24" y="91">Policy</text><text class="lab" x="24" y="109">Principles and who approves</text>
+          <rect class="card" x="250" y="70" width="360" height="48" rx="8"/><text class="lab" x="264" y="99">Example: every model is registered and tiered</text>
+          <path class="ink" d="M125,118V131M120,125l5,6l5,-6"/>
+          <rect class="card" x="10" y="132" width="230" height="48" rx="8"/><text class="big" x="24" y="153">Standards</text><text class="lab" x="24" y="171">Measurable rules</text>
+          <rect class="card" x="250" y="132" width="360" height="48" rx="8"/><text class="lab" x="264" y="161">Example: Tier 1 reviewed every 12 months</text>
+          <path class="ink" d="M125,180V193M120,187l5,6l5,-6"/>
+          <rect class="band acc" x="10" y="194" width="230" height="48" rx="8"/><text class="big" x="24" y="215">Procedures</text><text class="lab" x="24" y="233">Templates and how-to steps</text>
+          <rect class="band acc" x="250" y="194" width="360" height="48" rx="8"/><text class="lab" x="264" y="223">Example: validation request form and checklist</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Top two levels</b> say <em>what</em> and <em>who</em>.</li>
+          <li><b>Lower two</b> say <em>how much</em> and <em>how</em>.</li>
+          <li><b>RACI table:</b> stops duties falling into gaps. For each activity it shows who is <b>R</b>esponsible (does it), <b>A</b>ccountable (answers for it; exactly one per row), <b>C</b>onsulted and <b>I</b>nformed.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Activity</th><th>Owner</th><th>Developer</th><th>Validator</th><th>Committee</th></tr>
+        <tr><td>Build and document</td><td>A</td><td>R</td><td>·</td><td>·</td></tr>
+        <tr><td>Independent validation</td><td>C</td><td>C</td><td>A/R</td><td>I</td></tr>
+        <tr><td>Approve for use</td><td>R</td><td>C</td><td>C</td><td>A</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Read "approve for use":</b> the owner prepares and presents the request (R), but the committee answers for the decision (A).</li>
+          <li><b>A row with two A's</b> means each side assumes the other answers for it.</li>
+          <li><b>A row with none</b> means nobody does.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole build in five lines</h2></div>
+      <ol class="chain">
+        <li>Split owner, developer and validator, so nobody judges their own work.</li>
+        <li>A committee with a quorum turns the validator's report into a recorded decision.</li>
+        <li>MRM keeps the list and the tiers, so only high-risk models need the committee.</li>
+        <li>Three lines of defence: internal audit checks the checkers.</li>
+        <li>Policy, standards and procedures make it measurable, and a RACI gives each duty one accountable person.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="sr262">Where SR 26-2 fits</h3>
+        <ul>
+          <li><b>Reference:</b> many banks use US guidance. SR 11-7 (2011) was replaced on 17 April 2026 by SR 26-2, from the Federal Reserve, OCC and FDIC.</li>
+          <li><b>Approach:</b> principles-based, scaling effort to <b>materiality</b>.</li>
+          <li><b>What it keeps:</b> "effective challenge" (Step 1), clear roles and an inventory, and internal audit judging whether the framework works (Step 4).</li>
+          <li><b>"Three lines of defence"</b> is bank practice, not its wording.</li>
+          <li><b>Scope gap:</b> it leaves generative and agentic AI outside its scope, so a vendor chatbot needs your own AI policy.</li>
+          <li><b>For a Saudi or UAE bank</b> it is a reference, not a rule. The SAMA or CBUAE text binds you, so read the current version and ask Compliance.</li>
+        </ul>
+        <h3 class="sub" id="when">Strengths and limits</h3>
+        <ul>
+          <li><b>Strong at</b> leaving a trail of who decided, on what evidence, because every step produces a written record. Tiers keep low-risk models away from the committee.</li>
+          <li><b>Weak at</b> speed: a monthly committee can delay a launch, so book a slot early. It also fails when members do not read the pack, so check how often models are deferred or given conditions.</li>
+          <li><b>Alternatives:</b> one combined risk committee for a small bank, or a separate AI committee for GenAI use cases, which adds data protection, conduct and third-party risk.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>A supervisor or auditor will ask for</b> your policy, the committee's terms of reference, the minutes, and one model followed from request to approval.</li>
+          <li><b>Governance that exists only in a slide deck</b> fails that test.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">The rubber-stamp committee</div><p>Every item passes in minutes, because members have not read the pack and nobody checks whether conditions are enforced.</p></li>
+        <li><div class="t">A policy with no standards</div><p>"Validated regularly" cannot be audited. Without a measurable rule per tier and a named owner (Step 5), nobody can say it was breached.</p></li>
+        <li><div class="t">AI tools that fall between the gaps</div><p>A vendor chatbot is not obviously a "model", so nobody registers or tiers it, and no committee ever sees it. Make the AI policy cover it explicitly.</p></li>
+        <li><div class="t">Decisions that were never written down</div><p>A verbal "fine, go ahead" is not approval. Without decision, evidence, conditions, owner and date, an auditor cannot tell who answered for it.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

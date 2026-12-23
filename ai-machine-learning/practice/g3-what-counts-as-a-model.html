@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Model Risk: What Counts as a Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .miss { stroke: var(--bad); stroke-width: 2.4; fill: none; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .pic .cardacc { fill: var(--accent); fill-opacity: .14; stroke: var(--accent); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 7 · Production, security and governance</span>
+    <span>Module P6 · Responsible AI and model risk</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>P6.4</span>
+        <span>About 4 minutes</span>
+      </div>
+      <h1>Model Risk: What Counts as a Model</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>You cannot control it until you know what it is</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>A model is <b>a method that uses statistical, economic or financial theory to turn input data into an estimate</b>. Model risk is the harm done when that estimate is wrong or used for the wrong job.</div>
+        <ul>
+          <li><b>Our case:</b> a relationship manager's spreadsheet that suggests credit-card limits. We decide in three steps.</li>
+          <li><b>The answer depends on <i>how</i> its number was made,</b> and then on harder cases where you cannot see inside.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Is the spreadsheet a model? Test it against the definition</h2></div>
+      <div class="prose">
+        <p class="lead">Check the middle box: is there theory inside, or just arithmetic?</p>
+        <ul>
+          <li><b>What the sheet does:</b> multiplies a customer's salary by 4.5 to suggest a limit. Salary AED 8,000 gives AED 36,000.</li>
+          <li><b>Why it matters:</b> it has inputs and an output that moves money.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The three-part test applied to the sheet</span></div>
+        <svg class="pic" viewBox="0 0 620 190" role="img" aria-label="Inputs (salary AED 8,000) go into a method (salary times 4.5), which produces an estimate (limit AED 36,000), which drives a decision. A fixed multiplier is simple arithmetic; a multiplier fitted to default data is a statistical model.">
+          <rect class="card" x="20" y="40" width="130" height="60" rx="8"/><text class="lab" x="38" y="66">1. Inputs go in</text><text class="lab" x="38" y="86">salary 8,000</text>
+          <rect class="cardacc" x="195" y="40" width="150" height="60" rx="8"/><text class="lab" x="213" y="66">2. Method</text><text class="lab" x="213" y="86">salary × 4.5</text>
+          <rect class="card" x="390" y="40" width="110" height="60" rx="8"/><text class="lab" x="406" y="66">3. Estimate</text><text class="lab" x="406" y="86">limit 36,000</text>
+          <path class="ink" d="M150,70H193M345,70H388M500,70H532"/><path class="ink" d="M186,64l8,6l-8,6M381,64l8,6l-8,6M525,64l8,6l-8,6"/>
+          <rect class="card" x="535" y="46" width="70" height="48" rx="8"/><text class="lab" x="545" y="75">Decision</text>
+          <text class="acc-t" x="20" y="132">A model needs theory in the middle box (statistics, economics, finance).</text>
+          <text class="lab" x="20" y="154">A fixed × 4.5 is simple arithmetic: not a model, but still a tool to control.</text>
+          <text class="lab" x="20" y="176">If the 4.5 was fitted to past default data, statistics is inside: a model.</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Source:</b> the US guidance SR 26-2 (April 2026), which replaced SR 11-7 (2011).</li>
+          <li><b>Excluded:</b> simple arithmetic such as spreadsheet formulas, and fixed rule-based processes with no statistical, economic or financial theory behind them.</li>
+          <li><b>Check your bank's policy.</b> Under SR 11-7 many banks counted sheets like this as models.</li>
+        </ul>
+        <p>So the same sheet gets two answers. A rule-of-thumb 4.5 is arithmetic. A 4.5 fitted to past defaults is statistics, so a model.</p>
+        <p>Either way, the limit can go wrong in two ways:</p>
+        <ul>
+          <li><b>Wrong:</b> bad data, assumptions or code. Was the 4.5 a guess?</li>
+          <li><b>Misused:</b> a sound model applied to a job it was never built for. Is the sheet used for self-employed customers?</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>The problem: where is the line? Format does not decide it</h2></div>
+      <div class="prose">
+        <p class="lead">Judge the method, not the format.</p>
+        <ul>
+          <li><b>Can be a model:</b> a spreadsheet, a line of SQL or a vendor black box, if theory sits inside.</li>
+          <li><b>Can be plain arithmetic:</b> a sophisticated-looking tool, if no theory does.</li>
+        </ul>
+        <p>The clear cases first:</p>
+      </div>
+      <div class="read-ex" style="margin-top:16px">
+        <div><b>A rule that flags payments over a set amount</b><br>Out: a fixed rule with no theory. It still drives decisions, so the bank tests it under its own controls.</div>
+        <div><b>An FX-rate lookup, or a report that sums balances</b><br>Out. No theory and no estimate.</div>
+        <div><b>The card-limit sheet with a 4.5 fitted to past defaults</b><br>In. Statistics sits in the middle box (Step 1).</div>
+      </div>
+      <div class="prose" style="margin-top:18px">
+        <div class="callout"><span class="k">The consequence test</span>The definition decides <i>which rules apply</i>, not <i>whether to control it</i>. Ask: if it were wrong or misused, would a decision go wrong in a way that costs money, customers or compliance? If yes, it is controlled, either as a model or as a controlled tool.</div>
+        <p class="next">The test settles clear cases. Harder ones hide what is inside the box.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>The problem: tools you cannot open, and AI the guidance leaves out</h2></div>
+      <div class="prose">
+        <p class="lead">When you cannot open the middle box, ask how the number was made.</p>
+        <p><b>Why:</b> the sheet was easy because you could read its formula. Three cases hide it.</p>
+      </div>
+      <div class="read-ex" style="margin-top:16px">
+        <div><b>A vendor's sanctions matcher that scores name similarity</b><br>In, if the score comes from statistical matching. You cannot open the code, so ask the vendor for its method. Buying it moves the code, not the accountability, because the bank's decision still uses the output.</div>
+        <div><b>A rules engine that flags suspicious transactions</b><br>Rules a person chose by judgement are fixed rules, so out. If the thresholds were tuned on past fraud cases, statistics sits inside, so in. The same engine can be either, so ask how the numbers were set.</div>
+        <div><b>An LLM that tags complaints as "fraud allegation"</b><br>Outside SR 26-2's scope, which leaves generative and agentic AI to each bank's own governance, usually as "AI systems". Outside the guidance is not outside control: the consequence test still applies, and a wrong tag can still misroute a complaint.</div>
+      </div>
+      <div class="prose" style="margin-top:18px">
+        <p><b>What happens next:</b> whichever way each case falls, the answer is recorded.</p>
+        <ul>
+          <li><b>Inventory with an owner:</b> every model and controlled tool is listed, because every other control attaches to something listed.</li>
+          <li><b>A tier:</b> so checking effort matches the risk.</li>
+          <li><b>Where to learn both:</b> <a href="p7-inventory-and-risk-tiering.html">Model Inventory and Risk Tiering</a>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+      <ol class="chain">
+        <li>Theory turning input data into an estimate: that is a model, in any format. Simple arithmetic and fixed rules are not.</li>
+        <li>If wrong or misused would cost money, customers or compliance, control it either way.</li>
+        <li>Judge the method, not the format: a bought tool or a rules engine is a model if statistics sits inside, and buying it does not transfer accountability.</li>
+        <li>LLM systems sit outside SR 26-2's formal scope but inside the bank's own controls. Each decision then goes on the inventory with a tier.</li>
+      </ol>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Treating "not a model" as "no controls"</div><p>The definition only decides which guidance applies. A limit-setting sheet still costs money when wrong, so record the exclusion with a reason and keep it on the inventory.</p></li>
+        <li><div class="t">Deciding by format or by who built it</div><p>"It is only a spreadsheet" and "the vendor owns it" both skip the question. Theory inside makes a model in any format. The bank answers for decisions made with a bought tool.</p></li>
+        <li><div class="t">"Out of SR 26-2's scope" read as "out of governance"</div><p>The guidance leaves generative AI to the bank's policy because it was written for a narrower kind of model, not because those systems carry no risk. A wrong tag still costs customers.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

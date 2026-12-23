@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Precision, Recall, Thresholds and Calibration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 660px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .cut { stroke: var(--ink); stroke-width: 2.4; fill: none; stroke-dasharray: 7 5; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+  .pic .q { fill: var(--sunk); stroke: var(--line); }
+  .pic .yes { fill: var(--accent); fill-opacity: .18; stroke: var(--accent); }
+  .pic .no { fill: var(--bad); fill-opacity: .14; stroke: var(--bad); }
+  .pic .wn { fill: var(--warn); fill-opacity: .16; stroke: var(--warn); }
+  .pic .p-yes { fill: var(--accent); } .pic .p-no { fill: var(--surface); stroke: var(--bad); stroke-width: 1.8; }
+  .pic .p-bad { fill: var(--bad); } .pic .p-ok { fill: var(--neutral); fill-opacity: .55; }
+  .figure .pic text { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { font-size: 15px; font-weight: 600; }
+  .figure .pic text.yt { fill: var(--accent); font-weight: 600; }
+  .figure .pic text.nt { fill: var(--bad); font-weight: 600; }
+  .figure .pic text.mu { fill: var(--muted); font-size: 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin-right: 6px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 2 · Machine learning</span>
+    <span>Module ML2 · Testing a model honestly</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>ML2.3</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>Precision, Recall, Thresholds and Calibration</h1>
+    </header>
+
+        <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>From a score to a decision you can trust</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>A classifier gives each case a <b>score</b>; you pick a <b>threshold</b> above which it says "yes", then measure the result with <b>precision</b> and <b>recall</b>, and check that the score can be trusted as a probability (<b>calibration</b>).</div>
+        <ul>
+          <li><b>Running example:</b> a spam filter that gives each email a score from 0 (surely fine) to 1 (surely spam).</li>
+          <li><b>Data:</b> 200 emails, 40 of them spam. We build the measures in five steps.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>A score, and a line drawn through it</h2></div>
+      <div class="prose">
+        <p class="lead">The model only <i>ranks</i> emails from least to most spammy. A <b>threshold</b> turns the ranking into action.</p>
+        <ul>
+          <li><b>At 0.5:</b> every email scoring 0.5 or more goes to the spam folder, the rest to the inbox.</li>
+          <li><b>People choose it,</b> separately.</li>
+        </ul>
+        <p class="next">How do we judge the decisions it produces?</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Count the two kinds of mistake: precision and recall</h2></div>
+      <div class="prose">
+        <p class="lead">Count two kinds of mistake separately: recall and precision. At 0.5 the filter sorts the 200 emails into four boxes.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The four outcomes for 200 emails at threshold 0.5</span></div>
+        <svg class="pic" viewBox="0 0 560 230" role="img" aria-label="Of 40 spam emails, 32 flagged and 7 missed. Of 160 real emails, 12 flagged and 148 passed.">
+          <text class="big" x="200" y="22">Flagged as spam</text><text class="big" x="390" y="22">Sent to inbox</text>
+          <text class="big" x="10" y="85">Really spam</text><text class="mu" x="10" y="103">40 emails</text>
+          <text class="big" x="10" y="175">Really fine</text><text class="mu" x="10" y="193">160 emails</text>
+          <rect class="yes" x="160" y="36" width="180" height="84" rx="8"/><text class="yt" x="178" y="72">33 caught</text><text x="178" y="94">spam in the spam folder</text>
+          <rect class="no" x="350" y="36" width="190" height="84" rx="8"/><text class="nt" x="368" y="72">7 missed</text><text x="368" y="94">spam in your inbox</text>
+          <rect class="wn" x="160" y="130" width="180" height="84" rx="8"/><text class="big" x="178" y="166">17 false alarms</text><text x="178" y="188">real mail binned</text>
+          <rect class="q" x="350" y="130" width="190" height="84" rx="8"/><text class="big" x="368" y="166">143 fine</text><text x="368" y="188">correctly passed</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p><b>Why not accuracy:</b> it is (33 + 143) ÷ 200 = 88%, but a filter that flags nothing scores 160 ÷ 200 = 80%. It is nearly useless when spam is rare.</p>
+        <p>It also lumps a lost real email with spam in your inbox, which are different mistakes. So we split them:</p>
+        <ul>
+          <li><b>Recall:</b> of all real spam, how much did we catch? 33 of 40 = <b>83%</b>.</li>
+          <li><b>Precision:</b> of everything flagged, how much really was spam? 33 of 50 = <b>66%</b>.</li>
+        </ul>
+        <ul>
+          <li><b>Never quote one alone:</b> "recall 99%" is easy, just flag everything.</li>
+          <li><b>False positive rate</b> is the share of real emails flagged (17 of 160 = 11%), not precision.</li>
+          <li><b>F1</b> blends the two but treats both mistakes as equally costly, so ask "at what threshold?".</li>
+        </ul>
+        <p class="next">These numbers belong to one threshold. What happens when we move it?</p>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Move the threshold: the trade-off, and how to choose</h2></div>
+      <figure class="figure" id="sim">
+        <div class="fig-head"><span class="fig-title">Drag the threshold</span><span class="fig-tag">Try it</span></div>
+        <p class="try"><b>Try:</b> at 0.3 almost all spam is caught but many real emails are binned. At 0.6 the folder is almost pure but a third of the spam gets through.</p>
+        <div class="controls">
+          <div class="ctl"><label for="thr">Threshold: flag if score is at least <output for="thr" id="t-out"></output></label><input id="thr" type="range" min="0.1" max="0.9" step="0.05" value="0.5"></div>
+        </div>
+        <div class="chart-wrap"></div>
+        <div class="legend"><span><i style="background:var(--bad)"></i>spam</span><span><i style="background:var(--neutral)"></i>real email</span><span>Each dot is one email, placed by its score</span></div>
+        <div class="stats">
+          <div class="stat"><div class="k">Recall</div><div class="v" id="s-rec"></div><div class="s">share of spam caught</div></div>
+          <div class="stat"><div class="k">Precision</div><div class="v" id="s-pre"></div><div class="s">share of flagged that is spam</div></div>
+          <div class="stat" id="s-fp-box"><div class="k">Real emails binned</div><div class="v" id="s-fp"></div><div class="s">out of 160</div></div>
+        </div>
+        <p class="sim-note">Simulated: 160 real and 40 spam, with overlapping scores, so no threshold is perfect.</p>
+      </figure>
+      <div class="prose" style="margin-top:16px">
+        <p class="lead">Any threshold trades one mistake for the other. Costs and capacity decide where to draw it.</p>
+        <p><b>Why:</b> the spam and real scores overlap. Lowering the line lifts recall and drags precision down; raising it does the opposite.</p>
+        <p>Three things decide the line:</p>
+        <ul>
+          <li><b>Cost of a miss:</b> spam in the inbox is an annoyance; for fraud it can be a large loss.</li>
+          <li><b>Cost of a false alarm:</b> a lost email, or a blocked customer and an analyst's time.</li>
+          <li><b>Capacity:</b> if a team can review only 700 alerts a day, the threshold is whatever gives 700.</li>
+        </ul>
+        <p><b>Worked reading:</b> a miss costs 1,800 and a review costs 30.</p>
+        <ul>
+          <li><b>Rule:</b> flag a case whenever its chance of being bad, times 1,800, exceeds 30.</li>
+          <li><b>Cut-off:</b> a chance above 30 ÷ 1,800, about 1.7%. Absurdly low, yet right if the costs are right.</li>
+          <li><b>Where to choose it:</b> on a validation set, never the test set. Re-choose when rate, costs or team size change.</li>
+          <li><b>Bands:</b> many banks block high, ask for a one-time passcode in the middle, and pass the rest.</li>
+        </ul>
+        <p class="next">Precision also depends on how common spam is, which surprises people.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Rare events, and comparing models across all thresholds</h2></div>
+      <div class="prose">
+        <p class="lead">When spam is rare, precision collapses. Always test at the real rate.</p>
+        <p><b>Example:</b> spam is 1 email in 500, and the filter catches 80% of spam and wrongly flags 1% of real mail.</p>
+        <ul>
+          <li><b>Per 500 emails:</b> it catches 0.8 spam but flags about 5 real ones, so precision is about 14%.</li>
+          <li><b>Why:</b> real mail vastly outnumbers spam, so even 1% false alarms outnumber true alerts.</li>
+        </ul>
+        <p>To compare models without picking a threshold, slide it from 0 to 1 and trace a curve:</p>
+        <ul>
+          <li><b>ROC curve</b> plots recall against the false positive rate. Its area, <b>AUC</b>, is the chance that a random spam email scores above a random real one: 0.5 is a coin flip, 1.0 is perfect.</li>
+          <li><b>ROC ignores the rate:</b> both axes are rates within each class. Good for comparing ranking.</li>
+          <li><b>Precision-recall curve</b> plots precision against recall. Precision depends on the rate, so it shows what the alert queue will look like when positives are rare.</li>
+          <li><b>Neither curve</b> says where to put the threshold. Costs and capacity do.</li>
+        </ul>
+        <p class="next">So far the score only ranked. What if someone uses it as a probability?</p>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Calibration: can you trust the number?</h2></div>
+      <div class="prose">
+        <p class="lead">A model is <b>calibrated</b> when its probabilities mean what they say.</p>
+        <ul>
+          <li><b>Weather forecast:</b> on days it says 30% rain, it rains on about 30% of them.</li>
+          <li><b>To check:</b> group emails by predicted probability and compare with what happened. A calibrated model sits on the diagonal.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Reliability: says versus happens</span></div>
+        <svg class="pic" viewBox="0 0 400 270" style="max-width:420px" role="img" aria-label="A reliability diagram. A dashed diagonal shows perfect calibration. An overconfident curve lies below the diagonal at high predictions and above it at low predictions.">
+          <path class="ink" d="M50,20V220H370"/>
+          <path class="thin" d="M50,220L370,20" style="stroke-dasharray:6 5"/>
+          <path d="M50,200C130,196 230,200 280,140S350,50 370,40" style="fill:none;stroke:var(--bad);stroke-width:2.6"/>
+          <text x="40" y="240">0</text><text x="360" y="240">1</text>
+          <text x="130" y="262">model says →</text>
+          <text x="14" y="130" transform="rotate(-90 14 130)">what happens →</text>
+          <text class="mu" x="90" y="74">perfect: on the diagonal</text>
+          <text class="nt" x="190" y="196">overconfident model</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Below the diagonal means overconfident:</b> the model says 90% but is right 70% of the time. Flexible models such as boosted trees and neural networks often do this.</li>
+          <li><b>Calibration and ranking are separate.</b> Halve every probability and the ranking, so the AUC, is unchanged, but the numbers are now wrong.</li>
+          <li><b>It matters when the number is used:</b> expected loss, the 1.7% cut-off above, pricing. If you only rank, it matters less.</li>
+        </ul>
+        <p><b>Fixes</b> are fitted on recent held-out data and leave the ranking alone:</p>
+        <ul>
+          <li><b>Temperature scaling:</b> shrinks all confidence by one number.</li>
+          <li><b>Platt scaling:</b> fits a small S-curve from score to probability.</li>
+          <li><b>Isotonic regression:</b> fits a flexible staircase and needs plenty of data.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in five lines</h2></div>
+      <ol class="chain">
+        <li>The model gives a score; a threshold turns it into yes or no.</li>
+        <li>Split the mistakes: <b>recall</b> (83%) and <b>precision</b> (66%) at that threshold.</li>
+        <li>Moving the threshold trades one for the other; costs and capacity set it.</li>
+        <li>Compare models with <b>AUC</b> or the precision-recall curve, at the real rate.</li>
+        <li>If anyone uses the probability itself, check <b>calibration</b>.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">Which to use</h3>
+        <ul>
+          <li><b>Accuracy</b> only for balanced classes: with rare positives, doing nothing already scores high.</li>
+          <li><b>Precision and recall</b> for rare events and alert workloads; name the threshold.</li>
+          <li><b>ROC-AUC</b> to compare ranking, not queue size, because it ignores the rate.</li>
+          <li><b>Calibration plot</b> for cost-based decisions; it says nothing about ranking.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formulas</summary><div class="ans">
+          <p><b>Precision</b> = caught ÷ flagged. <b>Recall</b> = caught ÷ all real positives. <b>Flag when</b> chance of positive &gt; cost of a review ÷ cost of a miss.</p>
+        </div></details>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Together these decide the threshold:</b> the fraud desk's review capacity, the cost of a missed fraud, and calibrated probabilities.</li>
+          <li><b>Calibration</b> is also needed for IFRS 9 expected-loss figures.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Leaving the threshold at 0.5</div><p>0.5 is a default, not a decision. Costs and capacity (Step 3) rarely put the best line there.</p></li>
+        <li><div class="t">Testing on a balanced sample</div><p>Precision depends on the rate (Step 4), so precision at 50% positives says nothing about live precision. Use the real rate.</p></li>
+        <li><div class="t">Assuming a good AUC means good probabilities</div><p>AUC only checks ranking. Check a reliability plot before using the numbers.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+<script>
+(function () {
+  function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const r = rng(5), gauss = () => Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(6.2832 * r());
+  const clamp = v => Math.min(0.99, Math.max(0.01, v));
+  const E = [];
+  for (let i = 0; i < 160; i++) E.push([clamp(0.30 + 0.17 * gauss()), 0]);
+  for (let i = 0; i < 40; i++) E.push([clamp(0.72 + 0.17 * gauss()), 1]);
+  const W = 560, H = 230, PL = 20, PR = 20, BASE = 190, BINS = 25, D = 8.5;
+  const X = v => PL + v * (W - PL - PR);
+  const wrap = document.querySelector("#sim .chart-wrap"), sl = document.getElementById("thr");
+  function draw() {
+    const t = +sl.value; document.getElementById("t-out").textContent = t.toFixed(2);
+    const cnt = new Array(BINS).fill(0); let g = "", tp = 0, fp = 0;
+    E.slice().sort((a, b) => a[0] - b[0]).forEach(e => {
+      const b = Math.min(BINS - 1, Math.floor(e[0] * BINS)); const k = cnt[b]++;
+      const cx = X((b + 0.5) / BINS), cy = BASE - 5 - k * D;
+      g += `<circle class="${e[1] ? "p-bad" : "p-ok"}" cx="${cx}" cy="${cy}" r="3.6"/>`;
+      if (e[0] >= t) { if (e[1]) tp++; else fp++; }
+    });
+    let ax = `<path class="ink" d="M${PL},${BASE}H${W - PR}"/>`;
+    for (let v = 0; v <= 1.001; v += 0.2) ax += `<text x="${X(v) - 8}" y="${BASE + 18}">${v.toFixed(1)}</text>`;
+    ax += `<text x="${W / 2 - 50}" y="${H - 4}">spam score →</text>`;
+    const tx = X(t);
+    ax += `<path class="cut" d="M${tx},8V${BASE}"/><text class="mu" x="${Math.max(PL, tx - 60)}" y="16">to inbox</text><text class="mu" x="${Math.min(W - 90, tx + 8)}" y="16">to spam folder</text>`;
+    wrap.innerHTML = `<svg class="pic" viewBox="0 0 ${W} ${H}" style="max-width:600px" role="img" aria-label="Emails placed by spam score with the threshold line">${g}${ax}</svg>`;
+    document.getElementById("s-rec").textContent = Math.round(tp / 40 * 100) + "%";
+    document.getElementById("s-pre").textContent = tp + fp ? Math.round(tp / (tp + fp) * 100) + "%" : "n/a";
+    document.getElementById("s-fp").textContent = fp;
+    document.getElementById("s-fp-box").className = "stat " + (fp <= 10 ? "ok" : fp <= 30 ? "warn" : "bad");
+  }
+  sl.addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>

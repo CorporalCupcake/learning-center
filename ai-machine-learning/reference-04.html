@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classical Machine Learning · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Classical Machine Learning</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-9">5.1 Linear regression and regularization</a></li><li><a href="#section-49">5.2 Logistic regression and classification</a></li><li><a href="#section-76">5.3 Generalized linear models (GLMs)</a></li><li><a href="#section-86">5.4 K-nearest neighbours (KNN)</a></li><li><a href="#section-97">5.5 Naive Bayes</a></li><li><a href="#section-108">5.6 Support Vector Machines (SVM)</a></li><li><a href="#section-119">5.7 Decision trees</a></li><li><a href="#section-142">5.8 Random forests and Extra Trees</a></li><li><a href="#section-154">5.9 Gradient boosting: XGBoost, LightGBM, CatBoost</a></li><li><a href="#section-217">5.10 Monotonic constraints and categorical handling</a></li><li><a href="#section-234">5.11 Bagging</a></li><li><a href="#section-244">5.12 Boosting</a></li><li><a href="#section-250">5.13 Stacking and blending</a></li><li><a href="#section-288">5.14 Voting ensembles</a></li><li><a href="#section-300">5.15 Snapshot ensembles</a></li><li><a href="#section-310">5.16 K-means</a></li><li><a href="#section-334">5.17 Hierarchical clustering</a></li><li><a href="#section-344">5.18 DBSCAN and HDBSCAN</a></li><li><a href="#section-357">5.19 Gaussian mixture models (GMM)</a></li><li><a href="#section-368">5.20 Spectral clustering</a></li><li><a href="#section-378">5.21 Cluster validity metrics</a></li><li><a href="#section-390">5.22 Principal Component Analysis (PCA)</a></li><li><a href="#section-396">5.23 Kernel PCA</a></li><li><a href="#section-404">5.24 ICA, NMF, Factor Analysis</a></li><li><a href="#section-417">5.25 UMAP and t-SNE</a></li><li><a href="#section-427">5.26 Manifold learning</a></li><li><a href="#section-433">5.27 Isolation Forest</a></li><li><a href="#section-452">5.28 Local Outlier Factor (LOF)</a></li><li><a href="#section-463">5.29 One-Class SVM</a></li><li><a href="#section-472">5.30 Robust covariance</a></li><li><a href="#section-481">5.31 Autoencoder-based anomaly detection</a></li><li><a href="#section-491">5.32 Multi-label learning</a></li><li><a href="#section-497">5.33 Multi-task learning</a></li><li><a href="#section-503">5.34 Semi-supervised learning</a></li><li><a href="#section-513">5.35 Self-training and pseudo-labelling</a></li><li><a href="#section-523">5.36 Active learning</a></li><li><a href="#section-533">5.37 Cost-sensitive learning</a></li><li><a href="#section-539">5.38 Positive-Unlabelled (PU) learning</a></li><li><a href="#section-549">5.39 Weak supervision and labelling functions</a></li><li><a href="#section-559">5.40 Few-shot and zero-shot learning</a></li><li><a href="#section-567">5.41 Metric learning</a></li><li><a href="#section-573">5.42 Entity embeddings</a></li><li><a href="#section-584">5.43 TabNet, FT-Transformer, NODE, TabPFN</a></li><li><a href="#section-597">5.44 When tabular deep learning beats gradient boosting (and when it doesn&#39;t)</a></li><li><a href="#section-605">5.45 Data-centric AI principles</a></li><li><a href="#section-634">5.46 Label noise and label auditing</a></li><li><a href="#section-647">5.47 Synthetic data generation</a></li><li><a href="#section-657">5.48 Data augmentation for tabular data</a></li><li><a href="#section-667">5.49 Dataset distillation</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Prerequisites:</strong> Chapters 1-4: point-in-time datasets, linear algebra, probability, loss, preprocessing, and validation.</p>
+<p><strong>Competence:</strong> Select a defensible model family, reason about its inductive bias and regularization, combine models without leakage, interpret clustering and anomalies cautiously, and decide whether better data or a different learning formulation is needed.</p>
+<p><strong>Why this matters:</strong> Classical methods are strong references for structured decisions. Understanding their mechanisms lets you diagnose a fragile candidate and justify complexity using evidence instead of assuming newer methods are better.</p>
+<h2 id="section-9">5.1 Linear regression and regularization</h2>
+<p>Linear regression fits a line through data. Ridge, Lasso, and Elastic Net add penalties to prevent overfitting on high-dimensional data.</p>
+<ul>
+<li><strong>Linear regression</strong> models a conditional mean as a linear combination of the represented features; inference requires additional assumptions.</li>
+<li><strong>Ridge</strong>: L2 penalty, keeps all features but shrinks coefficients.</li>
+<li><strong>Lasso</strong>: L1 penalty, performs feature selection by zeroing coefficients.</li>
+<li><strong>Elastic Net</strong>: combines L1 and L2, balances between them.</li>
+</ul>
+<h3 id="learn-a-decision-rule-not-a-leaderboard-score">Learn a decision rule, not a leaderboard score</h3>
+<p>Supervised learning maps input features X to a known target y.</p>
+<ul>
+<li>Regression predicts a quantity; classification predicts a class or estimated event probability.</li>
+<li>The model output is not yet a business decision: a threshold, human review process, cost, and guardrails turn it into one.</li>
+<li>Build a problem in this order: define population and prediction moment; define target/observation window; choose a deployment-realistic split; establish a simple baseline; choose a metric from error costs; then compare models.</li>
+<li>A high score is worthless if the target leaks future information or the metric hides harmful errors.</li>
+</ul>
+<p>Linear regression assumes the expected target is a linear combination of features.</p>
+<ul>
+<li>It is fast and interpretable but can fail with nonlinear patterns, outliers, and collinearity.</li>
+<li>Regularization improves stability: ridge smoothly shrinks coefficients, lasso can set some to zero, and elastic net combines both.</li>
+<li>Compare regularized models using validation rather than deciding from coefficient appearance alone.</li>
+</ul>
+<p>Ridge and lasso change the fitted objective; compare their prediction errors and coefficient stability on permitted validation data. Test error being smaller than training error is not a definition of reduced overfitting.</p>
+<p>Squared loss estimates a conditional mean under a specified feature representation.</p>
+<ul>
+<li>For design matrix <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span>, minimize <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∥</mi><mi>X</mi><mi>w</mi><mo>−</mo><mi>y</mi><msup><mi mathvariant="normal">∥</mi><mn>2</mn></msup><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\|Xw-y\|^2/(2n)</annotation></semantics></math></span> plus a penalty.</li>
+<li>Ridge adds <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mi mathvariant="normal">∥</mi><mi>w</mi><msubsup><mi mathvariant="normal">∥</mi><mn>2</mn><mn>2</mn></msubsup><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\lambda\|w\|_2^2/2</annotation></semantics></math></span>, stabilizing weakly identified directions.</li>
+<li>Lasso adds <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mi mathvariant="normal">∥</mi><mi>w</mi><msub><mi mathvariant="normal">∥</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\lambda\|w\|_1</annotation></semantics></math></span>, making exact zeros possible through a nonsmooth objective.</li>
+<li>Elastic net combines these and can stabilize selection among correlated predictors.</li>
+<li>Penalties depend on scale, so compare standardized predictors unless the scaling has a deliberate interpretation.</li>
+</ul>
+<p>A coefficient is conditional on other included features and their coding.</p>
+<ul>
+<li>Two correlated activity measures can trade coefficient mass while giving stable predictions.</li>
+<li>Do not interpret a lasso-selected feature as uniquely important or causal.</li>
+<li>Validate its stability under resampling and plausible pipeline changes.</li>
+</ul>
+<h2 id="section-49">5.2 Logistic regression and classification</h2>
+<p>Logistic regression models class probabilities. It&#39;s linear in the log-odds, making it interpretable.</p>
+<h3 id="separate-probability-estimation-from-the-action-threshold">Separate probability estimation from the action threshold</h3>
+<p>Logistic regression transforms a linear score through a sigmoid into a value between zero and one.</p>
+<ul>
+<li>Treat it as a probability estimate only after checking calibration.</li>
+<li>Coefficients describe associations in log-odds conditional on the other features; they are not automatically causal effects.</li>
+</ul>
+<p>Classification has two decisions.</p>
+<ul>
+<li>First, rank or estimate probability.</li>
+<li>Second, choose a threshold.</li>
+<li>A threshold of 0.5 is not universal: increase it when false positives are costly and lower it when false negatives are costly.</li>
+<li>Use precision-recall curves for rare events, ROC curves for ranking, and calibration plots for probability reliability.</li>
+</ul>
+<p>Accuracy can look excellent on imbalanced data while never detecting the minority event. Use class weights, resampling, targeted metrics, and an explicit operating threshold.</p>
+<p>For <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>σ</mi><mo stretchy="false">(</mo><msup><mi>w</mi><mi>T</mi></msup><mi>x</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p=\sigma(w^Tx+b)</annotation></semantics></math></span>, binary negative log likelihood is convex in fixed-feature coefficients.</p>
+<ul>
+<li>The score is linear in log odds, but the probability response is nonlinear.</li>
+<li>Perfectly separated labels can drive unregularized coefficients without bound.</li>
+<li>Regularization limits this behavior; solver convergence warnings can reveal it.</li>
+<li>A model can rank well while producing poorly calibrated probabilities, so threshold choice must follow the calibration and costs introduced in Chapters 1 and 6.</li>
+</ul>
+<h2 id="section-76">5.3 Generalized linear models (GLMs)</h2>
+<p>GLMs extend linear regression to non-Gaussian responses (Poisson for counts, binomial for proportions, etc.).</p>
+<p>Select a GLM from support and conditional variance: binary for event occurrence, Poisson or negative-binomial alternatives for counts, and suitable positive-outcome models where appropriate.</p>
+<ul>
+<li>A link is not an activation picked arbitrarily; it connects the conditional mean to the linear predictor.</li>
+<li>Use offsets for known exposure.</li>
+<li>Chapter 4 derives these statistical models; here they provide interpretable baselines against more flexible estimators.</li>
+</ul>
+<h2 id="section-86">5.4 K-nearest neighbours (KNN)</h2>
+<p>KNN classifies by majority vote among k nearest neighbours in feature space. No fitting required - lazy learner.</p>
+<p>KNN stores a reference set and predicts from nearby points under a distance.</p>
+<ul>
+<li>Scaling, irrelevant features, and metric choice alter neighbors; in high dimensions many distances become similar.</li>
+<li>Training can be cheap while each query is expensive.</li>
+<li>For temporal risk, neighbors must come from permitted history.</li>
+<li>A nearest customer who is effectively a duplicate of the test customer&#39;s future record is leakage, not similarity learning.</li>
+</ul>
+<h2 id="section-97">5.5 Naive Bayes</h2>
+<p>Naive Bayes assumes features are conditionally independent given the class. Fast, works well with text and categorical data.</p>
+<p>Naive Bayes factors <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo>∣</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(x\mid y)</annotation></semantics></math></span> across features and combines it with class priors.</p>
+<ul>
+<li>In document classification, multinomial counts or Bernoulli presence features lead to different models.</li>
+<li>Smoothing prevents unseen tokens from forcing zero likelihood.</li>
+<li>Conditional independence is usually approximate; repeated correlated features can overcount evidence and harm calibration even when ranking is useful.</li>
+<li>Start with it for sparse text and compare measured behavior.</li>
+</ul>
+<h2 id="section-108">5.6 Support Vector Machines (SVM)</h2>
+<p>SVM finds a maximum-margin separator in feature space. With kernels, can solve non-linear problems.</p>
+<p>A linear SVM trades margin width against hinge-loss violations through a regularization parameter.</p>
+<ul>
+<li>The kernel trick replaces feature dot products with a positive-semidefinite similarity kernel, allowing nonlinear boundaries without explicitly materializing that feature map.</li>
+<li>RBF scale and regularization interact, and unscaled features can distort the kernel.</li>
+<li>Scores are margins rather than calibrated probabilities.</li>
+<li>Kernel training and serving costs grow with data and support vectors; inspect these before selecting a nonlinear SVM for high-volume scoring.</li>
+</ul>
+<h2 id="section-119">5.7 Decision trees</h2>
+<p>A single tree repeatedly splits on features to minimize impurity. Prone to overfitting.</p>
+<h3 id="trees-create-conditional-rules-from-data">Trees create conditional rules from data</h3>
+<p>A decision tree asks sequential questions that partition the feature space. Trees naturally model interactions and nonlinearities and do not need feature scaling. A deep tree can memorize noise, so control depth, minimum leaf size, and pruning through validation.</p>
+<p>Random forests average diverse trees to reduce variance.</p>
+<ul>
+<li>Gradient boosting adds trees sequentially to correct remaining error; it is often strong on tabular data but needs careful learning rate, depth, early stopping, and leakage control.</li>
+<li>Feature importance measures a model&#39;s use of a variable, not causal importance; correlated variables can make importances unstable.</li>
+</ul>
+<p>Begin with one interpretable tree and a robust validation plan. Add ensembles only when the improvement is reliable enough to justify extra latency, complexity, and monitoring.</p>
+<p>A tree greedily chooses a feature split that reduces impurity or loss, then repeats in child nodes.</p>
+<ul>
+<li>A leaf summarizes training cases that followed that path.</li>
+<li>Deeper leaves reduce training error but often have less reliable estimates.</li>
+<li>Minimum leaf size, depth limits, and pruning control this.</li>
+<li>Trees are piecewise constant and extrapolate poorly beyond training ranges.</li>
+<li>Slight data changes can choose a different first split and produce a different entire tree.</li>
+</ul>
+<h2 id="section-142">5.8 Random forests and Extra Trees</h2>
+<p><strong>Random Forests</strong>: Bagging of trees with random feature subsets at each split. Reduces variance, handles interactions.</p>
+<p><strong>Extra Trees</strong>: Like RF but splits are random; faster, less variance.</p>
+<p>Random forests average decorrelated trees built from bootstrap samples and feature subsampling.</p>
+<ul>
+<li>Variance reduction depends on diversity: identical trees do not gain much from averaging.</li>
+<li>Extra Trees introduce more split randomness, often trading extra bias for reduced variance and computation.</li>
+<li>Out-of-bag predictions can estimate behavior for bootstrap-excluded cases, but they do not fix time leakage or make the deployment population exchangeable.</li>
+</ul>
+<h2 id="section-154">5.9 Gradient boosting: XGBoost, LightGBM, CatBoost</h2>
+<p>Boosting trains trees sequentially, each correcting the previous. These libraries are optimized for speed and accuracy.</p>
+<ul>
+<li><strong>Gradient Boosting</strong>: scikit-learn&#39;s reference implementation.</li>
+<li><strong>XGBoost</strong>: Most popular; regularized, supports custom objectives.</li>
+<li><strong>LightGBM</strong>: Fast on large data, leaf-wise tree growth.</li>
+<li><strong>CatBoost</strong>: Native categorical handling, less hyperparameter tuning needed.</li>
+</ul>
+<p>Gradient boosting adds weak learners to correct current errors.</p>
+<ul>
+<li>For differentiable loss, compute negative gradients at current predictions, fit a tree to that signal, and update <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mrow><mi>m</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>F</mi><mi>m</mi></msub><mo>+</mo><mi>η</mi><msub><mi>f</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">F_{m+1}=F_m+\eta f_m</annotation></semantics></math></span>.</li>
+<li>Shrinkage, number of trees, depth, row sampling, and column sampling interact.</li>
+<li>Early stopping should use permitted validation data.</li>
+<li>Large depth can fit high-order interactions and rare noise; small learning rate without enough rounds can underfit.</li>
+</ul>
+<p>XGBoost, LightGBM, and CatBoost provide distinct engineering choices around histogram or split construction, regularization, missing values, and categorical features.</p>
+<ul>
+<li>Support depends on version and interface.</li>
+<li>Benchmark preprocessing plus training plus inference on the actual task rather than selecting by a library slogan. <a href="https://xgboost.readthedocs.io/en/stable/treemethod.html">XGBoost tree-method documentation</a></li>
+</ul>
+<h3 id="trace-a-boosting-correction">Trace a boosting correction</h3>
+<p>Take a squared-loss model that currently predicts a mean for every invoice.</p>
+<ul>
+<li>Its residual is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>F</mi><mn>0</mn></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">r_i=y_i-F_0(x_i)</annotation></semantics></math></span>.</li>
+<li>Fit a shallow tree to the residuals and add a fraction of its prediction: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><msub><mi>F</mi><mn>0</mn></msub><mo>+</mo><mi>η</mi><msub><mi>f</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">F_1=F_0+\eta f_1</annotation></semantics></math></span>.</li>
+<li>Records underpredicted by the current model have positive residuals, so a leaf containing them tends to add a positive correction.</li>
+<li>The next round recomputes residuals after that update. This is sequential error correction, not independent trees followed by a vote.</li>
+</ul>
+<pre><code class="language-python">from sklearn.ensemble import HistGradientBoostingRegressor
+candidate = HistGradientBoostingRegressor(
+    learning_rate=0.05, max_iter=100, max_leaf_nodes=15,
+    early_stopping=False, random_state=7,
+)
+candidate.fit(X_train, y_train)
+predicted_amounts = candidate.predict(X_valid)
+</code></pre>
+<p>The excerpt specifies a modest capacity and no internal random validation, leaving temporal validation external and explicit.</p>
+<ul>
+<li>It demonstrates a model contract rather than reporting a fabricated score.</li>
+<li>Compare it with a constant predictor and a regularized linear model under the same features and split.</li>
+<li>Inspect large residuals, predictions outside useful ranges, and the cost of the action policy.</li>
+<li>Hyperparameters selected from this validation set require separate final evidence.</li>
+</ul>
+<p>If training loss is much lower than future validation loss, investigate capacity, repeated identities, feature availability, and distribution changes.</p>
+<ul>
+<li>Adding more iterations cannot repair leakage or a shifted target definition.</li>
+<li>If both errors stay high, inspect feature signal, loss alignment, and the baseline before tuning deeper trees.</li>
+</ul>
+<h3 id="tree-based-model-choices">Tree-based model choices</h3>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>How it combines trees</th>
+<th>Main diagnostic</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Single tree</td>
+<td>One sequence of partitions</td>
+<td>Depth, unstable splits, and leaf support</td>
+</tr>
+<tr>
+<td>Random forest</td>
+<td>Average diverse fitted trees</td>
+<td>Diversity and correlated errors</td>
+</tr>
+<tr>
+<td>Extra Trees</td>
+<td>Average trees with more randomized split choices</td>
+<td>Bias introduced by extra randomization</td>
+</tr>
+<tr>
+<td>Gradient boosting</td>
+<td>Add trees to improve the current objective</td>
+<td>Validation loss, learning rate, and stopping</td>
+</tr>
+</tbody></table>
+<h2 id="section-217">5.10 Monotonic constraints and categorical handling</h2>
+<p><strong>Monotonic constraints</strong>: Force a model to be monotonically increasing/decreasing w.r.t. specific features. Useful when domain knowledge dictates direction (e.g., risk increases with age).</p>
+<p><strong>Categorical handling</strong>: CatBoost natively encodes categories; XGBoost/LightGBM require preprocessing (one-hot or label encoding). CatBoost&#39;s approach is faster and can capture interactions better.</p>
+<p>A monotonic constraint requires the prediction not to move in the prohibited direction as a chosen feature increases while other features stay fixed.</p>
+<ul>
+<li>It can encode a justified policy expectation, but it does not prove fairness or causality and can conflict with interactions in data.</li>
+<li>Test the constraint numerically along plausible feature paths.</li>
+</ul>
+<p>Categorical handling must distinguish nominal identity from meaningful order.</p>
+<ul>
+<li>Native category support can choose category partitions without one-hot expansion; the encoding and serialization contract must remain consistent at serving.</li>
+<li>An unseen category needs a documented behavior.</li>
+<li>Target-derived encodings require training-only or ordered construction to avoid leakage.</li>
+</ul>
+<h2 id="section-234">5.11 Bagging</h2>
+<p>Train models on random bootstrap samples. Random Forests are bagging of trees. Reduces variance via averaging.</p>
+<p>Bagging trains models on resampled datasets and averages predictions.</p>
+<ul>
+<li>Its main gain is reducing variance of an unstable learner.</li>
+<li>Increasing the number of highly correlated estimators eventually gives diminishing returns.</li>
+<li>In temporal data, a resampling design should not be confused with a valid future generalization test.</li>
+</ul>
+<h2 id="section-244">5.12 Boosting</h2>
+<p>Train sequentially, each model corrects previous errors. Reduces bias. XGBoost, LightGBM, GradientBoosting are boosting algorithms.</p>
+<p><strong>When you&#39;d reach for it:</strong> High-bias, low-variance base learners (shallow trees, linear models).</p>
+<h2 id="section-250">5.13 Stacking and blending</h2>
+<p><strong>Stacking</strong>: Train a meta-learner on out-of-fold predictions from base learners. More complex, can improve performance significantly.</p>
+<p><strong>Blending</strong>: Simpler version - split data, train base models on train set, meta-learner on validation set.</p>
+<p>Stacking trains a meta-model on base-model predictions.</p>
+<ul>
+<li>Generate those predictions out of fold: each training row&#39;s base prediction must come from a model that did not fit its label.</li>
+<li>Training the meta-model on in-sample predictions teaches it to trust overfit confidence.</li>
+<li>Blending uses a designated holdout for the meta-model, reducing implementation complexity but sacrificing data and making the holdout selection important.</li>
+<li>Refit carefully and version all preprocessing and component models.</li>
+</ul>
+<h3 id="stacking-without-an-in-sample-shortcut">Stacking without an in-sample shortcut</h3>
+<pre><code class="language-python">import numpy as np
+meta_features = np.empty((len(y), len(base_factories)))
+for train_idx, held_idx in folds:
+    for j, factory in enumerate(base_factories):
+        fitted = factory()
+        fitted.fit(X[train_idx], y[train_idx])
+        meta_features[held_idx, j] = fitted.predict_proba(
+            X[held_idx])[:, 1]
+meta_model.fit(meta_features, y)
+</code></pre>
+<p>This code-reading fragment assumes every row is assigned to exactly one held-out fold and factories create fresh complete preprocessing-model pipelines.</p>
+<ul>
+<li>In time-series applications, a simple full set of ordinary folds may not meet the deployment question; early observations with no preceding training history need an explicit policy.</li>
+<li>The critical invariant is that each meta-feature prediction is generated without its own label in the base learner.</li>
+</ul>
+<p>The final serving graph needs base models refitted on permitted training data and the fitted meta-model.</p>
+<ul>
+<li>Compare the distribution of refitted-model scores with the out-of-fold scores used for meta-training.</li>
+<li>A fragile stack can overreact to a confidence scale change.</li>
+<li>Calibration, versioning, extra inference latency, and component failure behavior become part of its production cost.</li>
+</ul>
+<h2 id="section-288">5.14 Voting ensembles</h2>
+<p>Combine predictions via majority vote (hard) or probability averaging (soft). Simple, parallelizable.</p>
+<p><strong>When you&#39;d reach for it:</strong> Quick ensemble without cv overhead. Less powerful than stacking but faster.</p>
+<p>Hard voting aggregates class choices; soft voting aggregates probabilities and therefore benefits from compatible calibration.</p>
+<ul>
+<li>Weight selection is itself tuning and must stay inside selection data.</li>
+<li>An ensemble adds latency, artifact management, and failure dependencies.</li>
+<li>A tiny offline improvement may not justify deploying several models instead of one.</li>
+</ul>
+<h2 id="section-300">5.15 Snapshot ensembles</h2>
+<p>During training, save model snapshots at different iterations (e.g., every N epochs). Ensemble them at prediction time. Cheap, works especially well with neural networks using cyclical learning rates.</p>
+<p>Snapshot ensembling saves weights from distinct points along one training trajectory, often under a cyclical schedule.</p>
+<ul>
+<li>It is more relevant to neural networks than ordinary tree ensembles.</li>
+<li>The saved predictors must provide genuine diversity; neighboring checkpoints can be nearly identical.</li>
+<li>Chapter 11 distinguishes prediction ensembles from weight averaging, which produces one model instead of several serving models.</li>
+</ul>
+<h2 id="section-310">5.16 K-means</h2>
+<p>Partition data into k clusters by minimizing within-cluster variance. Fast, requires choosing k.</p>
+<h3 id="unsupervised-groups-are-hypotheses-not-discovered-truth">Unsupervised groups are hypotheses, not discovered truth</h3>
+<p>Clustering has no target labels. It groups observations under a chosen geometry, distance, scale, and hyperparameter setting. A cluster is therefore an analytical construct, not proof of a natural customer type.</p>
+<p>Before clustering, state what action would change if the groups were useful.</p>
+<ul>
+<li>Scale variables when Euclidean distance is used.</li>
+<li>Check cluster sizes, stability under resampling, and whether domain experts can distinguish meaningful behavior.</li>
+<li>A silhouette score measures one geometric separation idea; it does not prove commercial or causal significance.</li>
+</ul>
+<p>K-means favors compact roughly spherical groups. Hierarchical clustering gives a tree of merges. DBSCAN identifies dense regions and noise. Gaussian mixtures allow soft membership. Choose based on the shapes/densities you expect, then validate the result outside the algorithm.</p>
+<p>K-means converged to 3 clusters (red X marks centroids). Silhouette score measures cluster compactness.</p>
+<p>K-means alternates assignment to the nearest centroid and recomputation of each centroid.</p>
+<ul>
+<li>It minimizes within-cluster squared Euclidean distance and therefore emphasizes spherical geometry under chosen scaling.</li>
+<li>Multiple initializations reduce poor local solutions, not uncertainty about whether meaningful groups exist.</li>
+<li>A cluster label is arbitrary across refits; production segments need a stable mapping or an explicit re-identification process.</li>
+</ul>
+<h2 id="section-334">5.17 Hierarchical clustering</h2>
+<p>Build a tree (dendrogram) of nested clusters via agglomerative (bottom-up) or divisive (top-down) methods. A dendrogram can be cut at different resolutions; the stopping rule still needs justification.</p>
+<p><strong>When you&#39;d reach for it:</strong> When dendrogram matters (taxonomy), small to medium datasets. Expensive: O(n²) space.</p>
+<ul>
+<li>Agglomerative clustering repeatedly merges groups according to linkage: single linkage follows nearest connections, complete linkage favors small diameter, average linkage averages pairwise distances, and Ward linkage targets variance under its geometry. These choices yield different dendrograms.</li>
+<li>A hierarchy helps inspect relationships, but cutting it still imposes a resolution decision.</li>
+<li>Pairwise storage can be prohibitive for large populations.</li>
+</ul>
+<h2 id="section-344">5.18 DBSCAN and HDBSCAN</h2>
+<p><strong>DBSCAN</strong>: Density-based clustering. Groups nearby points, marks outliers. No need to specify k; specifies density via eps and min_samples.</p>
+<p><strong>HDBSCAN</strong>: Hierarchical DBSCAN. Builds a density hierarchy and selects stable clusters; min_cluster_size, density settings, and distance choices still need tuning.</p>
+<p>DBSCAN grows clusters from sufficiently dense neighborhoods using a distance radius and a minimum-density rule.</p>
+<ul>
+<li>It can mark isolated points as noise and discover nonconvex groups, but one global radius struggles across densities.</li>
+<li>HDBSCAN constructs a hierarchy across density levels and chooses persistent groups; its distance, minimum cluster size, and stability rules remain assumptions.</li>
+<li>Noise assignments are not automatically errors or fraud.</li>
+<li>Test stability under sampling and plausible rescaling.</li>
+</ul>
+<h2 id="section-357">5.19 Gaussian mixture models (GMM)</h2>
+<p>Probabilistic model: assume data is drawn from a mixture of Gaussians. Soft assignments (probabilities), not hard labels.</p>
+<p>A Gaussian mixture assigns each observation a weighted combination of component densities.</p>
+<ul>
+<li>Expectation-maximization computes responsibilities, then updates parameters from those weights.</li>
+<li>Covariance type controls geometry and parameter count.</li>
+<li>A component can collapse around very few points and produce extreme likelihood without regularization.</li>
+<li>Compare held-out likelihood and practical segment utility, and remember components need not correspond to distinct real-world populations.</li>
+</ul>
+<h2 id="section-368">5.20 Spectral clustering</h2>
+<p>Use eigenvectors of a similarity graph&#39;s Laplacian to embed data into a lower-dimensional space, then cluster (e.g., k-means). Handles non-convex clusters.</p>
+<p>Spectral clustering builds a similarity graph, finds informative eigenvectors of a graph Laplacian, then clusters the resulting representation.</p>
+<ul>
+<li>Similarity construction is the central modeling decision: a bad neighborhood graph cannot be rescued by its eigensolver.</li>
+<li>Disconnected graphs and density changes alter the spectrum.</li>
+<li>For large datasets, graph construction and eigendecomposition can dominate resource cost.</li>
+</ul>
+<h2 id="section-378">5.21 Cluster validity metrics</h2>
+<ul>
+<li><strong>Silhouette score</strong>: Ratio of within-cluster to between-cluster distances. Range [-1, 1]; higher is better.</li>
+<li><strong>Davies-Bouldin index</strong>: Average similarity of each cluster to its closest neighbor. Lower is better.</li>
+<li><strong>Calinski-Harabasz index</strong>: Ratio of between-cluster to within-cluster variance. Higher is better.</li>
+</ul>
+<p>Internal metrics judge geometry under a chosen distance, while external metrics compare with labels when available.</p>
+<ul>
+<li>Silhouette compares an observation&#39;s mean within-group distance with its nearest other group&#39;s mean distance; it can prefer convex groups and penalize legitimate density structure.</li>
+<li>Evaluate segment usefulness, stability, and subgroup distribution alongside a score.</li>
+<li>Choosing hyperparameters to maximize one metric does not prove a natural taxonomy.</li>
+</ul>
+<h2 id="section-390">5.22 Principal Component Analysis (PCA)</h2>
+<p>Orthogonal projection onto directions of maximum variance. Linear, interpretable, fast.</p>
+<p><strong>When you&#39;d reach for it:</strong> Linear structure, unsupervised baseline, interpretability. Ordinary PCA does not require Gaussian observations; a probabilistic PCA model adds distributional assumptions.</p>
+<h2 id="section-396">5.23 Kernel PCA</h2>
+<p>Non-linear PCA via kernel trick. Projects data through a non-linear kernel then applies PCA in the induced space.</p>
+<p>Kernel PCA can reveal nonlinear structure, but its components generally lose ordinary feature-coordinate interpretability.</p>
+<p>Kernel PCA can reveal non-linear structure PCA misses, though it&#39;s less interpretable.</p>
+<h2 id="section-404">5.24 ICA, NMF, Factor Analysis</h2>
+<ul>
+<li><strong>ICA</strong> (Independent Component Analysis): Finds statistically independent components. Useful for source separation, signal processing.</li>
+<li><strong>NMF</strong> (Non-negative Matrix Factorization): Factors non-negative matrices. Interpretable parts (e.g., topics in documents).</li>
+<li><strong>Factor Analysis</strong>: Assumes data is generated by k latent Gaussian factors plus noise. Probabilistic PCA variant.</li>
+</ul>
+<p>ICA seeks independent non-Gaussian latent sources; independence is stronger than zero covariance.</p>
+<ul>
+<li>It depends on identifiability assumptions and is useful in signal separation when sources mix approximately linearly.</li>
+<li>NMF writes a nonnegative table as nonnegative factors, encouraging additive parts but permitting multiple equivalent factorizations.</li>
+<li>Factor analysis models latent factors plus feature-specific noise, unlike probabilistic PCA&#39;s common isotropic noise form.</li>
+<li>Interpret loadings only after checking scale, rotation ambiguity, and stability.</li>
+</ul>
+<h2 id="section-417">5.25 UMAP and t-SNE</h2>
+<p>Nonlinear neighborhood embeddings are tools for exploratory geometry and, in suitable pipelines, learned transformations. Their visualization objective differs from the task&#39;s prediction objective.</p>
+<p>t-SNE matches local neighborhood probabilities in a low-dimensional map; cluster sizes and distances between remote clusters are not generally faithful.</p>
+<ul>
+<li>UMAP constructs and approximates a neighborhood graph with its own metric and hyperparameters; it can also provide embeddings for downstream tasks in supported workflows.</li>
+<li>Neither picture is proof of separable populations or reliable global distances.</li>
+<li>Keep the original-space evaluation and compare several seeds and neighborhood choices.</li>
+</ul>
+<h2 id="section-427">5.26 Manifold learning</h2>
+<p>Assumes high-dimensional data lies on a low-dimensional manifold. Methods: Isomap (geodesic distances), Locally Linear Embedding (local neighborhoods).</p>
+<p><strong>When you&#39;d reach for it:</strong> Non-linear structure, small datasets. Limited scalability.</p>
+<h2 id="section-433">5.27 Isolation Forest</h2>
+<p>Isolates anomalies by random splits. Anomalies require fewer splits to isolate, so have lower path lengths.</p>
+<h3 id="anomaly-means-unusual-relative-to-a-reference">Anomaly means unusual relative to a reference</h3>
+<p>Anomaly detection identifies points unlike a reference population. It does not directly identify fraud, error, or risk. First specify reference period, expected behavior, review capacity, and the cost of false alerts versus missed cases.</p>
+<p>Isolation Forest isolates rare points with random partitions. Local Outlier Factor compares neighborhood density. One-Class SVM learns a normal-region boundary. Robust covariance assumes an ellipsoidal core. These algorithms encode different definitions of unusual.</p>
+<p>Validate with known incidents, analyst review, injected cases, time stability, and alert volume. Set thresholds as an operational policy, then monitor feedback; an unsupervised score alone cannot select the right alert rate.</p>
+<p>Isolation Forest repeatedly partitions the represented feature space.</p>
+<ul>
+<li>Rare or extreme observations often require short isolation paths, which become an anomaly score.</li>
+<li>It learns partitions from a reference sample; the claim that it works without fitting is incorrect.</li>
+<li>Categorical identities represented as arbitrary integers impose artificial order.</li>
+<li>Validate alert precision and reference drift after choosing a representation.</li>
+</ul>
+<h2 id="section-452">5.28 Local Outlier Factor (LOF)</h2>
+<p>Compares local density of a point to its neighbors. Anomalies have low local density.</p>
+<p>LOF compares local density with neighboring densities.</p>
+<ul>
+<li>A point can be unusual inside one dense neighborhood without being extreme globally.</li>
+<li>Neighborhood size determines the scale of unusualness.</li>
+<li>Some interfaces distinguish transductive outlier detection on fitted samples from novelty scoring on new samples; use the documented mode and test it.</li>
+<li>An alert score requires a workload and harm policy before deployment.</li>
+</ul>
+<h2 id="section-463">5.29 One-Class SVM</h2>
+<p>Fits a boundary around normal data. Points outside are anomalies. Needs tuning of nu parameter.</p>
+<p>One-class SVM estimates a boundary containing much of a reference population, often using an RBF kernel.</p>
+<ul>
+<li>Its parameter controlling support violations and its kernel scale affect the result together. It is best justified when the reference reasonably represents normal operation.</li>
+<li>Contaminated training data or a shifted population can distort that boundary.</li>
+</ul>
+<h2 id="section-472">5.30 Robust covariance</h2>
+<p>Elliptic Envelope: fits a robust covariance estimate (e.g., Minimum Covariance Determinant), then flags points far from the fitted ellipse.</p>
+<p>Robust covariance seeks a central ellipsoidal population with reduced influence from contamination, then evaluates Mahalanobis distance.</p>
+<ul>
+<li>Its geometry can miss multiple legitimate modes and becomes difficult when dimensions approach sample size.</li>
+<li>Audit covariance conditioning and expected population structure rather than interpreting every large distance as suspicious.</li>
+</ul>
+<h2 id="section-481">5.31 Autoencoder-based anomaly detection</h2>
+<p>Train an autoencoder on normal data. Anomalies may have high reconstruction error relative to a suitable reference and model, but the ordering must be evaluated. Flexible, works on complex data, but slower to train.</p>
+<p>An autoencoder reconstructs its input through a restricted representation.</p>
+<ul>
+<li>Reconstruction error becomes a score relative to its training distribution and chosen feature weights.</li>
+<li>A flexible network can reconstruct anomalies well, while a harmless shift can produce high error.</li>
+<li>Fit on an appropriate reference, evaluate known incidents and analyst outcomes, and inspect whether one large-scale feature dominates the residual.</li>
+</ul>
+<h2 id="section-491">5.32 Multi-label learning</h2>
+<p>Each sample can have multiple labels (not mutually exclusive). E.g., image tags: [&quot;cat&quot;, &quot;outdoor&quot;, &quot;sunny&quot;].</p>
+<p><strong>When you&#39;d reach for it:</strong> Tags, aspects, multiple attributes. Requires multi-output capable models (Random Forest, GBDTs, neural nets).</p>
+<h2 id="section-497">5.33 Multi-task learning</h2>
+<p>Learn multiple related tasks jointly. Shared representations improve generalization when tasks are related.</p>
+<p><strong>When you&#39;d reach for it:</strong> Related prediction tasks (e.g., predicting age AND gender). Neural networks naturally support multi-task learning. Requires careful task weighting.</p>
+<h2 id="section-503">5.34 Semi-supervised learning</h2>
+<p>Leverage unlabeled data alongside labeled data. Assumes structure (smoothness, cluster assumption): decision boundaries pass through low-density regions.</p>
+<p>Semi-supervised methods exploit structure in unlabeled inputs only if that structure relates to the desired labels.</p>
+<ul>
+<li>A cluster assumption or consistency under valid augmentation is a hypothesis.</li>
+<li>Unlabeled data from a different population can degrade performance.</li>
+<li>Compare with a labeled-only baseline on the same held-out task; no universal percentage gain should be assumed.</li>
+</ul>
+<h2 id="section-513">5.35 Self-training and pseudo-labelling</h2>
+<p>Train on labeled data, use the model to label unlabeled data (high-confidence predictions become pseudo-labels), retrain. Iterative.</p>
+<p>Self-training adds confident model predictions as provisional labels.</p>
+<ul>
+<li>Confidence can reflect an early shortcut instead of correctness, causing a feedback loop that strengthens errors.</li>
+<li>Use a selection rule, provenance, and re-auditing for pseudo-labels.</li>
+<li>Never mix their uncertainty with verified human labels without accounting for it in weighting and evaluation.</li>
+</ul>
+<h2 id="section-523">5.36 Active learning</h2>
+<p>Selectively label the most informative samples (e.g., those closest to decision boundary). Reduces labeling cost.</p>
+<p>Active learning chooses cases whose labels are expected to improve a model.</p>
+<ul>
+<li>Uncertainty sampling focuses near a boundary but can oversample ambiguous or unrepresentative cases.</li>
+<li>Diversity and coverage constraints can protect important regions.</li>
+<li>Track the selection policy because actively chosen labels no longer represent a random population sample; final evaluation still needs representative evidence.</li>
+</ul>
+<h2 id="section-533">5.37 Cost-sensitive learning</h2>
+<p>Different misclassification costs (e.g., false negatives cost 10x false positives). Adjust decision threshold or class weights.</p>
+<p><strong>When you&#39;d reach for it:</strong> Imbalanced datasets with unequal costs. Medical diagnosis: false negatives are catastrophic.</p>
+<h2 id="section-539">5.38 Positive-Unlabelled (PU) learning</h2>
+<p>Only positive and unlabeled examples; no negative labels. Common in recommendation systems (users who clicked = positive; others = unknown).</p>
+<p>Positive-unlabelled learning treats unlabelled cases as a mixture of unknown positives and negatives.</p>
+<ul>
+<li>Treating all unlabelled cases as negatives changes the objective and can strongly bias probabilities.</li>
+<li>Methods need assumptions about positive selection and class prevalence.</li>
+<li>A user who never clicked a result may never have seen it; missing exposure cannot be repaired by a classifier alone.</li>
+</ul>
+<h2 id="section-549">5.39 Weak supervision and labelling functions</h2>
+<p>Programmatic weak labels from heuristics (rules, patterns, external models). Combine weak labels into soft labels.</p>
+<p>Labelling functions can abstain or propose noisy labels from rules and external evidence.</p>
+<ul>
+<li>Their errors can be correlated, so majority vote may overcount shared sources.</li>
+<li>A label model or explicit weighting can estimate agreement patterns under assumptions, but a representative verified set is still needed.</li>
+<li>Version rule logic and source availability; a future-derived heuristic can leak even before any learned model trains.</li>
+</ul>
+<h2 id="section-559">5.40 Few-shot and zero-shot learning</h2>
+<p><strong>Few-shot</strong>: Learn from very few examples (e.g., 5-shot). Requires transfer learning or meta-learning.</p>
+<p><strong>Zero-shot</strong>: Classify without seeing any examples, using semantic descriptions (e.g., CLIP).</p>
+<p><strong>When you&#39;d reach for it</strong>: New classes with minimal training data. Zero-shot for rapid deployment to unseen classes.</p>
+<h2 id="section-567">5.41 Metric learning</h2>
+<p>Learn a distance/similarity metric so that similar points are close and dissimilar points are far. Applied to ranking, retrieval, face verification.</p>
+<p><strong>When you&#39;d reach for it:</strong> Siamese networks, triplet loss, contrastive learning. When default Euclidean distance doesn&#39;t match semantic similarity.</p>
+<h2 id="section-573">5.42 Entity embeddings</h2>
+<p>Embed categorical features into dense vectors (like word embeddings). Capture latent structure, allow sharing across categories. Simple MLP on concatenated embeddings and numeric features.</p>
+<p>An entity embedding is a learned lookup table <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi></mrow><annotation encoding="application/x-tex">E</annotation></semantics></math></span> of shape <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>c</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(c,d)</annotation></semantics></math></span> for <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span> categories and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span> latent coordinates.</p>
+<ul>
+<li>Gradients update rows used in training.</li>
+<li>Rare and unseen categories need a fallback; an embedding does not create evidence for a category never observed.</li>
+<li>Learned geometry depends on the downstream objective and can memorize identity.</li>
+<li>Group and temporal evaluation reveal whether it generalizes beyond familiar entities.</li>
+</ul>
+<h2 id="section-584">5.43 TabNet, FT-Transformer, NODE, TabPFN</h2>
+<p>TabNet uses sequential attention masks to choose feature information and build a prediction; a mask is an internal mechanism rather than a certified explanation.</p>
+<ul>
+<li>FT-Transformer turns features into tokens and learns interactions through attention, adding a parameterized representation and compute cost.</li>
+<li>NODE uses differentiable oblivious-tree structures whose splits are shared by level.</li>
+<li>TabPFN uses a prior-fitted transformer approach to infer predictions from a tabular context; supported sizes, versions, licensing, and inference constraints must be checked against its implementation.</li>
+</ul>
+<p>Compare all four under identical splits, preprocessing, tuning budgets, latency, and memory constraints.</p>
+<ul>
+<li>A nonlinear learner&#39;s potential does not prove it beats boosting on a given table.</li>
+<li>Consult the original FT-Transformer comparison for its experimental setting rather than treating it as a universal ranking. <a href="https://arxiv.org/abs/2106.11959">Revisiting Deep Learning Models for Tabular Data</a></li>
+</ul>
+<h2 id="section-597">5.44 When tabular deep learning beats gradient boosting (and when it doesn&#39;t)</h2>
+<p>Neural tabular systems become particularly attractive when representations from text, images, or large repeated entities can be shared, or when end-to-end multi-task objectives matter.</p>
+<ul>
+<li>Boosted trees are a strong baseline for many independent structured tables.</li>
+<li>Data size alone does not establish a winner; feature semantics, label quality, tuning, inference budget, and transfer opportunities matter.</li>
+<li>Report the experiment that supports the decision rather than a blanket claim about superiority.</li>
+</ul>
+<h2 id="section-605">5.45 Data-centric AI principles</h2>
+<p>Data-centric ML treats sampling, measurement, labels, and coverage as engineering variables. Sometimes fixing these yields more value than changing architecture; sometimes model limitations remain. Diagnose the bottleneck rather than asserting a universal ranking of data quality and model choice.</p>
+<h3 id="a-concrete-dataset-curation-procedure">A concrete dataset-curation procedure</h3>
+<p>Begin by specifying the target population, decision unit, time range, and known exclusions.</p>
+<ul>
+<li>Inventory each source with owner, access permissions, collection process, schema, timestamps, and provenance.</li>
+<li>Draw a sample that covers relevant periods, domains, ordinary cases, rare outcomes, and operational failures.</li>
+<li>Keep its sampling policy so later metrics can be interpreted.</li>
+</ul>
+<p>Define labels with domain reviewers: event rule, horizon, censoring, ambiguity handling, and disagreement resolution.</p>
+<ul>
+<li>Audit a representative verified subset rather than selecting only examples the model dislikes.</li>
+<li>Link every correction to the original record and reason.</li>
+<li>Remove exact duplicates where they represent repeated ingestion, but preserve legitimate repeated events using stable event identity.</li>
+</ul>
+<p>Establish entity groups and temporal boundaries before constructing training and holdout sets.</p>
+<ul>
+<li>Near-duplicate documents, shared templates, repeated customers, and overlapping event windows can cross a naive split.</li>
+<li>Reserve a versioned holdout appropriate to deployment and protect it from label-driven feature design or tuning.</li>
+<li>Version the resulting membership, label policy, source snapshots, transformation code, and schema; record what changed and why.</li>
+</ul>
+<p>Curation ends with a quality report: coverage gaps, maturity delays, null mechanisms, suspicious associations, subgroup counts, and unresolved uncertainty.</p>
+<ul>
+<li>It is a maintained engineering process, not a one-time cleaning script.</li>
+<li>A new feed or policy can change population meaning and require a fresh audit.</li>
+</ul>
+<h2 id="section-634">5.46 Label noise and label auditing</h2>
+<p>Identify and correct mislabeled samples. Techniques:</p>
+<ul>
+<li><strong>Consensus labeling</strong>: Multiple annotators vote.</li>
+<li><strong>Model-based detection</strong>: Train a model, flag samples with high loss / low confidence.</li>
+<li><strong>Cleanlab</strong>: Learn a confident joint to estimate label noise and identify mislabeled samples.</li>
+</ul>
+<p>A high-loss case may have a wrong label, a rare legitimate pattern, or a missing predictive feature.</p>
+<ul>
+<li>Review flagged cases with documented rules and, where possible, independent annotators.</li>
+<li>Correcting labels based solely on model agreement can erase precisely the difficult cases the model needs.</li>
+<li>Track disagreements, changes, reasons, and review confidence.</li>
+</ul>
+<h2 id="section-647">5.47 Synthetic data generation</h2>
+<p>Generate artificial examples to augment the training set. Methods: GANs, diffusion models, VAEs, or simple mixup/SMOTE.</p>
+<p>Synthetic records can improve coverage or support a controlled experiment, but can memorize originals or reproduce their selection bias.</p>
+<ul>
+<li>Similar marginal histograms do not show preserved joint relations, temporal dynamics, or rare failure modes.</li>
+<li>Test downstream performance on untouched real data and investigate privacy separately.</li>
+<li>Generation cost is justified only if it resolves a demonstrated bottleneck.</li>
+</ul>
+<h2 id="section-657">5.48 Data augmentation for tabular data</h2>
+<p>Unlike images (rotate, crop), tabular augmentation is domain-specific. Techniques:</p>
+<ul>
+<li><strong>Mixup</strong>: Linear interpolation between samples.</li>
+<li><strong>SMOTE</strong>: Interpolate in feature space along k-nearest neighbours.</li>
+<li><strong>Noise injection</strong>: Add small Gaussian noise (careful not to break semantics).</li>
+<li><strong>Cutmix</strong>: Swap feature subsets between samples.</li>
+</ul>
+<p><strong>When you&#39;d reach for it:</strong> Small datasets, imbalanced data. Be cautious: augmentation can introduce artifacts.</p>
+<h2 id="section-667">5.49 Dataset distillation</h2>
+<p>Compress a large dataset into a small set of synthetic samples that preserve task-relevant structure. A model trained on distilled data achieves similar performance to one trained on the full set.</p>
+<p>Dataset distillation optimizes a compact synthetic training set so a specified training process produces useful models.</p>
+<ul>
+<li>It differs from ordinary sampling: the synthetic records may not be realistic and their usefulness can depend on initialization, architecture, or optimization budget.</li>
+<li>Verify transfer and privacy properties instead of assuming a smaller dataset is safe or equivalent to full-data training.</li>
+</ul>
+<h2 id="5-50-review-and-deliberate-practice">5.50 Review and deliberate practice</h2>
+<h3 id="key-ideas-and-mental-models">Key ideas and mental models</h3>
+<p>Each model family imposes geometry and assumptions.</p>
+<ul>
+<li>Linear models summarize conditional associations; trees partition; bagging averages unstable fits; boosting makes additive corrections; clustering organizes a chosen similarity; anomaly models compare against a reference.</li>
+<li>Alternative learning paradigms change the evidence available and the assumptions needed.</li>
+</ul>
+<h3 id="common-mistakes-and-production-implications">Common mistakes and production implications</h3>
+<ul>
+<li>Stacking in-sample predictions, trusting a 2D cluster plot, labeling every anomaly as fraud, equating synthetic with private, and treating an embedding as knowledge of unseen categories create convincing but fragile systems.</li>
+<li>Deployment requires the complete preprocessing and artifact chain, stable category contracts, calibrated action policies, and versioned data provenance.</li>
+</ul>
+<h3 id="concept-checks">Concept checks</h3>
+<ol>
+<li>How do ridge and lasso differ when features are strongly correlated?</li>
+<li>Why do boosted trees and bagged trees reduce different kinds of error?</li>
+<li>Why must stacking inputs be out-of-fold predictions?</li>
+<li>What does a noise label from density clustering actually imply?</li>
+<li>How can pseudo-label confidence amplify a shortcut?</li>
+<li>Which evidence would justify tabular deep learning over a strong boosting baseline?</li>
+</ol>
+<h3 id="practical-exercises">Practical exercises</h3>
+<ol>
+<li>Compare regularized logistic regression and a shallow boosted model on the same temporal table, recording calibration, complexity, and prediction cost.</li>
+<li>Implement a small out-of-fold stack and deliberately compare it with an invalid in-sample version. Explain the optimism mechanism.</li>
+<li>Evaluate two cluster geometries across scales and seeds. Identify conclusions that remain stable and those supported only by visualization.</li>
+<li>Audit an anomaly pipeline&#39;s representation, reference population, threshold, analyst workload, and incident feedback.</li>
+<li>Propose a labelling-function set and a small verified audit sample; identify correlated rules and possible leakage.</li>
+</ol>
+<h3 id="exercise-hints">Exercise hints</h3>
+<p>Fit preprocessing inside each split in exercise 1.</p>
+<ul>
+<li>In exercise 2, every meta-training prediction must be generated without that row&#39;s label.</li>
+<li>For exercise 3, retain original-space distances and avoid interpreting remote 2D spacing.</li>
+<li>For exercise 4, separate rare from harmful.</li>
+<li>For exercise 5, two rules reading the same source are not independent evidence.</li>
+</ul>
+</article></main>
+</body>
+</html>

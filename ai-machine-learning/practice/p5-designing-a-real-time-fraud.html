@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Designing a Real-Time Fraud Scorer and a RAG Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2; fill: none; }
+  .pic .bad { stroke: var(--bad); stroke-width: 2; fill: none; }
+  .pic .h-ink { fill: var(--ink); }
+  .pic .box { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 2; }
+  .pic .box0 { fill: var(--neutral); fill-opacity: .12; stroke: var(--muted); stroke-width: 1.5; }
+  .pic .boxw { fill: var(--warn); fill-opacity: .15; stroke: var(--warn); stroke-width: 2; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 14px; font-weight: 600; }
+  .figure .pic text.sm { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 7 · Production, security and governance</span>
+    <span>Module P4 · System design</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>P4.1</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>Designing a Real-Time Fraud Scorer and a RAG Assistant</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Two systems, two kinds of problem</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>A <b>fraud scorer decides in milliseconds whether to approve a card payment</b>, and a <b>RAG assistant answers staff questions from the bank's own documents</b>. Fraud is a speed and reliability problem; RAG is an accuracy and access-control problem.</div>
+        <ul>
+          <li><b>Fraud case:</b> a card tap at Dubai Mall.</li>
+          <li><b>RAG case:</b> a manager's policy question.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Fix the frame before drawing any box</h2></div>
+      <div class="prose">
+        <p class="lead">State four things first: the <b>decision</b>, the <b>budget</b>, the <b>worst failure</b>, and <b>what happens when a part breaks</b>.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th></th><th>Fraud scorer</th><th>RAG assistant</th></tr>
+        <tr><td><b>Caller</b></td><td>Payment switch, thousands a second</td><td>A person, a few times a day</td></tr>
+        <tr><td><b>Time budget</b></td><td>Tens of milliseconds</td><td>A few seconds to first words</td></tr>
+        <tr><td><b>Worst failure</b></td><td>Missed fraud, or a false decline</td><td>Invented policy, or a leaked document</td></tr>
+        <tr><td><b>If a part breaks</b></td><td>Still answer, with a safe default</td><td>Say "I could not find that"</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <p>Because these differ, so do the designs:</p>
+        <ul>
+          <li><b>The scorer</b> must be fast and never hang.</li>
+          <li><b>The assistant</b> must be right, and would rather say "not found" than guess.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Fraud: give the model fresh context</h2></div>
+      <div class="prose">
+        <p class="lead">The tap alone says little, so the model needs fresh context.</p>
+        <ul>
+          <li><b>The case:</b> a card is tapped at Dubai Mall for AED 1,800. At once the bank must <b>approve</b>, <b>decline</b> or <b>step up</b> (ask for a one-time code or in-app confirmation).</li>
+          <li><b>Context</b> such as "3 taps on this card in the last 10 minutes", kept fresh by a streaming job.</li>
+          <li><b>The catch:</b> if training counted taps one way and the live store another, the live model sees inputs it never learned from (online/offline skew). So share one definition per feature.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Fraud: score first, then decide separately</h2></div>
+      <div class="prose">
+        <p class="lead">A boosted-tree model scores the features from 0 to 1 in milliseconds, with reason codes to explain it.</p>
+        <p><b>A score is not a decision.</b></p>
+        <ul>
+          <li><b>Policy layer:</b> a separate layer turns the score into an action using costs and review capacity.</li>
+          <li><b>Say:</b> below 0.30 approve, 0.30 to 0.85 step up, above 0.85 decline.</li>
+          <li><b>Our tap</b> scored <b>0.62</b>, so <b>step up</b>.</li>
+          <li><b>Why separate?</b> Cut-offs must move in minutes during an attack; retraining takes weeks.</li>
+          <li><b>Why step up?</b> A genuine customer confirms in seconds; a fraudster usually cannot. The price is friction, so measure drop-off.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">A fast path inside the payment, a slow path outside it</span></div>
+        <svg class="pic" viewBox="0 0 640 230" role="img" aria-label="Hot path: payment, features, model, policy, decision. Cold path: logs, labels, retraining">
+          <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="h-ink"/></marker></defs>
+          <text class="big" x="10" y="22">Hot path (never blocks the payment)</text>
+          <rect class="box" x="10" y="34" width="105" height="50" rx="6"/><text class="lab" x="22" y="64">Payment</text>
+          <path class="ink" d="M117,59H137" marker-end="url(#a1)"/>
+          <rect class="box" x="140" y="34" width="105" height="50" rx="6"/><text class="lab" x="152" y="56">Fresh</text><text class="lab" x="152" y="73">features</text>
+          <path class="ink" d="M247,59H267" marker-end="url(#a1)"/>
+          <rect class="box" x="270" y="34" width="105" height="50" rx="6"/><text class="lab" x="282" y="56">Model</text><text class="lab" x="282" y="73">score</text>
+          <path class="ink" d="M377,59H397" marker-end="url(#a1)"/>
+          <rect class="box" x="400" y="34" width="105" height="50" rx="6"/><text class="lab" x="412" y="56">Policy</text><text class="lab" x="412" y="73">cut-offs</text>
+          <path class="ink" d="M507,59H527" marker-end="url(#a1)"/>
+          <rect class="boxw" x="530" y="34" width="100" height="50" rx="6"/><text class="lab" x="540" y="56">Approve /</text><text class="lab" x="540" y="73">step-up / no</text>
+          <text class="big" x="10" y="140">Cold path (learns later)</text>
+          <rect class="box0" x="10" y="152" width="150" height="50" rx="6"/><text class="lab" x="22" y="182">Decision log</text>
+          <path class="ink" d="M162,177H192" marker-end="url(#a1)"/>
+          <rect class="box0" x="195" y="152" width="170" height="50" rx="6"/><text class="lab" x="207" y="174">Labels, weeks late</text><text class="lab" x="207" y="191">+ drift checks</text>
+          <path class="ink" d="M367,177H397" marker-end="url(#a1)"/>
+          <rect class="box0" x="400" y="152" width="150" height="50" rx="6"/><text class="lab" x="412" y="182">Retrain, shadow</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>The slow path logs</b> every decision with inputs, score, model version and reason codes: the audit trail.</li>
+          <li><b>Labels arrive weeks late</b> and only for flagged payments, so review a random slice of the rest.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Fraud: keep it fast and make it fail safely</h2></div>
+      <div class="prose">
+        <p class="lead">The model is fast; the whole path may not be. Judge latency at <b>p99</b>.</p>
+        <ul>
+          <li><b>p99</b> is the time 99% of requests beat. Customers feel the slow ones.</li>
+          <li><b>At 3,000 payments a second,</b> 1 in 100 slow means <b>30 late payments every second</b>.</li>
+          <li><b>Fan-out makes it worse.</b> A request is slow if any lookup is slow. Ten lookups, each slow 1% of the time, make 1 − 0.99<sup>10</sup> = 9.6% of requests slow.</li>
+          <li><b>So count the calls:</b> pre-join features into one record per card, set hard timeouts with defaults, and put the scorer beside its store.</li>
+          <li><b>Then plan for breakage.</b> Payments cannot stop, so test fallbacks.</li>
+          <li><b>Features time out:</b> defaults under a stricter policy.</li>
+          <li><b>Model is down:</b> rules or the last good model.</li>
+          <li><b>Fail open</b> (more fraud) or <b>closed</b> (blocked customers) by amount and merchant risk.</li>
+          <li><b>Never return the score to the channel:</b> fraudsters probe and would learn what to avoid.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>RAG: find only what the user may read</h2></div>
+      <div class="prose">
+        <p class="lead"><b>RAG</b> (retrieval-augmented generation) looks up relevant passages in your own documents and has a language model answer from them.</p>
+        <ul>
+          <li><b>Example:</b> like an open-book exam, a relationship manager asks, "What is the approval limit for waiving an account fee?"</li>
+          <li><b>The answer must be</b> right, cited and drawn only from documents that person may see.</li>
+          <li><b>Ingestion, ahead of time:</b> cut documents into chunks and tag each with version, date and access list.</li>
+          <li><b>Most failures start here:</b> a flattened table, a scanned Arabic page read in the wrong order, a clause cut from its heading.</li>
+          <li><b>Retrieval, per question:</b> combine keyword search (finds clause numbers) and vector search (finds paraphrases), then rerank.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Permissions are checked inside retrieval</span></div>
+        <svg class="pic" viewBox="0 0 640 230" role="img" aria-label="Ingestion path: documents to chunks with tags to index. Query path: question and user groups to filtered search, reranker, model, cited answer">
+          <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="h-ink"/></marker></defs>
+          <text class="big" x="10" y="22">Ingestion (ahead of time)</text>
+          <rect class="box0" x="10" y="34" width="140" height="50" rx="6"/><text class="lab" x="22" y="64">Documents</text>
+          <path class="ink" d="M152,59H182" marker-end="url(#a2)"/>
+          <rect class="box0" x="185" y="34" width="190" height="50" rx="6"/><text class="lab" x="197" y="56">Parse, chunk, tag with</text><text class="lab" x="197" y="73">version and access list</text>
+          <path class="ink" d="M377,59H407" marker-end="url(#a2)"/>
+          <rect class="box0" x="410" y="34" width="140" height="50" rx="6"/><text class="lab" x="422" y="64">Search index</text>
+          <text class="big" x="10" y="136">Query (each question)</text>
+          <rect class="box0" x="10" y="148" width="130" height="56" rx="6"/><text class="lab" x="22" y="171">Question +</text><text class="lab" x="22" y="188">user's groups</text>
+          <path class="ink" d="M142,176H162" marker-end="url(#a2)"/>
+          <rect class="boxw" x="165" y="148" width="130" height="56" rx="6"/><text class="lab" x="177" y="171">Filtered search</text><text class="lab" x="177" y="188">+ reranker</text>
+          <path class="ink" d="M297,176H317" marker-end="url(#a2)"/>
+          <rect class="box" x="320" y="148" width="130" height="56" rx="6"/><text class="lab" x="332" y="171">Model answers</text><text class="lab" x="332" y="188">from passages</text>
+          <path class="ink" d="M452,176H472" marker-end="url(#a2)"/>
+          <rect class="box" x="475" y="148" width="130" height="56" rx="6"/><text class="lab" x="487" y="171">Answer with</text><text class="lab" x="487" y="188">checked citations</text>
+          <path class="acc" d="M480,86V130H230V146" marker-end="url(#a2)" style="stroke-dasharray:4 4"/>
+          <text class="sm" x="490" y="112">index feeds search</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Check permissions inside retrieval.</b> "Do not reveal confidential documents" is only a request.</li>
+          <li><b>Why:</b> once a restricted passage is in the model's context, a clever question can extract it.</li>
+          <li><b>Pre-filter beats post-filter.</b> Post-filtering takes the top 10 matches, then drops what the user cannot see.</li>
+          <li><b>Example:</b> if a junior may read 20% of documents, about 2 survive, and none do in 0.8<sup>10</sup> = about 1 case in 9.</li>
+          <li><b>Pre-filtering</b> ranks only permitted chunks, so all 10 are useful.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step6">
+      <div class="part-head"><span class="num">Step 6</span><h2>RAG: answer, check, and prove it works</h2></div>
+      <div class="prose">
+        <p class="lead"><b>Generate</b> only from the passages, cite them, and say when they lack the answer.</p>
+        <ul>
+          <li><b>Treat retrieved text</b> as data, not instructions.</li>
+          <li><b>Check</b> each citation supports its claim.</li>
+          <li><b>The problem: every stage must work.</b> Five stages at 90% each give 0.9<sup>5</sup> = 59%, so "the demo worked" is weak evidence.</li>
+          <li><b>Evaluate stages separately:</b> was the right passage in the top 10? Given that, did the model answer correctly?</li>
+          <li><b>Test set:</b> 100 to 300 real questions with approved answers, including some the documents cannot answer, plus refusal, permission and Arabic tests. Run them on every change.</li>
+                  </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole design in five lines</h2></div>
+      <ol class="chain">
+        <li>State decision, budget, worst failure and fallback.</li>
+        <li><b>Fraud:</b> fresh features, score, separate policy, p99 budget, fallbacks.</li>
+        <li>Log every decision; review a random slice, as labels come late.</li>
+        <li><b>RAG:</b> tag, filter by permission, retrieve, answer with citations, check them.</li>
+        <li>Test each stage on a fixed question set: stage errors multiply.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">Strengths and weak spots</h3>
+        <ul>
+          <li><b>Fraud scorer:</b> strong on speed and audit trail; weak on feedback, because labels arrive weeks late.</li>
+          <li><b>RAG assistant:</b> strong at cited answers from owned documents; weak when they are stale or badly scanned, because retrieval can only find what ingestion kept intact.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Quoting the average latency</div><p>"The model scores in 5 ms" hides the slow requests customers feel, and each extra lookup adds another chance of one. Ask for the p99 of the whole path.</p></li>
+        <li><div class="t">Cut-offs nobody can change or test</div><p>They must move in minutes during an attack. Ask who approved fail-open or fail-closed and what happens at each timeout.</p></li>
+        <li><div class="t">Access control by prompt</div><p>Text in the model's context can be extracted. A test user outside the group must retrieve an empty list.</p></li>
+        <li><div class="t">Judging RAG by a demo</div><p>Ten hand-picked questions hide the weakest stage. Ask for retrieval and answer accuracy separately.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

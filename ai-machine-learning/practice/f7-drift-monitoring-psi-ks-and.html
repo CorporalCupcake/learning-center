@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drift and Monitoring: Knowing When a Model Stops Working</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .bar0 { fill: var(--neutral); fill-opacity: .55; }
+  .pic .bar1 { fill: var(--accent); fill-opacity: .75; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 7 · Production, security and governance</span>
+    <span>Module P2 · Running models</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>P2.3</span>
+        <span>About 5 minutes</span>
+      </div>
+      <h1>Drift and Monitoring: Knowing When a Model Stops Working</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>A model is a bet that tomorrow looks like yesterday</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Monitoring is checking a live model at four levels, from "is the system up?" to "are its predictions still right?", and <b>drift</b> is the third level: today's data no longer looks like the data the model learned from.</div>
+        <ul>
+          <li><b>Our example:</b> a model that predicts whether a loan customer will miss a payment.</li>
+          <li><b>Like a satnav</b> with last year's map, it assumes the world has not changed.</li>
+          <li><b>Each step</b> asks a question the previous one could not answer.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Is the system up? Layer 1: system</h2></div>
+      <div class="prose">
+        <p class="lead">Check first that the service runs. You see this in seconds.</p>
+        <ul>
+          <li><b>Did</b> the nightly scoring job finish?</li>
+          <li><b>Are</b> errors low and scores fresh?</li>
+        </ul>
+        <p><b>The problem:</b> a service can be up while returning rubbish. This layer only watches the machinery, not whether answers are right.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Are the inputs clean? Layer 2: data quality</h2></div>
+      <div class="prose">
+        <p class="lead">Watch the inputs too. Bad inputs are the most common cause of sudden failure.</p>
+        <ul>
+          <li><b>Example:</b> a feed change sends income in thousands, so SAR 12,000 arrives as "12". The system is green and scores still come out, but the model sees every customer as penniless.</li>
+          <li><b>Watch:</b> share of missing values, out-of-range values, row counts, changed columns.</li>
+          <li><b>Speed:</b> it shows within hours.</li>
+        </ul>
+        <p><b>The problem:</b> clean inputs can still be <i>different</i> from the training data.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Have the inputs moved? Layer 3: drift, measured with PSI</h2></div>
+      <div class="prose">
+        <p class="lead">To compare today with training, use one number: PSI.</p>
+        <ul>
+          <li><b>PSI</b> is the population stability index.</li>
+          <li><b>Bins:</b> cut the reference customers' scores into 5 bins with equal numbers, so each holds 20% (banks often use 10).</li>
+          <li><b>Then</b> score today's customers and count the share in each bin.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Today's customers drift towards higher scores</span></div>
+        <svg class="pic" viewBox="0 0 600 215" role="img" aria-label="Five pairs of bars: the reference has 20 percent of customers in each score bin, today has 10, 16, 20, 24 and 30 percent">
+          <path class="ink" d="M30,170H580"/>
+          <rect class="bar0" x="40" y="6" width="14" height="12"/><text class="lab" x="60" y="17">Reference: 20% in each bin</text><rect class="bar1" x="270" y="6" width="14" height="12"/><text class="lab" x="290" y="17">Today</text>
+          <rect class="bar0" x="30" y="90" width="36" height="80"/><text class="mut" x="48" y="86" text-anchor="middle">20%</text><rect class="bar1" x="74" y="130" width="36" height="40"/><text class="lab" x="92" y="126" text-anchor="middle">10%</text><text class="mut" x="70" y="190" text-anchor="middle">bin 1 (lowest)</text><rect class="bar0" x="145" y="90" width="36" height="80"/><text class="mut" x="163" y="86" text-anchor="middle">20%</text><rect class="bar1" x="189" y="106" width="36" height="64"/><text class="lab" x="207" y="102" text-anchor="middle">16%</text><text class="mut" x="185" y="190" text-anchor="middle">bin 2</text><rect class="bar0" x="260" y="90" width="36" height="80"/><text class="mut" x="278" y="86" text-anchor="middle">20%</text><rect class="bar1" x="304" y="90" width="36" height="80"/><text class="lab" x="322" y="86" text-anchor="middle">20%</text><text class="mut" x="300" y="190" text-anchor="middle">bin 3</text><rect class="bar0" x="375" y="90" width="36" height="80"/><text class="mut" x="393" y="86" text-anchor="middle">20%</text><rect class="bar1" x="419" y="74" width="36" height="96"/><text class="lab" x="437" y="70" text-anchor="middle">24%</text><text class="mut" x="415" y="190" text-anchor="middle">bin 4</text><rect class="bar0" x="490" y="90" width="36" height="80"/><text class="mut" x="508" y="86" text-anchor="middle">20%</text><rect class="bar1" x="534" y="50" width="36" height="120"/><text class="lab" x="552" y="46" text-anchor="middle">30%</text><text class="mut" x="530" y="190" text-anchor="middle">bin 5 (highest)</text>
+          <text class="lab" x="300" y="209" text-anchor="middle">score bins, each holding 20% of the reference customers</text>
+        </svg>
+      </figure>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Bin</th><th>Reference</th><th>Today</th><th>Share moved</th><th>Contribution to PSI</th></tr>
+        <tr><td>1 (lowest)</td><td>20%</td><td>10%</td><td>−10 points</td><td>0.069</td></tr>
+        <tr><td>2</td><td>20%</td><td>16%</td><td>−4 points</td><td>0.009</td></tr>
+        <tr><td>3</td><td>20%</td><td>20%</td><td>0</td><td>0.000</td></tr>
+        <tr><td>4</td><td>20%</td><td>24%</td><td>+4 points</td><td>0.007</td></tr>
+        <tr><td>5 (highest)</td><td>20%</td><td>30%</td><td>+10 points</td><td>0.041</td></tr>
+        <tr><td colspan="4"><b>PSI = the sum</b></td><td><b>0.126</b></td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Each bin:</b> one that has not moved adds nothing; the further it moves, the more it adds. The sum is the PSI.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+          <p><b>PSI = sum over bins of (today's share − reference share) × ln(today's share ÷ reference share).</b></p>
+          <p>Bin 5: (0.30 − 0.20) × ln(0.30 ÷ 0.20) = 0.10 × 0.405 = 0.041. Empty bins break the logarithm, so practitioners floor them at a tiny share.</p>
+        </div></details>
+        <h3 class="sub" id="reading">How to read 0.126</h3>
+        <ul>
+          <li><b>Below 0.10:</b> stable. <b>0.10 to 0.25:</b> worth a look, which is where we are. <b>Above 0.25:</b> investigate now. These bands are conventions, not laws.</li>
+          <li><b>Row counts matter.</b> On a few hundred rows, two draws from the same population give a small non-zero PSI by chance.</li>
+        </ul>
+        <ul>
+          <li><b>The KS test</b> asks whether there is <i>any</i> real difference, using the biggest gap between two cumulative curves.</li>
+          <li><b>KS versus PSI:</b> with millions of rows even a harmless shift looks "significant". So KS says "different?" and PSI with a threshold says "different enough to care?".</li>
+          <li><b>Not the scorecard KS,</b> which separates good from bad customers.</li>
+          <li><b>Track key inputs,</b> not just the score: two inputs can move in opposite directions while the score stays still.</li>
+        </ul>
+        <p><b>The problem:</b> 0.126 says the mix moved, not that the model is wrong.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Is it still right? Layer 4: performance</h2></div>
+      <div class="prose">
+        <p class="lead">Only real outcomes prove harm, so this layer is the truest and the slowest.</p>
+        <ul>
+          <li><b>Method:</b> compare predictions with real outcomes (precision, recall, calibration).</li>
+          <li><b>Slow:</b> a missed payment takes months to happen. First-payment default is an early proxy.</li>
+          <li><b>Drift is not decay.</b> Drift is inputs moving; <b>decay</b> is the model getting worse. Neither implies the other:</li>
+        </ul>
+        <ul>
+          <li><b>Covariate shift:</b> the mix of inputs changes, for example more young customers. PSI rises, but the input-to-outcome link is unchanged, so the model often copes.</li>
+          <li><b>Concept drift:</b> the link itself changes, for example a rate rise makes the same customer riskier. Inputs look identical, so PSI stays near zero while defaults climb. Only outcomes reveal it.</li>
+          <li><b>Prior shift:</b> the base rate moves, for example fraud attempts double during a campaign. The ranking holds but the predicted probabilities become wrong.</li>
+        </ul>
+        <p><b>Two traps:</b></p>
+        <ul>
+          <li><b>Young cohorts:</b> newest customers look better than they are, having had less time to default. Compare cohorts of equal age.</li>
+          <li><b>Rejected customers:</b> you only see repayment for approved ones, so a shift among rejected ones goes unseen.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Decide in advance what each alarm does</h2></div>
+      <div class="prose">
+        <p class="lead">Give each alarm an owner and an action before it fires.</p>
+        <ul>
+          <li><b>Why:</b> an alert nobody must act on is noise. Drift starts an investigation, not a verdict.</li>
+          <li><b>Choose the reference.</b> Last month hides slow drift, because each step is small. Training data shows total drift but alarms for ever once the change is permanent. Use both.</li>
+          <li><b>Recalibrate</b> (adjust the probabilities) for a level shift such as prior shift. It is cheap.</li>
+          <li><b>Refit</b> on recent data when the relationship has changed.</li>
+          <li><b>Fall back to a simple rule</b> while you fix it.</li>
+          <li><b>Overrides:</b> a rising rate of analysts overriding the model shows lost trust long before the metrics move.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+      <ol class="chain">
+        <li><b>System:</b> is it up? Seconds. Blind to wrong answers.</li>
+        <li><b>Data quality:</b> are inputs well-formed? Minutes to hours. Blind to clean but different data.</li>
+        <li><b>Drift:</b> have inputs moved (PSI 0.126)? Days, no outcomes needed. Cannot say the model is worse.</li>
+        <li><b>Performance:</b> is it right? Months. The real proof, but late.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">When to rely on each</h3>
+        <ul>
+          <li><b>Layers 1 and 2 near-complete:</b> they are cheap and catch the commonest sudden failures.</li>
+          <li><b>Drift for early warning:</b> it needs no outcomes, but it cannot see concept drift, which leaves inputs unchanged.</li>
+          <li><b>Performance for the verdict:</b> only real outcomes show harm.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Capital and credit models</b> need formal validation when they change, so a fix can take months.</li>
+          <li><b>That is why</b> early warnings matter.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Reading drift as decay</div><p>A high PSI means inputs moved; under covariate shift the link to outcomes may be intact. Investigate before retraining.</p></li>
+        <li><div class="t">Trusting KS on huge samples</div><p>With millions of rows the test detects tiny gaps, so almost any shift is "significant". Judge size with PSI.</p></li>
+              </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

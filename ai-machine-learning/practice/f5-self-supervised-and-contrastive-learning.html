@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Self-Supervised and Contrastive Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .miss { stroke: var(--bad); stroke-width: 2.4; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); } .pic .d-bad { fill: var(--bad); }
+  .pic .q { fill: var(--sunk); stroke: var(--line); }
+  .pic .yes { fill: var(--accent); fill-opacity: .18; stroke: var(--accent); }
+  .pic .wn { fill: var(--warn); fill-opacity: .18; stroke: var(--warn); }
+  .pic .h-ink { fill: var(--ink); }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 4 · Deep learning and LLMs</span>
+    <span>Module DL1 · Neural networks</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>DL1.6</span>
+        <span>About 6 minutes</span>
+      </div>
+      <h1>Self-Supervised and Contrastive Learning</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Let the data set its own quiz</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Self-supervised learning <b>hides part of the data and trains a model to fill it back in</b>, so the data supplies its own answers and nobody has to label anything.</div>
+        <ul>
+          <li><b>Our case:</b> a phone with a million photos, in five steps.</li>
+          <li><b>Contrastive learning,</b> a popular variant, comes in Step 3.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>The problem: data is cheap, labels are not</h2></div>
+      <div class="prose">
+        <p class="lead">Labels are scarce because a person must write each one.</p>
+        <ul>
+          <li><b>Only 200 photos</b> are labelled "cat" or "dog".</li>
+          <li><b>Supervised learning</b> uses just those 200.</li>
+          <li><b>Clustering</b> uses every photo but only finds groups, with no quiz of known answers to train on.</li>
+        </ul>
+        <p class="next">We want a quiz whose answers come from the unlabelled data itself.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>The fix: hide a part, guess it</h2></div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Hide a word, guess it, learn language</span></div>
+        <svg class="pic" viewBox="0 0 620 150" role="img" aria-label="The sentence 'The cat sat on the' with a hidden last word goes into a model, which guesses 'mat'; the correct word comes from the sentence itself">
+          <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="h-ink"/></marker></defs>
+          <rect class="q" x="10" y="45" width="230" height="44" rx="8"/><text class="lab" x="22" y="72">The cat sat on the</text>
+          <rect class="wn" x="186" y="52" width="46" height="30" rx="6"/><text class="big" x="203" y="73">?</text>
+          <path class="ink" d="M240,67H290" marker-end="url(#a1)"/>
+          <rect class="yes" x="292" y="40" width="110" height="54" rx="10"/><text class="big" x="318" y="72">Model</text>
+          <path class="ink" d="M402,67H450" marker-end="url(#a1)"/>
+          <rect class="q" x="452" y="45" width="150" height="44" rx="8"/><text class="lab" x="466" y="72">guess: "mat"</text>
+          <text class="lab" x="22" y="125">The right answer was in the sentence all along, so no human label is needed.</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p class="lead">Hide part of the input and guess it: the answers come free.</p>
+        <ul>
+          <li><b>Text:</b> to guess "mat", the model must learn that cats sit on mats, not theorems.</li>
+          <li><b>Photos:</b> hide a patch and it must learn what fur and ears look like.</li>
+          <li><b>Representation:</b> what it learns is a useful summary of the input as a list of numbers. You keep that.</li>
+          <li><b>Pretrain</b> on all the unlabelled data (expensive, once).</li>
+          <li><b>Adapt</b> with the 200 labels (cheap, per task). Either freeze the representation and train a small model on top, or fine-tune everything gently.</li>
+          <li><b>Freezing is safer</b> with few labels, which cannot safely reshape millions of weights.</li>
+          <li><b>Two forms of quiz:</b> <b>predict the next item</b> (GPT-style models) and <b>fill a hidden part</b> (BERT, masked autoencoders).</li>
+          <li><b>Their limit:</b> both rebuild the input in detail, yet search or matching only needs to know which inputs are alike.</li>
+        </ul>
+        <p class="next">Step 3 asks that directly.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Ask "which are twins?": contrastive learning</h2></div>
+      <div class="prose">
+        <p class="lead">Train the model to tell twins from strangers.</p>
+        <ul>
+          <li><b>Anchor:</b> a photo of a cat.</li>
+          <li><b>Positive:</b> another view of it, such as a different crop.</li>
+          <li><b>Negatives:</b> other photos in the batch, a dog and a car.</li>
+          <li><b>Goal:</b> put the anchor's <b>embedding</b> (its list of numbers) close to the positive's and far from the negatives'.</li>
+          <li><b>Closeness</b> is <b>cosine similarity</b>: 1 same direction, 0 unrelated, −1 opposite.</li>
+          <li><b>Augmentation</b> makes the positive: change one photo twice (crop, recolour). The model keeps only what both views share, so choose changes that keep what your task needs.</li>
+          <li><b>Why recolour:</b> two crops share colours, so otherwise the model could match twins by colour alone.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Scoring the quiz: the loss</h2></div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Embeddings as directions: twins end up aligned</span></div>
+        <svg class="pic" viewBox="0 0 620 240" role="img" aria-label="Two circles. Before training the anchor is at 0 degrees, the positive at 60, the dog at 30 and the car at 90. After training the positive is almost on top of the anchor and the dog and car point away.">
+          <circle class="thin" cx="150" cy="112" r="82"/><circle class="thin" cx="440" cy="112" r="82"/>
+          <path class="thin" d="M150,112L191,41M150,112L221,71M150,112L150,30"/><path class="ink" d="M150,112L232,112"/>
+          <path class="thin" d="M440,112L425.8,31.2M440,112L362.9,84"/><path class="ink" d="M440,112L520.8,97.8"/><path class="ink" d="M440,112L522,112"/>
+          <circle class="d-acc" cx="232" cy="112" r="6"/><circle class="d-acc" cx="191" cy="41" r="6"/><circle class="d-bad" cx="221" cy="71" r="6"/><circle class="d-bad" cx="150" cy="30" r="6"/>
+          <circle class="d-acc" cx="522" cy="112" r="6"/><circle class="d-acc" cx="520.8" cy="97.8" r="6"/><circle class="d-bad" cx="425.8" cy="31.2" r="6"/><circle class="d-bad" cx="362.9" cy="84" r="6"/>
+          <text class="acc-t" x="242" y="125">anchor</text><text class="acc-t" x="200" y="40">positive 0.50</text><text class="bad-t" x="231" y="75">dog 0.87</text><text class="bad-t" x="150" y="18" text-anchor="middle">car 0.00</text>
+          <text class="acc-t" x="532" y="125">anchor</text><text class="acc-t" x="531" y="94">positive 0.98</text><text class="bad-t" x="426" y="19" text-anchor="middle">dog −0.17</text><text class="bad-t" x="353" y="88" text-anchor="end">car −0.94</text>
+          <text class="lab" x="150" y="226" text-anchor="middle">Before training</text><text class="lab" x="440" y="226" text-anchor="middle">After training</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p class="lead">Turn the similarities into shares, then score the positive's share.</p>
+        <ul>
+          <li><b>Before training,</b> the dog looks more like the anchor than the other crop does.</li>
+          <li><b>The loss (InfoNCE)</b> turns similarities into shares adding to 100%, then scores the positive's: <b>loss = −ln(positive's share)</b>. Near zero means the partner stands out. (Temperature: 0.5.)</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th></th><th>Similarity before</th><th>Share before</th><th>Similarity after</th><th>Share after</th></tr>
+        <tr><td>Positive (other cat crop)</td><td>0.50</td><td>29%</td><td>0.98</td><td>89%</td></tr>
+        <tr><td>Negative: dog</td><td>0.87</td><td>60%</td><td>−0.17</td><td>9%</td></tr>
+        <tr><td>Negative: car</td><td>0.00</td><td>11%</td><td>−0.94</td><td>2%</td></tr>
+        <tr><td><b>Loss</b></td><td></td><td><b>−ln 0.29 = 1.24</b></td><td></td><td><b>−ln 0.89 = 0.11</b></td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <p>Training nudges the weights to cut the loss: twins pulled together, the rest pushed away.</p>
+        <details class="reveal"><summary>Show the formula: how similarities become shares</summary><div class="ans">
+          <p>share of x = e<sup>(similarity of x ÷ temperature)</sup> ÷ the same quantity added up over the positive and all negatives. This is a softmax.</p>
+          <p>Check the "before" column: e<sup>0.50/0.5</sup> = 2.72, e<sup>0.87/0.5</sup> = 5.70, e<sup>0/0.5</sup> = 1. They add to 9.42, so the positive's share is 2.72 ÷ 9.42 = 29%.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>What can go wrong, and the settings that matter</h2></div>
+      <div class="prose">
+        <p class="lead">Temperature, negatives and collapse decide whether the quiz teaches well.</p>
+        <ul>
+          <li><b>Temperature</b> divides the similarities before they become shares. At 0.1, the untrained embeddings give the dog 97.5% and the loss jumps from 1.24 to 3.69.</li>
+          <li><b>Low temperature</b> focuses the push on the hardest negative: finer embeddings, but fragile, since one confusing photo dominates the loss.</li>
+          <li><b>Number of negatives:</b> four more, one fairly similar (0.64), lift the trained loss from 0.11 to 0.64.</li>
+          <li><b>A harder quiz</b> gives finer embeddings, but each negative must be embedded every step, costing memory: why SimCLR needs huge batches.</li>
+          <li><b>False negatives:</b> a second photo of the same cat in a big batch counts as a negative and is pushed away. Keep known relatives out of the negatives, or raise the temperature.</li>
+          <li><b>Collapse</b> is the worst cheat: every input gets the same vector. Every similarity is 1, every share a third, and the loss is ln 3 = 1.10 at any temperature, far worse than 0.11.</li>
+          <li><b>So negatives rule out total collapse.</b> Methods without negatives would score zero by collapsing, so they need other guards: a slowly updated teacher copy to match (BYOL, DINO) or a penalty forcing every dimension to vary (VICReg).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole build in four lines</h2></div>
+      <ol class="chain">
+        <li>Labels are scarce but raw data is not: let the data set the quiz.</li>
+        <li>Hide a part, guess it: pretrain a representation once, adapt with few labels.</li>
+        <li>Contrastive: pull the anchor and its positive together, push negatives away.</li>
+        <li>Loss = the positive's share among all candidates; temperature, negatives and augmentation set the difficulty.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="checking">Checking the result</h3>
+        <ul>
+          <li><b>A falling loss is not proof of good features:</b> embeddings can squeeze into few dimensions or match by a shortcut.</li>
+          <li><b>Linear probe:</b> train a simple model on frozen embeddings and check accuracy.</li>
+          <li><b>Effective rank</b> (dimensions really used): a falling one warns of collapse.</li>
+          <li><b>Accuracy against number of labels,</b> with and without pretraining: the gain shrinks as labels grow, because plentiful labels teach what pretraining otherwise supplies.</li>
+        </ul>
+        <h3 class="sub" id="when">When to use it</h3>
+        <ul>
+          <li><b>Use it</b> when labels are scarce and raw data plentiful, because pretraining needs no labels.</li>
+          <li><b>Predict or mask</b> suits text and event sequences (order, or parts to hide).</li>
+          <li><b>Contrastive</b> suits search, matching and clustering, given positive pairs.</li>
+          <li><b>Look elsewhere</b> when labels are plentiful and cheap: supervised learning is simpler.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>A customer's history</b> can be a sentence of events, pretrained by masking, then fine-tuned for fraud or churn.</li>
+          <li><b>Contrastive embedders</b> power policy search and complaint triage.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Trusting the loss alone</div><p>It can fall while embeddings use few dimensions or lean on a shortcut such as colour. Run a linear probe.</p></li>
+        <li><div class="t">Wrong augmentations</div><p>The model keeps only what both views share, so removing what your task needs teaches it to ignore it.</p></li>
+        <li><div class="t">Leaking the test period</div><p>Pretraining on test-period data lets the model see its patterns early. Split by time first.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

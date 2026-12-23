@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forecasting Basics: Baselines, Trend and Seasonality</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .miss { stroke: var(--bad); stroke-width: 2.4; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .pic .bar { fill: var(--accent); fill-opacity: .75; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 3 · Forecasting and optimisation</span>
+    <span>Module FO1 · Forecasting</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>FO1.1</span>
+        <span>About 8 minutes</span>
+      </div>
+      <h1>Forecasting Basics: Baselines, Trend and Seasonality</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>The forecast every model must beat</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>A <b>baseline is the simplest sensible forecast you can make with no modelling</b>, such as "repeat last week", and every real forecast must beat it before it earns its place.</div>
+        <ul>
+          <li><b>Picture:</b> a baker who bakes each morning what the shop sold on the same weekday last week. Any forecast must beat that baker.</li>
+          <li><b>Example:</b> loaves sold at shop 3 of a city bakery. We try four baselines in turn.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Set the test, then make the simplest forecast</h2></div>
+      <div class="prose">
+        <p class="lead">Score every forecast on a week it has not seen, using the average miss.</p>
+        <p>Four weeks of sales at shop 3:</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Loaves sold</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th><th>Average</th></tr>
+        <tr><td><b>Week 1</b></td><td>205</td><td>201</td><td>199</td><td>268</td><td>281</td><td>247</td><td>210</td><td>230.1</td></tr>
+        <tr><td><b>Week 2</b></td><td>224</td><td>198</td><td>214</td><td>266</td><td>301</td><td>238</td><td>226</td><td>238.1</td></tr>
+        <tr><td><b>Week 3</b></td><td>218</td><td>212</td><td>209</td><td>280</td><td>297</td><td>258</td><td>219</td><td>241.9</td></tr>
+        <tr><td><b>Week 4</b></td><td>230</td><td>205</td><td>221</td><td>277</td><td>311</td><td>252</td><td>238</td><td>247.7</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:18px">
+        <ul>
+          <li><b>The test:</b> pretend week 5 has not happened, forecast it from weeks 1 to 4, then compare.</li>
+          <li><b>The score:</b> the <b>mean absolute error (MAE)</b>, the average miss in loaves, ignoring direction.</li>
+        </ul>
+        <p><b>Naive forecast:</b> tomorrow equals today. Week 4 ended on Sunday with 238, so all of week 5 is forecast as 238.</p>
+        <ul>
+          <li><b>Week 5 actually sold:</b> 232, 216, 217, 290, 309, 264 and 229.</li>
+          <li><b>The misses:</b> 6, 22, 21, 52, 71, 26 and 9. They add up to 207, and 207 ÷ 7 = <b>29.6 loaves</b>.</li>
+        </ul>
+        <p><b>The problem:</b> the forecast is one flat line, but Thursday and Friday sell far more than Tuesday. Naive copies one quiet Sunday onto all seven days.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Two cheap fixes: average out the noise, add the trend</h2></div>
+      <div class="prose">
+        <p class="lead">Averaging out noise and adding a trend still leave the forecast nearly flat.</p>
+        <ul>
+          <li><b>Moving average:</b> the average of the last 7 days, used for every day. Week 4 averaged 247.7, so every day is forecast as 248.</li>
+          <li><b>Pro and con:</b> one odd day counts for only a seventh, but it looks back a week, so it lags rising sales.</li>
+          <li><b>Drift:</b> naive plus a straight line. The line joins the first day (205) to the last (238): 33 loaves over 27 days, or 1.2 a day. Forecasts climb from 239 to 247.</li>
+          <li><b>Weakness:</b> only two days are used, so an unusual first or last day would tilt it.</li>
+          <li><b>Errors:</b> <b>31.0</b> and <b>29.2</b>, no better than naive, because both are still nearly flat.</li>
+        </ul>
+        <p class="next">To see what they miss, take the series apart.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Take the series apart to see what is missing</h2></div>
+      <div class="prose">
+        <p class="lead">Almost every sales series is three pieces added together. This is called decomposition.</p>
+        <ul>
+          <li><b>Trend:</b> the slow rise or fall in the typical level. The weekly averages go 230, 238, 242, 248: about 6 loaves more each week.</li>
+          <li><b>Seasonality:</b> a pattern that repeats at a fixed interval. Here it is a week: Friday well above average, Tuesday below.</li>
+          <li><b>Leftover (noise):</b> what remains once the other two are removed. It has no pattern you can use.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Shop 3's four weeks, pulled apart into pieces (same scale on every row)</span></div>
+        <svg class="pic" viewBox="0 0 620 340" role="img" aria-label="Four stacked panels over four weeks: daily sales, a slowly rising trend, a repeating weekly pattern, and small leftover bars">
+          <rect class="card" x="78" y="14" width="528" height="66" rx="4"/>
+          <rect class="card" x="78" y="92" width="528" height="66" rx="4"/>
+          <rect class="card" x="78" y="170" width="528" height="66" rx="4"/>
+          <rect class="card" x="78" y="248" width="528" height="66" rx="4"/>
+          <path class="thin" d="M208.2,14V314"/>
+          <path class="thin" d="M342.0,14V314"/>
+          <path class="thin" d="M475.8,14V314"/>
+          <text class="lab" x="8" y="51">Sales</text>
+          <text class="lab" x="8" y="129">Trend</text>
+          <text class="lab" x="8" y="207">Weekdays</text>
+          <text class="lab" x="8" y="285">Leftover</text>
+          <polyline class="ink" points="84.0,71.2 103.1,73.2 122.2,74.2 141.3,39.8 160.4,33.2 179.6,50.2 198.7,68.8 217.8,61.8 236.9,74.8 256.0,66.8 275.1,40.8 294.2,23.2 313.3,54.8 332.4,60.8 351.6,64.8 370.7,67.8 389.8,69.2 408.9,33.8 428.0,25.2 447.1,44.8 466.2,64.2 485.3,58.8 504.4,71.2 523.6,63.2 542.7,35.2 561.8,18.2 580.9,47.8 600.0,54.8"/>
+          <polyline class="acc" points="141.3,129.4 160.4,128.1 179.6,128.3 198.7,127.2 217.8,127.4 236.9,125.9 256.0,126.6 275.1,125.4 294.2,125.9 313.3,124.9 332.4,125.2 351.6,124.2 370.7,124.5 389.8,123.1 408.9,123.6 428.0,122.7 447.1,123.2 466.2,122.4 485.3,122.6 504.4,121.6 523.6,122.0 542.7,120.6"/>
+          <path class="thin" d="M78,203H606"/>
+          <polyline class="ink" points="84.0,210.7 103.1,220.9 122.2,216.2 141.3,186.3 160.4,175.4 179.6,198.1 198.7,213.3 217.8,210.7 236.9,220.9 256.0,216.2 275.1,186.3 294.2,175.4 313.3,198.1 332.4,213.3 351.6,210.7 370.7,220.9 389.8,216.2 408.9,186.3 428.0,175.4 447.1,198.1 466.2,213.3 485.3,210.7 504.4,220.9 523.6,216.2 542.7,186.3 561.8,175.4 580.9,198.1 600.0,213.3"/>
+          <path class="thin" d="M78,281H606"/>
+          <rect class="bar" x="137.3" y="278.8" width="8" height="2.2"/>
+          <rect class="bar" x="156.4" y="281.0" width="8" height="3.5"/>
+          <rect class="bar" x="175.6" y="278.6" width="8" height="2.4"/>
+          <rect class="bar" x="194.7" y="281.0" width="8" height="2.0"/>
+          <rect class="bar" x="213.8" y="278.4" width="8" height="2.6"/>
+          <rect class="bar" x="232.9" y="281.0" width="8" height="1.6"/>
+          <rect class="bar" x="252.0" y="278.7" width="8" height="2.3"/>
+          <rect class="bar" x="271.1" y="281.0" width="8" height="2.8"/>
+          <rect class="bar" x="290.2" y="276.8" width="8" height="4.2"/>
+          <rect class="bar" x="309.3" y="281.0" width="8" height="5.5"/>
+          <rect class="bar" x="328.4" y="277.0" width="8" height="4.0"/>
+          <rect class="bar" x="347.6" y="281.0" width="8" height="3.6"/>
+          <rect class="bar" x="366.7" y="277.1" width="8" height="3.9"/>
+          <rect class="bar" x="385.8" y="281.0" width="8" height="3.7"/>
+          <rect class="bar" x="404.9" y="278.6" width="8" height="2.4"/>
+          <rect class="bar" x="424.0" y="281.0" width="8" height="0.9"/>
+          <rect class="bar" x="443.1" y="278.1" width="8" height="2.9"/>
+          <rect class="bar" x="462.2" y="281.0" width="8" height="2.3"/>
+          <rect class="bar" x="481.3" y="280.2" width="8" height="0.8"/>
+          <rect class="bar" x="500.4" y="281.0" width="8" height="2.5"/>
+          <rect class="bar" x="519.6" y="279.8" width="8" height="1.2"/>
+          <rect class="bar" x="538.7" y="281.0" width="8" height="2.1"/>
+          <text class="lab" x="141.3" y="334" text-anchor="middle">week 1</text>
+          <text class="lab" x="275.1" y="334" text-anchor="middle">week 2</text>
+          <text class="lab" x="408.9" y="334" text-anchor="middle">week 3</text>
+          <text class="lab" x="542.7" y="334" text-anchor="middle">week 4</text>
+          </svg>
+      </figure>
+      <div class="prose">
+        <p>Three days from the picture:</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Day</th><th>Sold</th><th>= Trend</th><th>+ Weekday effect</th><th>+ Leftover</th></tr>
+        <tr><td><b>Tue, week 2</b></td><td>198</td><td>237</td><td>−36</td><td>−3</td></tr>
+        <tr><td><b>Thu, week 3</b></td><td>280</td><td>242</td><td>+33</td><td>+5</td></tr>
+        <tr><td><b>Fri, week 3</b></td><td>297</td><td>244</td><td>+55</td><td>−2</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:18px">
+        <p><b>Thursday row:</b> an ordinary day that week sells about 242, Thursdays add 33, and 5 extra loaves for no nameable reason make 280. Finding the pieces:</p>
+        <ol>
+          <li><b>Trend:</b> average the 7 days centred on it. A full week holds every weekday once, so the weekly pattern cancels: (218 + 212 + 209 + 280 + 297 + 258 + 219) ÷ 7 = 241.9, about 242.</li>
+          <li><b>Trend start:</b> it needs 3 days each side, so the trend starts on Thursday of week 1.</li>
+          <li><b>Weekday effect:</b> the gap, 280 − 242 = +38, is averaged with the other Thursdays' gaps (+37.9, +27.9, +38.1, +29.3), giving +33.3. The seven effects are nudged slightly to sum to zero, giving +33.</li>
+          <li><b>Leftover:</b> 280 − 242 − 33 = +5.</li>
+        </ol>
+        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+          <p><b>Sales = trend + weekly pattern + leftover.</b> This is the <b>additive</b> form: the pattern adds a fixed number of loaves. If the swings grow as the level grows, use the <b>multiplicative</b> form, where the pieces multiply and the pattern is a percentage (Friday is 20% above average).</p>
+        </div></details>
+        <p><b>What this shows:</b></p>
+        <ul>
+          <li><b>Trend:</b> moves about 6 loaves a week.</li>
+          <li><b>Weekday pattern:</b> swings sales by +55 to −36 inside every week. Step 2's fixes failed because they treat all seven days alike, so they miss the biggest piece.</li>
+          <li><b>Leftover:</b> about 5 loaves, which nobody can predict.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Repeat the weekly pattern: seasonal naive</h2></div>
+      <div class="prose">
+        <p class="lead">Copy the biggest piece: forecast each day as the same day one season ago.</p>
+        <p><b>Seasonal naive:</b> a season here is a week, so Monday is forecast as last Monday (230), Friday as last Friday (311). All four against week 5:</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Week 5</th><th>Actual</th><th>Naive</th><th>Moving average</th><th>Drift</th><th>Seasonal naive</th></tr>
+        <tr><td><b>Mon</b></td><td>232</td><td>238</td><td>248</td><td>239</td><td>230</td></tr>
+        <tr><td><b>Tue</b></td><td>216</td><td>238</td><td>248</td><td>240</td><td>205</td></tr>
+        <tr><td><b>Wed</b></td><td>217</td><td>238</td><td>248</td><td>242</td><td>221</td></tr>
+        <tr><td><b>Thu</b></td><td>290</td><td>238</td><td>248</td><td>243</td><td>277</td></tr>
+        <tr><td><b>Fri</b></td><td>309</td><td>238</td><td>248</td><td>244</td><td>311</td></tr>
+        <tr><td><b>Sat</b></td><td>264</td><td>238</td><td>248</td><td>245</td><td>252</td></tr>
+        <tr><td><b>Sun</b></td><td>229</td><td>238</td><td>248</td><td>247</td><td>238</td></tr>
+        <tr><td><b>MAE (loaves)</b></td><td></td><td><b>29.6</b></td><td><b>31.0</b></td><td><b>29.2</b></td><td><b>7.6</b></td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:18px">
+        <p><b>By hand, seasonal naive:</b> the misses are 2, 11, 4, 13, 2, 12 and 9 loaves, adding to 53. 53 ÷ 7 = <b>7.6</b>. (Tuesday: forecast 205, actual 216, miss 11.)</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Week 5: only the weekly repeater follows the peaks (drift is left off, as it sits near naive)</span></div>
+        <svg class="pic" viewBox="0 0 620 240" role="img" aria-label="Line chart of week 5: actual sales with the seasonal naive forecast close to them, and the flat naive and seven-day average forecasts far from the weekday peaks">
+          <path class="thin" d="M76,200.0H446"/><text class="lab" x="68" y="204.0" text-anchor="end">200</text>
+          <path class="thin" d="M76,125.0H446"/><text class="lab" x="68" y="129.0" text-anchor="end">250</text>
+          <path class="thin" d="M76,50.0H446"/><text class="lab" x="68" y="54.0" text-anchor="end">300</text>
+          <text class="lab" x="76" y="14">loaves sold</text>
+          <polyline class="thin" style="stroke-dasharray:none;stroke-width:2"  points="80.0,143.0 140.0,143.0 200.0,143.0 260.0,143.0 320.0,143.0 380.0,143.0 440.0,143.0"/>
+          <polyline class="thin" style="stroke-dasharray:7 4;stroke-width:2"  points="80.0,128.4 140.0,128.4 200.0,128.4 260.0,128.4 320.0,128.4 380.0,128.4 440.0,128.4"/>
+          <polyline class="acc"  points="80.0,155.0 140.0,192.5 200.0,168.5 260.0,84.5 320.0,33.5 380.0,122.0 440.0,143.0"/>
+          <polyline class="ink"  points="80.0,152.0 140.0,176.0 200.0,174.5 260.0,65.0 320.0,36.5 380.0,104.0 440.0,156.5"/>
+          <circle class="d-ink" cx="80" cy="152.0" r="3.5"/>
+          <text class="lab" x="80" y="222" text-anchor="middle">Mon</text>
+          <circle class="d-ink" cx="140" cy="176.0" r="3.5"/>
+          <text class="lab" x="140" y="222" text-anchor="middle">Tue</text>
+          <circle class="d-ink" cx="200" cy="174.5" r="3.5"/>
+          <text class="lab" x="200" y="222" text-anchor="middle">Wed</text>
+          <circle class="d-ink" cx="260" cy="65.0" r="3.5"/>
+          <text class="lab" x="260" y="222" text-anchor="middle">Thu</text>
+          <circle class="d-ink" cx="320" cy="36.5" r="3.5"/>
+          <text class="lab" x="320" y="222" text-anchor="middle">Fri</text>
+          <circle class="d-ink" cx="380" cy="104.0" r="3.5"/>
+          <text class="lab" x="380" y="222" text-anchor="middle">Sat</text>
+          <circle class="d-ink" cx="440" cy="156.5" r="3.5"/>
+          <text class="lab" x="440" y="222" text-anchor="middle">Sun</text>
+          <path class="ink" d="M470,60H496"/><text class="lab" x="504" y="64">Actual</text>
+          <path class="acc" d="M470,86H496"/><text class="lab" x="504" y="90">Seasonal naive</text>
+          <path class="thin" style="stroke-dasharray:none;stroke-width:2" d="M470,112H496"/><text class="lab" x="504" y="116">Naive</text>
+          <path class="thin" style="stroke-dasharray:7 4;stroke-width:2" d="M470,138H496"/><text class="lab" x="504" y="142">7-day average</text>
+          </svg>
+      </figure>
+      <div class="prose">
+        <p><b>It wins</b> by carrying the weekly pattern. It is not perfect:</p>
+        <ul>
+          <li><b>Copies last week's leftover too,</b> so it cannot beat the unpredictable 5 or so loaves.</li>
+          <li><b>Knows nothing of this week's growth,</b> so it runs low. Actual minus forecast averages +3.3 loaves, a steady lean called <b>bias</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole build in four lines</h2></div>
+      <ol class="chain">
+        <li>Hold back the last week, forecast it from history only, score with MAE.</li>
+        <li>Naive, moving average and drift are nearly flat, so all miss by about 30 loaves.</li>
+        <li>Decomposition shows why: they ignore the weekly pattern, the biggest piece.</li>
+        <li>Seasonal naive copies it and misses by 7.6. That is the bar a model must clear.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="read-nums">How to read the numbers</h3>
+      </div>
+      <div class="read-ex">
+        <div><b>A new model scores 5.9</b><br>5.9 ÷ 7.6 = 0.78, so 22% better than copying last week. Whether that is worth the complexity depends on what a wasted or missed loaf costs.</div>
+        <div><b>A new model scores 8.3</b><br>8.3 ÷ 7.6 = 1.09, about 9% worse than a free baseline. Do not ship it.</div>
+        <div><b>A model claims MAE 1</b><br>The unpredictable leftover is about 5 loaves, so MAE 1 probably means the model has seen the answer.</div>
+      </div>
+      <div class="prose" style="margin-top:22px">
+        <p><b>Leftovers should scatter randomly around zero.</b> A pattern, such as most Fridays positive, means something real is missing (an event, new opening hours).</p>
+        <h3 class="sub" id="which">Which baseline to use</h3>
+        <ul>
+          <li><b>Seasonal naive:</b> a strong repeating pattern and a short horizon, as here. Weak when the copied week was odd (a holiday, a closure), because it copies that too.</li>
+          <li><b>Naive:</b> no pattern or trend, such as a price or a rate. With nothing to repeat, the latest value is the best guess.</li>
+          <li><b>Moving average:</b> a noisy but flat series. It averages away any pattern or trend.</li>
+          <li><b>Drift:</b> a steady trend, no seasonality. Weak when its first or last day is unusual.</li>
+        </ul>
+        <p><b>In practice,</b> run all four and keep the best scorer at your real horizon. If even seasonal naive scores badly, look for missing days or errors first.</p>
+        <p><b>Moving holidays:</b></p>
+        <ul>
+          <li><b>Ramadan and Eid</b> fall about 11 days earlier each year on the Gregorian calendar, so "same date last year" lines up the wrong days.</li>
+          <li><b>They stay in the leftover</b> until modelled (see <a href="fo1-ml-forecasting.html">Forecasting with Machine Learning</a>).</li>
+          <li><b>A yearly pattern</b> needs at least two full years of history.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Show the gain first:</b> an ATM cash planner or contact-centre volume forecast should show how much better it is than "same weekday last week".</li>
+          <li><b>Score holiday weeks separately:</b> ordinary weeks apart from salary-day or Ramadan weeks. Baselines fail on holiday weeks, which is where a model earns its keep.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Choosing a weak baseline</div><p>Against naive (29.6), a model with MAE 15 looks 49% better. Against seasonal naive (7.6) it is about twice as bad. Naive ignores the weekly pattern, so compare with the strongest baseline.</p></li>
+        <li><div class="t">Scoring on days the forecaster has seen</div><p>Forecasts for history look good because the answers are known. Hold back recent days and score only there.</p></li>
+        <li><div class="t">Copying an odd week</div><p>If week 4 held an Eid rush, seasonal naive repeats it into a normal week 5. Check the copied week looks ordinary, or average the same weekday over several weeks.</p></li>
+        <li><div class="t">Over-reading a short history</div><p>Four weeks gives each weekday only four values, so a Friday effect of +55 is an estimate, not a fact.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

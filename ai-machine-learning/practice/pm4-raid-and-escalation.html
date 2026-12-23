@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RAID Logs, Issues and When to Escalate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .pic .bar { fill: var(--accent); fill-opacity: .75; }
+  .pic .bad { fill: var(--bad); fill-opacity: .75; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 9 · Project management</span>
+    <span>Module PM4 · Risk, change and quality</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>PM4.2</span>
+        <span>About 8 minutes</span>
+      </div>
+      <h1>RAID Logs, Issues and When to Escalate</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>One list, and a rule for when to pass a problem up</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>A RAID log is <b>one simple list of the four things most likely to knock a project off course</b>: Risks, Assumptions, Issues and Dependencies. <b>Escalating</b> means taking a problem to someone with the authority to decide, once it is bigger than your own authority.</div>
+        <ul>
+          <li><b>Our case:</b> a bank's customer-service chatbot project, at week 14 of 39.</li>
+          <li><b>Each step</b> fixes what would go wrong without the one before.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Put the four kinds of worry on one page</h2></div>
+      <div class="prose">
+        <p class="lead">Put risks, assumptions, issues and dependencies on one page, with a name against each.</p>
+        <p><b>Why:</b> think of moving house. In four notebooks, nobody sees the whole picture.</p>
+        <ul>
+          <li><b>Risk:</b> the van might be late.</li>
+          <li><b>Assumption:</b> you assume the lift works.</li>
+          <li><b>Issue:</b> the landlord has not handed over the keys.</li>
+          <li><b>Dependency:</b> you cannot unpack until the electrician finishes.</li>
+        </ul>
+        <p>On the chatbot project:</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">RAID: four kinds of entry, on the chatbot project</span></div>
+        <svg class="pic" viewBox="0 0 620 226" role="img" aria-label="Four boxes: Risk, Assumption, Issue and Dependency, each with a definition, a chatbot example and how it is managed">
+          <rect class="card" x="10" y="8" width="295" height="100" rx="8"/><text class="big" x="24" y="32">R  Risk</text><text class="lab" x="24" y="52">Might happen. Has not yet.</text><text class="lab" x="24" y="72">Vendor update may break our build</text><text class="acc-t" x="24" y="94">Managed: score it, respond, watch</text>
+          <rect class="card" x="315" y="8" width="295" height="100" rx="8"/><text class="big" x="329" y="32">A  Assumption</text><text class="lab" x="329" y="52">We believe it is true. Unchecked.</text><text class="lab" x="329" y="72">Consent covers call transcripts</text><text class="acc-t" x="329" y="94">Managed: test it, then confirm</text>
+          <rect class="card" x="10" y="118" width="295" height="100" rx="8"/><text class="big" x="24" y="142">I  Issue</text><text class="lab" x="24" y="162">Has happened. Needs action now.</text><text class="lab" x="24" y="182">Test environment is unavailable</text><text class="acc-t" x="24" y="204">Managed: owner, date, escalate</text>
+          <rect class="card" x="315" y="118" width="295" height="100" rx="8"/><text class="big" x="329" y="142">D  Dependency</text><text class="lab" x="329" y="162">Something we need from others.</text><text class="lab" x="329" y="182">IT security's penetration test</text><text class="acc-t" x="329" y="204">Managed: agree a date, chase it</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p>They are separated because each needs different handling:</p>
+        <ul>
+          <li><strong>Risk vs issue:</strong> a risk is a "might" ("the vendor might release late"). An issue is an "is" ("the vendor has released late"). Prepare for a risk; act now on an issue.</li>
+          <li><strong>Assumption:</strong> something you rely on without proof. If it turns out wrong, it becomes a risk or an issue, so write it down and check it early.</li>
+          <li><strong>Dependency vs risk:</strong> a dependency is certain: you do need the penetration test. Whether it happens on time is the risk. Log the dependency, then the risk that it slips.</li>
+          <li><strong>RAID vs risk register:</strong> the risk register (lesson PM4.1) is one tab of the RAID log.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Make each entry something someone can act on</h2></div>
+      <div class="prose">
+        <p class="lead">Every entry needs an ID, one named owner, a date and a next step.</p>
+        <p><b>Why:</b> vague worries change nothing. A team is not an owner: when everyone is responsible, nobody does it. Four rows at week 14:</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>ID</th><th>Type</th><th>What it says</th><th>Owner</th><th>Next step</th></tr>
+        <tr><td><b>R3</b></td><td>Risk</td><td>Because the vendor releases a new platform version in month 5, our integration may need rework, delaying testing by up to 3 weeks.</td><td>Lead developer</td><td>Get beta access by week 16</td></tr>
+        <tr><td><b>A1</b></td><td>Assumption</td><td>Existing customer consent covers using call transcripts to train the bot.</td><td>Business analyst</td><td>Legal to confirm in writing by week 16</td></tr>
+        <tr><td><b>I4</b></td><td>Issue</td><td>The test environment has been unavailable for 6 working days. Testing is blocked.</td><td>Architect</td><td>IT to give a fix date by Friday</td></tr>
+        <tr><td><b>D2</b></td><td>Dependency</td><td>IT security must run the penetration test in week 28. They need 8 weeks' notice.</td><td>PM (you)</td><td>Send booking by week 20</td></tr>
+      </table></div>
+      <div class="read-ex" style="margin-top:16px">
+        <div><b>An assumption with no "confirm by" date</b><br>If legal says no, the training data is unusable and the plan changes. Checking in week 16 is far cheaper than finding out in week 30.</div>
+        <div><b>A dependency dated "ASAP"</b><br>The other team has agreed to nothing. Replace it with a date they have said yes to.</div>
+              </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Keep the log alive, or it becomes decoration</h2></div>
+      <div class="prose">
+        <p class="lead">A stale log is worse than none, because people trust it. Four habits keep it alive.</p>
+        <ol>
+          <li><strong>One shared place, owned by you.</strong> Items that live in people's heads and emails do not exist.</li>
+          <li><strong>Review it weekly, in 15 minutes.</strong> Go through what is new, overdue or changed.</li>
+          <li><strong>Move items as the facts change.</strong> A risk that happens becomes an issue. A wrong assumption becomes a risk or an issue. A met dependency is closed.</li>
+          <li><strong>Close, do not delete.</strong> Note what happened. The history is your audit trail.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>An issue lands: fix it yourself, or pass it up?</h2></div>
+      <div class="prose">
+        <p class="lead">Compare the issue with your tolerance. Beyond it, escalate.</p>
+        <ul>
+          <li><b>The case:</b> at week 14, I4 hits. The test environment is down, and IT says the fix needs 3 more weeks.</li>
+          <li><b>Effect:</b> testing starts 3 weeks late, so launch moves from week 36 to week 39.</li>
+          <li><b>The question:</b> do you handle this, or tell the sponsor?</li>
+        </ul>
+        <p><b>Without a rule,</b> you either escalate everything and wear out the sponsor, or hide things and surprise them.</p>
+        <ul>
+          <li><b>Tolerance:</b> how far the project may drift from plan before you must ask someone senior.</li>
+          <li><b>Like a company card limit:</b> spend under it and you decide; go over it and you phone the person who set it.</li>
+          <li><b>Who sets it:</b> the level above you, in numbers, usually in the charter. Nobody argues later about what "serious" means.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Escalation ladder with example tolerances</span></div>
+        <svg class="pic" viewBox="0 0 620 222" role="img" aria-label="Three stacked boxes with upward arrows: the PM handles up to one week late or SAR 48,000, the sponsor up to one month or SAR 120,000, and the steering committee anything above that">
+          <rect class="card" x="10" y="8" width="600" height="56" rx="8"/><text class="big" x="24" y="30">Steering committee</text><text class="lab" x="24" y="51">Over 1 month late, over SAR 120,000 extra, or a change to the goal</text>
+          <path class="acc" d="M310,80V68"/><path class="acc" d="M305,73L310,67L315,73"/>
+          <rect class="card" x="10" y="82" width="600" height="56" rx="8"/><text class="big" x="24" y="104">Sponsor (Head of Customer Service)</text><text class="lab" x="24" y="125">Over 1 week late on a milestone, or over SAR 48,000 extra</text>
+          <path class="acc" d="M310,154V142"/><path class="acc" d="M305,147L310,141L315,147"/>
+          <rect class="card" x="10" y="156" width="600" height="56" rx="8"/><text class="big" x="24" y="178">You, the PM</text><text class="lab" x="24" y="199">Up to 1 week late, up to SAR 48,000 (2% of budget): fix it, and log it</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p><b>I4:</b> a 3-week slip against your 1-week tolerance is beyond your authority. You must escalate.</p>
+        <p>Numbers are not the only trigger. Escalate straight away, whatever the size, when:</p>
+        <ul>
+          <li><b>Legal, security or regulatory exposure:</b> such as customer data. These carry consequences the bank cannot leave to a project's own limits.</li>
+          <li><b>Hearing it elsewhere:</b> a stakeholder will hear it elsewhere first, or it could become public.</li>
+          <li><b>Stuck for two weeks:</b> an issue needs authority you do not have.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Escalate so the sponsor can decide in two minutes</h2></div>
+      <div class="prose">
+        <p class="lead">Bring facts, options, your recommendation and a decision date, so the sponsor can decide in two minutes.</p>
+        <p><b>Why:</b> "We have a problem, what should we do?" hands the work to the sponsor, who knows less than you. Here is I4.</p>
+      </div>
+      <div class="read-ex">
+        <div><b>Facts</b><br>The test environment has been down for 6 working days. IT says the fix will take 3 more weeks. Testing would start 3 weeks late and launch moves from week 36 to week 39. That is beyond my one-week tolerance.</div>
+        <div><b>Options</b><br>A) Wait: launch slips 3 weeks, no extra cost. B) Use the vendor's hosted test sandbox with synthetic data: SAR 35,000, launch slips about 1 week. C) Test only the 10 most common question types first: no cost, but 20 others are untested at launch.</div>
+        <div><b>Recommendation</b><br>Option B. It protects the date, and the cost is within my own tolerance. But it needs IT security to approve synthetic test data in the vendor's sandbox, and your backing to ask them for a fast answer.</div>
+        <div><b>Decision needed by</b><br>Thursday, because the vendor's sandbox booking closes on Friday.</div>
+      </div>
+      <div class="prose" style="margin-top:20px">
+        <p>Three habits make it land:</p>
+        <ul>
+          <li><b>Tell the sponsor before the steering committee,</b> never in it. A sponsor who learns in a corridor cannot defend you.</li>
+          <li><b>Call for anything serious,</b> then confirm in writing.</li>
+          <li><b>Report the outcome back.</b></li>
+        </ul>
+        <p><b>Escalating is the process working,</b> not a confession of failure.</p>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in five lines</h2></div>
+      <ol class="chain">
+        <li>Put risks, assumptions, issues and dependencies on one page.</li>
+        <li>Give each entry an ID, one owner, a date and a next step.</li>
+        <li>Review weekly and move items as facts change, so the log stays true.</li>
+        <li>Compare each issue with your tolerance, and escalate when it is beyond it.</li>
+        <li>Escalate with facts, options, a recommendation and a deadline.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">When to use it</h3>
+        <ul>
+          <li><b>Strong at</b> making problems visible early, showing who owns what and recording decisions, because everything sits in one dated place.</li>
+          <li><b>Weak at</b> replacing conversation: a log nobody reads, or updated only before steering meetings, is decoration. A tiny two-week task needs a to-do list, because the upkeep would cost more than the risk.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>The log is evidence.</b> Internal audit and second-line risk teams look for dated entries, named owners and recorded decisions.</li>
+          <li><b>Security incidents and suspected data exposure</b> have their own mandatory route through information security, which comes before project escalation.</li>
+          <li><b>Classic dependencies:</b> IT change windows and release freezes.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">The log that only comes out for audits</div><p>A log updated once a quarter is fiction, because the facts change weekly (Step 3). Five minutes of weekly habit beats a day of catching up.</p></li>
+        <li><div class="t">Escalating late, or with only a problem</div><p>Options shrink as time passes, and a bare problem makes the sponsor design the answer. Bring facts, options and a recommendation, early.</p></li>
+        <li><div class="t">Issues without owners or dates</div><p>"Being looked at" is not a status. With no named person and no date, nothing triggers action and the issue silently grows.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

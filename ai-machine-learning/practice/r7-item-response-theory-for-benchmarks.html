@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smarter Benchmarks: Item Response Theory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .miss { stroke: var(--bad); stroke-width: 2.4; fill: none; }
+  .pic .band { fill: var(--accent); fill-opacity: .14; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); } .pic .d-bad { fill: var(--bad); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 10 · Research frontier</span>
+    <span>Module R4 · Theory and evaluation</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>R4.4</span>
+        <span>About 5 minutes</span>
+      </div>
+      <h1>Smarter Benchmarks: Item Response Theory</h1>
+    </header>
+
+        <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Weigh the questions, not just count them</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Item response theory (IRT) gives every question a <b>difficulty</b> and a <b>sharpness</b>, and every model an <b>ability</b>, so you can see which questions really tell models apart.</div>
+        <ul>
+          <li><b>Our example:</b> four models, A to D, answering six questions, in five steps.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>The problem with a plain average</h2></div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Model</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Q5</th><th>Q6</th><th>Score (of 6)</th></tr>
+        <tr><td>A (weakest)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>2</td></tr>
+        <tr><td>B</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>3</td></tr>
+        <tr><td>C</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>3</td></tr>
+        <tr><td>D (strongest)</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>4</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <p class="lead">A plain average counts every question equally, hiding the bad ones.</p>
+        <p>In the table, 1 is a correct answer. So:</p>
+        <ul>
+          <li><b>Q1 and Q5</b> give every model the same result: they add nothing.</li>
+          <li><b>Q6's key is wrong</b>: weak models "pass", strong ones fail.</li>
+          <li><b>B and C tie on 3</b>, but B's third mark came from broken Q6, while C passed the harder Q3.</li>
+        </ul>
+        <p class="next">The fix: look at each question's own pattern.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Give each question a difficulty</h2></div>
+      <div class="prose">
+        <p class="lead">Difficulty is the ability at which a model has a 50% chance of passing.</p>
+        <ul>
+          <li><b>Pattern:</b> Q2 is passed by B, C and D; Q3 by C and D; Q4 only by D. Each is harder than the last.</li>
+          <li><b>S-shape:</b> chance of a correct answer against ability. Weak models rarely pass, strong ones nearly always do.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Question Q3: chance of passing, by model ability</span></div>
+        <svg class="pic" viewBox="0 0 560 240" role="img" aria-label="An S-shaped curve for question Q3: weak models A and B rarely pass, models C and D pass, and the difficulty of minus 0.2 is where the chance of passing is 50 percent">
+          <path class="ink" d="M50,10V180H540"/>
+          <path class="thin" d="M50,102.5H282.8V180"/>
+          <path class="acc" d="M50.0,179.8L62.3,179.8L74.5,179.7L86.8,179.5L99.0,179.3L111.2,179.0L123.5,178.6L135.8,178.0L148.0,177.1L160.2,175.9L172.5,174.2L184.8,171.8L197.0,168.5L209.2,164.0L221.5,158.0L233.8,150.3L246.0,140.7L258.2,129.3L270.5,116.3L282.8,102.5L295.0,88.7L307.2,75.7L319.5,64.3L331.8,54.7L344.0,47.0L356.2,41.0L368.5,36.5L380.8,33.2L393.0,30.8L405.2,29.1L417.5,27.9L429.8,27.0L442.0,26.4L454.2,26.0L466.5,25.7L478.8,25.5L491.0,25.3L503.2,25.2L515.5,25.2L527.8,25.1L540.0,25.1"/>
+          <circle class="d-ink" cx="123.5" cy="178.6" r="5"/><circle class="d-ink" cx="227.6" cy="154.4" r="5"/><circle class="d-ink" cx="344.0" cy="47.0" r="5"/><circle class="d-ink" cx="460.4" cy="25.8" r="5"/>
+          <circle class="d-acc" cx="282.8" cy="102.5" r="6"/>
+          <text class="mut" x="44" y="29" text-anchor="end">100%</text><text class="mut" x="44" y="106" text-anchor="end">50%</text><text class="mut" x="44" y="184" text-anchor="end">0%</text>
+          <text class="lab" x="123.5" y="198" text-anchor="middle">A</text><text class="lab" x="227.6" y="198" text-anchor="middle">B</text><text class="lab" x="344.0" y="198" text-anchor="middle">C</text><text class="lab" x="460.4" y="198" text-anchor="middle">D</text>
+          <text class="acc-t" x="294.8" y="124.5">difficulty of Q3 = −0.2</text>
+          <text class="mut" x="50" y="216">weak</text><text class="mut" x="540" y="216" text-anchor="end">strong</text>
+          <text class="lab" x="295" y="234" text-anchor="middle">model ability (dots: A to D)</text>
+          <text class="mut" x="60" y="20">chance of a correct answer</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>One scale:</b> ability and difficulty share it, so a model compares directly with a question. Only gaps matter, as with Elo ratings.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Add sharpness: how cleanly it separates</h2></div>
+      <div class="prose">
+        <p class="lead">Discrimination is how steeply the curve rises: how cleanly it separates models.</p>
+        <ul>
+          <li><b>Why:</b> two questions can share a difficulty and still differ.</li>
+          <li><b>Sharp:</b> on Q3, a model one unit above passes 86% of the time, one unit below 14%.</li>
+          <li><b>Sloppy:</b> perhaps 60% against 40%.</li>
+          <li><b>Flat curve:</b> a coin flip.</li>
+          <li><b>Downward curve,</b> as on Q6: stronger models do worse, because they give the true answer and the wrong key marks it wrong.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Fit the numbers, then inspect the questions</h2></div>
+      <div class="prose">
+        <p class="lead">Fit the numbers on 100+ varied models, then inspect each question.</p>
+        <ul>
+          <li><b>Why:</b> four models are too few: each curve would wobble.</li>
+          <li><b>How:</b> software picks the numbers that make the grid most likely. Illustrative values:</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Question</th><th>Difficulty</th><th>Discrimination</th><th>Verdict</th></tr>
+        <tr><td>Q1</td><td>−4.0</td><td>1.0</td><td>Too easy</td></tr>
+        <tr><td>Q2</td><td>−1.5</td><td>1.5</td><td>Good</td></tr>
+        <tr><td>Q3</td><td>−0.2</td><td>1.8</td><td>Good</td></tr>
+        <tr><td>Q4</td><td>1.0</td><td>1.6</td><td>Good</td></tr>
+        <tr><td>Q5</td><td>4.5</td><td>1.0</td><td>Too hard</td></tr>
+        <tr><td>Q6</td><td>0.0</td><td>−1.5</td><td>Wrong key</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Discrimination:</b> near 0 is useless, 1 to 2 is healthy, negative means a wrong key, ambiguity or a leak.</li>
+          <li><b>Difficulty far from your models</b> (Q1, Q5) is useless. The pass chance changes fastest near the difficulty; far away every model gets the same result.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Three questions, three verdicts</span></div>
+        <svg class="pic" viewBox="0 0 600 200" role="img" aria-label="Three small curves of chance of passing against model ability: Q3 rises steeply, Q1 is already near 100 percent for every model, and Q6 falls as ability rises">
+          <path class="ink" d="M20,20V150H190"/><path class="acc" d="M20.0,149.9L24.3,149.8L28.5,149.7L32.8,149.6L37.0,149.5L41.2,149.2L45.5,148.9L49.8,148.4L54.0,147.8L58.2,146.8L62.5,145.5L66.8,143.6L71.0,141.1L75.2,137.6L79.5,133.0L83.8,127.0L88.0,119.6L92.2,110.7L96.5,100.7L100.8,90.0L105.0,79.3L109.2,69.3L113.5,60.4L117.7,53.0L122.0,47.0L126.2,42.4L130.5,38.9L134.8,36.4L139.0,34.5L143.2,33.2L147.5,32.2L151.8,31.6L156.0,31.1L160.2,30.8L164.5,30.5L168.8,30.4L173.0,30.3L177.2,30.2L181.5,30.1L185.8,30.1L190.0,30.1"/><text class="lab" x="20" y="14" style="font-weight:600">Q3: a good item</text><text class="mut" x="20" y="172">weak fail, strong pass:</text><text class="mut" x="20" y="188">separates models</text>
+          <path class="ink" d="M220,20V150H390"/><path class="acc" d="M220.0,90.0L224.2,84.0L228.5,78.2L232.8,72.5L237.0,67.2L241.2,62.3L245.5,57.8L249.8,53.7L254.0,50.2L258.2,47.0L262.5,44.3L266.8,42.0L271.0,40.0L275.2,38.3L279.5,36.9L283.8,35.7L288.0,34.7L292.2,33.9L296.5,33.2L300.8,32.6L305.0,32.2L309.2,31.8L313.5,31.5L317.8,31.2L322.0,31.0L326.2,30.8L330.5,30.7L334.8,30.5L339.0,30.4L343.2,30.4L347.5,30.3L351.8,30.2L356.0,30.2L360.2,30.2L364.5,30.1L368.8,30.1L373.0,30.1L377.2,30.1L381.5,30.1L385.8,30.0L390.0,30.0"/><text class="lab" x="220" y="14" style="font-weight:600">Q1: too easy</text><text class="mut" x="220" y="172">all pass: tells us nothing</text><text class="mut" x="220" y="188"></text>
+          <path class="ink" d="M420,20V150H590"/><path class="miss" d="M420.0,30.3L424.2,30.4L428.5,30.5L432.8,30.7L437.0,31.0L441.2,31.3L445.5,31.8L449.8,32.4L454.0,33.2L458.2,34.3L462.5,35.7L466.8,37.6L471.0,40.0L475.2,43.1L479.5,47.0L483.8,51.9L488.0,57.8L492.2,64.7L496.5,72.5L500.8,81.1L505.0,90.0L509.2,98.9L513.5,107.5L517.8,115.3L522.0,122.2L526.2,128.1L530.5,133.0L534.8,136.9L539.0,140.0L543.2,142.4L547.5,144.3L551.8,145.7L556.0,146.8L560.2,147.6L564.5,148.2L568.8,148.7L573.0,149.0L577.2,149.3L581.5,149.5L585.8,149.6L590.0,149.7"/><text class="lab" x="420" y="14" style="font-weight:600">Q6: wrong key</text><text class="mut" x="420" y="172">strong models do worse:</text><text class="mut" x="420" y="188">check the key</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Score the models on ability</h2></div>
+      <div class="prose">
+        <p class="lead">With curves fixed, each model gets the ability that makes its row most likely.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Model</th><th>Score (of 6)</th><th>Ability</th></tr>
+        <tr><td>A</td><td>2</td><td>−2.8</td></tr>
+        <tr><td>B</td><td>3</td><td>−1.1</td></tr>
+        <tr><td>C</td><td>3</td><td>0.8</td></tr>
+        <tr><td>D</td><td>4</td><td>2.7</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>B and C tie on score</b> but are 1.9 apart on ability.</li>
+          <li><b>Why:</b> C passed the sharp, harder Q3. B's extra pass came on reversed Q6, pointing to a weaker model.</li>
+          <li><b>No absolute anchor:</b> compare only models fitted together.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula for one curve</summary><div class="ans">
+          <p>Chance of a correct answer = 1 ÷ (1 + e<sup>−a × (ability − b)</sup>), where <b>b</b> is the difficulty and <b>a</b> the discrimination. At ability = b the chance is 50%. A larger a makes the curve steeper. Check Q3: ability −1.2 gives 14%, and ability 0.8 gives 86%.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole build in five lines</h2></div>
+      <ol class="chain">
+        <li>An average counts dead and broken questions like good ones.</li>
+        <li>Each question gets an S-curve; <b>difficulty</b> is the ability that passes it half the time.</li>
+        <li><b>Discrimination</b> is the steepness: flat is useless, negative is a wrong key.</li>
+        <li>Fit on 100+ models, inspect every question, then score models on <b>ability</b>.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="use">What it is used for</h3>
+        <ul>
+          <li><b>Audit.</b> Flag questions with near-zero or negative discrimination, or that all or none pass. Hand-checking the twenty worst typically finds real key errors.</li>
+          <li><b>Shrink.</b> Keep sharp questions spread across your models' difficulty range, since only those separate them. tinyBenchmarks and metabench (2024) report that a few hundred items recover popular benchmarks' rankings closely.</li>
+          <li><b>Limits.</b> Small or very similar panels give each curve too little data. <b>Rasch</b> fixes every question's sharpness, so it cannot spot reversed ones. Usable today for audits.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Audit an internal evaluation set before trusting it.</b> A few broken questions distort every comparison.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Trusting a single average</div><p>Easy, impossible and mis-keyed questions all feed it (Step 1), so a tie or gap may mean nothing.</p></li>
+        <li><div class="t">Choosing and testing the short test on the same models</div><p>The choice is tuned to that panel's noise, so the ranking looks better than it is. Check on a different panel.</p></li>
+        </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

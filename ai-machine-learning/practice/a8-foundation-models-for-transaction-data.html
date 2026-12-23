@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foundation Models for Transaction Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .pic .cardacc { fill: var(--accent); fill-opacity: .14; stroke: var(--accent); }
+  .pic .d-acc { fill: var(--accent); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 6 · AI in banking</span>
+    <span>Module B4 · Payments and new data</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>B4.3</span>
+        <span>About 6 minutes</span>
+      </div>
+      <h1>Foundation Models for Transaction Data</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Learn normal behaviour once, reuse it everywhere</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>A transaction foundation model <b>reads millions of customers' unlabelled transaction histories to learn what normal behaviour looks like</b>, then hands each customer a summary (a list of numbers) that other models can reuse.</div>
+        <ul>
+          <li><b>Like a language model</b> guessing the next word: every card swipe is a "word", a customer's year a "sentence".</li>
+          <li><b>Our case:</b> Layla, salary on the 25th, groceries on Fridays. Six steps.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Turn each transaction into tokens</h2></div>
+      <div class="prose">
+        <p class="lead">A model reads tokens, not statements, so write each transaction as a few tokens.</p>
+        <p>Two ways to do it:</p>
+        <ul>
+          <li><b>As text</b> ("AED 212.40, Carrefour, Dubai, 14:05"): about 15 tokens.</li>
+          <li><b>As a fixed vocabulary</b>: one token each for merchant category, amount bucket, time gap and country: about 4 tokens.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Layla's transaction</th><th>Four tokens</th></tr>
+        <tr><td>Salary credit, AED 12,000</td><td>SALARY · 12,000 · +30 days · UAE</td></tr>
+        <tr><td>Groceries, AED 212.40</td><td>GROCERY · 210 · +3 days · UAE</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>8 tokens instead of about 30,</b> so the model sees a longer history.</li>
+          <li><b>The price is rounding:</b> AED 212.40 becomes "210".</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Learn by guessing the next token</h2></div>
+      <div class="prose">
+        <p class="lead">The task is free: show the model Layla's history and ask for the next transaction.</p>
+        <p><b>Why:</b> the model needs a task, and the history supplies its own answers.</p>
+        <ul>
+          <li><b>Example:</b> after two Friday grocery shops, the right guess is a third.</li>
+          <li><b>Self-supervised learning:</b> no fraud label is needed.</li>
+          <li><b>To guess well,</b> the model must learn Layla's habits. Attention lets today's purchase link back to a pattern from three months ago.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Keep the summary: the embedding</h2></div>
+      <div class="prose">
+        <p class="lead">Run Layla's history through the trained model and keep its summary, a short list of numbers: the <b>embedding</b>, the reusable part.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">From transaction history to a reusable summary</span></div>
+        <svg class="pic" viewBox="0 0 620 200" role="img" aria-label="Layla's transaction history flows into a pretrained model, which outputs an embedding that feeds fraud, credit and offers models">
+          <rect class="card" x="10" y="60" width="130" height="80" rx="8"/>
+          <text class="big" x="24" y="86">History</text>
+          <text class="lab" x="24" y="106">groceries, Fri</text><text class="lab" x="24" y="124">salary, 25th</text>
+          <path class="ink" d="M140,100H176M168,94l8,6l-8,6"/>
+          <rect class="cardacc" x="176" y="50" width="150" height="100" rx="8"/>
+          <text class="big" x="190" y="86">Pretrained</text><text class="big" x="190" y="106">model</text>
+          <text class="lab" x="190" y="128">guesses next item</text>
+          <path class="ink" d="M326,100H366M358,94l8,6l-8,6"/>
+          <rect class="card" x="366" y="68" width="120" height="64" rx="8"/>
+          <text class="big" x="378" y="96">Embedding</text><text class="lab" x="378" y="116">0.2 −1.1 0.7 …</text>
+          <path class="thin" d="M486,100L528,40M486,100L528,100M486,100L528,160"/>
+          <rect class="card" x="528" y="24" width="82" height="32" rx="6"/><text class="lab" x="540" y="45">Fraud</text>
+          <rect class="card" x="528" y="84" width="82" height="32" rx="6"/><text class="lab" x="540" y="105">Credit</text>
+          <rect class="card" x="528" y="144" width="82" height="32" rx="6"/><text class="lab" x="540" y="165">Offers</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Captures timing and order,</b> because it is learned from the sequence. Hand-built features (average spend, number of transfers) miss these.</li>
+          <li><b>One embedding, many tasks:</b> no fraud label shaped it, so it can serve fraud, credit and offers. A normal fraud model serves only its one task.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Put it to work on a real task</h2></div>
+      <div class="prose">
+        <p class="lead">An embedding is not a fraud score. Use it in one of two ways.</p>
+        <ul>
+          <li><b>Frozen embedding:</b> add the vector as extra columns beside your existing features in a gradient-boosted model. Safest, because the foundation model is untouched.</li>
+          <li><b>Fine-tuning:</b> attach a small output layer for one task and train everything. It needs more labels and a team to run it, because every weight is adjusted.</li>
+        </ul>
+        <p>Take 200 confirmed fraud cases and 200 raw columns:</p>
+      </div>
+      <div class="read-ex" style="margin-top:16px">
+        <div><b>200 cases</b><br>Like learning a language from 200 sentences. The embedding already knows which behaviours matter, so it usually helps a lot.</div>
+        <div><b>Tens of thousands of cases</b><br>The raw model can learn precisely, so what the embedding threw away becomes the limit. The gain is often modest.</div>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Test it, because a good guesser may not catch fraud</h2></div>
+      <div class="prose">
+        <p class="lead">Test the embedding on fraud itself, against your best production model, on a later period than it was trained on.</p>
+        <p><b>Why:</b> Step 2 proved only that the model predicts habits.</p>
+        <ul>
+          <li><b>AUC:</b> the chance that a random fraud case scores higher than a random genuine one.</li>
+          <li><b>Reading it:</b> 0.5 is a coin flip, 0.9 is strong.</li>
+          <li><b>Nubank</b> reports a 1.25% relative AUC gain over a strong LightGBM baseline (its own figure): about one AUC point, small but large across 100 million customers.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step6">
+      <div class="part-head"><span class="num">Step 6</span><h2>Sharing the data: the synthetic trap</h2></div>
+      <div class="prose">
+        <p class="lead">Synthetic data is not anonymous, because a model that fits well can memorise real people.</p>
+        <p><b>Why:</b> vendors and test teams want realistic histories, and real ones cannot be handed out.</p>
+        <ul>
+          <li><b>The tempting fix</b> is <b>synthetic data</b>: made-up rows sampled from a model fitted to real customers.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">A memorising generator leaks its training customers</span></div>
+        <svg class="pic" viewBox="0 0 620 190" role="img" aria-label="Real customers on the left; synthetic rows on the right sit almost on top of them, so an attacker can tell who was in the training data">
+          <rect class="card" x="20" y="14" width="270" height="130" rx="8"/>
+          <text class="big" x="34" y="36">Real training customers</text>
+          <circle class="d-acc" cx="70" cy="80" r="6"/><circle class="d-acc" cx="120" cy="104" r="6"/><circle class="d-acc" cx="170" cy="70" r="6"/><circle class="d-acc" cx="220" cy="110" r="6"/><circle class="d-acc" cx="250" cy="76" r="6"/>
+          <rect class="card" x="330" y="14" width="270" height="130" rx="8"/>
+          <text class="big" x="344" y="36">Synthetic rows</text>
+          <circle class="d-acc" cx="374" cy="77" r="6" fill-opacity=".35"/><circle class="d-acc" cx="419" cy="106" r="6" fill-opacity=".35"/><circle class="d-acc" cx="475" cy="73" r="6" fill-opacity=".35"/><circle class="d-acc" cx="520" cy="107" r="6" fill-opacity=".35"/><circle class="d-acc" cx="553" cy="78" r="6" fill-opacity=".35"/>
+          <text class="bad-t" x="130" y="172">Almost the same positions: copies, not new people</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p>Memorising enables three attacks:</p>
+        <ul>
+          <li><b>Membership inference:</b> was this person in the training data? That alone reveals they were a customer.</li>
+          <li><b>Attribute inference:</b> the attacker knows some fields and guesses a sensitive one, such as an arrears flag.</li>
+          <li><b>Outlier reconstruction:</b> a unique customer has no neighbours to hide among, so the copy is almost verbatim.</li>
+        </ul>
+        <p>Defences and limits:</p>
+        <ul>
+          <li><b>Utility and privacy trade off:</b> keeping rare, valuable patterns also keeps the individuals behind them.</li>
+          <li><b>Simple filters leak too:</b> dropping rows near a real record leaves a hole where that customer stood.</li>
+          <li><b>Differential privacy</b> is the only formal guarantee, because it bounds what an attacker can learn about one record. The cost is lower fidelity on small groups.</li>
+          <li><b>Personal data in the Gulf?</b> It depends on whether people can be re-identified. Ask your data protection officer.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole build in five lines</h2></div>
+      <ol class="chain">
+        <li>Write each transaction as a few tokens.</li>
+        <li>Pretrain by guessing the next token; the history supplies the answer.</li>
+        <li>Keep each customer's summary vector: the embedding.</li>
+        <li>Reuse it as extra columns or by fine-tuning, and test it on fraud itself.</li>
+        <li>Treat synthetic data as non-anonymous until attack testing says otherwise.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">When to use it</h3>
+        <ul>
+          <li><b>Use it</b> when labels are scarce, because pretraining needs none, or when several products can share one embedding.</li>
+          <li><b>Look elsewhere</b> when labels are plentiful (Step 4), or when you must explain decisions: the numbers are learned, not named, so none of them means "groceries on Fridays".</li>
+          <li><b>Watch for proxies.</b> Because it learns from behaviour, merchants and timing (prayer-time patterns, remittance corridors) can encode nationality or religion, so a credit model can discriminate with no protected column. Test outputs for disparity.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>One shared embedding</b> is both the biggest opportunity and the biggest single point of failure, because a flaw or bias reaches every product.</li>
+          <li><b>So:</b> validate it on its own and give it an owner.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Weak baseline</div><p>"Beats logistic regression by 8 points" means little if a tuned boosted model closes most of that gap. Compare with the best production model.</p></li>
+        <li><div class="t">Pretraining on the future</div><p>History past the decision date contains the answer. Use history up to decision time only.</p></li>
+        <li><div class="t">Same customer in training and test</div><p>The model may have memorised customers, which flatters the score. Split by time, as in deployment.</p></li>
+        <li><div class="t">"Synthetic, so it's anonymous"</div><p>Ask for a membership-inference test that includes the rarest customers; averages hide the exposed few.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

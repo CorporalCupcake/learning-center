@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Queues and Staffing: How Many People Do You Need?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .miss { stroke: var(--bad); stroke-width: 2.4; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 3 · Forecasting and optimisation</span>
+    <span>Module FO2 · Optimisation and decisions</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>FO2.4</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>Queues and Staffing: How Many People Do You Need?</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Waiting grows faster than busyness</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Queueing theory is the maths of waiting lines: from <b>how often people arrive and how long each one takes to serve</b>, it tells you how long they wait and how many staff keep that wait acceptable.</div>
+        <ul>
+          <li><b>Our case:</b> the bakery chain's central kitchen, whose phone line takes celebration-cake and catering orders.</li>
+          <li><b>The forecast:</b> at 10:00 on a Thursday, <b>60 calls an hour</b>, each taking <b>4 minutes</b>.</li>
+          <li><b>The question:</b> how many people should answer? Five steps.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Measure the work: the load</h2></div>
+      <div class="prose">
+        <p class="lead">The load is the work to be done: arrivals times service time.</p>
+        <ul>
+          <li><b>The sum:</b> 60 calls × 4 minutes = 240 minutes of talking per hour, which is 4 hours of work.</li>
+          <li><b>Load of 4 Erlangs:</b> the work of four people who never stop.</li>
+          <li><b>Utilisation</b> is the share of time staff are busy (arrivals × service time ÷ staff). Four staff supply exactly 240 minutes an hour, so it would be 100%. The tempting answer is "four people".</li>
+                  </ul>
+        <p class="next">This compares averages only. Real calls do not arrive neatly every minute, and that ruins the answer.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>The problem: random arrivals make waiting explode</h2></div>
+      <div class="prose">
+        <p class="lead">Calls arrive in clumps, so even a line that is busy "on average" builds queues.</p>
+        <ul>
+          <li><b>Clumps:</b> three calls in one minute, then none for five. While a clump is being served, later callers wait.</li>
+          <li><b>Idle time is lost:</b> in a quiet spell staff sit idle, and that time cannot be stored for the next clump.</li>
+        </ul>
+        <p>The simplest case shows how fast. Take <b>one person</b> on the line, with random arrivals. The average wait is the service time × utilisation ÷ (1 − utilisation).</p>
+        <ul>
+          <li>12 calls an hour: 12 × 4 = 48 minutes of work, so 80% busy. Wait: 4 × 0.8 ÷ 0.2 = <b>16 minutes</b>.</li>
+          <li>13.5 calls an hour (12.5% more): 90% busy. Wait: 4 × 0.9 ÷ 0.1 = <b>36 minutes</b>, more than double.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Average wait, in multiples of one call's length, as staff get busier</span></div>
+        <svg class="pic" viewBox="0 0 620 250" role="img" aria-label="A curve of average wait against utilisation, flat until about 70 percent and then rising steeply: 1 times the call length at 50 percent, 4 times at 80, 9 times at 90, 19 times at 95">
+          <path class="ink" d="M60,30V200H580"/>
+          <path class="thin" d="M580,30V200"/>
+          <path class="acc" d="M60,200L164,197.9L268,194.3L320,191.5L372,187.3L424,180.2L476,166L502,151.8L528,123.5L543.6,87L548.8,66.8L554,38.5"/>
+          <circle class="d-acc" cx="320" cy="191.5" r="4"/><circle class="d-acc" cx="476" cy="166" r="4"/><circle class="d-acc" cx="528" cy="123.5" r="4"/><circle class="d-acc" cx="554" cy="38.5" r="4"/>
+          <text class="lab" x="320" y="176" text-anchor="middle">50%: 1×</text>
+          <text class="lab" x="464" y="158" text-anchor="end">80%: 4×</text>
+          <text class="lab" x="516" y="127" text-anchor="end">90%: 9×</text>
+          <text class="lab" x="540" y="44" text-anchor="end">95%: 19×</text>
+          <text class="lab" x="574" y="24" text-anchor="end">100%: never clears</text>
+          <text class="lab" x="60" y="217" text-anchor="middle">0%</text><text class="lab" x="320" y="217" text-anchor="middle">50%</text><text class="lab" x="580" y="217" text-anchor="middle">100%</text>
+          <text class="lab" x="320" y="241" text-anchor="middle">utilisation: how busy the staff are</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Near 100%</b> there is no idle time left to absorb a clump, so the queue never clears.</li>
+          <li><b>That settles Step 1:</b> <b>four staff for a load of four is wrong</b>.</li>
+        </ul>
+        <p class="next">The fix is spare capacity, and the next step says exactly how much.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>The fix: Erlang C finds the smallest team that meets a target</h2></div>
+      <div class="prose">
+        <p class="lead"><b>Erlang C</b> finds the smallest team that meets a service target.</p>
+        <ul>
+          <li><b>Target:</b> a common one is "answer <b>80% of calls within 20 seconds</b>", written 80/20.</li>
+          <li><b>Erlang C:</b> the formula that, for a load and a team size, gives the share of callers who wait.</li>
+          <li><b>Method:</b> try 5, 6, 7 staff for our load of 4 and take the smallest team that meets the target.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Staff on phones</th><th>Utilisation</th><th>Callers who wait</th><th>Answered in 20 s</th><th>Average wait</th></tr>
+        <tr><td>4</td><td>100%</td><td colspan="3">the queue grows without end</td></tr>
+        <tr><td>5</td><td>80.0%</td><td>55.4%</td><td>49.0%</td><td>133 s</td></tr>
+        <tr><td>6</td><td>66.7%</td><td>28.5%</td><td>75.9%</td><td>34 s</td></tr>
+        <tr><td><b>7</b></td><td><b>57.1%</b></td><td><b>13.5%</b></td><td><b>89.5%</b></td><td><b>11 s</b></td></tr>
+        <tr><td>8</td><td>50.0%</td><td>5.9%</td><td>95.8%</td><td>3.5 s</td></tr>
+        <tr><td>9</td><td>44.4%</td><td>2.4%</td><td>98.4%</td><td>1 s</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Seven is the answer.</b> Six misses the target by four points (75.9% against 80%).</li>
+          <li><b>Eight</b> buys six more points for another salary, so returns shrink quickly.</li>
+          <li><b>Seven at 57% busy beat five at 80% busy,</b> because idle time absorbs clumps (Step 2). The spare capacity is the product you are buying.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+          <p>Let <b>a</b> be the load in Erlangs and <b>N</b> the staff. The chance a caller has to wait is C(N, a), the Erlang C formula, which compares the weight of "all N busy" with every other state. Then:</p>
+          <p><b>Answered within T seconds</b> = 1 − C × e<sup>−(N − a) × T ÷ handling time</sup></p>
+          <p>For N = 7: C = 0.135 and (7 − 4) × 20 ÷ 240 = 0.25, so 1 − 0.135 × e<sup>−0.25</sup> = 0.895. In words: the more spare staff (N − a), the faster the chance of a long wait dies away.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>The next problem: demand changes, and not everyone is on the phones</h2></div>
+      <div class="prose">
+        <p class="lead">Run Erlang C for <b>each half-hour</b>, then add shrinkage to get the number to schedule.</p>
+        <p><b>Why:</b> Step 3 sized one half-hour, 10:00. But calls change through the morning, so a single daily average would hide the 10:00 peak.</p>
+        <ul>
+          <li><b>Each half-hour:</b> use that half-hour's forecast (<a href="fo1-forecasting-in-practice.html">FO1.6</a>).</li>
+          <li><b>Shrinkage:</b> paid staff are not all on the phones, because of breaks, training and absence.</li>
+          <li><b>The sum:</b> with 20% shrinkage only 0.8 of each person is available, so schedule needed ÷ 0.8. For 10:00: 7 ÷ 0.8 = 8.75, rounded up to 9.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Half-hour</th><th>Forecast calls</th><th>Load (Erlangs)</th><th>On the phones</th><th>To schedule (÷ 0.8)</th></tr>
+        <tr><td>09:00</td><td>12</td><td>1.6</td><td>4</td><td>5</td></tr>
+        <tr><td>09:30</td><td>20</td><td>2.7</td><td>5</td><td>7</td></tr>
+        <tr><td>10:00</td><td>30</td><td>4.0</td><td>7</td><td>9</td></tr>
+        <tr><td>10:30</td><td>30</td><td>4.0</td><td>7</td><td>9</td></tr>
+        <tr><td>11:00</td><td>22</td><td>2.9</td><td>5</td><td>7</td></tr>
+        <tr><td>11:30</td><td>15</td><td>2.0</td><td>4</td><td>5</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Load</b> here is calls × 240 s ÷ 1,800 s.</li>
+          <li><b>Last column:</b> the requirement a roster must cover in every half-hour. Building shifts to meet it at least cost is the job of <a href="fo2-integer-programming-scheduling.html">FO2.3</a>.</li>
+          <li><b>Everything rests on the forecast.</b> If 10:00 is really 10% busier (66 calls an hour), 7 staff still give 84.0%, but 6 would have fallen to 65.7%. A little margin is cheaper than a bad hour.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Queues with no target: Little's law</h2></div>
+      <div class="prose">
+        <p class="lead"><b>Little's law:</b> in any stable system, <b>the average number inside equals the arrival rate times the average time each spends inside</b>.</p>
+        <p><b>Why:</b> Erlang C needs a service-level target and a pool of callers answered at once. Many queues have neither.</p>
+        <ul>
+          <li><b>Examples:</b> cake orders waiting in the kitchen, or loan applications waiting in a back office. You only want to know how long things stay in the system.</li>
+          <li><b>It holds</b> whatever the pattern of arrivals or service.</li>
+        </ul>
+        <ul>
+          <li>30 cake orders arrive a day and 60 are open on average, so each takes 60 ÷ 30 = <b>2 days</b> from order to collection.</li>
+          <li>In a loan back office, 120 applications are open and 30 are completed a day, so each takes about 4 days.</li>
+        </ul>
+        <ul>
+          <li><b>Count two things</b> and you get the third.</li>
+          <li><b>Limit:</b> the law relates averages only, so it cannot say how many people wait longer than 20 seconds. For that you need Erlang C.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in five lines</h2></div>
+      <ol class="chain">
+        <li>Load = arrivals × service time: the work, in Erlangs (4).</li>
+        <li>Staff must exceed the load, because random clumps make waiting explode near 100% busy.</li>
+        <li>Erlang C turns a target such as 80/20 into the smallest team: 7.</li>
+        <li>Repeat per half-hour, then divide by (1 − shrinkage) to get who to roster.</li>
+        <li>For queues with no target, Little's law links the number inside, the arrival rate and the time inside.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="numbers">How to read the numbers</h3>
+        <ul>
+          <li><b>Load of 4.0 Erlangs</b> is a minimum, never a staffing level, because at exactly that staffing the queue never clears (Step 2).</li>
+          <li><b>57% utilisation</b> is not waste. That idle time is what absorbs clumps of calls and buys the 80/20 target.</li>
+          <li><b>89.5% answered within 20 seconds</b> means about 10 callers in 100 wait longer. Those wait about 80 seconds on average (240 s ÷ (7 − 4)).</li>
+          <li><b>Average wait of 11 seconds</b> looks fine, but it averages the 86 who wait nothing with the 14 who wait about 80 seconds. Read the service level, not the average.</li>
+        </ul>
+        <h3 class="sub" id="when">When to use it</h3>
+        <ul>
+          <li><b>Use Erlang C</b> for one pool of similar staff with steady demand in each half-hour. It turns "we feel short-staffed" into a target, a load and a number, and runs in a spreadsheet.</li>
+          <li><b>Big pools can run hotter.</b> A load of 1.6 needs 4 staff (40% busy), 4 needs 7 (57%), 16 needs 20 (80%), 40 needs 46 (87%).</li>
+          <li><b>Why:</b> with more people, spare staff cover each other's clumps. One shared phone line needs fewer people than six shops each answering their own.</li>
+          <li><b>It assumes every caller waits for ever.</b> The formula has no hang-ups, so when callers give up it misjudges both waits and lost calls.</li>
+          <li><b>Erlang A</b> adds a patience measure, but you need data on how long callers wait before leaving.</li>
+          <li><b>It assumes random arrivals and identical staff.</b> A text campaign that makes calls arrive together breaks the first; mixed skills break the second. Use a <a href="fo2-simulation-monte-carlo.html">simulation</a> there.</li>
+          <li><b>It treats each half-hour separately.</b> A queue left at 10:30 spills into 11:00, which the separate calculations ignore. Callers who give up and redial also raise the real load above the forecast.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Contact-centre staffing:</b> this is the standard method.</li>
+          <li><b>Branch counters:</b> the same logic sizes them on salary days.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Staffing to the average</div><p>Four people for a 4-Erlang load means 100% busy and, because of random clumps, a queue that never clears. Add the margin Erlang C calculates.</p></li>
+        <li><div class="t">Forgetting shrinkage</div><p>Seven needed on the phones is not seven on the roster. Breaks, training and absence take people off the line, so it runs short even when the roster looks full.</p></li>
+        <li><div class="t">Planning by the day or hour</div><p>Demand changes within the day, and a daily average hides the 10:00 peak. Run the calculation for each half-hour.</p></li>
+        <li><div class="t">Ignoring who gave up</div><p>Callers who hang up are not "answered in 20 seconds", so a good-looking service level can hide lost customers. Track abandonment beside it.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Probability, Base Rates and Distributions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2.6; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .wrn { stroke: var(--warn); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .boxw { fill: var(--warn); fill-opacity: .15; stroke: var(--warn); stroke-width: 2; }
+  .pic .box0 { fill: var(--neutral); fill-opacity: .12; stroke: var(--muted); stroke-width: 1.5; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.mid { text-anchor: middle; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 1 · Foundations: maths, statistics and data</span>
+    <span>Module F1 · Maths as pictures</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>F1.3</span>
+        <span>About 5 minutes</span>
+      </div>
+      <h1>Probability, Base Rates and Distributions</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>A probability needs a starting point</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>A probability is a number from 0 to 1 for how likely something is, and it only makes sense next to the <b>base rate</b>: how common the thing was to start with.</div>
+        <ul>
+          <li><b>Our example:</b> a bank's fraud alerts. First, how far to trust one; then, what shape the amounts have.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>The question: how likely is this alert to be fraud?</h2></div>
+      <div class="prose">
+        <p class="lead">An alert fires. How likely is it fraud? Most people say 90%.</p>
+        <ul>
+          <li><b>Detection:</b> the system catches 90% of fraud.</li>
+          <li><b>False alarms:</b> it flags 10% of genuine transactions.</li>
+          <li><b>Base rate:</b> only 1 in 100 transactions is fraud.</li>
+        </ul>
+        <p class="next">90% answers a different question (Step 3). The fix is to count.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Count instead of calculating</h2></div>
+      <div class="prose">
+        <p class="lead">Count 10,000 imagined transactions, not a formula.</p>
+        <ol>
+          <li><b>Split by the base rate:</b> 100 fraud, 9,900 genuine.</li>
+          <li><b>Apply the rates to each group:</b> 90 of the fraud is flagged, and so are 990 genuine ones (10% of 9,900).</li>
+        </ol>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Fraud alerts on 10,000 transactions</span></div>
+        <svg class="pic" viewBox="0 0 600 300" role="img" aria-label="Tree: 10,000 transactions split into 100 fraud and 9,900 genuine, then into alerts, missed fraud, false alarms and quiet genuine ones">
+          <rect class="box0" x="220" y="10" width="160" height="42" rx="6"/>
+          <text class="big mid" x="300" y="37">10,000 transactions</text>
+          <path class="ink" d="M260,52L150,100M340,52L450,100"/>
+          <rect class="boxw" x="70" y="100" width="160" height="42" rx="6"/>
+          <text class="lab mid" x="150" y="126">100 fraud (1%)</text>
+          <rect class="box0" x="370" y="100" width="160" height="42" rx="6"/>
+          <text class="lab mid" x="450" y="126">9,900 genuine (99%)</text>
+          <path class="ink" d="M120,142L80,190M180,142L220,190M420,142L380,190M480,142L520,190"/>
+          <rect class="boxw" x="20" y="190" width="120" height="56" rx="6"/>
+          <text class="big mid" x="80" y="215">90</text><text class="lab mid" x="80" y="235">alert</text>
+          <rect class="box0" x="160" y="190" width="120" height="56" rx="6"/>
+          <text class="big mid" x="220" y="215">10</text><text class="lab mid" x="220" y="235">missed</text>
+          <rect class="boxw" x="320" y="190" width="120" height="56" rx="6"/>
+          <text class="big mid" x="380" y="215">990</text><text class="lab mid" x="380" y="235">false alarms</text>
+          <rect class="box0" x="460" y="190" width="120" height="56" rx="6"/>
+          <text class="big mid" x="520" y="215">8,910</text><text class="lab mid" x="520" y="235">no alert</text>
+          <text class="lab mid" x="300" y="285">Orange boxes are the alerts: 90 real out of 1,080, about 1 in 12</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>The answer:</b> of 1,080 alerts only 90 are real: 90 ÷ 1,080, <b>about 8%</b>.</li>
+          <li><b>Why so low:</b> fraud is rare, though the system is good. The 10% false-alarm rate on the huge genuine group swamps the small real one.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Name the two probabilities that were mixed up</h2></div>
+      <div class="prose">
+        <p class="lead">Detection rate and hit rate start from different groups.</p>
+        <ul>
+          <li><b>Detection rate (90%):</b> of the fraud, how much raises an alert? Vendors quote this.</li>
+          <li><b>Hit rate (8%):</b> of the alerts, how many are fraud? The analyst holding the alert needs this.</li>
+          <li><b>Why they differ:</b> one starts from all fraud, the other from all alerts.</li>
+          <li><b>Bayes' rule</b> is this counting recipe without the algebra. Start from a belief (the <b>prior</b>, 1%), then update it on evidence (an alert) to 8%.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+          <p><b>P(fraud | alert) = P(alert | fraud) × P(fraud) ÷ P(alert).</b> In words: how often fraud raises an alert, times how common fraud is, divided by how often anything raises an alert. Here 0.9 × 0.01 ÷ 0.108 ≈ 0.083.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>The base rate moves, so the answer moves</h2></div>
+      <div class="prose">
+        <p class="lead">Change the base rate and the hit rate changes with it.</p>
+        <ul>
+          <li><b>If half were fraud:</b> out of 10,000, 4,500 real alerts against 500 false ones, so 90% of alerts are real.</li>
+          <li><b>Rule:</b> rare fraud gives mostly false alarms; common fraud, mostly real.</li>
+          <li><b>The model version:</b> a model's probabilities assume its training base rate. Train on a 50/50 sample and use it where 1% is fraud, and every probability is far too high. Its clues are still good, so rescale rather than retrain.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>A new problem: averaging the amounts</h2></div>
+      <div class="prose">
+        <p class="lead">An alert needs a base rate. An average needs a <b>shape</b>.</p>
+        <ul>
+          <li><b>Ten flagged amounts (SAR):</b> 100, 120, 150, 150, 180, 200, 220, 250, 300 and 8,000.</li>
+          <li><b>Mean:</b> 967. <b>Median</b> (the middle value): 190.</li>
+          <li><b>Why they differ:</b> one huge amount (83% of the total) drags the mean up; the median barely moves. Amounts are typically skewed like this: many small, a few huge.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Symmetric versus skewed (schematic)</span></div>
+        <svg class="pic" viewBox="0 0 600 200" role="img" aria-label="A schematic bell curve where mean and median coincide, and a right-skewed curve where the mean sits to the right of the median">
+          <path class="acc" d="M30,160C80,160 100,40 150,40C200,40 220,160 270,160"/>
+          <path class="thin" d="M150,40V160"/>
+          <text class="big mid" x="150" y="25">Bell shape (normal)</text>
+          <text class="lab mid" x="150" y="182">mean = median</text>
+          <path class="acc" d="M330,160C340,50 365,40 390,60C430,100 480,150 580,160"/>
+          <path class="thin" d="M375,50V160"/>
+          <path class="wrn" d="M440,110V160"/>
+          <text class="big mid" x="450" y="25">Skewed (long right tail)</text>
+          <text class="lab mid" x="365" y="182">median</text>
+          <text class="lab mid" x="450" y="182">mean</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>On skewed data,</b> report the <b>median</b>, a high percentile such as the 99th, and the top 1%'s share of the total.</li>
+          <li><b>Each kind of data</b> has a standard shape to start from:</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Data looks like</th><th>Start with</th><th>Watch out, because</th></tr>
+        <tr><td>Yes/no outcomes</td><td><b>Binomial</b></td><td>Independent tries; defaults in a recession move together</td></tr>
+        <tr><td>Counts of rare events</td><td><b>Poisson</b></td><td>Bursts make its alarms cry wolf; use negative binomial</td></tr>
+        <tr><td>Averages of many values</td><td><b>Normal</b></td><td>Averages come out bell-shaped (<b>central limit theorem</b>), not single amounts</td></tr>
+        <tr><td>Amounts: many small, few huge</td><td><b>Log-normal</b></td><td>Mean far above median</td></tr>
+        <tr><td>Extreme losses</td><td><b>Pareto</b></td><td>Tail so heavy the average may never settle</td></tr>
+      </table></div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in five lines</h2></div>
+      <ol class="chain">
+        <li>Ask "out of how many?": a probability needs its base rate.</li>
+        <li>Count it: split by base rate, apply the rates, take the real share of alerts.</li>
+        <li>Detection rate and hit rate start from different groups; updating a prior is Bayes' rule.</li>
+        <li>A new base rate changes the hit rate and a model's probabilities.</li>
+        <li>Amounts are skewed: report the median and high percentiles.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">When to use it</h3>
+        <ul>
+          <li><b>Strong at</b> turning "how likely?" into numbers you can compare and update.</li>
+          <li><b>Weak at</b> hiding assumptions. Every distribution assumes something, such as independence, that real data often breaks (Step 5 table).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Quoting the detection rate as the hit rate</div><p>"Catches 95% of fraud" starts from the fraud, not the alerts, so it says nothing about how many alerts are real. Ask how many of 100 alerts were confirmed.</p></li>
+        <li><div class="t">Scored on one base rate, used on another</div><p>The probabilities carry the training base rate. Compare their live average with the real rate; if they differ, rescale.</p></li>
+        <li><div class="t">Using the average on skewed data</div><p>A few huge values drag the mean up (Step 5). Report the median and a high percentile too.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

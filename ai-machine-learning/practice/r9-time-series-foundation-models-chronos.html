@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pretrained Forecasting Models</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); }
+  .pic .box { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 2; }
+  .pic .box2 { fill: var(--warn); fill-opacity: .15; stroke: var(--warn); stroke-width: 2; }
+  .pic .band { fill: var(--accent); fill-opacity: .15; stroke: none; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 10 · Research frontier</span>
+    <span>Module R5 · Statistics and data</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>R5.5</span>
+        <span>About 6 minutes</span>
+      </div>
+      <h1>Pretrained Forecasting Models</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>A forecaster that arrives already trained</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>A pretrained forecasting model (a <b>time-series foundation model</b>) has already learned from billions of data points across thousands of unrelated series, so you hand it the history of a new series and get a forecast back <b>without training anything</b>.</div>
+        <ul>
+          <li><b>Our case:</b> a café with six weeks of daily sales that needs the next fortnight, starting with Saturdays. Five steps.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Start simple: average each weekday</h2></div>
+      <div class="prose">
+        <p class="lead">Start with the average of each weekday: a free baseline that is surprisingly hard to beat.</p>
+        <ul>
+          <li><b>The example:</b> the café's last six Saturdays sold 470, 490, 510, 500, 530 and 520. The simplest forecast for the next is their average: <b>503</b>.</li>
+          <li><b>Problem 1:</b> one number and no range.</li>
+          <li><b>Problem 2:</b> it needs several weeks of each weekday. A café opened ten days ago has seen one Saturday, so there is nothing to average.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>The fix: borrow experience from other series</h2></div>
+      <div class="prose">
+        <p class="lead">A pretrained forecaster has seen thousands of series, so it can borrow their shape.</p>
+        <ul>
+          <li><b>The shape:</b> it has seen weekly dips and gentle trends. Shown ten days of the new café, it recognises the shape and carries it forward.</li>
+          <li><b>Zero-shot:</b> no training on <i>your</i> series, though judgement is still needed.</li>
+          <li><b>One model serves thousands of series,</b> where classical models (ARIMA, ETS) need a fit each and boosted trees need hand-built features.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Make the numbers readable: scale them</h2></div>
+      <div class="prose">
+        <p class="lead">Give the numbers a common size first: divide the history by its average.</p>
+        <ul>
+          <li><b>The idea:</b> read a sequence, predict what comes next, as language models do.</li>
+          <li><b>Example:</b> if the café averages 400 a day, a Saturday of 520 becomes <b>1.30</b>. A café and a bank moving millions then both sit near 1.</li>
+          <li><b>The weak spot:</b> the average is easily dragged. One typo of 40,000 among 41 normal days of 400 lifts it to about 1,343, so a normal day scales to 0.30, squeezed into a thin slice of the range. Clean the history first.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Turn the scaled values into tokens, then predict the next one</h2></div>
+      <div class="prose">
+        <p class="lead">Turn the scaled values into tokens, then predict the next token.</p>
+        <p><b>Why:</b> a language model reads tokens. There are two ways.</p>
+        <ul>
+          <li><b>Chronos</b> (Amazon) rounds each value into one of a few thousand bins and treats the bin number like a word. Rounding costs precision, and long histories become expensive.</li>
+          <li><b>TimesFM</b> (Google) groups values into <b>patches</b>, say 32 days per token, so a 512-value history becomes 16 tokens. The price is less detail inside each patch.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">One token per value, or one token per patch</span></div>
+        <svg class="pic" viewBox="0 0 600 190" role="img" aria-label="Chronos turns each of eight values into its own token; TimesFM groups four values into each token, giving two tokens">
+          <text class="big" x="20" y="28">Chronos: one token per value</text>
+          <g class="box">
+            <rect x="20" y="40" width="60" height="34"/><rect x="85" y="40" width="60" height="34"/><rect x="150" y="40" width="60" height="34"/><rect x="215" y="40" width="60" height="34"/><rect x="280" y="40" width="60" height="34"/><rect x="345" y="40" width="60" height="34"/><rect x="410" y="40" width="60" height="34"/><rect x="475" y="40" width="60" height="34"/>
+          </g>
+          <text class="mut" x="20" y="92">8 values, 8 tokens: precise, but long histories get expensive</text>
+          <text class="big" x="20" y="130">TimesFM: one token per patch</text>
+          <rect class="box2" x="20" y="142" width="250" height="34"/><rect class="box2" x="285" y="142" width="250" height="34"/>
+          <text class="lab" x="76" y="164">patch 1 (4 values)</text><text class="lab" x="341" y="164">patch 2 (4 values)</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Transformer:</b> the network behind chatbots predicts the next token, trained on a huge mixed collection of series.</li>
+          <li><b>Chronos-Bolt</b> moved to patches and direct quantile output for speed.</li>
+          <li><b>Chronos-2</b> can take related series and known future inputs such as a holiday calendar.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Get a forecast with a range</h2></div>
+      <div class="prose">
+        <p class="lead">Read a median plus a range, after undoing the scaling.</p>
+        <ul>
+          <li><b>The range:</b> Chronos draws many possible futures; their spread gives an interval. Newer models output quantiles directly.</li>
+          <li><b>Undo the scaling:</b> 1.30 × 400 = 520.</li>
+          <li><b>Next Saturday:</b> <b>median 520, 10%-90% range 440 to 600</b>.</li>
+          <li><b>Meaning:</b> roughly 80% confidence of landing between 440 and 600, not a promise of 520.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Six Saturdays of history, then the forecast with its range</span></div>
+        <svg class="pic" viewBox="0 0 620 240" role="img" aria-label="Six Saturdays of sales from 470 to 520, then a forecast median of 520 with a range from 440 to 600 and the weekday-average baseline at 503">
+          <path class="ink" d="M50,20V200H600"/>
+          <path class="thin" d="M50,129.2H600M50,58.3H600"/>
+          <rect class="band" x="478" y="58.3" width="24" height="113.4"/>
+          <path class="ink" d="M70,150.4L140,136.2L210,122.1L280,129.2L350,107.9L420,115"/>
+          <circle class="d-ink" cx="70" cy="150.4" r="5"/><circle class="d-ink" cx="140" cy="136.2" r="5"/><circle class="d-ink" cx="210" cy="122.1" r="5"/><circle class="d-ink" cx="280" cy="129.2" r="5"/><circle class="d-ink" cx="350" cy="107.9" r="5"/><circle class="d-ink" cx="420" cy="115" r="5"/>
+          <path class="thin" d="M420,115L490,115"/>
+          <circle class="d-acc" cx="490" cy="115" r="6"/>
+          <path class="ink" d="M476,126.8h28"/>
+          <text class="acc-t" x="510" y="110">median 520</text>
+          <text class="lab" x="510" y="131">baseline 503</text>
+          <text class="mut" x="510" y="62">high 600</text>
+          <text class="mut" x="510" y="176">low 440</text>
+          <text class="mut" x="42" y="204" text-anchor="end">400</text><text class="mut" x="42" y="133" text-anchor="end">500</text><text class="mut" x="42" y="62" text-anchor="end">600</text>
+          <text class="mut" x="70" y="218" text-anchor="middle">1</text><text class="mut" x="140" y="218" text-anchor="middle">2</text><text class="mut" x="210" y="218" text-anchor="middle">3</text><text class="mut" x="280" y="218" text-anchor="middle">4</text><text class="mut" x="350" y="218" text-anchor="middle">5</text><text class="mut" x="420" y="218" text-anchor="middle">6</text><text class="mut" x="490" y="218" text-anchor="middle">next</text>
+          <text class="lab" x="325" y="236" text-anchor="middle">Saturday (sales on the vertical axis)</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole build in four lines</h2></div>
+      <ol class="chain">
+        <li>A weekday average is a free baseline but needs weeks of history.</li>
+        <li>A pretrained model carries the weekly shape in.</li>
+        <li>Scale, tokenise (bins or patches), predict the next token.</li>
+        <li>Read a median plus a 10%-90% range, then undo the scaling.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="reading">How to read the output</h3>
+        <ul>
+          <li><b>Median:</b> the most likely path; use it as the point forecast.</li>
+          <li><b>Coverage:</b> about 8 times in 10 the real value should land inside the range.</li>
+          <li><b>Only half the time</b> means too narrow and over-confident. For cash planning a sharp but wrong range is worse than a wide true one.</li>
+          <li><b>Judge against the Step 1 baseline.</b> If "weekday average plus trend" matches the model on your data, the model is not earning its keep. Zeng et al. (2023) showed one linear layer beating several elaborate transformer forecasters.</li>
+        </ul>
+        <h3 class="sub" id="when">When to use it</h3>
+        <ul>
+          <li><b>Use it</b> for new series with little history and for one model across thousands of series (Step 2). Open weights exist for Chronos and TimesFM.</li>
+          <li><b>How:</b> treat it as a quick first forecast and benchmark. If a gap to your baseline remains, fine-tune lightly.</li>
+          <li><b>Look elsewhere</b> when pay days, Ramadan or a launch drive the pattern: the model sees only past values, so it cannot know they are coming. Use a model that accepts known future inputs.</li>
+          <li><b>Also elsewhere:</b> for millions of series daily, a seasonal average costs far less than a transformer.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Natural uses:</b> cash demand per ATM (including new machines), branch footfall and daily card volumes, checked for salary-day effects first.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Skipping the baseline</div><p>A fancy model that loses to "repeat last week" is a cost, not progress.</p></li>
+        <li><div class="t">Ignoring known calendar effects</div><p>Salary days and Eid are known in advance, but a model that sees only past values cannot use them.</p></li>
+        <li><div class="t">Judging by accuracy alone</div><p>Also check that the range covers about 80% of outcomes, or plans have no slack.</p></li>
+        <li><div class="t">Feeding it dirty data</div><p>As in Step 3, one typo or outage spike rescales the whole input and makes normal days coarse. Clean the history first.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

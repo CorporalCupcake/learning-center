@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PyTorch · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>PyTorch</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-9">10.1 Tensor operations</a></li><li><a href="#section-27">10.2 Broadcasting</a></li><li><a href="#section-38">10.3 CPU and GPU placement</a></li><li><a href="#section-57">10.4 Autograd</a></li><li><a href="#section-81">10.5 Hooks</a></li><li><a href="#section-94">10.6 nn.Module and basic structure</a></li><li><a href="#section-114">10.7 Custom layers</a></li><li><a href="#section-127">10.8 Custom models</a></li><li><a href="#section-131">10.9 Custom autograd functions</a></li><li><a href="#section-145">10.10 Dataset</a></li><li><a href="#section-166">10.11 DataLoader</a></li><li><a href="#section-177">10.12 Custom samplers</a></li><li><a href="#section-187">10.13 Collate functions</a></li><li><a href="#section-198">10.14 Training loops</a></li><li><a href="#section-233">10.15 Validation loops</a></li><li><a href="#section-243">10.16 Inference loops</a></li><li><a href="#section-262">10.17 Checkpointing</a></li><li><a href="#section-275">10.18 Gradient accumulation</a></li><li><a href="#section-291">10.19 Gradient clipping</a></li><li><a href="#section-301">10.20 Gradient checkpointing</a></li><li><a href="#section-311">10.21 Mixed precision training</a></li><li><a href="#section-319">10.22 Distributed data parallel</a></li><li><a href="#section-340">10.23 torch.compile</a></li><li><a href="#section-357">10.24 Profiling</a></li><li><a href="#section-367">10.25 TorchScript</a></li><li><a href="#section-375">10.26 ONNX export</a></li><li><a href="#section-383">10.27 PyTorch Lightning</a></li><li><a href="#section-392">10.28 Hugging Face ecosystem</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Prerequisites:</strong> Chapters 2-3 and 9: resource ownership, shapes, numerical precision, chain rule, neural layers, and train/evaluation behavior.</p>
+<p><strong>Competence:</strong> Build and debug a small PyTorch training system, control tensor shapes and devices, inspect autograd, load batches deliberately, preserve checkpoints, and evaluate optimization or export features using their actual contracts.</p>
+<p><strong>Why this matters:</strong> A framework executes the model you specified, including shape mistakes and inappropriate modes. Learn to inspect the computation graph, data path, and state rather than expecting the library to infer intent.</p>
+<h2 id="section-9">10.1 Tensor operations</h2>
+<p>A tensor is PyTorch&#39;s core data structure  -  a multi-dimensional array that can live on CPU or GPU and supports automatic differentiation. Basic operations (element-wise arithmetic, reductions, reshaping, slicing) mirror NumPy but track computation graphs for gradients.</p>
+<h3 id="every-tensor-has-values-shape-dtype-and-device">Every tensor has values, shape, dtype, and device</h3>
+<p>Tensor shape tells you what each axis means: batch, sequence, channel, height, width, or feature. Dtype controls precision and memory. Device identifies CPU or accelerator. Most PyTorch failures are shape, dtype, or device mismatches rather than exotic mathematics.</p>
+<p>Write expected shapes before an operation and inspect/assert shapes during development. Broadcasting expands singleton dimensions conceptually; it is helpful but can silently create an unintended result. Avoid in-place changes to tensors needed for gradient computation unless you understand autograd consequences.</p>
+<p>A tensor carries values, shape, dtype, device, and layout.</p>
+<ul>
+<li>A view can share storage, while a clone copies values.</li>
+<li>Changing one alias can change another and can invalidate autograd&#39;s saved values.</li>
+<li>Integer tensors are appropriate for token IDs; floating tensors for differentiable values.</li>
+<li>A dtype cast is not normalization, and reshaping does not reorder semantic axes.</li>
+<li>Use permutation when changing axis order and check contiguity requirements before a view.</li>
+</ul>
+<h2 id="section-27">10.2 Broadcasting</h2>
+<ul>
+<li>Broadcasting aligns tensors with different shapes for element-wise operations by expanding singleton dimensions.</li>
+<li>The same rules as NumPy apply: dimensions are aligned from the right, missing dimensions are prepended as size-1, and size-1 dimensions are broadcast to match the other tensor.</li>
+</ul>
+<p>Broadcasting matches dimensions from the right, allowing equal sizes or one-sized dimensions.</p>
+<ul>
+<li>It can conceal a serious loss bug: predictions shaped <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(b,1)</annotation></semantics></math></span> and labels shaped <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(b,)</annotation></semantics></math></span> may broadcast into <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(b,b)</annotation></semantics></math></span> rather than pair each prediction with its label.</li>
+<li>Assert the intended shape before loss calculation.</li>
+<li>Broadcasting saves explicit repetition but a later operation can still allocate a large result.</li>
+</ul>
+<h2 id="section-38">10.3 CPU and GPU placement</h2>
+<p>PyTorch computations happen on the device where tensors live.</p>
+<ul>
+<li>The <code>.to(device)</code> pattern moves tensors and modules to CPU or GPU.</li>
+<li>Data flow matters: model, optimizer state, and batches must all be on the same device, or you get a runtime error.</li>
+</ul>
+<h3 id="keep-model-and-data-in-one-computational-world">Keep model and data in one computational world</h3>
+<p>A GPU model does not move input batches automatically. Operations require compatible devices and dtypes. Repeated transfers between CPU and GPU inside a loop can destroy performance.</p>
+<p>Choose device once, move model and batch consistently, and measure transfer overhead. Treat device placement as part of the input contract. Check numerical differences and determinism when results must be reproducible.</p>
+<p>Move the model and batch to a compatible device, keeping labels at the dtype expected by the loss.</p>
+<ul>
+<li>CPU preprocessing followed by one batch transfer is often clearer than repeated element transfers.</li>
+<li>Accelerator operations can be asynchronous; wall-clock timing without appropriate synchronization may measure submission rather than completion.</li>
+<li>Avoid synchronizing every step merely to print a metric, which can reduce throughput.</li>
+</ul>
+<h2 id="section-57">10.4 Autograd</h2>
+<p>Autograd records differentiable operations when tracking is enabled.</p>
+<ul>
+<li>Calling backward on a scalar loss accumulates gradients into eligible leaf tensors.</li>
+<li>Non-leaf intermediate gradients are not ordinarily retained unless requested.</li>
+<li>Calling backward twice without clearing parameter gradients sums contributions, which is useful for accumulation and a bug when unintended.</li>
+</ul>
+<pre><code class="language-python">import torch
+x = torch.tensor([[1., 2.], [3., 4.]])
+w = torch.tensor([0.5, -0.25], requires_grad=True)
+y = torch.tensor([0., 1.])
+loss = ((x @ w - y) ** 2).mean()
+loss.backward()
+expected = 2 * x.T @ (x @ w.detach() - y) / len(y)
+assert torch.allclose(w.grad, expected)
+</code></pre>
+<p>The model produces two predictions, the mean makes one scalar, and backward applies the squared-loss derivative along both paths into the same weight vector.</p>
+<ul>
+<li>The manual expression checks shape and reduction. This is a mechanism test, not a training benchmark.</li>
+<li>Detaching the score before constructing loss would break the gradient path. <a href="https://docs.pytorch.org/docs/2.14/notes/autograd.html">PyTorch autograd mechanics</a></li>
+</ul>
+<h2 id="section-81">10.5 Hooks</h2>
+<p>Hooks intercept tensor or module computations.</p>
+<ul>
+<li>You can register a function to run after a forward pass, before/after a backward pass, or when a tensor&#39;s gradient is computed.</li>
+<li>Use cases: inspecting intermediate activations, clipping gradients per layer, implementing custom gradient transformations.</li>
+</ul>
+<p>Hooks observe or sometimes modify module or tensor execution.</p>
+<ul>
+<li>They can help inspect activation distributions and gradients, but retaining outputs without detaching can keep whole graphs alive and leak memory.</li>
+<li>Register hooks for a bounded diagnostic scope and remove them afterward.</li>
+<li>Distributed, compiled, and repeated-forward behavior can differ from assumptions made in a simple eager run; test the hook&#39;s semantics under the intended execution mode.</li>
+</ul>
+<h2 id="section-94">10.6 nn.Module and basic structure</h2>
+<p><code>nn.Module</code> is the base class for all PyTorch models.</p>
+<ul>
+<li>Subclass it, define layers in <code>__init__</code>, implement the forward pass in <code>forward()</code>.</li>
+<li>Modules recursively register parameters so optimizers can find all weights.</li>
+<li>This structure is required for <code>.to(device)</code>, <code>.train()</code>, <code>.eval()</code>, and checkpointing to work correctly.</li>
+</ul>
+<h3 id="modules-register-learnable-state-and-behavior">Modules register learnable state and behavior</h3>
+<p>Define child layers in initialization so PyTorch registers their parameters. Define forward as the tensor transformation. Use buffers for non-trainable state that should move and save with the model.</p>
+<p>Keep training policy, logging, and data loading outside forward. Train/eval mode matters because dropout and batch normalization change behavior. A correct architecture can produce wrong inference if evaluation mode is forgotten.</p>
+<p>Assigning a child module or Parameter through the module system registers state for traversal, device moves, and state dictionaries.</p>
+<ul>
+<li>An ordinary Python list of layers does not provide the same registration as ModuleList.</li>
+<li>Nontrainable persistent state can be registered as a buffer.</li>
+<li>The forward method defines computation, while the module object also owns state and train/eval behavior.</li>
+</ul>
+<h2 id="section-114">10.7 Custom layers</h2>
+<p>When a built-in layer doesn&#39;t fit your need, write a custom <code>nn.Module</code>.</p>
+<ul>
+<li>Examples: a layer that applies learned per-sample scaling, a residual connection with dropout, a gated mechanism.</li>
+<li>Define parameters with <code>nn.Parameter</code> so autograd tracks them; use <code>F.*</code> functions for stateless operations.</li>
+</ul>
+<p>A custom layer should state input/output shape, parameter and buffer ownership, and any mode-dependent behavior.</p>
+<ul>
+<li>Write an ordinary combination of existing operations first: autograd can differentiate it without a custom backward.</li>
+<li>Test batched and single-record behavior, empty-input policy, dtype/device compatibility, and finite outputs.</li>
+<li>A custom model composes these layers and defines an explicit output contract.</li>
+</ul>
+<h2 id="section-127">10.8 Custom models</h2>
+<p>Models are just larger <code>nn.Module</code> compositions. The pattern: define sub-modules in <code>__init__</code>, chain them in <code>forward()</code>. For complex models, factor forward into multiple methods for clarity. Use <code>self.training</code> (set by <code>.train()</code> and <code>.eval()</code>) to branch behavior (e.g., dropout on/off).</p>
+<h2 id="section-131">10.9 Custom autograd functions</h2>
+<p>When a layer&#39;s backward pass can&#39;t be expressed simply with composition, write a <code>torch.autograd.Function</code>.</p>
+<ul>
+<li>Subclass it, implement <code>forward()</code> (compute output) and <code>backward()</code> (compute gradients).</li>
+<li>This is the lowest level of autograd customization and is rarely needed, but it&#39;s essential for implementing novel operations.</li>
+</ul>
+<p>A custom autograd function supplies forward computation and a backward rule for operations whose derivative is not available through ordinary composition.</p>
+<ul>
+<li>Save only necessary tensors and return one input gradient for each differentiable input according to the framework contract.</li>
+<li>Incorrect backward code can train without raising an error.</li>
+<li>Use numerical gradcheck in appropriate double-precision test cases, and consider higher-order gradients if downstream uses them.</li>
+<li>Start with native operations whenever possible.</li>
+</ul>
+<h2 id="section-145">10.10 Dataset</h2>
+<p><code>Dataset</code> is an abstract class: implement <code>__len__()</code> (number of samples) and <code>__getitem__(idx)</code> (return one sample). This decouples data iteration from batching. You can load from disk, generate on-the-fly, or cache in memory  -  the loader doesn&#39;t care.</p>
+<h3 id="data-loading-is-part-of-correctness-and-throughput">Data loading is part of correctness and throughput</h3>
+<p>A Dataset maps an index to one example. A DataLoader batches, shuffles, and loads examples. Define what an example contains, how variable lengths/missing values are handled, and whether shuffle is legitimate for the task.</p>
+<p>Custom collate functions construct padded batches and masks.</p>
+<ul>
+<li>Samplers control inclusion and frequency.</li>
+<li>A loader can cause leakage if future rows or the same entity appear across partitions.</li>
+<li>Profile input time: a fast accelerator can sit idle waiting for decoding or storage.</li>
+</ul>
+<p>A Dataset defines how examples are accessed or streamed.</p>
+<ul>
+<li>It should return features, labels where appropriate, and enough identifiers for failure attribution without exposing sensitive raw content in logs.</li>
+<li>An iterable dataset needs sharding across workers to avoid duplicated records.</li>
+<li>A map-style dataset separates sample identity from sampling order.</li>
+<li>Random transformations must respect label meaning and worker RNG policy.</li>
+</ul>
+<h2 id="section-166">10.11 DataLoader</h2>
+<p><code>DataLoader</code> wraps a Dataset and handles batching, shuffling, and multiprocessing. Specify batch size, whether to shuffle (usually True for training, False for val/test), and number of workers for parallel data loading. Iterate over it to get batches.</p>
+<p>DataLoader controls batching and worker execution; it does not prove that splits, transformations, or labels are correct.</p>
+<ul>
+<li>Worker count, prefetching, persistent workers, and pinned memory trade resources against throughput.</li>
+<li>A larger queue can hide a slow producer briefly and consume more memory.</li>
+<li>Measure end-to-end batch wait and compute separately.</li>
+<li>Some runtimes need a guarded main entry point for worker process startup.</li>
+</ul>
+<h2 id="section-177">10.12 Custom samplers</h2>
+<p>A sampler controls which indices the loader fetches. Built-in samplers handle shuffling and distribution; custom samplers let you implement weighted sampling, curriculum learning, or class-balanced batching. Implement <code>__iter__()</code> (yield indices) and <code>__len__()</code>.</p>
+<p>A custom sampler selects indices according to a defined policy, such as temporal batches or class balancing.</p>
+<ul>
+<li>Sampling changes the effective training distribution and can change calibration.</li>
+<li>Keep evaluation sampling representative of the target population.</li>
+<li>In distributed training, each process needs a distinct shard under the chosen sampler contract; repeated epochs may require updating sampler epoch state.</li>
+</ul>
+<h2 id="section-187">10.13 Collate functions</h2>
+<p>A collate function takes a list of samples from <code>__getitem__</code> and assembles a batch. The default stacks tensors; you override it to handle variable-length sequences, nested structures, or custom aggregation. Implement <code>collate_fn(batch)</code>  -&gt;  your batch tensor(s).</p>
+<p>A collate function transforms a list of examples into a batch.</p>
+<ul>
+<li>For variable-length text, pad token IDs, preserve lengths, and construct an attention mask that marks actual tokens.</li>
+<li>Validate labels and metadata alignment.</li>
+<li>A sequence batch should not silently drop long examples.</li>
+<li>Define truncation, chunking, or rejection explicitly and include its effect in evaluation.</li>
+</ul>
+<h2 id="section-198">10.14 Training loops</h2>
+<p>A training loop is: load batch  -&gt;  forward pass  -&gt;  compute loss  -&gt;  backward  -&gt;  optimizer step  -&gt;  repeat. Put the model in <code>.train()</code> mode (enables dropout, batch norm updates). Zero gradients each step, or they accumulate.</p>
+<h3 id="separate-learning-judging-and-serving">Separate learning, judging, and serving</h3>
+<p>Training updates parameters in train mode. Validation judges frozen checkpoints in eval mode without gradient tracking. Inference needs explicit preprocessing, versioning, input validation, and error behavior.</p>
+<p>Track a decision-relevant metric alongside loss, calibration, throughput, memory, and slice performance.</p>
+<ul>
+<li>Average by example count when batch sizes differ.</li>
+<li>Save checkpoints using a pre-defined validation rule.</li>
+<li>Never use the final test set for architecture selection, threshold tuning, or early stopping.</li>
+<li>Trace one update: obtain a batch -&gt; transfer compatible tensors -&gt; clear prior gradients -&gt; forward -&gt; compute a scalar objective -&gt; backward -&gt; inspect or clip gradients if needed -&gt; optimizer step -&gt; record detached metrics.</li>
+<li>The optimizer changes parameters; backward only computes gradients.</li>
+</ul>
+<pre><code class="language-python">model.train()
+for features, labels in loader:
+    features = features.to(device)
+    labels = labels.to(device)
+    optimizer.zero_grad(set_to_none=True)
+    logits = model(features)
+    assert logits.shape == labels.shape
+    loss = torch.nn.functional.binary_cross_entropy_with_logits(
+        logits, labels.float())
+    loss.backward()
+    optimizer.step()
+</code></pre>
+<p>This excerpt assumes one binary logit per label and a defined model, loader, optimizer, and device.</p>
+<ul>
+<li>Assertions expose accidental broadcasting.</li>
+<li>A production loop also owns deadlines or interruption handling, checkpointing, data provenance, nonfinite behavior, and representative validation; those are system contracts rather than another line of optimizer syntax.</li>
+</ul>
+<h2 id="section-233">10.15 Validation loops</h2>
+<p>Validation is evaluation on held-out data during training. Put the model in <code>.eval()</code> mode (disables dropout, freezes batch norm). Use <code>torch.no_grad()</code> to skip gradient computation  -  saves memory and is faster. Compute metrics but don&#39;t update weights.</p>
+<p>Validation uses a fixed candidate in eval mode and disables gradient recording, then aggregates metrics across all relevant examples.</p>
+<ul>
+<li><code>model.eval()</code> changes modules such as dropout and BatchNorm; <code>no_grad()</code> changes autograd tracking.</li>
+<li>Neither substitutes for the other.</li>
+<li>Weight per-batch averages by sample counts or accumulate the actual metric inputs; an unweighted mean of unequal batch means can be wrong.</li>
+</ul>
+<h2 id="section-243">10.16 Inference loops</h2>
+<p>Inference is evaluation on new data at test time. Same as validation: <code>.eval()</code> and <code>torch.no_grad()</code>. The difference is conceptual: you&#39;ve finished training and are checking generalization to unseen data.</p>
+<p>Inference adds a user-facing contract around evaluation-mode prediction: validated schema, preprocessing, device ownership, output serialization, version identification, and error behavior.</p>
+<ul>
+<li><code>inference_mode()</code> can reduce autograd overhead under its restrictions; use it for appropriate serving workloads and test tensors that will later reenter autograd.</li>
+<li>Evaluation correctness precedes optimization.</li>
+</ul>
+<h3 id="module-mode-and-gradient-mode-are-separate-controls">Module mode and gradient mode are separate controls</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Changes</th>
+<th>Does not imply</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>model.train()</td>
+<td>Training behavior of mode-sensitive layers</td>
+<td>That gradients are enabled</td>
+</tr>
+<tr>
+<td>model.eval()</td>
+<td>Evaluation behavior of mode-sensitive layers</td>
+<td>That graph recording is disabled</td>
+</tr>
+<tr>
+<td>no_grad()</td>
+<td>Disables gradient recording in its scope</td>
+<td>Evaluation mode for dropout or BatchNorm</td>
+</tr>
+<tr>
+<td>inference_mode()</td>
+<td>Disables recording with additional tensor restrictions</td>
+<td>That tensors are safe for every later autograd use</td>
+</tr>
+</tbody></table>
+<h2 id="section-262">10.17 Checkpointing</h2>
+<p>A resumable training checkpoint commonly includes model state, optimizer state, scheduler/scaler state where used, progress, RNG state, and identifiers of data and configuration.</p>
+<ul>
+<li>A deployable predictor also needs preprocessing, category maps or tokenizer, architecture, label policy, and calibration.</li>
+<li>Write artifacts atomically to avoid a partial file masquerading as a good checkpoint.</li>
+</ul>
+<p>Serialization is a trust boundary.</p>
+<ul>
+<li>Load only trusted artifacts, prefer documented restricted weight-loading paths where suitable, and verify expected keys and shapes.</li>
+<li>Restricted loading reduces some execution risks but is not a universal sandbox.</li>
+<li>The current serialization documentation describes the <code>weights_only</code> behavior and limitations. <a href="https://docs.pytorch.org/docs/2.14/notes/serialization.html">PyTorch serialization semantics</a></li>
+</ul>
+<h2 id="section-275">10.18 Gradient accumulation</h2>
+<p>When batch size is limited by memory, accumulate gradients over multiple batches before stepping. Don&#39;t call <code>optimizer.zero_grad()</code> until you&#39;ve accumulated enough. This simulates training with a larger batch.</p>
+<h3 id="techniques-solve-specific-bottlenecks">Techniques solve specific bottlenecks</h3>
+<p>Gradient clipping limits extreme updates but can hide deeper scaling problems. Mixed precision saves memory and may improve speed but needs finite-value checks and appropriate scaling. Gradient checkpointing trades extra computation for lower activation memory.</p>
+<p>Use these only after a correct baseline exists. Monitor loss, gradient norms, NaNs, throughput, memory, and validation quality. Faster training that changes numerical behavior or fails silently is not an improvement.</p>
+<p>Gradient accumulation sums microbatch contributions before one optimizer update.</p>
+<ul>
+<li>Scale each loss according to the intended global reduction, especially for a partial final group or unequal batch sizes.</li>
+<li>Zero only at the accumulation boundary.</li>
+<li>Larger effective batches do not make BatchNorm observe a larger physical batch, and the learning-rate schedule should use the intended optimizer-step count.</li>
+</ul>
+<h2 id="section-291">10.19 Gradient clipping</h2>
+<p>Clip the norm of all gradients to prevent exploding gradients in RNNs and Transformers. Common practice: clip by global norm (<code>torch.nn.utils.clip_grad_norm_</code>) or by value (<code>clip_grad_value_</code>). Do this after backward, before optimizer step.</p>
+<p>Clipping a gradient norm limits the update input after backward.</p>
+<ul>
+<li>Under loss scaling, unscale before clipping according to the supported AMP procedure.</li>
+<li>Record how often clipping occurs; frequent large clipping can hide an unstable learning rate or faulty data. It is a safeguard, not a substitute for diagnosis.</li>
+</ul>
+<h2 id="section-301">10.20 Gradient checkpointing</h2>
+<p>Trade compute for memory: don&#39;t store intermediate activations during forward pass, recompute them during backward. Useful for deep models. Use <code>torch.utils.checkpoint.checkpoint()</code> to wrap a module.</p>
+<p>Activation checkpointing saves selected activations and recomputes others during backward, reducing retained memory at extra compute cost.</p>
+<ul>
+<li>Recomputed execution must be compatible with random state and side effects.</li>
+<li>A stateful forward hook or external I/O inside a checkpointed block can be repeated.</li>
+<li>Profile the actual trade-off rather than confusing activation checkpointing with saving model artifacts.</li>
+</ul>
+<h2 id="section-311">10.21 Mixed precision training</h2>
+<p>Autocast chooses supported operation precision under its device-specific policy; it does not simply turn every tensor into float16.</p>
+<ul>
+<li>Float16 often benefits from loss scaling to preserve small gradients, while bfloat16 has a wider exponent range and different precision trade-offs.</li>
+<li>Use the current <code>torch.amp</code> interfaces and check device support; older device-specific AMP namespaces have migration guidance.</li>
+<li>Evaluate numerical stability, speed, and memory on the deployed hardware. <a href="https://docs.pytorch.org/docs/2.14/amp.html">PyTorch AMP documentation</a></li>
+</ul>
+<h2 id="section-319">10.22 Distributed data parallel</h2>
+<p><strong>What actually happens:</strong> Each rank holds a full model replica and a distinct shard of data.</p>
+<ul>
+<li>Backward triggers an <code>all_reduce</code> of gradients across ranks, so every rank ends the step with identical weights.</li>
+<li>The cost is one gradient-sized communication per step.</li>
+<li>At scale, gradient bucketing and overlapping compute/communication matter.</li>
+</ul>
+<h3 id="scaling-workers-adds-synchronization-and-failure-modes">Scaling workers adds synchronization and failure modes</h3>
+<p>Data parallelism gives workers different batch shards, then synchronizes gradients. Global batch size, learning rate, sharding, checkpoints, and seeds all change meaning at scale. Communication and stragglers can dominate.</p>
+<p>Establish one-device correctness and profiling first. Add distributed training only when measured compute or memory requirements justify operational complexity.</p>
+<p>Distributed data parallel runs model replicas in separate processes and synchronizes gradients under its documented behavior.</p>
+<ul>
+<li>Each process normally handles a data shard, and the resulting reduction must match the intended global objective.</li>
+<li>One failing or slower rank can stall others.</li>
+<li>Uneven input counts and different collective ordering can hang execution.</li>
+<li>Test a small deterministic distributed case before scaling and record world size, batch semantics, and restart policy.</li>
+</ul>
+<h2 id="section-340">10.23 torch.compile</h2>
+<p><code>torch.compile()</code> JIT-compiles your model to faster code via TorchInductor (CPU/GPU) or other backends. Call it on the model; the compiled version is usually faster, especially on GPU. On CPU it may not help or may even slow down; use selectively.</p>
+<h3 id="optimize-only-after-correctness-is-established">Optimize only after correctness is established</h3>
+<p>Compilation can fuse and optimize operations but may have overhead or limitations with dynamic shapes. Benchmark warm and steady-state behavior on representative inputs and preserve an uncompiled correctness reference.</p>
+<p>A profiler separates CPU, accelerator, memory, and kernel-launch behavior. Look for data-loader starvation, transfers, synchronization, tiny kernels, and allocations. Change one bottleneck at a time and re-measure.</p>
+<p>Compilation captures and optimizes parts of execution but can encounter graph breaks or recompilation when shapes and control flow vary.</p>
+<ul>
+<li>First establish eager correctness.</li>
+<li>Compare outputs, gradients where relevant, warmup cost, steady-state performance, and representative dynamic shapes.</li>
+<li>A benchmark excluding compilation overhead may not represent a short-lived worker.</li>
+<li>Compilation does not validate labels, masks, or model assumptions.</li>
+</ul>
+<h2 id="section-357">10.24 Profiling</h2>
+<p>Measure where time is spent: <code>torch.profiler.profile()</code> traces CPU and GPU events. Profile a small batch to identify bottlenecks before scaling up.</p>
+<p>The profiler connects operation time, shape, memory, and device execution.</p>
+<ul>
+<li>Inspect data-loading wait, transfers, kernel launch overhead, synchronization, and repeated temporary allocations.</li>
+<li>Collect a bounded trace with representative warmup and active windows.</li>
+<li>Profiling every production request can itself distort the service.</li>
+</ul>
+<h2 id="section-367">10.25 TorchScript</h2>
+<p>TorchScript is encountered in older PyTorch deployment workflows through tracing or scripting.</p>
+<ul>
+<li>Tracing captures behavior on example inputs and can miss data-dependent branches; scripting has language and tooling constraints.</li>
+<li>Current export workflows should be selected from the supported documentation for the exact version.</li>
+<li>Do not assume an existing TorchScript artifact is equivalent to a newly compiled Python model or automatically portable to every runtime.</li>
+</ul>
+<h2 id="section-375">10.26 ONNX export</h2>
+<p>ONNX export translates supported model computation into an interchange graph with stated inputs, shapes, and operators.</p>
+<ul>
+<li>Unsupported operations, dynamic dimensions, preprocessing outside the graph, and runtime precision can change behavior.</li>
+<li>Test numerical equivalence and actual end-to-end outputs on representative cases after loading in the target runtime.</li>
+<li>The modern PyTorch ONNX exporter documents its export-based path and options. <a href="https://docs.pytorch.org/docs/2.14/onnx.html">PyTorch ONNX export documentation</a></li>
+</ul>
+<h2 id="section-383">10.27 PyTorch Lightning</h2>
+<p><strong>What it does:</strong> Lightning abstracts away the training loop boilerplate, handles device placement, mixed precision, and distributed training automatically. You write the model; Lightning handles the rest.</p>
+<p>Lightning organizes training lifecycle, devices, distributed execution, and logging around its interfaces.</p>
+<ul>
+<li>It reduces repetitive control code but does not remove the need to understand reductions, modes, data sharding, and checkpoint semantics.</li>
+<li>Read callbacks and hooks when tracing execution; a hidden callback may change early stopping or state.</li>
+</ul>
+<h2 id="section-392">10.28 Hugging Face ecosystem</h2>
+<p><strong>Transformers:</strong> Models (BERT, GPT, T5, Llama) and training utilities. Assumes you&#39;re fine-tuning or using pretrained weights.</p>
+<p><strong>Datasets:</strong> Streaming dataset library with caching and deduplication. Often used with Transformers for NLP/multimodal tasks.</p>
+<p><strong>Accelerate:</strong> Distributed training abstraction that handles DDP, DeepSpeed, FSDP, and mixed precision. Replaces manual device logic.</p>
+<p>Transformers provides model/tokenizer/configuration workflows; Datasets provides data representation and processing; Accelerate supports execution across device and distributed settings.</p>
+<ul>
+<li>Pin artifacts and revisions where supported, inspect preprocessing and masks, and test the resulting contracts.</li>
+<li>A tokenizer mismatch can invalidate a model even when tensor shapes match.</li>
+<li>Treat downloading or loading externally supplied code and weights as a trust decision.</li>
+</ul>
+<h2 id="10-29-review-and-deliberate-practice">10.29 Review and deliberate practice</h2>
+<h3 id="key-ideas-and-mental-models">Key ideas and mental models</h3>
+<p>Tensors combine values, shape, dtype, device, and storage.</p>
+<ul>
+<li>Autograd accumulates local derivatives; modules register owned state.</li>
+<li>Dataset, sampler, collate, and loader define distinct data-path responsibilities.</li>
+<li>Train/eval mode and gradient mode are separate.</li>
+<li>Checkpoints preserve a versioned computation, while export requires equivalence in a target runtime.</li>
+</ul>
+<h3 id="common-mistakes-and-production-implications">Common mistakes and production implications</h3>
+<ul>
+<li>Broadcasted labels, unregistered layer lists, detached losses, unbounded hooks, duplicate worker streams, stale BatchNorm state, incomplete checkpoints, and untrusted loading create subtle defects.</li>
+<li>First validate a small eager loop, then optimize precision, batching, compilation, and distribution against the same behavioral tests.</li>
+</ul>
+<h3 id="concept-checks">Concept checks</h3>
+<ol>
+<li>Why can shapes <code>(b,1)</code> and <code>(b,)</code> produce a wrong loss without an exception?</li>
+<li>What changes after backward and what changes after optimizer step?</li>
+<li>Why do eval mode and no-grad solve different problems?</li>
+<li>Which state is needed for a genuine training resume?</li>
+<li>How does gradient accumulation differ from physically larger batches?</li>
+<li>Why must exported models be checked in their target runtime?</li>
+</ol>
+<h3 id="practical-exercises">Practical exercises</h3>
+<ol>
+<li>Fit a tiny deterministic binary task and assert every intermediate shape; deliberately introduce the broadcasting bug.</li>
+<li>Write a collate function for variable-length token IDs and verify padding masks and metadata alignment.</li>
+<li>Save and restore a checkpoint and compare the next update with an uninterrupted run under the same deterministic assumptions.</li>
+<li>Profile a small loop and separate loader wait, transfer, forward, backward, and update.</li>
+</ol>
+<h3 id="exercise-hints">Exercise hints</h3>
+<p>For exercise 1, compare manual gradients and overfit one batch.</p>
+<ul>
+<li>For exercise 2, test an empty sequence policy and one long record.</li>
+<li>For exercise 3, preserve optimizer and RNG state, not only weights.</li>
+<li>For exercise 4, synchronize only where measurement requires it and avoid claiming speedup from an unrepresentative workload.</li>
+</ul>
+</article></main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What a measurement changes · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 2 · From quantum mechanics to computing / Lesson 09 of 48</p>
+<h1>What a measurement changes</h1>
+<p class="intro">A physical record can remove interference from a photon’s detector counts even if nobody reads the record.</p>
+<div class="reading">
+<h2>Add a record of the route</h2>
+<p>Start with the two-path setup adjusted so that all photons go to detector 0. Add a device that marks which path the photon took and lets it continue. For example, the device could give each route a different, perfectly distinguishable polarization.</p>
+<p>With the marker, the alternatives reaching detector 0 carry different records. If you count only the output clicks, their probabilities add without the interference term. With balanced splitters, both detectors now get 50% of the clicks for every delay.</p>
+<h2>What does the detector see?</h2>
+<p>A direct path test gives 50/50 with or without the marker. Recombination distinguishes the cases. With the marker off, the alternatives have a stable relative phase and the counts depend on the delay. With a perfect marker whose record you ignore, the photon’s path statistics are those of a mixture. <strong>Decoherence</strong> is this loss of observable interference as information about the alternatives spreads to other degrees of freedom or the environment. Partly distinguishable records can leave some interference.</p>
+<div class="example"><h3>Predict before switching on the marker</h3><p>In 200 ideal trials with zero delay and no marker, expect all 200 at detector 0. With the marker on, expect about 100 there. The lab displays probabilities. Independent runs at 50% could give 93 clicks or 108 clicks.</p></div>
+<h2>Use more than one delay</h2>
+<p>At a quarter cycle, the two output bars are equal. Does that tell you the path marker is on?</p>
+<details><summary>Check your answer</summary><p>Both settings give equal bars there. Try zero delay. With the marker off, all photons reach detector 0. With a perfect marker on, the split stays 50/50.</p></details>
+</div>
+<h2>Lab · Recombine the paths</h2>
+<div class="lab">
+<p>Move the delay from zero to half a cycle. Then record the path and repeat. The bars show ideal probabilities before any sampling variation.</p>
+<label>Delay in cycles <input id="delay" type="range" min="0" max="1" step="0.01" value="0"><span id="cycles">0</span></label>
+<label><input type="checkbox" id="record"> Record which path the photon took</label>
+<label>Detector 0 <progress max="1" id="zero" value="1"></progress></label>
+<label>Detector 1 <progress max="1" id="one" value="0"></progress></label>
+<output aria-live="polite"></output>
+</div>
+<script>
+const delay = document.querySelector('#delay');
+const record = document.querySelector('#record');
+function updateCounts() {
+  const cycles = delay.valueAsNumber;
+  const probability = record.checked ? 0.5 : Math.cos(Math.PI * cycles) ** 2;
+  document.querySelector('#cycles').textContent = cycles.toFixed(2);
+  document.querySelector('#zero').value = probability;
+  document.querySelector('#one').value = 1 - probability;
+  document.querySelector('output').textContent =
+    'Detector 0   ' + (100 * probability).toFixed(1) + '%  ·  Detector 1   ' +
+    (100 * (1 - probability)).toFixed(1) + '%';
+}
+delay.addEventListener('input', updateCounts);
+record.addEventListener('change', updateCounts);
+updateCounts();
+</script>
+<p class="meta">Further reading · <a href="https://www.feynmanlectures.caltech.edu/III_01.html">The Feynman Lectures on Physics — Quantum Behavior</a></p>
+<details><summary>Would deleting the recorded results from a spreadsheet after the experiment restore the original pattern?</summary><p>No. Editing the spreadsheet cannot alter detector events. Recovering interference requires physical control of the path information before the final measurement.</p></details>
+</article>
+</main>
+</body>
+</html>

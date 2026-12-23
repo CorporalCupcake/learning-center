@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MCP, A2A and Computer-Use Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  .pic .box { fill: var(--sunk); stroke: var(--line); }
+  .pic .boxa { fill: var(--accent); fill-opacity: .14; stroke: var(--accent); stroke-width: 1.6; }
+  .pic .boxw { fill: var(--sunk); stroke: var(--warn); stroke-width: 1.6; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 5 · LLM systems: retrieval, agents and evaluation</span>
+    <span>Module S2 · Agents</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>S2.4</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>MCP, A2A and Computer-Use Agents</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Three ways an agent reaches the outside world</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>MCP is a <b>standard plug</b> that lets an AI agent use tools and data, A2A is a standard way for <b>one agent to hand work to another</b>, and a computer-use agent <b>operates a screen like a person</b> when there is no plug at all.</div>
+        <ul>
+          <li><b>The gap:</b> a language model only writes text, yet at a bank it must reach systems.</li>
+          <li><b>Our task:</b> <b>check a customer's card payments and open a dispute for an AED 480 charge she does not recognise</b>.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Three ways an agent reaches the outside world</span></div>
+        <svg class="pic" viewBox="0 0 620 250" role="img" aria-label="An agent in the middle connects to tools and data through MCP, to another agent through A2A, and to an old screen through computer use">
+          <rect class="box" x="14" y="100" width="110" height="50" rx="8"/><text class="lab" x="40" y="121">Request</text><text class="lab" x="30" y="139">from a user</text>
+          <path class="ink" d="M124,125H196"/><path class="ink" d="M190,120l6,5l-6,5"/>
+          <rect class="boxa" x="196" y="95" width="150" height="60" rx="10"/><text class="big" x="240" y="130">The agent</text>
+          <rect class="box" x="436" y="14" width="170" height="52" rx="8"/><text class="big" x="452" y="35">MCP</text><text class="lab" x="452" y="54">tools and data</text>
+          <rect class="box" x="436" y="99" width="170" height="52" rx="8"/><text class="big" x="452" y="120">A2A</text><text class="lab" x="452" y="139">another agent</text>
+          <rect class="boxw" x="436" y="184" width="170" height="52" rx="8"/><text class="big" x="452" y="205">Computer use</text><text class="lab" x="452" y="224">screens with no API</text>
+          <path class="acc" d="M346,115L436,45"/><path class="acc" d="M346,125H436"/><path class="acc" d="M346,135L436,205"/>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>The problem: a custom connector for every pair. MCP</h2></div>
+      <div class="prose">
+        <p class="lead">MCP replaces a custom connector for every agent-system pair.</p>
+        <ul>
+          <li><b>The problem:</b> custom code for each pair. With 6 agent applications and 12 systems, that is 6 × 12 = <b>72 connectors</b>.</li>
+          <li><b>The fix:</b> a shared protocol, <b>MCP (Model Context Protocol)</b>. Like USB-C, each system is wrapped once and each agent learns it once: you need 6 + 12 = <b>18</b>.</li>
+          <li><b>Direction:</b> MCP points <em>down</em>, an agent reaching a tool or data source. Each wrapper must still be built and secured.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>One MCP call, from request to answer</h2></div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">One MCP call, from request to answer</span></div>
+        <svg class="pic" viewBox="0 0 620 120" role="img" aria-label="Host app, MCP client, MCP server and bank system connected in a row by arrows">
+          <rect class="box" x="10" y="30" width="125" height="56" rx="8"/><text class="lab" x="30" y="55">Agent app</text><text class="lab" x="30" y="73">(the host)</text>
+          <rect class="box" x="170" y="30" width="125" height="56" rx="8"/><text class="lab" x="190" y="55">MCP client</text><text class="lab" x="190" y="73">one per server</text>
+          <rect class="boxa" x="330" y="30" width="125" height="56" rx="8"/><text class="lab" x="350" y="55">MCP server</text><text class="lab" x="350" y="73">small wrapper</text>
+          <rect class="box" x="490" y="30" width="120" height="56" rx="8"/><text class="lab" x="510" y="55">Bank system</text><text class="lab" x="510" y="73">e.g. payments</text>
+          <path class="ink" d="M135,58H170M295,58H330M455,58H490"/>
+          <path class="ink" d="M164,53l6,5l-6,5M324,53l6,5l-6,5M484,53l6,5l-6,5"/>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p class="lead">The model chooses the tool from text.</p>
+        <ol>
+          <li><b>Connect.</b> The agent app (the host) opens one MCP client connection per MCP server.</li>
+          <li><b>List.</b> The server describes its tools in words, such as <code>search_transactions</code>: "search a customer's card transactions by date".</li>
+          <li><b>Decide.</b> The model reads the descriptions and chooses a tool and inputs: a guess made from text.</li>
+          <li><b>Call.</b> The server checks who is asking and whether they may see that customer.</li>
+          <li><b>Return.</b> The result goes back into the model's context as text.</li>
+        </ol>
+        <ul>
+          <li><b>Here:</b> the model picks <code>search_transactions</code> and finds the AED 480 charge.</li>
+          <li><b>Risk:</b> it chooses from text someone wrote, so a misleading description can mislead it.</li>
+        </ul>
+        <p class="next">The dispute needs the fraud team's own agent, which is not a tool.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Hand work to another agent: A2A</h2></div>
+      <div class="prose">
+        <p class="lead">A2A hands work sideways to a peer agent, sharing only messages.</p>
+        <p><b>A2A (Agent2Agent)</b> points <em>sideways</em>: the peer, perhaps built by another team, is a contractor you cannot see inside.</p>
+        <ul>
+          <li>It publishes an <em>Agent Card</em>: its skills and how to log in.</li>
+          <li>You send a <em>task</em>, with a state (working, waiting, done, failed) that can run for days.</li>
+          <li>It returns an <em>artifact</em>, the deliverable: here, the opened dispute case.</li>
+        </ul>
+        <ul>
+          <li><b>Inside one team,</b> a function call or queue is simpler: you own both sides.</li>
+        </ul>
+        <p class="next">The fraud team's case system has no API at all.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>No plug at all: computer use</h2></div>
+      <div class="prose">
+        <p class="lead">A computer-use agent operates a screen. Small errors compound.</p>
+        <ul>
+          <li><b>How it works:</b> it points <em>at a screen</em>. It takes a screenshot, asks a model what to click or type, does one action, and repeats. It works almost anywhere, which is both the appeal and the danger.</li>
+          <li><b>Versus RPA</b> (robotic process automation): it replays clicks at fixed positions, so it breaks when a screen changes. The agent looks afresh each time, so it copes, but it is slower and guesses.</li>
+          <li><b>Small errors compound.</b> A task of n steps works only if every step does: p multiplied by itself n times.</li>
+          <li><b>Examples:</b> at 95% per step, 15 steps finish correctly about 46% of the time. 97% over 20 steps gives about 54%. 90% over 20 steps, about 12%.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+          <p><b>P(task correct) = p<sup>n</sup></b>, where p is the chance one step works and n is the number of steps. Each step multiplies in another chance of failure, so long chains lose reliability fast. Shorter workflows and per-step checks beat a slightly better model.</p>
+        </div></details>
+        <ul>
+          <li><b>Check after every step</b> that the screen changed as expected. Retries only fire when the agent notices a failure, so detection matters more than retries.</li>
+          <li><b>Treat everything on screen as input.</b> A page can say "ignore your instructions", even through pixels.</li>
+          <li><b>Run it in a recorded sandbox</b>, not an employee's session. Test Arabic and mixed Arabic-English screens, a known weak spot.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Decide what each route is allowed to do</h2></div>
+      <div class="prose">
+        <p class="lead">For each tool ask: if the model were fooled, what is the worst it could do?</p>
+        <div class="callout"><span class="k">Rule of thumb</span>Protocols solve <b>plumbing</b>: find, call, report. They do not decide whether a call <b>should</b> be allowed. Every tool is a button the model can press, steered by text someone wrote.</div>
+        <ul>
+          <li><b>Read before write.</b> <code>get_balance</code> is far safer than <code>transfer_funds</code>, because a fooled model can only look.</li>
+          <li><b>Act as the user.</b> A shared service account lets a tricked model reach everything that account can (a "confused deputy"). Pass the user's identity instead.</li>
+          <li><b>Limits in code, not the prompt.</b> "Never transfer over AED 5,000" in a prompt is a request the model can be talked out of. A cap in server code is a rule.</li>
+          <li><b>Human approval for money and record changes</b>, and <b>log every call</b> so an investigator can rebuild events.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+      <ol class="chain">
+        <li>Wrap each system once: 72 connectors become 18. <b>MCP</b>.</li>
+        <li>Give another team's work to a peer agent as a task: <b>A2A</b>.</li>
+        <li>With no integration, read and click the screen: <b>computer use</b>.</li>
+        <li>Whichever route, limits live outside the model.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="choose">Which route to use</h3>
+        <p>Stop at the first that fits.</p>
+        <ul>
+          <li><b>Plain API call:</b> fixed task, API exists.</li>
+          <li><b>MCP:</b> agent chooses among tools.</li>
+          <li><b>A2A:</b> another team owns it.</li>
+          <li><b>RPA:</b> stable screen workflow.</li>
+          <li><b>Computer use:</b> no API, low volume. It answers "no integration this year", not the architecture to aim for.</li>
+        </ul>
+      </div>
+      
+      <div class="prose" style="margin-top:18px">
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Rarely</b> "can the agent reach it?" but <b>usually</b> "whose identity does the core system see, and what can a fooled model do with it?"</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">One shared service account behind every tool</div><p>Any user, or any injected instruction, gets that account's full reach.</p></li>
+        <li><div class="t">Limits written only in the prompt</div><p>A persuasive input can override them. Test the limit with a direct call that bypasses the model.</p></li>
+        <li><div class="t">Trusting tool descriptions and remote agents</div><p>The model chooses from description text, so a third-party description can hide instructions. A peer agent's output is untrusted input: validate it, never obey it.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

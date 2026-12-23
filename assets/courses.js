@@ -1,13 +1,13 @@
-// Resolve the same course links from the published library or the local workspace.
+// Resolve course links from the published site or the local workspace.
 (() => {
   const script = document.currentScript;
   const root = new URL('../', script.src);
-  const local = root.protocol === 'file:';
   const courses = [
-    ['story', 'AI · Conversational', 'conversational/index.html'],
-    ['catalog', 'Gulf Bank AI', 'catalog.html'],
-    ['quantum', 'Quantum Computing', 'quantum/index.html'],
-    ['health', 'Public Health', local ? '../../Public%20Health/index.html' : 'https://corporalcupcake.github.io/public-health/']
+    ['ai-machine-learning', 'AI & Machine Learning', 'ai-machine-learning/index.html'],
+    ['quantum-computing', 'Quantum Computing', 'quantum-computing/index.html'],
+    ['blockchain-crypto-stablecoins', 'Blockchain & Crypto', 'blockchain-crypto-stablecoins/index.html'],
+    ['project-management', 'Project Management', 'project-management/index.html'],
+    ['public-health-epidemiology', 'Public Health', 'public-health-epidemiology/index.html']
   ];
   const host = document.createElement('div');
   const shadow = host.attachShadow({mode: 'open'});
@@ -20,14 +20,14 @@
       a:first-child { margin-right:auto; font-weight:700; padding-left:0; }
       a:hover, a:focus-visible { text-decoration:underline; text-underline-offset:.25em; }
       a[aria-current] { background:#e2edbd; color:#173d32; }
-      @media(max-width:850px) {
+      @media(max-width:1020px) {
         nav {display:grid; grid-template-columns:1fr 1fr; font-size:13px}
         a {padding:.42rem .2rem; text-align:center}
         a:first-child {grid-column:1/-1; margin:auto}
       }
       @media print { :host { display:none } }
     </style>
-    <nav aria-label="Learning Library"></nav>`;
+    <nav aria-label="Learning Center"></nav>`;
   const nav = shadow.querySelector('nav');
   function link(label, path) {
     const anchor = document.createElement('a');
@@ -36,7 +36,7 @@
     nav.append(anchor);
     return anchor;
   }
-  link('Learning Library', 'index.html');
+  link('Learning Center', 'index.html');
   for (const [key, label, path] of courses) {
     const anchor = link(label, path);
     if (script.dataset.course === key) anchor.setAttribute('aria-current', 'true');

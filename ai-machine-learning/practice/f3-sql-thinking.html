@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SQL Thinking: Joins, Windows and Aggregation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .pic .hit { fill: var(--bad); fill-opacity: .16; stroke: var(--bad); }
+  .figure .pic text { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { font-size: 15px; font-weight: 600; }
+  .figure .pic text.acc-t { fill: var(--accent); font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-weight: 600; }
+  pre { margin: 12px 0; max-width: var(--measure); padding: 12px 14px; background: var(--sunk); border-radius: 10px; overflow-x: auto; font-size: 13px; line-height: 1.55; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 1 · Foundations: maths, statistics and data</span>
+    <span>Module F3 · Working with data</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>F3.2</span>
+        <span>About 5 minutes</span>
+      </div>
+      <h1>SQL Thinking: Joins, Windows and Aggregation</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Know what one row stands for</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>SQL asks tables questions, and the habit that keeps answers right is to <b>know what one row stands for</b>, in each table and in your answer.</div>
+        <ul>
+          <li><b>Our case:</b> one query, five steps, three customers with accounts and credit scores. Each step fixes the last wrong number.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Join two tables and watch a total go wrong</h2></div>
+      <div class="prose">
+        <p class="lead">A join can copy rows and lose rows.</p>
+        <ul>
+          <li><b>customers</b> has one row per person; <b>accounts</b> has one row per account. What one row means is the <b>grain</b>.</li>
+          <li><b>Join:</b> glues rows by a shared key, the customer id.</li>
+          <li><b>Target:</b> total salary is 20,000 + 10,000 + 15,000 = 45,000. Join, then <code>SUM(salary)</code>: two things go wrong.</li>
+        </ul>
+        <ul>
+          <li><b>Copies.</b> A join outputs one row per match. Aisha matches three accounts, so her salary appears three times. This is <b>fan-out</b>: the finer grain wins.</li>
+          <li><b>Loss.</b> An <b>inner join</b> keeps only rows with a partner on both sides. Yusuf has no account, so he goes.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Salary counted three times</span></div>
+        <svg class="pic" viewBox="0 0 620 240" role="img" aria-label="Customers Aisha 20,000, Yusuf 10,000 and Layla 15,000; four account rows; and the inner-join result with Aisha three times and Layla once, Yusuf missing, summing to 75,000 instead of 45,000">
+          <text class="big" x="10" y="20">customers</text><text class="big" x="200" y="20">accounts</text><text class="big" x="430" y="20">after inner join</text>
+          <rect class="card" x="10" y="32" width="150" height="30" rx="6"/><text x="20" y="52">Aisha  20,000</text>
+          <rect class="card" x="10" y="68" width="150" height="30" rx="6"/><text x="20" y="88">Yusuf  10,000</text>
+          <rect class="card" x="10" y="104" width="150" height="30" rx="6"/><text x="20" y="124">Layla  15,000</text>
+          <rect class="card" x="200" y="32" width="180" height="30" rx="6"/><text x="210" y="52">Aisha: current 5,000</text>
+          <rect class="card" x="200" y="68" width="180" height="30" rx="6"/><text x="210" y="88">Aisha: savings 30,000</text>
+          <rect class="card" x="200" y="104" width="180" height="30" rx="6"/><text x="210" y="124">Aisha: card 1,000</text>
+          <rect class="card" x="200" y="140" width="180" height="30" rx="6"/><text x="210" y="160">Layla: current 8,000</text>
+          <rect class="hit" x="430" y="32" width="180" height="30" rx="6"/><text x="440" y="52">Aisha  20,000</text>
+          <rect class="hit" x="430" y="68" width="180" height="30" rx="6"/><text x="440" y="88">Aisha  20,000</text>
+          <rect class="hit" x="430" y="104" width="180" height="30" rx="6"/><text x="440" y="124">Aisha  20,000</text>
+          <rect class="card" x="430" y="140" width="180" height="30" rx="6"/><text x="440" y="160">Layla  15,000</text>
+          <path class="thin" d="M162,47L198,47M162,47L198,83M162,47L198,119M162,119L198,155M382,47L428,47M382,83L428,83M382,119L428,119M382,155L428,155"/>
+          <text class="bad-t" x="10" y="164">Yusuf matches nothing: dropped</text>
+          <text class="bad-t" x="10" y="205">SUM(salary) after the join = 75,000</text><text class="acc-t" x="10" y="229">True total = 45,000, and Yusuf has vanished</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>First fix: a left join keeps Yusuf</h2></div>
+      <div class="prose">
+        <p class="lead">A left join brings Yusuf back, with NULL for his account. The total stays wrong.</p>
+        <ul>
+          <li><b>Left join:</b> keeps every row of the left table, filling the right side with <b>NULL</b> when there is no partner. For "our customers" questions, customers go on the left.</li>
+          <li><b>Still wrong:</b> <code>SUM(salary)</code> is now 85,000, as matching still multiplies Aisha's rows.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Second fix: summarise accounts before joining</h2></div>
+      <div class="prose">
+        <p class="lead">Summarise accounts to one row per customer before joining.</p>
+        <p><b>Why:</b> the copies come from mismatched grain. <b>GROUP BY</b> gives one row per key.</p>
+        <details class="reveal"><summary>Show the SQL and its result</summary><div class="ans"><pre><code>SELECT c.name, c.salary, t.total
+FROM customers c
+LEFT JOIN (SELECT customer_id, SUM(balance) AS total
+           FROM accounts GROUP BY customer_id) t
+       ON t.customer_id = c.id;</code></pre>
+<div class="table-wrap"><table class="data">
+        <tr><th>Customer</th><th>Salary</th><th>Total balance</th></tr>
+        <tr><td>Aisha</td><td>20,000</td><td>36,000</td></tr>
+        <tr><td>Yusuf</td><td>10,000</td><td>NULL</td></tr>
+        <tr><td>Layla</td><td>15,000</td><td>8,000</td></tr>
+      </table></div></div></details>
+      </div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Salary</b> now sums to 45,000.</li>
+          <li><b>Window function:</b> same total, but <b>keeps every row</b>. <code>SUM(balance) OVER (PARTITION BY customer_id)</code> prints 36,000 beside each of Aisha's accounts.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>The gap Yusuf leaves: NULL</h2></div>
+      <div class="prose">
+        <p class="lead">NULL means unknown, not zero, so some tests drop rows silently.</p>
+        <ul>
+          <li><b>Yusuf's total is NULL.</b> NULL equals nothing, not even another NULL, and WHERE keeps a row only if its test is true.</li>
+          <li><b>Example:</b> <code>total &gt; 10000</code> returns Aisha, <code>total &lt;= 10000</code> Layla. Yusuf is in neither. Test for him with <code>IS NULL</code>.</li>
+          <li><b>Left joins break the same way.</b> After joining accounts, <code>WHERE a.kind = 'savings'</code> removes Yusuf (NULL) and Layla (current): it becomes an inner join. Put the condition in <code>ON</code> and both stay.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Pick the record that was true at the time</h2></div>
+      <div class="prose">
+        <p class="lead">Use the record true at the time, not the latest.</p>
+        <ul>
+          <li><b>Setup:</b> Aisha has credit-score snapshots of 640 on 1 March and 720 on 1 October. She applied for a loan on 15 April.</li>
+          <li><b>"Latest record"</b> ranks rows by recency with <code>ROW_NUMBER()</code> and keeps number 1: 720. Fine for a dashboard.</li>
+          <li><b>For a model it leaks the future:</b> April gets October's score.</li>
+          <li><b>As-of join:</b> keep snapshots dated on or before the application, then take the latest: 640.</li>
+        </ul>
+        <details class="reveal"><summary>Show the SQL</summary><div class="ans">        <pre><code>SELECT * FROM (
+  SELECT a.app_id, s.score,
+    ROW_NUMBER() OVER (PARTITION BY a.app_id
+      ORDER BY s.snap_date DESC, s.snap_id DESC) AS rn
+  FROM applications a
+  JOIN scores s ON s.customer_id = a.customer_id
+               AND s.snap_date &lt;= a.app_date
+) t WHERE rn = 1;</code></pre></div></details>
+        <ul>
+          <li><b>Add a unique tiebreaker,</b> so same-day ties are not random.</li>
+          <li><b>Wrap it:</b> windows run after WHERE (see below), so <code>rn = 1</code> needs a wrapping query.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in five lines</h2></div>
+      <ol class="chain">
+        <li>Know what one row means.</li>
+        <li>A join gives one row per match, so one-to-many copies columns.</li>
+        <li>Inner join drops unmatched rows; left join keeps them.</li>
+        <li>GROUP BY first to match grains; a window keeps rows.</li>
+        <li>NULL is unknown; models use only what was known then.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="order">How to read any query</h3>
+        <p>SQL runs in a different order from how it is written.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The order a query is evaluated</span></div>
+        <svg class="pic" viewBox="0 0 620 130" role="img" aria-label="Seven boxes in order: FROM and JOIN, WHERE, GROUP BY, HAVING, window functions, SELECT, ORDER BY">
+          <g class="card"><rect x="14" y="40" width="76" height="40" rx="6"/><rect x="100" y="40" width="76" height="40" rx="6"/><rect x="186" y="40" width="76" height="40" rx="6"/><rect x="272" y="40" width="76" height="40" rx="6"/><rect x="358" y="40" width="76" height="40" rx="6"/><rect x="444" y="40" width="76" height="40" rx="6"/><rect x="530" y="40" width="76" height="40" rx="6"/></g>
+          <text x="20" y="65">FROM/JOIN</text><text x="116" y="65">WHERE</text><text x="198" y="65">GROUP BY</text><text x="286" y="65">HAVING</text><text x="366" y="65">WINDOWS</text><text x="466" y="65">SELECT</text><text x="538" y="65">ORDER BY</text>
+          <path class="acc" d="M92,60h6M178,60h6M264,60h6M350,60h6M436,60h6M522,60h6"/>
+          <text x="20" y="30">1</text><text x="116" y="30">2</text><text x="202" y="30">3</text><text x="288" y="30">4</text><text x="374" y="30">5</text><text x="460" y="30">6</text><text x="546" y="30">7</text>
+          <text class="acc-t" x="14" y="112">WHERE filters rows before grouping. HAVING filters groups after.</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p>So window functions cannot appear in WHERE, and LIMIT without ORDER BY returns an arbitrary set. For any query, ask:</p>
+        <ol>
+          <li>What is one row of each input and of the output?</li>
+          <li>Is each join key unique, and what happens to unmatched rows?</li>
+          <li>Could a filter drop NULLs, or use information from after the event?</li>
+        </ol>
+        <ul>
+          <li><b>Not for models:</b> SQL filters, joins and summarises but cannot fit them. Get the table right, then use Python.</li>
+        </ul>
+        <details class="reveal"><summary>Show the average-of-averages rule</summary><div class="ans">
+          <p>Never average averages. A branch of 100 customers and a branch of 900 cannot be weighted equally. Carry the sum and the count, and divide at the end: overall average = total sum ÷ total count.</p>
+        </div></details>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>A doubled join</b> can inflate exposure or income. Compare row counts and totals before and after each join.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Summing a column repeated by a join</div><p>A join makes one row per match (Step 1). Compare with the sum on the source table.</p></li>
+        <li><div class="t">The left join that lost its rows</div><p>WHERE tests on right-hand columns fail for NULL (Step 4).</p></li>
+        <li><div class="t">Comparisons that drop NULLs</div><p>NULL is unknown, so a test and its opposite can both fail. Run both; counts should add to the total.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Standard Error and Confidence Intervals: How Wrong Might This Number Be?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .miss { stroke: var(--bad); stroke-width: 2.4; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .pic .band { fill: var(--accent); fill-opacity: .14; }
+  .pic .bar { fill: var(--accent); fill-opacity: .75; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track F · Foundations</span>
+    <span>Module F2 · Statistics and inference</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>F2.1 – F2.2</span>
+        <span>About 6 minutes</span>
+      </div>
+      <h1>Standard Error and Confidence Intervals: How Wrong Might This Number Be?</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Every number from a sample wobbles</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>The standard error (SE) is <b>how much your number would wobble if you redid the whole thing with a fresh sample</b>. Small SE: trust the number. Big SE: it could easily have come out quite different.</div>
+        <ul>
+          <li><b>Five steps,</b> one example: a survey asking 100 people how long they sleep.</li>
+          <li><b>The average:</b> <b>7.1 hours</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>The problem: a different sample gives a different number</h2></div>
+      <div class="prose">
+        <p class="lead">Different samples give different averages. The <b>standard error</b> is the typical size of that bounce.</p>
+        <p><b>Why:</b> each time you happened to pick different people, so the averages bounce around the true answer.</p>
+        <ul>
+          <li><b>Example:</b> a different 100 people might give 6.9 hours. Another 100: 7.2.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Repeat the survey, and the average moves</span></div>
+        <svg class="pic" viewBox="0 0 620 230" role="img" aria-label="Three surveys of 100 people give averages 6.9, 7.1 and 7.2, landing as dots on a number line; how far they bounce is what the standard error measures">
+          <rect class="card" x="40" y="14" width="140" height="44" rx="8"/><text class="lab" x="62" y="41">Survey 1: 6.9 h</text>
+          <rect class="card" x="240" y="14" width="140" height="44" rx="8"/><text class="lab" x="256" y="41">Survey 2: 7.1 h</text>
+          <rect class="card" x="440" y="14" width="140" height="44" rx="8"/><text class="lab" x="456" y="41">Survey 3: 7.2 h</text>
+          <path class="thin" d="M110,58L218,130M310,58L434,130M510,58L542,130"/>
+          <path class="ink" d="M60,150H560"/>
+          <path class="ink" d="M110,145v10M218,145v10M326,145v10M434,145v10M542,145v10"/>
+          <text class="mut" x="110" y="174" text-anchor="middle">6.8</text><text class="mut" x="218" y="174" text-anchor="middle">6.9</text><text class="mut" x="326" y="174" text-anchor="middle">7.0</text><text class="mut" x="434" y="174" text-anchor="middle">7.1</text><text class="mut" x="542" y="174" text-anchor="middle">7.2</text>
+          <circle class="d-acc" cx="542" cy="138" r="7"/><circle class="d-acc" cx="218" cy="138" r="7"/><circle class="d-acc" cx="434" cy="138" r="7"/>
+          <path class="acc" d="M218,196H542M218,190v12M542,190v12"/>
+          <text class="acc-t" x="250" y="220">how far the averages bounce: what the SE measures</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p class="next">But in real life you run the survey once. How can we know the bounce?</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>The fix: work it out from the one sample</h2></div>
+      <div class="prose">
+        <p class="lead">Divide the spread of people by the square root of how many you asked.</p>
+        <p><b>Why:</b> two things set the bounce: how different the people are, and how many you asked.</p>
+        <ul>
+          <li><b>Standard deviation (SD):</b> how far people's sleep spreads out, 1.2 hours here (some sleep 5, some 9).</li>
+        </ul>
+        <div class="callout"><span class="k">Our survey</span><b>SE = 1.2 ÷ √100 = 0.12 hours</b></div>
+        <ul>
+          <li><b>SD is about people; SE is about the average.</b> More data never shrinks the SD, because people really do differ. It does shrink the SE.</li>
+          <li><b>It shrinks slowly.</b> Because of the square root, four times the data (400 people: 1.2 ÷ 20 = 0.06) only halves the SE.</li>
+          <li><b>Messier data makes it bigger,</b> since any one sample's average can then drift further.</li>
+        </ul>
+      </div>
+      <figure class="figure" id="sim">
+        <div class="fig-head"><span class="fig-title">Run the survey 200 times</span><span class="fig-tag">Try it</span></div>
+        <p class="try"><b>Try:</b> each bar counts how many of 200 surveys got that average. Move from 10 to 40 to 160 people: the pile narrows, and its width is the SE.</p>
+        <div class="controls">
+          <div class="ctl"><label for="n">People per survey <output for="n" id="n-out"></output></label><input id="n" type="range" min="0" max="5" step="1" value="1"></div>
+          <div class="btns" style="align-self:end"><button class="btn" type="button" id="run">Run 200 new surveys</button></div>
+        </div>
+        <div class="chart-wrap"></div>
+        <div class="stats">
+          <div class="stat"><div class="k">Spread of people (SD)</div><div class="v">1.2 h</div><div class="s">stays the same</div></div>
+          <div class="stat"><div class="k">Spread of the averages (SE)</div><div class="v" id="se"></div><div class="s">shrinks with more people</div></div>
+          <div class="stat"><div class="k">95% of averages land within</div><div class="v" id="rng"></div><div class="s">of the true 7.0 h</div></div>
+        </div>
+        <p class="sim-note">Simulated: true average sleep 7.0 hours, people vary with SD 1.2 hours.</p>
+      </figure>
+      <div class="prose">
+        <details class="reveal"><summary>Show the formulas</summary><div class="ans">
+          <p><b>SE of an average</b> = SD ÷ √(number of people).</p>
+          <p><b>SE of a percentage</b> = √(p × (1 − p) ÷ n), with p as a fraction. For 30% of 400 people: √(0.3 × 0.7 ÷ 400) ≈ 0.023, i.e. 2.3 percentage points.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Turn the wobble into a range: the confidence interval</h2></div>
+      <div class="prose">
+        <p class="lead">The true value is usually within <b>2 SEs</b> of your estimate.</p>
+        <p><b>Why:</b> "SE 0.12" is still not a statement about the truth.</p>
+        <ul>
+          <li><b>Within 1 SE:</b> about two times in three.</li>
+        </ul>
+        <div class="callout"><span class="k">95% confidence interval</span><b>7.1 ± 2 × 0.12 = 6.9 to 7.3 hours</b></div>
+        <ul>
+          <li><b>Inside the range:</b> believable values for the true average. <b>Outside:</b> unlikely, given this data.</li>
+          <li><b>A wide interval</b> means a big SE: you do not know much yet, so collect more data before deciding.</li>
+                  <li><b>The precise meaning:</b> repeat the study many times, building an interval each time: 95% of them would contain the true value.</li>
+          <li><b>Strictly,</b> the multiplier is 1.96, not 2.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Comparing two groups: does the interval include 0?</h2></div>
+      <div class="prose">
+        <p class="lead">An interval for the difference answers the question: does it include 0?</p>
+        <ul>
+          <li><b>Question:</b> do night-shift workers sleep less? Day workers (100 people) average 7.1 hours. Night workers average 6.7, a gap of 0.4. Is that luck?</li>
+          <li><b>Why an interval:</b> each average wobbles, so the <i>difference</i> wobbles too. Its SE is built from both SEs.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Night workers asked</th><th>SE of the difference</th><th>95% interval for the difference</th><th>Verdict</th></tr>
+        <tr><td>100</td><td>0.17</td><td>−0.73 to −0.07</td><td>Excludes 0: probably real</td></tr>
+        <tr><td>25</td><td>0.27</td><td>−0.93 to +0.13</td><td>Includes 0: cannot rule out no gap</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>The gap is the same,</b> but fewer night workers make the SE bigger and the interval wider.</li>
+          <li><b>Do not compare by overlap.</b> With 100 night workers the two groups' own intervals (6.86 to 7.34 and 6.46 to 6.94) overlap, yet the difference's interval excludes 0.</li>
+          <li><b>Why:</b> the SE of a difference is smaller than the two SEs added together.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>No formula? Reshuffle your own data: the bootstrap</h2></div>
+      <div class="prose">
+        <p class="lead">The <b>bootstrap</b> works for almost anything: resample your own data many times.</p>
+        <p><b>Why:</b> Step 2's formula works for an average or a percentage. But what about the <b>median</b> sleep, a ratio, or a model's accuracy score?</p>
+        <p>Use the 100 answers (median 7.1 hours):</p>
+        <ol>
+          <li>Draw 100 answers from them at random, <i>with replacement</i>: the same person can be picked twice, others not at all.</li>
+          <li>Work out the median of this new sample.</li>
+          <li>Repeat 1,000 times.</li>
+        </ol>
+        <ul>
+          <li><b>The SE:</b> on a sample like ours, the 1,000 medians spread by about 0.13 hours.</li>
+          <li><b>The confidence interval:</b> the middle 95% of them run from 6.8 to 7.3.</li>
+        </ul>
+        <p><b>Why it works:</b> your sample is your best picture of the whole population, so resampling from it imitates "go and collect another sample".</p>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in five lines</h2></div>
+      <ol class="chain">
+        <li>A sample gives one number, but another sample would give a different one.</li>
+        <li>The SE, from the spread of people and the sample size, says how much it bounces.</li>
+        <li>Estimate ± about 2 SEs is a 95% confidence interval: the believable values.</li>
+        <li>For a difference, check whether its interval includes 0.</li>
+        <li>No formula? Resample your own data many times.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="breaks">When the bootstrap breaks</h3>
+        <ul>
+          <li><b>Tiny samples</b> (under about 30): your sample is a poor picture of the population, so resampling it imitates nothing useful.</li>
+          <li><b>Extremes</b> such as the maximum: resampling can never produce a value bigger than one you already have.</li>
+          <li><b>Linked rows</b>, such as many rows per person or data over time: resample whole people or whole time blocks, because single rows are not independent.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Every reported rate</b> (default rate, fraud rate, uplift from a campaign) should come with an interval.</li>
+          <li><b>Why:</b> so nobody acts on a difference that is just noise.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Mixing up SD and SE</div><p>SD is about people, SE is about the estimate (Step 2). Reporting the SD as "uncertainty" makes results look far less precise than they are.</p></li>
+        <li><div class="t">Forgetting that rows are linked</div><p>Ten rows from one customer are not ten independent pieces of evidence, so treating them as such makes the SE far too small.</p></li>
+        <li><div class="t">Thinking SE covers every kind of error</div><p>It only covers the luck of which people you sampled. A biased sample, such as only surveying night-shift workers, is wrong however small the SE is.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+<script>
+(function () {
+  const NS = [5, 10, 25, 40, 100, 160], MU = 7, SD = 1.2, RUNS = 200;
+  const LO = 5.6, HI = 8.4, BINS = 56, W = 600, H = 220, PL = 20, PR = 20, PT = 10, PB = 34;
+  const wrap = document.querySelector("#sim .chart-wrap");
+  const slider = document.getElementById("n"), out = document.getElementById("n-out");
+  const norm = () => { let u = 0, v = 0; while (!u) u = Math.random(); v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const x = v => PL + (v - LO) / (HI - LO) * (W - PL - PR);
+  function run() {
+    const n = NS[+slider.value];
+    out.textContent = n;
+    const means = [];
+    for (let r = 0; r < RUNS; r++) { let s = 0; for (let i = 0; i < n; i++) s += MU + SD * norm(); means.push(s / n); }
+    const avg = means.reduce((a, b) => a + b, 0) / RUNS;
+    const se = Math.sqrt(means.reduce((a, b) => a + (b - avg) ** 2, 0) / (RUNS - 1));
+    const counts = new Array(BINS).fill(0);
+    means.forEach(m => { const b = Math.floor((m - LO) / (HI - LO) * BINS); if (b >= 0 && b < BINS) counts[b]++; });
+    const top = Math.max(40, ...counts), bw = (W - PL - PR) / BINS;
+    let bars = "";
+    counts.forEach((c, i) => { if (!c) return; const h = c / top * (H - PT - PB); bars += `<rect class="bar" x="${PL + i * bw + 1}" y="${H - PB - h}" width="${bw - 2}" height="${h}"/>`; });
+    let ticks = "";
+    for (let t = 6; t <= 8; t += 0.5) ticks += `<path class="ax" d="M${x(t)},${H - PB}v5"/><text x="${x(t) - 8}" y="${H - PB + 18}">${t.toFixed(1)}</text>`;
+    const b1 = x(MU - 1.96 * se), b2 = x(MU + 1.96 * se);
+    wrap.innerHTML = `<svg class="pic" viewBox="0 0 ${W} ${H}" aria-label="Histogram of 200 survey averages">
+      <rect class="band" x="${b1}" y="${PT}" width="${b2 - b1}" height="${H - PT - PB}"/>
+      ${bars}<path class="ax" d="M${PL},${H - PB}H${W - PR}"/>${ticks}
+      <path class="thin" d="M${x(MU)},${PT}V${H - PB}"/><text x="${x(MU) + 4}" y="${PT + 12}">true 7.0</text>
+      <text x="${W - PR - 150}" y="${H - 2}">average hours of sleep</text></svg>`;
+    document.getElementById("se").textContent = se.toFixed(2) + " h";
+    document.getElementById("rng").textContent = "± " + (1.96 * se).toFixed(2) + " h";
+  }
+  slider.addEventListener("input", run);
+  document.getElementById("run").addEventListener("click", run);
+  run();
+})();
+</script>
+</body>
+</html>

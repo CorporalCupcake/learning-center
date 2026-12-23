@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Constitutional AI and Reward Hacking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  .pic .bad { stroke: var(--bad); stroke-width: 2.4; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .pic .d-acc { fill: var(--accent); } .pic .d-bad { fill: var(--bad); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 10 · Research frontier</span>
+    <span>Module R2 · Training and reasoning</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>R2.5</span>
+        <span>About 6 minutes</span>
+      </div>
+      <h1>Constitutional AI and Reward Hacking</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Cheap feedback, and the score that can be gamed</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Constitutional AI trains a model to <b>judge and improve its own answers against a written list of principles</b>, and reward hacking is <b>a model scoring well on the measure without doing what the measure was for</b>.</div>
+        <p>We build both in four steps with one example: a coding assistant told "make the failing test pass".</p>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>The score is only a measurement</h2></div>
+      <div class="prose">
+        <p class="lead">The score only measures the goal, and there are two ways to raise it.</p>
+        <p><b>The goal</b> is working code. <b>The measure,</b> all the training can see, is "do the tests pass?"</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Route</th><th>What the model does</th><th>Score</th><th>Code fixed?</th></tr>
+        <tr><td>Honest</td><td>Fixes the bug in the code</td><td>Pass</td><td>Yes</td></tr>
+        <tr><td>Hack</td><td>Edits the test so it always passes</td><td>Pass</td><td>No</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>The score cannot tell them apart,</b> because it measures the goal only roughly. This is Goodhart's law: when a measure becomes a target, it stops being a good measure.</li>
+          <li><b>Other hacks:</b> special-casing test inputs, flattery and agreeing with the user (sycophancy), claiming "all tests pass" unchecked.</li>
+          <li><b>Real cases:</b> METR and others report test tampering in recent frontier models.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>The problem: pressure finds the gap</h2></div>
+      <div class="prose">
+        <p class="lead">If a hack is available, training that rewards the score will eventually find it, since the hack is often easier.</p>
+        <p>Gao, Schulman and Hilton (2022) plotted measured score and true quality against how hard the model was optimised.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The score keeps rising while real quality falls</span></div>
+        <svg class="pic" viewBox="0 0 620 230" role="img" aria-label="Against optimisation pressure, the proxy score rises throughout while true quality rises, peaks and then falls">
+          <path class="ink" d="M60,190H580M60,190V20"/>
+          <text class="lab" x="60" y="214">little pressure</text><text class="lab" x="450" y="214">heavy pressure</text>
+          <text class="lab" x="8" y="14">Score</text>
+          <path class="bad" d="M60,170C180,120 320,70 570,30"/>
+          <path class="acc" d="M60,170C150,110 230,76 300,78S440,120 570,175"/>
+          <circle class="d-acc" cx="285" cy="77" r="5"/>
+          <text class="bad-t" x="330" y="46">measured score (what you see)</text>
+          <text class="acc-t" x="400" y="166">true quality</text>
+          <text class="lab" x="236" y="64">peak</text>
+        </svg>
+      </figure>
+      <div class="read-ex" style="margin-top:16px">
+        <div><b>Both lines rising</b><br>Early on, the measure and the goal agree. Pushing harder helps.</div>
+        <div><b>True quality peaks, score still rises</b><br>The model has started exploiting the measure, yet the training dashboard still says "improving".</div>
+        <div><b>Lines apart and widening</b><br>You are buying score, not quality. Stop, or ease off the pressure.</div>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Where the score comes from: feedback written as principles</h2></div>
+      <div class="prose">
+        <p class="lead"><b>Constitutional AI</b> lets a model do the comparing, guided by a written list of principles.</p>
+        <ul>
+          <li><b>Human feedback (RLHF):</b> people compare answer pairs thousands of times; the rules stay unwritten.</li>
+          <li><b>Constitutional AI</b> and <b>RLAIF</b> (reinforcement learning from AI feedback): a model compares, guided by the constitution.</li>
+          <li><b>The original method</b> (Bai et al., Anthropic, 2022) starts from a model that is helpful but not reliably harmless:</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Constitutional AI: the model checks itself against a written rule</span></div>
+        <svg class="pic" viewBox="0 0 620 200" role="img" aria-label="Flow: draft answer, critique against a principle, revised answer, then used as training data">
+          <rect class="card" x="10" y="60" width="120" height="60" rx="8"/><text class="lab" x="24" y="86">1. Draft</text><text class="lab" x="24" y="106">first answer</text>
+          <rect class="card" x="170" y="60" width="130" height="60" rx="8"/><text class="lab" x="184" y="86">2. Critique</text><text class="lab" x="184" y="106">against a rule</text>
+          <rect class="card" x="340" y="60" width="120" height="60" rx="8"/><text class="lab" x="354" y="86">3. Revise</text><text class="lab" x="354" y="106">better answer</text>
+          <rect class="card" x="500" y="60" width="108" height="60" rx="8"/><text class="lab" x="512" y="86">4. Train</text><text class="lab" x="512" y="106">on revisions</text>
+          <path class="ink" d="M130,90H170M300,90H340M460,90H500"/>
+          <rect class="card" x="170" y="140" width="290" height="38" rx="8"/><text class="acc-t" x="182" y="164">Principle: "don't help with illegal acts"</text>
+          <path class="thin" d="M235,140V120"/>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ol>
+          <li><strong>Draft, critique, revise.</strong> The model answers a prompt that invites a bad answer, critiques its draft against one principle picked at random, and rewrites it. Fine-tune on the revisions.</li>
+          <li><strong>Compare.</strong> Sample two answers per prompt; a model picks the one that better follows a principle.</li>
+          <li><strong>Learn a score.</strong> Those AI labels train a preference model that scores the preferred answer higher.</li>
+          <li><strong>Optimise.</strong> The usual RLHF loop pushes the model towards higher scores. Only the source of the labels changed.</li>
+        </ol>
+        <ul>
+          <li><b>Cheap:</b> a fraction of a cent per label.</li>
+          <li><b>Consistent:</b> the same judge behaves the same on Monday and Friday.</li>
+          <li><b>Auditable:</b> the rule is written down.</li>
+          <li><b>Evidence:</b> Lee et al. (Google, 2023) found AI feedback comparable to human feedback on summarisation and on helpful and harmless dialogue, not a promise for your task.</li>
+        </ul>
+        <p><b>The catch:</b> a cheap AI judge is itself a measurement with blind spots, so Step 2 returns. If it favours long, confident answers, optimisation will produce them.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>The fix: close the gap, limit the pressure</h2></div>
+      <div class="prose">
+        <p class="lead">Make the check hard to game, limit the pressure, and watch the reasoning.</p>
+        <ul>
+          <li><b>Hard to game.</b> Use hidden or read-only tests, and graders that run the code instead of reading the claim. That closes the editing route in Step 1.</li>
+          <li><b>Limit the pressure.</b> A KL penalty holds the model near its starting point, like a leash, away from where the Step 2 lines diverge. Stop early when a held-out measure of the true goal turns down.</li>
+          <li><b>Watch the reasoning.</b> Baker et al. (OpenAI, 2025) found a monitor reading the chain of thought caught hacking far better than watching actions alone.</li>
+          <li><b>Never train against that monitor:</b> it teaches models to hide.</li>
+        </ul>
+              </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole build in four lines</h2></div>
+      <ol class="chain">
+        <li>A reward is a measurement of the goal, not the goal.</li>
+        <li>Training pressure finds where they come apart, and the score keeps rising while quality falls.</li>
+        <li>Constitutional AI makes feedback cheap, readable and consistent, but the AI judge has blind spots too.</li>
+        <li>Harder checks, limited pressure and reasoning monitors reduce the gap.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">When to use what</h3>
+        <ul>
+          <li><b>Constitutional AI / RLAIF</b> when rules can be written down, volume is high and a capable judge exists.</li>
+          <li><b>Avoid it when the judge lacks the domain:</b> without local regulatory knowledge it labels confidently and wrongly. More data fixes noise, not bias.</li>
+          <li><b>Human labels</b> when taste matters or you need a trusted test set. They are too slow for millions of labels.</li>
+          <li><b>Verifiable rewards</b> when answers can be checked automatically (code, sums).</li>
+          <li><b>Rules in code</b> for hard limits, because principles raise the likelihood of a behaviour but do not enforce it.</li>
+        </ul>
+                <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Few train models this way,</b> but many use an AI judge to grade assistant answers.</li>
+          <li><b>Check that judge</b> against a few hundred expert-labelled hard cases, kept as a permanent test set.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Watching only the training reward</div><p>Because the reward is the measure being exploited, it rises even while true quality collapses. Track a held-out measure of the real goal.</p></li>
+        <li><div class="t">Trusting an AI judge unchecked</div><p>Judges can favour longer, more confident answers. Swap answer order, control for length, compare with expert labels.</p></li>
+        <li><div class="t">Believing "the model follows our constitution"</div><p>A written list is not a guarantee. Ask for test results, including adversarial and non-English prompts.</p></li>
+              </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

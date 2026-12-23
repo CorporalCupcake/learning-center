@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deep Learning Foundations · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="index.html#cases">Cases</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="topics.html">Topic index</a><h1>Deep Learning Foundations</h1></div>
+    <aside class="section-rail"><nav aria-label="Sections"><ul><li><a href="#section-9">9.1 Perceptrons</a></li><li><a href="#section-35">9.2 MLPs (Multi-Layer Perceptrons)</a></li><li><a href="#section-50">9.3 CNNs (Convolutional Neural Networks)</a></li><li><a href="#section-65">9.4 RNNs (Recurrent Neural Networks)</a></li><li><a href="#section-76">9.5 LSTMs and GRUs</a></li><li><a href="#section-89">9.6 Autoencoders</a></li><li><a href="#section-99">9.7 Attention Mechanism</a></li><li><a href="#section-155">9.8 Transformers and Related</a></li><li><a href="#section-182">9.9 Mixture-of-Experts (MoE)</a></li><li><a href="#section-198">9.10 Residual and Skip Connections</a></li><li><a href="#section-214">9.11 Encoder-Decoder Structures</a></li><li><a href="#section-224">9.12 Siamese Networks</a></li><li><a href="#section-238">9.13 Activation Functions: Overview and Comparison</a></li><li><a href="#section-272">9.14 Batch, Layer, Group, and RMS Normalization</a></li><li><a href="#section-321">9.15 Weight Normalization</a></li><li><a href="#section-334">9.16 Dropout</a></li><li><a href="#section-348">9.17 Weight Decay, Label Smoothing, Early Stopping, Stochastic Depth, Data Augmentation</a></li><li><a href="#section-369">9.18 Xavier and He Initialization</a></li><li><a href="#section-377">9.19 Orthogonal Initialization</a></li><li><a href="#section-386">9.20 Vanishing and Exploding Gradients</a></li><li><a href="#section-401">9.21 Transfer Learning, Feature Extraction, and Fine-tuning</a></li><li><a href="#section-416">9.22 Layer Freezing and Unfreezing Schedules</a></li><li><a href="#section-426">9.23 Domain Adaptation and Generalization</a></li><li><a href="#section-443">9.24 Continual Learning and Catastrophic Forgetting</a></li><li><a href="#section-459">9.25 Scaling Laws and Compute-Optimal Training</a></li></ul></nav></aside>
+    <article class="prose reference"><p><strong>Prerequisites:</strong> Chapters 3-6: linear transformations, gradients, losses, data validation, regularization, and evaluation.</p>
+<p><strong>Competence:</strong> Trace tensors through common neural architectures, connect architectural choices to data structure, diagnose gradient flow, and distinguish transferable representations from unsupported scaling claims.</p>
+<p><strong>Why this matters:</strong> Neural networks compose ordinary differentiable operations. Their power and failures depend on representation, objective, initialization, optimization, and data. Shapes and gradient paths reveal these mechanisms more reliably than architecture names.</p>
+<h2 id="section-9">9.1 Perceptrons</h2>
+<p>The perceptron is a single neuron: <code>y = activation(w·x + b)</code>.</p>
+<ul>
+<li>It was the first supervised learning algorithm with provable convergence on linearly separable data.</li>
+<li>Modern neural networks stack perceptrons to form MLPs, but rarely use the perceptron as a standalone learning algorithm today.</li>
+</ul>
+<h3 id="an-architecture-is-an-assumption-about-structure">An architecture is an assumption about structure</h3>
+<p>A neural network repeatedly combines inputs linearly and applies nonlinear transformations. Nonlinearity lets layers represent patterns that a single linear rule cannot. Training chooses weights that reduce a loss by gradient-based optimization.</p>
+<p>Architecture is an inductive bias.</p>
+<ul>
+<li>CNNs assume local image structure and shared patterns across position.</li>
+<li>RNNs assume ordered state evolution.</li>
+<li>Attention lets positions retrieve relevant context.</li>
+<li>Autoencoders learn a compressed representation.</li>
+</ul>
+<p>Track tensor shape and meaning at every layer: batch, sequence, channel, height, width, and features. Ask what information is preserved, mixed, or discarded. This is the fastest way to understand and debug a model.</p>
+<p>A perceptron computes a linear score and makes a threshold decision.</p>
+<ul>
+<li>Its classical mistake-driven update changes weights toward a misclassified positive and away from a misclassified negative.</li>
+<li>Convergence assumes linearly separable examples under the stated algorithm; nonseparable noisy data can keep producing updates.</li>
+<li>Modern differentiable units replace the hard threshold with an activation and train against an explicit loss.</li>
+</ul>
+<h2 id="section-35">9.2 MLPs (Multi-Layer Perceptrons)</h2>
+<p>An MLP is a sequence of fully connected layers interleaved with activations. Universal approximators in theory, they struggle with high-dimensional inputs and long-range dependencies in practice. They excel on tabular data and as components within larger architectures.</p>
+<p>For a batch <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span> of shape <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(b,d)</annotation></semantics></math></span>, a hidden layer computes <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mi>ϕ</mi><mo stretchy="false">(</mo><mi>X</mi><msub><mi>W</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H=\phi(XW_1+b_1)</annotation></semantics></math></span> with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">W_1</annotation></semantics></math></span> shaped <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>d</mi><mo separator="true">,</mo><mi>h</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(d,h)</annotation></semantics></math></span> and a bias of length <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span>.</p>
+<ul>
+<li>A second affine layer produces scores <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mi>c</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(b,c)</annotation></semantics></math></span>.</li>
+<li>Without a nonlinearity, multiplying several affine layers is still one affine transformation, so depth alone adds no expressive nonlinear boundary.</li>
+</ul>
+<p>A binary classification head outputs one logit per record; a multiclass head outputs one logit per mutually exclusive class.</p>
+<ul>
+<li>Match the loss and labels to that meaning.</li>
+<li>A multi-label task needs independent label probabilities rather than one softmax competition.</li>
+<li>Debug shapes and meanings before optimizing a large network.</li>
+</ul>
+<h2 id="section-50">9.3 CNNs (Convolutional Neural Networks)</h2>
+<h3 id="a-convolution-is-a-reusable-local-detector">A convolution is a reusable local detector</h3>
+<p>A convolutional filter scans a local window with the same weights at every location. This gives translation equivariance: moving a visual pattern moves its activation. Stride and pooling reduce resolution, trading fine detail for larger receptive fields and efficiency.</p>
+<p>Build intuition with receptive field. Early units see small patches; later units combine these signals to see broader context. Padding controls border behavior; excessive downsampling can erase small but important features.</p>
+<p>For an image tensor <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mi>c</mi><mo separator="true">,</mo><mi>h</mi><mo separator="true">,</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(b,c,h,w)</annotation></semantics></math></span>, a convolution sums products over local spatial patches and input channels to create output feature maps.</p>
+<ul>
+<li>Kernel, stride, padding, and dilation determine output geometry and receptive field.</li>
+<li>A one-pixel shift need not yield perfectly shifted output after strided operations or boundary padding.</li>
+<li>Repeated downsampling can erase a small symbol in a scanned document even while improving classification of large layout regions.</li>
+</ul>
+<h2 id="section-65">9.4 RNNs (Recurrent Neural Networks)</h2>
+<p>RNNs process sequences by maintaining a hidden state that updates at each step: <code>h_t = f(h_{t-1}, x_t)</code>. They capture sequential dependencies but suffer from vanishing/exploding gradients over long sequences. LSTM and GRU variants address this.</p>
+<p>An RNN updates <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>t</mi></msub><mo>=</mo><mi>ϕ</mi><mo stretchy="false">(</mo><msub><mi>W</mi><mi>x</mi></msub><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><msub><mi>W</mi><mi>h</mi></msub><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h_t=\phi(W_xx_t+W_hh_{t-1}+b)</annotation></semantics></math></span>.</p>
+<ul>
+<li>Backpropagation through time repeatedly multiplies state-transition derivatives.</li>
+<li>Products with consistently small magnitudes vanish; large ones explode.</li>
+<li>Truncated backpropagation limits the gradient horizon while state can still persist.</li>
+<li>Decide whether a batch boundary resets state; carrying state across unrelated documents leaks information.</li>
+</ul>
+<h2 id="section-76">9.5 LSTMs and GRUs</h2>
+<p><strong>LSTM (Long Short-Term Memory)</strong> uses gating mechanisms (input, forget, output gates) to selectively update and preserve a cell state over long sequences, mitigating vanishing gradients.</p>
+<p><strong>GRU (Gated Recurrent Unit)</strong> is a simplified LSTM with fewer parameters (reset and update gates instead of three). Both are effective for sequential modeling but lose out to transformers on very long sequences.</p>
+<p>An LSTM maintains a cell state with a largely additive update: a forget gate scales prior cell content and an input gate scales a candidate.</p>
+<ul>
+<li>The output gate controls exposed hidden state.</li>
+<li>A GRU uses reset and update gates to combine previous state and a candidate with fewer distinct state variables.</li>
+<li>Gates improve trainable memory paths, but do not guarantee retention of arbitrarily long information.</li>
+<li>Test the actual horizon and reset semantics for temporal decisions.</li>
+</ul>
+<h2 id="section-89">9.6 Autoencoders</h2>
+<p>An autoencoder has an encoder branch that compresses input into a latent code, and a decoder that reconstructs the input. Used for unsupervised representation learning, denoising, and anomaly detection. The bottleneck forces the network to learn salient features.</p>
+<p>An autoencoder maps input through an encoder and decoder and minimizes reconstruction error.</p>
+<ul>
+<li>A bottleneck, denoising objective, sparsity, or other constraint prevents a trivial identity solution.</li>
+<li>Reconstruction may preserve background details while discarding a rare decision-critical cue.</li>
+<li>Evaluate learned features on the downstream task rather than equating good reconstruction with good semantics.</li>
+</ul>
+<h2 id="section-99">9.7 Attention Mechanism</h2>
+<p>Attention computes a context vector as a weighted sum of values, with weights determined by the similarity between a query and keys. This allows models to dynamically focus on relevant positions regardless of distance.</p>
+<p>Formula: <code>Attention(Q, K, V) = softmax(Q K^T / sqrt(d_k)) V</code></p>
+<h3 id="attention-retrieves-context-based-on-content">Attention retrieves context based on content</h3>
+<p>Attention builds queries, keys, and values. A query scores which keys are relevant, normalized scores become weights, and weighted values become context. This allows distant positions to interact directly rather than passing information through many recurrent steps.</p>
+<p>Full attention has cost growing roughly with the square of sequence length, so context size is both a quality and an operations decision. Positional information is necessary because attention alone does not know order.</p>
+<p>Use attention maps as diagnostics, not as complete causal explanations. A large weight is evidence of one mechanism in one forward pass, not proof that the model reasoned correctly.</p>
+<p>Let <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span> have shape <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mi>t</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(b,t,d)</annotation></semantics></math></span>.</p>
+<ul>
+<li>Projections create queries <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span>, keys <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span>, and values <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span>.</li>
+<li>For one head, score each query against keys using <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><msup><mi>K</mi><mi>T</mi></msup><mi mathvariant="normal">/</mi><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mrow><annotation encoding="application/x-tex">QK^T/\sqrt{d_k}</annotation></semantics></math></span>, producing <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mi>t</mi><mo separator="true">,</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(b,t,t)</annotation></semantics></math></span> scores in self-attention.</li>
+<li>A mask excludes forbidden positions, then row softmax produces weights.</li>
+<li>Multiplying by <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span> gives context vectors.</li>
+</ul>
+<p>The scaling controls score growth with dimension, while masking controls information flow.</p>
+<ul>
+<li>A padding mask excludes absent tokens; a causal mask excludes future tokens. They are different.</li>
+<li>An all-masked row makes ordinary softmax undefined and can produce NaNs.</li>
+<li>Validate lengths and mask construction.</li>
+<li>Attention weights mix values; they are not by themselves explanations of the final decision.</li>
+</ul>
+<h3 id="trace-the-attention-tensor-operations">Trace the attention tensor operations</h3>
+<pre><code class="language-python">import numpy as np
+Q = np.array([[1., 0.], [0., 1.]])
+K = Q.copy()
+V = np.array([[10., 0.], [0., 20.]])
+scores = Q @ K.T / np.sqrt(2)
+scores -= scores.max(axis=-1, keepdims=True)
+weights = np.exp(scores)
+weights /= weights.sum(axis=-1, keepdims=True)
+context = weights @ V
+assert weights.shape == (2, 2) and context.shape == (2, 2)
+assert np.allclose(weights.sum(axis=-1), 1)
+</code></pre>
+<p>Each query prefers the corresponding key but still blends both values.</p>
+<ul>
+<li>Softmax makes each row sum to one.</li>
+<li>The value vectors determine what information is transported; the weight alone does not define the semantic effect.</li>
+<li>A causal mask for this two-position sequence would prevent the first query from using the second value.</li>
+<li>Apply the mask before softmax and verify the forbidden weight is exactly zero under the chosen numerical construction.</li>
+</ul>
+<p>The example leaves out batch, heads, learned projections, and residuals so the central operation is visible.</p>
+<ul>
+<li>In a full model, shape <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mi>h</mi><mo separator="true">,</mo><msub><mi>t</mi><mi>q</mi></msub><mo separator="true">,</mo><msub><mi>t</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(b,h,t_q,t_k)</annotation></semantics></math></span> carries the attention score grid and masking must broadcast over exactly the intended axes.</li>
+<li>A misplaced unsqueeze can mask heads or queries rather than keys while still producing valid tensor shapes.</li>
+</ul>
+<h2 id="section-155">9.8 Transformers and Related</h2>
+<p>A <strong>Transformer</strong> stacks multi-head attention and feedforward layers with residual connections and layer normalization. It processes entire sequences in parallel (unlike RNNs), enabling efficient parallelization and long-range modeling.</p>
+<p><strong>Multi-head attention</strong> runs multiple attention heads in parallel and concatenates the results, allowing the model to attend to different representation subspaces.</p>
+<p><strong>Positional encodings</strong> inject position information (sine/cosine in the original, learned embeddings in variants). Essential because attention is permutation-invariant.</p>
+<p><strong>RoPE (Rotary Position Embeddings)</strong> encode position as rotations in the embedding space, providing better extrapolation to longer sequences than fixed positional encodings.</p>
+<p><strong>RoPE (Rotary Position Embeddings)</strong> encode positions as 2D rotations applied to embedding space.</p>
+<ul>
+<li>They provide better length extrapolation than fixed positional encodings.</li>
+<li>Implementation is more involved; the concept is that position information is baked into the query-key dot products via rotation matrices.</li>
+<li>Used extensively in modern LLMs (Llama, etc.).</li>
+</ul>
+<p>Multi-head attention learns several query/key/value subspaces and concatenates their context before an output projection.</p>
+<ul>
+<li>Heads can specialize, but the architecture does not guarantee interpretable specialization.</li>
+<li>A transformer block combines attention, a token-wise feed-forward transformation, residual paths, and normalization under a specific ordering.</li>
+</ul>
+<p>Position information is necessary because content-only attention does not encode sequence order by itself.</p>
+<ul>
+<li>Learned or sinusoidal position embeddings add position-dependent features.</li>
+<li>RoPE rotates paired query and key coordinates by position, producing attention dot products that depend on relative offsets under the construction.</li>
+<li>Position extrapolation depends on training lengths and any chosen adaptation; merely using RoPE does not guarantee reliable unlimited context. <a href="https://arxiv.org/abs/2104.09864">RoFormer paper</a></li>
+</ul>
+<h2 id="section-182">9.9 Mixture-of-Experts (MoE)</h2>
+<p>A Mixture-of-Experts model has multiple expert subnetworks and a router that decides which expert(s) to use for each input. Enables scaling up model capacity without proportionally increasing compute per token. Each token routes to a subset of experts (sparse gating).</p>
+<p><strong>What actually happens.</strong> Each token (or each position in a sequence) computes router logits over all experts and selects the top-k.</p>
+<ul>
+<li>Only those experts process the token, dramatically reducing compute while maintaining model capacity.</li>
+<li>The key challenge is balancing expert utilization to avoid some experts being ignored.</li>
+</ul>
+<p>MoE routes tokens or examples to a subset of expert networks.</p>
+<ul>
+<li>Sparse activation can increase total parameter capacity while bounding active computation.</li>
+<li>Routing, load balancing, expert capacity, and communication create additional training and serving constraints.</li>
+<li>A popular expert can overflow its capacity or bottleneck a distributed system.</li>
+<li>More total parameters does not imply each request uses them all, and routing can change performance by slice.</li>
+</ul>
+<h2 id="section-198">9.10 Residual and Skip Connections</h2>
+<p>A <strong>residual connection</strong> adds the input to the output of a layer/block: <code>y = x + f(x)</code>.</p>
+<ul>
+<li>This allows gradients to flow directly through layers and helps with optimization of very deep networks.</li>
+<li>Drastically improved deep network training when introduced (ResNets, 2015).</li>
+</ul>
+<p><strong>Skip connections</strong> are a more general term for any shortcut that bypasses layers, including residual connections, concatenation shortcuts, and dense connections.</p>
+<p>A residual block computes <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y=x+F(x)</annotation></semantics></math></span> when shapes match, preserving a direct path for signals and gradients.</p>
+<ul>
+<li>If shapes differ, a projection can align them.</li>
+<li>A skip connection is the broader idea of connecting nonadjacent layers, possibly concatenating rather than adding.</li>
+<li>Residual paths help optimization but do not remove the need for stable initialization and normalization.</li>
+<li>A dimension mismatch or improperly scaled branch can still destabilize training.</li>
+</ul>
+<h2 id="section-214">9.11 Encoder-Decoder Structures</h2>
+<p>An encoder processes input into a latent representation; a decoder generates output from that representation. Used in sequence-to-sequence models (machine translation), image captioning, and generative tasks. The encoder-decoder bottleneck forces abstraction.</p>
+<p>An encoder transforms an input into a representation; a decoder produces an output conditioned on that representation and often previous output.</p>
+<ul>
+<li>Cross-attention uses decoder queries with encoder keys and values.</li>
+<li>During training, teacher forcing supplies observed previous tokens; inference supplies generated ones. This difference can expose error accumulation.</li>
+<li>Distinguish an encoder-decoder model from an autoencoder: a general encoder-decoder need not reconstruct its input.</li>
+</ul>
+<h2 id="section-224">9.12 Siamese Networks</h2>
+<p>A Siamese network has two (or more) identical branches that process different inputs with shared weights. The outputs are compared (distance, similarity). Used for metric learning, one-shot learning, and verification (&quot;are these two images the same person?&quot;).</p>
+<p>Activation functions introduce non-linearity, enabling neural networks to learn complex patterns. Different activations have different properties: speed, gradient behavior, output range.</p>
+<p>A Siamese architecture applies shared weights to two inputs and compares their representations.</p>
+<ul>
+<li>Sharing places both in the same learned feature system; a contrastive or triplet objective defines what similar means.</li>
+<li>For duplicate-policy detection, near-identical wording should be close while a reversed obligation should remain distinguishable.</li>
+<li>Pair construction and negative sampling are as important as the encoder.</li>
+<li>Chapter 12 develops these objectives.</li>
+</ul>
+<h2 id="section-238">9.13 Activation Functions: Overview and Comparison</h2>
+<h3 id="activations-determine-signal-and-gradient-flow">Activations determine signal and gradient flow</h3>
+<p>Activations add nonlinearity. ReLU is simple and efficient but can produce inactive units. GELU, SiLU, and leaky variants soften that behavior. Sigmoid and tanh saturate near their extremes, where gradients shrink; they remain useful for probabilities and gated sequence units.</p>
+<p>Choose the output activation with the target distribution: sigmoid for independent binary probabilities, softmax for mutually exclusive classes, identity for unconstrained regression. Pair activation and loss deliberately. A mismatch can make training unstable or make outputs hard to interpret.</p>
+<p><strong>Summary of activations:</strong></p>
+<ul>
+<li><strong>ReLU</strong>: Fast, sparse activations, prone to dead neurons. Default for CNNs and many networks.</li>
+<li><strong>Leaky ReLU</strong>: Small negative slope prevents dead neurons. Slightly slower than ReLU.</li>
+<li><strong>GELU</strong>: Smooth, used in transformers (BERT, GPT). Slower than ReLU but better gradient flow.</li>
+<li><strong>SiLU (Swish)</strong>: Self-gated, smooth. Used in modern LLMs (Llama, Mistral). <code>x * sigmoid(x)</code>.</li>
+<li><strong>Softmax</strong>: Normalizes to probability distribution over classes. For classification output.</li>
+<li><strong>GLU variants</strong>: Gated activations (GELU, SwiGLU) provide learnable gates, used as FFN alternatives.</li>
+</ul>
+<p>Normalization stabilizes training by controlling activation statistics. Different schemes normalize different axes of the activation tensor, making each suited to different settings.</p>
+<p>ReLU is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\max(0,x)</annotation></semantics></math></span> and has zero derivative in its negative region under the ordinary convention.</p>
+<ul>
+<li>A unit consistently negative can stop receiving useful gradients.</li>
+<li>Leaky ReLU retains a small negative slope.</li>
+<li>GELU weights input by a smooth Gaussian-CDF-related gate.</li>
+<li>SiLU, also called Swish in its common unit-parameter form, computes <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>σ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">x\sigma(x)</annotation></semantics></math></span>.</li>
+<li>Smooth activations change optimization behavior rather than automatically improving every task.</li>
+</ul>
+<p>Softmax turns scores into a competing probability simplex and should be computed with a stable shift.</p>
+<ul>
+<li>It belongs at an appropriate probability interface; a fused cross-entropy loss usually expects logits.</li>
+<li>A gated linear unit multiplies one learned branch by a gate from another; variants such as SwiGLU change the gate activation and parameter geometry.</li>
+<li>Gating is multiplicative selection, not merely another scalar nonlinearity.</li>
+</ul>
+<h2 id="section-272">9.14 Batch, Layer, Group, and RMS Normalization</h2>
+<h3 id="normalization-changes-the-optimization-landscape">Normalization changes the optimization landscape</h3>
+<p>Normalization controls activation scale and can improve gradient flow. Batch normalization uses batch statistics and behaves differently in training and evaluation. Layer normalization normalizes within each example and is common in transformer architectures.</p>
+<p>Normalization is not free: small/non-iid batches can make batch statistics noisy, and forgetting evaluation mode can change inference behavior. Verify train/eval mode, batch size effects, and numerical stability rather than treating normalization as a universal switch.</p>
+<p><strong>Why normalization matters:</strong> During training, activations can drift to extreme values, causing vanishing/exploding gradients. Normalization keeps activations in a reasonable range, stabilizing training and allowing higher learning rates.</p>
+<p>BatchNorm estimates statistics across batch and selected spatial dimensions and commonly tracks running statistics for inference.</p>
+<ul>
+<li>Small or shifted batches can make them unreliable.</li>
+<li>LayerNorm normalizes selected feature dimensions within each example; GroupNorm groups channels; RMSNorm rescales by root mean square without subtracting the mean.</li>
+<li>State which axes are normalized and where learned scale and bias appear.</li>
+<li>Normalizing across a time dimension can mix future information in a causal task if used incorrectly.</li>
+</ul>
+<h3 id="normalization-axes-are-part-of-the-model">Normalization axes are part of the model</h3>
+<pre><code class="language-python">import numpy as np
+batch = np.array([[1., 2., 3.], [10., 20., 30.]])
+row_centered = batch - batch.mean(axis=1, keepdims=True)
+row_scaled = row_centered / np.sqrt(
+    (row_centered**2).mean(axis=1, keepdims=True) + 1e-5)
+assert np.allclose(row_scaled.mean(axis=1), 0)
+</code></pre>
+<p>This calculation normalizes three features within each record, illustrating a LayerNorm-like statistic without learned scale or bias.</p>
+<ul>
+<li>Normalizing columns instead would use information across records and produce a different operation.</li>
+<li>Real framework layers choose axes through their configuration and tensor layout.</li>
+<li>If the three entries were time steps rather than features, row normalization would mix the sequence&#39;s values; whether that is allowed depends on whether the task has the entire sequence at decision time.</li>
+</ul>
+<p>Batch-dependent normalization means a prediction may change when unrelated records share its batch during training.</p>
+<ul>
+<li>Evaluation uses the module&#39;s specified inference behavior.</li>
+<li>A deterministic model test should compare one example alone and in a batch under eval mode where invariance is expected, and should separately test state updates under train mode.</li>
+</ul>
+<h3 id="normalization-changes-the-axes-of-comparison">Normalization changes the axes of comparison</h3>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Typical normalization axes</th>
+<th>State or assumption to inspect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BatchNorm</td>
+<td>Batch and spatial axes for each channel</td>
+<td>Running statistics and train/eval behavior</td>
+</tr>
+<tr>
+<td>LayerNorm</td>
+<td>Configured feature axes within an example</td>
+<td>The normalized shape must match the intended features</td>
+</tr>
+<tr>
+<td>GroupNorm</td>
+<td>Channels within groups and spatial axes</td>
+<td>Group count and channel layout</td>
+</tr>
+<tr>
+<td>RMSNorm</td>
+<td>Root mean square over configured features</td>
+<td>Rescaling without subtracting the mean</td>
+</tr>
+</tbody></table>
+<h2 id="section-321">9.15 Weight Normalization</h2>
+<p>Weight normalization reparameterizes weights as <code>w = (g / ||v||) * v</code>, decoupling weight magnitude from direction. Speeds up convergence but is less commonly used than layer/batch norm today.</p>
+<p>Regularization reduces overfitting by constraining model capacity or adding noise during training.</p>
+<p>Weight normalization reparameterizes a weight as a direction and a magnitude, rather than normalizing input activations.</p>
+<ul>
+<li>This changes optimization geometry and parameter handling.</li>
+<li>Check export and checkpoint compatibility when applying reparameterization utilities. It is not interchangeable with BatchNorm or a guarantee of normalized outputs.</li>
+</ul>
+<h2 id="section-334">9.16 Dropout</h2>
+<h3 id="regularization-resists-memorizing-training-noise">Regularization resists memorizing training noise</h3>
+<p>Weight decay discourages overly large weights. Dropout removes some activations during training. Data augmentation creates plausible input variation. Early stopping uses validation behavior. Label smoothing discourages extreme confidence.</p>
+<p>Each method changes the effective learning problem. Too much regularization underfits; too little lets capacity memorize. Select it using a pre-defined validation process and inspect calibration and subgroup error, not only aggregate loss.</p>
+<p>Dropout randomly removes selected activations during training with compensating scaling under the common inverted convention.</p>
+<ul>
+<li>It discourages reliance on one activation path.</li>
+<li>In ordinary evaluation it is disabled; deliberately retaining it for MC dropout is a distinct uncertainty approximation.</li>
+<li>Excessive dropout can underfit, and independent masks may be inappropriate for some recurrent or structured representations.</li>
+</ul>
+<h2 id="section-348">9.17 Weight Decay, Label Smoothing, Early Stopping, Stochastic Depth, Data Augmentation</h2>
+<ul>
+<li><strong>Weight decay (L2 regularization)</strong>: Add penalty <code>λ ||w||^2</code> to loss, encouraging small weights.</li>
+<li><strong>Label smoothing</strong>: Replace hard labels (0/1) with soft targets (0.05/0.95), reducing overconfidence.</li>
+<li><strong>Early stopping</strong>: Monitor validation loss, stop when it stops improving.</li>
+<li><strong>Stochastic depth</strong>: Randomly drop entire residual blocks during training (DropPath).</li>
+<li><strong>Data augmentation</strong>: Apply random transformations to training data (crops, rotations, etc.) to increase effective dataset size.</li>
+</ul>
+<p>Weight initialization affects training speed and convergence. Poor initialization can lead to vanishing or exploding gradients.</p>
+<p>Weight decay contracts parameters; with adaptive optimizers it differs from adding an L2 term to the gradient unless the implementation explicitly decouples them.</p>
+<ul>
+<li>Label smoothing distributes some target mass beyond the observed class, changing the desired confidence.</li>
+<li>Early stopping chooses a checkpoint using validation evidence and therefore consumes that evidence for selection.</li>
+</ul>
+<p>Stochastic depth skips whole residual branches during training, while augmentation presents transformations intended to preserve task meaning.</p>
+<ul>
+<li>None is free: smoothing can weaken rare discriminative confidence, aggressive augmentation can change labels, and early stopping can react to noisy validation.</li>
+<li>Treat them as testable parts of a recipe rather than generic safety devices.</li>
+</ul>
+<h2 id="section-369">9.18 Xavier and He Initialization</h2>
+<p>Initialization should keep forward activation scale and backward gradient scale within usable ranges.</p>
+<ul>
+<li>Xavier-style variance uses fan-in and fan-out for suitable activations; He-style variance accounts for ReLU-like truncation, commonly using <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mi>f</mi><mi>a</mi><mi>n</mi><mi mathvariant="normal">_</mi><mi>i</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">2/fan\_in</annotation></semantics></math></span>.</li>
+<li>The relevant fan counts depend on matrix orientation and convolutional connectivity.</li>
+<li>Identical initial weights preserve symmetry and can stop units learning distinct features.</li>
+</ul>
+<h2 id="section-377">9.19 Orthogonal Initialization</h2>
+<p>Initialize weight matrices as orthogonal (or unitary for complex). Preserves activation norms through layers, useful for RNNs and deep networks. Slightly slower to compute than Xavier/He.</p>
+<p>Orthogonal initialization starts with directions that preserve norms in square linear maps, or analogous semi-orthogonal structures.</p>
+<ul>
+<li>It can help recurrent dynamics but nonlinearities and learned updates change that property.</li>
+<li>A rectangular matrix cannot preserve every norm in both directions; interpret which subspace is protected.</li>
+</ul>
+<h2 id="section-386">9.20 Vanishing and Exploding Gradients</h2>
+<p>During backpropagation, gradients are multiplied by weights at each layer. If weights are small (or activations saturate), gradients shrink exponentially  -&gt;  <strong>vanishing gradients</strong>. If weights are large, gradients grow exponentially  -&gt;  <strong>exploding gradients</strong>.</p>
+<p>Both prevent deep networks from learning. Solutions: proper initialization (Xavier/He), batch/layer norm, residual connections, careful activation choice (ReLU &gt; sigmoid).</p>
+<p>Transfer learning reuses knowledge from large pretrained models, dramatically reducing data and compute requirements for downstream tasks.</p>
+<p>Monitor gradient norms by layer, activation scales, finite values, and update-to-weight ratios.</p>
+<ul>
+<li>A small gradient can arise from saturation, an incorrect mask, a detached graph, a poor loss scale, or a genuinely converged parameter.</li>
+<li>Clipping controls large gradients; it cannot create missing gradients.</li>
+<li>Try overfitting one small batch before increasing architecture or compute.</li>
+</ul>
+<h2 id="section-401">9.21 Transfer Learning, Feature Extraction, and Fine-tuning</h2>
+<h3 id="reuse-succeeds-only-when-source-and-target-align-enough">Reuse succeeds only when source and target align enough</h3>
+<p>Transfer learning begins with a pretrained representation and adapts it to a new task. Compare source and target data, label meaning, and deployment conditions first. Freeze layers when low-level features are reusable; unfreeze gradually when target data supports adaptation.</p>
+<p>Domain shift and catastrophic forgetting are real: adapting to a new population can damage prior capabilities. Keep separate evaluations for source-like and target behavior. Scaling laws are empirical trends, not guarantees of product value, latency, safety, or fairness.</p>
+<p>Feature extraction freezes a pretrained encoder and trains a new head; fine-tuning updates some or all pretrained parameters.</p>
+<ul>
+<li>Freezing reduces trainable state and risk of forgetting, while adaptation can correct domain mismatch.</li>
+<li>A frozen module can still change BatchNorm statistics if left in training mode.</li>
+<li>Decide both parameter gradients and module behavior.</li>
+<li>Evaluate the new population and retained capabilities separately.</li>
+</ul>
+<h2 id="section-416">9.22 Layer Freezing and Unfreezing Schedules</h2>
+<p>Start with a frozen backbone, gradually unfreeze layers as training progresses. Stabilizes training on small datasets.</p>
+<p>Gradual unfreezing exposes more layers as task evidence and optimization stability justify it.</p>
+<ul>
+<li>Lower learning rates for earlier pretrained layers can limit destructive updates.</li>
+<li>Neither is universally optimal; compare with a frozen baseline and full fine-tuning under the same evaluation.</li>
+<li>When freezing changes optimizer groups, check state and scheduling semantics rather than silently applying one learning rate to everything.</li>
+</ul>
+<h2 id="section-426">9.23 Domain Adaptation and Generalization</h2>
+<p><strong>Domain adaptation</strong>: Train on source domain, adapt to target domain (different data distribution, fewer labels).</p>
+<p><strong>Domain generalization</strong>: Train on multiple source domains to generalize to unseen domains.</p>
+<p>Common techniques:</p>
+<ul>
+<li>Adversarial domain loss: Encourage domain-invariant features.</li>
+<li>Self-training: Label target data, retrain on combined set.</li>
+<li>Mixup / CutMix: Blend examples from different domains.</li>
+</ul>
+<p>Domain adaptation uses some target-domain information, with labels or without depending on the setup.</p>
+<ul>
+<li>Domain generalization seeks performance on unseen domains without adapting to each one.</li>
+<li>Separate target information used for adaptation from target evidence used for evaluation.</li>
+<li>A preprocessing fit on the full target test set can make a claimed unseen-domain result invalid.</li>
+</ul>
+<h2 id="section-443">9.24 Continual Learning and Catastrophic Forgetting</h2>
+<p><strong>Catastrophic forgetting</strong>: When a model trained on task A then learns task B, it forgets task A.</p>
+<p>Solutions:</p>
+<ul>
+<li><strong>Replay buffer</strong>: Keep a subset of old task data, interleave with new task.</li>
+<li><strong>Elastic Weight Consolidation (EWC)</strong>: Add L2 penalty on important weights (identified by Fisher information matrix).</li>
+<li><strong>Progressive networks</strong>: Freeze old task weights, add new columns for new task.</li>
+</ul>
+<p>Continual learning updates a model across tasks or periods.</p>
+<ul>
+<li>Catastrophic forgetting is degradation of earlier behavior after adaptation.</li>
+<li>Replay, regularization, parameter isolation, and carefully bounded updates offer different memory, privacy, and capacity costs.</li>
+<li>Keep old and new task evaluations and versioned rollback artifacts.</li>
+<li>A model that improves the latest slice can silently damage another critical task.</li>
+</ul>
+<h2 id="section-459">9.25 Scaling Laws and Compute-Optimal Training</h2>
+<p>Scaling laws describe empirical relationships among model/data/compute choices and measured loss in a specified regime.</p>
+<ul>
+<li>Compute-optimal allocation balances parameter count and training tokens under an assumed resource objective.</li>
+<li>It does not choose an optimal product latency, safety policy, or domain dataset.</li>
+<li>Extrapolation beyond the measured regime needs uncertainty and validation.</li>
+<li>More training data can worsen the target task when it increases irrelevant or low-quality content.</li>
+</ul>
+<h2 id="9-26-review-and-deliberate-practice">9.26 Review and deliberate practice</h2>
+<h3 id="key-ideas-and-mental-models">Key ideas and mental models</h3>
+<p>Neural layers transform shaped tensors; nonlinearities and architectural structure create an inductive bias.</p>
+<ul>
+<li>Gradient flow links every output to trainable parameters.</li>
+<li>Attention retrieves content under explicit masks.</li>
+<li>Normalization and initialization manage scale.</li>
+<li>Transfer is a measured adaptation decision rather than automatic reuse.</li>
+</ul>
+<h3 id="common-mistakes-and-production-implications">Common mistakes and production implications</h3>
+<ul>
+<li>Wrong output-loss pairs, hidden state carried between unrelated records, future-visible masks, normalization on unintended axes, a frozen model in training mode, and unsupported scaling extrapolation can all produce apparently successful training.</li>
+<li>Preserve model geometry, preprocessing, position policy, normalization state, and evaluation modes with artifacts.</li>
+</ul>
+<h3 id="concept-checks">Concept checks</h3>
+<ol>
+<li>Why do several linear layers without activations remain linear?</li>
+<li>What does convolutional translation equivariance fail to guarantee?</li>
+<li>Why can an all-masked attention row produce a NaN?</li>
+<li>How does LayerNorm differ from BatchNorm in the information it uses?</li>
+<li>Why does freezing gradients not necessarily freeze module behavior?</li>
+<li>Why does improved target performance not rule out catastrophic forgetting?</li>
+</ol>
+<h3 id="practical-exercises">Practical exercises</h3>
+<ol>
+<li>Trace batch, feature, sequence, and class shapes through an MLP and a one-head attention block.</li>
+<li>Implement a causal attention mask and test that changing future tokens cannot change earlier outputs.</li>
+<li>Compare layer gradient norms for a poorly initialized and a well-scaled small network.</li>
+<li>Evaluate a frozen encoder and two fine-tuning schedules on separate source and target slices.</li>
+</ol>
+<h3 id="exercise-hints">Exercise hints</h3>
+<p>For exercise 1, annotate each inner dimension before multiplication.</p>
+<ul>
+<li>For exercise 2, test padding and causal masks separately, including an empty sequence policy.</li>
+<li>For exercise 3, keep inputs and loss identical.</li>
+<li>For exercise 4, record both <code>requires_grad</code> and train/eval state and retain an unchanged source evaluation.</li>
+</ul>
+</article></main>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What Optimisation Is: Goals, Decisions and Constraints</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .miss { stroke: var(--bad); stroke-width: 2.4; }
+  .pic .d-ink { fill: var(--ink); } .pic .d-acc { fill: var(--accent); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+  .pic .band { fill: var(--accent); fill-opacity: .14; }
+  .pic .bad { fill: var(--bad); fill-opacity: .75; }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 3 · Forecasting and optimisation</span>
+    <span>Module FO2 · Optimisation and decisions</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>FO2.1</span>
+        <span>About 7 minutes</span>
+      </div>
+      <h1>What Optimisation Is: Goals, Decisions and Constraints</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Choose the best plan from the allowed ones</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Optimisation means <b>choosing the best decision out of all the allowed ones</b>: you say what you can change, what you want as much (or as little) of as possible, and which rules you must obey, and a solver searches for the best plan.</div>
+        <ul>
+          <li><b>Example:</b> a city bakery with a central kitchen, built in five steps.</li>
+          <li><b>The link:</b> the <a href="fo1-forecasting-baselines-seasonality.html">forecast</a> says what customers will probably want tomorrow. Optimisation answers the next question: <b>how much of each product should the kitchen bake?</b></li>
+          <li><b>Small numbers:</b> two products, bread and cakes.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Name the decisions and the goal</h2></div>
+      <div class="prose">
+        <p class="lead">Name what you control (the decisions) and the one number you want to push (the goal).</p>
+        <ul>
+          <li><b>Decisions:</b> the things you control. <b>b</b> = batches of bread, <b>c</b> = batches of cakes.</li>
+          <li><b>Inputs:</b> demand, flour stock and prices. You take them as given.</li>
+          <li><b>Per batch,</b> the amounts below (profit = price minus ingredients, energy and staff time).</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Per batch</th><th>Oven hours</th><th>Flour</th><th>Profit</th></tr>
+        <tr><td><b>Bread</b> (60 loaves)</td><td>1</td><td>30 kg</td><td>SAR 120</td></tr>
+        <tr><td><b>Cakes</b> (20 cakes)</td><td>2</td><td>20 kg</td><td>SAR 200</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Objective:</b> turns every plan into one number so plans can be ranked: profit = 120 × b + 200 × c.</li>
+          <li><b>The problem:</b> profit rises with every batch, so "maximise profit" says bake a million.</li>
+        </ul>
+        <p class="next">A goal alone has no limit, so we need the rules.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Add the rules: constraints</h2></div>
+      <div class="prose">
+        <p class="lead">A <b>constraint</b> is a rule a plan must obey. Breaking one makes a plan not allowed, however good it looks.</p>
+        <p>Tomorrow the kitchen has:</p>
+        <ul>
+          <li><b>16 oven hours:</b> b + 2c ≤ 16.</li>
+          <li><b>360 kg of flour:</b> 30b + 20c ≤ 360.</li>
+          <li><b>Cake demand of 6 batches</b> (from the forecast): c ≤ 6.</li>
+        </ul>
+        <ul>
+          <li><b>Feasible:</b> a plan that obeys every rule.</li>
+          <li><b>Optimal:</b> feasible, and no other feasible plan scores better.</li>
+        </ul>
+        <p>Here are three plans:</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Plan</th><th>Bread</th><th>Cakes</th><th>Oven hours used</th><th>Flour used</th><th>Profit</th><th>Verdict</th></tr>
+        <tr><td><b>A</b></td><td>8</td><td>2</td><td>12 of 16</td><td>280 kg</td><td>SAR 1,360</td><td>Feasible, not the best</td></tr>
+        <tr><td><b>B</b></td><td>12</td><td>3</td><td>18 of 16</td><td>420 kg</td><td>(SAR 2,040)</td><td>Infeasible: breaks oven and flour</td></tr>
+        <tr><td><b>C</b></td><td>10</td><td>3</td><td>16 of 16</td><td>360 kg</td><td>SAR 1,800</td><td>Optimal</td></tr>
+      </table></div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Each point is a plan; the shaded area holds the allowed ones</span></div>
+        <svg class="pic" viewBox="0 0 620 245" role="img" aria-label="A shaded region of allowed plans on axes of bread batches and cake batches, with plan A inside, plan B outside and plan C on the corner where the oven and flour limits meet">
+          <polygon class="band" points="70,200 502,200 430,125 214,50 70,50"/>
+          <path class="acc" d="M70,200H502L430,125L214,50H70Z"/>
+          <path class="ink" d="M70,200H580"/><path class="ink" d="M70,25V200"/>
+          <text class="lab" x="70" y="217" text-anchor="middle">0</text><text class="lab" x="214" y="217" text-anchor="middle">4</text><text class="lab" x="358" y="217" text-anchor="middle">8</text><text class="lab" x="502" y="217" text-anchor="middle">12</text>
+          <text class="lab" x="62" y="204" text-anchor="end">0</text><text class="lab" x="62" y="154" text-anchor="end">2</text><text class="lab" x="62" y="104" text-anchor="end">4</text><text class="lab" x="62" y="54" text-anchor="end">6</text>
+          <text class="lab" x="325" y="238" text-anchor="middle">batches of bread (b)</text>
+          <text class="lab" x="70" y="14">batches of cakes (c)</text>
+          <text class="acc-t" x="76" y="42">cake demand: at most 6</text>
+          <text class="acc-t" x="340" y="80">oven: b + 2c ≤ 16</text>
+          <text class="acc-t" x="482" y="168">flour: 360 kg</text>
+          <circle class="d-ink" cx="358" cy="150" r="5"/><text class="lab" x="358" y="172" text-anchor="middle">A: allowed, SAR 1,360</text>
+          <circle class="bad" cx="502" cy="125" r="5"/><text class="lab" x="512" y="129">B: not allowed</text>
+          <circle class="d-acc" cx="430" cy="125" r="6"/><text class="lab" x="420" y="129" text-anchor="end">C: best, SAR 1,800</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Plan B</b> has the biggest profit on paper, but needs two more oven hours and 60 kg more flour than exist.</li>
+          <li><b>Not a worse plan:</b> it is <b>not a plan at all</b>.</li>
+          <li><b>The rules</b> have fixed the problem from Step 1: the profit can no longer grow for ever.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Let a solver search for the best plan</h2></div>
+      <div class="prose">
+        <p class="lead">A <b>solver</b> is a program that searches the allowed plans for the best one.</p>
+        <ul>
+          <li><b>Why a program:</b> nobody tries every plan by hand.</li>
+          <li><b>Why corners:</b> profit here grows in a straight line with b and c, so a plan can always improve until a rule blocks it. The best plan sits at a corner of the shaded area (<a href="fo2-linear-programming.html">FO2.2</a> explains why).</li>
+        </ul>
+        <p>The corners score:</p>
+        <ul>
+          <li><b>12 bread, 0 cakes:</b> SAR 1,440.</li>
+          <li><b>4 bread, 6 cakes:</b> SAR 1,680.</li>
+          <li><b>10 bread, 3 cakes: SAR 1,800</b>, where the oven hours and the flour are both used up. That is plan C.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+          <p>The whole model: <b>maximise</b> 120·b + 200·c, <b>so that</b> b + 2c ≤ 16 (oven hours), 30b + 20c ≤ 360 (flour), c ≤ 6 (cake demand), and b, c ≥ 0 (you cannot bake a negative number of batches).</p>
+          <p>In words: add up the profit of every batch, and find the b and c with the biggest total that still fit inside every limit.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>The next problem: some rules can bend</h2></div>
+      <div class="prose">
+        <p class="lead">Real rules are not all walls. Some can bend, at a price.</p>
+        <p><b>Why:</b> "every shop gets its bread by 7 am" matters, but a late van is possible. So there are two kinds:</p>
+        <ul>
+          <li><b>Hard constraint:</b> cannot be bent. Sixteen oven hours is physics, so the solver treats it as a wall.</li>
+          <li><b>Soft constraint:</b> can be broken at a price, which you write into the objective: SAR 80 for each late shop.</li>
+        </ul>
+        <ul>
+          <li><b>The price</b> is a decision about values. The solver pays SAR 80 whenever lateness earns it more than SAR 80.</li>
+          <li><b>Never acceptable?</b> Make the rule hard or raise the price.</li>
+          <li><b>Too many hard rules</b> can leave no feasible plan. Demand "at least 14 batches of bread and 4 of cakes" and you need 14 + 8 = 22 oven hours, but only 16 exist.</li>
+          <li><b>A soft rule</b> always gives a plan, and shows what breaking the rule costs.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Check the answer against reality</h2></div>
+      <div class="prose">
+        <p class="lead">Test the answer before you trust it: the solver does what you wrote, not what you meant.</p>
+        <p><b>Why:</b> if nobody wrote "every shop's display must be stocked", it may bake no pastries at all. The model sees no reason to. Strange plans point to a missing rule.</p>
+        <ul>
+          <li><b>Score today's plan in the same model.</b> If the head baker's plan beats the "optimal" one, the model is wrong. If it is much worse, understand why before trusting the gain.</li>
+          <li><b>Treat forecasts as inputs that can be wrong.</b> "Cake demand about 6 batches" became the rule c ≤ 6, and the optimiser takes it as exact.</li>
+          <li><b>Plan C has no room:</b> it uses every oven hour and kilogram, so it has no room if reality differs. <a href="fo2-simulation-monte-carlo.html">FO2.5</a> shows how to test that.</li>
+          </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in five lines</h2></div>
+      <ol class="chain">
+        <li>Name the decisions (batches) and one number to push (profit).</li>
+        <li>Add the rules, or the goal has no limit.</li>
+        <li>A solver searches the feasible plans and returns the optimal one: 10 bread, 3 cakes.</li>
+        <li>Make a rule soft, with a price, when it can bend; keep it hard when it cannot.</li>
+        <li>Check the plan against today's plan, missing rules and wrong forecasts.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="status">How to read a solver's status</h3>
+        <ul>
+          <li><b>Optimal, SAR 1,800:</b> no plan that obeys your rules earns more. It is only as good as the rules and numbers you gave it.</li>
+          <li><b>Slack</b> is the unused part of a rule. Oven 0 hours and flour 0 kg left means they are the <b>bottlenecks</b>: more of either would raise profit. Cake demand has 3 of its 6 batches unused, so a better cake forecast would change nothing.</li>
+          <li><b>Infeasible:</b> the rules contradict each other, as in Step 4. Decide which rule gives way.</li>
+          <li><b>Unbounded:</b> profit can grow for ever, so a rule is missing (Step 1). It is a model error, not good news.</li>
+          <li><b>Time limit reached: best found SAR 41,200, lowest possible SAR 40,500</b> (a week's roster, minimising cost). Since none can cost less than 40,500, you are at most 700, about 1.7%, from the best.</li>
+        </ul>
+        <h3 class="sub" id="kinds">Which kind of problem</h3>
+        <ul>
+          <li><b>Linear</b> (this lesson): every effect is a straight line, so a solver can prove its answer is best.</li>
+          <li><b>Integer:</b> decisions are whole numbers or yes/no, such as how many vans (1.6 is no answer). That is harder, because the corner trick no longer applies (<a href="fo2-integer-programming-scheduling.html">FO2.3</a>).</li>
+          <li><b>Nonlinear:</b> effects curve, such as a higher price selling fewer loaves (<a href="fo2-prediction-to-decision.html">FO2.6</a>).</li>
+          <li><b>Combinatorial:</b> an order or assignment among huge numbers of options. One van visiting six shops has 720 orders, which is trivial. Twenty shops have about 2.4 × 10<sup>18</sup>, so an exact search is out of reach.</li>
+        </ul>
+        <ul>
+          <li><b>Heuristics</b> help in that last case: shortcuts such as "always drive to the nearest unvisited shop". Fast, but no guarantee.</li>
+          <li><b>Exact solvers</b> guarantee the best plan, or the gap, but their running time grows steeply with size.</li>
+        </ul>
+        <h3 class="sub" id="when">When to use it</h3>
+        <ul>
+          <li><b>Use it</b> when there are many possible plans, a measurable goal, firm rules, and a decision that repeats (the daily bake, the weekly roster).</li>
+          <li><b>Do not</b> when there are only three options (compare them in a spreadsheet), when nobody can say what the goal is worth, or when inputs are poor guesses, because the solver will optimise the guesses exactly.</li>
+          <li><b>It differs from forecasting</b>, which asks "what will happen?" while optimisation asks "what should we do?" It also differs from gradient descent (<a href="f1-gradients-optimisation.html">gradients and optimisation</a>), whose "decisions" are a model's weights, with usually no hard rules.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <p>The same three parts appear in:</p>
+        <ul>
+          <li><b>ATM cash loading:</b> no machine runs dry, fewest cash-van trips.</li>
+          <li><b>Contact-centre rostering.</b></li>
+          <li><b>Campaign budget splits.</b></li>
+          <li><b>Asset holdings</b> that meet liquidity and capital limits.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Optimising the wrong number</div><p>Maximising revenue instead of profit bakes whatever sells most, even at a loss, because costs never entered the objective. Put every real cost in, including unsold goods.</p></li>
+        <li><div class="t">Leaving out a rule that is "obvious"</div><p>People know every shop needs pastries on display; the model only knows what was written. Strange plans point to a missing rule.</p></li>
+        <li><div class="t">Treating the forecast as exact</div><p>A plan that uses all 16 oven hours for exactly the forecast has no room if demand is 10% higher or lower. Test the plan on other demand values.</p></li>
+        <li><div class="t">Trusting "optimal" without a comparison</div><p>Optimal means best under the model. If the model cannot reproduce today's plan, it does not describe the kitchen yet.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

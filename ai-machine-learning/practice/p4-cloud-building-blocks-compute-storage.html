@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Cloud Building Blocks and GPUs</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .pic .accbox { fill: var(--accent); fill-opacity: .14; stroke: var(--accent); }
+  .pic .warnbox { fill: var(--warn); fill-opacity: .18; stroke: var(--warn); }
+  .pic .d-acc { fill: var(--accent); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+  .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 7 · Production, security and governance</span>
+    <span>Module P3 · Speed, cost and infrastructure</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>P3.3</span>
+        <span>About 6 minutes</span>
+      </div>
+      <h1>Cloud Building Blocks and GPUs</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Rent the computers, then control who uses them</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>The cloud is <b>rented computers, storage and networking, with a permission system on top</b>. You pay for what you use instead of buying hardware.</div>
+        <ul>
+          <li><b>Our case:</b> a bank wants to serve a 70-billion-parameter assistant to staff, and its fraud team retrains a model once a quarter.</li>
+          <li><b>Why rent:</b> servers bought for that peak would sit idle all year. Renting pays only while in use, though a forgotten machine keeps billing.</li>
+          <li><b>Four things:</b> every cloud is the same four, under different names. Five steps follow.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The four building blocks</span></div>
+        <svg class="pic" viewBox="0 0 620 230" role="img" aria-label="Four boxes (compute, storage, networking, identity) all feed into one box: your workload">
+          <rect class="card" x="15" y="14" width="135" height="58" rx="8"/><text class="big" x="30" y="38">Compute</text><text class="mut" x="30" y="58">rented processors</text>
+          <rect class="card" x="168" y="14" width="135" height="58" rx="8"/><text class="big" x="183" y="38">Storage</text><text class="mut" x="183" y="58">where data sits</text>
+          <rect class="card" x="321" y="14" width="135" height="58" rx="8"/><text class="big" x="336" y="38">Networking</text><text class="mut" x="336" y="58">who can talk to whom</text>
+          <rect class="card" x="474" y="14" width="135" height="58" rx="8"/><text class="big" x="489" y="38">Identity</text><text class="mut" x="489" y="58">who may do what</text>
+          <path class="thin" d="M82,72L200,150M235,72L260,150M388,72L360,150M541,72L420,150"/>
+          <rect class="accbox" x="130" y="150" width="360" height="56" rx="10"/>
+          <text class="big" x="228" y="175">Your workload</text><text class="lab" x="170" y="195">e.g. a fraud-scoring service and its data</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Rent compute: four sizes</h2></div>
+      <div class="prose">
+        <p class="lead">Compute comes in four kinds. Going down the table, you control less.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Kind</th><th>What you rent</th><th>Typical use</th><th>Watch for</th></tr>
+        <tr><td><b>Virtual machine</b></td><td>A slice of a server</td><td>Long training jobs</td><td>You patch it and pay while it is on</td></tr>
+        <tr><td><b>Container</b></td><td>A packaged program that starts in seconds</td><td>Serving endpoints, pipelines</td><td>Clusters are a skill; use a managed one</td></tr>
+        <tr><td><b>Serverless function</b></td><td>Code run per request</td><td>Light glue work</td><td>Slow first start, time limits, rarely GPUs</td></tr>
+        <tr><td><b>Managed ML platform</b></td><td>A service that trains or hosts the model</td><td>Notebooks, hosted endpoints</td><td>Costly; lock-in</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Always-on assistant:</b> suits a container.</li>
+          <li><b>Quarterly retraining:</b> suits a virtual machine.</li>
+        </ul>
+        <p class="next">The standard price is the dearest way to pay.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Pay the right way for each job</h2></div>
+      <div class="prose">
+        <p class="lead">Match the payment method to the job. On-demand is flexible but dearest.</p>
+        <ol>
+          <li><b>On-demand.</b> List price per hour used: flexible, but dearest.</li>
+          <li><b>Committed.</b> Promise steady spend for one or three years for roughly a third to over half off. You pay whether you use it or not.</li>
+          <li><b>Interruptible (spot).</b> Spare capacity at a steep discount that the provider can take back at short notice. Only for work that can stop and resume.</li>
+        </ol>
+        <ul>
+          <li><b>Break-even:</b> a commitment wins only if you use the machine enough.</li>
+          <li><b>Example:</b> it costs 60% of a full on-demand month. It is cheaper once you need the machine over 60% of the hours.</li>
+        </ul>
+      </div>
+      <div class="read-ex" style="margin-top:12px">
+        <div><b>Always-on assistant endpoint (100% of hours)</b><br>Commit. You pay 60% instead of 100%.</div>
+        <div><b>Nightly job, 3 hours a day (12.5%)</b><br>Stay on-demand: a commitment would pay for 87.5% idle. If the job can restart, interruptible is cheaper still.</div>
+      </div>
+      <div class="prose" style="margin-top:14px">
+        <p><b>Most surprise bills are something left on.</b> Two things catch it:</p>
+        <ul>
+          <li><b>Autoscaling:</b> idle machines shut down.</li>
+          <li><b>Tagging:</b> every resource labelled with team and project.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>Store the data, and choose where it lives</h2></div>
+      <div class="prose">
+        <p class="lead">Store data in object storage, and choose the region it lives in.</p>
+        <ul>
+          <li><b>Object storage:</b> a huge, cheap filing system where each file is fetched whole by name. The default home for ML data.</li>
+          <li><b>Block storage:</b> a disk attached to one machine, for databases. <b>File storage:</b> a shared network drive.</li>
+          <li><b>Encryption:</b> data is encrypted by default. The bank question is <b>who holds the key</b>. With your own keys, disabling the key cuts off access.</li>
+          <li><b>Region:</b> a cluster of data centres in one area. Residency rules are about regions, so banks choose by region.</li>
+          <li><b>Zone:</b> a separate building inside a region, so two zones survive one building failing.</li>
+          <li><b>Ceiling:</b> zones share the region's network and your own bad deployments, so extra zones help only up to a point. Next comes a second region.</li>
+        </ul>
+        <p class="next">Who may open that data?</p>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Identity: who may do what</h2></div>
+      <div class="prose">
+        <p class="lead">Every action is made by an <b>identity</b>, and a <b>policy</b> says what it may do.</p>
+        <ul>
+          <li><b>Identity:</b> a person or a program.</li>
+          <li><b>Policy:</b> what that identity may do. Like a hotel key card: your room, not every door.</li>
+          <li><b>Least privilege:</b> the retraining job reads one bucket, not "all storage", so a stolen credential exposes only that.</li>
+          <li><b>Short-lived credentials:</b> a token that expires in an hour, not a password in a config file, so a leak soon becomes useless.</li>
+        </ul>
+        <p class="next">Can the 70B assistant run at all?</p>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Pick a GPU: will it fit, and how fast?</h2></div>
+      <div class="prose">
+        <p class="lead">A GPU is a chip with <b>thousands of simple workers doing the same step at once</b>.</p>
+        <ul>
+          <li><b>Why it suits neural networks:</b> they are mostly huge piles of identical multiplications.</li>
+          <li><b>Not for tabular models</b> such as credit scoring: a CPU is far cheaper.</li>
+          <li><b>Three numbers:</b> <b>memory size</b> (say 80 GB), <b>memory bandwidth</b> (how fast weights reach the workers, say 3.35 TB/s) and <b>compute</b> (TFLOPS).</li>
+          <li><b>Will it fit?</b> Weights take parameters × bytes per number. Serving also needs a cache per conversation.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>70B model at</th><th>Weights</th><th>On one 80 GB GPU?</th><th>Speed ceiling, one user</th></tr>
+        <tr><td>16 bits</td><td>140 GB</td><td>No, split over GPUs</td><td>n/a</td></tr>
+        <tr><td>8 bits</td><td>70 GB</td><td>Yes, 10 GB left for cache</td><td>48 words a second</td></tr>
+        <tr><td>4 bits</td><td>35 GB</td><td>Yes</td><td>96 words a second</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Memory-bound:</b> to write one word the GPU reads <i>all</i> the weights, then does little arithmetic. Speed depends on bandwidth, not headline TFLOPS.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Why one user's speed is set by memory</span></div>
+        <svg class="pic" viewBox="0 0 620 170" role="img" aria-label="Weights in memory are read in full for each token and sent to the arithmetic units, and the slow read is the limit">
+          <rect class="warnbox" x="30" y="30" width="180" height="70" rx="8"/><text class="big" x="50" y="60">Memory</text><text class="lab" x="50" y="82">70B model: 70 GB (8-bit)</text>
+          <path class="acc" d="M214,65H396"/><path class="acc" d="M386,58L396,65L386,72"/>
+          <text class="mut" x="258" y="50">all weights,</text><text class="mut" x="258" y="88">once per word</text>
+          <rect class="accbox" x="400" y="30" width="190" height="70" rx="8"/><text class="big" x="420" y="60">Arithmetic units</text><text class="lab" x="420" y="82">mostly waiting</text>
+          <text class="lab" x="30" y="140">The slow arrow (bandwidth) sets the speed. A faster chip would not help.</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>One-user ceiling</b> = bandwidth ÷ weight bytes: 3.35 TB/s ÷ 70 GB is about 48 words a second.</li>
+          <li><b>Fewer bits is faster,</b> because fewer bytes means less reading.</li>
+          <li><b>Doubtful claim:</b> 500 a second for one user on such a GPU. The model must be smaller, compressed or shared.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole build in five lines</h2></div>
+      <ol class="chain">
+        <li>Rent the compute kind that matches the job.</li>
+        <li>Commit above the break-even; stay on-demand or interruptible below.</li>
+        <li>Keep data in object storage, in the right region.</li>
+        <li>Give each job least-privilege, short-lived access.</li>
+        <li>Size the GPU: weights must fit, and bandwidth sets one user's speed.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="when">Strengths and costs</h3>
+        <ul>
+          <li><b>Strong at</b> elastic capacity with no hardware to run: you rent only what you need.</li>
+          <li><b>Weak at</b> idle machines (they still bill), data leaving the region (it costs money) and loose identity setup: the provider enforces only the permissions you set.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formulas</summary><div class="ans">
+          <p><b>Commitment break-even</b> = commit price ÷ on-demand price for the month. At 60%, commit if you need the machine more than 60% of the hours.</p>
+          <p><b>Speed ceiling (words per second, one user)</b> = bandwidth ÷ bytes of weights. The weights are parameters × bytes per number.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Paying for idle machines</div><p>A GPU notebook left on all weekend, or a one-year commitment for a 3-hour nightly job: you pay whether it runs or not. Set auto-shutdown and budget alerts.</p></li>
+        <li><div class="t">Over-broad identity</div><p>A shared admin key or credentials in code means one leak opens everything. Ask which identity each job runs as and what it can touch.</p></li>
+        <li><div class="t">Counting TFLOPS for a memory-bound job</div><p>The biggest headline number does not help when the GPU waits on memory. Divide bandwidth by model bytes first.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

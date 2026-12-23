@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Why Inference Got Cheap: MoE, Speculative Decoding and Caching</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
+<script src="../../assets/catalog.js"></script>
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .pic .acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  .pic .card { fill: var(--sunk); stroke: var(--line); }
+  .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumbs">
+    <a href="../index.html">← AI &amp; Machine Learning</a>
+    <span>Track 7 · Production, security and governance</span>
+    <span>Module P3 · Speed, cost and infrastructure</span>
+  </div>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol></ol>
+  </nav>
+
+  <main>
+    <header class="lesson-head">
+      <div class="meta">
+        <span>P3.2</span>
+        <span>About 6 minutes</span>
+      </div>
+      <h1>Why Inference Got Cheap: MoE, Speculative Decoding and Caching</h1>
+    </header>
+
+    <section class="part" id="idea">
+      <div class="part-head"><span class="num">The idea</span><h2>Four ways to waste less per answer</h2></div>
+      <div class="prose">
+        <div class="callout key"><span class="k">In one sentence</span>Inference (running a trained model to get answers) got cheap because several tricks <b>read fewer weights, get more tokens per read, or skip repeated work</b>, and the savings stacked.</div>
+        <ul>
+          <li><b>Our case:</b> a bank assistant answering 200,000 questions a day, every call carrying the same 6,000-word instruction block.</li>
+          <li><b>Method:</b> each step removes one waste.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="step1">
+      <div class="part-head"><span class="num">Step 1</span><h2>Where the cost comes from</h2></div>
+      <div class="prose">
+        <p class="lead">Generating text is <b>memory-bound</b>: for each token (a word or word-piece), every active weight is read from memory.</p>
+        <p><b>Why:</b> the chip does little arithmetic with them. Like a chef walking to the pantry all shift.</p>
+        <p>A plain "dense" model wastes in three ways:</p>
+        <ul>
+          <li><b>Every token</b> passes every weight.</li>
+          <li><b>Each big-model pass</b> gives just one token.</li>
+          <li><b>The 6,000-word block</b> is read afresh on all 200,000 calls.</li>
+        </ul>
+        <p class="next">The next steps remove them one at a time.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step2">
+      <div class="part-head"><span class="num">Step 2</span><h2>Read fewer weights: mixture of experts</h2></div>
+      <div class="prose">
+        <p class="lead">A mixture of experts (MoE) sends each token to only the best few of many parallel expert blocks.</p>
+        <p><b>Router:</b> a small block that picks the best few experts for each token. Like a triage nurse sending each patient to the right specialists.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">One token, eight experts, two used</span></div>
+        <svg class="pic" viewBox="0 0 620 170" role="img" aria-label="A token enters a router which lights up two of eight expert boxes; the other six stay grey">
+          <rect class="card" x="10" y="60" width="70" height="40" rx="8"/><text class="lab" x="22" y="85">Token</text>
+          <rect class="card" x="120" y="60" width="80" height="40" rx="8"/><text class="big" x="130" y="85">Router</text>
+          <path class="ink" d="M80,80H118"/>
+          <g>
+            <rect class="card" x="260" y="14" width="90" height="26" rx="6"/><text class="lab" x="276" y="32">Expert 1</text>
+            <rect class="card" x="260" y="46" width="90" height="26" rx="6" style="fill:var(--accent);fill-opacity:.25;stroke:var(--accent)"/><text class="lab" x="276" y="64">Expert 2</text>
+            <rect class="card" x="260" y="78" width="90" height="26" rx="6"/><text class="lab" x="276" y="96">Expert 3</text>
+            <rect class="card" x="260" y="110" width="90" height="26" rx="6"/><text class="lab" x="276" y="128">Expert 4</text>
+            <rect class="card" x="380" y="14" width="90" height="26" rx="6"/><text class="lab" x="396" y="32">Expert 5</text>
+            <rect class="card" x="380" y="46" width="90" height="26" rx="6"/><text class="lab" x="396" y="64">Expert 6</text>
+            <rect class="card" x="380" y="78" width="90" height="26" rx="6" style="fill:var(--accent);fill-opacity:.25;stroke:var(--accent)"/><text class="lab" x="396" y="96">Expert 7</text>
+            <rect class="card" x="380" y="110" width="90" height="26" rx="6"/><text class="lab" x="396" y="128">Expert 8</text>
+          </g>
+          <path class="acc" d="M200,80L258,59M200,80L378,91"/>
+          <text class="acc-t" x="490" y="80">only these two</text><text class="acc-t" x="490" y="98">do any work</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Total parameters:</b> what you must store.</li>
+          <li><b>Active parameters:</b> what each token uses. They set the compute.</li>
+          <li><b>Example:</b> "600 billion total, 35 billion active" computes like a mid-sized model but stores like a huge one.</li>
+          <li><b>Memory does not shrink.</b> Any token may need any expert, so all sit in fast memory and hosting cost follows the total.</li>
+          <li><b>Quality sits between</b> a dense model of the active size and one of the total size.</li>
+                  </ul>
+        <p class="next">Still left: each big-model pass produces only one token.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step3">
+      <div class="part-head"><span class="num">Step 3</span><h2>More tokens per read: speculative decoding</h2></div>
+      <div class="prose">
+        <p class="lead">Checking is cheaper than writing, so a small model drafts ahead.</p>
+        <ul>
+          <li><b>Draft:</b> a small model guesses the next few tokens.</li>
+          <li><b>Check:</b> the big model checks them all in one pass, keeps those it agrees with, and corrects the first it does not.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Draft guesses four tokens, the big model checks them in one pass</span></div>
+        <svg class="pic" viewBox="0 0 620 150" role="img" aria-label="Four drafted words: three accepted with ticks, the fourth corrected by the big model">
+          <text class="lab" x="10" y="34">Draft guesses</text>
+          <rect class="card" x="140" y="14" width="100" height="32" rx="6"/><text class="lab" x="160" y="35">The fee</text>
+          <rect class="card" x="250" y="14" width="100" height="32" rx="6"/><text class="lab" x="276" y="35">is waived</text>
+          <rect class="card" x="360" y="14" width="100" height="32" rx="6"/><text class="lab" x="384" y="35">after AED</text>
+          <rect class="card" x="470" y="14" width="100" height="32" rx="6"/><text class="lab" x="490" y="35">20,000</text>
+          <text class="lab" x="10" y="104">Big model says</text>
+          <rect class="card" x="140" y="84" width="100" height="32" rx="6"/><text class="acc-t" x="170" y="105">keep</text>
+          <rect class="card" x="250" y="84" width="100" height="32" rx="6"/><text class="acc-t" x="280" y="105">keep</text>
+          <rect class="card" x="360" y="84" width="100" height="32" rx="6"/><text class="acc-t" x="390" y="105">keep</text>
+          <rect class="card" x="470" y="84" width="100" height="32" rx="6" style="stroke:var(--bad)"/><text class="lab" x="490" y="105" style="fill:var(--bad)">30,000</text>
+          <path class="thin" d="M190,46V82M300,46V82M410,46V82M520,46V82"/>
+          <text class="lab" x="140" y="140">Four tokens from one big-model pass: three kept, one corrected.</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Same output:</b> the big model checks every token, so output is exactly what it would write alone. A poor draft wastes time, never accuracy.</li>
+          <li><b>Speed depends on the draft:</b> templated letters speed up a lot, as the draft is right more often. Creative text much less.</li>
+          <li><b>Cost:</b> it spends spare arithmetic capacity, so a busy shared server gains less.</li>
+        </ul>
+        <p class="next">Still left: the 6,000-word block is read again on every call.</p>
+      </div>
+    </section>
+
+    <section class="part" id="step4">
+      <div class="part-head"><span class="num">Step 4</span><h2>Skip repeated work: prompt caching</h2></div>
+      <div class="prose">
+        <p class="lead">Caching reuses the model's notes on an unchanged prompt start, so only the new end is processed.</p>
+        <ul>
+          <li><b>KV cache:</b> the model's notes on what it has already read.</li>
+          <li><b>Reuse:</b> when a new prompt starts with exactly the same tokens as a recent one. Like a bookmark.</li>
+          <li><b>Our assistant:</b> 200,000 calls × 6,000 words is 1.2 billion words read a day.</li>
+          <li><b>With caching,</b> the block is read in full only when the cache expires (minutes to hours). Cache reads cost a fraction of the normal input price.</li>
+        </ul>
+        <p>Because the match runs from the first token:</p>
+        <ol>
+          <li><b>Put stable text first:</b> system prompt, policies, examples.</li>
+          <li><b>Put varying text last:</b> the customer's question.</li>
+          <li><b>Never put a timestamp or user name at the top:</b> one changed token there breaks the whole match.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="part" id="step5">
+      <div class="part-head"><span class="num">Step 5</span><h2>Do less work: routing and retrieval</h2></div>
+      <div class="prose">
+        <p class="lead">Routing and retrieval change what the model does, so unlike Steps 3 and 4 they can change the answers.</p>
+        <p><b>Why:</b> the big model answers easy questions, and long documents are re-read.</p>
+        <ul>
+          <li><b>Routing:</b> most questions are easy and big models cost far more.</li>
+          <li><b>Cascade:</b> try the cheap model first. Escalate if its answer looks unreliable.</li>
+          <li><b>Rules</b> are simplest: balance enquiries small, credit memos big.</li>
+          <li><b>Cost example:</b> the cheap model takes 60% at AED 2 per 1,000. The big one costs AED 30. The bill is 2 + 0.4 × 30 = AED 14, not 12, as the cheap model runs on every question. That is 53% off.</li>
+          <li><b>Unknown:</b> the quality of the accepted 60%.</li>
+          <li><b>Retrieval:</b> a 400-page policy in every prompt means about 200,000 tokens per call. Retrieval sends only the best passages from an index, roughly 3,500 tokens: about 57 times fewer.</li>
+          <li><b>Risk:</b> a passage the search misses is never seen.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="read">
+      <div class="part-head"><span class="num">Recap</span><h2>The whole stack in five lines</h2></div>
+      <ol class="chain">
+        <li>Generation is memory-bound: cost follows weights read, tokens and repeats.</li>
+        <li>MoE reads only a few experts per token, but stores them all.</li>
+        <li>Speculative decoding gets several tokens per big-model pass, with identical output.</li>
+        <li>Caching skips re-reading an unchanged start.</li>
+        <li>Routing and retrieval send less work to the big model, and can change answers.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="claims">Reading the claims</h3>
+        <ul>
+          <li><b>"600 billion parameters, 35 billion active."</b> Compute is that of 35 billion, memory that of 600 billion (Step 2). Ask for both numbers.</li>
+          <li><b>"2.4x faster with speculative decoding."</b> Answers are unchanged, but speed depends on how often the draft is right (Step 3). Measure it on your traffic.</li>
+          <li><b>"Cache hit rate 0%."</b> Something near the top of the prompt changes every call (Step 4). Check the cache-hit field in the usage output.</li>
+        </ul>
+        <h3 class="sub" id="when">When to use it</h3>
+        <ul>
+          <li><b>Free lunches:</b> caching and speculative decoding never change the answer. Tokens are reused, or the big model checks each one. Start with caching and rules-based routing.</li>
+          <li><b>Trade quality for money:</b> routing and retrieval change what is answered or seen, so pair a cost number with a quality number.</li>
+        </ul>
+        <h3 class="sub" id="bank">In a bank</h3>
+        <ul>
+          <li><b>Route by risk as well as difficulty:</b> a cheap model should never be the only author of an adverse decision that reaches a customer.</li>
+          <li><b>Ask how tenants are isolated</b> before putting customer data in cached prompts.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="check">
+      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Judging an MoE by one number</div><p>"600 billion, so as good as a 600 billion dense model" and "35 billion active, so cheap to host" are both wrong. Quality sits between; hosting follows the total.</p></li>
+        <li><div class="t">Breaking the cache by accident</div><p>The cache matches from the first token, so a timestamp at the top makes every call a miss.</p></li>
+        <li><div class="t">A router that sends hard cases to the cheap model</div><p>A cascade relies on the cheap model judging its own answer, and self-reported confidence is often overconfident. Measure accepted answers by category, including rare ones.</p></li>
+        <li><div class="t">Stuffing everything into the prompt</div><p>Every call pays to read it all, it runs slower, and it can show a user documents they should not see.</p></li>
+      </ul>
+    </section>
+
+    <div class="lesson-foot">
+      <a href="../index.html">← Back to the curriculum</a>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

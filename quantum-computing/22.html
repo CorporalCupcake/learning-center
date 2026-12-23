@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Readout calibration and mitigation · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 34 of 48</p>
+<h1>Readout calibration and mitigation</h1>
+<p class="intro">The instrument can report the wrong bit. Calibration estimates how often that happens, so you can correct the observed fraction under a simple error model.</p>
+<div class="reading">
+<h2>Measure two calibration rates</h2>
+<ul>
+<li>Prepare 0 repeatedly. Let <code>a</code> be the fraction reported as 1.</li>
+<li>Prepare 1 repeatedly. Let <code>b</code> be the fraction reported as 0.</li>
+</ul>
+<p>Use known preparations and conditions comparable to the experiment. This model corrects readout errors. Gate errors and imperfect calibration preparations need their own analysis.</p>
+<h2>Work backward from the observed fraction</h2>
+<p>Let <code>p</code> be the true probability of 1. Observed ones come from falsely reported zeros, with probability <code>a(1−p)</code>, and correctly reported ones, with probability <code>(1−b)p</code>. So <code>q = a(1−p) + (1−b)p</code>. Solving for <code>p</code> gives <code>(q−a)/(1−a−b)</code>.</p>
+<div class="example"><h3>Correct a run with observed fraction 0.45</h3><p>For <code>a = 0.05</code> and <code>b = 0.15</code>, the estimate is <code>0.40/0.80 = 0.50</code>. A 0.01 change in <code>q</code> moves the estimate by 0.0125. In the lab, raise both error rates toward 0.5. The denominator shrinks, so the correction amplifies counting noise. Uncertainty in the calibration rates also affects the answer.</p></div>
+<h2>Check the range of an estimate</h2>
+<p>At <code>a = 0.05</code> and <code>b = 0.15</code>, set <code>q = 0.03</code> in the lab. What does the correction report and how should you interpret it?</p>
+<details><summary>Check your answer</summary><p>It gives <code>(0.03−0.05)/0.80 = −0.025</code>. A negative true probability is impossible. The observed fraction may be low because of sampling, calibration drift, or a poor error model.</p></details>
+</div>
+<h2>Lab · Readout correction</h2>
+<div class="lab" data-unit="4"></div>
+<script src="labs.js"></script>
+<details><summary>What happens when a + b equals one?</summary><p>Both inputs produce the same readout distribution. The denominator is zero and p cannot be inferred. Near this point tiny count errors cause large changes in the estimate.</p></details>
+
+</article>
+</main>
+</body>
+</html>
