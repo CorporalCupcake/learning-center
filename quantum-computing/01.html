@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Why does the direction of an amplitude matter? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,17 @@
 <article>
 <p class="meta">Unit 3 · Mathematics of a qubit / Lesson 15 of 79</p>
 <h1>Why does the direction of an amplitude matter?</h1>
-<p class="intro">Draw two arrows of length ½ pointing right. Together they reach 1. Reverse the second and they cancel. Turn it upwards instead and the tip ends at (½, ½).</p>
+<p class="intro">Return to the two paths leading to one detector. Each contributes an arrow of length ½. If the lengths stay fixed, can changing just one direction make the detector go from always clicking to never clicking?</p>
 <div class="reading">
+<p>Draw the first arrow pointing right. Start the second at the tip of the first. Measure from where you started to where you finish. The arrows live on your calculation sheet. Their direction represents timing within a cycle, even when both light beams hit the same spot.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Second arrow</th><th scope="col">End point</th><th scope="col">Distance squared</th></tr></thead>
+<tbody><tr><th scope="row">→ Right</th><td>(1, 0)</td><td>1</td></tr>
+<tr><th scope="row">← Left</th><td>(0, 0)</td><td>0</td></tr>
+<tr><th scope="row">↑ Up</th><td>(½, ½)</td><td>¼ + ¼ = ½</td></tr>
+</tbody></table>
+<figcaption>For the last row draw the diagonal of a square of side ½. Its length squared comes from adding the squares of the two sides.</figcaption>
+</figure>
 <h2>What does the detector see?</h2>
 <p>Add the arrows for the same indistinguishable outcome. Square the resulting length. In the third case that’s ½² + ½² = ½, halfway between certainty and zero.</p>
 <h2>How do you write a turn?</h2>
@@ -27,7 +38,29 @@
 <p>A circle of radius one has circumference 2π. Measure a turn by the length travelled along that circle and you get <strong>radians</strong>. A quarter of the way around is π/2. At angle φ the unit arrow has coordinates (cos φ, sin φ). The compact expression exp(iφ), also written e<sup>iφ</sup>, means cos φ + i sin φ. Multiplying two unit arrows adds their angles. For instance exp(iπ/4) twice gives exp(iπ/2) = i.</p>
 <h2>Return to the moving particle</h2>
 <p>Take two wavefunctions with the same broad envelope. Let one amplitude arrow turn anticlockwise as you move from left to right and the other turn clockwise at the same rate. Their position densities at that instant are identical. For a free particle these opposite phase slopes correspond to opposite momenta. The two packets can move apart as time passes.</p>
-<p>To form a narrow packet, combine waves of different wavelengths so they reinforce near its centre and cancel far away. A single wavelength extends throughout space. A tighter packet requires a broader range of momenta. For position and momentum measured on fresh copies, the product of their standard deviations obeys Δx Δp ≥ ℏ/2, where ℏ = h/(2π). We calculate this measure of spread from repeated readings shortly.</p>
+<p>To form a narrow packet, combine waves of different wavelengths so they reinforce near its centre and cancel far away. A single wavelength extends throughout space. A tighter packet requires a broader range of momenta. Call the typical spreads in position and momentum Δx and Δp. For instance, if you halve Δx, the smallest permitted Δp doubles. For position and momentum measured on fresh copies, the product of their standard deviations obeys Δx Δp ≥ ℏ/2, where ℏ = h/(2π). We calculate this measure of spread from repeated readings shortly.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Rotate and reflect a complex arrow</h2>
+<p><code>z.conjugate()</code> reflects across the horizontal axis. <code>.real</code> reads the horizontal component of a complex number.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">z = (3 + 4j) / 5
+turned = 1j * z
+value = turned.conjugate() * turned
+print(round(value.real, 2))</code></pre>
+<form data-reason="2" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What is the product testing?</legend>
+<label><input type="radio" name="reason" value="0"><span>Angle in radians</span></label>
+<label><input type="radio" name="reason" value="1"><span>Only the horizontal component before rotation</span></label>
+<label><input type="radio" name="reason" value="2"><span>Squared length after a quarter turn</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What is the product testing?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>1.0</samp>. The turn produces −0.8 + 0.6j. Its product with its reflection is 0.64 + 0.36. Dropping the conjugation would square a complex number and generally leave a nonzero imaginary component.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>An amplitude is <code>(1−i)/2</code>. What probability does it carry? What changes if you multiply it by <code>i</code>?</p>
 <details><summary>Check your answer</summary><p>The squared magnitude is <code>¼ + ¼ = ½</code>. Multiplication by <code>i</code> gives <code>(1+i)/2</code>, keeping the probability and advancing the phase by a quarter turn.</p></details>

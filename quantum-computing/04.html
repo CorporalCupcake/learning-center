@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How precise are 260 ones in 400 runs? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,12 +15,20 @@
 <article>
 <p class="meta">Unit 3 · Mathematics of a qubit / Lesson 19 of 79</p>
 <h1>How precise are 260 ones in 400 runs?</h1>
-<p class="intro">Prepare a qubit 400 times. You read 1 on 260 runs. Your estimate is 260 ÷ 400 = 65%. How much could another batch differ?</p>
+<p class="intro">A lab reports 260 ones in 400 runs on Monday and 248 in 400 on Tuesday. Should you send the machine for repair? First work out how much the counts could move on a perfectly steady machine.</p>
 <div class="reading">
+<p>Draw two columns of tally marks. Each line represents a fresh preparation, the same circuit and one reading. Keep the batches separate so we can see the change.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Batch</th><th scope="col">Ones per 400</th><th scope="col">Ones per 100</th></tr></thead>
+<tbody><tr><th scope="row">Monday</th><td>260</td><td>65</td></tr>
+<tr><th scope="row">Tuesday</th><td>248</td><td>62</td></tr>
+</tbody></table>
+<figcaption>The gap is 12 counts, or 3 percentage points. To judge it we need the usual size of the fluctuations in both columns.</figcaption>
+</figure>
 <h2>Why prepare it again?</h2>
 <p>One preparation, circuit run and reading is a <strong>shot</strong>. An ideal projective reading of 1 leaves |1⟩. Rereading that same qubit would give 1 every time. A fresh copy of α|0⟩ + β|1⟩ restores the original chance p = |β|².</p>
 <h2>Where does the spread come from?</h2>
-<p>Imagine p really is 0.65. A single 1 sits 0.35 above the mean. A single 0 sits 0.65 below it. Signed deviations cancel on average, so square them first. Their average square is 0.65 × 0.35² + 0.35 × 0.65² = 0.2275. This is the <strong>variance</strong> of one bit. The same calculation with p gives p(1 − p).</p>
+<p>Write p for the unknown chance of a 1. To get a sense of scale, imagine p really is Monday’s estimate of 0.65. A single 1 sits 0.35 above the mean. A single 0 sits 0.65 below it. Signed deviations cancel on average, so square them first. Their average square is 0.65 × 0.35² + 0.35 × 0.65² = 0.2275. This is the <strong>variance</strong> of one bit. The same calculation with p gives p(1 − p).</p>
 <p>Independent contributions add their variances. The count in 400 runs has variance 400 × 0.2275 = 91. Take the square root to get about 9.54 clicks, the <strong>standard deviation</strong> in the original units. Converting that count to a fraction means dividing by 400.</p>
 <h2>Estimate the variation</h2>
 <p>For N independent shots with fixed p, the count has variance Np(1 − p). Divide its standard deviation by N to get the typical spread of the fraction, its <strong>standard error</strong>.</p>
@@ -27,6 +37,30 @@
 <h2>Compare two batches</h2>
 <p>A second independent batch of 400 gives 248 ones. The gap is 12/400 = 0.03. Both estimates move, so under the same stable model their difference has approximate standard error √(0.024² + 0.024²) ≈ 0.034. A gap this size alone gives little reason to suspect a changed gate.</p>
 <p>Near zero or one, plugging a fraction into the formula can mislead. Even a device with a true 1% failure rate gives zero failures in 100 trials with probability 0.99¹⁰⁰ ≈ 0.366. Report the denominator alongside any perfect result.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Estimate uncertainty in percentage points</h2>
+<p>Read the function’s arguments as a count and a sample size. Track where a fraction becomes a number of percentage points.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import sqrt
+def error(ones, total):
+    p = ones / total
+    return 100 * sqrt(p*(1-p)/total)
+
+print(round(error(260, 400), 2))</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why divide by total under the square root?</legend>
+<label><input type="radio" name="reason" value="0"><span>The 100 turns shots into independent trials.</span></label>
+<label><input type="radio" name="reason" value="1"><span>We need the variance of an independent sample mean.</span></label>
+<label><input type="radio" name="reason" value="2"><span>We want the expected number of ones.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why divide by total under the square root?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>2.38</samp>. The estimate is 100 times the square root of 0.2275/400. At the same fraction, quadrupling total halves the estimated error. A shared bias survives that increase.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>A device gives a measured fraction near ½ at 100 shots. What typical uncertainty do you expect? How many shots reduce it to about 0.025?</p>
 <details><summary>Check your answer</summary><p>At <code>p = ½</code>, standard error is <code>0.5/√N</code>. It is about 0.05 at 100 shots. At 400 shots it is 0.025.</p></details>

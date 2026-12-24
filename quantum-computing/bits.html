@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>What happens when you flip a switch twice? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,10 +15,18 @@
 <article>
 <p class="meta">Unit 2 · From quantum mechanics to computing / Lesson 12 of 79</p>
 <h1>What happens when you flip a switch twice?</h1>
-<p class="intro">Start with a switch off. Flip it twice and it’s off again. Call off 0 and on 1. Those labels are arbitrary. A circuit can use two voltage ranges instead.</p>
+<p class="intro">I hide a switch under a cloth, flip it twice, then show you that it’s off. Can you tell how it started? Now suppose my second instruction was simply “set it to off.”</p>
 <div class="reading">
+<p>Try both possible starts. The word “flip” tells you to use the current setting. “Set to off” ignores it.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Start</th><th scope="col">After a flip</th><th scope="col">After another flip</th></tr></thead>
+<tbody><tr><th scope="row">Off</th><td>On</td><td>Off</td></tr>
+<tr><th scope="row">On</th><td>Off</td><td>On</td></tr>
+</tbody></table>
+<figcaption>Read the last column backwards. Either final setting identifies a unique start. Replacing both last entries with “off” would destroy that clue.</figcaption>
+</figure>
 <h2>Which steps keep the starting value?</h2>
-<p>One 0 or 1 is a <strong>bit</strong>. A rule acting on bits is a <strong>gate</strong>. NOT flips the bit, so two NOTs give 0 → 1 → 0. AND takes two inputs and returns 1 only for 11.</p>
+<p>We choose 0 for off and 1 for on. Swapping both labels would leave the switch behaviour unchanged. One 0 or 1 is a <strong>bit</strong>. A rule acting on bits is a <strong>gate</strong>. NOT flips the bit, so two NOTs give 0 → 1 → 0. AND takes two inputs and returns 1 only for 11.</p>
 <p>Replace the switch setting with a fresh coin toss twice. Now 00, 01, 10 and 11 are equally likely sequences. Half end in 1, regardless of where you started.</p>
 <h2>Can you get the old value back?</h2>
 <p>Save it in memory before overwriting it. A <strong>program</strong> specifies what to save and which operations to run. A classical program can even reproduce our photon predictions by storing amplitudes and adding them before squaring.</p>
@@ -25,6 +35,29 @@
 <p>For AND, try to reconstruct two input switches from one output lamp. When the lamp is dark you might have 00, 01 or 10. To make the full step reversible, keep both switches and give the lamp its own bit. Flip the lamp only when both switches are on. With the lamp starting dark, this computes AND. Running the rule again restores the lamp whatever its initial setting.</p>
 <h2>Distinguish randomness from forgetting</h2>
 <p>Toss once and save the result. Flip the switch if the saved result is 1, then use that same instruction again. Halfway through, half the switches are on. At the end all are back where they started. Using a fresh toss the second time leaves half on. The halfway counts alone cannot tell you what information the second step will use.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Undo a switch change</h2>
+<p>Compare calling a function twice with updating a variable twice. <code>1 - bit</code> exchanges the two allowed values.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def flip(bit):
+    return 1 - bit
+
+start = 1
+print(flip(flip(start)))</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What becomes the input to the outer call?</legend>
+<label><input type="radio" name="reason" value="0"><span>A newly sampled bit</span></label>
+<label><input type="radio" name="reason" value="1"><span>The return value of the inner call</span></label>
+<label><input type="radio" name="reason" value="2"><span>The unchanged name <code>start</code> every time</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What becomes the input to the outer call?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>1</samp>. The inner call returns 0. The outer one returns 1. Starting at 0 also restores the input. Replacing the function body with <code>return 1</code> would still pass the first test, which is why you need both.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>An AND gate reports 0. Which input pairs could have produced it? Could you uniquely recover the input from that output?</p>
 <details><summary>Check your answer</summary><p>00, 01, and 10 all give 0. Keeping the original inputs allows you to recover them. This is the reason reversible quantum versions of logic often keep a copy of the input information.</p></details>

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>What if you record the photon’s route? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,11 +15,19 @@
 <article>
 <p class="meta">Unit 2 · From quantum mechanics to computing / Lesson 11 of 79</p>
 <h1>What if you record the photon’s route?</h1>
-<p class="intro">Adjust two paths until all 200 photons reach detector 0. Now mark one route with horizontal polarization and the other with vertical. Expect about 100 clicks at each detector, even if nobody reads the marks.</p>
+<p class="intro">Keep the two mirrors and two splitters in place. Adjust the delay until detector 0 receives all 200 clicks and detector 1 stays dark. Can you make detector 1 light up while keeping that delay fixed?</p>
 <div class="reading">
+<p>Send in horizontal light. In just one arm add a device that turns polarization to vertical without absorbing the photon. Match the travel times as before. A polarization test could now tell the routes apart. Leave that test switched off.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">At detector 1</th><th scope="col">First route</th><th scope="col">Second route</th></tr></thead>
+<tbody><tr><th scope="row">Before the turn</th><td>Horizontal</td><td>Horizontal</td></tr>
+<tr><th scope="row">After the turn</th><td>Horizontal</td><td>Vertical</td></tr>
+</tbody></table>
+<figcaption>In the first row the alternatives lead to the same final result. In the second you could distinguish them even if you never look. Expect about 100 of the 200 clicks at detector 1.</figcaption>
+</figure>
 <h2>Why did the dark detector light up?</h2>
 <p>Before marking, both routes could lead to exactly the same final state. Their amplitudes could cancel. With distinct marks, the two routes leave distinguishable results. When you count clicks alone, add their probabilities.</p>
-<p>The loss of visible interference as information spreads to another property or the environment is <strong>decoherence</strong>. Partly distinguishable marks can leave some interference.</p>
+<p>No person needs to check the marks. The ability to tell the alternatives apart is enough. The loss of visible interference as information spreads to another property or the environment is <strong>decoherence</strong>. Partly distinguishable marks can leave some interference.</p>
 <h2>How would you test for it?</h2>
 <p>Vary the delay. Without marks the counts swing from one detector to the other. With perfect marks the path alone behaves like a mixture. The expected split stays even, though 200 trials might give 93 or 108 clicks at detector 0.</p>
 <h2>Keep both labels in the log</h2>
@@ -26,6 +36,31 @@
 <h2>Can any pattern survive?</h2>
 <p>Turn the second mark from V to D. Half of its intensity can now pass an H filter. Its H amplitude is 1/√2. At detector 0 and zero delay the H contributions sum to (1 + 1/√2)/2, and the V contribution is 1/(2√2). Square each and add to get about 0.854. A half-cycle delay changes the plus to a minus and gives about 0.146.</p>
 <p>The smaller swing tells you how much interference is still visible. In this example you could physically undo the controlled marking before the arms recombine. A record scattered into many surrounding particles is far harder to collect and reverse.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Switch the route marker on</h2>
+<p><code>True</code> and <code>False</code> are truth values. An <code>if</code> block runs only for a true condition. A <code>return</code> ends this call immediately.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def dark_port(marked):
+    a, b = 0.5, -0.5
+    if marked:
+        return a*a + b*b
+    return (a + b)**2
+
+print(dark_port(True))</code></pre>
+<form data-reason="0" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What does the early return assume?</legend>
+<label><input type="radio" name="reason" value="0"><span>The marks identify distinct final states.</span></label>
+<label><input type="radio" name="reason" value="1"><span>A detector absorbed the photon before the paths met.</span></label>
+<label><input type="radio" name="reason" value="2"><span>The two real amplitudes cancel.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What does the early return assume?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.5</samp>. The paired assignment sets a to 0.5 and b to −0.5. With distinct marks, add the two quarters. Passing <code>False</code> skips the early return and gives zero. Partial marking needs the overlap too.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>At a quarter cycle, the two output bars are equal. Does that tell you the path marker is on?</p>
 <details><summary>Check your answer</summary><p>Both settings give equal bars there. Try zero delay. With the marker off, all photons reach detector 0. With a perfect marker on, the split stays 50/50.</p></details>

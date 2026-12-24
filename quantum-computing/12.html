@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Where did the minus sign go? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,18 +15,51 @@
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 28 of 79</p>
 <h1>Where did the minus sign go?</h1>
-<p class="intro">In the lab start at 00. Press H left, then CNOT. Both 00 and 11 have probability ½. Press Z left. The 11 amplitude changes sign but its probability stays put.</p>
+<p class="intro">Run two versions of the same circuit in the simulator below. Both start at 00. Press H left, then CNOT. On just the second run press Z left as well. The probability bars look identical. Did Z do anything?</p>
 <div class="reading">
+<p>Reset before each run. Look at the signed entries as well as the bars. Then apply the same two finishing gates to both runs. The simulator lets you inspect the entries without interrupting the calculation. A real measurement halfway through would change this test.</p>
 <h2>Make the sign visible</h2>
 <p>Press CNOT and H left again. You get 10. Repeat without Z and you get 00. The other gates undo themselves in reverse order.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Run</th><th scope="col">00 and 11 amplitudes before finishing</th><th scope="col">After CNOT then H left</th></tr></thead>
+<tbody><tr><th scope="row">Skip Z</th><td>+1/√2 and +1/√2</td><td>00</td></tr>
+<tr><th scope="row">Include Z</th><td>+1/√2 and −1/√2</td><td>10</td></tr>
+</tbody></table>
+<figcaption>Z flips the sign on the left-1 part. The final H converts that sign difference into a bit you can actually read.</figcaption>
+</figure>
 <h2>Trace the last two operations</h2>
 <p>Just after Z the four entries are (1,0,0,−1)/√2. The second CNOT moves the minus into slot 10, giving (1,0,−1,0)/√2. For H left take the old values at 00 and 10 together. Their sum divided by √2 is zero and their difference divided by √2 is one. The other pair stays zero. That leaves (0,0,1,0).</p>
 <p>If you write the new 00 entry back before computing the difference, you use zero in place of 1/√2 and lose half the total probability. Save both old values before updating either. A sum-of-squares check catches this bug. It would miss a mistaken swap of the two wires, so also test a known asymmetric input.</p>
 <h2>How does the computer keep track?</h2>
-<p>A <strong>statevector simulator</strong> starts with (1,0,0,0) in order 00, 01, 10, 11. H left pairs 00 with 10 and 01 with 11. Replace each pair (a,b) together with ((a+b)/√2,(a−b)/√2). CNOT swaps the final two entries. Check that squared magnitudes still sum to one.</p>
+<p>Imagine a list with one row per bit string. A <strong>statevector simulator</strong> starts with (1,0,0,0) in order 00, 01, 10, 11. H left pairs 00 with 10 and 01 with 11. Replace each pair (a,b) together with ((a+b)/√2,(a−b)/√2). CNOT swaps the final two entries. Check that squared magnitudes still sum to one.</p>
 <p>Here H, X, Z and CNOT keep real inputs real and each is its own inverse. General circuits need complex amplitudes. At 16 bytes each, 2³⁰ entries already take 16 GiB.</p>
 <h2>Simulate an actual readout</h2>
 <p>Reset and stop just after H left and CNOT. Lay the outcome probabilities end to end on the interval from zero to one. A uniform random draw below ½ selects 00. A draw at or above ½ selects 11. Repeating these draws models independent shots of the same final state. For a measurement halfway through a circuit, select a branch, rescale it and continue from that branch instead. The lab shows the complete pre-readout column so you can inspect the signs.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Simulate the last two gates</h2>
+<p>Use an array ordered by 00, 01, 10, 11. A colon inside square brackets selects a range. <code>s[:2]</code> takes positions 0 and 1.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import sqrt
+r = 1 / sqrt(2)
+s = [r, 0, 0, -r]
+s[2], s[3] = s[3], s[2]
+a, b = s[0], s[2]
+s[0], s[2] = (a+b)*r, (a-b)*r
+print(round(abs(s[2])**2, 2))</code></pre>
+<form data-reason="0" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why save <code>a, b</code> before combining?</legend>
+<label><input type="radio" name="reason" value="0"><span>Both results require the original pair.</span></label>
+<label><input type="radio" name="reason" value="1"><span>The circuit has to reset before H.</span></label>
+<label><input type="radio" name="reason" value="2"><span>They are two measured outcomes.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why save <code>a, b</code> before combining?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>1.0</samp>. CNOT moves −r into 10. The two entries add to zero and their difference times r is one. The other pair is zero here. A general left Hadamard must also update 01 and 11.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>In the lab, from 00 press H right and then CNOT. Predict the displayed strings before trying it.</p>
 <details><summary>Check your answer</summary><p>H right creates <code>(|00⟩ + |01⟩)/√2</code>. CNOT changes neither term because the control is zero in both. The 00 and 01 rows keep probability ½ each.</p></details>
@@ -33,6 +68,19 @@
 <div class="lab" data-unit="2"></div>
 <script src="labs.js"></script>
 <details><summary>If a simulator stored only the probabilities after Z left, which part of the lab would stop working?</summary><p>The simulator would lose the relative sign between 00 and 11. It could no longer distinguish the run with Z from the run without it, even though the correct final outcomes are 10 and 00 respectively.</p></details>
+<div class="challenge">
+<h2>Implement a gate on the correct wire</h2>
+<p>Save the <a download href="quantum_lab.py">Python simulator</a> and your test file together. Run <code>python3 quantum_lab.py</code> first to check the reference results.</p>
+<p>In the simulator find <code>gate</code>. On two wires the four array slots are 00, 01, 10, 11. Write down the pairs that should mix when H acts only on the left. Explain the <code>continue</code> line and change the sign test so it returns 00. Would a test of total probability alone catch a swapped wire?</p>
+<details><summary>Compare your solution</summary>
+<p>For the left wire the mask is binary 10, worth 2. Pair 00 with 10 and 01 with 11. The bitwise test <code>i &amp; mask</code> skips rows with that bit already set. Flipping it with <code>i ^ mask</code> finds the partner. With the right mask you’d pair adjacent entries instead. Both choices can preserve total probability. Pass <code>False</code> to skip Z and check the actual winning label.</p>
+<pre tabindex="0" aria-label="Python solution"><code>from quantum_lab import bell_test, probabilities
+
+for sign in [False, True]:
+    p = probabilities(bell_test(sign))
+    print(p.index(max(p)))</code></pre>
+</details>
+</div>
 <p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information">IBM Quantum Learning — Basics of quantum information</a></p>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="11.html">← Lesson 27</a>

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Will a programme that runs on a laptop run in Dhahran? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,9 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 66 of 79</p>
 <h1>Will a programme that runs on a laptop run in Dhahran?</h1>
-<p class="intro">Your laptop produced a perfect 101. The hardware service rejected the job before the first shot. The file asked for a separate pulse on B, a seven-microsecond sequence and 1,200 repetitions. Which part should you change?</p>
+<p class="intro">Your simulator prints 101. The hardware service rejects the job before it starts. Your file asks for a pulse on B alone, seven microseconds of continuous evolution and 1,200 repetitions. Will splitting it into smaller files fix the problem?</p>
 <div class="reading">
+<p>Imagine stopping at the end of shot 500. You planned to prepare the atoms afresh anyway. Now imagine stopping halfway through the very first pulse. Resetting there would throw away the state you were trying to evolve. Which parts of the file can you split safely?</p>
 <h2>Read the device description first</h2>
 <p>Each request raises a different question. The public Orion Gamma table gives useful starting checks. A reservation or a live device configuration may impose further limits. Verify them against the selected device when you prepare a job.</p>
 <table><thead><tr><th>What the file asks for</th><th>What to check</th></tr></thead><tbody>
@@ -38,6 +41,31 @@
 <p>Ask the provider to run the two-atom phase experiment on the named backend. Request the actual channels used, whether the gate can target B without A, how the interacting state is entered and left, the measured error and total execution time. Confirm that no measurement or reset separates the operations. A circuit diagram alone leaves those questions open.</p>
 </div>
 
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Split a shot request</h2>
+<p>Each job can hold 500 repetitions in this example. <code>while</code> repeats as long as a condition remains true. <code>-=</code> subtracts from the saved value.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">remaining = 1200
+jobs = []
+while remaining &gt; 0:
+    count = min(remaining, 500)
+    jobs.append(count)
+    remaining -= count
+print(jobs[-1])</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What does the negative index select?</legend>
+<label><input type="radio" name="reason" value="0"><span>The number of failed attempts</span></label>
+<label><input type="radio" name="reason" value="1"><span>The last job size</span></label>
+<label><input type="radio" name="reason" value="2"><span>An instruction to drop one job</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What does the negative index select?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>200</samp>. The list grows to [500, 500, 200]. The subtraction guarantees progress for this positive cap. Splitting independent trials leaves the pulse intact. Splitting a coherent pulse into separate jobs would reset the state.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>A 500-shot job returns 450 readable events. Of those, 180 are 101 in the correct order. What two fractions belong in the report?</p>
 <details><summary>Check your answer</summary><p>180/450 = 40% of readable events were the target. The yield per requested shot was 180/500 = 36%. Report the 50 missing outcomes and investigate whether losses depend on the state before interpreting the first number.</p></details>

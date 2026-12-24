@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Can one adjustable angle separate two examples? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,16 @@
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 50 of 79</p>
 <h1>Can one adjustable angle separate two examples?</h1>
-<p class="intro">The lab should predict 0 at input 0 and 1 at input π. Set w/π to 0.5. Both scores are ½. Set it to zero. The scores become 0 and 1.</p>
+<p class="intro">Two training cards sit at opposite ends of a half circle. The card at angle 0 should give class 0. The card at π should give class 1. You get one dial that moves both cards equally. Can it separate them?</p>
 <div class="reading">
+<p>In the lab, the score is the chance of reading 1. The dial sets an extra turn w for both cards. Its label w/π means 0.5 adds half of π radians, which is a quarter of a full turn.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Dial w/π</th><th scope="col">Score at 0</th><th scope="col">Score at π</th></tr></thead>
+<tbody><tr><th scope="row">0.5</th><td>½</td><td>½</td></tr>
+<tr><th scope="row">0</th><td>0</td><td>1</td></tr>
+</tbody></table>
+<figcaption>At 0.5 the scores tie. Set the dial to zero. The inputs are already separated, so leaving them alone works better than adding a turn.</figcaption>
+</figure>
 <h2>What did the slider change?</h2>
 <p>Start at |0⟩. Rotate about Y by input x and again by a shared angle w. The turns add, so the probability of reading 1 is p = sin²((x + w)/2). Predict class 1 only above ½. This adjustable decision rule is a <strong>variational classifier</strong>.</p>
 <h2>Check an intermediate weight</h2>
@@ -24,6 +34,33 @@
 <p>More consecutive turns about Y still add to one angle. More knobs here give the same family of predictions.</p>
 <h2>Look for a pattern the model cannot fit</h2>
 <p>With w fixed, p(0) + p(π) = sin²(w/2) + cos²(w/2) = 1. If both endpoints need class 1, they cannot both exceed ½. No optimizer can overcome that identity. Try a different input map or circuit and check its held-out loss against a simple classical curve. The lab’s x slider changes the individual prediction. Its loss always refers to the two fixed training endpoints.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Find a dial setting that fits both examples</h2>
+<p>Each pair contains an input angle and a target. The same <code>w</code> is used for both. Trace the miss for each row separately.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import sin, pi
+def loss(w):
+    total = 0
+    for x, target in [(0, 0), (pi, 1)]:
+        p = sin((x+w)/2)**2
+        total += (p-target)**2
+    return total/2
+
+print(round(loss(pi/2), 3))</code></pre>
+<form data-reason="2" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why square each miss before adding?</legend>
+<label><input type="radio" name="reason" value="0"><span>It makes each prediction a class label.</span></label>
+<label><input type="radio" name="reason" value="1"><span>It converts the input to radians.</span></label>
+<label><input type="radio" name="reason" value="2"><span>Opposite mistakes would cancel in a signed sum.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why square each miss before adding?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.25</samp>. Both scores are 0.5. The misses are +0.5 and −0.5, giving two squared errors of 0.25. With w equal to zero both endpoint errors vanish.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>At weight 0 the endpoint labels are fitted perfectly. What score does the same model give at <code>x = π/2</code> and what class does it assign?</p>
 <details><summary>Check your answer</summary><p>The score is <code>sin²(π/4) = 0.5</code>. With the strict above-0.5 rule the label is 0 at the exact boundary. Two correctly fitted endpoints give no evidence about the true label of the middle example.</p></details>
@@ -32,6 +69,13 @@
 <div class="lab" data-unit="5"></div>
 <script src="labs.js"></script>
 <details><summary>Can this circuit distinguish x = 0 from x = 2π for any w?</summary><p>No. Its squared sine repeats every 2π in x. Change the input scaling or feature map if those values require different labels.</p></details>
+<div class="challenge">
+<h2>Prove a model cannot fit before training</h2>
+<p>Change the required labels for angles 0 and π so both are 1. Someone suggests adding five extra Y rotations with trainable angles. Derive the best possible mean squared error for the two endpoints. Propose an experiment that would test whether more knobs helped.</p>
+<details><summary>Compare your solution</summary>
+<p>All those turns add to one angle. If one score is p, the other is 1 − p. The mean error is ((1 − p)² + p²)/2 = (p − ½)² + ¼. Its minimum is ¼. At the strict above-half cutoff you cannot label both positive. Compare any five-angle fit with one turn equal to their sum on the same inputs. Extra knobs can change the training process while leaving the possible predictions identical.</p>
+</details>
+</div>
 <p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/quantum-machine-learning">IBM Quantum Learning — Quantum machine learning</a></p>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="kernel-fit.html">← Lesson 49</a>

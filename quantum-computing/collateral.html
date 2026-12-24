@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Which securities can cover a cash need at the lowest cost? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,13 @@
 <article>
 <p class="meta">Unit 10 · Finance on quantum hardware / Lesson 69 of 79</p>
 <h1>Which securities can cover a cash need at the lowest cost?</h1>
-<p class="intro">A fictional treasury desk must raise at least SAR 9 million for one day. It can pledge whole lots of three securities. The lender credits only part of each market value. The desk wants the lowest total daily cost while keeping a reserve lot available.</p>
+<p class="intro">A fictional treasury desk needs SAR 9 million overnight. It has three whole lots of securities. It can pledge one or two lots as collateral and must keep at least one unpledged. The cheapest pair on the fee sheet might leave the desk short. How can we check?</p>
 <div class="reading">
+<p>Lay out three cards. Write the market value on top, what the lender will advance beneath it and the one-day cost at the bottom. Use whole cards only. First reject any combination that falls short. Only then compare costs.</p>
+<figure class="sketch">
+<ol class="route"><li><strong>Market value</strong>Card A is worth SAR 6 million.</li><li><strong>Lender’s deduction</strong>10% of 6 million is 0.6 million.</li><li><strong>Cash available</strong>A supplies 5.4 million, leaving 3.6 million to find.</li></ol>
+<figcaption>One more card must cover that 3.6 million. Keep the cash amounts in millions separate from the daily fees in riyals.</figcaption>
+</figure>
 <h2>Convert prices to usable amounts</h2>
 <p>A is worth 6 million and loses 10% for lending purposes. B is worth 5 million and loses 20%. C is worth 4 million and loses 5%. The deduction is called a <strong>haircut</strong>. Multiply each market value by one minus its haircut. The credited amounts are 5.4, 4.0 and 3.8 million. Assume daily costs of SAR 400, 250 and 180 respectively, including the value of alternative uses.</p>
 <table><thead><tr><th>Lots pledged</th><th>Credit in millions</th><th>Daily cost</th><th>Decision</th></tr></thead><tbody><tr><td>A and B</td><td>9.4</td><td>650</td><td>Eligible</td></tr><tr><td>A and C</td><td>9.2</td><td>580</td><td>Eligible</td></tr><tr><td>B and C</td><td>7.8</td><td>430</td><td>Short by 1.2</td></tr><tr><td>All three</td><td>13.2</td><td>830</td><td>No reserve</td></tr></tbody></table>
@@ -25,6 +32,31 @@
 <p>A conservative P = 1,000 exceeds the entire unpenalized cost range. Every violation is at least one integer unit. This guarantees the desired minimum in exact arithmetic but produces very large coefficients after expansion. Compare a direct constrained solver before adding bits or accepting reduced precision.</p>
 <h2>Stress the decision</h2>
 <p>If C’s haircut rises to 15%, it contributes 3.4 and A plus C drops to 8.8. Switch to A and B if both are eligible and can settle on time. Recheck unrounded prices, legal eligibility, settlement location and any prior pledges before treating a sampled string as usable. These invented terms illustrate a calculation. An actual facility supplies its own rules.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Filter lots before comparing fees</h2>
+<p>Store credit in tenths of a million and fees in riyals. <code>combinations</code> yields each unordered pair once. Work out which pair gets rejected.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from itertools import combinations
+lots = [(54, 400), (40, 250), (38, 180)]
+fees = []
+for (x, u), (y, v) in combinations(lots, 2):
+    if x + y &gt;= 90:
+        fees.append(u + v)
+print(min(fees))</code></pre>
+<form data-reason="2" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What enforces keeping one lot in reserve?</legend>
+<label><input type="radio" name="reason" value="0"><span>Testing against 90</span></label>
+<label><input type="radio" name="reason" value="1"><span>Taking the minimum fee</span></label>
+<label><input type="radio" name="reason" value="2"><span>Considering exactly two of the three lots</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What enforces keeping one lot in reserve?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>580</samp>. A with C raises 9.2 million for SAR 580. B with C costs less but raises only 7.8 million. No singleton is feasible. An implementation for changing inputs should also handle an empty list of feasible fees.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>If the cash target becomes 9.3 million under the original haircuts, which pair is usable and what is the extra cost?</p>
 <details><summary>Check your answer</summary><p>Only A and B reach 9.3. They leave 0.1 million above target and cost 650, an increase of 70. Recalculate the slack bounds whenever the target changes.</p></details>

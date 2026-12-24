@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How can you find a flipped bit without reading the message? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,10 @@
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 41 of 79</p>
 <h1>How can you find a flipped bit without reading the message?</h1>
-<p class="intro">Either 000 or 111 was sent. A middle flip gives 010 or 101. In both, the first pair disagrees and the second pair disagrees. You know which wire to fix without knowing the original string.</p>
+<p class="intro">A message is either 000 or 111. You can ask whether neighbours agree, but you can’t read any digit. Both pairs disagree. If at most one digit flipped, which one needs fixing?</p>
 <div class="reading">
+<p>Picture three lamps behind a cover. You can see only two warning lights, one between lamps 1 and 2 and the other between 2 and 3. Only the middle lamp touches both comparisons. A change there turns 000 into 010 or 111 into 101. The same warnings appear either way.</p>
+<p>Why hide the digits? We want a check that still works when both strings carry amplitudes. Learning which string was present would spoil their ability to interfere later.</p>
 <h2>Ask only about agreement</h2>
 <p>Use 1 for disagreement and 0 for agreement. Two spare qubits, called <strong>ancillas</strong>, hold these pair checks. Each checks <strong>parity</strong>. Their combined result is the <strong>syndrome</strong>.</p>
 <table><thead><tr><th scope="col">Error</th><th scope="col">Syndrome</th></tr></thead><tbody>
@@ -31,6 +35,28 @@
 <p>Apply X to the middle wire to undo the flip. The table assumes at most one X error.</p>
 <h2>Prepare the encoded state</h2>
 <p>Attach two zeros to the unknown input, giving α|000⟩ + β|100⟩. Let the first wire control flips on both others. Only the second term changes, producing α|000⟩ + β|111⟩. If the input was plus, measuring a single data wire gives a fair bit while the complete encoded state still has a definite relative sign. This explains how the encoding avoids creating three independent copies of an unknown state.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Find an error without reading a message</h2>
+<p>Run the agreement logic on two possible classical strings. The code is a check of the table. A quantum implementation records only the two comparison bits.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def syndrome(a, b, c):
+    return str(a ^ b) + str(b ^ c)
+
+print(syndrome(0, 1, 0))</code></pre>
+<form data-reason="0" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which other input produces the same output?</legend>
+<label><input type="radio" name="reason" value="0"><span>101</span></label>
+<label><input type="radio" name="reason" value="1"><span>111</span></label>
+<label><input type="radio" name="reason" value="2"><span>001</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Which other input produces the same output?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>11</samp>. Both neighbours disagree for 010 and 101. With at most one flip the decoder chooses the middle. If both outer bits could flip, that assumption no longer identifies the error.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Flip both outside wires. Which one-flip error has the same syndrome? What would the one-flip decoder do?</p>
 <details><summary>Check your answer</summary><p>The outside flips give syndrome 11, the same as a middle flip. Correcting the middle wire then flips all three relative to the original, producing a logical bit flip.</p></details>

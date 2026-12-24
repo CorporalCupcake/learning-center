@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Can a bank run a hybrid experiment on an analog processor? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -15,7 +17,12 @@
 <h1>Can a bank run a hybrid experiment on an analog processor?</h1>
 <p class="intro">At nine o’clock a laptop sends a three-atom layout and a pulse. It gets back 100 strings, changes the pulse duration and submits a second job. Did the atoms need to execute any digital gates?</p>
 <div class="reading">
-<p>No. The laptop did the arithmetic between runs. The atoms saw only the controls in each pulse programme. This is already a <strong>classical–quantum hybrid workflow</strong>. The same arrangement could later use a digital circuit or a digital-analog programme for the quantum step.</p>
+<p>Follow what crosses the boundary each time. If you unplugged the laptop after the first batch, the machine would have finished that job. No qubit is waiting for the laptop to decide what to do next.</p>
+<figure class="sketch">
+<ol class="route"><li><strong>Laptop sends</strong>Coordinates and a pulse schedule.</li><li><strong>Device returns</strong>One measured string per completed trial.</li><li><strong>Laptop decides</strong>Check the strings, then choose a new duration.</li></ol>
+<figcaption>A number in a file connects these jobs. In the previous experiment the phase had to survive the wait between two gates inside one run.</figcaption>
+</figure>
+<p>The atoms didn’t need digital gates. The laptop did the arithmetic between runs. This is already a <strong>classical–quantum hybrid workflow</strong>. The same arrangement could later use a digital circuit or a digital-analog programme for the quantum step.</p>
 <h2>What exactly comes back?</h2>
 <p>Here are two fictional batches for A, B and C. Every sample is counted once. We want the largest number of compatible requests. We can check every possible answer in this small example.</p>
 <table><thead><tr><th>Readout</th><th>Meaning</th><th>Pulse P</th><th>Pulse Q</th></tr></thead><tbody>
@@ -34,6 +41,30 @@
 <p>For three bits a laptop can enumerate all eight strings immediately. On a larger task the optimum may be unknown. Set a legal quality threshold before running, compare with a strong classical solver under the same deadline and keep the raw samples. If a classical repair step changes 111 into 101, record the repaired success separately and try that repair on classical candidates too.</p>
 </div>
 
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Select a pulse using a stated objective</h2>
+<p>A dictionary stores counts of optimal and forbidden outcomes in equal batches of 100. Decide which column the program is optimising.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">results = {"P": (30, 4), "Q": (40, 20)}
+def legal(name):
+    best, forbidden = results[name]
+    return 100 - forbidden
+
+print(max(results, key=legal))</code></pre>
+<form data-reason="2" data-kind="text" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What would make Q win on these batches?</legend>
+<label><input type="radio" name="reason" value="0"><span>Ranking by legal fraction</span></label>
+<label><input type="radio" name="reason" value="1"><span>Minimising the number of forbidden outcomes</span></label>
+<label><input type="radio" name="reason" value="2"><span>Ranking by the number of optimal strings</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What would make Q win on these batches?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>P</samp>. P has 96 legal shots against 80. Q has 40 optimum hits against 30. With unequal batch sizes compare rates at equal cost and confirm on fresh jobs.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Suppose P returns 100 shots in ten seconds and Q in twenty. With identical checking costs and no overlap, which delivered more raw 101 samples per second?</p>
 <details><summary>Check your answer</summary><p>P delivered 30/10 = 3 per second and Q delivered 40/20 = 2. That reverses the per-shot preference. If the desk needs only one acceptable answer, measure time to the first checked batch that contains one. The numbers above are invented timings.</p></details>

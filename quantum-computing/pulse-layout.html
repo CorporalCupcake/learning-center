@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When do two nearby choices really exclude each other? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,16 +15,49 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 61 of 79</p>
 <h1>When do two nearby choices really exclude each other?</h1>
-<p class="intro">A desk must select positions A, B and C. A conflicts with B, and B conflicts with C. A and C may coexist. Place three atoms at 0, 5 and 10 micrometres. Let an excited atom mean “select this position”.</p>
+<p class="intro">Place the three request cards above atoms on a ruler. A sits at 0, B at 5 and C at 10 micrometres. If A is already selected, how can the machine discourage B while still allowing C?</p>
 <div class="reading">
+<p>Read an excited atom as “take this request.” Lower energy will represent a better choice. Give each new selection a reward of 3, then add a cost for selecting two atoms together. The distance decides how much of that reward you give back.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Starting from A</th><th scope="col">Gap</th><th scope="col">Pair cost</th></tr></thead>
+<tbody><tr><th scope="row">Add B</th><td>5 µm</td><td>8</td></tr>
+<tr><th scope="row">Add C</th><td>10 µm</td><td>8/64</td></tr></tbody></table>
+<figcaption>Compare adding B or C to A alone. The reward is the same. The pair cost decides whether adding a request raises or lowers the energy.</figcaption>
+</figure>
 <h2>Follow the cost of exciting a second atom</h2>
-<p>Suppose excitation lowers the score by 3 per selection and a pair of excited neighbours adds 8. Under the distance law, the two endpoints add only 8/64 = 0.125. For the numerical sweep in the next lesson we divide energy by ℏ and use angular frequencies in rad/µs. The shift of 8 at 5 µm is deliberately invented to make this calculation simple. A single choice costs −3. Adjacent choices cost −6 + 8 = 2. Both endpoints cost −6 + 0.125 = −5.875. All three cost −9 + 16 + 0.125 = 7.125. The best pattern is 101.</p>
+<p>A and B are 5 µm apart. A and C are twice as far apart, at 10 µm. Under the distance law, the two endpoints add only 8/64 = 0.125. For the numerical sweep in the next lesson we divide energy by ℏ and use angular frequencies in rad/µs. The shift of 8 at 5 µm is deliberately invented to make this calculation simple. A single choice costs −3. Adjacent choices cost −6 + 8 = 2. Both endpoints cost −6 + 0.125 = −5.875. All three cost −9 + 16 + 0.125 = 7.125. The best pattern is 101.</p>
 <p>Move the spacing to 10 micrometres while keeping the controls fixed. The neighbour penalty falls to 0.125. Now even a forbidden pair can be cheaper than a single choice. A valid physical layout can encode the wrong decision problem.</p>
 <h2>What does the pulse do?</h2>
 <p>In one simplified model with ℏ = 1, let nᵢ equal 1 for an excited atom and 0 otherwise. The energy terms for a measured pattern are −ΔΣnᵢ + Σ Vᵢⱼnᵢnⱼ, summing each pair once. The laser’s frequency offset, or <strong>detuning</strong> Δ, adjusts the incentive to excite. The pair energy Vᵢⱼ = C₆/rᵢⱼ⁶ shifts the frequency needed to excite both atoms.</p>
 <p>A drive term ΩΣXᵢ/2 mixes the patterns. Ω sets the strength of the drive. When the pair shift greatly exceeds the resonant drive strength, exciting the second neighbour is suppressed. Equating the magnitudes gives a rough blockade scale (|C₆|/|Ω|) raised to the power 1/6. It depends on the drive. Interaction strength changes continuously with distance.</p>
 <h2>Test the proposed programme</h2>
 <p>Begin with ground-state atoms, turn on the drive, vary its strength and detuning, then turn down the drive and read the pattern. Changing controls too quickly can leave weight on unwanted states. Slower programmes face sequence limits and noise. Compare the sampled frequencies of all eight patterns with exact enumeration. Record invalid patterns before any repair. Changing the physical controls affects the distribution even if the intended business rules stay fixed.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Find the lowest energy pattern</h2>
+<p>Enumerate all three-bit strings. Multiplying two bits gives 1 only if both requests were chosen. <code>join</code> combines the three text digits into a single label.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from itertools import product
+def energy(bits):
+    a, b, c = bits
+    pairs = a*b + b*c + a*c/64
+    return -3*sum(bits) + 8*pairs
+
+best = min(product([0, 1], repeat=3), key=energy)
+print("".join(str(b) for b in best))</code></pre>
+<form data-reason="2" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What is <code>a*c/64</code> modelling?</legend>
+<label><input type="radio" name="reason" value="0"><span>A direct conflict of equal strength on every pair</span></label>
+<label><input type="radio" name="reason" value="1"><span>The probability of reading C</span></label>
+<label><input type="radio" name="reason" value="2"><span>The residual interaction between the end atoms</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What is <code>a*c/64</code> modelling?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>101</samp>. The endpoints earn 6 at a cost of 0.125. Their energy is −5.875. Setting the interaction coefficient to 0.125 instead favours 111. The loop identifies the minimum without predicting how often a pulse reaches it.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>With a reward of 3 per selected endpoint, what end-to-end penalty makes 101 tie a single choice?</p>
 <details><summary>Check your answer</summary><p>Solve −6 + V = −3, giving V = 3. Above that value the intended compatible pair is less attractive than a single choice. Check residual interactions as well as intended conflicts.</p></details>

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Did the quantum processor earn the saving? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,10 +15,12 @@
 <article>
 <p class="meta">Unit 11 · Testing a quantum banking claim / Lesson 79 of 79</p>
 <h1>Did the quantum processor earn the saving?</h1>
-<p class="intro">On one fictional batch, yesterday’s payment order needed 100 million. A new one needs 70. The team changed the model, added a repair step and used a quantum processor. Which change saved the 30?</p>
+<p class="intro">A team replays yesterday’s payment queue. The old order needed 100 million in opening cash. The new order needs 70 million. The team changed the model, added a repair step and used a quantum processor. Which change deserves the credit?</p>
 <div class="reading">
+<p>Imagine signing off on the pilot. A repair step takes a proposed order and tries to make it obey the rules. If that step does most of the work, another search method might supply an equally useful starting order. How could you tell?</p>
+<p>Read the table in two passes. Cross out any result that missed the 15-second deadline. Then compare cash needs among the survivors. MIP is the mixed-integer solver, GPU is a graphics processor and QPU is the quantum processor.</p>
 <h2>Change just the search method</h2>
-<p>Keep the payments, rules and repair code fixed. The deadline is 15 seconds.</p>
+<p>The GPU and QPU rows use the same payments, rules and repair code. The old order and MIP rows give two other benchmarks.</p>
 <table><thead><tr><th>Method</th><th>Cash needed (m)</th><th>Seconds</th></tr></thead><tbody>
 <tr><td>Old order</td><td>100</td><td>1</td></tr>
 <tr><td>Tuned MIP</td><td>69</td><td>12</td></tr>
@@ -35,9 +39,55 @@
 <p>For each day subtract one method’s realised cost from the other on the same batches. Resample whole independent days together to get a range for average savings. A day with an outage belongs in the comparison. Repeat with a second implementation on fresh days. The evidence that would change this decision is a repeatable incremental benefit against the strongest feasible alternative at the required quality, deadline and total cost.</p>
 <div class="example"><p>On this batch use the tuned mixed-integer solver for the 15-second deadline. Keep the seven-second method as a candidate for tighter windows. The new scheduling approach merits further testing. These data give no reason to pay a premium for the quantum search step.</p></div>
 </div>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Audit a pilot before ranking it</h2>
+<p>Compare the same payment batch under one deadline. Each record contains a method, cash in millions and elapsed seconds. Assume feasibility has already been checked.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">runs = [("Old", 100, 1), ("MIP", 69, 12),
+        ("GPU", 70, 7), ("QPU", 70, 45)]
+def choose(deadline):
+    valid = [(cash, name) for name, cash, time in runs
+             if time &lt;= deadline]
+    if not valid:
+        return "none"
+    return min(valid)[1]
+
+print(choose(15))</code></pre>
+<form data-reason="0" data-kind="text" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why filter before calling <code>min</code>?</legend>
+<label><input type="radio" name="reason" value="0"><span>The ranking must include only results available in time.</span></label>
+<label><input type="radio" name="reason" value="1"><span>The filter proves which processor caused the saving.</span></label>
+<label><input type="radio" name="reason" value="2"><span>The slowest method always uses the most cash.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why filter before calling <code>min</code>?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>MIP</samp>. Tuple ordering compares cash first. MIP wins at 15 seconds, GPU wins at 10, and no method qualifies below one second. Equal cash would break ties alphabetically here. A real pilot should set that rule explicitly and compare fresh matched batches.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>What would you choose if the deadline tightened to ten seconds, and what would you tell the sponsor?</p>
 <details><summary>Check your answer</summary><p>On this batch the GPU method is the cheapest feasible on-time choice. Test more batches before changing production. The experiment supports better scheduling, with no measured incremental benefit from the QPU here.</p></details>
+<div class="challenge">
+<h2>Defend a result another team can reproduce</h2>
+<p>Use the payment queue from this unit as a tiny benchmark. Enumerate every order and report each bank’s opening requirement. Enforce the deadline and caps, then compare a proposed search against that answer. Write a one-page recommendation. Include a case where you would change your mind.</p>
+<details><summary>Compare your solution</summary>
+<p>Store the peak deficit for each bank. The two eight-million orders start with AB or CA. Requiring BC first and applying the caps leaves BC, CA, AB at nine. For larger queues preserve inputs, software versions, seeds, raw orders, repairs and end-to-end timings. Compare the same repair with different search methods on new days. State the deadline first and report failures as well as wins. Change your recommendation if the competing method consistently improves feasible cost at equal deadlines on held-out days. A result on three transfers only tests the implementation.</p>
+<pre tabindex="0" aria-label="Python solution"><code>from itertools import permutations
+
+ab, bc, ca = (0,1,8), (1,2,7), (2,0,6)
+for order in permutations([ab, bc, ca]):
+    cash, need = [0]*3, [0]*3
+    for a, b, size in order:
+        cash[a] -= size
+        cash[b] += size
+        need[a] = max(need[a], -cash[a])
+    fits = all(n &lt;= cap for n, cap in zip(need, [2,7,6]))
+    print(order, need, sum(need), order[0] == bc and fits)</code></pre>
+</details>
+</div>
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://www.bis.org/publications/paper-149-quantum-computing-and-financial-system-opportunities-and-risks">BIS · Quantum computing and the financial system</a></li>
 <li><a href="https://www.bankofcanada.ca/2026/09/staff-working-paper-2026-32/">Bank of Canada · Quantum reordering applied to TARGET2</a></li>

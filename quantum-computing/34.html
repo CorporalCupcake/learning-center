@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Which measurement identifies the source? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,16 @@
 <article>
 <p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 54 of 79</p>
 <h1>Which measurement identifies the source?</h1>
-<p class="intro">One source sends |+⟩, another |−⟩. Measuring Z gives a fair split for either. Switch to X. Their ideal averages are +1 and −1, so a cutoff at zero separates them.</p>
+<p class="intro">Two machines send qubits in unlabelled batches. Machine A always prepares plus and machine B always prepares minus. A direct count gives about half zeros from either machine. What should you measure to label tomorrow’s batch?</p>
 <div class="reading">
+<p>Both preparations have arrows of equal length. Their relative signs differ. Put H before readout so matching arrows add at 0 and opposing arrows add at 1. Score the outputs +1 and −1 respectively.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Source</th><th scope="col">Direct average (Z)</th><th scope="col">Average after H (X)</th></tr></thead>
+<tbody><tr><th scope="row">Plus</th><td>0</td><td>+1</td></tr>
+<tr><th scope="row">Minus</th><td>0</td><td>−1</td></tr>
+</tbody></table>
+<figcaption>These are ideal averages. A threshold at zero separates the X scores. Estimating every property would cost more copies without helping this particular decision.</figcaption>
+</figure>
 <h2>How much data do you need?</h2>
 <p>Here the X average alone is enough as a model input, or <strong>feature</strong>. For a general qubit, estimate X, Y and Z on three fresh batches. Their means x, y, z give the density matrix ρ = (I + xX + yY + zZ)/2.</p>
 <h2>Reconstruct one example</h2>
@@ -24,6 +34,30 @@
 <p>Shots in one session share calibration and drift. Splitting them randomly can flatter the model. Hold out whole days if you expect new days, or whole devices for new devices. Count all preparations and shots used for each prediction.</p>
 <h2>Identify the unit of data</h2>
 <p>The three batches took 300 preparations to form one feature vector. If the source was stable for that whole session, the model received one labelled session. With only the X feature and the same shots per axis it would cost 100 preparations. Compare accuracy and acquisition cost across independent sessions, including times when source settings and calibration differ from training.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Check which source produced a batch</h2>
+<p>The test reserves a whole session for evaluation. The function expects counts from an X measurement. Here a tie is sent for another measurement.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def identify(plus, minus):
+    if plus == minus:
+        return "repeat"
+    return "A" if plus &gt; minus else "B"
+
+print(identify(48, 52))</code></pre>
+<form data-reason="0" data-kind="text" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What is the effective decision unit?</legend>
+<label><input type="radio" name="reason" value="0"><span>One batch from a source</span></label>
+<label><input type="radio" name="reason" value="1"><span>Each individual shot as a separate day</span></label>
+<label><input type="radio" name="reason" value="2"><span>A single circuit gate</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What is the effective decision unit?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>B</samp>. The negative score favours B under the stated naming rule. A four-shot margin could be fragile in a noisy implementation. Test other sessions before using the rule on a new day.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Two days produce 1,000 shots each. You intend to predict the source on a new day. What unit belongs in the train/test split?</p>
 <details><summary>Check your answer</summary><p>Split by day, so all shots from a day stay together. With only two days, the ability to estimate performance under future drift is limited even if each day contains many shots.</p></details>

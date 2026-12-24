@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Can a different payment order free up cash? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,11 +15,21 @@
 <article>
 <p class="meta">Unit 11 · Testing a quantum banking claim / Lesson 74 of 79</p>
 <h1>Can a different payment order free up cash?</h1>
-<p class="intro">A owes B 8 million, B owes C 7 million and C owes A 6 million. Settle in that order. A starts with 8 and each recipient reuses what arrived. Only 8 is needed across all banks.</p>
+<p class="intro">Place eight counters in front of bank A and none in front of B or C. Each counter stands for one million. A must pay B eight, B must pay C seven and C must pay A six. Can those eight counters settle all three payments?</p>
 <div class="reading">
+<p>Move each payment in full before starting the next. A bank can use a counter as soon as it arrives. Track the actual balances first. Later we’ll remove the opening cash to work out the minimum from the flows alone.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">After payment</th><th scope="col">Counters at A, B, C</th><th scope="col">Total</th></tr></thead>
+<tbody><tr><th scope="row">Opening</th><td>8, 0, 0</td><td>8</td></tr>
+<tr><th scope="row">A pays B eight</th><td>0, 8, 0</td><td>8</td></tr>
+<tr><th scope="row">B pays C seven</th><td>0, 1, 7</td><td>8</td></tr>
+<tr><th scope="row">C pays A six</th><td>6, 1, 1</td><td>8</td></tr>
+</tbody></table>
+<figcaption>Check the row after A pays B. C still has nothing. If C has to pay next, how much extra must it bring to the table?</figcaption>
+</figure>
 <h2>Swap the last two payments</h2>
 <p>Now C must pay before receiving from B. It needs 6 of its own. Opening cash rises to 14 even though the final net payments are identical.</p>
-<p>For each bank, find the largest cumulative amount sent minus received, floored at zero. That’s its minimum opening cash. Add the three amounts to score the schedule.</p>
+<p>For each bank, find the largest cumulative amount sent minus received, floored at zero. That’s its minimum opening cash. A bank needs enough to survive its deepest shortfall, even if it gets all the money back by closing time. Add the three amounts to score the schedule.</p>
 <h2>Recreate two rows of the lab</h2>
 <p>Assume each instruction settles in full, one at a time, and receipts become available immediately. Begin with zero cumulative flows. For AB subtract 8 from A and add 8 to B. The row reads (−8,8,0). After BC it reads (−8,1,7). After CA it reads (−2,1,1). Each row sums to zero because every outflow is another bank’s inflow. The lowest A entry is −8. The other two banks never go negative.</p>
 <p>Now begin with CA. The first row is (6,0,−6). AB changes it to (−2,8,−6), and BC finishes at (−2,1,1). C must open with 6 and A with 2. That is the same total of 8 with a different burden on the participants.</p>
@@ -37,6 +49,34 @@
 <output for="order"></output>
 </div>
 <script src="finance-labs.js"></script>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Calculate opening cash from a payment queue</h2>
+<p>Use indices 0, 1, 2 for A, B, C. Follow each balance starting at zero. A negative balance records what the bank would have needed at that point.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def required(order):
+    net = [0, 0, 0]
+    need = [0, 0, 0]
+    for sender, receiver, amount in order:
+        net[sender] -= amount
+        net[receiver] += amount
+        need[sender] = max(need[sender], -net[sender])
+    return sum(need)
+
+print(required([(0,1,8), (2,0,6), (1,2,7)]))</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why update only the sender’s peak deficit?</legend>
+<label><input type="radio" name="reason" value="0"><span>All three banks share one balance.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Receiving funds cannot deepen a deficit.</span></label>
+<label><input type="radio" name="reason" value="2"><span>The receiver can never send later.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why update only the sender’s peak deficit?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>14</samp>. A reaches −8 first. C reaches −6 before B pays it. The required amounts add to 14. Exchange the last two payments and C can reuse its receipt, reducing the requirement to 8.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>The system total falls to 8, but A can provide only 2. Which optimal order can work if B starts with zero?</p>
 <details><summary>Check your answer</summary><p>C pays A first using 6, A adds 2 and pays B 8, then B pays C 7. Confirm C can provide 6. A minimum total alone can hide an infeasible allocation.</p></details>

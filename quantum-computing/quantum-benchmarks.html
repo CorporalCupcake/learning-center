@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How can a six-microsecond experiment take half an hour? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,16 @@
 <article>
 <p class="meta">Unit 10 · Finance on quantum hardware / Lesson 70 of 79</p>
 <h1>How can a six-microsecond experiment take half an hour?</h1>
-<p class="intro">At one completed execution every four seconds, 500 shots take 2,000 seconds, or 33 minutes 20 seconds. Yet 500 pulses lasting six microseconds each total only three milliseconds.</p>
+<p class="intro">One engineer reports three milliseconds for 500 pulses. Another reports 33 minutes and 20 seconds to get 500 results. Could both clocks be right?</p>
 <div class="reading">
+<p>Draw a line for each attempt. Mark just the interval when the drive is running. Now extend the line to include the time between completed readouts. Suppose each pulse lasts six microseconds and one result arrives every four seconds.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Clock</th><th scope="col">One event</th><th scope="col">500 events</th></tr></thead>
+<tbody><tr><th scope="row">Drive only</th><td>6 microseconds</td><td>3,000 microseconds = 3 ms</td></tr>
+<tr><th scope="row">Results arriving</th><td>4 seconds each</td><td>2,000 seconds = 33 min 20 s</td></tr>
+</tbody></table>
+<figcaption>The second estimate assumes a steady rate and excludes the initial queue. Neither clock tells us how many results the desk could actually use.</figcaption>
+</figure>
 <h2>Which clock did we use?</h2>
 <ul><li>The published Orion generation table caps a pulse sequence at 6,000 nanoseconds, or 6 microseconds.</li><li>Preparing atoms, reading them and retrying take time. Orion Beta’s listed minimum effective rate is 0.25 Hz, one success every four seconds. Ask separately for Gamma’s measured rate.</li><li>The cap is 500 shots per job. For 1,200 you need at least three jobs. Add encoding, queues and checks.</li></ul>
 <h2>Reconcile two kinds of success</h2>
@@ -33,6 +43,28 @@
 <p>For an illustrative 1,000 actual downgrades, 83% recall would find 830. At 27.9% precision that implies about 830/0.279 ≈ 2,975 alerts. At 28% it implies about 2,964. These are reconstructed workloads at equal recall, separate from the paper’s sample counts. Compare false alarms, uncertainty and out-of-period performance before assigning value to the difference.</p>
 <p>A random forest combines predictions from many decision trees. Reducing the initial ensemble from 1,200 to 50 removes 1,150/1,200 ≈ 95.8% of the members. Their individual training and evaluation costs may differ. To isolate any quantum contribution, keep the same learners, time split, preprocessing and tuning budget, then change only the selection method. Record which steps actually ran on hardware.</p>
 </div>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Time the usable results</h2>
+<p>A device delivers one result every four seconds in this example. Only four of 500 samples qualify. Track the units of each intermediate result.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">rate = 0.25
+fraction = 4 / 500
+usable_per_second = rate * fraction
+print(1 / usable_per_second)</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What does taking the reciprocal produce?</legend>
+<label><input type="radio" name="reason" value="0"><span>A guaranteed deadline</span></label>
+<label><input type="radio" name="reason" value="1"><span>Mean seconds per qualifying result at a steady rate</span></label>
+<label><input type="radio" name="reason" value="2"><span>The duration of the laser pulse</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What does taking the reciprocal produce?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>500.0</samp>. The estimated usable rate is 0.002 per second. The reciprocal is 500 seconds on average. A small count of successes leaves uncertainty, and the initial queue would add time.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>One proposal has fewer predictors. Does that establish that a QPU was necessary?</p>
 <details><summary>Check your answer</summary><p>No. Run the same selection problem with a strong classical optimiser and compare errors, time and cost. Check which part of each published experiment actually ran on hardware.</p></details>

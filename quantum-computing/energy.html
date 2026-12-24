@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Why does hydrogen give off distinct colours? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,19 +15,46 @@
 <article>
 <p class="meta">Unit 2 · From quantum mechanics to computing / Lesson 08 of 79</p>
 <h1>Why does hydrogen give off distinct colours?</h1>
-<p class="intro">Pass light from excited hydrogen through a prism. You see narrow lines. Why those colours?</p>
+<p class="intro">Project a thin slit of white light through a glass prism onto a screen. You see a strip of colours. Replace the lamp with a glowing tube of hydrogen. Why are there now bright lines with dark gaps between them?</p>
 <div class="reading">
+<p>The prism bends different colours by different amounts. It sorts the light the tube has already emitted. A narrow line means many photons arrived with the same energy. What could restrict the energies?</p>
+<figure class="sketch">
+<ol class="route"><li><strong>Give energy</strong>An atom in the tube takes in energy.</li><li><strong>Release energy</strong>The atom can drop to a lower allowed energy.</li><li><strong>See a line</strong>The emitted photon carries the difference.</li></ol>
+<figcaption>Picture a staircase. Count the height lost on a step. The height of the whole building won’t tell you the colour of that photon.</figcaption>
+</figure>
 <h2>Follow the energy</h2>
-<p>Imagine an atom with allowed energies of 0, 2 and 5 electronvolts (eV). Suppose all these drops are allowed.</p>
+<p>Use an invented ladder to make the arithmetic easy. Its rungs sit at 0, 2 and 5 electronvolts (eV), a small unit of energy. These numbers are only for practice. Suppose all these drops are allowed.</p>
 <ul><li>Drop from 5 to 0 in one step. One photon carries 5 eV.</li><li>Go through 2 instead. The first photon carries 3 eV and the second 2 eV.</li></ul>
-<p>The same total energy gives different lines. A photon’s frequency equals the energy drop divided by Planck’s constant h. So <code>f = (E₂ − E₁)/h</code>. Only the gap matters. We chose zero for convenience.</p>
+<p>The same total energy gives different lines. Frequency f tells you how many cycles of the light wave pass in a second. A photon carries energy hf, where h is Planck’s constant. Set that equal to the drop from the higher energy E₂ to the lower E₁ and divide by h. So <code>f = (E₂ − E₁)/h</code>. Only the gap matters. We chose zero for convenience.</p>
 <h2>What are those levels called?</h2>
 <p>A state with definite energy is an <strong>energy eigenstate</strong>. The lowest is a <strong>ground state</strong>. Higher ones are <strong>excited states</strong>. Hydrogen’s bound energies come in distinct levels with uneven gaps. Enough energy frees the electron. Two chosen levels can represent a qubit’s 0 and 1.</p>
 <h2>Put a number on one line</h2>
-<p>An electronvolt is a small unit of energy. With h ≈ 4.136 × 10<sup>−15</sup> eV seconds, a 2 eV drop gives about 4.84 × 10<sup>14</sup> cycles per second. Divide the speed of light in vacuum, roughly 3 × 10<sup>8</sup> metres per second, by that frequency. One cycle covers about 6.2 × 10<sup>−7</sup> metres, or 620 nanometres. That distance is the <strong>wavelength</strong>.</p>
+<p>With h ≈ 4.136 × 10<sup>−15</sup> eV seconds, a 2 eV drop gives about 4.84 × 10<sup>14</sup> cycles per second. Divide the speed of light in vacuum, roughly 3 × 10<sup>8</sup> metres per second, by that frequency. One cycle covers about 6.2 × 10<sup>−7</sup> metres, or 620 nanometres. That distance is the <strong>wavelength</strong>.</p>
 <p>A 3 eV drop gives 1.5 times the frequency and two thirds of the wavelength. Shift the entire toy ladder up by 10 eV. The gap between 12 and 10 is still 2 eV. The colour stays put.</p>
 <h2>What makes the levels useful?</h2>
-<p>Reverse the experiment and shine a pulse near a selected transition frequency. If it couples those levels, changing pulse duration can change how much population moves between them. Another transition at nearly the same frequency may also respond. To use just two levels you must check that very little population reaches the others. Our 0, 2 and 5 are invented levels for arithmetic. Hydrogen has its own spectrum and rules for allowed transitions.</p>
+<p>Reverse the experiment and shine a pulse near a selected transition frequency. If it couples those levels, changing pulse duration can change how much population moves between them. Another transition at nearly the same frequency may also respond. To use just two levels you must check that very little population reaches the others. Hydrogen has its own spectrum and rules for allowed transitions.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Check whether the energy zero matters</h2>
+<p>Call the same function with two ladders. <code>high</code> and <code>low</code> take their values in the order supplied. Python finishes each call before adding the results.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def gap(high, low):
+    return high - low
+
+print(gap(5, 2) - gap(15, 12))</code></pre>
+<form data-reason="0" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which quantity does this program compare?</legend>
+<label><input type="radio" name="reason" value="0"><span>The change in the emitted photon energy</span></label>
+<label><input type="radio" name="reason" value="1"><span>The energy of the lower state alone</span></label>
+<label><input type="radio" name="reason" value="2"><span>The number of photons emitted</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Which quantity does this program compare?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0</samp>. Each call returns 3 eV. Their difference vanishes. Changing only the first upper level to 6 makes the result 1 eV. The comparison assumes both transitions can occur.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>An atom has been prepared in an energy eigenstate. Can you infer the electron’s position from that energy label alone?</p>
 <details><summary>Check your answer</summary><p>The label gives the certain energy result, and the state can still give a range of position readings. The wavefunction supplies the position probabilities.</p></details>

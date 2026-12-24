@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How do you put neighbours on opposite sides? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,16 @@
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 46 of 79</p>
 <h1>How do you put neighbours on opposite sides?</h1>
-<p class="intro">Take three points A—B—C. Label each side 0 or 1. The assignment 010 separates both neighbouring pairs and scores 2. The assignment 011 separates only A and B and scores 1.</p>
+<p class="intro">Seat three people in a line, A beside B and B beside C. Give each person a red or blue card. You earn one point for each adjacent pair showing different colours. What is the highest possible score?</p>
 <div class="reading">
+<p>There are only two neighbouring pairs, so two is an upper bound. Write 0 for red and 1 for blue. Try changing just C’s card. A and C never earn a point directly because they aren’t neighbours.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Cards</th><th scope="col">A–B</th><th scope="col">B–C</th></tr></thead>
+<tbody><tr><th scope="row">010</th><td>Different, +1</td><td>Different, +1</td></tr>
+<tr><th scope="row">011</th><td>Different, +1</td><td>Same, +0</td></tr>
+</tbody></table>
+<figcaption>Flipping every colour preserves the score. Keep that symmetry in mind when you check how often a random assignment already solves the problem.</figcaption>
+</figure>
 <h2>Make an exact comparison first</h2>
 <p>There are eight assignments. The two constant strings score zero. Alternating strings 010 and 101 score two. The other four score one. The average is (2 × 0 + 4 × 1 + 2 × 2)/8 = 1. Uniform sampling already hits an optimum one quarter of the time. Four independent samples hit at least one optimum with chance 1 − (¾)⁴ ≈ 68%.</p>
 <h2>Turn the score into a circuit</h2>
@@ -26,6 +36,31 @@
 <p>Keep just A and B. At γ = π/2, the cost operation gives amplitudes (1,−i,−i,1)/2. All four probabilities remain ¼. Each mixer sends an unchanged bit forward with factor c = cos β and a flipped bit with factor −i s, where s = sin β. To reach 00, add the unchanged contribution, the two one-flip contributions and the double flip.</p>
 <div class="example"><p>Amplitude at 00 = (c² − 2cs − s²)/2 = [cos(2β) − sin(2β)]/2.</p></div>
 <p>At β = π/8 this vanishes. By symmetry 11 vanishes too, so the sample always splits the edge. On the three-point path the middle wire belongs to two edges. The one-edge calculation cannot guarantee both will be cut. Compare the full output histogram with enumeration and include every angle trial in the budget.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Check a cut by enumeration</h2>
+<p>Each pair holds the indices of two neighbours. Python counts a true comparison as one when summing. <code>product</code> generates all eight assignments.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from itertools import product
+edges = [(0, 1), (1, 2)]
+def cut(bits):
+    return sum(bits[i] != bits[j] for i, j in edges)
+
+rows = product([0, 1], repeat=3)
+print(sum(cut(row) == 2 for row in rows))</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What is counted by the outer sum?</legend>
+<label><input type="radio" name="reason" value="0"><span>Shots until the first success</span></label>
+<label><input type="radio" name="reason" value="1"><span>Assignments cutting both edges</span></label>
+<label><input type="radio" name="reason" value="2"><span>Edges in a particular assignment</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What is counted by the outer sum?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>2</samp>. Only 010 and 101 cut both links. Counting winners gives a baseline of 2/8 for a uniform draw. On n vertices this direct check visits 2 raised to n assignments.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>For the path A—B—C, what is the exact highest cut score? How can you verify a circuit result on this instance?</p>
 <details><summary>Check your answer</summary><p>There are two edges, so no string can score higher than 2. The strings 010 and 101 reach 2. Enumerating eight strings verifies the optimum and gives a fair baseline for this toy instance.</p></details>

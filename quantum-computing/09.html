@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Do matching bits prove the qubits are connected? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,10 +15,18 @@
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 24 of 79</p>
 <h1>Do matching bits prove the qubits are connected?</h1>
-<p class="intro">Two boxes both produce 00 or 11 with equal probability. One tosses a coin and prepares the matching pair. The other applies H and CNOT to 00. How can you tell which is which?</p>
+<p class="intro">Two boxes keep printing matching pairs. Half the records say 00 and half say 11. One box tosses a coin and sets both bits to the result. The other prepares 00 and runs H on the left followed by CNOT. Can the printouts alone tell you which box you have?</p>
 <div class="reading">
+<p>Both boxes offer a choice just before printing. You can read immediately or apply H to each wire first. Use fresh pairs and compare the fraction that disagree. Why choose H? It gives each route a chance to reach the same output so that signs can matter.</p>
 <h2>Change the measurement</h2>
 <p>Apply H to both wires before reading. For the coin, each starting string now gives four equally likely outputs. Half disagree. In the circuit’s state, (|00⟩ + |11⟩)/√2, the 01 and 10 amplitudes cancel. The bits still match.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Source</th><th scope="col">Direct disagreements</th><th scope="col">After both H gates</th></tr></thead>
+<tbody><tr><th scope="row">Shared coin</th><td>0%</td><td>50%</td></tr>
+<tr><th scope="row">Circuit</th><td>0%</td><td>0%</td></tr>
+</tbody></table>
+<figcaption>These predictions distinguish the two proposed recipes. Seeing agreement in one setting alone would also fit a perfectly ordinary shared instruction.</figcaption>
+</figure>
 <h2>Calculate one cancellation</h2>
 <p>In order 00, 01, 10, 11, applying H to both wires sends 00 to (1,1,1,1)/2 and 11 to (1,−1,−1,1)/2. Weight each by 1/√2 and add. The result is (2,0,0,2)/(2√2). A coin source chooses just one row per run, so there is no second contribution to cancel the first.</p>
 <h2>Can the column split into two independent columns?</h2>
@@ -25,11 +35,35 @@
 <h2>Could the boxes share instructions?</h2>
 <p>Give each station two independently chosen settings. Score each pair +1 for agreement and −1 otherwise. Average for each setting pair to get E. The <strong>CHSH test</strong> combines them as S = E₀₀ + E₀₁ + E₁₀ − E₁₁.</p>
 <p>Label the stations Alice and Bob. Suppose a shared instruction tells Alice to return +1 on her first setting and −1 on her second. Bob returns +1 either way. The proposed products for the four setting pairs are +1, +1, −1 and −1. Their signed combination is 1 + 1 − 1 − (−1) = 2. Changing Bob’s second answer swaps which pair of Alice’s terms cancels.</p>
-<p>Call Alice’s two instructions a₀ and a₁, and Bob’s b₀ and b₁. With preset local answers ±1, each trial’s proposed sum is a₀(b₀ + b₁) + a₁(b₀ − b₁). One bracket vanishes and the other is ±2. So |S| ≤ 2 on average.</p>
+<p>The scores come from different runs. The proposed shared instructions must supply an answer for either possible choice before they know which one will be used. Call Alice’s two instructions a₀ and a₁, and Bob’s b₀ and b₁. With preset local answers ±1, each trial’s proposed sum is a₀(b₀ + b₁) + a₁(b₀ − b₁). One bracket vanishes and the other is ±2. So |S| ≤ 2 on average.</p>
 <p>For Φ⁺ in the X–Z plane, E is the cosine of the angle difference. Use 0° and 90° at one station, 45° and −45° at the other. Three correlations are 1/√2 and the last is −1/√2. The prediction is 2√2 ≈ 2.83. Real counts have uncertainty.</p>
 <h2>Read the lab as a prediction</h2>
 <p>A setting is a measurement axis measured here from Z towards X. The two stations must choose independently of the source and be unable to exchange settings during a trial for the local bound to apply. Estimate four separate means from four groups of trials. No single pair supplies four observations.</p>
 <p>If only a fraction f of pairs are ideal and the rest give independent fair bits, the latter contribute zero average product. The predicted score falls to 2√2 f. At f = 0.70 it is about 1.98. This test no longer rules out local instructions. A score below the bound alone cannot establish that the state is separable.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Test an explanation based on shared instructions</h2>
+<p><code>product</code> lists every combination. Here four slots each take two signs. Try the first few combinations before following how the running maximum changes.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from itertools import product
+best = 0
+for a, b, c, d in product([-1, 1], repeat=4):
+    score = a*(c+d) + b*(c-d)
+    best = max(best, abs(score))
+print(best)</code></pre>
+<form data-reason="0" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What does the loop establish?</legend>
+<label><input type="radio" name="reason" value="0"><span>A bound for all 16 fixed local response tables</span></label>
+<label><input type="radio" name="reason" value="1"><span>A Bell violation in measured data</span></label>
+<label><input type="radio" name="reason" value="2"><span>The highest possible quantum score</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What does the loop establish?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>2</samp>. If c equals d, their difference vanishes. Otherwise their sum vanishes. The remaining term has size two. Averaging such tables cannot exceed that bound. Testing real devices requires independent settings and experimental data.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>For 80 runs with a fixed choice of measurement axes, there are 62 agreeing pairs and 18 disagreeing pairs. Both stations label their outputs ±1. What is the correlation?</p>
 <details><summary>Check your answer</summary><p>An agreement contributes +1 to the product and a disagreement contributes −1. The average product is <code>(62 − 18)/80 = 0.55</code>.</p></details>

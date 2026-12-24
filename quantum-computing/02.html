@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How do two numbers become a valid qubit state? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,17 @@
 <article>
 <p class="meta">Unit 3 · Mathematics of a qubit / Lesson 16 of 79</p>
 <h1>How do two numbers become a valid qubit state?</h1>
-<p class="intro">Try 1 for the amplitude of 0 and i for 1. Each would give probability 1. Together they give 2, twice the available probability.</p>
+<p class="intro">Draw one arrow pointing right for the 0 output and another pointing up for the 1 output. Make both one unit long. Could these be the amplitudes of a single qubit?</p>
 <div class="reading">
+<p>These arrows belong to different outcomes. Square their lengths separately. That predicts certainty for 0 and certainty for 1 on the same readout. We need to shrink both arrows while keeping their directions and relative lengths.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Arrow length</th><th scope="col">Chance for each</th><th scope="col">Total</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td>1</td><td>2</td></tr>
+<tr><th scope="row">½</th><td>¼</td><td>½</td></tr>
+<tr><th scope="row">1/√2</th><td>½</td><td>1</td></tr>
+</tbody></table>
+<figcaption>Halving each length goes too far. To halve the squares, divide the lengths by the square root of two. We write the original right and up arrows as 1 and i.</figcaption>
+</figure>
 <h2>Keep the proportions</h2>
 <p>Divide both by √2. Now each probability is ½. Rescaling to total probability one is <strong>normalisation</strong>. For any nonzero pair (α, β), divide by √(|α|² + |β|²).</p>
 <p>List the amplitudes in order as a column, the <strong>state vector</strong>. We write ours as (1,i)ᵀ/√2. The T turns a row into a column.</p>
@@ -27,6 +38,30 @@
 <h2>Construct the other outcome</h2>
 <p>Keep u = (1,i)ᵀ/√2 and try v = (1,−i)ᵀ/√2. The inner product ⟨u|v⟩ is [1 + (−i)(−i)]/2 = 0. Both columns have length one. Together they give two perfectly distinguishable outcomes, even though a direct 0/1 test gives the same counts for either state.</p>
 <p>Measure |0⟩ in this new pair. Both conjugated rows pick out 1/√2 from the input. Their squared magnitudes add to 1, a quick check that we included the full basis.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Compare states with phases</h2>
+<p><code>zip</code> pairs entries in matching positions. The expression inside <code>sum</code> contributes one product per pair. Run it on paper before simplifying.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import sqrt
+def overlap(u, v):
+    return sum(a.conjugate()*b for a, b in zip(u, v))
+
+u = [1/sqrt(2), 1j/sqrt(2)]
+print(round(abs(overlap(u, u)) ** 2, 2))</code></pre>
+<form data-reason="0" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What happens if we omit <code>conjugate()</code> here?</legend>
+<label><input type="radio" name="reason" value="0"><span>The second product becomes negative and the sum vanishes.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Only the order of the two entries changes.</span></label>
+<label><input type="radio" name="reason" value="2"><span>The two entries are automatically normalised.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What happens if we omit <code>conjugate()</code> here?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>1.0</samp>. Conjugation changes the first i into −i, so the contributions add to one. A production function should check equal lengths first. <code>zip</code> stops at the shorter input.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Find the chance of measuring <code>|+⟩ = (|0⟩ + |1⟩)/√2</code> when the input is <code>(1,i)ᵀ/√2</code>.</p>
 <details><summary>Check your answer</summary><p>The bra for plus is the row <code>(1,1)/√2</code>. Its inner product with the input is <code>(1+i)/2</code>, so the outcome probability is ½.</p></details>

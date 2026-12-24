@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How much cash is missing on the worst days? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,18 @@
 <article>
 <p class="meta">Unit 10 · Finance on quantum hardware / Lesson 73 of 79</p>
 <h1>How much cash is missing on the worst days?</h1>
-<p class="intro">Return to equally likely losses of 1, 2, 4 and 9 million. A desk wants a loss level that covers at least three quarters of days. It also wants the average loss in the worst quarter. Those numbers answer different questions.</p>
+<p class="intro">Imagine 100 days with 25 losses each of 1, 2, 4 and 9 million. The desk wants a buffer covering three quarters of the days. It also wants the average loss on the worst quarter. Why are those different numbers?</p>
 <div class="reading">
+<p>Arrange the days in a line from smallest loss to largest. Point at day 75. Then move your finger to the right and average the last 25 days. The first task asks for a boundary and the second for what lies beyond it.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Ordered days</th><th scope="col">Loss in millions</th><th scope="col">Days covered so far</th></tr></thead>
+<tbody><tr><th scope="row">1–25</th><td>1</td><td>25</td></tr>
+<tr><th scope="row">26–50</th><td>2</td><td>50</td></tr>
+<tr><th scope="row">51–75</th><td>4</td><td>75</td></tr>
+<tr><th scope="row">76–100</th><td>9</td><td>100</td></tr>
+</tbody></table>
+<figcaption>At this boundary a full group fits neatly into the last quarter. If several days tie at the boundary, we’ll take just enough of that group to fill the required tail.</figcaption>
+</figure>
 <h2>Walk up the ordered list</h2>
 <p>A limit of 1 covers 25% of the probability, 2 covers 50%, 4 covers 75% and 9 covers 100%. The smallest loss with cumulative probability at least 75% is 4. This quantile is the model’s 75% <strong>value at risk</strong> (VaR). The worst quarter consists entirely of the 9 loss. Its average is 9, the 75% <strong>expected shortfall</strong> under the worst-fraction definition.</p>
 <h2>Change the probability weights</h2>
@@ -23,9 +35,44 @@
 <h2>Design a calculation that handles ties</h2>
 <p>First estimate the cumulative chance of loss at or below a proposed boundary. Search the ordered loss grid for the first boundary reaching your target. If a confidence interval straddles the target, refine it before moving the boundary. At the selected quantile q, compute the excess max(loss − q, 0) on each path. Its mean divided by the tail fraction, plus q, gives the worst-fraction average.</p>
 <p>At q = 4 the mean excess is 0.05 × 5 = 0.25. Divide by 0.10 and add 4 to recover 6.5. An error of 0.02 million in that mean becomes 0.2 million in the result when q is fixed. Include the cost of every threshold estimate, the excess circuit, clipping any unbounded losses and scenario validation. Compare against exact enumeration here and against well-designed classical sampling for larger cases.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Take only enough of a tied group</h2>
+<p>Use 100 hypothetical days in descending loss order. Each tuple gives loss and number of days. Stop counting when you have filled the worst ten places.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">days = [(9, 5), (4, 20), (2, 25), (1, 50)]
+left = 10
+total = 0
+for loss, count in days:
+    take = min(left, count)
+    total += take * loss
+    left -= take
+    if left == 0:
+        break
+print(total / 10)</code></pre>
+<form data-reason="2" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why take a minimum inside the loop?</legend>
+<label><input type="radio" name="reason" value="0"><span>It selects the lowest loss first.</span></label>
+<label><input type="radio" name="reason" value="1"><span>It excludes all losses at the boundary.</span></label>
+<label><input type="radio" name="reason" value="2"><span>It limits a tied group to the remaining tail slots.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why take a minimum inside the loop?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>6.5</samp>. Five days contribute 45 and five more contribute 20. Including all twenty days at 4 would average the wrong fraction of the distribution. The input must be sorted from the worst loss down.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Keep the unequal weights and use an 80% confidence level. What is the average loss in the worst 20%?</p>
 <details><summary>Check your answer</summary><p>The quantile is 4. The upper 20% includes 5% at 9 and 15% at 4. The mean is (0.45 + 0.60)/0.20 = 5.25 million. Equivalently, 4 + 0.25/0.20 = 5.25.</p></details>
+</div>
+<div class="challenge">
+<h2>Distinguish a tail average from a breach rate</h2>
+<p>A model returns only the chance of exceeding 4 million. Using 100 days with 50 losses of 1, 25 of 2, 20 of 4 and five of 9, show why that one number cannot price the severity of the worst tenth. Change one amount while holding the rate fixed. What extra quantity would you estimate?</p>
+<details><summary>Compare your solution</summary>
+<p>The breach chance is 5%. The worst ten days average (5 × 9 + 5 × 4)/10 = 6.5. Raise every 9 to 19. The chance stays 5%, but the worst tenth now averages 11.5. Estimate the expected excess above the boundary as well. Dividing that by 0.10 and adding 4 uses exactly ten days’ worth of probability, including the needed share of the tied group.</p>
+</details>
 </div>
 <p class="meta">Further reading · <a href="https://arxiv.org/abs/1806.06893">Woerner and Egger · Threshold and tail calculations</a></p>
 <footer><nav aria-label="Lesson navigation">

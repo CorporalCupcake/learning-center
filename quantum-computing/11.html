@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How can two bits tell Bob which correction to make? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,9 @@
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 27 of 79</p>
 <h1>How can two bits tell Bob which correction to make?</h1>
-<p class="intro">Alice wants Bob to end up with her qubit’s state. Suppose the input is |+⟩ and Bob ends up with |−⟩. One Z restores |+⟩. How can Bob know to choose Z without knowing the input?</p>
+<p class="intro">Alice has a qubit prepared by someone else. Bob is in a different room. She can send him two ordinary bits. How can he recover a state whose two amplitudes she doesn’t even know?</p>
 <div class="reading">
+<p>There’s a resource in the rooms before she starts. They have already shared a pair prepared from 00 by H and CNOT. Alice holds two qubits in total. Bob holds the third. The two bits will identify one of four corrections. They never need to describe the amplitudes.</p>
 <h2>Share a pair first</h2>
 <ol><li>Alice and Bob each take half of a Bell pair. Alice also holds the input.</li><li>Alice applies CNOT from the input to her half, then H to the input. She reads the input bit a and her pair bit b.</li><li>Each message ab has probability ¼. Alice sends both bits. Bob undoes the indicated changes.</li></ol>
 <table><thead><tr><th scope="col">Alice’s bits ab</th><th scope="col">Bob applies in order</th></tr></thead><tbody>
@@ -23,7 +26,7 @@
 <tr><td>10</td><td>Z</td></tr>
 <tr><td>11</td><td>X, then Z</td></tr>
 </tbody></table>
-<p>Our example corresponds to 10. In general Bob has XᵇZᵃ|ψ⟩ before correction. Zero means skip that gate. Without the message he sees the same mixture for every input. Alice has already measured her original. This transfer is <strong>quantum teleportation</strong>.</p>
+<p>For example, suppose the input was plus and Bob now holds minus. Z turns minus back to plus. This is the row labelled 10. In general Bob has XᵇZᵃ|ψ⟩ before correction. Zero means skip that gate. Without the message he sees the same mixture for every input. Alice has already measured her original. This transfer is <strong>quantum teleportation</strong>.</p>
 <h2>Find one message in the three-wire column</h2>
 <p>Write the input as α|0⟩ + β|1⟩. Use wire order input, Alice’s half, Bob’s half. Before Alice acts the terms are α|000⟩, α|011⟩, β|100⟩ and β|111⟩, with a common factor 1/√2. Her CNOT turns the last two labels into 110 and 101. The first two stay fixed.</p>
 <p>Now H splits every first bit. Look only at terms starting 10 afterwards. The 000 term supplies α|100⟩/2. The 101 term supplies −β|101⟩/2 because H puts a minus on 1 going to 1. The probability of message 10 is (|α|² + |β|²)/4 = ¼. After dividing by ½, Bob’s column is (α,−β)ᵀ. Z restores the input without anyone learning α or β.</p>
@@ -31,6 +34,33 @@
 <p>Share a fresh pair. Alice applies I, X, Z or both X and Z, then sends her qubit. Bob decodes the four possible Bell states with CNOT and H. This is <strong>superdense coding</strong>. Count the shared pair as well as the transmitted qubit.</p>
 <h2>Decode one two-bit message</h2>
 <p>Apply X on Alice’s half of Φ⁺. The pair becomes (|10⟩ + |01⟩)/√2. Once Bob holds both wires, CNOT maps that to (|11⟩ + |01⟩)/√2. H on the first wire gives 01. This protocol physically transfers a qubit. In the previous protocol the ordinary message had to arrive before Bob could choose his correction. Neither lets the receiver obtain a message instantly.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Decode the correction message</h2>
+<p>Bob stores two real amplitudes for this simulation. A simultaneous assignment reads both old values before replacing either one. In an <code>if</code>, 1 means true and 0 means false.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def correct(a, b, x, y):
+    if b:
+        x, y = y, x
+    if a:
+        y = -y
+    return x, y
+
+x, y = correct(1, 1, -0.8, 0.6)
+print(y)</code></pre>
+<form data-reason="2" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which line implements X?</legend>
+<label><input type="radio" name="reason" value="0"><span><code>return x, y</code></span></label>
+<label><input type="radio" name="reason" value="1"><span><code>y = -y</code></span></label>
+<label><input type="radio" name="reason" value="2"><span><code>x, y = y, x</code></span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Which line implements X?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.8</samp>. The swap gives (0.6, −0.8), then Z gives (0.6, 0.8). The simulator has numbers to inspect. A receiver on hardware only needs the correction bits to choose gates.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Alice reports 11 and the input was <code>|0⟩</code>. Follow Bob’s state before and after the correction.</p>
 <details><summary>Check your answer</summary><p>Before correction he holds <code>XZ|0⟩ = |1⟩</code>. Applying X and then Z gives <code>|0⟩</code>. The general correction has the opposite matrix order, <code>ZX</code>.</p></details>

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How can one wire decide whether another flips? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,9 @@
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 23 of 79</p>
 <h1>How can one wire decide whether another flips?</h1>
-<p class="intro">Start with 00. Apply H on the left. You now have equal amplitudes for 00 and 10. Flip the right bit only in the second branch. The possible readings become 00 and 11.</p>
+<p class="intro">Put two switches side by side. Leave the left one alone. If it’s on, flip the right one. If it’s off, leave the right one alone too. What happens when the left switch is a qubit and we haven’t read it?</p>
 <div class="reading">
+<p>Start both wires at 0. Use H on the left to give 00 and 10 equal amplitudes. Trace those two rows of the table first. The rule leaves 00 alone and moves 10 to 11. The hardware performs one joint operation. Reading the left wire to decide what to do would lose the ability to recombine the two alternatives.</p>
 <h2>Which bit controls the flip?</h2>
 <p>The left bit controls the action on the right, the target. This <strong>controlled-NOT</strong> (CNOT) moves each amplitude, preserving its phase without measuring either wire.</p>
 <table><thead><tr><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>
@@ -34,6 +37,29 @@ right  |0⟩ ─────── ⊕ ──</pre>
 <p>Read the circuit from left to right. H and CNOT both need the left wire, so they take two layers. Gates on separate wires can share a layer in an ideal schedule. The number of layers is the circuit’s <strong>depth</strong>.</p>
 <h2>Check what the gate can copy</h2>
 <p>With a blank target, inputs 0 and 1 become 00 and 11. A genuine second copy of |+⟩ would give |+⟩ ⊗ |+⟩ with four nonzero amplitudes. Our circuit gives only two. In fact any linear device that copies those two basis inputs with the same blank and no other change must send their superposition to the sum of those outputs. It cannot also copy every unknown state. This is the core of the <strong>no-cloning theorem</strong>.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Implement the controlled flip</h2>
+<p><code>^</code> on bits returns 1 when they differ. <code>str</code> turns a digit into text and <code>+</code> joins two pieces of text. Preserve the order of the two wires.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def cnot(a, b):
+    return a, b ^ a
+
+a, b = cnot(1, 1)
+print(str(a) + str(b))</code></pre>
+<form data-reason="0" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which part preserves the control?</legend>
+<label><input type="radio" name="reason" value="0"><span>Returning <code>a</code> unchanged as the first entry</span></label>
+<label><input type="radio" name="reason" value="1"><span>Converting the bits into strings</span></label>
+<label><input type="radio" name="reason" value="2"><span>Computing <code>b ^ a</code> twice</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Which part preserves the control?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>10</samp>. The right bit becomes 1 XOR 1, which is 0. Another call restores 11. This function maps one basis label. To operate on a superposition, move every amplitude to its corresponding label.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Starting from any two-wire state, apply H on the left and X on the right, then CNOT. What is the gate count and ideal depth?</p>
 <details><summary>Check your answer</summary><p>The gate count is three. The first two use different wires and can share a layer, so the depth is two. Real timing can depend on which physical gates are available.</p></details>

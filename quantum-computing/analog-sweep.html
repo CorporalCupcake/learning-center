@@ -6,6 +6,8 @@
 <title>If 101 has the lowest energy, why would we read 010? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="mode-labs.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -14,13 +16,21 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 62 of 79</p>
 <h1>If 101 has the lowest energy, why would we read 010?</h1>
-<p class="intro">Our three requests have a clear winner. Accept both ends and reject the middle. Yet an experiment can return the middle atom alone. The final list of energies tells us which answer we want. How did the atoms get there?</p>
+<p class="intro">The desk wants A and C. We gave 101 the lowest final energy. Then the device returned 010, just B. Why didn’t it simply pick the cheapest row?</p>
 <div class="reading">
+<p>Imagine a scoreboard for all eight strings. Changing a score alters which row wins on paper. We also need a way to move probability from the starting row to another row. Separate those jobs before running the lab.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Dial</th><th scope="col">What it changes</th></tr></thead>
+<tbody><tr><th scope="row">Reward for excitation</th><td>Which patterns are energetically favoured</td></tr>
+<tr><th scope="row">Mixing drive</th><td>Whether amplitude can move between patterns differing in one bit</td></tr>
+</tbody></table>
+<figcaption>Try the extreme case first. If the second dial stays at zero throughout, what mechanism could ever move the atoms out of their starting pattern?</figcaption>
+</figure>
 <h2>Start where the atoms actually are</h2>
 <p>Prepare 000. With the drive off, charge three units for each excitation. Excite any one atom and the energy rises from zero to three. At the end we want to <em>reward</em> each excitation by three units, keeping the cost for neighbouring pairs.</p>
 <p>Here is a tempting shortcut. Leave the drive off and flip the sign of the reward. The winner changes from 000 to 101 on paper. But the physical state stays 000. The energy terms alone can turn phases. They cannot transfer probability between these bit strings.</p>
 <h2>Give the state a way to change</h2>
-<p>Turn the drive up as the reward changes, then ease it back to zero. The drive connects strings differing by one bit. Amplitude can reach 101 along 000 → 100 → 101 and 000 → 001 → 101. These routes can reinforce or cancel one another. Measuring halfway would change the experiment.</p>
+<p>Turn the drive up as the reward changes, then ease it back to zero. Why can 010 appear? It takes just one excitation to reach it from 000, while reaching 101 requires both endpoints to change. Amplitudes can build up on intermediate strings and remain there when the pulse ends. The drive connects strings differing by one bit. Amplitude can reach 101 along 000 → 100 → 101 and 000 → 001 → 101. These routes can reinforce or cancel one another. Measuring halfway would change the experiment.</p>
 <table><thead><tr><th>Time</th><th>Drive Ω</th><th>Detuning Δ</th><th>What that does</th></tr></thead><tbody>
 <tr><td>Start</td><td>0</td><td>−3</td><td>000 is the lowest-energy starting state.</td></tr>
 <tr><td>Halfway</td><td>2</td><td>0</td><td>Different patterns can mix strongly.</td></tr>
@@ -43,6 +53,32 @@
 <output for="spacing time"></output>
 </div>
 <script src="mode-labs.js"></script>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Follow one mixing step</h2>
+<p>Take two strings that differ at one bit. The drive transfers amplitude between them. Save both inputs and use <code>1j</code> for the imaginary unit. The full sweep repeats such pair updates with phases between them.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import sin, cos, pi
+def mix(a, b, angle):
+    c = cos(angle/2)
+    s = -1j*sin(angle/2)
+    return c*a + s*b, s*a + c*b
+
+a, b = mix(1, 0, pi/2)
+print(round(abs(b)**2, 3))</code></pre>
+<form data-reason="2" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why do both expressions use the old a and b?</legend>
+<label><input type="radio" name="reason" value="0"><span>The input has already been measured.</span></label>
+<label><input type="radio" name="reason" value="1"><span>The energy terms alone move population.</span></label>
+<label><input type="radio" name="reason" value="2"><span>Both outputs describe one simultaneous rotation.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why do both expressions use the old a and b?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.5</samp>. The second entry is −i/√2. Updating a before calculating b would instead give a squared length of ¼ for b and break total probability. A zero angle transfers nothing.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>At 10 µm, calculate the final score of 111 and compare it with 101. Why must the bank still reject 111?</p>
 <details><summary>Check your answer</summary><p>For 111 the score is −9 + 0.25 + 0.125/64 ≈ −8.748. For 101 it is −6 + 0.125/64 ≈ −5.998. The first wins by 2.75 in this model, yet it double-uses both assets. The desk’s constraints are the final check.</p></details>

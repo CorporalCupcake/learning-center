@@ -6,6 +6,8 @@
 <title>What would a mixed gate-and-pulse machine add? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="mode-labs.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -14,8 +16,16 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 64 of 79</p>
 <h1>What would a mixed gate-and-pulse machine add?</h1>
-<p class="intro">Keep just A and B. We want B to finish at 1 if A is 1, and at 0 if A is 0. Could the interaction between two nearby atoms do part of that job?</p>
+<p class="intro">Put two atoms side by side. Start B at 0. We want it to finish at 1 when A starts at 1, and stay at 0 when A starts at 0. Can a timed wait between two gates do the job?</p>
 <div class="reading">
+<p>Use the first gate to put B into a combination of 0 and 1. During the wait, only the component with both atoms excited gets an extra turn. The second gate converts that difference into a reading.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">A starts at</th><th scope="col">Components during wait</th><th scope="col">Which one turns?</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>00 and 01</td><td>Neither</td></tr>
+<tr><th scope="row">1</th><td>10 and 11</td><td>Only 11</td></tr>
+</tbody></table>
+<figcaption>For this thought experiment, assume we can act on B alone. Keep the two gates identical and vary just the wait. With no wait the gates undo one another for either input.</figcaption>
+</figure>
 <h2>Make a difference we can’t see yet</h2>
 <p>Prepare A in 1 and B in 0. Apply H to B alone. We now have equal positive amplitudes for 10 and 11. Turn off the mixing drive. Suppose the only remaining energy shift acts when both atoms are excited.</p>
 <p>Let them interact for long enough that the 11 arrow turns half a circle. The 10 arrow stays put. The state has changed from (|10⟩ + |11⟩)/√2 to (|10⟩ − |11⟩)/√2. An immediate readout still gives 10 and 11 equally often.</p>
@@ -44,6 +54,30 @@
 <output for="control angle mix"></output>
 </div>
 <script src="mode-labs.js"></script>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Read the phase after the final gate</h2>
+<p>Imagine a control wire fixed at 1. Recombine the two paths to B equal to 1 using their difference. <code>wait</code> is in microseconds.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from cmath import exp, pi
+def flag(shift, wait):
+    turn = exp(-1j*shift*wait)
+    return abs((1-turn)/2)**2
+
+print(round(flag(8, pi/8), 3))</code></pre>
+<form data-reason="0" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What does <code>1-turn</code> represent?</legend>
+<label><input type="radio" name="reason" value="0"><span>The difference of the two contributions in the last Hadamard</span></label>
+<label><input type="radio" name="reason" value="1"><span>A classical probability of waiting</span></label>
+<label><input type="radio" name="reason" value="2"><span>An intermediate measurement</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What does <code>1-turn</code> represent?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>1.0</samp>. The phase factor becomes −1. Subtracting it gives 2, so the scaled amplitude is one. Double the wait and the relative phase completes a full turn, making the reading zero.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>If A starts in an equal positive superposition and B starts at 0, what should a perfect half-turn sequence produce? What happens if you measure A first?</p>
 <details><summary>Check your answer</summary><p>With A left coherent, the two branches give (|00⟩ + |11⟩)/√2. Measuring A before the sequence gives a classical mixture of those two outcomes. Both look identical in the usual bit readout. Apply H to both outputs before reading them to test the difference. The coherent state still gives matching bits, while the mixture gives all four outcomes equally often.</p></details>

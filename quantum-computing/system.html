@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>What can one detector click tell you? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,23 +15,83 @@
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 01 of 79</p>
 <h1>What can one detector click tell you?</h1>
-<p class="intro">Send a single particle of light through a horizontal filter. If it passes, a crystal sends it to the upper detector. Turn the filter 45° and repeat. Now either detector can click.</p>
+<p class="intro">Imagine a box on a table with two little lamps on the front, one above the other. You press a button to send in one particle of light. The top lamp flashes. Can you tell which way a filter inside the box was turned?</p>
 <div class="reading">
-<h2>Count the right group</h2>
-<p>Suppose you send 100 particles towards the tilted filter. It stops 40. The crystal receives 60, and you record 32 upper and 28 lower flashes. If a friend asks how often the upper detector fired, you have two good answers.</p>
-<div class="example"><p>Of the 60 that reached the crystal, 32/60 ≈ 53% went up. Of all 100 attempts, 32/100 = 32% ended up there. The first fraction tests the crystal prediction for the prepared light. The second also includes the filter’s losses.</p></div>
-<p>For now assume each particle that reaches the crystal produces exactly one flash. If the two detectors miss different fractions of incoming particles, count those misses separately or calibrate the detectors first. Otherwise a detector fault could look like a change in the light.</p>
-<h2>What did you change?</h2>
-<p>You kept the particle type, the crystal and the detectors the same. You changed how you prepared the light.</p>
-<ul><li>The particle, a <strong>photon</strong>, is the <strong>system</strong> you chose to study.</li><li>The direction in which its electric field oscillates is its linear <strong>polarization</strong>. The filter prepares that property.</li><li>The <strong>state</strong> describes the preparation mathematically. Use it to predict the odds of each click.</li><li>“Upper” is the <strong>outcome</strong> of one measurement.</li></ul>
-<h2>What does the theory predict?</h2>
-<p>Among the photons that pass the 45° filter, even an exact description gives each detector a ½ chance. Repeat with fresh photons to test that prediction. You can choose a larger system. Put two atoms side by side and distinguish two levels in each, labelled 0 and 1. Together they can give 00, 01, 10 or 11. One run might give 01. We will use such two-level systems as quantum bits, or qubits.</p>
-<p>For a moving particle with known starting position, velocity and forces, Newton’s laws can predict a position three seconds later. Quantum mechanics predicts the chances of finding it in different regions. Imagine taking short time steps and updating the description at each one. For an isolated particle the rule for that change is the Schrödinger equation. In a computing experiment you can instead specify a sequence of controlled changes, called gates.</p>
-<h2>Write the experiment in order</h2>
-<p>Read your log from left to right. Prepare the light, allow it to travel through any intervening devices, choose which directions the crystal separates, then count the outputs. Cover the last column. Given the first three entries you can make a prediction. Cover the first column instead. Could the last entry alone tell you what you prepared?</p>
+<h2>Take the lid off</h2>
+<p>Stand beside the table with the source on your left and the sensors on your right. Pressing a button releases one particle of light, called a <strong>photon</strong>. The lamps are wired to two light sensors. When a sensor catches the photon, it absorbs it and its lamp flashes. We’ll call that a click.</p>
+<figure class="sketch">
+<svg viewBox="0 0 360 178" role="img" aria-label="A source sends one photon toward a turning filter. If it passes, a fixed crystal routes it to either the upper or lower sensor. A stopped photon reaches neither.">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<path d="M38 84H94m-8-5 8 5-8 5m26-5h68m-8-5 8 5-8 5M214 84l43-45h34m-8-5 8 5-8 5M214 84l43 45h34m-8-5 8 5-8 5"/>
+<path stroke-dasharray="3 4" d="M103 101v36"/>
+<g stroke="var(--accent)" fill="var(--wash)">
+<rect x="8" y="70" width="30" height="28" rx="5"/><rect x="95" y="59" width="16" height="50" rx="6"/>
+<path d="M182 60h31v48h-31zM182 108l31-48"/>
+<circle cx="305" cy="39" r="12"/><circle cx="305" cy="129" r="12"/>
+</g></g>
+<g fill="currentColor" text-anchor="middle" font-size="13">
+<text x="25" y="57">Source</text><text x="102" y="28">Turn this</text><text x="102" y="45">filter</text>
+<text x="198" y="28">Fixed</text><text x="198" y="45">crystal</text><text x="103" y="154">Stopped here?</text><text x="103" y="170">No light reaches a sensor.</text>
+<text x="305" y="17">Upper</text><text x="305" y="158">Lower</text><text x="264" y="89">or</text></g>
+</svg>
+<figcaption>Follow the solid arrows. Each press ends in exactly one of three ways in our ideal box. The filter stops the photon, the upper lamp flashes or the lower lamp flashes.</figcaption></figure>
+<p>Why two sensors? The crystal sends light with one orientation to one exit and light with the perpendicular orientation to the other. We’ve wired the horizontal exit to the upper lamp. Swapping the wires would swap the labels.</p>
+<h2>Which way is “horizontal”?</h2>
+<p>Imagine looking at the face of the round filter in a drawing. There’s a stripe across it. Turning the ring changes the stripe from <strong>—</strong> to <strong>／</strong> to <strong>│</strong>. The light still travels straight towards the crystal.</p>
+<p>The stripe marks the direction in which the electric field of transmitted light oscillates, across the beam. This property is called <strong>linear polarization</strong>. The filter absorbs some photons. Those that pass leave with the orientation of the stripe. That’s how we prepare light with a known orientation.</p>
+<h2>Turn just the filter</h2>
+<p>Start with the stripe horizontal. Every photon that gets through goes to the upper sensor. Turn the stripe a quarter turn to vertical. Now every survivor goes to the lower sensor. That checks that the two exits do what we expect.</p>
+<p>Now stop halfway, at 45°. The two directions are equally far from the stripe. Neither exit is favoured, so we predict equal chances. What will you see on <em>one</em> press? If the photon gets through, one lamp flashes. The crystal routes each photon to one sensor even when the stripe is diagonal. The equal split appears over many fresh photons.</p>
+<p>Keep the same source throughout. We chose one with no preferred orientation, so an ideal filter passes half the photons on average at any of these angles. That’s a separate question from which lamp flashes <em>after</em> the filter.</p>
+<div class="lab" id="click-box">
+<h3>Try the box</h3>
+<p>Send one photon at a time until you see a click. Try the diagonal setting next. Before sending 100, predict how many will get through and how those will divide.</p>
+<label>Filter stripe <select id="stripe"><option value="1">— Horizontal</option><option value="0.5">／ Diagonal (45°)</option><option value="0">│ Vertical</option></select></label>
+<button type="button" data-send="1">Send one</button> <button type="button" data-send="100">Send 100</button> <button type="button" data-send="0">Clear counts</button>
+<output aria-live="polite">Ready. No photons sent.</output>
+<small>This simulation draws random outcomes from the predictions above. Turning the filter starts a fresh count. A real experiment would test the predictions independently.</small>
+<noscript><p>Use the sample run below. The controls require JavaScript.</p></noscript>
+</div>
+<script src="click-box.js"></script>
+<h2>Did the upper lamp flash half the time?</h2>
+<p>Suppose your 100 presses at 45° gave 40 stops, 32 upper clicks and 28 lower clicks. Your own run may differ. Count the clicks first. There were 32 + 28 = 60 photons at the crystal.</p>
+<ul><li>Of the photons at the crystal, 32 out of 60 went up, about 53%. Compare that with the predicted half.</li><li>Of all the presses, 32 out of 100 ended at the upper sensor. Here the prediction includes both steps. Half get through and half of those go up, so we expect a quarter overall.</li></ul>
+<p>Why didn’t we get exactly 50 survivors and 25 upper clicks? The chances apply on each fresh attempt. There’s no requirement to balance the last few clicks to meet a quota. In a real box we’d also check for missed detections. A faulty lower sensor could make the upper exit look favoured.</p>
+<h2>What did that first click tell you?</h2>
+<p>Now put the lid back on and hide the dial. The upper click rules out a vertical stripe in this ideal box. Both the horizontal and diagonal settings could have produced it. So you can predict clicks from the setting more easily than you can reconstruct the setting from one click.</p>
+<p>The photon is the <strong>system</strong> we chose to study. We prepared its polarization with the filter. Its <strong>state</strong> is the mathematical description we use to predict the clicks. The crystal and sensors perform the <strong>measurement</strong>. “Upper” is the <strong>outcome</strong> of one run. Even when we know the diagonal state exactly, the two outcomes remain possible.</p>
+<h2>Where does computing enter?</h2>
+<p>Label the exits 0 and 1. We have a way to prepare a system and read one bit from it. We can also insert a device between the filter and the crystal to change the state before reading it. A controlled operation of this kind can act as a <strong>gate</strong>. A two-level quantum system used to carry information is a <strong>qubit</strong>.</p>
+<p>For example, choose two energy levels in each of two atoms. Reading both atoms in order gives 00, 01, 10 or 11. The joint state predicts the chances of all four. One run gives one pair, perhaps 01.</p>
+<p>The same reasoning works for a moving particle. Given initial position, velocity and forces, Newton’s laws let you predict a position three seconds later. In quantum mechanics you can ask how likely a detector is to find the particle in each region at that time. The rule that evolves an isolated system’s state between preparation and measurement is the <strong>Schrödinger equation</strong>. We’ll build up to it by learning how to predict the readings first.</p>
+<p>We can check our counting with a few lines of code. For each Python example, predict the printed result and choose an explanation. The page checks both. You can retry or open the walkthrough whenever you like. Type the displayed value without quotes, keeping any leading zeros in a bit string. No installation is needed to answer.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Rebuild a detector log in Python</h2>
+<p>Here is a smaller run you can check by hand. Read down the lines. A single <code>=</code> saves the value on its right under a name on its left. <code>print</code> shows the value inside its brackets.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">sent = 10
+stopped = 4
+upper = 2
+passed = sent - stopped
+lower = passed - upper
+print(lower)</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why subtract upper from passed?</legend>
+<label><input type="radio" name="reason" value="0"><span>The filter blocks both sensor readings.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Every survivor reaches exactly one of two sensors.</span></label>
+<label><input type="radio" name="reason" value="2"><span>Every attempt gives one click.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why subtract upper from passed?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>4</samp>. Six photons reach the crystal. Two reach the upper lamp, leaving four for the lower one. Change <code>stopped</code> to 3 and the lower count becomes 5. If a sensor can miss a photon, the subtraction would count that miss too.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
-<p>Replace the crystal with one that measures the photon in a different orientation. Keep the source and filter fixed. Is that a new system, preparation, or measurement?</p>
-<details><summary>Check your answer</summary><p>It is a new measurement on the same photon preparation. Changing the filter would change the preparation. This distinction lets you compare experiments one change at a time.</p></details>
+<p>Leave the filter at 45°. Turn the crystal so that its first exit now selects 45° light. What changed, and which lamp should flash for the survivors?</p>
+<details><summary>Check your answer</summary><p>You changed the measurement. The preparation still matches the stripe. Now it also matches the crystal’s first direction, just as horizontal matched horizontal in the first trial. Every survivor goes to the first exit, wired to the upper lamp.</p></details>
 </div>
 
 <details><summary>If the next experiment asks which of two paths a photon takes, what changes in our description?</summary><p>The object can still be one photon. We now track its path. We could also track path and polarization together if the experiment connects them.</p></details>

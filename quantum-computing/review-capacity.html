@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>What if catching more cases overloads the review team? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,19 +15,60 @@
 <article>
 <p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 57 of 79</p>
 <h1>What if catching more cases overloads the review team?</h1>
-<p class="intro">A fictional bank can review 60 payments before a cutoff. On a held-out day of 1,000 payments, investigators later identify 20 cases that needed review. A candidate flags 50 and catches 16. The incumbent flags 30 and catches 12.</p>
+<p class="intro">The review team can handle 60 payments by the cutoff. On a test day with 1,000 payments, investigators later confirm that 20 needed attention. Should the team switch to a model that catches four more cases but adds twenty flags?</p>
 <div class="reading">
+<p>Put a queue of 60 empty slots on paper. Each flag takes one slot, even when the investigation finds nothing. Compare both models on the same day before deciding what a higher hit count is worth.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Rule</th><th scope="col">Slots used</th><th scope="col">Confirmed cases caught</th></tr></thead>
+<tbody><tr><th scope="row">Current</th><td>30</td><td>12 of 20</td></tr>
+<tr><th scope="row">Candidate</th><td>50</td><td>16 of 20</td></tr>
+<tr><th scope="row">More sensitive</th><td>80</td><td>19 of 20</td></tr>
+</tbody></table>
+<figcaption>The last row counts cases in the entire flagged list. Without knowing the order, we can’t tell how many of its 19 successes sit inside the first 60 slots.</figcaption>
+</figure>
 <h2>Reconstruct the four counts</h2>
 <p>The candidate has 16 useful flags and 50 − 16 = 34 false alarms. It misses 20 − 16 = 4. Of the 980 ordinary payments, 980 − 34 = 946 pass correctly. Its accuracy is (16 + 946)/1,000 = 96.2%. Flagging nothing gives 98% accuracy and misses every case.</p>
-<p>Of all flagged payments, 16/50 = 32% needed attention. This is <strong>precision</strong>. Of all cases requiring attention, 16/20 = 80% were caught. This is <strong>recall</strong>. The incumbent has precision 12/30 = 40% and recall 12/20 = 60%.</p>
+<p>Of all flagged payments, 16/50 = 32% needed attention. This is <strong>precision</strong>. Of all cases requiring attention, 16/20 = 80% were caught. This is <strong>recall</strong>. The current rule has precision 12/30 = 40% and recall 12/20 = 60%.</p>
 <h2>Put the decision in operational units</h2>
 <p>Use fictional costs of 10 per review and 300 per missed case. Assume a review resolves a flagged case. The candidate costs 50 × 10 + 4 × 300 = 1,700. The incumbent costs 30 × 10 + 8 × 300 = 2,700. Under these assumptions the candidate saves 1,000 before compute and operational costs. If each miss costs only 40, the totals become 660 and 620. The ordering reverses.</p>
 <h2>Respect the deadline</h2>
 <p>Another setting flags 80 and catches 19, giving (19 + 919)/1,000 = 93.8% accuracy. That requires 20 reviews beyond capacity. You cannot assume all 19 useful cases appear in the first 60. Freeze a ranking rule and replay the arrival times and review durations. Measure useful flags completed before cutoff, delayed ordinary payments and unreviewed cases.</p>
 <p>Choose thresholds and any policy for near-ties using earlier days. Freeze the model, then repeat across later high- and low-volume days. Compare paired daily costs against the incumbent, a simple rule, a conventional fitted model and the exact formula if available. Repeated shots on one day quantify sampling variability. Independent days reveal changes in the workload.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Choose a feasible review policy</h2>
+<p>Each tuple holds flags and useful catches. <code>continue</code> skips the rest of this loop iteration. The team can process at most 60 cases.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">options = [(30, 12), (50, 16), (80, 19)]
+costs = []
+for flags, caught in options:
+    if flags &gt; 60:
+        continue
+    costs.append(10*flags + 300*(20-caught))
+print(min(costs))</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What does the guard prevent?</legend>
+<label><input type="radio" name="reason" value="0"><span>Charging for missed cases</span></label>
+<label><input type="radio" name="reason" value="1"><span>Choosing a cheaper-looking queue that cannot be processed</span></label>
+<label><input type="radio" name="reason" value="2"><span>Counting false alarms as reviews</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What does the guard prevent?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>1700</samp>. The first two costs are 2,700 and 1,700. The third would look like 1,100 if all reviews were completed. Skipping it enforces the capacity assumption before comparing costs.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>At what cost per missed case do the first two rules break even before compute costs?</p>
 <details><summary>Check your answer</summary><p>The candidate adds 20 reviews costing 200 and avoids four misses. The break-even cost is 200/4 = 50 per miss. A compute premium of 120 would move the break-even point to (200 + 120)/4 = 80.</p></details>
+</div>
+<div class="challenge">
+<h2>Separate a model error from a queue failure</h2>
+<p>A simulator improves average loss, but the 60-place review queue overflows. Design a comparison that tells you whether shot noise, the cutoff or changing daily demand is responsible. State what you will hold fixed in each test and what would make you reject the new rule.</p>
+<details><summary>Compare your solution</summary>
+<p>Replay one day with fixed inputs and weights. Compare exact scores with repeated sampled scores at multiple shot counts. Log which decisions switch near the cutoff. Next hold scores fixed and vary the cutoff using development days. Freeze the chosen rule and replay unseen days in order. Record late cases, missed cases, wasted reviews and cost against the incumbent. Reject a rule that needs unavailable reviews to achieve its claimed saving.</p>
+</details>
 </div>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="36.html">← Lesson 56</a>

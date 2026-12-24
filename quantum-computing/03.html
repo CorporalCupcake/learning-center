@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How do two gates undo each other? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,16 @@
 <article>
 <p class="meta">Unit 3 · Mathematics of a qubit / Lesson 18 of 79</p>
 <h1>How do two gates undo each other?</h1>
-<p class="intro">Start at (1,0). One Hadamard gives (1,1)/√2. A second adds the equal entries for output 0 and subtracts them for output 1. You’re back at (1,0).</p>
+<p class="intro">A single Hadamard gate takes a definite 0 and makes both readings equally likely. A second brings 0 back. Is that enough to trust the gate to undo itself on an unknown input?</p>
 <div class="reading">
+<p>Imagine a faulty device that always returned 0 after two uses. It would pass this test. Try starting with 1, then look at what happens to the signs of both entries.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Start</th><th scope="col">After one H</th><th scope="col">After two H</th></tr></thead>
+<tbody><tr><th scope="row">(1, 0)</th><td>(1, 1)/√2</td><td>(1, 0)</td></tr>
+<tr><th scope="row">(0, 1)</th><td>(1, −1)/√2</td><td>(0, 1)</td></tr>
+</tbody></table>
+<figcaption>The second row has a difference where the first has a sum. Keeping the signs lets us check the full operation even on combinations of these inputs.</figcaption>
+</figure>
 <h2>Does that work for any input?</h2>
 <p>Read each input pair as a column. The table gives the two entries after one operation. Try the H rule twice and see which terms cancel.</p>
 <table><thead><tr><th scope="col">Gate</th><th scope="col">Output amplitudes from (a,b)</th></tr></thead><tbody>
@@ -32,6 +42,30 @@
 <p>The T gate turns the second amplitude by π/4, multiplying it by exp(iπ/4). Twice gives the S gate, multiplication by i on that component. Add a two-wire operation that flips the second wire only when the first carries 1. We will build this controlled-NOT in the next unit. Together H, T and controlled-NOT can approximate any unitary up to global phase to a chosen accuracy. That makes them a <strong>universal gate set</strong>. Hardware may use different gates to implement them.</p>
 <h2>Undo a phase gate</h2>
 <p>On (1,1)ᵀ/√2, S gives (1,i)ᵀ/√2. A second S gives (1,−1)ᵀ/√2, so replaying the gate fails to undo it. Its inverse S† multiplies the second entry by −i. Since (−i)i = 1 the original state returns. Three forward S gates supply that inverse because i³ = −i. The price of an inverse depends on the available operations.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Undo a phase operation</h2>
+<p>Use an argument to choose the direction of a turn. In Python <code>x if condition else y</code> chooses one of two values.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def phase(b, undo):
+    factor = -1j if undo else 1j
+    return factor * b
+
+b = phase(1, False)
+print(phase(b, True).real)</code></pre>
+<form data-reason="2" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why does the second call use −i?</legend>
+<label><input type="radio" name="reason" value="0"><span>It removes any minus sign from the input.</span></label>
+<label><input type="radio" name="reason" value="1"><span>It measures the qubit.</span></label>
+<label><input type="radio" name="reason" value="2"><span>It reverses the first quarter turn.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why does the second call use −i?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>1.0</samp>. The first output is i. Multiplying by −i returns 1. Calling the forward version twice gives −1, a relative sign if the other amplitude stays fixed.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>On <code>(1,1)/√2</code>, compare <code>ZH</code> with <code>HZ</code>. Which output would you read?</p>
 <details><summary>Check your answer</summary><p><code>ZH</code> applies H first, giving <code>(1,0)</code>, which Z leaves unchanged. <code>HZ</code> applies Z first, giving <code>(1,−1)/√2</code>, which H sends to <code>(0,1)</code>. The readouts are 0 and 1.</p></details>

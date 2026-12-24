@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Can the same photon preparation give two different predictions? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,19 +15,47 @@
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 04 of 79</p>
 <h1>Can the same photon preparation give two different predictions?</h1>
-<p class="intro">Prepare fresh photons at 45°. A horizontal/vertical crystal splits the clicks evenly. Turn the crystal 45° and every click goes to the diagonal output.</p>
+<p class="intro">Tape the filter in place at 45°. This time we’ll turn the crystal behind it. Could you make the first lamp flash on every successful press without changing the light you send in?</p>
 <div class="reading">
+<p>Use two batches of 100 survivors. Keep the lamps connected to their original exits as you turn the crystal. A sensor absorbs its photon, so each batch needs fresh light.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Filter</th><th scope="col">Crystal directions</th><th scope="col">Expected first clicks</th></tr></thead>
+<tbody><tr><th scope="row">45°</th><td>0° and 90°</td><td>50 of 100</td></tr>
+<tr><th scope="row">45°</th><td>45° and 135°</td><td>100 of 100</td></tr>
+</tbody></table>
+<figcaption>The first exit starts 45° from the incoming direction and ends exactly aligned. Both rows describe the same preparation.</figcaption>
+</figure>
 <h2>What changed?</h2>
 <p>The crystal now distinguishes diagonal (D, 45°) from anti-diagonal (A, 135°). Each pair of reference states you can distinguish perfectly, H/V or D/A, forms a <strong>basis</strong> here. The two directions in each pair are perpendicular, or <strong>orthogonal</strong>.</p>
 <h2>Check that the two settings really ask different questions</h2>
 <p>Take two labelled batches, one H and one V. With the crystal aligned, an upper click identifies the H batch perfectly. With the crystal tilted 45°, each batch gives an even split. If you hide the labels, even a thousand readings in the tilted setting cannot distinguish these two preparations from one another.</p>
-<p>In a two-direction description, a basis must also cover every possible input. Think of marking a location on graph paper. Two perpendicular axes suffice to specify any point with two coordinates. Turn the paper and both coordinates can change while the point stays put. Here the coordinates will predict the detector counts.</p>
+<p>In a two-direction description, a basis must also cover every possible input. Think of marking a location on graph paper. Two perpendicular axes suffice to specify any point with two coordinates. Turn the paper and both coordinates can change while the point stays put. For a pure state, the squared sizes of the two coordinates predict the click fractions. Merely redrawing axes on paper leaves the apparatus alone. Physically turning the crystal selects which coordinates the lamps test.</p>
 <h2>Why call a click +1?</h2>
-<p>Choose +1 for the first output and −1 for the second. These scores are ours to choose. In D/A the average is +1. In H/V it’s ½ × 1 + ½ × (−1) = 0, even though no detector reports zero.</p>
+<p>Go back to the fixed diagonal preparation. Choose +1 for the first output and −1 for the second. These scores are ours to choose. In D/A the average is +1. In H/V it’s ½ × 1 + ½ × (−1) = 0, even though no detector reports zero.</p>
 <p>The measurement with these scores defines an <strong>observable</strong>. Because |D⟩ always gives +1 in D/A, it’s an <strong>eigenstate</strong> of that observable. Its certain score, +1, is the <strong>eigenvalue</strong>.</p>
 <h2>Recover the counts from an average</h2>
 <p>Suppose 80 of 100 outcomes score +1 and the rest score −1. The sum is 80 − 20 = 60. Divide by 100 to get 0.6. With probability p for the first output the predicted average, or <strong>expectation value</strong>, is p − (1 − p) = 2p − 1. Reverse the arithmetic to get p = (1 + 0.6)/2 = 0.8.</p>
 <p>Score the same clicks 1 and 0 instead and the average becomes 0.8 directly. The labels change the arithmetic. Turning the crystal changes the experiment.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Score each click once</h2>
+<p>Square brackets collect values into a list. <code>sum</code> adds its entries and <code>len</code> counts them. A minus sign here records the second exit.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">scores = [1, 1, -1, 1]
+print(sum(scores) / len(scores))</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What does the last line estimate?</legend>
+<label><input type="radio" name="reason" value="0"><span>The fraction of first exits</span></label>
+<label><input type="radio" name="reason" value="1"><span>The mean signed score</span></label>
+<label><input type="radio" name="reason" value="2"><span>The number of photons</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What does the last line estimate?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.5</samp>. The entries total 2 across four readings. The first-exit fraction is 3/4. Replacing each −1 with 0 would make the same averaging code return that fraction.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Prepare a vertical photon. Predict the distribution first in H/V and then in D/A. What is the expected average for each if the first output is labeled +1?</p>
 <details><summary>Check your answer</summary><p>The photon always gives V, so the H/V average is −1. It gives D and A equally often, so the D/A average is zero. Both averages describe the same preparation.</p></details>

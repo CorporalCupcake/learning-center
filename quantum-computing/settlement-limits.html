@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>What if the cheapest payment order breaks a deadline? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,13 @@
 <article>
 <p class="meta">Unit 11 · Testing a quantum banking claim / Lesson 75 of 79</p>
 <h1>What if the cheapest payment order breaks a deadline?</h1>
-<p class="intro">Keep the three instructions. A can open with at most 2 million, B with 7 and C with 6. Now BC must settle first. The earlier 8 million schedules both start with a different payment. Can the queue still clear?</p>
+<p class="intro">Now B must pay C first. A can bring at most 2 million, B at most 7 and C at most 6. Can the same three payments settle on time without anyone going below zero?</p>
 <div class="reading">
+<p>Write AB for “A pays B eight,” BC for “B pays C seven” and CA for “C pays A six.” The limits are ceilings on opening cash. They don’t restrict how much a bank may receive. Start B with 7 and A with 2. Leave C empty.</p>
+<figure class="sketch">
+<ol class="route"><li><strong>First payment</strong>BC leaves balances (2, 0, 7).</li><li><strong>Which bank can pay?</strong>A needs 8 but has 2. C needs 6 and has 7.</li><li><strong>Try CA next</strong>Balances become (8, 0, 1). A can now pay B.</li></ol>
+<figcaption>Read every balance in A, B, C order. Check the last payment yourself. It should leave (0, 8, 1), still nine million in total.</figcaption>
+</figure>
 <h2>Remove impossible choices before searching</h2>
 <p>With BC fixed first, only two sequences remain. BC then AB needs A to supply all 8 before receiving anything. Its cap is 2, so reject it. BC then CA then AB allows C to reuse 6 of its receipt. A adds 2 to the incoming 6. The opening vector is (2,7,0) and the total is 9.</p>
 <p>An extra million in the opening total is the price of this deadline in the toy model. A solver reporting 8 has either ignored a constraint or used different assumptions about credit or timing.</p>
@@ -25,6 +32,35 @@
 <h2>What would a binary sampler pay for?</h2>
 <p>One way to enforce the row rule is to add a multiple of (sum of row bits − 1)² for each payment. Repeat for columns. A nonnegative balance inequality needs a bounded amount for unused balance or an external calculation. With BC fixed, a single remaining choice bit can instead select the order of AB and CA. Score both classically before considering a device.</p>
 <p>If incoming funds are delayed for a slot, the immediate-reuse rule fails. Replay with timestamped availability and check every participant separately. In a pilot the operator must also have authority over the instructions it reorders.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Reject a schedule at the first breach</h2>
+<p>Fix the opening balances and test only the two remaining orders after BC. <code>return False</code> ends the function as soon as a transfer cannot settle.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def clears(order):
+    cash = [2, 7, 0]
+    for a, b, size in order:
+        if cash[a] &lt; size:
+            return False
+        cash[a] -= size
+        cash[b] += size
+    return True
+
+ab, bc, ca = (0,1,8), (1,2,7), (2,0,6)
+print(clears([bc, ab, ca]))</code></pre>
+<form data-reason="2" data-kind="text" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why is the final <code>return True</code> outside the loop?</legend>
+<label><input type="radio" name="reason" value="0"><span>The first payment decides feasibility.</span></label>
+<label><input type="radio" name="reason" value="1"><span>It resets the opening balances.</span></label>
+<label><input type="radio" name="reason" value="2"><span>Every payment must succeed before accepting the order.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why is the final <code>return True</code> outside the loop?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>False</samp>. BC succeeds. A still has only 2 when AB needs 8. Returning True after the first payment would hide that failure. Try [bc, ca, ab] to see why receipt timing matters.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Suppose B can open with at most 6 million, with BC still first and no credit line. What should a solver return?</p>
 <details><summary>Check your answer</summary><p>No feasible schedule. B needs 7 before any receipt can arrive. Relaxing the priority or adding credit changes the problem and must be reported explicitly.</p></details>

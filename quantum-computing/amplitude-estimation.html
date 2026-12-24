@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Can a quantum computer estimate a loss faster? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,15 +15,28 @@
 <article>
 <p class="meta">Unit 10 · Finance on quantum hardware / Lesson 72 of 79</p>
 <h1>Can a quantum computer estimate a loss faster?</h1>
-<p class="intro">Return to the four equally likely losses of SAR 1, 2, 4 and 9 million. Only 9 exceeds 6 million. You can count the answer directly, ¼. What if there are billions of possible paths?</p>
+<p class="intro">Only one of our four equally likely losses exceeds SAR 6 million. Counting the slips gives ¼ immediately. Now imagine so many possible overnight paths that we can’t list them. Can a circuit learn the fraction with fewer calls to the scenario model?</p>
 <div class="reading">
+<p>Keep the four slips to check the method. Label losses of 1, 2 and 4 million “within limit” and the 9 million loss “breach.” Imagine drawing one arrow along each of those two directions. Its squared length must equal that group’s share.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Group</th><th scope="col">Probability</th><th scope="col">Amplitude length</th></tr></thead>
+<tbody><tr><th scope="row">Within limit</th><td>¾</td><td>√3/2</td></tr>
+<tr><th scope="row">Breach</th><td>¼</td><td>½</td></tr>
+</tbody></table>
+<figcaption>This is the same right triangle we drew for the filter. The breach side rises by ½, so the angle is 30°. We can turn that arrow before measuring to make the probability easier to distinguish.</figcaption>
+</figure>
 <h2>Turn the question into one bit</h2>
 <p>Ordinary Monte Carlo draws scenarios and counts breaches. For a quantum circuit, prepare amplitudes whose squared magnitudes match the scenario probabilities. Compute losses reversibly. Set a flag to 1 above 6.</p>
 <p>The flagged component has length √¼ = ½. Measuring repeatedly still gives ordinary sampling noise. Instead write p = sin² θ. Repeated coherent rotations between flagged and unflagged components reveal θ and hence p. This is <strong>quantum amplitude estimation</strong> (QAE).</p>
+<h2>What happens to the four individual entries?</h2>
+<p>Start each slip with amplitude ½. Give the breach slip a minus sign and leave the others alone. A circuit that marks qualifying rows this way is a <strong>phase oracle</strong>. The sign by itself changes no chance of drawing a slip.</p>
+<p>Now find the average amplitude. It is (½ + ½ + ½ − ½)/4 = ¼. Picture a horizontal line at that height. Flip each entry across the line. The three entries at ½ sit a quarter above it, so they land at zero. The entry at −½ sits three quarters below it, so it lands at 1.</p>
+<p>In this equal-weight example, marking and reflecting form one iteration of <strong>Grover’s search algorithm</strong>. It makes the breach address easy to find. The desk wanted to estimate its original chance. Reporting 100% would answer the wrong question. We need the relationship between the original chance and what happens after each iteration.</p>
 <h2>Make one rotation visible</h2>
 <p>Group the three unflagged branches into one unit direction and the flagged branch into a perpendicular unit direction. The starting coordinates are (√3/2, ½), an angle θ = π/6 above the unflagged direction. Squaring the vertical coordinate gives the breach probability.</p>
 <p>First reverse the flagged sign. The angle becomes −θ. Now reflect about the prepared direction at θ. The reflected angle is as far above θ as −θ was below it, so it becomes 3θ. For this example 3θ = π/2. A flag measurement after this pair of reflections gives 1 with certainty. That result belongs to the modified circuit. The original breach chance remains ¼.</p>
 <p>Each pair adds 2θ. After k pairs the flag chance is sin²((2k+1)θ). A single high-power reading can fit several starting angles. Iterative estimation combines counts from different k values to narrow a consistent interval. The reflection about the prepared direction can be built by undoing preparation, reflecting about the zero state and preparing again. Longer coherent runs make errors and gate cost important.</p>
+<p>In the <a href="quantum_lab.py" download>Python simulator</a>, find <code>amplify_breaches</code>. Pick an amplitude <code>a</code> and write its distance above the mean as <code>a − mean</code>. Subtract that distance from the mean to get <code>2*mean - a</code>. Try applying the function twice. The second iteration overshoots the best angle and the chance of seeing the breach drops back to ¼. This particular arithmetic reflection assumes a uniform starting distribution.</p>
 <h2>What if you want the average?</h2>
 <p>Divide each loss by 10 so it fits between zero and one. Use that fraction as the flag probability on each path. The average probability is 0.4, so mean loss is 4 million. Vary a threshold to find a loss percentile (VaR). Averaging the tail needs another calculation.</p>
 <p>For the 4 million path use a conditional rotation with sin²(angle/2) = 0.4. The flag amplitude on that path is √0.4 before multiplying by the path amplitude. Using amplitude 0.4 by mistake would give only 0.16. Sum the four weighted probabilities to get (0.1 + 0.2 + 0.4 + 0.9)/4. Multiply the resulting estimate by 10 million to recover the mean in SAR.</p>
@@ -36,10 +51,35 @@
 <output for="factor"></output>
 </div>
 <script src="finance-labs.js"></script>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Amplify a marked outcome</h2>
+<p>Start with a known breach fraction to test the rotation rule before trusting an estimator. <code>asin</code> recovers the angle from its sine.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import asin, sqrt, sin
+def amplified(p, k):
+    theta = asin(sqrt(p))
+    return sin((2*k+1)*theta)**2
+
+print(round(amplified(0.25, 1), 3))</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What does this function calculate?</legend>
+<label><input type="radio" name="reason" value="0"><span>The number of possible losses</span></label>
+<label><input type="radio" name="reason" value="1"><span>The flag chance after k amplification steps</span></label>
+<label><input type="radio" name="reason" value="2"><span>An estimate of an unknown p from data</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What does this function calculate?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>1.0</samp>. The initial angle is π/6. One step triples it to π/2. Two steps take it to 5π/6 and the chance returns to ¼. To infer p, an estimator needs observed counts at chosen powers and a way to resolve that ambiguity.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>If a bank leaves early withdrawals out of its model, will a faster estimate fix the result?</p>
 <details><summary>Check your answer</summary><p>No. Both methods estimate the quantity encoded by the model. Validate cash flows and behaviour first, then compare against efficient classical and GPU simulations at equal accuracy.</p></details>
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
+<li><a href="https://quantum.cloud.ibm.com/learning/en/modules/computer-science/grovers">IBM Quantum Learning · Grover’s algorithm</a></li>
 <li><a href="https://arxiv.org/abs/1912.05559">Grinko et al. · Iterative quantum amplitude estimation</a></li>
 <li><a href="https://arxiv.org/abs/1806.06893">Woerner and Egger · Quantum Risk Analysis</a></li>
 <li><a href="https://arxiv.org/abs/2012.03819">Chakrabarti et al. · A Threshold for Quantum Advantage in Derivative Pricing</a></li>

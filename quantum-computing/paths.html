@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How can delaying one path switch detectors? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,24 +15,56 @@
 <article>
 <p class="meta">Unit 2 · From quantum mechanics to computing / Lesson 10 of 79</p>
 <h1>How can delaying one path switch detectors?</h1>
-<p class="intro">Send photons one at a time to a partly reflecting mirror. Put a detector at each exit. Each photon gives one click, with about half at either exit. This mirror acts as a balanced <strong>beam splitter</strong>.</p>
+<p class="intro">Put a partly reflecting mirror in front of a single-photon source. One exit goes straight ahead and one turns a corner. Place a sensor at each exit. With our mirror, each sensor gets about half the clicks. Can we make one go completely dark without blocking either route?</p>
 <div class="reading">
+<p>A mirror that divides the chances equally like this is a <strong>balanced beam splitter</strong>. The first test told us how often each route was detected. For the next test we need both routes to reach the same place before we detect anything.</p>
 <h2>Bring the paths together</h2>
-<p>Replace those detectors with mirrors that lead to a second beam splitter. Adjust the paths until all clicks go to detector 0 after it.</p>
+<p>Remove the first two sensors. Put a mirror in each arm to steer the light into a second balanced splitter. Reconnect the sensors at its exits and label them 0 and 1. Vary the length of one route in tiny steps. Find the setting where all clicks go to detector 0. Keep it as the starting point for measuring delays.</p>
+<figure class="sketch">
+<svg viewBox="0 0 360 188" role="img" aria-label="Light enters the first splitter. Each of two paths reflects off its own mirror and enters the same second splitter. The two sensors are beyond it.">
+<g fill="none" stroke="currentColor" stroke-width="1.8">
+<path d="M8 144H242V44H83V144M41 140l7 4-7 4M79 99l4-7 4 7M158 40l8 4-8 4M158 140l8 4-8 4M238 99l4-7 4 7M242 44V7m-4 7 4-7 4 7M242 44h83m-7-4 7 4-7 4"/>
+<path stroke-width="6" d="M72 55l22-22M231 155l22-22"/>
+<path stroke="var(--accent)" stroke-width="5" d="M71 156l24-24M230 56l24-24"/>
+</g><g fill="currentColor" font-size="13"><text x="6" y="132">Light</text><text x="57" y="23">Mirror</text><text x="256" y="154">Mirror</text><text x="52" y="177">Splitter 1</text><text x="251" y="69">Splitter 2</text><text x="252" y="16">Detector 0</text><text x="291" y="33">Exit 1</text><text x="109" y="83">Vary the delay</text><text x="109" y="101">in one arm.</text></g></svg>
+<figcaption>Start at the lower left. Trace both ways to splitter 2. Each can feed either detector. The two solid mirrors only steer the light. The delay is small enough that arrival time doesn’t reveal the route.</figcaption>
+</figure>
 <h2>Trace one contribution through both splitters</h2>
 <p>The first splitter sends amplitude 1/√2 along each arm in our choice of phase convention. From one arm to a particular detector the second splitter contributes another factor of magnitude 1/√2. Multiply along the route to get ½. The other route has the same magnitude. We chose the path lengths and output labels so both signs agree at 0.</p>
 <p>Why give one contribution a minus at 1? Think what would happen if both outputs used exactly the same sum. With equal incoming arms, each output would have probability one. With opposite arms, both would have zero. A lossless splitter must preserve the total for either input. The difference at the other port makes it work.</p>
 <div class="example"><p>At detector 0 the two routes contribute ½ + ½ = 1. At detector 1 they contribute ½ − ½ = 0. Square the sums to get probabilities 1 and 0.</p></div>
 <h2>Delay one path by half a cycle</h2>
-<p>Its contribution changes sign at both outputs. Now the terms cancel at 0 and reinforce at 1. Changing one path’s timing changed the <strong>relative phase</strong>. This addition and cancellation of amplitudes is <strong>interference</strong>.</p>
+<p>Imagine a clock hand advancing one full turn per wave cycle. Half a cycle points it in the opposite direction. That reverses the sign of this arm’s contribution at both outputs. Now the terms cancel at 0 and reinforce at 1. Changing one path’s timing changed the <strong>relative phase</strong>. This addition and cancellation of amplitudes is <strong>interference</strong>.</p>
 <h2>Try a quarter cycle</h2>
 <p>Draw a rightward arrow of length ½. Turn the second arrow a quarter turn so it points up. Put them tip to tail. Physicists write an upward unit arrow as i. Here the sum is (1 + i)/2. At the other output the second arrow points down. The two results are mirror images, so the outputs must be equally likely. To check the arithmetic, use the horizontal and vertical distances as sides of a right triangle.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Recombine two routes</h2>
+<p>Python writes the upward unit arrow as <code>1j</code>. <code>abs</code> returns an arrow’s length. Try changing the second arrow before reading the result.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def click(a, b):
+    return abs(a + b) ** 2
+
+print(round(click(0.5, 0.5j), 2))</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which operation models recombination?</legend>
+<label><input type="radio" name="reason" value="0"><span>The rounding step</span></label>
+<label><input type="radio" name="reason" value="1"><span>The addition inside <code>abs</code></span></label>
+<label><input type="radio" name="reason" value="2"><span>Squaring each route separately</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Which operation models recombination?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.5</samp>. The sum has components 0.5 and 0.5. Squaring its length gives 0.25 + 0.25. Substitute −0.5 for the second arrow to make this port dark.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Delay one route by a quarter cycle. Picture its contribution as a half-length arrow pointing up and the other as a half-length arrow pointing right. What is the squared length of their sum?</p>
 <details><summary>Check your answer</summary><p>The real and imaginary parts of (1 + i)/2 are the two sides. The right triangle gives ½² + ½² = ½. That is the chance of a click at detector 0. This setting gives a fair split even with perfectly coherent paths.</p></details>
 </div>
 
-<details><summary>If the final mirror is removed and each path goes directly to its own detector, can the delay still switch all the clicks?</summary><p>No. Each detector now receives one contribution. Changing its sign leaves its squared magnitude unchanged. The paths must recombine for this delay to change the counts.</p></details>
+<details><summary>If the second splitter is removed and each path goes directly to its own detector, can the delay still switch all the clicks?</summary><p>No. Each detector now receives one contribution. Changing its sign leaves its squared magnitude unchanged. The paths must recombine for this delay to change the counts.</p></details>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="waves.html">← Lesson 09</a>
 <a rel="next" href="measurement.html">Lesson 11 →</a>

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>What comes back from a quantum computer? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,13 @@
 <article>
 <p class="meta">Unit 2 · From quantum mechanics to computing / Lesson 14 of 79</p>
 <h1>What comes back from a quantum computer?</h1>
-<p class="intro">Run a circuit on two qubits and the screen shows 01. To learn how often 01 appears, you have to prepare the qubits again and repeat the whole experiment.</p>
+<p class="intro">A screen shows 01 after a two-qubit calculation. The question you were asked was “How often do the two outputs disagree?” Can you press refresh to get your next observation?</p>
 <div class="reading">
+<p>Refreshing a saved result would give you the same 01. You need another run. Imagine two lamps and a camera taking one picture at the end of each run.</p>
+<figure class="sketch">
+<ol class="route"><li><strong>Prepare</strong>Reset both qubits to the same starting state.</li><li><strong>Run</strong>Apply the same sequence of gates.</li><li><strong>Record</strong>Write one pair of bits on a new line.</li></ol>
+<figcaption>Circle pairs with exactly one lamp on. Both 01 and 10 count. Keep the order on the page so you can ask other questions of the same data later.</figcaption>
+</figure>
 <h2>Where are the other answers?</h2>
 <p>A pure state has amplitudes for 00, 01, 10 and 11. Each run gives one string. To reveal a sign difference, change the circuit before reading, as the second Hadamard did.</p>
 <p>A classical computer can count the results and choose the next circuit setting. That back-and-forth makes a model <strong>hybrid</strong>. Include both computers’ work when comparing speed.</p>
@@ -25,12 +32,43 @@
 <p>A simulator storing every amplitude needs 1,024 numbers for ten qubits. At 16 bytes each that’s 16 KiB. Eleven qubits need 32 KiB, yet one readout gains only one bit. Some states have much shorter descriptions, so this storage cost alone says little about who solves a task faster.</p>
 <h2>Check the storage estimate</h2>
 <p>Every additional wire can end in either 0 or 1 beside each old label. That doubles the list. Ten doublings from one give 2¹⁰ = 1,024. A common simulator stores two eight-byte coordinates per amplitude. Divide 16,384 bytes by 1,024 bytes per kibibyte to get 16 KiB. If every wire is independently prepared in the same known state, storing that one recipe and the wire count can suffice.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Count disagreements in a saved log</h2>
+<p>Quotes preserve leading zeros. <code>!=</code> means “differs from”. Each loop iteration takes one two-character string. Trace which iterations add to the counter.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">shots = ["01", "11", "10", "11"]
+count = 0
+for pair in shots:
+    if pair[0] != pair[1]:
+        count += 1
+print(count)</code></pre>
+<form data-reason="2" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What does <code>count += 1</code> do?</legend>
+<label><input type="radio" name="reason" value="0"><span>Counts every 1 in the log</span></label>
+<label><input type="radio" name="reason" value="1"><span>Adds the right digit to the left</span></label>
+<label><input type="radio" name="reason" value="2"><span>Adds one for this disagreeing pair</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What does <code>count += 1</code> do?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>2</samp>. Only 01 and 10 pass the test. <code>count += 1</code> is shorthand for replacing count with count plus one. Divide by <code>len(shots)</code> to estimate the disagreement rate.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>A circuit gives 00 or 11 with equal probability. Which statistic would you estimate to test whether the two output bits agree?</p>
 <details><summary>Check your answer</summary><p>Count how many shots give equal bits and divide by the total shots. The ideal value is one. The fraction of 1s on either wire is ½ and would also occur for independent fair bits.</p></details>
 </div>
 
 <details><summary>A proposal encodes 1,024 values into ten qubits and promises to print all the values after one measurement. What step is missing?</summary><p>One computational measurement supplies a single ten-bit label. Recovering amplitudes would require additional preparations, measurement settings and inference. A more useful goal may be estimating one summary of the data. The next unit develops the arithmetic for doing that.</p></details>
+<div class="challenge">
+<h2>Find a measurement in the wrong place</h2>
+<p>A colleague inserts a readout between two Hadamards and says it only logs progress. Start with 0. Predict the final zero fraction with and without the log. Then design a test that would catch a simulator that accidentally replaces amplitudes with probabilities.</p>
+<details><summary>Compare your solution</summary>
+<p>With no log the two contributions to 1 cancel, so every final reading is 0. With a middle Z measurement each of its outcomes gives a fair split through the next H. Forgetting the log still gives ½. Start from 1 too. A correct unmeasured pair of gates must restore that input as well. Ask for the intermediate signed entries in a simulator to locate the first lost sign.</p>
+</details>
+</div>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="qubits.html">← Lesson 13</a>
 <a rel="next" href="01.html">Lesson 15 →</a>

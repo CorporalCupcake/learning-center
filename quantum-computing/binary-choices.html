@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How do you turn an investment rule into bits? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,10 +15,15 @@
 <article>
 <p class="meta">Unit 10 · Finance on quantum hardware / Lesson 68 of 79</p>
 <h1>How do you turn an investment rule into bits?</h1>
-<p class="intro">You may buy A, B or neither. A earns 3 and B earns 2. Buying both breaks the rule. How can a machine that prefers smaller numbers choose A?</p>
+<p class="intro">There are two purchase tickets. A earns 3 and B earns 2. You can take one or leave both. A machine picks the row with the smallest number. How do you make it choose A?</p>
 <div class="reading">
+<p>Imagine turning the profit column upside down. Earnings of 3 become a cost of −3. That makes A cheaper than B. But the machine can still mark both tickets and claim −5. We need to make that one row unattractive.</p>
+<figure class="sketch">
+<ol class="route"><li><strong>Neither</strong>0 stays 0.</li><li><strong>Choose A</strong>3 becomes −3.</li><li><strong>Choose both</strong>−5 needs a charge for breaking the rule.</li></ol>
+<figcaption>A charge of 2 would only bring the forbidden row up to a tie at −3. Try 6 first. Then we’ll find how small the charge can be.</figcaption>
+</figure>
 <h2>Score the four choices</h2>
-<p>Give each purchase a bit, x for A and y for B. Make earnings negative. Add 6 only when both bits equal 1.</p>
+<p>Give each purchase a bit, x for A and y for B. We minimise the score, so make earnings negative. Add 6 only when both bits equal 1.</p>
 <table><thead><tr><th>Bits</th><th>Purchase</th><th>Energy</th></tr></thead><tbody>
 <tr><td>00</td><td>Neither</td><td>0</td></tr>
 <tr><td>10</td><td>A</td><td>−3</td></tr>
@@ -36,6 +43,29 @@
 <p>A mixed-integer programming (MIP) solver can maximise 3x + 2y with x + y ≤ 1 directly. Compare that with classical searches, including on graphics processing units (GPUs).</p>
 <p><strong>Simulated annealing</strong> accepts some worse moves early and becomes pickier. <strong>Tensor networks</strong> connect small arrays to represent larger calculations. Cost depends on the connections and information retained. A classical method borrowing quantum ideas is <strong>quantum-inspired</strong>. Its gains can come entirely from software.</p>
 </div>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Find a penalty that actually works</h2>
+<p>Examine the best score a forbidden purchase could obtain. <code>range(7)</code> tries integer penalties from zero to six. <code>break</code> exits the loop immediately.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">for penalty in range(7):
+    forbidden = -5 + penalty
+    if forbidden &gt; -3:
+        break
+print(penalty)</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why use a strict greater-than test?</legend>
+<label><input type="radio" name="reason" value="0"><span>The most expensive valid purchase must win.</span></label>
+<label><input type="radio" name="reason" value="1"><span>A tie would let an invalid purchase share the minimum.</span></label>
+<label><input type="radio" name="reason" value="2"><span>The penalty has to exceed every reward.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why use a strict greater-than test?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>3</samp>. At 2 the pair still ties A. The first integer that makes the invalid pair strictly worse is 3. The derivation applies to these rewards. Changing B’s value changes the bound.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Replace 6xy with xy. Which answer now has the lowest energy?</p>
 <details><summary>Check your answer</summary><p>11 scores −4 and beats the valid answer 10 at −3. The weak penalty rewards breaking the rule. Tune penalties on small cases with known answers and check feasibility independently.</p></details>

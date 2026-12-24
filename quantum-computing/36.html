@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Will two runs send the same payment to review? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,13 +15,21 @@
 <article>
 <p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 56 of 79</p>
 <h1>Will two runs send the same payment to review?</h1>
-<p class="intro">A score of 0.49 clears a payment. A score of 0.51 sends it to review. In the lab two test cases sit exactly at 0.5. Can repeating the same calculation change the decision?</p>
+<p class="intro">A payment goes to review when its estimated score is above 0.5. Yesterday it scored 0.49. Today the same payment scores 0.51 with the same model. Could the new decision come entirely from repeating the measurement?</p>
 <div class="reading">
+<p>Imagine that each shot is equally likely to give 0 or 1. The reported score is the fraction of ones. Freeze the input and model and change just one recorded bit in a batch of 32.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Ones</th><th scope="col">Reported fraction</th><th scope="col">Decision</th></tr></thead>
+<tbody><tr><th scope="row">16</th><td>16/32 = 0.500</td><td>Clear</td></tr>
+<tr><th scope="row">17</th><td>17/32 ≈ 0.531</td><td>Review</td></tr>
+</tbody></table>
+<figcaption>The rule says strictly above, so a tie clears. The lab builds a small problem with two exact ties to test how well the decision repeats.</figcaption>
+</figure>
 <h2>Fit once</h2>
 <p>The lab spaces 24 inputs evenly around a circle, x = 2πj/24 for j from 0 to 23. The label is 1 when cos(x + π/4) is negative and 0 otherwise. Exact zeros get label 0.</p>
 <p>Train on even indices, test on odd ones. The lab tries the same 24 angles as weights w. It chooses the lowest mean squared error for sin²((x + w)/2), breaking ties by the smallest index. Freeze that weight.</p>
 <h2>Change only the sampling</h2>
-<ol><li>Compare the exact circuit with the training fraction of positives and the classical formula [1 − cos(x + w)]/2.</li><li>Set exponent 5. That’s 32 shots × 12 test points = 384 shots per seed. Repeat at 7 and 9 for 128 and 512 shots per point. Use seeds 1–5 each time.</li><li>Record losses, errors, costs and ranges across seeds. Assign class 1 only above ½. Watch indices 3 and 15.</li></ol>
+<ol><li>Compare the exact circuit with the training fraction of positives and the classical formula [1 − cos(x + w)]/2.</li><li>Set exponent 5. That’s 32 shots × 12 test points = 384 shots per seed. Repeat at 7 and 9 for 128 and 512 shots per point. Use seeds 1–5 each time. A seed chooses a reproducible sequence of simulated random draws, so two people using the same setting and seed can compare results exactly.</li><li>Record losses, errors, costs and ranges across seeds. Assign class 1 only above ½. Watch indices 3 and 15.</li></ol>
 <h2>Check one boundary by hand</h2>
 <p>At j = 3, x = π/4. With the fitted w = π/4 the angle sum is π/2. The cosine is zero, the label is zero and the exact score is ½. The direct classical formula agrees because sin²(u/2) = (1 − cos u)/2. The code treats values within a tiny rounding tolerance of the boundary as ties.</p>
 <p>At 32 shots with seed 1, that point gives 18 ones, or 0.5625. It is flagged. Index 15 gives 14/32 = 0.4375 and stays clear. The overall sampled test loss is 0.0656 with one error. The exact loss is 0.0640 with zero errors. The training fit used 24 × 12 = 288 exact example evaluations, separate from these test shots.</p>
@@ -29,6 +39,28 @@
 <p>Include the split, frozen weight, tie rule, both exact predictors and the training-prevalence baseline. For each seed record shot count, mean squared error, classification errors and both boundary estimates. Compare your ranges to the local simulation below.</p>
 <table><thead><tr><th>Shots per point</th><th>Shots per seed</th><th>Loss range</th><th>Errors of 12</th></tr></thead><tbody><tr><td>32</td><td>384</td><td>0.0656–0.0884</td><td>1–2</td></tr><tr><td>128</td><td>1,536</td><td>0.0650–0.0783</td><td>0–2</td></tr><tr><td>512</td><td>6,144</td><td>0.0565–0.0654</td><td>0–1</td></tr></tbody></table>
 <p>At a true score of ½, shrinking the spread keeps estimates near the cutoff. Either side remains possible. Five seeds describe these runs only. The even/odd split tests interpolation around a known curve and cannot establish performance on future payments.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Test a decision boundary</h2>
+<p>The function returns a label for each batch. Read the strict comparison carefully. Two calls with different counts may represent the same underlying score.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def flag(ones, shots):
+    return ones/shots &gt; 0.5
+
+print(flag(16, 32) != flag(17, 32))</code></pre>
+<form data-reason="2" data-kind="text" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What changes if <code>&gt;</code> becomes <code>&gt;=</code>?</legend>
+<label><input type="radio" name="reason" value="0"><span>Both cases clear.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Only the 17-count case changes.</span></label>
+<label><input type="radio" name="reason" value="2"><span>Both cases are flagged and the comparison prints False.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What changes if <code>&gt;</code> becomes <code>&gt;=</code>?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>True</samp>. The first score is exactly 0.5. The second exceeds it. The printed value reports disagreement between two decisions. It says nothing about whether either decision was correct.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>The exact and classical test losses match. In a sampled run two boundary decisions flip. Which result should the reviewer attribute to the model, and which to estimation?</p>
 <details><summary>Check your answer</summary><p>The exact equivalence comes from the two formulas representing the same score. The unstable decisions come from sampling a probability of exactly 0.5. A production design would have to specify how to handle uncertain scores near its threshold.</p></details>

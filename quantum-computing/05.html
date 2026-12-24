@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Which sign changes the answer? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,10 +15,19 @@
 <article>
 <p class="meta">Unit 3 · Mathematics of a qubit / Lesson 20 of 79</p>
 <h1>Which sign changes the answer?</h1>
-<p class="intro">Prepare (|0⟩ + |1⟩)/√2 and apply H. You get 0. Repeat with a minus between the terms. Now you get 1. Without H, both split evenly.</p>
+<p class="intro">Two preparations both give 50 zeros in a typical 100 readings. Put a Hadamard gate just before the detector. Now one gives only zeros and the other gives only ones. How could the gate tell them apart?</p>
 <div class="reading">
+<p>Draw the two arrows for each preparation. Give both arrows length 1/√2. Keep the first pointing right and turn the second halfway round. An immediate reading misses the change because each length stayed the same.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Arrows</th><th scope="col">At the sum output</th><th scope="col">At the difference output</th></tr></thead>
+<tbody><tr><th scope="row">→ and →</th><td>Reinforce</td><td>Cancel</td></tr>
+<tr><th scope="row">→ and ←</th><td>Cancel</td><td>Reinforce</td></tr>
+<tr><th scope="row">← and ←</th><td>Reinforce</td><td>Cancel</td></tr>
+</tbody></table>
+<figcaption>The Hadamard uses the sum for 0 and the difference for 1. Compare rows one and three to see what happens when you reverse both arrows.</figcaption>
+</figure>
 <h2>Turn just one amplitude</h2>
-<p>Start with the plus state |+⟩. Turn the second amplitude before H. With no turn the contributions at 0 add. A quarter turn gives probability ½. Half a turn produces |−⟩ and the contributions cancel.</p>
+<p>Write the first pair as the sum of the 0 and 1 states divided by √2. Reversing only the second arrow gives their difference divided by √2. Start with the plus state |+⟩. Turn the second amplitude before H. With no turn the contributions at 0 add. A quarter turn gives probability ½. Half a turn produces |−⟩ and the contributions cancel.</p>
 <p>That difference in angle is <strong>relative phase</strong>. A turn φ multiplies the second amplitude by exp(iφ) = cos φ + i sin φ. After H the amplitude at 0 is [1 + exp(iφ)]/2, giving P(0) = (1 + cos φ)/2.</p>
 <h2>Recover the cosine from the arrows</h2>
 <p>The amplitude at 0 has horizontal part (1 + cos φ)/2 and vertical part (sin φ)/2, where we divide the sine value by two. Its squared length is [(1 + cos φ)² + sin² φ]/4. Expand the square and use cos² φ + sin² φ = 1. What remains is (2 + 2 cos φ)/4. Output 1 uses a minus in the sum, giving the complementary probability.</p>
@@ -25,6 +36,30 @@
 <p>Every output arrow turns equally. Lengths stay fixed, so this <strong>global phase</strong> changes no probabilities. If you measure 0/1 before H and discard the result, even the relative phase stops affecting the final counts.</p>
 <h2>Why can no final gate reveal a common turn?</h2>
 <p>For any linear gate U, applying it to c|ψ⟩ gives cU|ψ⟩. If c has length one, it rotates every final amplitude equally, even after many gates. But turning only one branch of a larger experiment creates a relative angle between that branch and the others. Always check which amplitudes share the factor.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Decide which sign matters</h2>
+<p>Use a function that returns the chance of zero after H. Compare reversing both arrows to reversing just one.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def zero(a, b):
+    return abs(a + b)**2 / 2
+
+from math import sqrt
+a = 1 / sqrt(2)
+print(round(zero(-a, -a) - zero(a, a), 2))</code></pre>
+<form data-reason="2" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What would <code>zero(a, -a)</code> do?</legend>
+<label><input type="radio" name="reason" value="0"><span>Turn both arrows together</span></label>
+<label><input type="radio" name="reason" value="1"><span>Give equal output chances</span></label>
+<label><input type="radio" name="reason" value="2"><span>Cancel the contributions to output 0</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What would <code>zero(a, -a)</code> do?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.0</samp>. Both calls inside print give a probability of one up to rounding, so their difference is zero. Reversing only b instead changes the probability itself from one to zero.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Start in <code>|+⟩</code>. First multiply the whole state by <code>−1</code>, then apply H and read out. Which bit appears?</p>
 <details><summary>Check your answer</summary><p>The state is <code>−|+⟩</code> before H and <code>−|0⟩</code> afterward, so 0 is certain. Both components changed sign together and their relative sign stayed positive.</p></details>

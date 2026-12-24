@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Which bank pilot fits the available controls? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,17 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 67 of 79</p>
 <h1>Which bank pilot fits the available controls?</h1>
-<p class="intro">Three teams want time on the same processor. One has mutually exclusive collateral choices. One wants to distinguish a high-value request from two lower-value ones. One wants to price an option using a circuit. What should the first experiment be?</p>
+<p class="intro">You have one slot on the processor. One desk wants to test three conflicting requests. A second wants to pay more for selecting B. A third wants an option price. Which could you learn the most from in a first experiment?</p>
 <div class="reading">
+<p>Ask each desk what one successful run would return and how it could check the answer. The three desks need different evidence even though all three might receive strings of bits.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Request</th><th scope="col">What has to be checked</th></tr></thead>
+<tbody><tr><th scope="row">Conflicts</th><td>Does a string obey the rules and select enough requests?</td></tr>
+<tr><th scope="row">Different rewards</th><td>Can the controls represent the extra value of B?</td></tr>
+<tr><th scope="row">Price</th><td>Can repeated measurements recover a known value within tolerance?</td></tr>
+</tbody></table>
+<figcaption>Begin with the request whose complete answer fits on a sheet of paper. Then change the reward alone and see which part of the hardware description matters.</figcaption>
+</figure>
 <h2>Start with the decision we can check exactly</h2>
 <p>Give every request one point. Let A and B clash and B and C clash. We already know 101 is the best feasible answer. Arrange the atoms, simulate the sweep, count how often the answer is legal and compare with the exact eight-row table. This makes a useful analog <strong>mapping test</strong>. A three-request problem is too small to establish a computing advantage.</p>
 <p>Now imagine a desk that has to raise at least 100 in cash, with 60 available from A, 90 from B and 30 from C. The same 101 raises only 90. In fact no legal combination reaches 100. An excellent hit rate on the conflict problem would mask an infeasible funding request. Write down every real constraint before deciding which part to send to the processor.</p>
@@ -29,9 +40,47 @@
 <p>To decide whether a larger pilot is worth pursuing, vary the graph, include cases with no feasible solution and compare the same quality target at the same deadline. Keep the total time for mapping, waiting, sampling and checking. Report each backend and whether its results came from hardware or simulation.</p>
 </div>
 
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Test feasibility before buying machine time</h2>
+<p>For this check, list all legal choices under the conflicts. Each tuple is a selection in A, B, C order. Compare the largest possible cash amount with the target.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">legal = [(0,0,0), (1,0,0), (0,1,0), (0,0,1), (1,0,1)]
+def cash(bits):
+    a, b, c = bits
+    return 60*a + 90*b + 30*c
+
+print(max(cash(row) for row in legal) &gt;= 100)</code></pre>
+<form data-reason="1" data-kind="text" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What does this result establish?</legend>
+<label><input type="radio" name="reason" value="0"><span>The hardware needs more shots.</span></label>
+<label><input type="radio" name="reason" value="1"><span>No listed legal choice raises 100.</span></label>
+<label><input type="radio" name="reason" value="2"><span>The pulse failed to reach the optimum.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What does this result establish?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>False</samp>. The best amount is 90, from B or from A with C. This rules out the target because the list covers every legal set. The same conclusion would be unsafe if the list contained only a few observed samples.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>A vendor offers access to a mixed gate-and-pulse emulator today and a hardware upgrade later. Which results can you legitimately report now?</p>
 <details><summary>Check your answer</summary><p>You can report correctness on the tested examples, sensitivity to assumed errors and estimated resource requirements. Keep emulator timing attached to the machine running the emulator. To claim performance in Dhahran, rerun the same tasks on the named device and record its actual channels, samples, quality and elapsed time.</p></details>
+<div class="challenge">
+<h2>Compare a pulse and a circuit fairly</h2>
+<p>Save the <a download href="quantum_lab.py">Python simulator</a> and your test file together. Run <code>python3 quantum_lab.py</code> first to check the reference results.</p>
+<p>Use <code>analog</code> and <code>digital</code>. Measure how often each gives 101 and how often it gives an illegal pair. Explain why the two default runs do not rank the hardware. Change the spacing from 5 to 10 while keeping time fixed. Finally double the number of numerical time steps. Which change alters the physical model?</p>
+<details><summary>Compare your solution</summary>
+<p>Add probabilities for 011, 110 and 111. At the defaults the sweep gives about 56.33% target and 0.32% illegal. The gate layer gives about 31.57% target and 22.81% illegal. The pulse includes a residual outer interaction. The gate model omits it, and the schedules have different parameters and costs. Distance changes the energy model. More numerical steps test approximation error. Compare converged simulations, then account for compilation, calibration, queue time and shot budget before making a hardware claim.</p>
+<pre tabindex="0" aria-label="Python solution"><code>from quantum_lab import analog, digital, probabilities
+
+for state in [analog(), digital(), analog(10),
+              analog(10, steps=1600)]:
+    p = probabilities(state)
+    print(p[5], p[3] + p[6] + p[7])</code></pre>
+</details>
+</div>
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://docs.pasqal.com/qpu-emulators/qpus/">Pasqal · FRESNEL_SA1 device card and Orion specifications</a></li>
 <li><a href="https://www.aramco.com/en/news-media/news/2024/aramco-signs-agreement-with-pasqal-to-deploy-first-quantum-computer-in-the-kingdom-of-saudi-arabia">Aramco · Original deployment and upgrade plan, 20 May 2024</a></li>

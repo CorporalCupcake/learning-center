@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Which way should the angle move? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,10 +15,15 @@
 <article>
 <p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 51 of 79</p>
 <h1>Which way should the angle move?</h1>
-<p class="intro">At θ = π/3 the classifier predicts p = sin²(θ/2) = ¼. The label is zero. Would a small increase in θ help?</p>
+<p class="intro">Your classifier gives a score of ¼ for an example labelled 0. You can nudge its dial either way. How do you know which direction will reduce the mistake?</p>
 <div class="reading">
+<p>The dial currently sits at θ = π/3. The chance of a 1 is the squared sine of half that angle. Half is π/6, whose sine is ½. We’ll probe the response on either side without committing to either change.</p>
+<figure class="sketch">
+<ol class="route"><li><strong>Back probe</strong>Start at π/3 and subtract π/2.</li><li><strong>Centre</strong>Keep π/3 as the setting we’ll update.</li><li><strong>Forward probe</strong>Start at π/3 and add π/2.</li></ol>
+<figcaption>Each probe starts from the same saved centre. A quarter turn is the distance to probe. The later training step can be much smaller.</figcaption>
+</figure>
 <h2>Compare two quarter turns</h2>
-<p>Shift θ forward by π/2 and the score becomes (2 + √3)/4. Shift it back by π/2 from the original and you get (2 − √3)/4. Half their difference is √3/4. The positive slope means increasing θ makes this prediction worse.</p>
+<p>Write p for the chance of reading 1. Shift θ forward by π/2. The new angle is 5π/6. Using sin²(u/2) = (1 − cos u)/2 and cos(5π/6) = −√3/2, the score becomes (2 + √3)/4. Shift it back by π/2 from the original and you get (2 − √3)/4. Half their difference is √3/4. The positive slope means increasing θ makes this prediction worse.</p>
 <p>This <strong>parameter-shift rule</strong> gives f′(θ) = [f(θ + π/2) − f(θ − π/2)]/2. It’s exact for expectations of the form a + b cos θ + c sin θ, as when θ occurs once in exp(−iθP/2) with P² = I and P Hermitian.</p>
 <h2>Read the slope as a prediction</h2>
 <p>A change of +0.01 radians should raise the probability by roughly 0.01 × 0.433 = 0.00433 near this point. That local change per radian is the <strong>derivative</strong>. For several weights, collect one such slope per weight into a gradient. Holding the other weights still tells you which movement caused each change.</p>
@@ -26,6 +33,32 @@
 <h2>Take one training step</h2>
 <p>The loss slope is about 0.2165. Choose a step multiplier of 0.1 for illustration and subtract 0.1 × 0.2165 from θ. The new angle is about 1.0255 radians and the probability falls to roughly 0.241. Its square is about 0.058, down from 0.0625. The multiplier is a tuning choice. Larger jumps can miss a minimum.</p>
 <p>For a label of one the same score derivative would multiply a negative miss. That reverses the direction of the update. Applying the two-shift rule directly to the squared loss can fail because squaring introduces extra frequencies.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Estimate a derivative from two circuits</h2>
+<p>Pass the score function itself into <code>slope</code> so that it can evaluate two settings. Work out which setting gets subtracted.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import pi, sin
+def score(x):
+    return sin(x/2)**2
+
+def slope(f, x):
+    return (f(x+pi/2) - f(x-pi/2))/2
+
+print(round(slope(score, pi/3), 3))</code></pre>
+<form data-reason="0" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why pass <code>score</code> without parentheses?</legend>
+<label><input type="radio" name="reason" value="0"><span>The function needs to call it at two new angles.</span></label>
+<label><input type="radio" name="reason" value="1"><span>It is already a measured number.</span></label>
+<label><input type="radio" name="reason" value="2"><span>This disables the second evaluation.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why pass <code>score</code> without parentheses?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.433</samp>. The two values are about 0.933 and 0.067. Halving the difference gives the local rate of change. Passing an already evaluated number would leave nothing callable. The shift identity depends on the rotation used here.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>A weight appears in three rotations, each satisfying the two-shift rule. How many shifted settings are required for this derivative using the method above?</p>
 <details><summary>Check your answer</summary><p>There are six shifted settings, two for each occurrence. While shifting one, keep the other occurrences fixed. Any forward evaluation or shot repetition is additional.</p></details>

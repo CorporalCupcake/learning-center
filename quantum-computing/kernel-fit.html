@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How can a bank turn similarity counts into a prediction? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,16 @@
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 49 of 79</p>
 <h1>How can a bank turn similarity counts into a prediction?</h1>
-<p class="intro">Two fictional days had utilization of 0% and 100%. The first needed no extra funding. The second needed a manual funding review. Give those outcomes scores −1 and +1. A third day at two thirds utilization is waiting for a prediction.</p>
+<p class="intro">A fictional treasury desk reviewed funding on a day it used its full buffer. On a day it used none, it needed no review. Today it has used two thirds. How can we turn two comparisons with the past into one decision?</p>
 <div class="reading">
+<p>Put the two reference days at opposite ends of a half circle. Let u be the fraction used, so today’s point sits two thirds of the way around. Use the chance of returning to zero from the previous experiment as the similarity score.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Reference day</th><th scope="col">Angle</th><th scope="col">Vote</th></tr></thead>
+<tbody><tr><th scope="row">0% used</th><td>0</td><td>−1 for no review</td></tr>
+<tr><th scope="row">100% used</th><td>π</td><td>+1 for review</td></tr>
+</tbody></table>
+<figcaption>The votes are labels we chose. The similarities tell us how much of each vote to keep. We chose a positive total as the trigger. A score of ½ by itself says nothing about how often days like this need review.</figcaption>
+</figure>
 <h2>Turn the new day into a row</h2>
 <p>Use x = πu. Compare x = 2π/3 first with zero and then with π. The zero-return chances are cos²(π/3) = ¼ and cos²(−π/6) = ¾. A similarity-weighted score using the two labels is −¼ + ¾ = ½. A rule that flags positive scores therefore sends this case to review.</p>
 <h2>Fit the weights instead of guessing them</h2>
@@ -24,6 +34,29 @@
 <h2>Make a fair test</h2>
 <p>For a general kernel ridge fit, solve (K + λI)w = y with a positive penalty and use the test-to-training similarity row to score new cases. Choose λ and any threshold on a validation period. Keep a later period untouched. Compare with the direct cosine formula, a utilization threshold and a conventional model using the same information.</p>
 <p>Here K(x,π) − K(x,0) = −cos x. The sign is positive exactly above 50% utilization on our chosen interval. A simple threshold duplicates the decision at zero cutoff. Two invented examples establish the arithmetic and give no estimate of performance on future funding days.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Combine the votes</h2>
+<p>The two training cases are perfectly distinguishable in this example. That makes the fitted weights particularly simple. Use them on the new similarity row.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def score(row, penalty):
+    weights = [-1/(1+penalty), 1/(1+penalty)]
+    return sum(w*k for w, k in zip(weights, row))
+
+print(score([0.25, 0.75], 1))</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What happens if the penalty becomes zero?</legend>
+<label><input type="radio" name="reason" value="0"><span>The class changes sign.</span></label>
+<label><input type="radio" name="reason" value="1"><span>The score doubles and remains positive.</span></label>
+<label><input type="radio" name="reason" value="2"><span>Every similarity becomes one.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What happens if the penalty becomes zero?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.25</samp>. The contributions are −0.125 and 0.375. With zero penalty the original votes give 0.5. Dividing weights independently only works here because the training similarity matrix is the identity.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>At one third utilization, what are the two similarities and the score with λ = 1?</p>
 <details><summary>Check your answer</summary><p>They are ¾ and ¼. The score is −(½)(¾) + (½)(¼) = −¼. The zero-cutoff rule leaves this example unflagged.</p></details>

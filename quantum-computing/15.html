@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How can a repeating pattern make half the outputs disappear? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,20 +15,60 @@
 <article>
 <p class="meta">Unit 5 · Algorithms and physical simulation / Lesson 31 of 79</p>
 <h1>How can a repeating pattern make half the outputs disappear?</h1>
-<p class="intro">Use four labels, 0 to 3. Give 0 and 2 equal amplitudes. At each output, let the 0 contribution point right. Let the 2 contribution alternate right, left, right, left.</p>
+<p class="intro">Imagine four places around a clock marked 0, 1, 2 and 3. Put an equal positive amplitude at every other place, starting at 0. Can you recognise the spacing by seeing which outputs stay dark?</p>
 <div class="reading">
+<p>Build four output slots. Give each slot one arrow from input 0 and one from input 2. Let the first stay fixed. Turn the other half a turn between slots. We’ll derive that turn from the input label below.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Output slot</th><th scope="col">From 0 and from 2</th><th scope="col">Result</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>→  →</td><td>Add</td></tr>
+<tr><th scope="row">1</th><td>→  ←</td><td>Cancel</td></tr>
+<tr><th scope="row">2</th><td>→  →</td><td>Add</td></tr>
+<tr><th scope="row">3</th><td>→  ←</td><td>Cancel</td></tr>
+</tbody></table>
+<figcaption>Look down the middle column. Two half turns return the second arrow to its starting direction. The dark slots come from cancellation, even though each input feeds every slot.</figcaption>
+</figure>
 <h2>Read the label on the wires</h2>
 <p>The right bit counts ones and the next counts twos. Thus 00, 01, 10 and 11 stand for 0, 1, 2 and 3. With three wires the leftmost is worth four, so 101 stands for 4 + 0 + 1 = 5. The integer is shorthand for one basis string. Its size says nothing about how likely that string is.</p>
 <h2>Which labels survive?</h2>
-<p>Each contribution has length 1/√8. At 0 and 2 they add to 1/√2, giving probability ½ each. At 1 and 3 they cancel.</p>
+<p>Each incoming arrow has length 1/√2. Divide its probability equally among four slots, so each contribution alone has squared length ⅛ and length 1/√8. At 0 and 2 they add to 1/√2, giving probability ½ each. At 1 and 3 they cancel.</p>
 <h2>Build the four-output calculation</h2>
-<p>Write 0 as 00 and 2 as 10. H on the left wire of 00 prepares (|00⟩ + |10⟩)/√2. The transform sends a single label evenly across four outputs, so each outgoing amplitude from a unit input has length 1/√4 = ½. Multiply by the incoming 1/√2 to explain the 1/√8 above.</p>
+<p>Write 0 as 00 and 2 as 10. H on the left wire of 00 prepares (|00⟩ + |10⟩)/√2. The next operation spreads a single input label evenly across four outputs. For a unit input, four equal squared lengths must add to one. That’s where the factor ½ for each outgoing arrow comes from.</p>
 <div class="example"><p>Ignoring that common scale, the contribution from input 0 is (1,1,1,1). Input 2 adds (1,−1,1,−1). The sum is (2,0,2,0). Its squared lengths divided by eight total one.</p></div>
 <h2>Where did the alternating signs come from?</h2>
 <p>The <strong>quantum Fourier transform</strong> makes input x turn through x full cycles across N output positions. For x = 2 and N = 4 that’s half a turn per step.</p>
 <p>At label k, multiply each input amplitude by exp(2πixk/N)/√N and add. The inverse uses the opposite sign in the exponent. With a power of two labels, Hadamards, controlled phase turns and wire reordering implement the transform. One readout samples one frequency label. Recovering the whole pattern takes more measurements.</p>
 <h2>Why do we need a joint measurement record?</h2>
 <p>Imagine sampling 0 once. That is consistent with our two surviving labels, but a single input 00 would also produce 0 a quarter of the time. In that second model each shot has probability ½ of landing on an even label. Six independent even results have probability (½)⁶ = 1/64 in the second model and certainty in the first. This is evidence about a particular comparison. It still leaves many possible input states.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Compute a four-point transform</h2>
+<p><code>range(n)</code> runs from 0 through n−1. <code>enumerate</code> gives each index and its value. <code>exp</code> from <code>cmath</code> turns a complex arrow.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from cmath import exp, pi
+from math import sqrt
+def output(state, k):
+    n = len(state)
+    total = 0j
+    for x, a in enumerate(state):
+        total += a * exp(2j*pi*x*k/n)
+    return total / sqrt(n)
+
+r = 1 / sqrt(2)
+z = output([r, 0, r, 0], 1)
+print(round(abs(z)**2, 6))</code></pre>
+<form data-reason="0" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What does <code>k</code> select?</legend>
+<label><input type="radio" name="reason" value="0"><span>One output slot to which every input contributes</span></label>
+<label><input type="radio" name="reason" value="1"><span>The number of times to repeat a shot</span></label>
+<label><input type="radio" name="reason" value="2"><span>Which input to delete</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What does <code>k</code> select?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.0</samp>. At slot 1 the two occupied inputs differ by half a turn and cancel up to numerical roundoff. At slot 2 they reinforce. Computing every slot this direct way uses n squared contributions on a laptop.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Take <code>N = 4</code> and input <code>|1⟩</code>. List the phases of the four output amplitudes and predict the measured distribution.</p>
 <details><summary>Check your answer</summary><p>The amplitudes are <code>(1,i,−1,−i)/2</code>. Each outcome has probability ¼. A relative phase pattern by itself can be invisible until a further operation, such as the inverse transform, combines the entries.</p></details>

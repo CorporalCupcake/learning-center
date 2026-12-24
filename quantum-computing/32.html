@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Is the slope small or are the readings noisy? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,16 @@
 <article>
 <p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 52 of 79</p>
 <h1>Is the slope small or are the readings noisy?</h1>
-<p class="intro">Two shifted averages differ by 0.004. Half the difference gives a slope of 0.002. Each average has standard error 0.02. Would you trust the sign?</p>
+<p class="intro">Your two dial probes return 0.502 and 0.498. Half the gap suggests a small positive slope. Would you trust it enough to change the dial?</p>
 <div class="reading">
+<p>Each average has a standard error of 0.02. That’s the typical scale of variation across independent batches at the same setting. Try changing just one estimate by less than that amount.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Batch</th><th scope="col">Forward minus back</th><th scope="col">Half the gap</th></tr></thead>
+<tbody><tr><th scope="row">Original</th><td>0.502 − 0.498</td><td>+0.002</td></tr>
+<tr><th scope="row">Forward falls by 0.01</th><td>0.492 − 0.498</td><td>−0.003</td></tr>
+</tbody></table>
+<figcaption>The second row is a thought experiment. The sign can reverse under a modest counting fluctuation. Now we can quantify that uncertainty.</figcaption>
+</figure>
 <h2>Compare signal and noise</h2>
 <p>Add the two independent variances, then take the square root and halve it. For equal standard errors s, that gives √(s² + s²)/2 = s/√2 ≈ 0.014. That’s seven times the slope. Cutting the error tenfold takes about 100 times as many independent shots.</p>
 <h2>Check the calculation first</h2>
@@ -25,6 +35,31 @@
 <p>For the opening example, reducing 0.014 to roughly 0.002 needs about (0.014/0.002)² = 49 times the shots, and even that leaves uncertainty comparable to the signal. With a fixed budget, test a small circuit exactly and compare several initial angles before committing to more shots.</p>
 <p>If gradients cluster ever closer to zero across random starts as the circuit grows, check how quickly their spread falls. Compare multiple sizes and starts. Try a shallower circuit, a more local score or structured initial settings.</p>
 <p>A slope near zero at a fitted minimum can be desirable. A <strong>barren plateau</strong> concern arises when variation across initial weights collapses as size grows, often exponentially. Plot or tabulate the variance across starts at each size separately from the variation across repeated shots at a fixed start. Those are different sources of variation.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Distinguish counting noise from slope</h2>
+<p>Assume independent probes with equal standard errors. Estimate the size of the slope relative to its typical counting error.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import sqrt
+def ratio(forward, back, se):
+    slope = (forward-back)/2
+    noise = se/sqrt(2)
+    return abs(slope)/noise
+
+print(round(ratio(0.502, 0.498, 0.02), 2))</code></pre>
+<form data-reason="2" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why use <code>abs</code> in the last line?</legend>
+<label><input type="radio" name="reason" value="0"><span>It guarantees the update should be positive.</span></label>
+<label><input type="radio" name="reason" value="1"><span>The two probes must be identical.</span></label>
+<label><input type="radio" name="reason" value="2"><span>This check compares sizes regardless of direction.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why use <code>abs</code> in the last line?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.14</samp>. The slope magnitude is 0.002 and the noise scale is about 0.0141. Swapping probes gives the same ratio. This check alone cannot choose an update direction.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>The exact gradient is 0.002. The sampled standard error is 0.014. Would quadrupling the shots typically make the sign clear?</p>
 <details><summary>Check your answer</summary><p>Four times the shots halves the standard error to about 0.007, still bigger than the signal. An exact small-case check can establish that the estimator is implemented correctly before you spend more shots.</p></details>

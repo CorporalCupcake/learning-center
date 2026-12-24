@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How can a phase turn into three readable bits? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,18 @@
 <article>
 <p class="meta">Unit 5 · Algorithms and physical simulation / Lesson 32 of 79</p>
 <h1>How can a phase turn into three readable bits?</h1>
-<p class="intro">Imagine an operation that advances a state’s phase by ⅜ of a turn each time. Use three control qubits to label eight possibilities. Branch 0 does nothing, branch 1 advances ⅜ and branch 2 advances ¾.</p>
+<p class="intro">Imagine a clock hand that moves forward by an unknown fraction of a turn whenever you press a button. You can’t read the hand directly. Could you recognise its step by lining up several copies of the pattern?</p>
 <div class="reading">
+<p>In our test the hidden step is ⅜ of a turn. Use three control qubits to label eight alternatives, 0 through 7. Alternative k applies the operation k times to a state that only picks up a phase. The untouched alternative gives the others a reference.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Applications</th><th scope="col">Turns gained</th><th scope="col">Direction within one turn</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>0</td><td>0</td></tr>
+<tr><th scope="row">1</th><td>⅜</td><td>⅜</td></tr>
+<tr><th scope="row">2</th><td>6/8</td><td>6/8</td></tr>
+<tr><th scope="row">3</th><td>9/8</td><td>⅛</td></tr>
+</tbody></table>
+<figcaption>Subtract whole turns to read the last column. These are contributions to one calculation. Measuring the labels separately would prevent the comparison.</figcaption>
+</figure>
 <h2>Read the pattern</h2>
 <p>Each step adds ⅜ of a turn. Across eight steps that’s three turns. The inverse Fourier transform recognises that pattern as label 3. The bits are 011. Divide 3 by 8 to recover ⅜. This is <strong>phase estimation</strong>.</p>
 <h2>Check the binary places</h2>
@@ -26,6 +38,32 @@
 <p>With m controls, the reading peaks near 2ᵐφ, wrapping after a full turn. An exact integer gives a definite reading. If the target combines eigenstates, their squared overlaps weight the different phase distributions.</p>
 <h2>Change the phase slightly</h2>
 <p>At φ = 0.40 the nearest grid point is 3/8. Even there the residual turn per step is 0.025. The eight arrows no longer line up exactly, so nearby bins can appear. A fourth control halves the spacing, but direct repetition doubles the longest controlled block. Whether that helps depends on how long the target keeps its phase.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Locate the peak of a phase pattern</h2>
+<p><code>max</code> can compare candidates using a function supplied as <code>key</code>. It returns the winning candidate itself. Here each candidate unwinds a different phase step.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from cmath import exp, pi
+def chance(j):
+    total = 0j
+    for k in range(8):
+        total += exp(2j*pi*k*(3/8 - j/8))
+    return abs(total/8)**2
+
+print(max(range(8), key=chance))</code></pre>
+<form data-reason="0" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why subtract <code>j/8</code>?</legend>
+<label><input type="radio" name="reason" value="0"><span>To test how well a trial step unwinds the pattern</span></label>
+<label><input type="radio" name="reason" value="1"><span>To rescale the number of controls</span></label>
+<label><input type="radio" name="reason" value="2"><span>To remove one measured bit</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why subtract <code>j/8</code>?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>3</samp>. For j equal to 3 every term is one. The loop returns the integer label, so divide by eight for the phase in turns. Change the hidden step to 0.4 and the peak is no longer certain.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>With four control wires the output is 0101. What phase does that label estimate, in turns?</p>
 <details><summary>Check your answer</summary><p>The integer is 5 and the grid has 16 bins, so the estimate is <code>5/16</code> of a turn. With an exact eigenstate and on-grid phase, this result is certain in the ideal circuit.</p></details>

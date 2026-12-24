@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>What can you infer from an upper click? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,10 +15,11 @@
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 03 of 79</p>
 <h1>What can you infer from an upper click?</h1>
-<p class="intro">You see the upper detector flash once. Was the filter horizontal? A 45° filter could have produced the same click. Try many fresh photons with the crystal fixed.</p>
+<p class="intro">I hide the filter dial and offer you three possible settings. Horizontal, vertical or halfway between them. You can see the upper lamp flash. Which setting can you rule out immediately?</p>
 <div class="reading">
+<p>Only vertical. For the remaining two possibilities we need another test. Leave my dial alone and record the next five photons that get through. We’ll keep the crystal fixed so a change of measurement can’t explain the results.</p>
 <h2>Compare three settings</h2>
-<p>The crystal sends horizontal light up and vertical light down. Write the horizontal state as |H⟩, vertical as |V⟩ and diagonal as |D⟩. The brackets |…⟩ mark a state vector, called a <strong>ket</strong>.</p>
+<p>The crystal sends horizontal light up and vertical light down. Write the horizontal state as |H⟩, vertical as |V⟩ and diagonal as |D⟩. Read |H⟩ aloud as “ket H.” The marks around H tell us that we mean the whole state prepared by the filter. Such a state vector is called a <strong>ket</strong>.</p>
 <table><thead><tr><th scope="col">Preparation</th><th scope="col">Upper (H)</th><th scope="col">Lower (V)</th></tr></thead><tbody>
 <tr><td>Horizontal filter, <code>|H⟩</code></td><td>100%</td><td>0%</td></tr>
 <tr><td>Vertical filter, <code>|V⟩</code></td><td>0%</td><td>100%</td></tr>
@@ -24,15 +27,36 @@
 </tbody></table>
 <h2>Read one log entry backwards</h2>
 <p>“45° filter, H/V crystal, upper click” means the state entering the crystal was |D⟩ and the outcome was H. Compare that with “horizontal filter, H/V crystal, upper click”. The readout is identical. To distinguish the sources, you need more evidence.</p>
-<p>For example, split the work across five fresh photons. Under the diagonal preparation the chance of five upper clicks is ½ × ½ × ½ × ½ × ½. Under the horizontal preparation it is 1. These are predictions <em>given</em> a source. To infer which source supplied the light you would also need to know how likely each source was beforehand.</p>
+<p>For example, split the work across five fresh photons. Under the diagonal preparation the chance of five upper clicks is ½ × ½ × ½ × ½ × ½. That’s 1/32. Under the horizontal preparation it is 1. A vertical input would never do it. These are predictions <em>given</em> a source. To infer which source supplied the light you would also need to know how likely each source was beforehand.</p>
 <h2>What if you measure position?</h2>
-<p>Freeze time at three seconds. Imagine a particle equally likely to turn up anywhere along four metres. A detector covering the first two metres catches half the particles. Spread them over eight metres instead and it catches a quarter.</p>
+<p>Replace the two lamps with a row of sensors along a ruler. Start a fresh particle in the same way on every run. Three seconds after release, ask which part of the ruler lights up. The name of the outcome has changed, but we still need a state that predicts how often each outcome occurs. Imagine a particle equally likely to turn up anywhere along four metres. A detector covering the first two metres catches half the particles. Spread them over eight metres instead and it catches a quarter.</p>
 <p>Plot position horizontally. To make the whole area one, the four-metre rectangle needs height ¼ per metre. That height is <strong>probability density</strong>. The area above your detector’s interval gives its chance of a hit.</p>
-<p>To produce the height ¼, start with a number of size ½ and multiply its size by itself. The state supplies such a number, an <strong>amplitude</strong>, at each position. The function giving that number is the <strong>position wavefunction</strong> ψ(x,t). Squaring its magnitude gives the height |ψ(x,3)|². At four seconds the curve may change. A trajectory would instead give a single position at each time.</p>
+<p>To produce the height ¼, start with a number of size ½ and multiply its size by itself. The state supplies such a number, an <strong>amplitude</strong>, at each position. The function giving that number is the <strong>position wavefunction</strong> ψ(x,t). An amplitude can also have a direction or sign. We’ll see why that matters when we combine alternatives. Squaring its magnitude gives the height |ψ(x,3)|². At four seconds the curve may change. A trajectory would instead give a single position at each time.</p>
 <h2>Read the height and the width together</h2>
 <p>In ψ(x,t), x tells you where to look and t tells you when. To keep the units consistent, measure the amplitude in inverse square root metres. Multiplying that unit by itself gives “per metre”. With an eight-metre spread the amplitude could be 1/√8 and its square is ⅛ per metre.</p>
 <div class="example"><p>Cover metres 3 through 6 in the four-metre experiment. Only the stretch from 3 to 4 contributes. Multiply 1 metre by ¼ per metre to get ¼. In the eight-metre experiment the full three metres contribute, giving ⅜.</p></div>
 <p>The rectangular shape is a convenient snapshot for counting area. It says nothing about which way the particle is moving.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Count the part inside the detector</h2>
+<p>The detector runs from 3 to 6 metres. The detector’s coverage and the possible particle positions overlap only in part. <code>min</code> takes the smaller input and <code>max</code> takes the larger.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">end = 4
+width = max(0, min(6, end) - 3)
+print(width / end)</code></pre>
+<form data-reason="2" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why is there a <code>max</code> here?</legend>
+<label><input type="radio" name="reason" value="0"><span>It picks the most likely position.</span></label>
+<label><input type="radio" name="reason" value="1"><span>It makes every detector at least one metre wide.</span></label>
+<label><input type="radio" name="reason" value="2"><span>It prevents a negative overlap if the region ends before 3.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why is there a <code>max</code> here?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.25</samp>. The inner call stops at 4. Subtract 3 to get one metre. Dividing by four integrates a constant density. Set <code>end</code> to 2 and the overlap becomes zero.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>At three seconds, the area under the probability density from 0 to 1 meter is 0.3. The area from 1 to 2 meters is 0.4. What is the chance of finding the particle between 0 and 2 meters?</p>
 <details><summary>Check your answer</summary><p>Adding the two interval areas gives 0.3 + 0.4 = 0.7. A detection at exactly their shared boundary has probability zero for this continuous density. Each repeat starts with a fresh copy of the same preparation.</p></details>

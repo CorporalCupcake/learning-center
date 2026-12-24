@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How can two kinds of noise look identical in one test? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,16 +15,48 @@
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 40 of 79</p>
 <h1>How can two kinds of noise look identical in one test?</h1>
-<p class="intro">Start with |+⟩. In one device a sign flip happens with probability ¼. In another, half the runs lose all information about the qubit and return a fair mixture. Both give 75% plus in an X test.</p>
+<p class="intro">Two devices pass the same check. Prepare plus and test for plus. Both succeed about 75 times in 100. Should you expect them to behave the same way on a stored 0?</p>
 <div class="reading">
+<p>Device A reverses the sign of the 1 amplitude in a quarter of runs. Device B replaces the state with a fair mixture in half of runs. A sign change turns plus into minus. On a stored 0 there is no 1 amplitude for it to change.</p>
 <h2>Predict the second device</h2>
 <p>Half the time the plus state survives, contributing ½ × 1. The other half contributes ½ × ½. The sum is ¾, just like the first device where only the unflipped runs give plus. Try |0⟩ and read Z instead. A sign flip leaves |0⟩ intact. The replacement device gives 0 only three quarters of the time.</p>
-<p>The first channel shrinks the X and Y coordinates while preserving Z. The second pulls every direction halfway towards the centre. This uniform mixing is an example of a <strong>depolarizing channel</strong>. Always state which mixing probability you use when comparing parameters.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Input and test</th><th scope="col">A succeeds</th><th scope="col">B succeeds</th></tr></thead>
+<tbody><tr><th scope="row">Plus, check plus</th><td>75%</td><td>75%</td></tr>
+<tr><th scope="row">0, check 0</th><td>100%</td><td>75%</td></tr>
+</tbody></table>
+<figcaption>The second row separates two rules for how a device changes a state. Each such physical rule is called a quantum channel.</figcaption>
+</figure>
+<p>For example, on X the first device keeps the sign three quarters of the time and reverses it one quarter of the time, leaving ¾ − ¼ = ½ of the old mean. The first channel shrinks the X and Y coordinates while preserving Z. The second pulls every direction halfway towards the centre. This uniform mixing is an example of a <strong>depolarizing channel</strong>. Always state which mixing probability you use when comparing parameters.</p>
 <h2>Describe a third failure</h2>
 <p>Suppose an excited qubit can release energy with probability γ while the ground state stays put. For input (a,b)ᵀ, split the calculation into two possible environmental records. No emission leaves an unnormalised column (a,√(1−γ)b)ᵀ. Emission leaves (√γ b,0)ᵀ. Their squared lengths add to |a|² + (1−γ)|b|² + γ|b|² = 1.</p>
 <p>At γ = 0.36 on |+⟩ the excited population falls from 0.50 to 0.32. The off-diagonal entry falls from 0.50 to 0.40 because √0.64 = 0.8. The new plus chance is ½ + 0.40 = 0.90. This model is called <strong>amplitude damping</strong>.</p>
 <h2>Keep the environment out of the output</h2>
 <p>Write each branch as a matrix K acting on the input. Form each branch’s outer product and add, giving Σ KρK†. These are <strong>Kraus operators</strong>. The condition Σ K†K = I preserves total probability for every input. Adding branch amplitudes directly would assume the environmental records can interfere in the measured system.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Distinguish two noise models</h2>
+<p>Set a fraction of states aside and replace them with equal chances. <code>p</code> refers to a particular desired outcome before replacement.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def replace(p, fraction):
+    kept = (1-fraction)*p
+    mixed = fraction/2
+    return kept + mixed
+
+print(replace(1, 0.5))</code></pre>
+<form data-reason="0" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Where does the term <code>fraction/2</code> come from?</legend>
+<label><input type="radio" name="reason" value="0"><span>Half the replaced runs still give the desired result.</span></label>
+<label><input type="radio" name="reason" value="1"><span>A sign flip always gives a fair bit.</span></label>
+<label><input type="radio" name="reason" value="2"><span>Half the original shots are discarded.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Where does the term <code>fraction/2</code> come from?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.75</samp>. Unchanged runs contribute 0.5 and replacements contribute 0.25. Feeding in an already fair p of 0.5 gives 0.5 for every replacement fraction.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>A source always emits |1⟩. What Z probability of 1 do the sign-flip, replacement and damping examples predict?</p>
 <details><summary>Check your answer</summary><p>Respectively 1, ¾ and 0.64. The first leaves populations untouched, the second replaces half the runs with fair bits, and the third removes 36% of the excitations.</p></details>

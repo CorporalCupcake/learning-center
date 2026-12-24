@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Which angle gives the lowest energy? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,10 +15,19 @@
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 45 of 79</p>
 <h1>Which angle gives the lowest energy?</h1>
-<p class="intro">You want the lowest sum of two readings, Z and X. Rotate |0⟩ about Y by π. Z averages −1 and X averages zero. Could you do better by letting Z rise?</p>
+<p class="intro">You have one dial and two scores. You want their sum as low as possible. With the dial at half a turn, one score is already at its minimum of −1 and the other is zero. Is it worth turning farther?</p>
 <div class="reading">
+<p>Start each qubit at 0 and use the same turn about Y on two fresh batches. For the Z score read directly. For the X score add a Hadamard before reading. In both batches score 0 as +1 and 1 as −1.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Dial angle</th><th scope="col">Z plus X</th><th scope="col">Total</th></tr></thead>
+<tbody><tr><th scope="row">π</th><td>−1 + 0</td><td>−1</td></tr>
+<tr><th scope="row">5π/4</th><td>−0.707 − 0.707</td><td>About −1.414</td></tr>
+<tr><th scope="row">3π/2</th><td>0 − 1</td><td>−1</td></tr>
+</tbody></table>
+<figcaption>The middle setting lies halfway between the two individual minima. Giving up about 0.293 on Z buys about 0.707 on X. That trade is why we try it.</figcaption>
+</figure>
 <h2>Try 5π/4</h2>
-<p>Now both averages are about −0.707. Together they reach −√2. In general the energy for H = Z + X is cos θ + sin θ = √2 cos(θ − π/4). Its minimum is −√2.</p>
+<p>At this angle the dot on the globe is as far towards negative X as towards negative Z. Its two equal coordinates have squares that sum to one. Both averages are therefore −1/√2, about −0.707. Together they reach −√2. In general the energy for H = Z + X is cos θ + sin θ = √2 cos(θ − π/4). Its minimum is −√2.</p>
 <h2>Work out both batches</h2>
 <p>At angle θ the amplitudes are cos(θ/2) and sin(θ/2). The difference of their squares gives Z = cos θ. H turns the entries into a sum and a difference. Subtract the new probabilities and the square terms cancel, leaving twice the product of the old entries. That is X = sin θ.</p>
 <p>For θ = 5π/4, both coordinates are −1/√2. Each measurement gives its positive outcome with probability (1 − 1/√2)/2 ≈ 0.1464. Two batches of 1,000 might yield 143 and 151 positive scores. Convert them separately to means of −0.714 and −0.698. The sum, −1.412, is close to the ideal value.</p>
@@ -25,6 +36,30 @@
 <p>An exact average weights possible energies by their probabilities. It cannot fall below the lowest, or ground, energy. A restricted family may never reach that state. Finite samples can make the estimate look lower.</p>
 <h2>Check the bound without an optimizer</h2>
 <p>Squaring Z + X as a matrix gives Z² + ZX + XZ + X². The middle products cancel and the squares are I. The energy eigenvalues therefore square to 2. Their sum is zero because the diagonal sum is zero, so they are ±√2. Our family attains the lower one. If the device could only turn about Z from |0⟩, the phase would change but the state would stay at the north pole. Its energy would remain +1 regardless of training.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Search an energy landscape</h2>
+<p>Try eight evenly spaced dial settings. <code>range(8)</code> gives indices 0 through 7. Each index represents a step of π/4.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import sin, cos, pi
+def energy(k):
+    theta = k*pi/4
+    return cos(theta) + sin(theta)
+
+print(min(range(8), key=energy))</code></pre>
+<form data-reason="2" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What is guaranteed by this search?</legend>
+<label><input type="radio" name="reason" value="0"><span>The number of shots needed on hardware</span></label>
+<label><input type="radio" name="reason" value="1"><span>An exact minimum for any continuous energy curve</span></label>
+<label><input type="radio" name="reason" value="2"><span>A minimum among the eight tested points</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What is guaranteed by this search?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>5</samp>. At index 5 the two contributions are both about −0.707. This grid happens to contain the exact minimum. Remove the odd indices and the best tested energy rises to −1.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Your reference gives a ground energy of <code>−√2</code>. One finite-shot estimate is −1.45. Is that evidence you found a better physical state?</p>
 <details><summary>Check your answer</summary><p>The exact average for any state is bounded below by <code>−√2 ≈ −1.414</code>. Compare repeated estimates and their uncertainty, and check the measurement calculation and calibration.</p></details>

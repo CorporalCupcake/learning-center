@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How long until a useful answer is likely? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,10 +15,15 @@
 <article>
 <p class="meta">Unit 11 · Testing a quantum banking claim / Lesson 76 of 79</p>
 <h1>How long until a useful answer is likely?</h1>
-<p class="intro">You see ten candidates per second. Only one in fifty meets every limit and comes within 1% of the optimum. After five seconds would you expect to have a good answer?</p>
+<p class="intro">A machine produces ten candidate allocations a second. Each has a 1 in 50 chance of meeting every limit and getting close enough to the best cost. Would you promise a usable answer after five seconds?</p>
 <div class="reading">
+<p>Picture a bag with one green token and 49 grey ones. Draw, replace and mix after every attempt. Even after 49 greys the next draw has the same chance. That is the independence assumption behind the estimate.</p>
+<figure class="sketch">
+<ol class="route"><li><strong>In five seconds</strong>10 × 5 = 50 draws</li><li><strong>Average successes</strong>50 × 0.02 = 1</li><li><strong>Deadline question</strong>How often are all 50 draws grey?</li></ol>
+<figcaption>The average counts batches with several successes as well as batches with none. A deadline cares whether you have at least one.</figcaption>
+</figure>
 <h2>Decide what counts</h2>
-<p>Suppose a solver proves the cheapest allocation costs SAR 10,000. Count valid answers up to 10,100. If you know only the best observed cost, call the comparison provisional. A lower bound helps show what improvement is still possible.</p>
+<p>Suppose a solver proves the cheapest allocation costs SAR 10,000. Accept valid answers within 1% of that cost. One percent of 10,000 is 100, so the cutoff is 10,100. If you know only the best observed cost, call the comparison provisional. A lower bound helps show what improvement is still possible.</p>
 <h2>Count failures</h2>
 <p>Each shot fails with probability 0.98. With independent shots at a constant rate of success, all 50 fail with probability 0.98⁵⁰ ≈ 36%. So the average wait gives only a 64% chance of success.</p>
 <div class="example"><p>For a 99% chance of at least one success at this assumed rate, require 0.98ⁿ ≤ 0.01. Round log(0.01)/log(0.98) up to 228 shots. That’s 22.8 seconds before preparation, queues and checks.</p></div>
@@ -36,6 +43,29 @@
 <output for="probability rate"></output>
 </div>
 <script src="finance-labs.js"></script>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Calculate the repetitions for a deadline</h2>
+<p>Assume independent attempts with fixed success chance p strictly between zero and one. <code>ceil</code> rounds up to a whole attempt. <code>log1p(x)</code> computes the logarithm of one plus x.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import ceil, log1p
+def shots(p, target):
+    return ceil(log1p(-target)/log1p(-p))
+
+print(shots(0.02, 0.99))</code></pre>
+<form data-reason="2" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why round up?</legend>
+<label><input type="radio" name="reason" value="0"><span>A fractional attempt is always a success.</span></label>
+<label><input type="radio" name="reason" value="1"><span>The rate is measured in microseconds.</span></label>
+<label><input type="radio" name="reason" value="2"><span>The previous whole attempt count is below the target.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why round up?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>228</samp>. All attempts fail with chance 0.98 raised to the attempt count. At 227 this is slightly above 0.01. At 228 it drops below. At ten attempts per second add 22.8 seconds to the fixed costs.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Zero successes appear in a batch. Is zero seconds a sensible time-to-solution estimate?</p>
 <details><summary>Check your answer</summary><p>No. No successful time was observed. Report the budget, the failure and uncertainty. For independent trials a rough 95% upper bound on a small success probability after zero successes in n trials is 3 ÷ n.</p></details>

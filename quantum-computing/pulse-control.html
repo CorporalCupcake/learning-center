@@ -6,6 +6,8 @@
 <title>How does a flash of light turn into a bit? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="mode-labs.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -14,8 +16,18 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 60 of 79</p>
 <h1>How does a flash of light turn into a bit?</h1>
-<p class="intro">Start one atom in its lower state. Illuminate it for half a microsecond and read it. Repeat with a fresh preparation each time. In our ideal example about half the readings are 1. Double the duration and every reading is 1. Double it again and they are all 0.</p>
+<p class="intro">Start one atom in its lower state. Shine a laser on it, turn the light off and read which of two levels it occupies. Would leaving the laser on longer always make the higher level more likely?</p>
 <div class="reading">
+<p>Reset the atom before each attempt. Change only the time the light stays on. Keep the intensity, frequency and phase fixed. In this ideal example the laser is tuned to the gap between the levels.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Light on for</th><th scope="col">Turn on the globe</th><th scope="col">Expected ones per 100</th></tr></thead>
+<tbody><tr><th scope="row">0 µs</th><td>None</td><td>0</td></tr>
+<tr><th scope="row">0.5 µs</th><td>Quarter</td><td>50</td></tr>
+<tr><th scope="row">1 µs</th><td>Half</td><td>100</td></tr>
+<tr><th scope="row">2 µs</th><td>Whole</td><td>0</td></tr>
+</tbody></table>
+<figcaption>The last row is the surprise. A longer push can take you past the highest chance and all the way back. These are separate experiments with no reading during the pulse.</figcaption>
+</figure>
 <h2>Why does a longer pulse bring us back?</h2>
 <p>Picture the qubit pointing up on the sphere you met earlier. The light turns it. A quarter turn reaches the equator, a half turn points down and a whole turn returns to the starting direction. Read up as 0 and down as 1. We’ll call the two states |g⟩ for ground and |r⟩ for Rydberg.</p>
 <p>Set the turning rate to π radians per microsecond. Multiply by the time to get the angle. A 1 µs pulse gives π radians, exactly half a turn. This rate is the <strong>Rabi angular frequency</strong>, written Ω. A rate of π rad/µs corresponds to half a full cycle per microsecond. Check whether an instrument reports cycles or radians before copying a number.</p>
@@ -45,6 +57,32 @@
 <output for="strength offset duration"></output>
 </div>
 <script src="mode-labs.js"></script>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Model a square pulse</h2>
+<p>All angular rates here are in radians per microsecond. The code handles a pulse with both drive and offset zero before dividing.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import hypot, pi, sin
+def excited(drive, offset, t):
+    rate = hypot(drive, offset)
+    if rate == 0:
+        return 0.0
+    return (drive/rate * sin(rate*t/2))**2
+
+print(round(excited(pi, pi, 1), 3))</code></pre>
+<form data-reason="0" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What limits the highest reachable probability here?</legend>
+<label><input type="radio" name="reason" value="0"><span>The squared drive-to-rate ratio</span></label>
+<label><input type="radio" name="reason" value="1"><span>The duration by itself</span></label>
+<label><input type="radio" name="reason" value="2"><span>The final rounding</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What limits the highest reachable probability here?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.317</samp>. Equal drive and offset give a rate of √2 times π. The prefactor squared is ½, so even a perfectly timed pulse cannot reach one. Set the offset to zero and the same duration gives one.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Set Ω to 2π and Δ to zero. What is the earliest duration giving a certain 1? Then set Δ to 2π as well. Can a longer square pulse restore certainty?</p>
 <details><summary>Check your answer</summary><p>The first half turn takes 0.5 µs. With equal drive and detuning magnitudes, the height factor is one half. No duration can exceed that ceiling without changing another control.</p></details>

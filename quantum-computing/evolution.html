@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Which angle predicts a click? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,19 +15,50 @@
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 06 of 79</p>
 <h1>Which angle predicts a click?</h1>
-<p class="intro">Start with horizontal light. Turn its polarization 45° and a fixed H/V crystal splits the clicks evenly. Turn it another 45° before measuring and every click is V.</p>
+<p class="intro">A device can turn the orientation of light without blocking any of it. Put it between a horizontal filter and our fixed crystal. How far should you turn the light if you want one quarter of the clicks at the vertical exit?</p>
 <div class="reading">
+<p>At 0° you get none there. At 45° you get half. It’s tempting to split the angle in half too. Let’s see why the answer turns out to be 30° instead.</p>
 <h2>Draw the two components</h2>
-<p>Draw an arrow one unit long pointing right. Turn it anticlockwise through 30°. Drop a vertical line from its tip to the horizontal axis. The arrow is the long side of a right triangle. Its vertical rise is half the arrow length. You can see this by placing a reflected triangle below it to make an equilateral triangle of side one.</p>
-<p>The horizontal run is √(1 − ¼) = √3/2 by Pythagoras. We call the run the <strong>cosine</strong> of the angle and the rise the <strong>sine</strong>. Turning to 60° exchanges their lengths. At 90° the arrow points straight up, with run zero and rise one.</p>
+<p>Draw an arrow one unit long pointing right. Turn it anticlockwise through 30°. Measure the turn from the direction of the crystal’s first exit. Drop a vertical line from its tip to the horizontal axis. The arrow is the long side of a right triangle. Its vertical rise is half the arrow length. You can see this by placing a reflected triangle below it to make an equilateral triangle of side one.</p>
+<figure class="sketch">
+<svg viewBox="0 0 320 155" role="img" aria-label="Right triangle with hypotenuse one at 30 degrees. Run is root three over two. Rise is one half.">
+<path d="M40 120H210V22M198 120V108H210M80 120A40 40 0 0 0 74.64 100" stroke="currentColor" fill="none" stroke-width="1.6"/>
+<path d="M40 120 210 22l-8 12m8-12-14 1" stroke="var(--accent)" stroke-width="3" fill="none"/>
+<g font-size="14" fill="currentColor"><text x="88" y="112">30°</text><text x="87" y="62">Length 1</text><text x="82" y="143">Run √3/2</text><text x="220" y="78">Rise ½</text></g></svg>
+<figcaption>Look at the rise. It gives the vertical amplitude. A rise of ½ gives a click probability of ½ × ½ = ¼. The arrow describes orientation across the beam.</figcaption>
+</figure>
+<p>The horizontal run is √(1 − ¼) = √3/2 by Pythagoras. Because the arrow has length one, we call the run the <strong>cosine</strong> of the angle and the rise the <strong>sine</strong>. Turning to 60° exchanges their lengths. At 90° the arrow points straight up, with run zero and rise one.</p>
 <h2>What if you turn the crystal?</h2>
 <p>A horizontal photon and a crystal turned 45° also give an even split. Here the photon stayed horizontal. Returning the crystal to H/V makes that clear.</p>
-<p>Only the angle θ between the incoming polarization and the crystal’s first direction sets the odds. The two amplitudes are cos θ and sin θ. Square them to get the probabilities.</p>
+<p>Only the angle θ between the incoming polarization and the crystal’s first direction sets the odds. In the triangle θ is the angle of the arrow, measured anticlockwise from that exit. The two amplitudes are cos θ and sin θ. Square them to get the probabilities.</p>
 <div class="example"><p>One 30° turn gives P(V) = (½)² = ¼. Two turns give sin² 60° = ¾. Add the angles before squaring.</p></div>
 <h2>Can you undo a turn?</h2>
 <p>Turn back by the same angle. An ideal rotation preserves lengths and overlaps between states. Such a reversible change is <strong>unitary</strong>. An isolated system evolves this way.</p>
 <h2>Make the sign visible</h2>
 <p>Rotate by −30° instead. The rise is −½, so a V detector still clicks one quarter of the time. To tell +30° from −30°, turn both preparations a further +30°. They now arrive at 60° and 0°. In 400 fresh trials per preparation expect about 300 V clicks for the first and none for the second. A sign invisible to one test can matter at the next step.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Turn two dial readings into one angle</h2>
+<p>The first line brings two functions into scope. <code>radians</code> converts degrees for <code>cos</code>. Python evaluates what’s inside the innermost brackets first.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import cos, radians
+light = 60
+axis = 30
+theta = radians(light - axis)
+print(round(cos(theta) ** 2, 2))</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why subtract the axis setting?</legend>
+<label><input type="radio" name="reason" value="0"><span>The crystal takes 30% of the intensity.</span></label>
+<label><input type="radio" name="reason" value="1"><span>The two orientations are measured from a shared reference.</span></label>
+<label><input type="radio" name="reason" value="2"><span>The cosine requires a negative angle.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why subtract the axis setting?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.75</samp>. The difference is 30°. Its cosine is about 0.866, whose square is 0.75. Add 10° to both settings and the output stays fixed.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>A rotator turns a horizontal photon to 60°. The first output of the measuring crystal is at 30°. What is the chance of that output?</p>
 <details><summary>Check your answer</summary><p>The photon and the output axis are 30° apart, so the chance is <code>cos² 30° = ¾</code>. Measure θ from the crystal’s axis when the crystal is rotated.</p></details>

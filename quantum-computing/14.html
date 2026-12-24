@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Can one call tell you whether two answers match? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,13 @@
 <article>
 <p class="meta">Unit 5 · Algorithms and physical simulation / Lesson 30 of 79</p>
 <h1>Can one call tell you whether two answers match?</h1>
-<p class="intro">A box returns 1 for input 0. Does it return 1 for input 1 too? With ordinary individual lookups you need the second answer to be sure.</p>
+<p class="intro">A sealed box has two buttons, 0 and 1. Press either one and a lamp shows a stored answer, also 0 or 1. You only want to know whether the answers agree. How many presses do you need to be certain?</p>
 <div class="reading">
+<p>If the first press returns 1, the other answer could still be 0 or 1. So an ordinary lookup needs both. For a one-call experiment we need a different interface to the same rule. It keeps the input and flips a spare qubit when that input’s answer is 1. It leaves no record of which input was used.</p>
+<figure class="sketch">
+<ol class="route"><li><strong>Prepare</strong>Put plus on the input and minus on the spare.</li><li><strong>Call once</strong>A flip of the spare reverses the sign of that input’s contribution.</li><li><strong>Compare</strong>Use H on the input to test whether the signs match.</li></ol>
+<figcaption>Both stored answers remain hidden individually. Reading a physical lamp in the middle would break the experiment.</figcaption>
+</figure>
 <h2>Use the box to place signs</h2>
 <p>Suppose the two answers are 1 and 0. Prepare |+⟩ and |−⟩ and run the reversible box once. The first answer puts a minus on the 0 branch. The other leaves the 1 branch alone.</p>
 <div class="example"><p>The input becomes (−|0⟩ + |1⟩)/√2. H turns it into −|1⟩. Reading 1 tells you the answers differ.</p></div>
@@ -25,6 +32,30 @@
 <p>The last row differs from the first by a global sign. The two middle rows also differ only by a global sign. This explains why the final bit tells you exactly whether the answers agree while hiding which answer came first.</p>
 <h2>What counts as one call?</h2>
 <p>For answers (1,0) build the box by flipping the work bit unconditionally, then flipping it again when x is 1. That uses X and CNOT inside one call. A box that measures x, looks up a row and sends back a bit would leave a record of the chosen input and spoil the interference. If an engineer already knows the two answers to build the box, reading that specification may settle the question immediately. The saving concerns calls to a supplied operation.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Compare two answers through their signs</h2>
+<p>This classical simulation writes both entries explicitly. Trace what happens to them before the final measurement.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def different(f0, f1):
+    a = (-1) ** f0
+    b = (-1) ** f1
+    return ((a-b)/2)**2
+
+print(different(1, 0))</code></pre>
+<form data-reason="2" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What does the result represent?</legend>
+<label><input type="radio" name="reason" value="0"><span>Proof that Python made one quantum call</span></label>
+<label><input type="radio" name="reason" value="1"><span>The first hidden answer itself</span></label>
+<label><input type="radio" name="reason" value="2"><span>The probability of measuring the “different” outcome</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What does the result represent?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>1.0</samp>. The signs are −1 and +1, giving amplitude −1 and probability one. Swap the answers and the amplitude reverses while the probability stays fixed. The simulator receives both values explicitly.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>You read 1 at the end of Deutsch’s algorithm. Can you tell whether the function was <code>(0,1)</code> or <code>(1,0)</code>?</p>
 <details><summary>Check your answer</summary><p>Either case gives readout 1. The circuit answers whether the two function values differ. The two cases differ by a global phase in this circuit.</p></details>

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How do 1,000 bits become one score? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,10 +15,15 @@
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 44 of 79</p>
 <h1>How do 1,000 bits become one score?</h1>
-<p class="intro">A run gives 750 zeros and 250 ones. Score zeros +1 and ones −1. The average is (750 − 250)/1,000 = 0.5.</p>
+<p class="intro">After 1,000 runs the counter shows 750 zeros and 250 ones. Your teammate reports a score of 0.5. How can that be right when three quarters of the readings were zero?</p>
 <div class="reading">
+<p>Imagine keeping a running balance. Add one for each zero and subtract one for each one. At the end divide the balance by all 1,000 runs.</p>
+<figure class="sketch">
+<ol class="route"><li><strong>Zeros</strong>750 deposits of one point.</li><li><strong>Ones</strong>250 withdrawals of one point.</li><li><strong>Average</strong>500 points across 1,000 runs.</li></ol>
+<figcaption>A score of zero would mean a tie. To recover the fraction of zeros, undo the scoring rule. Add one to the average and divide by two.</figcaption>
+</figure>
 <h2>Set a goal for the score</h2>
-<p>Imagine a device setting that sends 750 of 1,000 cases to the correct output 0. A competing setting gets 800 there. Their signed scores are 0.50 and 0.60. If success always means 0, maximizing this score is the same as maximizing success probability. In an energy calculation you may instead prefer the smaller score. State that choice before you tune any angles. The number you try to improve is the <strong>objective</strong>.</p>
+<p>Suppose 0 is the desired output in our experiment. A competing setting gets 800 zeros in 1,000 runs. Their signed scores are 0.50 and 0.60. If success always means 0, maximizing this score is the same as maximizing success probability. In an energy calculation you may instead prefer the smaller score. State that choice before you tune any angles. The number you try to improve is the <strong>objective</strong>.</p>
 <h2>How certain is that score?</h2>
 <p>Each individual score squares to one. The estimated variance is about 1 − 0.5² = 0.75. With independent runs the average has standard error √(0.75/1,000) ≈ 0.027.</p>
 <p>The long-run mean is the <strong>expectation</strong>. For this Z measurement we estimate it with (n₀ − n₁)/N. For any observable O its exact value in a pure state is ⟨ψ|O|ψ⟩.</p>
@@ -27,6 +34,30 @@
 <p>A classical program compares scores and adjusts circuit angles. The rule that proposes a new setting is the <strong>optimizer</strong>. Fresh runs supply another estimate. That feedback makes the search <strong>hybrid</strong>. Save settings, measurement bases and counts so someone else can check the score.</p>
 <h2>Decide when to run again</h2>
 <p>A second setting scores 0.54 with similar uncertainty. With independent batches, the difference has standard error about √2 × 0.027 = 0.038. The apparent gain of 0.04 is roughly one such error. Before declaring a winner, repeat the comparison on fresh shots. Choosing the largest among many noisy estimates tends to favour a lucky reading.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Choose a setting from its counts</h2>
+<p>A dictionary associates each setting with a pair of counts. <code>max</code> tries each key using the function you supply.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">counts = {"A": (750, 250), "B": (800, 200)}
+def score(name):
+    zeros, ones = counts[name]
+    return (zeros-ones)/(zeros+ones)
+
+print(max(counts, key=score))</code></pre>
+<form data-reason="0" data-kind="text" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What does <code>key=score</code> control?</legend>
+<label><input type="radio" name="reason" value="0"><span>How the settings are ranked</span></label>
+<label><input type="radio" name="reason" value="1"><span>How many samples to request</span></label>
+<label><input type="radio" name="reason" value="2"><span>Which count is measured first</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What does <code>key=score</code> control?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>B</samp>. A scores 0.5 and B scores 0.6. The winning key is returned. Use <code>min</code> if the objective is a cost. Fresh data can test whether the apparent improvement repeats.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Suppose separate readouts give an X mean of 0.2 and a Z mean of −0.4. What is the estimate for <code>O = X + 2Z</code>?</p>
 <details><summary>Check your answer</summary><p>Adding the weighted means gives <code>0.2 + 2(−0.4) = −0.6</code>. Each basis uses its own preparations. Save the two batch sizes and counts so the uncertainty can be estimated.</p></details>

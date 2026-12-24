@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How do four loss scenarios get into a circuit? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,8 +15,18 @@
 <article>
 <p class="meta">Unit 10 · Finance on quantum hardware / Lesson 71 of 79</p>
 <h1>How do four loss scenarios get into a circuit?</h1>
-<p class="intro">Four fictional overnight cash losses are SAR 1, 2, 4 and 9 million. For the first experiment imagine a bag holding one slip of each kind. Draw, replace and mix. The question is how often loss exceeds 6 million.</p>
+<p class="intro">Put four slips in a bag, marked 1, 2, 4 and 9. Each number represents a fictional overnight cash loss in millions of riyals. Draw one, replace it and mix. How often should the loss exceed 6 million?</p>
 <div class="reading">
+<p>We’ll give the circuit the same task. First give each slip a short address. The address locates a row. A separate bit answers the question about that row.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Address</th><th scope="col">Loss (SAR millions)</th><th scope="col">Exceeds 6?</th></tr></thead>
+<tbody><tr><th scope="row">00</th><td>1</td><td>0</td></tr>
+<tr><th scope="row">01</th><td>2</td><td>0</td></tr>
+<tr><th scope="row">10</th><td>4</td><td>0</td></tr>
+<tr><th scope="row">11</th><td>9</td><td>1</td></tr>
+</tbody></table>
+<figcaption>The address 11 means “last slip” here. The loss on that slip is 9. If you changed the loss to 5, the address could stay 11 while the answer bit changed to 0.</figcaption>
+</figure>
 <h2>Calculate a reference before building anything</h2>
 <p>Only the slip marked 9 qualifies. With equal weights the exact chance is ¼. A programme making 400 independent draws expects 100 breaches. Its estimated fraction has standard error √[(¼)(¾)/400] ≈ 0.0217. This repeated random sampling is <strong>Monte Carlo simulation</strong>. Counting the four slips directly gives the exact answer here.</p>
 <h2>Prepare the same four cases</h2>
@@ -23,6 +35,30 @@
 <h2>Replace the equal slips</h2>
 <p>Now use probabilities 0.50, 0.25, 0.20 and 0.05. The left bit must be 1 a quarter of the time. Apply Ry(π/3) to it. Given left 0, the right bit needs probability 0.25/0.75 = ⅓ of being 1. Given left 1 it needs 0.05/0.25 = ⅕. Use a different right-wire rotation on each branch with angle 2 arcsin √p, the angle solving sin²(angle/2) = p.</p>
 <p>Multiplying back gives 0.75 × ⅓ = 0.25 for 01 and 0.25 × ⅕ = 0.05 for 11. An equal-split preparation would now overstate the breach probability fivefold. A general table can require many conditional rotations. A compact model for its structure can matter more than the final estimation step.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Reweight a scenario tree</h2>
+<p>The root chooses the left bit. Each branch then has its own chance that the right bit is one. Use a separate list entry for each parent.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">left = [0.75, 0.25]
+right_one = [1/3, 1/5]
+probs = []
+for weight, p in zip(left, right_one):
+    probs.extend([weight*(1-p), weight*p])
+print(round(probs[3], 3))</code></pre>
+<form data-reason="2" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why use <code>extend</code> here?</legend>
+<label><input type="radio" name="reason" value="0"><span>It draws a random scenario.</span></label>
+<label><input type="radio" name="reason" value="1"><span>It normalises the weights automatically.</span></label>
+<label><input type="radio" name="reason" value="2"><span>It appends both child weights in order to one flat list.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why use <code>extend</code> here?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.05</samp>. The list becomes 0.5, 0.25, 0.2, 0.05 in address order. Position 3 is 11. Using <code>append</code> on each pair would instead make a list of two lists. The last entry is the breach probability.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>For the unequal weights, what is the chance of loss at least 4 million? What is the mean loss?</p>
 <details><summary>Check your answer</summary><p>The qualifying branches are 10 and 11, so read the left bit for 0.20 + 0.05 = 0.25. The weighted mean is 0.50 + 0.50 + 0.80 + 0.45 = 2.25 million.</p></details>

@@ -6,6 +6,8 @@
 <title>How would gates express the same three requests? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="mode-labs.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -14,9 +16,14 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 63 of 79</p>
 <h1>How would gates express the same three requests?</h1>
-<p class="intro">Give a circuit three qubits in 000. Flip A and C and you get 101 every time on an ideal machine. That looks perfect. What did we have to know in order to write those two instructions?</p>
+<p class="intro">Start three qubits at 000. Tell the machine to flip A and C. It prints 101 every time in an ideal run. Has it solved the three-request problem?</p>
 <div class="reading">
-<p>We supplied the answer ourselves. That circuit is a good way to test wiring and readout. A solver needs instructions that come from the <em>rules</em>, so the same recipe can handle a new set of conflicts.</p>
+<p>Change just one rule. Suppose A and C now need the same asset too. The old instructions still print 101 even though that pair is forbidden. Where in the programme should this new rule go?</p>
+<figure class="sketch">
+<ol class="route"><li><strong>Original rule</strong>List the pairs A–B and B–C.</li><li><strong>Changed rule</strong>Add A–C to the list.</li><li><strong>Check the result</strong>All pairs now clash, so at most one request can proceed.</li></ol>
+<figcaption>Return to the original two conflicts for the lab. A useful programme should let you change the list without telling it which answer to print.</figcaption>
+</figure>
+<p>We supplied the answer ourselves when we chose which two qubits to flip. That circuit is a good way to test wiring and readout. A solver needs instructions that come from the <em>rules</em>, so the same recipe can handle a new set of conflicts.</p>
 <h2>Start without choosing a winner</h2>
 <p>Apply a Hadamard gate, H, to each qubit. All eight strings now have the same amplitude, 1/√8. Measure immediately and 101 has a 1/8 chance, just like 111. Instead, let’s use the conflicts before we read anything.</p>
 <p>Keep the earlier reward of 3 per request and the cost of 8 per clash. This time we can specify the two clashing pairs separately and assign <em>zero</em> cost to A with C. There is no distance tail in this ideal circuit.</p>
@@ -44,6 +51,38 @@
 <output for="reward gamma beta"></output>
 </div>
 <script src="mode-labs.js"></script>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Turn costs into circuit amplitudes</h2>
+<p>Trace a one-layer circuit with three bits. Each source contributes an arrow to a target. The XOR identifies differing bits. <code>bin(...).count(&quot;1&quot;)</code> counts how many must flip.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import pi, sin, cos, sqrt
+from cmath import exp
+cost = [0, -3, -3, 2, -3, -6, 2, 7]
+def amplitude(target, gamma, beta):
+    total = 0j
+    for source, energy in enumerate(cost):
+        flips = bin(target ^ source).count("1")
+        stay = cos(beta)**(3-flips)
+        move = (-1j*sin(beta))**flips
+        total += exp(-1j*gamma*energy)*stay*move
+    return total/sqrt(8)
+
+a = amplitude(5, pi/8, 3*pi/8)
+print(round(abs(a)**2, 4))</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why take the squared length after the loop?</legend>
+<label><input type="radio" name="reason" value="0"><span>It removes invalid allocations automatically.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Contributions to one target must interfere.</span></label>
+<label><input type="radio" name="reason" value="2"><span>Each source was measured first.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why take the squared length after the loop?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>0.3157</samp>. Target 5 means 101. All eight weighted contributions combine before squaring. With beta zero, only the identical source survives and the chance is ⅛. Compare these settings with 4 and 12 ticks in the lab.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Keep the original rewards. Set every mixing angle to zero. Would increasing the neighbour penalty from 8 to 80 make 101 appear more often?</p>
 <details><summary>Check your answer</summary><p>No. These phase operations preserve every arrow’s length. Without a later operation that mixes amplitudes, the ideal readout stays uniform. There is also a periodicity issue. At γ = π/8, a penalty of 80 gives a turn of −10π, equivalent to no turn at all.</p></details>

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Why do some waves fit and others fail? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,10 +15,18 @@
 <article>
 <p class="meta">Unit 2 · From quantum mechanics to computing / Lesson 09 of 79</p>
 <h1>Why do some waves fit and others fail?</h1>
-<p class="intro">Stretch a string between two fixed ends one metre apart. Draw one arch with both ends at zero. Draw two arches, one above and one below the line. Both fit. Try three quarters of a complete wave starting at zero. The far end is at a peak or trough, so it cannot stay fixed.</p>
+<p class="intro">Pin both ends of a string to a board one metre apart. Sketch a single repeating wave along it. Which drawings can show the string vibrating while both pins stay exactly where they are?</p>
 <div class="reading">
+<p>Follow the line from the left pin to the right one. Both ends have to return to the dashed line. An arch below the line counts just as much as one above.</p>
+<figure class="sketch">
+<svg viewBox="0 0 330 178" role="img" aria-label="One arch and two alternating arches return to the pinned height. A three-quarter wave ends below the pin.">
+<path stroke="currentColor" stroke-dasharray="3 4" d="M18 8v158M200 8v158M18 34h182M18 90h182M18 145h182"/>
+<g fill="none" stroke="var(--accent)" stroke-width="2.5"><path d="M18 34C78.7 4 139.3 4 200 34M18 90c30.33-30 60.67-30 91 0s60.67 30 91 0M18 145c40.44-30 80.89-30 121.33 0Q174 171 200 167.5"/></g>
+<g fill="currentColor" font-size="13"><circle cx="200" cy="34" r="3.5"/><circle cx="200" cy="90" r="3.5"/><circle cx="200" cy="145" r="3.5"/><text x="214" y="38">½ wave fits</text><text x="214" y="94">1 wave fits</text><text x="214" y="149">¾ misses pin</text></g></svg>
+<figcaption>The third drawing misses the right pin. The pins select which repeating shapes can fit. We’ll borrow this constraint to explain why a trapped particle can have distinct energies.</figcaption>
+</figure>
 <h2>Count half waves</h2>
-<p>One arch is half a wavelength. If n half waves fit in length L, then nλ/2 = L. With L = 1 metre the first three wavelengths are 2, 1 and ⅔ metres. The fixed ends impose a condition on the shape.</p>
+<p>One arch is half a wavelength. Write λ for the distance covered by one full wave. If n half waves fit in length L, then nλ/2 = L. With L = 1 metre the first three wavelengths are 2, 1 and ⅔ metres. The fixed ends impose a condition on the shape.</p>
 <p>Now trap a particle of mass m along a line between two ideal, infinitely high walls. The amplitude for finding it at either wall vanishes. A string is a useful picture for the allowed shapes. The particle has a wavefunction whose squared magnitude gives position density. The wavefunction can even have complex values, which we will build as arrows with two coordinates.</p>
 <h2>Check one allowed shape</h2>
 <p>For the lowest energy, ψ(x) = √(2/L) sin(πx/L) inside the box at a chosen instant. Here π radians means half a turn. The sine vanishes at both walls. Squaring gives a peak height 2/L at the centre. Across a half wave the average of sine squared is ½, so total area is (2/L) × ½ × L = 1.</p>
@@ -25,8 +35,30 @@
 <p>Imagine a detector extending only from the left wall to L/4. The height is no longer constant across it. Divide that interval into narrow strips, multiply each width by the height at its midpoint and add. As the widths shrink, the sum approaches the area. We call that limit an <strong>integral</strong>, written ∫ |ψ(x)|² dx with the endpoints as limits.</p>
 <p>For the first shape, a single strip uses the midpoint L/8 and gives (L/4)(2/L) sin²(π/8) ≈ 0.0732. Two equal strips give [sin²(π/16) + sin²(3π/16)]/4 ≈ 0.0867. Many strips approach 0.0908. The first quarter of the box contains much less than a quarter of the probability because the wave starts at zero.</p>
 <h2>From shape to energy</h2>
-<p>A travelling matter wave of wavelength λ has momentum magnitude h/λ. The standing shape combines opposite travelling directions. Both give the same kinetic energy p²/(2m). Insert λ = 2L/n to obtain Eₙ = n²h²/(8mL²). The first three energies come in the ratio 1 to 4 to 9. The zero-arch solution would vanish everywhere and could never give total probability one.</p>
+<p>A travelling matter wave of wavelength λ has momentum magnitude h/λ. The standing shape combines opposite travelling directions. Write p for momentum and m for mass. The two directions give opposite signs for p. Squaring removes the sign, so both give the same kinetic energy p²/(2m). Insert λ = 2L/n to obtain Eₙ = n²h²/(8mL²). The first three energies come in the ratio 1 to 4 to 9. The zero-arch solution would vanish everywhere and could never give total probability one.</p>
 <p>Doubling L quarters each energy. Real hydrogen binds its electron through electric attraction in three dimensions, so its energy formula differs. The shared lesson is that the allowed shapes depend on the physical surroundings.</p>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Count how fast the energy rises</h2>
+<p>A loop repeats the indented instruction. <code>append</code> adds one entry to the end. Python numbers positions from zero, so <code>levels[2]</code> asks for the third entry.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">levels = []
+for n in [1, 2, 3]:
+    levels.append(n ** 2)
+print(levels[2] - levels[1])</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What units is this gap in?</legend>
+<label><input type="radio" name="reason" value="0"><span>A probability per metre</span></label>
+<label><input type="radio" name="reason" value="1"><span>Multiples of the lowest box energy</span></label>
+<label><input type="radio" name="reason" value="2"><span>Metres of string</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>What units is this gap in?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>5</samp>. The list grows from [1] to [1, 4] to [1, 4, 9]. Subtract 4 from 9. Doubling the box width would divide both physical energies by four while leaving this ratio-based calculation unchanged.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>Where does the third shape have interior zeros? How does its energy compare with the second?</p>
 <details><summary>Check your answer</summary><p>Three equal arches meet at L/3 and 2L/3 inside the box. The energy ratio is 3²/2² = 9/4. The negative middle arch still contributes positive density when squared.</p></details>

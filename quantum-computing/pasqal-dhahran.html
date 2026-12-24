@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>What can we send to the machine in Dhahran? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<script defer src="trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -13,9 +15,18 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 58 of 79</p>
 <h1>What can we send to the machine in Dhahran?</h1>
-<p class="intro">A bank has three requests, A, B and C. Each uses scarce collateral. A and B need the same asset. B and C also clash. A and C can go ahead together. If every request is worth one point, which should we accept?</p>
+<p class="intro">Lay two asset cards on a desk. Request A needs the first card. C needs the second. B needs both. You can use each card only once. If each completed request earns one point, what should we ask the computer to find?</p>
 <div class="reading">
-<p>Take B and both other requests must wait. Take A and C and we serve two requests. Write one bit for each request, in the order A, B, C. We want <strong>101</strong>. We can check the answer by hand, which makes this a good first test of a machine.</p>
+<p>The cards represent assets the bank can pledge as collateral. Put one under A and one under C. To accept B you would have to take both cards back. This is how a bank rule becomes a list of conflicts.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Pair</th><th scope="col">Shared card</th><th scope="col">Can both proceed?</th></tr></thead>
+<tbody><tr><th scope="row">A and B</th><td>First</td><td>No</td></tr>
+<tr><th scope="row">B and C</th><td>Second</td><td>No</td></tr>
+<tr><th scope="row">A and C</th><td>None</td><td>Yes</td></tr>
+</tbody></table>
+<figcaption>Draw a line only for a conflict. The result is A—B—C. That little drawing is the common input to two very different ways of programming the machine.</figcaption>
+</figure>
+<p>Write one bit for each request, in the order A, B, C. We want <strong>101</strong>. We can check the answer by hand, which makes this a good first test of a machine.</p>
 <h2>What instructions would we give it?</h2>
 <p>One team draws three dots in a line. The middle dot is close to both ends. They ask the machine to put an atom at each dot and shine light on the three together. They want nearby atoms to discourage one another from switching on. When they read the atoms, a 1 means “take this request”.</p>
 <p>Another team draws three wires. They write a sequence of operations that attach a penalty to A and B being selected together, then to B and C. Other operations make those penalties affect the chances of reading each answer.</p>
@@ -31,6 +42,31 @@
 <p>One experiment could use both. Ask what happens between preparation and measurement, then ask what happens between separate runs. Those two questions will guide the rest of this unit.</p>
 </div>
 
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Translate shared assets into a rule</h2>
+<p>Sets store the asset labels each request needs. <code>&amp;</code> finds their shared entries. A nonempty set counts as true in an <code>if</code>.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">assets = [{"first"}, {"first", "second"}, {"second"}]
+clashes = 0
+for i in range(3):
+    for j in range(i+1, 3):
+        if assets[i] &amp; assets[j]:
+            clashes += 1
+print(clashes)</code></pre>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why start the second loop at <code>i+1</code>?</legend>
+<label><input type="radio" name="reason" value="0"><span>Ignore clashes with the middle request.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Check each distinct pair once.</span></label>
+<label><input type="radio" name="reason" value="2"><span>Include each request’s conflict with itself.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<noscript><p>Why start the second loop at <code>i+1</code>?</p></noscript>
+<details><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>2</samp>. The loop visits AB, AC and BC. Only AC has an empty intersection. This step constructs the conflict graph. Choosing an allocation is a separate problem.</p>
+</details>
+</section>
 <h2>Try it yourself</h2>
 <p>A supplier sends a histogram with 310 copies of 101 in 500 runs and a picture of the machine. What can you infer about the programming mode?</p>
 <details><summary>Check your answer</summary><p>The observed success fraction is 62%. The strings alone cannot distinguish an analog programme, a digital circuit or a simulator. Ask for the backend identifier, executed instructions, measurement convention and job record.</p></details>
