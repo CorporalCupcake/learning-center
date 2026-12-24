@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Forecasting in Practice: Demand, Cash and Call Volumes</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How much stock should we have at opening? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -30,30 +32,34 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-8">Unit 8 · Signals, forecasts, images and networks</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 119 of 250</div>
-      <h1>How much cash should the branch order?</h1>
-      <div class="prose"><p>A branch expects withdrawals of 90,000 and deposits of 60,000. Is 30,000 enough cash at opening?</p><p>Suppose all withdrawals come at nine and deposits arrive at noon. Start with 30,000 and you’re short 60,000 at nine. You’d need 90,000 available then. Reverse the order and the same 30,000 at opening plus 60,000 deposited would cover withdrawals, assuming deposits are immediately usable.</p><p>Track cumulative withdrawals minus usable inflows at each time. The highest value is the peak funding need before any buffer. Subtract cash already on hand to find the extra order. A daily net cash-flow forecast can be exactly right and still miss the hour when a branch runs out.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>A forecast is only useful if someone acts on it</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-8">Unit 8 · Signals, forecasts, images and networks</a><p>Lesson 122 of 194</p><h1>How much stock should we have at opening?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">Why does the hour of arrival matter?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>A shop expects to sell 90 boxes today and receive 60 more. Will 30 boxes on the shelf cover today’s orders?</p>
+<p>Suppose all 90 orders arrive at nine and the delivery arrives at noon. You turn away 60 orders. Now move the delivery to eight. The same 30 boxes plus 60 new ones cover all 90 orders.</p>
+<h2 id="reason">Why does the hour of arrival matter?</h2>
+<p>Track the amount available after each event. A delivery after the morning rush improves the closing total but cannot meet a request at opening. The largest cumulative shortfall determines the starting amount needed.</p>
+<p>A forecast for the whole day can be exactly right and still leave the shop empty at nine. To forecast the peak inventory requirement, add up orders so far at each hour, subtract usable deliveries so far and take the largest gap. Allow extra stock if the delivery time is uncertain.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>What if all replenishment arrives before the first request?</p>
+<details><summary>Check your reasoning</summary><p>It can help meet that request. Rebuild the running balance under both sequences and compare the largest shortfalls.</p></details></section>
+<details class="application" id="calculation"><summary>Forecasting Demand Throughout the Day · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>A forecast is only useful if someone acts on it</h3>
+      <div class="notes">
         <ul>
           <li>A city bakery with six shops and one kitchen. At 6 pm each evening the baker decides how many croissants to bake for Shop 3 tomorrow.</li>
           <li><b>The plan:</b> six steps. Each fixes something that would otherwise make a good model useless.</li>
@@ -61,10 +67,10 @@
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>Name the decision, and keep three numbers apart</h2></div>
-      <div class="prose">
-        <p class="lead">Start with the decision, not the model, and keep forecast, target and plan apart.</p>
+    <section class="calculation" id="step1">
+      <h3>Name the decision, and keep three numbers apart</h3>
+      <div class="notes">
+        <p class="explain">Start with the decision, not the model, and keep forecast, target and plan apart.</p>
         <p>The number that matters is "croissants wanted at Shop 3 tomorrow morning", not "annual sales next year". Keep three numbers apart:</p>
         <ul>
           <li><b>Forecast:</b> your honest best guess. "Shop 3 will want about 300."</li>
@@ -77,15 +83,15 @@
           <li><b>Record the sell-out time,</b> or the history understates demand on the busiest days and the model learns that busy days are quieter than they are.</li>
         </ul>
       </div>
-      <div class="prose">
-        <div class="callout key">Forecasting in practice means <b>producing a number early enough, at the right level of detail, for one specific decision</b>, then checking it against what really happens and correcting it.</div>
+      <div class="notes">
+        <div class="callout">Forecasting in practice means <b>producing a number early enough, at the right level of detail, for one specific decision</b>, then checking it against what really happens and correcting it.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>Fix the horizon and level from the decision</h2></div>
-      <div class="prose">
-        <p class="lead">Fix the horizon and level from the decision: the wrong size or timing is useless.</p>
+    <section class="calculation" id="step2">
+      <h3>Fix the horizon and level from the decision</h3>
+      <div class="notes">
+        <p class="explain">Fix the horizon and level from the decision: the wrong size or timing is useless.</p>
         <ul>
           <li><b>Horizon:</b> the lead time (how long before the event you must commit) plus the period you cover.</li>
           <li><b>Level:</b> the grain you can act on: one shop, one product, one hour.</li>
@@ -98,7 +104,7 @@
         <tr><td><b>ATM cash load</b></td><td>3 days ahead</td><td>Each ATM</td></tr>
         <tr><td><b>Liquidity buffer</b></td><td>Next 30 days</td><td>Whole bank, by day</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:18px">
+      <div class="notes" style="margin-top:18px">
         <ul>
           <li><b>Score at the real lead time,</b> because a model good 1 day ahead may be poor 14 days ahead.</li>
           <li><b>Bigger groups forecast more accurately,</b> because random ups and downs cancel out. Yet the baker still needs the shop-level number (<a href="fo1-hierarchical-forecasting.html">hierarchies</a> make the levels agree).</li>
@@ -106,10 +112,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>Build a forecast and prove it beats the baseline</h2></div>
-      <div class="prose">
-        <p class="lead">Beat the simplest sensible forecast, or the model has not earned its place.</p>
+    <section class="calculation" id="step3">
+      <h3>Build a forecast and prove it beats the baseline</h3>
+      <div class="notes">
+        <p class="explain">Beat the simplest sensible forecast, or the model has not earned its place.</p>
         <ul>
           <li><b>Seasonal naive:</b> "same day last week". Over 60 shop-days its MAE (average miss in croissants per shop-day) is 44. The statistical model scores 37.</li>
           <li><b>Forecast value added (FVA)</b> asks of every step: did the forecast get better or worse after it?</li>
@@ -120,15 +126,15 @@
         <tr><td><b>Seasonal naive</b></td><td>44</td><td>baseline</td></tr>
         <tr><td><b>Statistical model</b></td><td>37</td><td>+7 croissants better (16%)</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:18px">
-        <p class="next">The model earns its place. The problem: managers now edit it.</p>
+      <div class="notes" style="margin-top:18px">
+
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>Allow edits only for facts the model cannot see</h2></div>
-      <div class="prose">
-        <p class="lead">Allow overrides only for facts the model cannot see.</p>
+    <section class="calculation" id="step4">
+      <h3>Allow edits only for facts the model cannot see</h3>
+      <div class="notes">
+        <p class="explain">Allow overrides only for facts the model cannot see.</p>
         <p><b>Result:</b> on those 60 shop-days, managers overrode the model ("a wedding order is coming", "it feels busy"). After the overrides the MAE is 39, so their FVA is <b>−2</b> croissants (5% worse).</p>
         <p>Overrides cost accuracy overall, yet some must help. Split them by reason:</p>
       </div>
@@ -137,7 +143,7 @@
         <tr><td><b>Known event</b> (wedding order, school fair)</td><td>14</td><td>52</td><td>31</td></tr>
         <tr><td><b>Gut feeling</b> ("busier than last week")</td><td>46</td><td>33</td><td>41</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:18px">
+      <div class="notes" style="margin-top:18px">
         <ul>
           <li><b>Known event:</b> a wedding order is a fact the history cannot show, so the edit adds information and the miss falls from 52 to 31.</li>
           <li><b>Gut feeling:</b> "busier than last week" adds no fact, only a hunch. People anchor on recent days and lean optimistic, so the miss rises from 33 to 41.</li>
@@ -146,10 +152,10 @@
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>Turn the forecast into a decision: how much to bake</h2></div>
-      <div class="prose">
-        <p class="lead">The best number to bake depends on what a mistake costs in each direction.</p>
+    <section class="calculation" id="step5">
+      <h3>Turn the forecast into a decision: how much to bake</h3>
+      <div class="notes">
+        <p class="explain">The best number to bake depends on what a mistake costs in each direction.</p>
         <p>The forecast says "about 300", but the best number is not always the forecast. This is the classic <b>newsvendor</b> problem.</p>
         <ol>
           <li><b>Cost of baking too few:</b> each lost sale loses the profit. A croissant sells for SAR 6 and costs SAR 2, so SAR 4.</li>
@@ -178,7 +184,7 @@
           <text class="lab" x="310" y="216" text-anchor="middle">croissants wanted at Shop 3 tomorrow</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>The answer can sit below the forecast.</b></li>
           <li><b>Example:</b> a loaf sells for SAR 5, costs SAR 3.50 and unsold loaves are donated, so the ratio is 1.5 ÷ 5 = 0.30. With demand of 200 and spread 25 you bake 200 − 0.52 × 25 = <b>187</b>.</li>
@@ -189,10 +195,10 @@
       </div>
     </section>
 
-    <section class="part" id="step6">
-      <div class="part-head"><span class="num">Step 6</span><h2>Watch the misses, and learn from them</h2></div>
-      <div class="prose">
-        <p class="lead">Forecasts go stale, so watch for bias in the misses.</p>
+    <section class="calculation" id="step6">
+      <h3>Watch the misses, and learn from them</h3>
+      <div class="notes">
+        <p class="explain">Forecasts go stale, so watch for bias in the misses.</p>
         <ul>
           <li><b>Accuracy</b> is how big the misses are. <b>Bias</b> is whether they lean one way, and it is more dangerous.</li>
           <li><b>Why:</b> a model wrong in both directions averages out, but one always too high wastes money every day.</li>
@@ -209,7 +215,7 @@
         <tr><td>Fri</td><td>360</td><td>335</td><td>−25</td><td>−95</td></tr>
         <tr><td>Sat</td><td>330</td><td>315</td><td>−15</td><td>−110</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:18px">
+      <div class="notes" style="margin-top:18px">
         <ul>
           <li><b>Result:</b> the average miss is 110 ÷ 6 = 18.3 croissants, so the tracking signal is −110 ÷ 18.3 = <b>−6.0</b>. All six misses lean the same way.</li>
           <li><b>Rule of thumb:</b> in operations, investigate beyond about ±4.</li>
@@ -219,8 +225,8 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole loop in five lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole loop in five lines</h3>
       <ol class="chain">
         <li>Name the decision, and keep forecast, target and plan apart.</li>
         <li>Fix the horizon and level the decision needs.</li>
@@ -246,7 +252,7 @@
           <text class="lab" x="114" y="106">errors feed the next forecast</text>
         </svg>
       </figure>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="read-nums">How to read the numbers</h3>
       </div>
       <div class="read-ex">
@@ -254,7 +260,7 @@
         <div><b>Tracking signal −6.0, against −0.4</b><br>Errors of +12, −18, +5, −9, +15, −10 total −5 with an average miss of 11.5, a signal of −0.4: the misses cancel. Shop 3's −6.0 does not.</div>
         <div><b>Critical ratio of 0.67</b><br>You can afford to run out 1 day in 3, because a short-side miss costs twice as much as a long-side one.</div>
       </div>
-      <div class="prose" style="margin-top:22px">
+      <div class="notes" style="margin-top:22px">
         <h3 class="sub" id="present">Presenting to managers</h3>
         <ul>
           <li><b>Lead with the decision</b> ("Bake 317 croissants at Shop 3 tomorrow"), then the reason.</li>
@@ -269,34 +275,25 @@
           <li><b>Range plus cost ratio:</b> when you can estimate the cost of too much and too little. It is only as good as the range and costs behind it, and ignores limits shared across items (see <a href="fo2-prediction-to-decision.html">From Prediction to Decision</a>).</li>
           <li><b>Breaks in the pattern</b> (a new regulation, payment rail or shop opening) make history misleading, because the model only knows the past. Use <a href="fo1-intervals-scenarios-backtesting.html">scenarios</a>.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>ATM cash is the bakery's problem:</b> too little cash means a failed withdrawal, too much means idle funds, so the cash load should sit at a percentile, not the average.</li>
-          <li><b>Contact-centre volumes</b> become staffing through <a href="fo2-queues-and-staffing.html">queue maths</a>.</li>
-          <li><b>In each case,</b> name the decision and its costs first.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Forecasting at the wrong level or horizon</div><p>A fine weekly forecast is useless for a 6 pm daily bake, because the decision is made per shop, per product, one day ahead (Step 2).</p></li>
         <li><div class="t">Overrides that are never scored</div><p>Gut-feeling edits feel helpful but, as Step 4 shows, can add error. Require a reason and measure FVA.</p></li>
         <li><div class="t">Baking the average</div><p>The best quantity depends on the cost of too much against too little. Baking at the forecast is right only if those costs are equal.</p></li>
       </ul>
     </section>
-
-    <!-- course:footer -->
+<!-- course:end -->
+</details>
 <section class="exercise"><h2>Try it yourself</h2><p>You forecast 20 viewings and observe 12. With a smoothing weight of 0.25, what comes next?</p>
     <details><summary>Check your answer</summary><p>The surprise is −8. Carry a quarter of it forward and forecast 18.</p></details></section>
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/fo1-intervals-scenarios-backtesting.html"><span class="k">Previous</span><span class="t">How often should the range miss?</span></a><a class="pn next" rel="next" href="../reference-19.html"><span class="k">Next</span><span class="t">What could we really forecast on Monday morning?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/fo1-intervals-scenarios-backtesting.html"><span class="k">Previous</span><span class="t">How often should the range miss?</span></a><a class="pn next" rel="next" href="../reference-19.html"><span class="k">Next</span><span class="t">What could we really forecast on Monday morning?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

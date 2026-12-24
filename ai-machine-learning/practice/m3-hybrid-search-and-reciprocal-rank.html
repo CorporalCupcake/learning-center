@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hybrid Search and Reranking</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How should two search results be combined? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -24,30 +26,34 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-7">Unit 7 · Language, search and assistants</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 83 of 250</div>
-      <h1>How should two search results be combined?</h1>
-      <div class="prose"><p>One search finds Oak by address. Another finds pet clauses across town. How can we use both without mixing up buildings?</p><p>Restrict both searches to eligible Oak documents. Suppose the current pet clause ranks second by wording and third by meaning. A lobby notice ranks first by wording and is absent from the meaning list. For each list where a result appears, add 1/(10 + rank) to its score. The clause earns about 0.160 against 0.091 for the notice.</p><p>This hybrid search combines rankings without assuming that the two search engines use comparable scores. The method is reciprocal rank fusion. The illustrative 10 softens the advantage of first place. A reranker can now read the question alongside each shortlisted passage. It can’t recover a clause missing from both lists.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Two searches, then a careful second look</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 86 of 194</p><h1>How should two search results be combined?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">Why not add the two raw scores?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>One search finds Oak by address. Another finds pet clauses across town. How can we use both without mixing up buildings?</p>
+<p>Restrict both searches to eligible Oak documents. Suppose the current pet clause ranks second by wording and third by meaning. A lobby notice ranks first by wording and is absent from the meaning list. For each list where a result appears, add 1/(10 + rank) to its score. The clause earns about 0.160 against 0.091 for the notice.</p>
+<h2 id="reason">Why not add the two raw scores?</h2>
+<p>One search might assign a best score of 15 and another 0.9. Those numbers have different scales. Compare each passage’s position within its own list before combining evidence. A passage that does well on both lists gains support twice.</p>
+<p>This hybrid search combines rankings without assuming that the two search engines use comparable scores. The method is reciprocal rank fusion. The illustrative 10 softens the advantage of first place. A reranker can now read the question alongside each shortlisted passage. It can’t recover a clause missing from both lists.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>Could a strong match from another building still win?</p>
+<details><summary>Check your reasoning</summary><p>Yes, unless eligibility is enforced before comparison. Restrict the candidate set to the right building and permitted documents.</p></details></section>
+<details class="application" id="calculation"><summary>Hybrid Search and Reranking · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Two searches, then a careful second look</h3>
+      <div class="notes">
         <p><b>Our question,</b> in six steps: <b>"What is the daily ATM cash limit on a Platinum card?"</b> The answer is in three places:</p>
         <ul>
           <li>a page titled "Platinum: daily cash limit";</li>
@@ -57,10 +63,10 @@
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>The simplest search: match the words</h2></div>
-      <div class="prose">
-        <p class="lead">Keyword search matches words, so it cannot see meaning.</p>
+    <section class="calculation" id="step1">
+      <h3>The simplest search: match the words</h3>
+      <div class="notes">
+        <p class="explain">Keyword search matches words, so it cannot see meaning.</p>
         <p>The standard method, BM25, scores each passage by how many of the question's words it contains, rewarding rare words most. Its top three:</p>
         <ol>
           <li>The page "Platinum: daily cash limit".</li>
@@ -72,15 +78,15 @@
           <li><b>Same cause:</b> an Arabic question finds nothing in an English policy.</li>
         </ul>
       </div>
-      <div class="prose">
-        <div class="callout key">Hybrid search runs <b>two different searches and merges their lists</b>. Reranking then has a slower, more careful model <b>re-sort the short merged list</b> so the best passages sit at the top.</div>
+      <div class="notes">
+        <div class="callout">Hybrid search runs <b>two different searches and merges their lists</b>. Reranking then has a slower, more careful model <b>re-sort the short merged list</b> so the best passages sit at the top.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>The fix for wording: search by meaning</h2></div>
-      <div class="prose">
-        <p class="lead">Meaning search finds other wording but misses numeric passages.</p>
+    <section class="calculation" id="step2">
+      <h3>The fix for wording: search by meaning</h3>
+      <div class="notes">
+        <p class="explain">Meaning search finds other wording but misses numeric passages.</p>
         <ul>
           <li><b>How:</b> it turns the question and every passage into vectors (lists of numbers), and returns the nearest.</li>
           <li><b>Result:</b> "cash machine" lands near "ATM", so: <b>1</b> the paragraph, <b>2</b> the page, <b>3</b> the look-alike.</li>
@@ -90,10 +96,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>Run both and merge, by rank not by score</h2></div>
-      <div class="prose">
-        <p class="lead">Merge by rank, not by score.</p>
+    <section class="calculation" id="step3">
+      <h3>Run both and merge, by rank not by score</h3>
+      <div class="notes">
+        <p class="explain">Merge by rank, not by score.</p>
         <p><b>Why:</b> the union holds all three answers, but BM25 might score a passage 14.2 and cosine similarity 0.72. The scales differ, so adding scores lets one search swamp the other.</p>
         <p><b>Reciprocal rank fusion (RRF)</b> uses only position, like combining two judges' placings, not their marks.</p>
         <ul>
@@ -121,7 +127,7 @@
           <rect class="bar2" x="360" y="180" width="14" height="14"/><text class="mut" x="380" y="192">Meaning-search vote</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>All three answers</b> are in the merged list, but <b>the look-alike is second,</b> above the paragraph and table: both searches placed it high, and RRF rewards agreement.</li>
           <li><b>The merge cannot tell</b> "daily" from "monthly".</li>
@@ -129,10 +135,10 @@
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>The problem: neither search read the question with the passage</h2></div>
-      <div class="prose">
-        <p class="lead">Hybrid search gets the answer into the list, not to the top.</p>
+    <section class="calculation" id="step4">
+      <h3>The problem: neither search read the question with the passage</h3>
+      <div class="notes">
+        <p class="explain">Hybrid search gets the answer into the list, not to the top.</p>
         <ul>
           <li><b>Bi-encoder:</b> meaning search builds each passage's vector in advance, so millions can be searched in milliseconds.</li>
           <li><b>The catch:</b> one vector must serve every future question, like judging a book by its blurb.</li>
@@ -142,10 +148,10 @@
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>The fix: a cross-encoder re-sorts the short list</h2></div>
-      <div class="prose">
-        <p class="lead">A cross-encoder reads question and passage together to re-sort the list.</p>
+    <section class="calculation" id="step5">
+      <h3>The fix: a cross-encoder re-sorts the short list</h3>
+      <div class="notes">
+        <p class="explain">A cross-encoder reads question and passage together to re-sort the list.</p>
         <ul>
           <li><b>How:</b> it reads the question and one passage as one input and scores the pair. It sees that "monthly" does not answer "daily". Reranked: page, paragraph, table, look-alike.</li>
           <li><b>Also</b> it sees that "not" belongs to "eligible", which keyword search ignores and meaning search blurs.</li>
@@ -155,10 +161,10 @@
       </div>
     </section>
 
-    <section class="part" id="step6">
-      <div class="part-head"><span class="num">Step 6</span><h2>Put it in order, and filter first</h2></div>
-      <div class="prose">
-        <p class="lead">Filter, merge, rerank, send the top 5.</p>
+    <section class="calculation" id="step6">
+      <h3>Put it in order, and filter first</h3>
+      <div class="notes">
+        <p class="explain">Filter, merge, rerank, send the top 5.</p>
       </div>
       <figure class="figure">
         <div class="fig-head"><span class="fig-title">Two searches, one merge, one careful re-sort</span></div>
@@ -175,7 +181,7 @@
           <text class="acc-t" x="480" y="166">slow, careful,</text><text class="acc-t" x="480" y="184">short list only</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>Filter before either search:</b> language, date, access rights. A restricted document in a candidate list can reach the reranker and model, so it must never enter.</li>
           <li><b>Numbers:</b> each search returns about 50; the reranker scores the top 20 to 100 merged; the top 5 go to the model.</li>
@@ -183,15 +189,15 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole chain in four lines</h3>
       <ol class="chain">
         <li>Keyword search finds exact words and codes; it misses other wording.</li>
         <li>Meaning search finds other wording; it can miss codes and numbers.</li>
         <li>Merge by rank (RRF) so both are in the list and agreement is rewarded.</li>
         <li>A cross-encoder re-sorts the short list, because only it reads question and passage together.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="how">How to read the numbers</h3>
         <ul>
           <li><b>The constant 60</b> flattens votes: first place (1/61) barely beats second (1/62), so being found twice beats topping one list. With a constant of 1, one confident search could win alone.</li>
@@ -210,24 +216,20 @@
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Reranking a list that misses the answer</div><p>It only re-sorts what it receives. Measure recall before the reranker.</p></li>
         <li><div class="t">Tuning the language model when retrieval is the problem</div><p>Check 50 failed answers by hand. If the passage was never retrieved, fix retrieval first.</p></li>
         <li><div class="t">Adding raw scores from different searches</div><p>The scales differ (Step 3), so one signal silently dominates. Merge by rank.</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/m3-chunking-strategies.html"><span class="k">Previous</span><span class="t">Where did the exception go?</span></a><a class="pn next" rel="next" href="../practice/m3-query-rewriting-hyde-and-multi.html"><span class="k">Next</span><span class="t">What does “there” refer to?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/m3-chunking-strategies.html"><span class="k">Previous</span><span class="t">Where did the exception go?</span></a><a class="pn next" rel="next" href="../practice/m3-query-rewriting-hyde-and-multi.html"><span class="k">Next</span><span class="t">What does “there” refer to?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

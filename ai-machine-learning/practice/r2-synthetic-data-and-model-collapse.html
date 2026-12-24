@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Synthetic Data, Model Collapse and Model Merging</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What disappears when summaries teach the next model? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 620px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2.4; fill: none; }
@@ -25,38 +27,42 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-7">Unit 7 · Language, search and assistants</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 106 of 250</div>
-      <h1>What disappears when summaries teach the next model?</h1>
-      <div class="prose"><p>Rare lease exceptions appear once in a hundred originals. Generated summaries often omit them. What happens after several rounds of reuse?</p><p>Start with 10,000 leases, including 100 exceptions. Suppose each round of summarizing keeps half the exceptions and invents none. After one round, 50 remain. After two, 25. A model that ignores them all could now look almost perfect on the generated collection while failing the original hard cases.</p><p>Synthetic data comes from a generator. Repeatedly replacing real examples with generated ones can erase rare patterns, one form of model collapse. Keep verified originals, deliberately test unusual clauses and measure their coverage each round. Combining compatible model weights, called model merging, also needs this check. An average score can hide a lost specialty.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Getting a capable model without the full price</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 109 of 194</p><h1>What disappears when summaries teach the next model?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">Why might a routine quality check miss this?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>Rare lease exceptions appear once in a hundred originals. Generated summaries often omit them. What happens after several rounds of reuse?</p>
+<p>Start with 10,000 leases, including 100 exceptions. Suppose each round of summarizing keeps half the exceptions and invents none. After one round, 50 remain. After two, 25. A model that ignores them all could now look almost perfect on the generated collection while failing the original hard cases.</p>
+<h2 id="reason">Why might a routine quality check miss this?</h2>
+<p>Read fifty summaries at random. Even in the original collection you’d expect only half an exception per sample on average. Include a separate set of known exceptions and follow the same ones through each rewrite.</p>
+<p>Synthetic data comes from a generator. Repeatedly replacing real examples with generated ones can erase rare patterns, one form of model collapse. Keep verified originals, deliberately test unusual clauses and measure their coverage each round. Combining compatible model weights, called model merging, also needs this check. An average score can hide a lost specialty.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>After two rounds, what share of original exceptions survived?</p>
+<details><summary>Check your reasoning</summary><p>25 of 100, or 25%. Counting all 10,000 documents in the denominator answers a different question about prevalence.</p></details></section>
+<details class="application" id="calculation"><summary>Synthetic Data, Model Collapse and Model Merging · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Getting a capable model without the full price</h3>
+      <div class="notes">
         <p>A model that writes customer complaints, to train a complaint-routing system with ten complaint types.</p>
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>Why write data with a model?</h2></div>
-      <div class="prose">
-        <p class="lead">A model writes training data cheaply, but only from what it already believes.</p>
+    <section class="calculation" id="step1">
+      <h3>Why write data with a model?</h3>
+      <div class="notes">
+        <p class="explain">A model writes training data cheaply, but only from what it already believes.</p>
         <p><b>Why:</b> good real text is finite, some data barely exists (rare cases, long reasoning chains), and a strong model is a cheap, patient writer.</p>
         <p><b>Method:</b> train a model on our real complaints, then ask it to write more. The real mix is:</p>
       </div>
@@ -64,18 +70,18 @@
         <tr><th>Type</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr>
         <tr><td>Share of complaints</td><td>30%</td><td>20%</td><td>15%</td><td>10%</td><td>8%</td><td>6%</td><td>4%</td><td>3%</td><td>2%</td><td>2%</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
-        <p class="next">That limit causes the next problem.</p>
+      <div class="notes" style="margin-top:16px">
+
       </div>
-      <div class="prose">
-        <div class="callout key"><b>Synthetic data</b> is training text written by a model instead of a person; <b>model collapse</b> is what happens when models learn from each other's output for too long; <b>model merging</b> is blending the weights of two trained models into one, with no new training.</div>
+      <div class="notes">
+        <div class="callout"><b>Synthetic data</b> is training text written by a model instead of a person; <b>model collapse</b> is what happens when models learn from each other's output for too long; <b>model merging</b> is blending the weights of two trained models into one, with no new training.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>The problem: rare types vanish. That is collapse</h2></div>
-      <div class="prose">
-        <p class="lead">Rare types go missing from a batch, and a type that is gone stays gone: collapse.</p>
+    <section class="calculation" id="step2">
+      <h3>The problem: rare types vanish. That is collapse</h3>
+      <div class="notes">
+        <p class="explain">Rare types go missing from a batch, and a type that is gone stays gone: collapse.</p>
         <ul>
           <li><b>The odds:</b> a model writes 50 complaints. Type 10 should be 2%, so we expect one. Each has a 2% chance of being type 10, so the chance that <b>none</b> appear is 0.98<sup>50</sup> = <b>36%</b>.</li>
           <li><b>The loop:</b> the next model, trained on that batch, has never seen type 10 and never writes it. Repeat, and the data narrows each round, like photocopying a photocopy: the faint parts go first.</li>
@@ -85,10 +91,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>Watch it happen</h2></div>
-      <div class="prose">
-        <p class="lead">Watch rare types vanish as copies are copied.</p>
+    <section class="calculation" id="step3">
+      <h3>Watch it happen</h3>
+      <div class="notes">
+        <p class="explain">Watch rare types vanish as copies are copied.</p>
       </div>
       <figure class="figure" id="col">
         <div class="fig-head"><span class="fig-title">Ten complaint types, 30 generations of copying</span><span class="fig-tag">Try it</span></div>
@@ -104,10 +110,10 @@
       </figure>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>The fix: put new information back in the loop</h2></div>
-      <div class="prose">
-        <p class="lead">Every cure puts new information back in the loop.</p>
+    <section class="calculation" id="step4">
+      <h3>The fix: put new information back in the loop</h3>
+      <div class="notes">
+        <p class="explain">Every cure puts new information back in the loop.</p>
         <p><b>Why:</b> nothing in the loop re-introduces what was lost.</p>
         <ul>
           <li><b>Keep real data in the mix.</b> A steady stream brings back the rare types every round, so they cannot vanish for good.</li>
@@ -118,10 +124,10 @@
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>A different problem: combine two skills without training</h2></div>
-      <div class="prose">
-        <p class="lead">Merge two fine-tuned models in minutes, with no data and no training.</p>
+    <section class="calculation" id="step5">
+      <h3>A different problem: combine two skills without training</h3>
+      <div class="notes">
+        <p class="explain">Merge two fine-tuned models in minutes, with no data and no training.</p>
         <p><b>Example:</b> one copy of a base model fine-tuned on Arabic banking text, another on code. You want one model that does both. Merging runs on a CPU.</p>
         <p><b>Task vector:</b> what fine-tuning changed, meaning the fine-tuned weights minus the base weights.</p>
       </div>
@@ -145,7 +151,7 @@
           <text class="mut" x="360" y="68">has both skills</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ol>
           <li>Start from <b>one shared base</b> and make each fine-tune from it.</li>
           <li>Compute each task vector.</li>
@@ -158,10 +164,10 @@
       </div>
     </section>
 
-    <section class="part" id="step6">
-      <div class="part-head"><span class="num">Step 6</span><h2>When merging goes wrong</h2></div>
-      <div class="prose">
-        <p class="lead">Merging works only from one shared base, and tasks can interfere.</p>
+    <section class="calculation" id="step6">
+      <h3>When merging goes wrong</h3>
+      <div class="notes">
+        <p class="explain">Merging works only from one shared base, and tasks can interfere.</p>
         <ul>
           <li><b>It works</b> because fine-tunes move only a short way from the base, so the line between them stays in a good region.</li>
           <li><b>Different bases give garbage.</b> The weights of two unrelated bases are not lined up, so adding changes means nothing.</li>
@@ -171,47 +177,40 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole build in four lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole build in four lines</h3>
       <ol class="chain">
         <li>A model can write training data cheaply, but only from what it already believes.</li>
         <li>Sampling misses rare types, and a lost type is never written again: collapse.</li>
         <li>Real data, accumulation and verifiers put information back.</li>
         <li>Merging adds scaled task vectors to a shared base, with no training.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="when">When to use what</h3>
         <ul>
           <li><b>Synthetic data with a verifier</b> when outputs can be checked (code, maths, schema-bound extraction) or real data is scarce. Avoid it when nothing can check the output, because then no new information enters the loop.</li>
           <li><b>Distillation from a stronger model</b> for a small, cheap copy. Avoid it if the teacher is wrong in your domain, since the copy inherits its errors.</li>
           <li><b>Merging</b> for a quick blend to test, when the fine-tunes share a base.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>Synthetic data</b> fills thin classes in fraud and anti-money-laundering work and makes test records without customer data. It must never be the only evidence that a model works.</li>
-          <li><b>A merged model is a new model</b> for governance. Its safety is not the average of its parents'.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Closed-loop training</div><p>With no fresh real data and no filter, scores look fine for several rounds while rare cases vanish. Measure rare cases, not just the average.</p></li>
         <li><div class="t">Synthetic test sets</div><p>A test set written by the generator shares its blind spots. Use a real, independent one.</p></li>
         <li><div class="t">Merging without re-testing</div><p>Tasks can push the same weights, so a skill can silently drop, safety behaviour can dilute, and a parent's backdoor can survive. Evaluate every parent skill plus safety.</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
-
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/r2-scaling-laws-then-and-now.html"><span class="k">Previous</span><span class="t">What does doubling compute buy?</span></a><a class="pn next" rel="next" href="../practice/r3-from-rlhf-to-dpo-to.html"><span class="k">Next</span><span class="t">What can a reviewer teach with one click?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/r2-scaling-laws-then-and-now.html"><span class="k">Previous</span><span class="t">What does doubling compute buy?</span></a><a class="pn next" rel="next" href="../practice/r3-from-rlhf-to-dpo-to.html"><span class="k">Next</span><span class="t">What can a reviewer teach with one click?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 <script src="../../assets/lesson.js"></script>
 <script>
 (function () {
@@ -253,5 +252,4 @@
   draw();
 })();
 </script>
-</body>
-</html>
+</body></html>

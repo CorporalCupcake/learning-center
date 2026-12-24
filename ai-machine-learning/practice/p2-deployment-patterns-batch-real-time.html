@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Deploying Models: Batch, Real-Time, Shadow and Canary</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How can we test tomorrow’s list today? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 620px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2.4; fill: none; }
@@ -28,30 +30,34 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 154 of 250</div>
-      <h1>How can we test tomorrow’s list today?</h1>
-      <div class="prose"><p>Run the new estimator alongside the old one. Staff see only the old list. What can this comparison tell us?</p><p>Compare the two outputs for each request. Count missing quotes, measure delays and inspect the homes that would move into the first five. Staff still call from the old list, so those calls reveal little about what they would do with a changed order.</p><p>This is shadow deployment. A canary release lets a small group actually use the change. Decide which failures send them back to the previous version. Random assignment to old and new lists helps measure impact. Either release approach can work with a nightly batch of quotes or a real-time quote produced on demand.</p></div>
-    </header>
-<!-- /course:opening -->
-
-        <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Two questions every deployment answers</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 157 of 194</p><h1>How can we test tomorrow’s list today?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">Which outcomes can a hidden model produce?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>Run the new estimator alongside the old one. Staff see only the old list. What can this comparison tell us?</p>
+<p>Compare the two outputs for each request. Count missing quotes, measure delays and inspect the homes that would move into the first five. Staff still call from the old list, so those calls reveal little about what they would do with a changed order.</p>
+<h2 id="reason">Which outcomes can a hidden model produce?</h2>
+<p>It can generate estimates, timings and proposed rankings. No buyer sees the proposed list. A later booking therefore reflects the displayed experience, even when the hidden model would have shown something different.</p>
+<p>This is shadow deployment. A canary release lets a small group actually use the change. Decide which failures send them back to the previous version. Random assignment to old and new lists helps measure impact. Either release approach can work with a nightly batch of quotes or a real-time quote produced on demand.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>Can you conclude that the hidden list would increase bookings?</p>
+<details><summary>Check your reasoning</summary><p>No. Test that question with a controlled comparison where eligible users actually receive the assigned experience.</p></details></section>
+<details class="application" id="calculation"><summary>Deploying Models: Batch, Real-Time, Shadow and Canary · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Two questions every deployment answers</h3>
+      <div class="notes">
         <ul>
           <li>A bank's fraud model.</li>
           <li><b>Card payment:</b> must be scored in the 100 milliseconds (ms) between tap and reply.</li>
@@ -60,10 +66,10 @@
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>When to score: batch first, then real-time</h2></div>
-      <div class="prose">
-        <p class="lead">Start with <b>batch</b>. Move to <b>real-time</b> only when a score cannot wait.</p>
+    <section class="calculation" id="step1">
+      <h3>When to score: batch first, then real-time</h3>
+      <div class="notes">
+        <p class="explain">Start with <b>batch</b>. Move to <b>real-time</b> only when a score cannot wait.</p>
         <ul>
           <li><b>Batch:</b> a scheduled job scores every customer overnight and stores the scores for the app to read. It suits churn and IFRS 9 (loan-loss accounting) runs.</li>
           <li><b>Its limit:</b> a score is as old as the last run, so for a card payment it is up to a day stale.</li>
@@ -78,7 +84,7 @@
           <text class="big" x="10" y="34">Batch</text><text class="mut" x="10" y="51">hours old</text><rect class="box0" x="120" y="14" width="130" height="44" rx="6"/><text x="185" y="40" text-anchor="middle">Scheduled job</text><path class="ink" d="M252,36H271" marker-end="url(#ar)"/><rect class="box" x="275" y="14" width="130" height="44" rx="6"/><text x="340" y="40" text-anchor="middle">Scores stored</text><path class="ink" d="M407,36H426" marker-end="url(#ar)"/><rect class="box0" x="430" y="14" width="130" height="44" rx="6"/><text x="495" y="40" text-anchor="middle">App reads score</text><text class="big" x="10" y="94">Real-time</text><text class="mut" x="10" y="111">~100 ms</text><rect class="box0" x="120" y="74" width="130" height="44" rx="6"/><text x="185" y="100" text-anchor="middle">Request comes in</text><path class="ink" d="M252,96H271" marker-end="url(#ar)"/><rect class="box" x="275" y="74" width="130" height="44" rx="6"/><text x="340" y="100" text-anchor="middle">Model service</text><path class="ink" d="M407,96H426" marker-end="url(#ar)"/><rect class="box0" x="430" y="74" width="130" height="44" rx="6"/><text x="495" y="100" text-anchor="middle">Answer sent back</text><text class="big" x="10" y="154">Streaming</text><text class="mut" x="10" y="171">seconds</text><rect class="box0" x="120" y="134" width="130" height="44" rx="6"/><text x="185" y="160" text-anchor="middle">Events stream in</text><path class="ink" d="M252,156H271" marker-end="url(#ar)"/><rect class="box" x="275" y="134" width="130" height="44" rx="6"/><text x="340" y="160" text-anchor="middle">Features update</text><path class="ink" d="M407,156H426" marker-end="url(#ar)"/><rect class="box0" x="430" y="134" width="130" height="44" rx="6"/><text x="495" y="160" text-anchor="middle">Score refreshed</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>How to choose:</b> ask how fast the decision's value fades. If most is gone in minutes, score online.</li>
           <li><b>If it fades over days,</b> a nightly batch captures almost all of it far more cheaply.</li>
@@ -87,15 +93,15 @@
           <li><strong>Batch fails quietly.</strong> A dead real-time service pages someone, but a dead nightly job leaves yesterday's scores in use and looks normal. Add a freshness check that alarms when scores are too old.</li>
         </ul>
       </div>
-      <div class="prose">
-        <div class="callout key">Deploying a model means putting it where real decisions use it, and every deployment answers two questions: <b>when does it score</b> (batch or real-time), and <b>how do we switch to a new version safely</b> (shadow, then canary).</div>
+      <div class="notes">
+        <div class="callout">Deploying a model means putting it where real decisions use it, and every deployment answers two questions: <b>when does it score</b> (batch or real-time), and <b>how do we switch to a new version safely</b> (shadow, then canary).</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>The problem: a new model arrives. Try it in shadow</h2></div>
-      <div class="prose">
-        <p class="lead">Run the new model in <b>shadow</b> first: it scores a copy of live traffic, logged but never acted on.</p>
+    <section class="calculation" id="step2">
+      <h3>The problem: a new model arrives. Try it in shadow</h3>
+      <div class="notes">
+        <p class="explain">Run the new model in <b>shadow</b> first: it scores a copy of live traffic, logged but never acted on.</p>
         <p><b>Why:</b> the <b>challenger</b> is a new fraud model meant to replace the current <b>champion</b>. One 2 points worse crashes nothing: dashboards stay green and losses show up weeks later.</p>
         <ul>
           <li><b>Offline test:</b> a good score is only about a third of the job, so we cannot just switch.</li>
@@ -106,10 +112,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>The fix: a canary for real outcomes</h2></div>
-      <div class="prose">
-        <p class="lead">Shadow cannot show better decisions, so a <b>canary</b> lets the challenger decide for a small share of traffic.</p>
+    <section class="calculation" id="step3">
+      <h3>The fix: a canary for real outcomes</h3>
+      <div class="notes">
+        <p class="explain">Shadow cannot show better decisions, so a <b>canary</b> lets the challenger decide for a small share of traffic.</p>
         <ul>
           <li><b>Ramp:</b> 1%, then 5%, 25%, 100%.</li>
           <li><b>Gain:</b> real outcomes with a live control group.</li>
@@ -129,7 +135,7 @@
           <text class="mut" x="300" y="130" text-anchor="middle">At any step, rolling back means pointing at the previous version.</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>Skip shadow</b> and infrastructure bugs reach customers.</li>
           <li><b>Skip canary</b> and quality bugs do.</li>
@@ -144,10 +150,10 @@
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>Make it reversible: guardrails and rollback</h2></div>
-      <div class="prose">
-        <p class="lead">A canary protects customers only if it stops on trouble, so agree guardrails first and make rollback fast.</p>
+    <section class="calculation" id="step4">
+      <h3>Make it reversible: guardrails and rollback</h3>
+      <div class="notes">
+        <p class="explain">A canary protects customers only if it stops on trouble, so agree guardrails first and make rollback fast.</p>
         <ul>
           <li><b>Guardrails:</b> limits agreed before release on latency, error rate, share of missing features, approval rate and, once outcomes arrive, precision and recall.</li>
           <li><b>Breach one</b> and the canary rolls back automatically.</li>
@@ -159,45 +165,38 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole path in four lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole path in four lines</h3>
       <ol class="chain">
         <li>Batch scores overnight; a card payment cannot wait, so score it in real time.</li>
         <li>A new model might be worse without any alarm, so run it in shadow first.</li>
         <li>Shadow cannot show better decisions, so give it a small canary share.</li>
         <li>Agree guardrails first, ship a sealed bundle, and roll back by moving a pointer.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="when">When to use each</h3>
         <ul>
           <li><b>Batch:</b> the decision can wait hours or days, which costs far less than always-on servers. <b>Real-time:</b> the value fades in seconds.</li>
           <li><b>Shadow:</b> first step for any new model, with no customer risk. <b>Canary:</b> when you need real outcomes first. <b>Blue-green:</b> infrastructure changes needing a fast way back.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>A model that influences a regulated decision,</b> such as credit, needs independent validation before the canary, not after.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Real-time by default</div><p>Always-on serving is costly and limits the model's features (Step 1). If a nightly batch captures nearly all the value, use it.</p></li>
         <li><div class="t">Silent batch failure</div><p>A dead job raises no alarm and leaves old scores in place. Check how old the scores are every day.</p></li>
         <li><div class="t">Treating shadow as proof of quality</div><p>Its decisions are never acted on (Step 2), so it shows the model runs, not that it is better.</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/p2-the-model-lifecycle-from-experiment.html"><span class="k">Previous</span><span class="t">Could you recreate last Friday’s estimate?</span></a><a class="pn next" rel="next" href="../practice/f7-drift-monitoring-psi-ks-and.html"><span class="k">Next</span><span class="t">Why did sizes suddenly shrink?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/p2-the-model-lifecycle-from-experiment.html"><span class="k">Previous</span><span class="t">Could you recreate last Friday’s estimate?</span></a><a class="pn next" rel="next" href="../practice/f7-drift-monitoring-psi-ks-and.html"><span class="k">Next</span><span class="t">Why did sizes suddenly shrink?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

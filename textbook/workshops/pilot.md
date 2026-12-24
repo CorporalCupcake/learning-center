@@ -1,39 +1,30 @@
-End-to-end assessment with a decision memo and worked review
-# Would you approve the new queue?
+Final assessment in model selection, evaluation and error analysis
+# Which model should choose tomorrow’s listings?
 
-You have one page to advise a fictional bank. A new model and the old rule each nominate 100 payments for extra review. During a historical replay, independent reviewers check the union of both lists. Forty nominations overlap.
+Two models score the same 10,000 listings. Each can send 100 for verification. The lists overlap on 40 homes. Reviewers check every listing chosen by either model, without seeing which model selected it.
 
-| Nominated by | Payments | Confirmed issues |
+| Selected by | Listings | Confirmed errors |
 |---|---:|---:|
 | Both | 40 | 12 |
-| Old rule only | 60 | 8 |
-| Model only | 60 | 15 |
+| A only | 60 | 8 |
+| B only | 60 | 15 |
 
-Review costs 6 per payment. Resolving an issue in time would save 120 on average. The estimate comes from another branch. Some outcomes arrive 30 days late.
+## What would you report before seeing the answers?
 
-## Write your recommendation first
+Calculate precision for each model. Can you also calculate recall? Then suppose the errors unique to A are harder to fix. How could that change your choice?
 
-1. Calculate the gain at equal capacity. Explain why this table cannot tell you the recall of either system.
-2. Name two ways the apparent gain could disappear. Specify what data would settle each one.
-3. Propose a limited comparison, a pause condition, an accountable owner and a fallback.
-4. Decide whether the evidence warrants replacing the old rule. Say what would change your mind.
+## Why do the shared homes cancel?
 
-## Check the numbers
+We reviewed 160 homes. A found 12 + 8 = 20 errors. B found 12 + 15 = 27. The two precisions are 20% and 27%. At equal capacity, B finds seven additional errors. You can also get that difference directly from 15 − 8.
 
-The union contains 160 payments. The old rule catches 12 + 8 = 20 issues and the model catches 12 + 15 = 27. The same 100 reviews cost 600 under each rule. If every confirmed issue can be resolved in time at the assumed value, the estimated gain is 7 × 120 = 840 per batch before extra system costs.
+The two models missed every error among the other 9,840 listings. We haven’t checked those, so we don’t know the total number of errors. Dividing by the 35 errors we saw would overstate recall if any error remained outside the lists.
 
-The 12 shared issues cancel when comparing the lists. Payments on neither list remain unchecked. Even a perfect review of the union leaves the recall denominator unknown.
+## Would you change your choice?
 
-## Stress the decision
+Suppose fixing each A-only error saves 20 minutes and fixing each B-only error saves eight. The shared cases still cancel. A saves 8 × 20 = 160 minutes on its unique cases. B saves 15 × 8 = 120. If staff time is the objective and review costs match, A wins by 40 minutes.
 
-Suppose the eight old-only issues are individually worth 200 and the fifteen model-only issues are worth 80. Replacing one group with the other loses 400 per batch. A higher count can reduce value. Compare realised outcomes by type and wait for equally mature labels before drawing conclusions.
+## Build a test that could prove you wrong
 
-## One defensible memo
+Freeze both models and the selection budget. Save the exact input revisions. For each new day, compare both lists, verify their union and independently sample outside it. Track reviewer agreement and missing outcomes. Compare daily differences across many days, keeping repeat listings together when estimating uncertainty.
 
-Keep the existing process in charge during a limited parallel run. Give Payments Operations responsibility for the queue. Save timestamped inputs, both ranked lists, the data and model versions, reviewer decisions and costs. Verify a random sample outside the union. Compare repeated days at equal capacity and inspect delays and customer impact by segment.
-
-If required inputs arrive late or a review limit is breached, pause the new process and verify the old queue still works. Reconsider expansion after the last outcome window closes, independent review confirms the comparison, and the team demonstrates positive net value within the agreed customer and risk limits.
-
-## Defend it on fresh numbers
-
-A director offers 120 reviews. You have results only for the top 100. The next step is to obtain both rankings through position 120 and verify the extra nominations. Multiplying the top-100 precision by 120 would assume that the next twenty payments are equally productive.
+Before accepting the result, try one more change. Give each model 120 slots. You need the actual next twenty predictions from each model. Multiplying top-100 precision by 120 assumes that the lower-ranked homes are equally productive. Test that assumption.

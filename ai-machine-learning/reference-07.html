@@ -20,15 +20,23 @@
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 66 of 250</p><h1>How could a model fill in a missing room?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-9">13.1 Variational Autoencoders (VAEs)</a></li><li><a href="#a-vae-learns-a-latent-probability-model">A VAE learns a latent probability model</a></li><li><a href="#section-44">13.2 GANs and Mode Collapse</a></li><li><a href="#gans-learn-through-a-changing-game">GANs learn through a changing game</a></li><li><a href="#section-76">13.3 Diffusion Models and Denoising Diffusion Probabilistic Models (DDPMs)</a></li><li><a href="#diffusion-learns-to-undo-a-gradual-corruption">Diffusion learns to undo a gradual corruption</a></li><li><a href="#sample-a-forward-noising-state">Sample a forward-noising state</a></li><li><a href="#section-131">13.4 Score-Based Models</a></li><li><a href="#section-141">13.5 Latent Diffusion</a></li><li><a href="#section-154">13.6 Classifier-Free Guidance</a></li><li><a href="#section-163">13.7 Flow Matching</a></li><li><a href="#section-175">13.8 Normalizing Flows</a></li><li><a href="#exact-likelihood-comes-with-structural-restrictions">Exact likelihood comes with structural restrictions</a></li><li><a href="#volume-change-in-one-dimension">Volume change in one dimension</a></li><li><a href="#section-221">13.9 Autoregressive Generative Models</a></li><li><a href="#generative-families-make-different-tradeoffs">Generative families make different tradeoffs</a></li><li><a href="#section-252">13.10 State-Space Models (S4, Mamba)</a></li><li><a href="#section-265">13.11 Evaluation of Generative Models</a></li><li><a href="#13-12-review-and-deliberate-practice">13.12 Review and deliberate practice</a></li><li><a href="#key-ideas-and-mental-models">Key ideas and mental models</a></li><li><a href="#common-mistakes-and-production-implications">Common mistakes and production implications</a></li><li><a href="#concept-checks">Concept checks</a></li><li><a href="#practical-exercises">Practical exercises</a></li><li><a href="#part-iii-integration-project">Part III integration project</a></li><li><a href="#exercise-hints">Exercise hints</a></li></ul></nav></aside>
+    <div class="lesson-title"><a href="index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 68 of 194</p><h1>How could a model fill in a missing room?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Why would averaging make the drawing worse?</a></li><li><a href="#change">What should a good set of drawings look like?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Generative Modelling</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>Hide a bedroom in a floor plan. A window might fit on either of two walls. Averaging the two possibilities can draw half a window on each wall, even when every real plan has one whole window.</p><p>A model that learns a distribution over plausible completions can draw one coherent possibility at a time. That is the goal of conditional generation. A plausible drawing remains a guess about this house.</p>
-       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Chapters 3, 6, and 9-12: probability, change of variables, gradients, neural models, optimization, and representation evaluation.</p>
+      <p>Hide a bedroom in a floor plan. A window might fit on either of two walls. Averaging the two possibilities can draw half a window on each wall, even when every real plan has one whole window.</p>
+        <h2 id="why">Why would averaging make the drawing worse?</h2><p>Picture a left window as a one on the left and a zero on the right. Reverse the numbers for a right window. A fifty-fifty average puts 0.5 on each side. That is a good description of uncertainty and a poor instruction for a builder.</p>
+        <p>A model that learns a distribution over plausible completions can draw one coherent possibility at a time. That is the goal of conditional generation. A plausible drawing remains a guess about this house.</p>
+        <h2 id="change">What should a good set of drawings look like?</h2><p>If the two options are equally common for matching layouts, expect roughly half of many drawings to show each option. Each drawing should still have one whole window. Check the quality of individual plans and the variety of the set separately.</p>
+        <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>How would you detect a generator that always puts the window on the left?</p>
+    <details><summary>Check your answer</summary><p>Generate repeated completions for matched plans. Compare the frequency and variety of valid placements to held-out plans. Checking the appearance of one output misses the problem.</p></details></section></div>
+        <h2 id="methods">Generative Modelling</h2>
+        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Chapters 3, 6, and 9-12: probability, change of variables, gradients, neural models, optimization, and representation evaluation.</p>
 <p><strong>Competence:</strong> Trace the probability and computation story of major generative families, distinguish their training objectives from sampling procedures, compare likelihood and perceptual evaluation, and recognize operational and privacy limits.</p>
 <p><strong>Why this matters:</strong> Generating plausible samples is different from estimating uncertainty, reproducing a distribution, answering from evidence, or satisfying a product constraint. A generative model&#39;s objective explains both its strengths and its blind spots.</p>
 </details>
-       <h2 id="section-9">13.1 Variational Autoencoders (VAEs)</h2>
+        <section class="method" id="section-9"><p class="worked">Represent a bedroom plan by a small cloud of possible coordinates. Draw a point nearby and decode it. Similar plans should vary smoothly while preserving features like connected walls.</p>
+          <details><summary>Variational Autoencoders (VAEs)</summary>
 <p>A VAE learns to encode data into a latent space and decode it back.</p>
 <ul>
 <li>A common VAE uses a standard-normal prior and penalizes divergence of approximate posterior distributions from that prior  -  this makes sampling new data trivial (just sample from N(0,I) and decode).</li>
@@ -59,7 +67,9 @@
 <li>KL scheduling or decoder changes can help under a tested recipe.</li>
 <li>A VAE sample&#39;s likelihood or reconstruction residual is not a universal anomaly detector or privacy guarantee.</li>
 </ul>
-<h2 id="section-44">13.2 GANs and Mode Collapse</h2>
+</details></section>
+<section class="method" id="section-44"><p class="worked">One network draws rooms and another judges them. A single convincing room might fool the judge repeatedly. Count how many different layouts the artist actually produces.</p>
+          <details><summary>GANs and Mode Collapse</summary>
 <p>A Generative Adversarial Network is a game between a <strong>generator</strong> (G) and a <strong>discriminator</strong> (D):</p>
 <ul>
 <li><strong>G</strong>: takes noise z and generates fake data G(z)</li>
@@ -89,7 +99,9 @@
 <li>An attractive selected sample does not reveal coverage.</li>
 <li>Adversarial objectives can model sharp data without an explicit tractable likelihood, complicating density-based evaluation.</li>
 </ul>
-<h2 id="section-76">13.3 Diffusion Models and Denoising Diffusion Probabilistic Models (DDPMs)</h2>
+</details></section>
+<section class="method" id="section-76"><p class="worked">Add a little noise to a floor plan and save what you added. Repeat at several noise levels. Learning how to undo small disturbances gives a way to start from noise and build a picture.</p>
+          <details><summary>Diffusion Models and Denoising Diffusion Probabilistic Models (DDPMs)</summary>
 <p>A diffusion model learns to <em>denoise</em>. The core idea:</p>
 <ol>
 <li><strong>Forward process</strong>: gradually add Gaussian noise to data over T steps, until x_T ~ N(0,I)</li>
@@ -137,7 +149,9 @@ assert np.isfinite(xt).all()
 <li>Wrong scale conventions between the autoencoder, noise schedule, and network can generate poor samples even with a decreasing training loss.</li>
 <li>Verify the forward algebra and target reconstruction on a small known case before diagnosing high-level visual quality.</li>
 </ul>
-<h2 id="section-131">13.4 Score-Based Models</h2><p class="worked">Add a little noise to a photo. Among slightly different versions, which direction leads toward more typical noisy photos? Learn that direction at many noise levels. A sampler can use it to gradually recover structure.</p>
+</details></section>
+<section class="method" id="section-131"><p class="worked">Add a little noise to a photo. Among slightly different versions, which direction leads toward more typical noisy photos? Learn that direction at many noise levels. A sampler can use it to gradually recover structure.</p>
+          <details><summary>Score-Based Models</summary>
 <p>A score is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">∇</mi><mi>x</mi></msub><mi>log</mi><mo>⁡</mo><msub><mi>p</mi><mi>t</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\nabla_x\log p_t(x)</annotation></semantics></math></span>, pointing locally toward increasing density at a noise level.</p>
 <ul>
 <li>Denoising score matching learns it without directly normalizing the full density.</li>
@@ -146,7 +160,9 @@ assert np.isfinite(xt).all()
 <li>Step size and discretization affect bias and stability.</li>
 <li>The field connects density gradients with transport, not simply &quot;always climb probability until a sample appears.&quot;</li>
 </ul>
-<h2 id="section-141">13.5 Latent Diffusion</h2>
+</details></section>
+<section class="method" id="section-141"><p class="worked">Compress a floor plan before adding noise. There are fewer values to process, but a narrow doorway lost during compression may never reappear in the decoded image.</p>
+          <details><summary>Latent Diffusion</summary>
 <p>Instead of diffusing in pixel space, diffuse in a learned latent space (via an autoencoder). The encoder compresses high-dimensional data (e.g., images) to a compact latent code; diffusion happens there; the decoder reconstructs.</p>
 <p><strong>Why it matters:</strong> Training and sampling are much faster (diffusion happens on smaller tensors). Latent Diffusion Models (LDMs) power Stable Diffusion.</p>
 <p>Latent diffusion encodes a data item into a lower-dimensional representation, diffuses there, then decodes.</p>
@@ -156,14 +172,18 @@ assert np.isfinite(xt).all()
 <li>Evaluate reconstruction before attributing every generation defect to the diffusion model.</li>
 <li>Version the autoencoder, latent scaling, conditioning encoder, and sampler together.</li>
 </ul>
-<h2 id="section-154">13.6 Classifier-Free Guidance</h2><p class="worked">Compare a model’s denoising prediction with and without “red roof”. Push further along their difference to emphasise red roofs. Too much emphasis can give every roof the same unnatural red.</p>
+</details></section>
+<section class="method" id="section-154"><p class="worked">Compare a model’s denoising prediction with and without “red roof”. Push further along their difference to emphasise red roofs. Too much emphasis can give every roof the same unnatural red.</p>
+          <details><summary>Classifier-Free Guidance</summary>
 <p>Classifier-free guidance trains with conditioning sometimes omitted, then combines conditional and unconditional predictions during sampling. One common convention is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>ϵ</mi><mo>^</mo></mover><mo>=</mo><msub><mi>ϵ</mi><mi>u</mi></msub><mo>+</mo><mi>s</mi><mo stretchy="false">(</mo><msub><mi>ϵ</mi><mi>c</mi></msub><mo>−</mo><msub><mi>ϵ</mi><mi>u</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\hat\epsilon=\epsilon_u+s(\epsilon_c-\epsilon_u)</annotation></semantics></math></span>: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s=1</annotation></semantics></math></span> gives the conditional prediction, while larger values increase steering. Other formulations define their coefficient differently, so inspect the implementation.</p>
 <p>Guidance often improves condition adherence at a cost to diversity or artifacts.</p>
 <ul>
 <li>Evaluate a sweep rather than choosing the strongest setting.</li>
 <li>In prompt-based generation, a recognizable prompt concept does not prove all constraints are satisfied; inspect structure, rare details, safety, and sensitive training-data reproduction.</li>
 </ul>
-<h2 id="section-163">13.7 Flow Matching</h2><p class="worked">Pair a noise sample with an image and draw a straight path between them. At a random time show the model the intermediate point and the desired velocity. Learning average velocities across pairs gives a field that can transport new samples.</p>
+</details></section>
+<section class="method" id="section-163"><p class="worked">Pair a noise sample with an image and draw a straight path between them. At a random time show the model the intermediate point and the desired velocity. Learning average velocities across pairs gives a field that can transport new samples.</p>
+          <details><summary>Flow Matching</summary>
 <p>Flow matching learns a velocity field transporting a simple distribution toward data along chosen paths.</p>
 <ul>
 <li>For a simple linear path <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mi>t</mi><msub><mi>x</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">x_t=(1-t)x_0+tx_1</annotation></semantics></math></span>, the conditional velocity is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">x_1-x_0</annotation></semantics></math></span>.</li>
@@ -174,7 +194,9 @@ assert np.isfinite(xt).all()
 <li>Endpoint coupling and path choice affect the field.</li>
 <li>Numerical integration still costs network evaluations and has accuracy/stability trade-offs; the method does not guarantee fast sampling for every task. <a href="https://arxiv.org/abs/2210.02747">Flow Matching paper</a></li>
 </ul>
-<h2 id="section-175">13.8 Normalizing Flows</h2>
+</details></section>
+<section class="method" id="section-175"><p class="worked">Stretch a square of points to twice its width. The same probability now covers twice the area, so the density halves. Track that change through every reversible transformation.</p>
+          <details><summary>Normalizing Flows</summary>
 <p>A normalizing flow is a series of invertible transformations that map a simple distribution (e.g., standard normal) to a complex one. Each transformation has a tractable Jacobian determinant, so we can compute exact likelihoods.</p>
 <p>Example: an <strong>affine coupling layer</strong> splits features into two groups, applies an affine transformation to one conditioned on the other, then swaps groups. This is fast (no full-rank Jacobian) and invertible.</p>
 <h3 id="exact-likelihood-comes-with-structural-restrictions">Exact likelihood comes with structural restrictions</h3>
@@ -208,7 +230,9 @@ assert math.isclose(
 <li>It does not say whether a real financial measurement follows it.</li>
 <li>Density has units inverse to the measured variable, so changing units changes its numerical value. This is one reason likelihood comparisons need compatible data measures and preprocessing.</li>
 </ul>
-<h2 id="section-221">13.9 Autoregressive Generative Models</h2>
+</details></section>
+<section class="method" id="section-221"><p class="worked">Draw the first wall, then pick the next wall given the first. Each choice changes which continuation makes sense. Multiply the conditional probabilities to score a complete sequence.</p>
+          <details><summary>Autoregressive Generative Models</summary>
 <p>Autoregressive models decompose the joint distribution as a product of conditionals:
 p(x) = p(x_1) × p(x_2 | x_1) × p(x_3 | x_1, x_2) × ...</p>
 <p>Each element is predicted conditioned on all previous elements. This guarantees a valid probability distribution (no need for adversarial training or complex bounds) and gives tractable likelihood.</p>
@@ -259,7 +283,9 @@ p(x) = p(x_1) × p(x_2 | x_1) × p(x_3 | x_1, x_2) × ...</p>
 <td>Sequential generation can limit throughput</td>
 </tr>
 </tbody></table>
-<h2 id="section-252">13.10 State-Space Models (S4, Mamba)</h2>
+</details></section>
+<section class="method" id="section-252"><p class="worked">While reading hundreds of room measurements, keep a small running description. Each new measurement updates it. A fixed memory saves space but must preserve the clues needed later.</p>
+          <details><summary>State-Space Models (S4, Mamba)</summary>
 <p>A state-space recurrence updates a hidden state and produces an output from it.</p>
 <ul>
 <li>Structured linear state-space models such as S4 use special parameterizations and kernels to make long-sequence computation efficient.</li>
@@ -271,7 +297,9 @@ p(x) = p(x_1) × p(x_2 | x_1) × p(x_3 | x_1, x_2) × ...</p>
 <li>State compression, training parallelization, streaming inference, and hardware kernels affect their trade-offs.</li>
 <li>Compare quality and measured latency/memory at relevant lengths rather than assuming linear complexity means a universally faster system. <a href="https://arxiv.org/abs/2312.00752">Mamba paper</a></li>
 </ul>
-<h2 id="section-265">13.11 Evaluation of Generative Models</h2>
+</details></section>
+<section class="method" id="section-265"><p class="worked">A generator draws beautiful apartments but never draws houses. Ask separately whether each drawing looks real and whether the collection represents the homes you needed.</p>
+          <details><summary>Evaluation of Generative Models</summary>
 <p>Likelihood evaluates probability assigned to observations under the model, with compatible tokenization or data measure.</p>
 <ul>
 <li>It can favor local statistics without measuring perceptual or task quality.</li>
@@ -289,7 +317,9 @@ p(x) = p(x_1) × p(x_2 | x_1) × p(x_3 | x_1, x_2) × ...</p>
 <li>For synthetic tabular data, preserve temporal and joint constraints and evaluate a model trained on synthetic data against untouched real evidence.</li>
 <li>No metric proves privacy by itself.</li>
 </ul>
-<h2 id="13-12-review-and-deliberate-practice">13.12 Review and deliberate practice</h2>
+</details></section>
+<section class="method" id="13-12-review-and-deliberate-practice"><p class="worked">Compare fifty plans with the same room hidden. Count impossible doorways, recurring duplicates and how often each plausible window position appears.</p>
+          <details><summary>Review and deliberate practice</summary>
 <h3 id="key-ideas-and-mental-models">Key ideas and mental models</h3>
 <p>A generative family defines both a probability story and a sampling computation.</p>
 <ul>
@@ -331,9 +361,9 @@ p(x) = p(x_1) × p(x_2 | x_1) × p(x_3 | x_1, x_2) × ...</p>
 <li>For exercise 4, separate statistical similarity from privacy.</li>
 <li>In the integration project, a tiny synthetic run teaches mechanisms and does not establish product readiness.</li>
 </ul>
+</details></section>
 
-      <section class="exercise"><h2>Try it yourself</h2><p>How would you detect a generator that always puts the window on the left?</p>
-    <details><summary>Check your answer</summary><p>Generate repeated completions for matched plans. Compare the frequency and variety of valid placements to held-out plans. Checking the appearance of one output misses the problem.</p></details></section>
+
       <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="reference-06.html"><span class="k">Previous</span><span class="t">Can the model learn from photos nobody labelled?</span></a><a class="pn next" rel="next" href="practice/r5-superposition-and-sparse-autoencoders.html"><span class="k">Next</span><span class="t">Can a single number carry two meanings?</span></a></nav>
     </article></main>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can two spellings name the same person? · Banking &amp; Treasury</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="../assets/applications.css">
+<style>
+  #applied-77 .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  #applied-77 .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  #applied-77 .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  #applied-77 .pic .warn { stroke: var(--warn); stroke-width: 2; fill: none; stroke-dasharray: 5 4; }
+  #applied-77 .pic .d-acc { fill: var(--accent); } .pic .d-mut { fill: var(--neutral); }
+  #applied-77 .figure .pic text.graphic-label { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  #applied-77 .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  #applied-77 .figure .pic text.warn-t { fill: var(--warn); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  #applied-77 .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  #applied-77 .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  #applied-77 .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<script src="../assets/courses.js" data-course="banking-treasury"></script>
+<header><a href="index.html">Banking &amp; Treasury</a><a href="index.html#unit-9">Unit 9 · Customer identity and financial crime</a></header>
+<main>
+<article>
+<p class="meta">Unit 9 · Customer identity and financial crime / Lesson 47 of 62</p>
+<h1>Can two spellings name the same person?</h1>
+<div class="application" id="applied-77">
+<!-- example-77 -->
+<p>One record says Yusuf and another Youssef. Matching letters alone misses a possible match. Would accepting every similar name solve it?</p>
+<p>Both spellings could represent يوسف. Retrieve plausible candidates, then compare the full names, dates of birth and available verified identifiers. A missing birth date provides no confirmation either way. Keep uncertain matches open for the designated screening reviewer.</p>
+<p>Transliteration represents a name in another writing system. In sanctions screening, candidate generation tries to avoid missing plausible names. Resolution then asks whether the listed party and customer are the same. Test known spelling variants alongside unrelated people with similar names. A wider search can recover true matches and increase the review queue at the same time.</p>
+<!-- /example-77 -->
+<div class="part" id="app-77-idea">
+      <div class="part-head"><h2>Checking names against a banned list</h2></div>
+      <div class="prose">
+        <p>A list contains the name Muhammad Hashimi. Five customers have similar names. How should the bank distinguish a possible match from a confirmed identity and repeat the check when the list changes?</p>
+      </div>
+    </div>
+
+    <div class="part" id="app-77-step1">
+      <div class="part-head"><h2>Why an exact lookup fails</h2></div>
+      <div class="prose">
+        <p class="lead">An exact lookup misses real hits, because a name has no single spelling.</p>
+        <ul>
+          <li><b>Example:</b> a customer applies as <b>Mohamed Hashemi</b>. Exact lookup finds nothing, so he passes, yet he may be the listed man.</li>
+          <li><b>Why:</b> Arabic leaves out short vowels, so محمد becomes Mohammed, Muhammad or Mohamed in Latin letters, depending on who guesses.</li>
+        </ul>
+        <p class="next">We need a measure of <b>how close</b> two names are.</p>
+      </div>
+      <div class="prose">
+        <div class="callout key">Sanctions screening is <b>checking every customer and payment name against official lists of banned people and companies</b>, and sending anything that looks close to a human to review.</div>
+      </div>
+    </div>
+
+    <div class="part" id="app-77-step2">
+      <div class="part-head"><h2>Clean the names and split them into parts</h2></div>
+      <div class="prose">
+        <p class="lead">Clean the names, then split them into parts.</p>
+        <ul>
+          <li><b>Clean:</b> lower-case the letters, strip accents and marks, and for Arabic fold the letter variants أ إ آ into ا.</li>
+          <li><b>Split into parts.</b> Gulf names are chains (given name, father, family name, with words like bin and Al). Comparing the <i>set</i> of parts means "Hashimi Muhammad" still matches, and a missing middle name does not break it.</li>
+        </ul>
+        <p class="next">Cleaning cannot fix spelling: <i>mohamed</i> and <i>muhammad</i> still differ. We need a score.</p>
+      </div>
+    </div>
+
+    <div class="part" id="app-77-step3">
+      <div class="part-head"><h2>Score closeness by counting letter changes</h2></div>
+      <div class="prose">
+        <p class="lead">Edit distance counts the single-letter changes that turn one word into another.</p>
+        <ul>
+          <li><b>Score</b> each name part out of 100, then average.</li>
+          <li><b><i>mohamed</i> to <i>muhammad</i>:</b> 3 changes over 8 letters, so 62.5.</li>
+          <li><b><i>hashemi</i> to <i>hashimi</i>:</b> 1 change over 7 letters, so 86. The average is <b>74</b>.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+          <p>Part score = 100 × (1 − changes ÷ length of the longer word). "Hashimi" against "Hashemi" is 1 − 1/7 = 0.86, so 86 out of 100.</p>
+        </div></details>
+        <p><b>Problem:</b> Mahmoud Hashimi, a different person, scores <b>75</b>, above our real hit.</p>
+        <p class="next">Edit distance weighs every letter equally, but drift is mostly in the vowels.</p>
+      </div>
+    </div>
+
+    <div class="part" id="app-77-step4">
+      <div class="part-head"><h2>The fix: compare consonants, and see its price</h2></div>
+      <div class="prose">
+        <p class="lead">Drop the vowels and compare consonants: the idea behind <b>sound codes</b>.</p>
+        <p><i>muhammad</i> becomes <i>mhmmd</i> and <i>mohamed</i> becomes <i>mhmd</i>: 1 change over 5 letters.</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Customer</th><th>Really the listed man?</th><th>Letter score</th><th>Consonant score</th></tr>
+        <tr><td>Mohammed Hashimi</td><td>Yes</td><td>88</td><td>100</td></tr>
+        <tr><td>Mohamed Hashemi</td><td>Yes</td><td>74</td><td>90</td></tr>
+        <tr><td>Mahmoud Hashimi</td><td>No</td><td>75</td><td>90</td></tr>
+        <tr><td>Omar Hashimi</td><td>No</td><td>63</td><td>60</td></tr>
+        <tr><td>Mohamed Ali</td><td>No</td><td>46</td><td>40</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>Gain:</b> the real variants rise to 100 and 90.</li>
+          <li><b>Price:</b> <i>mahmoud</i> also becomes <i>mhmd</i>, so the lookalike rises to 90 too. No spelling-based scorer can split them.</li>
+          <li><b>Common words</b> like "Mohamed" are weak evidence, so they are weighted down.</li>
+          <li><b>A learned model</b> trained on labelled name pairs copes better across scripts, but needs those pairs and is hard to explain to a regulator.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part" id="app-77-step5">
+      <div class="part-head"><h2>Pick the threshold: a smoke-alarm setting</h2></div>
+      <div class="prose">
+        <p class="lead">Names at or above the threshold become alerts for an analyst. The rest are cleared.</p>
+        <p><b>Like a smoke alarm:</b> twitchy, it flags toast; sluggish, it misses fire.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">Where the threshold falls among five customers</span></div>
+        <svg class="pic" viewBox="0 0 620 236" role="img" aria-label="Five customer names plotted by consonant score against the list entry Muhammad Hashimi, with a dashed threshold at 85 and a lighter line at 55; the two real hits score 100 and 90, one innocent name also scores 90"><circle class="d-acc" cx="16" cy="20" r="6"/><text class="mut" x="28" y="24">really on the list</text><circle class="d-mut" cx="150" cy="20" r="6"/><text class="mut" x="162" y="24">innocent</text><path class="warn" d="M516,34V196"/><path class="thin" d="M408,34V196"/><text class="warn-t" x="516" y="30" text-anchor="middle">threshold 85</text><text class="mut" x="408" y="30" text-anchor="middle">lowered to 55</text><path class="ink" d="M210,196H570"/><text class="graphic-label" x="190" y="60" text-anchor="end">Mohammed Hashimi</text><circle class="d-acc" cx="570" cy="56" r="7"/><text class="graphic-label" x="582" y="60">100</text><text class="graphic-label" x="190" y="92" text-anchor="end">Mohamed Hashemi</text><circle class="d-acc" cx="534" cy="88" r="7"/><text class="graphic-label" x="546" y="92">90</text><text class="graphic-label" x="190" y="124" text-anchor="end">Mahmoud Hashimi</text><circle class="d-mut" cx="534" cy="120" r="7"/><text class="graphic-label" x="546" y="124">90</text><text class="graphic-label" x="190" y="156" text-anchor="end">Omar Hashimi</text><circle class="d-mut" cx="426" cy="152" r="7"/><text class="graphic-label" x="438" y="156">60</text><text class="graphic-label" x="190" y="188" text-anchor="end">Mohamed Ali</text><circle class="d-mut" cx="354" cy="184" r="7"/><text class="graphic-label" x="366" y="188">40</text><text class="mut" x="210" y="214" text-anchor="middle">0</text><text class="mut" x="390" y="214" text-anchor="middle">50</text><text class="mut" x="570" y="214" text-anchor="middle">100</text><text class="graphic-label" x="390" y="232" text-anchor="middle">consonant score against the list entry</text></svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>At 85:</b> three alerts, two real. Only Mahmoud Hashimi is a false alarm.</li>
+          <li><b>Raise it to 95:</b> Mohamed Hashemi, a real hit, slips through. The odd spellings score lowest, so a high line misses exactly them.</li>
+          <li><b>Lower it to 55:</b> Omar Hashimi joins, and at bank scale alerts multiply until analysts drown and real hits get lost.</li>
+        </ul>
+        <ul>
+          <li><b>Compliance owns the line.</b> A missed hit can be a legal breach, so compliance approves it as a documented risk decision.</li>
+          <li><b>After an alert,</b> an analyst compares date of birth and ID. Even 100 only says the names match.</li>
+          <li><b>A real match</b> means freezing the funds as the law requires and reporting to the financial intelligence unit.</li>
+          <li><b>AI</b> can rank alerts, likely hits first, but a person decides.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part" id="app-77-step6">
+      <div class="part-head"><h2>Making it fast: pick candidates first</h2></div>
+      <div class="prose">
+        <p class="lead">Pick candidates with a cheap test first.</p>
+        <ul>
+          <li><b>Problem:</b> scoring every customer against every list entry is too slow.</li>
+          <li><b>Blocking:</b> a cheap test, such as a shared sound code or a rare word, keeps a few hundred candidates for careful scoring.</li>
+          <li><b>Risk:</b> a real hit dropped here is never recovered, as later steps see only the candidates.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part" id="app-77-read">
+      <div class="part-head"><h2>The whole build in five lines</h2></div>
+      <ol class="chain">
+        <li>An exact lookup misses real hits, because one name has many spellings.</li>
+        <li>Clean and split the names, so format and word order stop mattering.</li>
+        <li>Score closeness: letter changes first, then consonants, which catch variants but lift lookalikes.</li>
+        <li>A threshold turns scores into alerts, trading missed hits against analyst workload.</li>
+        <li>Blocking makes it fast; an analyst decides.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="app-77-limits">Where it falls short</h3>
+        <ul>
+          <li><b>Hidden ownership.</b> The US OFAC "50 percent rule" treats a company as blocked if listed parties own half or more of it. Its name is not on the list, so name matching cannot see it. You need ownership data.</li>
+          <li><b>Lookalikes</b> (Step 4) cannot be separated by name alone. Most alerts are false, because real hits are very rare and many innocent names are similar.</li>
+          <li><b>Which lists are legally binding</b> changes. Read the current text, and do not rely on this lesson.</li>
+        </ul>
+              </div>
+    </div>
+
+    <div class="part" id="app-77-check">
+      <div class="part-head"><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Setting the threshold to cut the alert count</div><p>A lower alert count looks efficient, but the odd spellings score lowest, so they are lost first (Step 5). The line is a risk decision, not a workload one.</p></li>
+        <li><div class="t">Treating a high score as proof</div><p>It shows only that the names are alike. Two different people can share a name, and Mahmoud scored 90 in Step 4.</p></li>
+              </ul>
+    </div>
+<!-- solution-77 -->
+
+<!-- /solution-77 -->
+</div>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="monitoring.html">← Lesson 46</a>
+<a rel="next" href="late-labels.html">Lesson 48 →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

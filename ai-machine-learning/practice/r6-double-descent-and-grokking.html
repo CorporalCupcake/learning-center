@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Double Descent and Grokking</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why did the bigger model improve again? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -27,30 +29,34 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-6">Unit 6 · Neural networks and representation learning</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 69 of 250</div>
-      <h1>Why did the bigger model improve again?</h1>
-      <div class="prose"><p>You train larger and larger models on the same sales. At first they make fewer mistakes on new homes. Then their errors rise just when they start fitting every training sale, only to fall again. Did something break?</p><p>Imagine four model sizes with held-out errors of 20%, 12%, 18% and 9%. The third is the first to fit every training example. The fourth still fits them all and improves on new homes. Repeat with different random starts and check the data split before treating the pattern as stable.</p><p>A fall, rise and second fall in test error as capacity increases is called double descent. Now hold model size fixed and follow one run through time. If training performance is already near perfect and useful generalization emerges much later, that pattern is called grokking. Neither pattern is guaranteed, so label the horizontal axis before interpreting the curve.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Better after memorising</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 71 of 194</p><h1>Why did the bigger model improve again?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">Why plot training and test errors together?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>You train larger and larger models on the same sales. At first they make fewer mistakes on new homes. Then their errors rise just when they start fitting every training sale, only to fall again. Did something break?</p>
+<p>Imagine four model sizes with held-out errors of 20%, 12%, 18% and 9%. The third is the first to fit every training example. The fourth still fits them all and improves on new homes. Repeat with different random starts and check the data split before treating the pattern as stable.</p>
+<h2 id="reason">Why plot training and test errors together?</h2>
+<p>Look at the last two sizes. Training error is zero for both, so it cannot reveal which one handles a new home better. The nine-point gap on unseen homes is the reason to investigate the larger model.</p>
+<p>A fall, rise and second fall in test error as capacity increases is called double descent. Now hold model size fixed and follow one run through time. If training performance is already near perfect and useful generalization emerges much later, that pattern is called grokking. Neither pattern is guaranteed, so label the horizontal axis before interpreting the curve.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>Should you keep trying sizes on the same final test set?</p>
+<details><summary>Check your reasoning</summary><p>Use a validation set to choose sizes. Once those scores guide a choice they influence the result. Save a fresh test set to estimate performance after selection.</p></details></section>
+<details class="application" id="calculation"><summary>Double Descent and Grokking · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Better after memorising</h3>
+      <div class="notes">
         <ul>
           <li><b>Simulation:</b> predicting house prices from <b>20 past sales</b> with noisy prices, using <b>p</b> features per house.</li>
           <li><b>Steps 1 to 4</b> grow p. <b>Step 5</b> repeats the story over training time.</li>
@@ -58,26 +64,26 @@
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>A few features: the classic U</h2></div>
-      <div class="prose">
-        <p class="lead">Error falls, then rises, as flexibility grows: the classic U, so aim for the middle.</p>
+    <section class="calculation" id="step1">
+      <h3>A few features: the classic U</h3>
+      <div class="notes">
+        <p class="explain">Error falls, then rises, as flexibility grows: the classic U, so aim for the middle.</p>
         <ul>
           <li><b>Guess the average:</b> misses new houses by about <b>SAR 21k</b>.</li>
           <li><b>3 useful features:</b> the typical miss drops to <b>SAR 12k</b>.</li>
           <li><b>p = 10:</b> fits the 20 sales better (miss 7k) but new houses worse (15k), as extra features start fitting noise.</li>
         </ul>
-        <p class="next">What happens when p reaches 20, the number of sales?</p>
+
       </div>
-      <div class="prose">
-        <div class="callout key">Double descent and grokking are two cases where a very flexible model does <b>better</b> after it has memorised its training data, which the classic "overfitting" story says should not happen.</div>
+      <div class="notes">
+        <div class="callout">Double descent and grokking are two cases where a very flexible model does <b>better</b> after it has memorised its training data, which the classic "overfitting" story says should not happen.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>The peak: exactly as many features as sales</h2></div>
-      <div class="prose">
-        <p class="lead">With as many features as sales, the model can memorise but has no slack to do it gently.</p>
+    <section class="calculation" id="step2">
+      <h3>The peak: exactly as many features as sales</h3>
+      <div class="notes">
+        <p class="explain">With as many features as sales, the model can memorise but has no slack to do it gently.</p>
         <ul>
           <li><b>One fit:</b> 20 features and 20 sales leave exactly one set of weights that hits every price.</li>
           <li><b>No slack:</b> it must copy the noise, so the weights grow large (typical size 7.2, against 1.8 at p = 3).</li>
@@ -86,10 +92,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>Keep growing: the error falls again</h2></div>
-      <div class="prose">
-        <p class="lead">Past p = 20 the smallest exact fit absorbs noise harmlessly, so error falls.</p>
+    <section class="calculation" id="step3">
+      <h3>Keep growing: the error falls again</h3>
+      <div class="notes">
+        <p class="explain">Past p = 20 the smallest exact fit absorbs noise harmlessly, so error falls.</p>
         <ul>
           <li><b>Many exact fits:</b> many weight sets fit every sale. Gradient descent from zero, or a tiny penalty, picks the <b>smallest</b>.</li>
           <li><b>Why it works:</b> it spreads the fit thinly over many features, so noise is absorbed harmlessly and the weights shrink.</li>
@@ -120,7 +126,7 @@
           <text class="lab" x="70" y="12">typical miss on new houses (SAR thousand)</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <p><b>The second fall need not beat the first:</b> p = 100 (19k) is just under guessing the average, and p = 3 (12k) is still best. It depends on the data.</p>
         <details class="reveal"><summary>Show how the numbers were made</summary><div class="ans">
           <p>Simulation in Python: 20 training rows, 100 candidate features, price = 3 strong features (weight 1) + 97 weak ones (weight 0.1) + noise (sd 0.5). Each p uses the first p features, fitted with the minimum-size exact fit (ridge penalty strength 3 in Step 4). Errors are the median over 1,500 repeats, shown in units of SAR 10,000.</p>
@@ -128,10 +134,10 @@
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>Remove the peak: add a penalty</h2></div>
-      <div class="prose">
-        <p class="lead">Punish large weights with a penalty, and the peak goes away.</p>
+    <section class="calculation" id="step4">
+      <h3>Remove the peak: add a penalty</h3>
+      <div class="notes">
+        <p class="explain">Punish large weights with a penalty, and the peak goes away.</p>
         <ul>
           <li><b>Why:</b> the peak is noise copied with large weights.</li>
           <li><b>Ridge penalty</b> at p = 20 cuts the miss from 70k to <b>16k</b>.</li>
@@ -141,10 +147,10 @@
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>The same story over time: grokking</h2></div>
-      <div class="prose">
-        <p class="lead">Longer training can escape memorising, as a bigger model did in Step 3: grokking.</p>
+    <section class="calculation" id="step5">
+      <h3>The same story over time: grokking</h3>
+      <div class="notes">
+        <p class="explain">Longer training can escape memorising, as a bigger model did in Step 3: grokking.</p>
         <ul>
           <li><b>Setup:</b> Power and colleagues (2022) trained small transformers on addition modulo 97 (clock arithmetic), using part of all sums.</li>
           <li><b>Memorised:</b> training accuracy hit 100% within a few hundred steps, validation stayed near chance.</li>
@@ -159,15 +165,15 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole chain in four lines</h3>
       <ol class="chain">
         <li>Few features: error falls, then rises (the U).</li>
         <li>Features equal sales: one fit must copy the noise, so error peaks.</li>
         <li>Many more features: the smallest exact fit spreads noise thinly, so error falls again.</li>
         <li>A penalty flattens the peak. In grokking, weight decay drives the same switch over time.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="how">How to read it</h3>
         <ul>
           <li><b>"Training error is zero, so it is overfit" is a rule of thumb, not a law.</b> At p = 100 training error is zero, yet new-house error is far lower than at p = 20.</li>
@@ -185,32 +191,24 @@
           <li><b>Not a recipe:</b> mostly proved only for simple models. Trust a validation set.</li>
         </ul>
         <p><b>Sudden abilities:</b> language models seem to gain skills abruptly at scale, but an all-or-nothing metric shows a jump where a smooth one shows steady progress. Check the metric first.</p>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>Noisy labels</b> (mislabelled fraud, fuzzy default definitions) make a peak more likely, as the peak is the model copying noise (Step 2).</li>
-          <li><b>Judge models</b> on held-out data from the right period.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Treating 100% training accuracy as proof of overfitting</div><p>Step 3 shows zero training error with good new-house error. Look at held-out error.</p></li>
         <li><div class="t">Expecting double descent in a tuned model</div><p>A well-chosen penalty, early stopping or averaging stops the weights exploding, which removes the peak (Step 4).</p></li>
         <li><div class="t">Stopping training the moment test accuracy stalls</div><p>In grokking the rule takes over only after weight decay has worn the memorised table down, which takes far longer.</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/r5-linear-representations-probing-representation-engineering.html"><span class="k">Previous</span><span class="t">Does detecting an idea mean the model uses it?</span></a><a class="pn next" rel="next" href="../practice/r6-lottery-tickets-loss-landscapes-implicit.html"><span class="k">Next</span><span class="t">Which perfect line should we choose?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/r5-linear-representations-probing-representation-engineering.html"><span class="k">Previous</span><span class="t">Does detecting an idea mean the model uses it?</span></a><a class="pn next" rel="next" href="../practice/r6-lottery-tickets-loss-landscapes-implicit.html"><span class="k">Next</span><span class="t">Which perfect line should we choose?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

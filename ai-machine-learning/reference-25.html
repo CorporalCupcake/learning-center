@@ -20,11 +20,18 @@
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 145 of 250</p><h1>Why did one sale appear twice in the report?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-11">18.1 Advanced SQL: relational reasoning and query plans</a></li><li><a href="#section-78">18.2 Choose an execution engine deliberately</a></li><li><a href="#section-111">18.3 Memory formats, files, and table formats</a></li><li><a href="#section-155">18.4 Architecture and lineage</a></li><li><a href="#section-190">18.5 Batch transformations and safe publication</a></li><li><a href="#18-6-an-executable-transaction-and-replay-example">18.6 An executable transaction and replay example</a></li><li><a href="#section-289">18.7 Streaming, Kafka, and change data capture</a></li><li><a href="#section-328">18.8 Orchestration and transformation ownership</a></li><li><a href="#section-357">18.9 Feature systems, contracts, and quality</a></li><li><a href="#18-10-review-and-practice">18.10 Review and practice</a></li></ul></nav></aside>
+    <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 148 of 194</p><h1>Why did one sale appear twice in the report?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Why can’t we just drop every repeat?</a></li><li><a href="#change">What did yesterday’s report show?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Data Engineering</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>A feed sends sale 73 for $350,000. A retry delivers it again. A later correction changes the price to $345,000. Summing the three messages would record over a million dollars of sales.</p><p>Use the sale ID to identify the event and a version to distinguish corrections from retries. Keep the history for replay and expose the latest valid version for the current report.</p>
-       <details class="objectives"><summary>Background and learning goals</summary><ul>
+      <p>A feed sends sale 73 for $350,000. A retry delivers it again. A later correction changes the price to $345,000. Summing the three messages would record over a million dollars of sales.</p>
+        <h2 id="why">Why can’t we just drop every repeat?</h2><p>A second copy of version one adds nothing. Version two is different. Ignoring it leaves the price $5,000 too high. Treating it as a second sale counts the same home twice.</p>
+        <p>Use the sale ID to identify the event and a version to distinguish corrections from retries. Keep the history for replay and expose the latest valid version for the current report.</p>
+        <h2 id="change">What did yesterday’s report show?</h2><p>If the correction arrived today, yesterday’s published total used $350,000. A corrected historical report uses $345,000. Save when the sale happened and when each version became known so you can answer both questions.</p>
+        <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>Version two arrives before version one. Which price should the current report show?</p>
+    <details><summary>Check your answer</summary><p>Use the newest valid version, $345,000. Arrival order alone would let an older value overwrite the correction. A historical report must also respect when the correction became known.</p></details></section></div>
+        <h2 id="methods">Data Engineering</h2>
+        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><ul>
 <li><strong>Prerequisites.</strong> Python, data validation, temporal features, and evaluation from Part I.</li>
 <li><strong>Competence.</strong> Trace a data product from source events to a published dataset; choose processing and storage mechanisms; make retries and backfills safe; and preserve the information actually available at a historical decision moment.</li>
 </ul>
@@ -34,7 +41,8 @@
 <li>The pipeline is production software with state and side effects, not a preparatory script outside the system&#39;s correctness boundary.</li>
 </ul>
 </details>
-       <h2 id="section-11">18.1 Advanced SQL: relational reasoning and query plans</h2>
+        <section class="method" id="section-11"><p class="worked">Sale 73 has two versions and three photos. Joining first creates six rows. Select the latest version and aggregate photos by sale before calculating the average price.</p>
+          <details><summary>Advanced SQL: relational reasoning and query plans</summary>
 <p>SQL describes a result over relations.</p>
 <ul>
 <li>Begin with the grain: one row per transaction, customer-day, document version, or prediction.</li>
@@ -112,7 +120,9 @@ WHERE position = 1;
 <li>Stale statistics or correlated predicates can mislead a planner.</li>
 <li>An apparent slow model-training pipeline may spend most of its time in a many-to-many join or repeated source extraction.</li>
 </ul>
-<h2 id="section-78">18.2 Choose an execution engine deliberately</h2>
+</details></section>
+<section class="method" id="section-78"><p class="worked">A monthly sales file fits on your laptop. Measure the time to filter it locally before distributing slices across workers. Moving data can take longer than the calculation.</p>
+          <details><summary>Choose an execution engine deliberately</summary>
 <p>Polars is a columnar DataFrame engine with expression-oriented operations.</p>
 <ul>
 <li>Its lazy interface builds a query plan before execution, allowing optimizations such as pushing filters and column selection toward a scan.</li>
@@ -152,7 +162,9 @@ WHERE position = 1;
 <li>A benchmark that gives one engine prefiltered in-memory data and another raw remote files mainly measures different inputs.</li>
 <li>Choose the simplest engine that meets the workload and operational constraints with headroom.</li>
 </ul>
-<h2 id="section-111">18.3 Memory formats, files, and table formats</h2>
+</details></section>
+<section class="method" id="section-111"><p class="worked">Your report reads only price and date from a table of 200 columns. Storing those columns together on disk can spare the reader from loading the other 198.</p>
+          <details><summary>Memory formats, files, and table formats</summary>
 <p>Arrow specifies a columnar representation for in-memory data and interchange.</p>
 <ul>
 <li>Values, validity information, offsets, and other buffers encode arrays according to their type.</li>
@@ -195,7 +207,9 @@ WHERE position = 1;
 <li>Test old consumers against new data and new consumers against historical snapshots.</li>
 <li>Retaining physical compatibility while changing semantics is a dangerous form of silent breakage.</li>
 </ul>
-<h2 id="section-155">18.4 Architecture and lineage</h2>
+</details></section>
+<section class="method" id="section-155"><p class="worked">A quote changes after a source file is corrected. Trace it back through the prepared table to the original row and revision. Keep that path for every published result.</p>
+          <details><summary>Architecture and lineage</summary>
 <p>A data lake stores files or objects with flexible structure.</p>
 <ul>
 <li>This is useful for preserving raw inputs and supporting multiple processing paths, but flexibility shifts responsibility toward metadata, access policy, and discovery.</li>
@@ -229,7 +243,9 @@ WHERE position = 1;
 <li>A delete request may need to propagate to snapshots, caches, indexes, and training-use records under an explicit policy.</li>
 <li>An engineer should know the responsible owner and boundary rather than assume storage technology handles the policy automatically.</li>
 </ul>
-<h2 id="section-190">18.5 Batch transformations and safe publication</h2>
+</details></section>
+<section class="method" id="section-190"><p class="worked">Tonight’s job stops halfway. Write to a separate location, check every expected date and publish only the completed version. Readers can continue using yesterday’s intact table.</p>
+          <details><summary>Batch transformations and safe publication</summary>
 <p>ETL means extract, transform, then load into the destination; ELT means extract and load before transformations in the analytical destination.</p>
 <ul>
 <li>The distinction describes where transformation occurs.</li>
@@ -268,7 +284,9 @@ WHERE position = 1;
 <li>A backfill should not unexpectedly trigger production alerts, duplicate customer contacts, or retrain models on partially replaced history.</li>
 <li>Treat its publication policy as carefully as the normal pipeline.</li>
 </ul>
-<h2 id="18-6-an-executable-transaction-and-replay-example">18.6 An executable transaction and replay example</h2>
+</details></section>
+<section class="method" id="18-6-an-executable-transaction-and-replay-example"><p class="worked">Deliver sale 73 twice and then replay the entire file. The price total should still include one current sale. Check the saved record and total after each run.</p>
+          <details><summary>An executable transaction and replay example</summary>
 <p>The following SQLite example isolates one important boundary: the batch marker and destination rows commit together. It runs locally using only Python&#39;s standard library. It demonstrates a transaction, not distributed exactly-once delivery.</p>
 <pre><code class="language-python">import sqlite3
 
@@ -323,7 +341,9 @@ assert load_batch(&quot;b1&quot;, [(&quot;e1&quot;, 4.0)]) == &quot;already comm
 <li>An outbox or destination-supported idempotency key may be required.</li>
 <li>The transaction must contain the effects whose atomicity you claim.</li>
 </ul>
-<h2 id="section-289">18.7 Streaming, Kafka, and change data capture</h2>
+</details></section>
+<section class="method" id="section-289"><p class="worked">A sale is entered at noon and corrected at one. Send both changes with their version numbers. If the older event arrives late, it should leave the newer price intact.</p>
+          <details><summary>Streaming, Kafka, and change data capture</summary>
 <p>Streaming processes an unbounded sequence incrementally.</p>
 <ul>
 <li>The system still operates on finite batches or windows internally, maintains state, and checkpoints progress.</li>
@@ -361,7 +381,9 @@ assert load_batch(&quot;b1&quot;, [(&quot;e1&quot;, 4.0)]) == &quot;already comm
 <li>Backpressure and capacity limits should protect upstream systems and downstream services.</li>
 <li>Decide whether overload causes delayed processing, dropped low-priority events, or explicit rejection; silent loss rarely matches the data contract.</li>
 </ul>
-<h2 id="section-328">18.8 Orchestration and transformation ownership</h2>
+</details></section>
+<section class="method" id="section-328"><p class="worked">A weekly model depends on seven daily files. Record those dependencies so the fit waits for missing inputs and a corrected Tuesday can trigger a fresh result.</p>
+          <details><summary>Orchestration and transformation ownership</summary>
 <p>Airflow represents scheduled work as dependency graphs with task execution and state tracking.</p>
 <ul>
 <li>A scheduler can start and retry a task, but the task still needs an idempotent effect.</li>
@@ -389,7 +411,9 @@ assert load_batch(&quot;b1&quot;, [(&quot;e1&quot;, 4.0)]) == &quot;already comm
 <ul>
 <li>Review a change by tracing which input populations change, which joins multiply rows, which labels mature, and which downstream models consume the result.</li>
 </ul>
-<h2 id="section-357">18.9 Feature systems, contracts, and quality</h2>
+</details></section>
+<section class="method" id="section-357"><p class="worked">Training counts visits over seven calendar days. Live scoring counts the last 168 hours. Compare the same listing at noon to expose the difference before the model goes live.</p>
+          <details><summary>Feature systems, contracts, and quality</summary>
 <p>A feature store manages feature definitions, historical and/or online values, and retrieval conventions.</p>
 <ul>
 <li>The useful abstraction is one governed feature recipe with known timing and ownership.</li>
@@ -424,7 +448,9 @@ assert load_batch(&quot;b1&quot;, [(&quot;e1&quot;, 4.0)]) == &quot;already comm
 <li>A sudden volume decrease may indicate an outage or a legitimate holiday.</li>
 <li>Investigate surprising records; do not silently rewrite them to make checks pass.</li>
 </ul>
-<h2 id="18-10-review-and-practice">18.10 Review and practice</h2>
+</details></section>
+<section class="method" id="18-10-review-and-practice"><p class="worked">Replay a duplicate, a correction and a delayed event in several orders. Check which historical view each report is supposed to reproduce.</p>
+          <details><summary>Review and practice</summary>
 <p><strong>Key ideas to retain.</strong> Grain and multiplicity determine relational correctness. File formats, execution engines, and transaction-aware table formats solve different problems. Publication and progress tracking need a shared correctness boundary. Event time and information availability are separate clocks.</p>
 <p><strong>Common mistakes.</strong> Ranking before applying availability filters; trusting a successful task status; assuming ETL is atomic; ignoring deletes in CDC; treating a directory listing as a snapshot; claiming exactly once across unrelated systems; and validating a staging sample while publishing different data.</p>
 <p><strong>Production implications.</strong> Immutable input bounds, stable generation IDs, lineage, idempotency, schema contracts, and an explicit late-data policy make failures diagnosable.</p>
@@ -444,9 +470,9 @@ assert load_batch(&quot;b1&quot;, [(&quot;e1&quot;, 4.0)]) == &quot;already comm
 <p><strong>Debugging exercise.</strong> A daily job succeeds, but production feature freshness degrades. Distinguish source lateness, consumer backlog, failed publication, and a stale online cache using four targeted measurements.</p>
 <p><strong>Design exercise.</strong> Plan a six-month backfill after correcting a feature&#39;s unit conversion. Define input versions, changed output generations, concurrency limits, validation, downstream retraining behavior, and rollback. Explain how consumers avoid observing a mixture of old and new units.</p>
 <p><strong>Hints, after attempting.</strong> Verify row grain before optimizing SQL. Inspect the final published manifest and version, not only staged files. Model late updates with both event and available timestamps. A replay-safe write is not automatically a replay-safe external action.</p>
+</details></section>
 
-      <section class="exercise"><h2>Try it yourself</h2><p>Version two arrives before version one. Which price should the current report show?</p>
-    <details><summary>Check your answer</summary><p>Use the newest valid version, $345,000. Arrival order alone would let an older value overwrite the correction. A historical report must also respect when the correction became known.</p></details></section>
+
       <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/p1-lineage-and-metadata.html"><span class="k">Previous</span><span class="t">Which file changed Tuesday’s total?</span></a><a class="pn next" rel="next" href="practice/p5-designing-a-real-time-fraud.html"><span class="k">Next</span><span class="t">Why can’t both services wait two seconds?</span></a></nav>
     </article></main>

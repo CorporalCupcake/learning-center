@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What can a model learn before disputes arrive? · Banking &amp; Treasury</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="../assets/applications.css">
+<style>
+  #applied-93 .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
+  #applied-93 .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+  #applied-93 .pic .acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  #applied-93 .pic .thin { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+  #applied-93 .pic .card { fill: var(--sunk); stroke: var(--line); }
+  #applied-93 .pic .cardacc { fill: var(--accent); fill-opacity: .14; stroke: var(--accent); }
+  #applied-93 .pic .d-acc { fill: var(--accent); }
+  #applied-93 .figure .pic text.graphic-label { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  #applied-93 .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  #applied-93 .figure .pic text.acc-t { fill: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  #applied-93 .figure .pic text.bad-t { fill: var(--bad); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  #applied-93 .read-ex { display: grid; gap: 10px; max-width: var(--measure); }
+  #applied-93 .read-ex div { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  #applied-93 .read-ex b { font-family: var(--font-mono); font-size: 14px; }
+  #applied-93 .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  #applied-93 .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  #applied-93 .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<script src="../assets/courses.js" data-course="banking-treasury"></script>
+<header><a href="index.html">Banking &amp; Treasury</a><a href="index.html#unit-11">Unit 11 · Payment data, delegated spending and model oversight</a></header>
+<main>
+<article>
+<p class="meta">Unit 11 · Payment data, delegated spending and model oversight / Lesson 59 of 62</p>
+<h1>What can a model learn before disputes arrive?</h1>
+<div class="application" id="applied-93">
+<!-- example-93 -->
+<p>Hide the next merchant category in a sequence of purchases and ask the model to predict it. Where do the training answers come from?</p>
+<p>Take the sequence “salary, groceries, fuel.” Show only the first two entries and compare the prediction with “fuel.” Move forward one purchase and repeat. The history supplies training targets without waiting for fraud reports. A surprising next purchase can still be entirely legitimate.</p>
+<p>This is self-supervised sequence pretraining. Keep the learned numerical summary, or embedding, of the history available at the payment time. Train a separate dispute predictor on mature labels. Compare it with a simpler model using the same cutoff, later test cases and review capacity. Better prediction of merchant categories matters only if it improves the downstream decision.</p>
+<!-- /example-93 -->
+<div class="part" id="app-93-idea">
+      <div class="part-head"><h2>Learn normal behaviour once, reuse it everywhere</h2></div>
+      <div class="prose">
+        <ul>
+          <li><b>Like a language model</b> guessing the next word: every card swipe is a "word", a customer's year a "sentence".</li>
+          <li><b>Our case:</b> Layla, salary on the 25th, groceries on Fridays.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part" id="app-93-step1">
+      <div class="part-head"><h2>Turn each transaction into tokens</h2></div>
+      <div class="prose">
+        <p class="lead">A model reads tokens, not statements, so write each transaction as a few tokens.</p>
+        <p>Two ways to do it:</p>
+        <ul>
+          <li><b>As text</b> ("AED 212.40, Carrefour, Dubai, 14:05"): about 15 tokens.</li>
+          <li><b>As a fixed vocabulary</b>: one token each for merchant category, amount bucket, time gap and country: about 4 tokens.</li>
+        </ul>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Layla's transaction</th><th>Four tokens</th></tr>
+        <tr><td>Salary credit, AED 12,000</td><td>SALARY · 12,000 · +30 days · UAE</td></tr>
+        <tr><td>Groceries, AED 212.40</td><td>GROCERY · 210 · +3 days · UAE</td></tr>
+      </table></div>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li><b>8 tokens instead of about 30,</b> so the model sees a longer history.</li>
+          <li><b>The price is rounding:</b> AED 212.40 becomes "210".</li>
+        </ul>
+      </div>
+      <div class="prose">
+        <div class="callout key">A transaction foundation model <b>reads millions of customers' unlabelled transaction histories to learn what normal behaviour looks like</b>, then hands each customer a summary (a list of numbers) that other models can reuse.</div>
+      </div>
+    </div>
+
+    <div class="part" id="app-93-step2">
+      <div class="part-head"><h2>Learn by guessing the next token</h2></div>
+      <div class="prose">
+        <p class="lead">The task is free: show the model Layla's history and ask for the next transaction.</p>
+        <p><b>Why:</b> the model needs a task, and the history supplies its own answers.</p>
+        <ul>
+          <li><b>Example:</b> after two Friday grocery shops, the right guess is a third.</li>
+          <li><b>Self-supervised learning:</b> no fraud label is needed.</li>
+          <li><b>To guess well,</b> the model must learn Layla's habits. Attention lets today's purchase link back to a pattern from three months ago.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part" id="app-93-step3">
+      <div class="part-head"><h2>Keep the summary: the embedding</h2></div>
+      <div class="prose">
+        <p class="lead">Run Layla's history through the trained model and keep its summary, a short list of numbers: the <b>embedding</b>, the reusable part.</p>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">From transaction history to a reusable summary</span></div>
+        <svg class="pic" viewBox="0 0 620 200" role="img" aria-label="Layla's transaction history flows into a pretrained model, which outputs an embedding that feeds fraud, credit and offers models">
+          <rect class="card" x="10" y="60" width="130" height="80" rx="8"/>
+          <text class="big" x="24" y="86">History</text>
+          <text class="graphic-label" x="24" y="106">groceries, Fri</text><text class="graphic-label" x="24" y="124">salary, 25th</text>
+          <path class="ink" d="M140,100H176M168,94l8,6l-8,6"/>
+          <rect class="cardacc" x="176" y="50" width="150" height="100" rx="8"/>
+          <text class="big" x="190" y="86">Pretrained</text><text class="big" x="190" y="106">model</text>
+          <text class="graphic-label" x="190" y="128">guesses next item</text>
+          <path class="ink" d="M326,100H366M358,94l8,6l-8,6"/>
+          <rect class="card" x="366" y="68" width="120" height="64" rx="8"/>
+          <text class="big" x="378" y="96">Embedding</text><text class="graphic-label" x="378" y="116">0.2 −1.1 0.7 …</text>
+          <path class="thin" d="M486,100L528,40M486,100L528,100M486,100L528,160"/>
+          <rect class="card" x="528" y="24" width="82" height="32" rx="6"/><text class="graphic-label" x="540" y="45">Fraud</text>
+          <rect class="card" x="528" y="84" width="82" height="32" rx="6"/><text class="graphic-label" x="540" y="105">Credit</text>
+          <rect class="card" x="528" y="144" width="82" height="32" rx="6"/><text class="graphic-label" x="540" y="165">Offers</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <ul>
+          <li><b>Captures timing and order,</b> because it is learned from the sequence. Hand-built features (average spend, number of transfers) miss these.</li>
+          <li><b>One embedding, many tasks:</b> no fraud label shaped it, so it can serve fraud, credit and offers. A normal fraud model serves only its one task.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part" id="app-93-step4">
+      <div class="part-head"><h2>Put it to work on a real task</h2></div>
+      <div class="prose">
+        <p class="lead">An embedding is not a fraud score. Use it in one of two ways.</p>
+        <ul>
+          <li><b>Frozen embedding:</b> add the vector as extra columns beside your existing features in a gradient-boosted model. Safest, because the foundation model is untouched.</li>
+          <li><b>Fine-tuning:</b> attach a small output layer for one task and train everything. It needs more labels and a team to run it, because every weight is adjusted.</li>
+        </ul>
+        <p>Take 200 confirmed fraud cases and 200 raw columns:</p>
+      </div>
+      <div class="read-ex" style="margin-top:16px">
+        <div><b>200 cases</b><br>Like learning a language from 200 sentences. The embedding already knows which behaviours matter, so it usually helps a lot.</div>
+        <div><b>Tens of thousands of cases</b><br>The raw model can learn precisely, so what the embedding threw away becomes the limit. The gain is often modest.</div>
+      </div>
+    </div>
+
+    <div class="part" id="app-93-step5">
+      <div class="part-head"><h2>Test it, because a good guesser may not catch fraud</h2></div>
+      <div class="prose">
+        <p class="lead">Test the embedding on fraud itself, against your best production model, on a later period than it was trained on.</p>
+        <p><b>Why:</b> Step 2 proved only that the model predicts habits.</p>
+        <ul>
+          <li><b>AUC:</b> the chance that a random fraud case scores higher than a random genuine one.</li>
+          <li><b>Reading it:</b> 0.5 is a coin flip, 0.9 is strong.</li>
+          <li><b>Nubank</b> reports a 1.25% relative AUC gain over a strong LightGBM baseline (its own figure): about one AUC point, small but large across 100 million customers.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part" id="app-93-step6">
+      <div class="part-head"><h2>Sharing the data: the synthetic trap</h2></div>
+      <div class="prose">
+        <p class="lead">Synthetic data is not anonymous, because a model that fits well can memorise real people.</p>
+        <p><b>Why:</b> vendors and test teams want realistic histories, and real ones cannot be handed out.</p>
+        <ul>
+          <li><b>The tempting fix</b> is <b>synthetic data</b>: made-up rows sampled from a model fitted to real customers.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">A memorising generator leaks its training customers</span></div>
+        <svg class="pic" viewBox="0 0 620 190" role="img" aria-label="Real customers on the left; synthetic rows on the right sit almost on top of them, so an attacker can tell who was in the training data">
+          <rect class="card" x="20" y="14" width="270" height="130" rx="8"/>
+          <text class="big" x="34" y="36">Real training customers</text>
+          <circle class="d-acc" cx="70" cy="80" r="6"/><circle class="d-acc" cx="120" cy="104" r="6"/><circle class="d-acc" cx="170" cy="70" r="6"/><circle class="d-acc" cx="220" cy="110" r="6"/><circle class="d-acc" cx="250" cy="76" r="6"/>
+          <rect class="card" x="330" y="14" width="270" height="130" rx="8"/>
+          <text class="big" x="344" y="36">Synthetic rows</text>
+          <circle class="d-acc" cx="374" cy="77" r="6" fill-opacity=".35"/><circle class="d-acc" cx="419" cy="106" r="6" fill-opacity=".35"/><circle class="d-acc" cx="475" cy="73" r="6" fill-opacity=".35"/><circle class="d-acc" cx="520" cy="107" r="6" fill-opacity=".35"/><circle class="d-acc" cx="553" cy="78" r="6" fill-opacity=".35"/>
+          <text class="bad-t" x="130" y="172">Almost the same positions: copies, not new people</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p>Memorising enables three attacks:</p>
+        <ul>
+          <li><b>Membership inference:</b> was this person in the training data? That alone reveals they were a customer.</li>
+          <li><b>Attribute inference:</b> the attacker knows some fields and guesses a sensitive one, such as an arrears flag.</li>
+          <li><b>Outlier reconstruction:</b> a unique customer has no neighbours to hide among, so the copy is almost verbatim.</li>
+        </ul>
+        <p>Defences and limits:</p>
+        <ul>
+          <li><b>Utility and privacy trade off:</b> keeping rare, valuable patterns also keeps the individuals behind them.</li>
+          <li><b>Simple filters leak too:</b> dropping rows near a real record leaves a hole where that customer stood.</li>
+          <li><b>Differential privacy</b> is the only formal guarantee, because it bounds what an attacker can learn about one record. The cost is lower fidelity on small groups.</li>
+          <li><b>Personal data in the Gulf?</b> It depends on whether people can be re-identified. Ask your data protection officer.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part" id="app-93-read">
+      <div class="part-head"><h2>The whole build in five lines</h2></div>
+      <ol class="chain">
+        <li>Write each transaction as a few tokens.</li>
+        <li>Pretrain by guessing the next token; the history supplies the answer.</li>
+        <li>Keep each customer's summary vector: the embedding.</li>
+        <li>Reuse it as extra columns or by fine-tuning, and test it on fraud itself.</li>
+        <li>Treat synthetic data as non-anonymous until attack testing says otherwise.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="app-93-when">When to use it</h3>
+        <ul>
+          <li><b>Use it</b> when labels are scarce, because pretraining needs none, or when several products can share one embedding.</li>
+          <li><b>Look elsewhere</b> when labels are plentiful (Step 4), or when you must explain decisions: the numbers are learned, not named, so none of them means "groceries on Fridays".</li>
+          <li><b>Watch for proxies.</b> Because it learns from behaviour, merchants and timing (prayer-time patterns, remittance corridors) can encode nationality or religion, so a credit model can discriminate with no protected column. Test outputs for disparity.</li>
+        </ul>
+        <h3 class="sub" id="app-93-bank">In a bank</h3>
+        <ul>
+          <li><b>One shared embedding</b> is both the biggest opportunity and the biggest single point of failure, because a flaw or bias reaches every product.</li>
+          <li><b>So:</b> validate it on its own and give it an owner.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part" id="app-93-check">
+      <div class="part-head"><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Weak baseline</div><p>"Beats logistic regression by 8 points" means little if a tuned boosted model closes most of that gap. Compare with the best production model.</p></li>
+        <li><div class="t">Pretraining on the future</div><p>History past the decision date contains the answer. Use history up to decision time only.</p></li>
+        <li><div class="t">Same customer in training and test</div><p>The model may have memorised customers, which flatters the score. Split by time, as in deployment.</p></li>
+        <li><div class="t">"Synthetic, so it's anonymous"</div><p>Ask for a membership-inference test that includes the rarest customers; averages hide the exposed few.</p></li>
+      </ul>
+    </div>
+<!-- solution-93 -->
+
+<!-- /solution-93 -->
+</div>
+<details class="source-notes"><summary>Further examples from banking models</summary>
+<details><summary>Likelihood and Entropy: The Maths Behind Training</summary>
+<ul>
+          <li><b>Default models</b> are trained on log loss.</li>
+          <li><b>The population stability index</b> (a drift check on applicants) adds up KL divergence in both directions.</li>
+        </ul>
+</details>
+<details><summary>Neural Networks and Backpropagation</summary>
+<ul>
+          <li><b>Networks read</b> documents, call-centre speech and transaction sequences.</li>
+          <li><b>Often beside a simpler model</b> for regulators.</li>
+        </ul>
+</details>
+<details><summary>Loss Functions: What Training Optimises</summary>
+<ul>
+          <li><b>A missed fraud</b> usually costs far more than a false alert.</li>
+          <li><b>So</b> the loss (or decision threshold) should reflect that, as Step 4 did for the bakery.</li>
+        </ul>
+</details>
+<details><summary>Regularising Neural Networks: Dropout, Augmentation and Loss Curves</summary>
+<ul>
+          <li><b>Overfitting:</b> the credit model superb in training that disappoints on next quarter's applicants.</li>
+          <li><b>Validate on a later period,</b> not a random slice.</li>
+        </ul>
+</details>
+<details><summary>Embeddings and Attention</summary>
+<ul>
+          <li><b>Embeddings</b> power search over policies and customer queries.</li>
+          <li><b>Attention-based models</b> read contracts, emails and complaints.</li>
+        </ul>
+</details>
+<details><summary>Self-Supervised and Contrastive Learning</summary>
+<ul>
+          <li><b>A customer's history</b> can be a sentence of events, pretrained by masking, then fine-tuned for fraud or churn.</li>
+          <li><b>Contrastive embedders</b> power policy search and complaint triage.</li>
+        </ul>
+</details>
+<details><summary>Deep Learning on Databases and Tabular Foundation Models</summary>
+<ul>
+          <li><b>Natural homes:</b> mule-account and AML network detection, card fraud with shared merchants and devices, and small datasets of a few hundred confirmed cases.</li>
+        </ul>
+</details>
+<details><summary>Pretrained Forecasting Models</summary>
+<ul>
+          <li><b>Natural uses:</b> cash demand per ATM (including new machines), branch footfall and daily card volumes, checked for salary-day effects first.</li>
+        </ul>
+</details>
+</details>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="delegated-payments.html">← Lesson 58</a>
+<a rel="next" href="regulatory-perimeter.html">Lesson 60 →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

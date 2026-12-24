@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Warehouses, Lakes, Batch and Streaming</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which records need to arrive immediately? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -27,30 +29,34 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 142 of 250</div>
-      <h1>Which records need to arrive immediately?</h1>
-      <div class="prose"><p>Oak’s photos can wait until tonight. A cancelled viewing must disappear now. Should both follow the same delivery schedule?</p><p>Collect the photos for a nightly run. Publish each cancellation as it occurs so the next buyer can see the free slot. If a ten-minute delay is acceptable, compare the cost of running small groups every ten minutes with keeping a continuous feed active.</p><p>Batch processing groups work. Streaming handles an ongoing flow of events. Storage is a separate choice. A data lake can keep original photos and event files. A warehouse can organize a table of daily visits for reporting. A lakehouse adds managed tables over lake storage. None of those choices alone guarantees the calendar is current.</p></div>
-    </header>
-<!-- /course:opening -->
-
-        <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Where data lives, and how fast it moves</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 145 of 194</p><h1>Which records need to arrive immediately?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">How long can the answer safely be wrong?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>Oak’s photos can wait until tonight. A cancelled viewing must disappear now. Should both follow the same delivery schedule?</p>
+<p>Collect the photos for a nightly run. Publish each cancellation as it occurs so the next buyer can see the free slot. If a ten-minute delay is acceptable, compare the cost of running small groups every ten minutes with keeping a continuous feed active.</p>
+<h2 id="reason">How long can the answer safely be wrong?</h2>
+<p>A photo added tonight can appear in tomorrow’s catalogue. An outdated calendar could offer an appointment twice within a minute. Choose a maximum acceptable delay for each record before choosing how to move it.</p>
+<p>Batch processing groups work. Streaming handles an ongoing flow of events. Storage is a separate choice. A data lake can keep original photos and event files. A warehouse can organize a table of daily visits for reporting. A lakehouse adds managed tables over lake storage. None of those choices alone guarantees the calendar is current.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>Does immediate delivery guarantee a correct calendar?</p>
+<details><summary>Check your reasoning</summary><p>No. A cancellation can arrive before a delayed copy of the original booking. Use event versions and test the final state when records arrive out of order.</p></details></section>
+<details class="application" id="calculation"><summary>Warehouses, Lakes, Batch and Streaming · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Where data lives, and how fast it moves</h3>
+      <div class="notes">
         <ul>
           <li>A bank predicting defaults from card, core banking and call-centre data.</li>
           <li><b>Test question:</b> "what did customer 4021 look like on 1 March?"</li>
@@ -58,10 +64,10 @@
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>Where to keep it: warehouse, lake, lakehouse</h2></div>
-      <div class="prose">
-        <p class="lead">Each store fixes the last: warehouse, then lake, then lakehouse.</p>
+    <section class="calculation" id="step1">
+      <h3>Where to keep it: warehouse, lake, lakehouse</h3>
+      <div class="notes">
+        <p class="explain">Each store fixes the last: warehouse, then lake, then lakehouse.</p>
         <ul>
           <li><b>Warehouse:</b> tables must fit a fixed structure before loading, and a half-finished load is never visible, so finance can trust the numbers. But call recordings do not fit a table, and it is costly.</li>
           <li><b>Lake:</b> any file (<code>.parquet</code>, <code>.json</code>, <code>.pdf</code>, <code>.wav</code>) cheaply, with structure added when you read.</li>
@@ -87,15 +93,15 @@
           <text class="lab" x="444" y="164">Tables on lake storage</text><text class="lab" x="444" y="182">One copy, with history</text>
         </svg>
       </figure>
-      <div class="prose">
-        <div class="callout key">A <b>warehouse</b> stores tidy tables you can trust, a <b>lake</b> stores any kind of file cheaply, and a <b>lakehouse</b> puts reliable tables on top of the lake. Separately, <b>batch</b> moves data in scheduled chunks and <b>streaming</b> moves it event by event.</div>
+      <div class="notes">
+        <div class="callout">A <b>warehouse</b> stores tidy tables you can trust, a <b>lake</b> stores any kind of file cheaply, and a <b>lakehouse</b> puts reliable tables on top of the lake. Separately, <b>batch</b> moves data in scheduled chunks and <b>streaming</b> moves it event by event.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>How to tidy it: three layers</h2></div>
-      <div class="prose">
-        <p class="lead">Clean raw data in three layers: bronze, silver, gold.</p>
+    <section class="calculation" id="step2">
+      <h3>How to tidy it: three layers</h3>
+      <div class="notes">
+        <p class="explain">Clean raw data in three layers: bronze, silver, gold.</p>
         <p><b>Why:</b> raw data is not ready to use. Like a kitchen: raw, prepped, plated.</p>
         <ol>
           <li><strong>Bronze: land it.</strong> Copy raw data unchanged from core banking, cards, CRM and bureaus, so you can replay it.</li>
@@ -106,10 +112,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>Keep the history, or the model cheats</h2></div>
-      <div class="prose">
-        <p class="lead">Keep the history, or the model cheats.</p>
+    <section class="calculation" id="step3">
+      <h3>Keep the history, or the model cheats</h3>
+      <div class="notes">
+        <p class="explain">Keep the history, or the model cheats.</p>
         <ul>
           <li><b>Current state only:</b> core banking often overwrites on change. Customer 4021's limit was 12,000 in March, cut to 4,000 in June. Today's table says 4,000.</li>
           <li><b>Leakage:</b> join an old default label to that row and the feature carries information from <i>after</i> the moment you predict from. Offline results shine, live results do not.</li>
@@ -122,15 +128,15 @@
         <tr><td><b>Dated change rows</b></td><td>Each change adds a row with start and end dates</td><td>The row covering 1 March: 12,000</td></tr>
         <tr><td><b>Time travel</b></td><td>Delta and Iceberg keep old table versions</td><td>Read as of 1 March: 12,000</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <p><b>Why time travel works:</b> the log from Step 1. Clean-up eventually deletes old versions.</p>
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>How fast it moves: batch or streaming</h2></div>
-      <div class="prose">
-        <p class="lead">Batch moves data on a schedule. Streaming moves each event as it comes.</p>
+    <section class="calculation" id="step4">
+      <h3>How fast it moves: batch or streaming</h3>
+      <div class="notes">
+        <p class="explain">Batch moves data on a schedule. Streaming moves each event as it comes.</p>
         <ul>
           <li><b>Batch:</b> collects events, then processes them on a schedule, like a post van at 5pm.</li>
           <li><b>Streaming:</b> processes each event on arrival, like a phone call.</li>
@@ -152,7 +158,7 @@
           <text class="lab" x="140" y="192">each event handled at once</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <p><b>Delay:</b> an event lands at a random moment between runs, so it waits <b>half a gap on average</b>, plus runtime.</p>
       </div>
       <div class="read-ex" style="margin-top:12px">
@@ -160,7 +166,7 @@
         <div><b>Every 6 hours, takes 45 minutes</b><br>3 h + 45 min = 3 h 45 min on average.</div>
         <div><b>Runs every 5 minutes but takes 40</b><br>It is a 40-minute system, whatever the schedule says.</div>
       </div>
-      <div class="prose" style="margin-top:18px">
+      <div class="notes" style="margin-top:18px">
         <p><strong>Choose by what an hour of delay costs</strong>, not by whether you can stream.</p>
         <ul>
           <li><strong>Card authorisation and sanctions screening:</strong> streaming, because each one blocks a payment while the customer waits.</li>
@@ -170,10 +176,10 @@
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>The price of streaming</h2></div>
-      <div class="prose">
-        <p class="lead">Streaming is faster, but each event is handled alone, without a batch's full picture.</p>
+    <section class="calculation" id="step5">
+      <h3>The price of streaming</h3>
+      <div class="notes">
+        <p class="explain">Streaming is faster, but each event is handled alone, without a batch's full picture.</p>
         <p><b>Three problems follow.</b></p>
         <ul>
           <li><strong>Late events.</strong> A tap at 14:00:02 may arrive at 14:04 if the phone was in a lift. So group by when it happened (event time), not when it arrived.</li>
@@ -184,8 +190,8 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole build in five lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole build in five lines</h3>
       <ol class="chain">
         <li>Warehouse: trusted but rigid. Lake: any file, no guarantees. <b>Lakehouse:</b> lake files plus a log.</li>
         <li>Land, clean, shape: bronze, silver, gold.</li>
@@ -193,7 +199,7 @@
         <li>Pick batch or streaming by the cost of delay.</li>
         <li>Streaming adds late events, watermarks and duplicates.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="when">When to use each</h3>
         <ul>
           <li><b>Warehouse:</b> regulatory returns and finance, because loads are all-or-nothing.</li>
@@ -201,31 +207,23 @@
           <li><b>Lakehouse:</b> models and reports on one copy with history, because the log gives table guarantees.</li>
           <li><b>Batch:</b> cheap and easy to re-run. <b>Streaming:</b> only where each minute of delay loses money, given Step 5's effort.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>The store</b> decides whether "what did this customer look like on 1 March?" gets a true answer.</li>
-          <li><b>The speed</b> decides whether a model stops card fraud in seconds or reports it tomorrow.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Training from the current-state table</div><p>It holds only today's value (Step 3), so features leak the future. Check whether last March's table would have said the same in March.</p></li>
         <li><div class="t">Streaming everything</div><p>Late events and duplicates (Step 5) take months to design for. For a score read weekly that buys nothing, so cost an hour of delay first.</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../08-running-the-system.html"><span class="k">Previous</span><span class="t">Why did Oak appear twice?</span></a><a class="pn next" rel="next" href="../practice/p1-feature-stores-and-online-offline.html"><span class="k">Next</span><span class="t">Why do training and live scores disagree?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../08-running-the-system.html"><span class="k">Previous</span><span class="t">Why did Oak appear twice?</span></a><a class="pn next" rel="next" href="../practice/p1-feature-stores-and-online-offline.html"><span class="k">Next</span><span class="t">Why do training and live scores disagree?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

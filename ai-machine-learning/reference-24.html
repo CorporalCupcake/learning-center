@@ -20,14 +20,22 @@
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="index.html#unit-9">Unit 9 · Decisions under uncertainty</a><p>Lesson 133 of 250</p><h1>Why did we never recommend the right home?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-7">30.1 Collaborative filtering</a></li><li><a href="#section-22">30.2 Content-based filtering</a></li><li><a href="#section-35">30.3 Matrix factorization</a></li><li><a href="#section-48">30.4 Implicit feedback</a></li><li><a href="#section-62">30.5 Two-tower models</a></li><li><a href="#section-72">30.6 Candidate retrieval and ranking</a></li><li><a href="#diagnose-the-recommendation-stage">Diagnose the recommendation stage</a></li><li><a href="#section-93">30.7 Learning to rank</a></li><li><a href="#section-106">30.8 Sequential and session-based recommendation</a></li><li><a href="#section-117">30.9 Cold start</a></li><li><a href="#section-131">30.10 Popularity bias and position bias</a></li><li><a href="#section-141">30.11 Exploration versus exploitation</a></li><li><a href="#section-154">30.12 Counterfactual evaluation</a></li><li><a href="#section-169">30.13 Recommendation evaluation</a></li><li><a href="#30-14-worked-exposure-logging-and-policy-evaluation">30.14 Worked exposure logging and policy evaluation</a></li><li><a href="#deployment-and-diagnosis">Deployment and diagnosis</a></li><li><a href="#30-15-training-retrieval-versus-training-ranking">30.15 Training retrieval versus training ranking</a></li><li><a href="#30-16-review-and-practice">30.16 Review and practice</a></li><li><a href="#key-ideas-to-retain">Key ideas to retain</a></li><li><a href="#mental-models">Mental models</a></li><li><a href="#common-mistakes">Common mistakes</a></li><li><a href="#production-implications">Production implications</a></li><li><a href="#questions-i-should-be-able-to-answer">Questions I should be able to answer</a></li><li><a href="#practical-exercise">Practical exercise</a></li><li><a href="#hints-read-after-attempting">Hints - read after attempting</a></li><li><a href="#part-vi-integration-project-a-time-safe-decision-pipeline">Part VI integration project: a time-safe decision pipeline</a></li></ul></nav></aside>
+    <div class="lesson-title"><a href="index.html#unit-9">Unit 9 · Decisions under uncertainty</a><p>Lesson 136 of 194</p><h1>Why did we never recommend the right home?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Whose mistake was it?</a></li><li><a href="#change">Why keep a limit at all?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Recommender Systems and Ranking</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>A buyer wants a quiet flat. The system finds a hundred listings by distance, then ranks them for noise. The quietest suitable home is number 101 by distance. No ranking improvement can rescue it.</p><p>The first stage chooses candidates. The second orders them. Measure whether relevant homes survive the first stage before spending time on a better second-stage score.</p>
-       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Embeddings and retrieval, supervised learning, Model Evaluation, Causal Machine Learning, and Reinforcement Learning and Decision Making.</p>
+      <p>A buyer wants a quiet flat. The system finds a hundred listings by distance, then ranks them for noise. The quietest suitable home is number 101 by distance. No ranking improvement can rescue it.</p>
+        <h2 id="why">Whose mistake was it?</h2><p>Print the hundred names before scoring quietness. The missing flat is already gone. Even a person who knew every noise level would fail with that list. Run a second search for quiet homes and combine the candidates.</p>
+        <p>The first stage chooses candidates. The second orders them. Measure whether relevant homes survive the first stage before spending time on a better second-stage score.</p>
+        <h2 id="change">Why keep a limit at all?</h2><p>Scoring every flat may take too long. Measure how many known good choices reach the shortlist and how long a buyer waits as you vary the limit. The hundred is a design choice.</p>
+        <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>How would you test a candidate limit of 200?</p>
+    <details><summary>Check your answer</summary><p>Replay the same queries with both limits, measure recovered relevant homes and final ranking quality, then compare latency and cost. Logged clicks alone may favour the old selection.</p></details></section></div>
+        <h2 id="methods">Recommender Systems and Ranking</h2>
+        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Embeddings and retrieval, supervised learning, Model Evaluation, Causal Machine Learning, and Reinforcement Learning and Decision Making.</p>
 <p><strong>Competence after this chapter.</strong> You can separate retrieval from ranking, construct exposure-aware labels, measure cold-start behavior, and recognize when logged recommendations cannot identify a new policy&#39;s value.</p>
 </details>
-       <h2 id="section-7">30.1 Collaborative filtering</h2>
+        <section class="method" id="section-7"><p class="worked">Buyers who saved Oak and Pine also saved Elm. A new buyer saves the first two. Elm becomes a candidate even before you read its description.</p>
+          <details><summary>Collaborative filtering</summary>
 <p>Collaborative filtering (CF) assumes that users with similar past behaviour will like similar items in the future. Two approaches: <strong>user-based CF</strong> (find similar users, recommend what they liked) and <strong>item-based CF</strong> (find similar items to those the user already liked).</p>
 <ul>
 <li>Users are divided into 3 clusters; items belong to 3 categories.</li>
@@ -41,7 +49,9 @@
 <li>Evaluate on a temporal cutoff and preserve the distinction between viewed, clicked, purchased, and returned items.</li>
 <li>A model may become excellent at reproducing yesterday&#39;s policy without improving customer outcomes.</li>
 </ul>
-<h2 id="section-22">30.2 Content-based filtering</h2>
+</details></section>
+<section class="method" id="section-22"><p class="worked">A buyer likes quiet homes near transit. Compare new listings by those attributes. This can surface a new flat with no viewing history.</p>
+          <details><summary>Content-based filtering</summary>
 <ul>
 <li>Content-based filtering ignores past user behaviour and instead computes similarity between user profiles (or queries) and item features.</li>
 <li>A user profile is the average of features of items they liked; a new item is scored by its distance to that profile.</li>
@@ -54,7 +64,9 @@
 <li>Hybrid systems combine content with collaborative signals while retaining a fallback.</li>
 <li>Evaluate catalog coverage and usefulness for new items, not only warm-item accuracy.</li>
 </ul>
-<h2 id="section-35">30.3 Matrix factorization</h2>
+</details></section>
+<section class="method" id="section-35"><p class="worked">Imagine a table of buyers and homes with most ratings blank. Give each buyer preferences and each home matching traits. Multiply matching entries and add to estimate a missing score.</p>
+          <details><summary>Matrix factorization</summary>
 <ul>
 <li>Matrix factorization decomposes the user-item matrix R into a product of two low-rank matrices: R approximately equals U times V transpose, where U is (n_users by k) and V is (n_items by k). This is the foundation of most modern recommenders.</li>
 <li>You can use SVD (exact) or SGD (scalable).</li>
@@ -67,7 +79,9 @@
 <li>Interpret neighborhoods or downstream behavior instead of assigning fixed semantic meaning to each coordinate.</li>
 <li>New users and items need features, initialization, or an alternate route.</li>
 </ul>
-<h2 id="section-48">30.4 Implicit feedback</h2>
+</details></section>
+<section class="method" id="section-48"><p class="worked">Someone ignored Oak. Did they dislike it or never see it? Record which homes actually appeared on screen before treating a missing click as evidence.</p>
+          <details><summary>Implicit feedback</summary>
 <ul>
 <li>Much real-world data is implicit: page views, clicks, purchases (binary or count data) rather than explicit 1-5 ratings.</li>
 <li>Implicit feedback models treat the data as confidence-weighted; observing an interaction increases confidence the user likes the item, but absence of interaction does not mean dislike-just unknown.</li>
@@ -81,7 +95,9 @@
 <li>Log what the user could actually see.</li>
 <li>A training label created without an exposure timestamp is difficult to use for unbiased evaluation.</li>
 </ul>
-<h2 id="section-62">30.5 Two-tower models</h2><p class="worked">Compute a short number list for each home overnight. At request time compute a buyer’s list and score how well the two match. Separate encoders let you reuse the home calculations, but some detailed pairwise comparisons have to wait.</p>
+</details></section>
+<section class="method" id="section-62"><p class="worked">Compute a short number list for each home overnight. At request time compute a buyer’s list and score how well the two match. Separate encoders let you reuse the home calculations, but some detailed pairwise comparisons have to wait.</p>
+          <details><summary>Two-tower models</summary>
 <p>Two-tower retrieval encodes a user/query and an item independently, then scores their vectors by dot product or a related similarity.</p>
 <ul>
 <li>Precomputing item vectors enables approximate nearest-neighbor retrieval over large catalogs.</li>
@@ -90,7 +106,9 @@
 <li>Refresh item and user embeddings under an explicit version contract.</li>
 <li>A new tower cannot silently use an old index built in a different embedding space.</li>
 </ul>
-<h2 id="section-72">30.6 Candidate retrieval and ranking</h2>
+</details></section>
+<section class="method" id="section-72"><p class="worked">A quick search returns a hundred flats and a slower model ranks them. Measure whether the buyer’s eventual choice entered that first hundred before judging the order.</p>
+          <details><summary>Candidate retrieval and ranking</summary>
 <p>Candidate retrieval reduces millions of items to hundreds; ranking spends more compute ordering that shortlist.</p>
 <ul>
 <li>A ranker cannot recover a relevant item retrieval never supplied.</li>
@@ -135,7 +153,9 @@
 <td>Claiming long-term benefit from a one-step estimate</td>
 </tr>
 </tbody></table>
-<h2 id="section-93">30.7 Learning to rank</h2>
+</details></section>
+<section class="method" id="section-93"><p class="worked">A buyer repeatedly saves Pine when both Pine and Oak appear. Teach the ranking to place Pine above Oak in similar situations and check for position effects.</p>
+          <details><summary>Learning to rank</summary>
 <ul>
 <li>Two common approaches: <strong>pointwise</strong> (predict relevance score for each item independently) and <strong>pairwise</strong> (predict which of two items is better).</li>
 <li>Pairwise methods optimise NDCG-like metrics directly.</li>
@@ -148,7 +168,9 @@
 <li>Calibrate conversion probabilities separately if they enter expected-value decisions.</li>
 <li>Tests should verify stable ties, deterministic filters, and feature availability.</li>
 </ul>
-<h2 id="section-106">30.8 Sequential and session-based recommendation</h2><p class="worked">A buyer who usually views apartments suddenly opens five houses with gardens. Compare recommendations based on long-term history with ones that emphasise today’s sequence. A shared device could make the apparent shift misleading.</p>
+</details></section>
+<section class="method" id="section-106"><p class="worked">A buyer who usually views apartments suddenly opens five houses with gardens. Compare recommendations based on long-term history with ones that emphasise today’s sequence. A shared device could make the apparent shift misleading.</p>
+          <details><summary>Sequential and session-based recommendation</summary>
 <p>Sequential recommendation uses event order and recent context to predict what is useful now.</p>
 <ul>
 <li>A session can reveal temporary intent different from long-term preference.</li>
@@ -158,7 +180,9 @@
 <li>Define when a session ends, how anonymous identity is handled, and which events count.</li>
 <li>Validation must predict later events from earlier histories, not reconstruct randomly held-out events using future behavior.</li>
 </ul>
-<h2 id="section-117">30.9 Cold start</h2>
+</details></section>
+<section class="method" id="section-117"><p class="worked">A new buyer has no saved homes. Start with a few stated preferences and update the list as soon as you observe choices.</p>
+          <details><summary>Cold start</summary>
 <ul>
 <li>You cannot use collaborative filtering (no history to compare).</li>
 <li>Standard approaches: content-based filtering (for new items, use features), popularity baseline (recommend popular items to new users), or hybrid (mix CF and content).</li>
@@ -172,7 +196,9 @@
 <li>Exploration can collect information, but high-risk or ineligible items should remain excluded.</li>
 <li>Avoid collecting more personal data than the decision requires.</li>
 </ul>
-<h2 id="section-131">30.10 Popularity bias and position bias</h2><p class="worked">Oak appears first and receives twice as many clicks. Swap its position with Pine for a small random sample of eligible sessions. If clicks follow the slot, the original totals overstated preference for Oak.</p>
+</details></section>
+<section class="method" id="section-131"><p class="worked">Oak appears first and receives twice as many clicks. Swap its position with Pine for a small random sample of eligible sessions. If clicks follow the slot, the original totals overstated preference for Oak.</p>
+          <details><summary>Popularity bias and position bias</summary>
 <p>Popularity bias amplifies items that were already exposed, creating a feedback loop: exposure -&gt; interaction -&gt; training label -&gt; more exposure.</p>
 <ul>
 <li>Position bias means a high rank receives more attention regardless of intrinsic relevance.</li>
@@ -181,7 +207,9 @@
 <li>Diversity and coverage constraints change the objective and may trade short-term engagement for discovery.</li>
 <li>Audit which suppliers, categories, and users systematically lose exposure.</li>
 </ul>
-<h2 id="section-141">30.11 Exploration versus exploitation</h2>
+</details></section>
+<section class="method" id="section-141"><p class="worked">Reserve one slot for a promising new home. Count the clicks you might give up now and whether later recommendations improve enough to justify that experiment.</p>
+          <details><summary>Exploration versus exploitation</summary>
 <p>A greedy recommender can reinforce repeatedly exposed items; the precise outcome depends on data, objectives, and feedback. <strong>Exploration</strong> adds randomness to discover what users actually want. The exploration-exploitation trade-off is a classic problem in online learning and bandits.</p>
 <p>Exploration buys information by trying plausible alternatives; exploitation uses current estimates.</p>
 <ul>
@@ -192,7 +220,9 @@
 <li>Without them, off-policy evaluation may be impossible or depend on stronger modeling assumptions.</li>
 <li>Sequential feedback identification is developed in Reinforcement Learning and Decision Making.</li>
 </ul>
-<h2 id="section-154">30.12 Counterfactual evaluation</h2>
+</details></section>
+<section class="method" id="section-154"><p class="worked">An old rule never displayed Elm. Logged clicks cannot tell you how often Elm would have been chosen. Identify which proposed choices lack historical evidence.</p>
+          <details><summary>Counterfactual evaluation</summary>
 <p>You cannot A/B test every recommendation idea in production.</p>
 <ul>
 <li><strong>Counterfactual evaluation</strong> uses logged interaction data to estimate the performance of a new recommender <em>without deploying it</em>.</li>
@@ -206,7 +236,9 @@
 <li>Confidence intervals should respect repeated users and time dependence.</li>
 <li>Offline improvement is a screen for controlled deployment, not proof of long-term product benefit.</li>
 </ul>
-<h2 id="section-169">30.13 Recommendation evaluation</h2>
+</details></section>
+<section class="method" id="section-169"><p class="worked">A ranking earns more clicks and fewer viewings. Decide which action matters and check variety, cancellations and repeated exposure alongside that outcome.</p>
+          <details><summary>Recommendation evaluation</summary>
 <p>Standard metrics for evaluating recommenders: <strong>precision at k</strong> and <strong>recall at k</strong> (how many relevant items in top-k?), <strong>NDCG</strong> (ranking quality), <strong>MAP</strong> (mean average precision), <strong>coverage</strong> (percent of catalog recommended), and <strong>diversity</strong> (how different are items for different users?).</p>
 <p>Evaluation must align units and outcomes.</p>
 <ul>
@@ -217,7 +249,9 @@
 <li>A model that improves clicks can increase returns or user fatigue.</li>
 <li>Tie the primary metric to a defined decision and report operational cost and failure slices.</li>
 </ul>
-<h2 id="30-14-worked-exposure-logging-and-policy-evaluation">30.14 Worked exposure logging and policy evaluation</h2>
+</details></section>
+<section class="method" id="30-14-worked-exposure-logging-and-policy-evaluation"><p class="worked">If a home appears on one random visit in five, each displayed visit can represent five eligible visits. Save the actual selection probability to support that calculation.</p>
+          <details><summary>Worked exposure logging and policy evaluation</summary>
 <p>A synthetic recommendation log contains 100 exposures of item A and 100 exposures of item B.</p>
 <ul>
 <li>A logging policy independently chooses either item with probability one half.</li>
@@ -299,7 +333,9 @@ assert logging_policy[&#39;B&#39;] == 0.0
 print(&#39;Synthetic IPS value:&#39;, round(estimate, 3), &#39;ESS:&#39;, ess)
 print(&#39;Always-B policy is unsupported under the second logging policy.&#39;)
 </code></pre>
-<h2 id="30-15-training-retrieval-versus-training-ranking">30.15 Training retrieval versus training ranking</h2>
+</details></section>
+<section class="method" id="30-15-training-retrieval-versus-training-ranking"><p class="worked">A search model must recover the right home from a million listings. The ranking model must separate it from ninety-nine similar alternatives. Give each realistic comparisons during training.</p>
+          <details><summary>Training retrieval versus training ranking</summary>
 <p>A two-tower model often trains a contrastive objective: for one query/user representation, the observed positive item competes with sampled negatives through a softmax over similarity scores.</p>
 <ul>
 <li>Temperature changes score concentration and gradients.</li>
@@ -324,7 +360,9 @@ print(&#39;Always-B policy is unsupported under the second logging policy.&#39;)
 <li>Use realistic candidate sets, temporal availability, and hard alternatives.</li>
 <li>Report both candidate recall and final ranking utility so the source of improvement is identifiable.</li>
 </ul>
-<h2 id="30-16-review-and-practice">30.16 Review and practice</h2>
+</details></section>
+<section class="method" id="30-16-review-and-practice"><p class="worked">Move the quiet flat from rank 101 to rank 80 in the initial search. Check whether it reaches the final screen and which stage could still lose it.</p>
+          <details><summary>Review and practice</summary>
 <h3 id="key-ideas-to-retain">Key ideas to retain</h3>
 <p>Recommendation data is generated by exposure. Retrieval bounds the ranker’s available candidates. Implicit noninteraction is not a verified negative. Counterfactual policy evaluation requires support and appropriate logging.</p>
 <h3 id="mental-models">Mental models</h3>
@@ -363,9 +401,9 @@ print(&#39;Always-B policy is unsupported under the second logging policy.&#39;)
 <li>Do not claim maintenance benefit from prediction accuracy alone.</li>
 </ul>
 <p><strong>Hints.</strong> Begin with a deterministic simulator and an inspection rule. Keep state transition dynamics separate from reward computation. A replayable action log makes the policy comparison testable; a prediction file by itself does not.</p>
+</details></section>
 
-      <section class="exercise"><h2>Try it yourself</h2><p>How would you test a candidate limit of 200?</p>
-    <details><summary>Check your answer</summary><p>Replay the same queries with both limits, measure recovered relevant homes and final ranking quality, then compare latency and cost. Logged clicks alone may favour the old selection.</p></details></section>
+
       <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/f9-recommender-systems-and-ranking.html"><span class="k">Previous</span><span class="t">Why didn’t Oak appear in the top five?</span></a><a class="pn next" rel="next" href="practice/fo2-what-optimisation-is.html"><span class="k">Next</span><span class="t">What can the manager actually choose?</span></a></nav>
     </article></main>

@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Partial Dependence and Counterfactuals: What Would Change the Answer?</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What if every home went from two bedrooms to three? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -28,59 +30,63 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-5">Unit 5 · Testing and explaining predictions</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 48 of 250</div>
-      <h1>What if every home went from two bedrooms to three?</h1>
-      <div class="prose"><p>Set every listing to two bedrooms, then three, holding floor area fixed. Oak’s quote rises $20,000 and Pine’s falls $4,000. What would a builder learn from the average?</p><p>The average change is ($20,000 − $4,000) ÷ 2 = $8,000. That hides Pine’s decline. A third bedroom squeezed into Pine might make an implausible floor plan. An actual extension would change area too.</p><p>Plot each home’s predictions against bedroom count to get individual conditional expectation (ICE) curves. Average their heights at each count to get partial dependence. For a different question, start with Oak’s actual record and seek a feasible edit that would put its quote over $400,000. That’s a counterfactual explanation of a decision boundary.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Ask the model what-if questions</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-5">Unit 5 · Testing and explaining predictions</a><p>Lesson 50 of 194</p><h1>What if every home went from two bedrooms to three?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">Can an average hide two opposite effects?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>Set every listing to two bedrooms, then three, holding floor area fixed. Oak’s quote rises $20,000 and Pine’s falls $4,000. What would a builder learn from the average?</p>
+<p>The average change is ($20,000 − $4,000) ÷ 2 = $8,000. That hides Pine’s decline. A third bedroom squeezed into Pine might make an implausible floor plan. An actual extension would change area too.</p>
+<h2 id="reason">Can an average hide two opposite effects?</h2>
+<p>Plot one line per home, joining the two estimates. A rising line for one home and a falling line for another can average to a flat line. Inspect which properties drive the difference.</p>
+<p>Plot each home’s predictions against bedroom count to get individual conditional expectation (ICE) curves. Average their heights at each count to get partial dependence. For a different question, start with Oak’s actual record and seek a feasible edit that would put its quote over $400,000. That’s a counterfactual explanation of a decision boundary.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>Should you interpret a three-bedroom prediction for a 20-square-metre studio literally?</p>
+<details><summary>Check your reasoning</summary><p>Check whether comparable homes exist. A model can calculate a number for an implausible combination that says very little about a real renovation.</p></details></section>
+<details class="application" id="calculation"><summary>Partial Dependence and Counterfactuals: What Would Change the Answer? · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Ask the model what-if questions</h3>
+      <div class="notes">
         <p>A bank estimates the chance a customer will miss a payment. Change only the share of the card limit in use, called <b>utilisation</b>. What happens to the prediction? You can try this even if you cannot see inside the model.</p>
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>Sweep one input for one customer</h2></div>
-      <div class="prose">
-        <p class="lead">Change one input for one customer, hold the rest still, and read the model's answer.</p>
+    <section class="calculation" id="step1">
+      <h3>Sweep one input for one customer</h3>
+      <div class="notes">
+        <p class="explain">Change one input for one customer, hold the rest still, and read the model's answer.</p>
         <p><b>Method:</b> take customer A. Keep everything else as it is, set utilisation to 20%, then 50%, then 80%, and record the risk each time.</p>
       </div>
       <div class="table-wrap"><table class="data">
         <tr><th>Customer A, utilisation set to</th><th>20%</th><th>50%</th><th>80%</th></tr>
         <tr><td>Predicted risk of missing a payment</td><td>4%</td><td>10%</td><td>16%</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>ICE line</b> (individual conditional expectation): that line of numbers, the model's answer for one person as one input moves.</li>
           <li><b>Model, not world:</b> it shows what the <i>model</i> would say, not what would happen to the real A.</li>
         </ul>
               </div>
-      <div class="prose">
-        <div class="callout key">These tools <b>change one input, hold everything else still, and watch how the model's prediction moves</b>.</div>
+      <div class="notes">
+        <div class="callout">These tools <b>change one input, hold everything else still, and watch how the model's prediction moves</b>.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>Do it for everyone, then average: the PDP</h2></div>
-      <div class="prose">
-        <p class="lead">Run the same sweep for customers B, C and D, then average each column.</p>
+    <section class="calculation" id="step2">
+      <h3>Do it for everyone, then average: the PDP</h3>
+      <div class="notes">
+        <p class="explain">Run the same sweep for customers B, C and D, then average each column.</p>
       </div>
       <div class="table-wrap"><table class="data">
         <tr><th>Risk (%) at utilisation</th><th>20%</th><th>50%</th><th>80%</th></tr>
@@ -90,7 +96,7 @@
         <tr><td>D</td><td>14</td><td>10</td><td>6</td></tr>
         <tr><td><b>Average</b></td><td><b>12</b></td><td><b>12</b></td><td><b>12</b></td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>Partial dependence plot (PDP):</b> the average row. It is the typical effect of one input.</li>
           <li><b>Here it is flat:</b> 12% every time, so it says utilisation does not matter.</li>
@@ -98,10 +104,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>The problem: an average can hide opposite stories</h2></div>
-      <div class="prose">
-        <p class="lead">An average can hide opposite stories. Draw the individual lines under it, and the table's rows become visible.</p>
+    <section class="calculation" id="step3">
+      <h3>The problem: an average can hide opposite stories</h3>
+      <div class="notes">
+        <p class="explain">An average can hide opposite stories. Draw the individual lines under it, and the table's rows become visible.</p>
       </div>
       <figure class="figure">
         <div class="fig-head"><span class="fig-title">A flat average (bold) over four lines that move</span></div>
@@ -123,7 +129,7 @@
           <text class="lab" x="60" y="14">predicted risk</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>What happens:</b> risk rises for A and B but falls for C and D, and the two moves cancel in the average.</li>
           <li><b>A possible reason:</b> heavy balances signal strain for long-standing customers (A, B). For new customers with little history (C, D), a light balance means little proven repayment.</li>
@@ -138,10 +144,10 @@
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>The next problem: customers who do not exist</h2></div>
-      <div class="prose">
-        <p class="lead">Sweeping an input can create customers the model has barely seen, so the plot rests on guesses.</p>
+    <section class="calculation" id="step4">
+      <h3>The next problem: customers who do not exist</h3>
+      <div class="notes">
+        <p class="explain">Sweeping an input can create customers the model has barely seen, so the plot rests on guesses.</p>
         <ul>
           <li><b>Example:</b> A has a limit of SAR 50,000. At 80% utilisation that is a SAR 40,000 balance.</li>
           <li><b>Few real customers</b> with such limits borrow that heavily, so the model has almost no examples.</li>
@@ -155,10 +161,10 @@
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>Flip one decision: the counterfactual</h2></div>
-      <div class="prose">
-        <p class="lead">A <b>counterfactual</b> is the nearest point across the decision line that the customer is allowed to reach.</p>
+    <section class="calculation" id="step5">
+      <h3>Flip one decision: the counterfactual</h3>
+      <div class="notes">
+        <p class="explain">A <b>counterfactual</b> is the nearest point across the decision line that the customer is allowed to reach.</p>
         <p><b>Why:</b> lines show how risk moves, but not what to do.</p>
         <ul>
           <li><b>Example:</b> the bank flags anyone at 10% risk or more. B sits at 50% utilisation, 14% risk, and is flagged.</li>
@@ -185,7 +191,7 @@
           <text class="lab" x="60" y="14">B's predicted risk</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <p>On a SAR 20,000 limit, 20 points is SAR 4,000 repaid. With many inputs the search covers all of them, so it needs rules:</p>
         <ul>
           <li><b>Set what may change.</b> Age cannot change and months of history only grow. Without rules, the nearest fix may be a different age, or an unrealistic profile.</li>
@@ -194,15 +200,15 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole chain in four lines</h3>
       <ol class="chain">
         <li>Sweep one input for one customer, rest fixed: an <b>ICE line</b>.</li>
         <li>Average the lines over everyone: the <b>PDP</b>, the typical effect.</li>
         <li>Always draw the lines under the average, as a flat PDP can hide cancelling effects. Use <b>ALE</b> when inputs are strongly linked.</li>
         <li>To flip one decision, find the nearest allowed point across the cut-off: a <b>counterfactual</b>.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="diff">How they differ from similar tools</h3>
         <ul>
           <li><b>Feature importance</b> says how much an input matters. A PDP says <i>how</i>: rising, falling or flat.</li>
@@ -217,33 +223,25 @@
         <details class="reveal"><summary>Show the formula</summary><div class="ans">
           <p>PDP at a value v = the average of the model's prediction over all customers, after setting this one input to v for each. Step 2's 80% column: (16 + 20 + 6 + 6) ÷ 4 = 12. An ICE line is the same without the average.</p>
         </div></details>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>A decline notice</b> gives the reasons.</li>
-          <li><b>A counterfactual</b> gives the customer a route to approval, such as "reduce card balances and wait six months".</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Trusting a flat PDP</div><p>An average adds opposite moves together (Step 3), so they cancel. Look at the lines.</p></li>
         <li><div class="t">Reading the plot where there is no data</div><p>The edges rest on customers the model has barely seen (Step 4). Show where the real data lies.</p></li>
         <li><div class="t">Treating a counterfactual as a promise</div><p>It describes the model as it is today. Retraining moves the line, so the result can flip again.</p></li>
       </ul>
     </section>
-
-    <!-- course:footer -->
+<!-- course:end -->
+</details>
 <section class="exercise"><h2>Try it yourself</h2><p>A second check finds all six errors but sends twelve listings to review. What are precision and recall?</p>
     <details><summary>Check your answer</summary><p>Six of twelve reviews pay off, giving 50% precision. All six errors are found, giving 100% recall.</p></details></section>
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f8-global-versus-local-explanations.html"><span class="k">Previous</span><span class="t">How do two clues share a $30,000 premium?</span></a><a class="pn next" rel="next" href="../reference-11.html"><span class="k">Next</span><span class="t">Which detail earned the extra $30,000?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f8-global-versus-local-explanations.html"><span class="k">Previous</span><span class="t">How do two clues share a $30,000 premium?</span></a><a class="pn next" rel="next" href="../reference-11.html"><span class="k">Next</span><span class="t">Which detail earned the extra $30,000?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

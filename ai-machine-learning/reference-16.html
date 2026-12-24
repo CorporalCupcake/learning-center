@@ -20,11 +20,18 @@
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 100 of 250</p><h1>Can an answer be almost identical and still fail?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-11">17.1 Specify the object being evaluated</a></li><li><a href="#section-50">17.2 Reference and semantic metrics: what similarity can establish</a></li><li><a href="#section-89">17.3 Rubrics and model judges</a></li><li><a href="#section-127">17.4 Pairwise rankings and human protocols</a></li><li><a href="#section-170">17.5 Grounding and the RAG triad</a></li><li><a href="#section-212">17.6 Agents: task completion and trajectory quality</a></li><li><a href="#section-246">17.7 Golden sets, contamination, and regression gates</a></li><li><a href="#17-8-a-small-executable-evaluation-harness">17.8 A small, executable evaluation harness</a></li><li><a href="#section-348">17.9 Cost, latency, and statistical comparison</a></li><li><a href="#17-10-review-exercises-and-integration-project">17.10 Review, exercises, and integration project</a></li></ul></nav></aside>
+    <div class="lesson-title"><a href="index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 103 of 194</p><h1>Can an answer be almost identical and still fail?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">What should the buyer be able to do after reading it?</a></li><li><a href="#change">Would completely different words pass?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Generative System Evaluation</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>The lease says “No pets without approval.” The assistant writes “Pets without approval.” Three of the four words survive and the advice reverses.</p><p>Score whether the answer preserves the condition, cites the right lease and avoids an unsupported promise. Make these checks explicit so two reviewers can judge the same behaviour.</p>
-       <details class="objectives"><summary>Background and learning goals</summary><ul>
+      <p>The lease says “No pets without approval.” The assistant writes “Pets without approval.” Three of the four words survive and the advice reverses.</p>
+        <h2 id="why">What should the buyer be able to do after reading it?</h2><p>Ask the buyer whether they can bring a dog today without asking anyone. The original sentence says no. The shortened version suggests yes. That one changed action matters more than the three matching words.</p>
+        <p>Score whether the answer preserves the condition, cites the right lease and avoids an unsupported promise. Make these checks explicit so two reviewers can judge the same behaviour.</p>
+        <h2 id="change">Would completely different words pass?</h2><p>“Get permission before bringing an animal” preserves the condition. Include that paraphrase and the dangerous near-copy in the same test so a reviewer has to judge meaning.</p>
+        <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>Two reviewers disagree because one accepted a paraphrase. What should you do before grading another thousand answers?</p>
+    <details><summary>Check your answer</summary><p>Write accepted and rejected examples, resolve the disputed meaning and have both reviewers score a fresh common sample independently. Measure agreement and inspect high-cost disagreements.</p></details></section></div>
+        <h2 id="methods">Generative System Evaluation</h2>
+        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><ul>
 <li><strong>Prerequisites.</strong> General evaluation, sampling uncertainty, retrieval pipelines, and bounded tool workflows from Chapters 6, 15, and 16.</li>
 <li><strong>Competence.</strong> Build evidence that distinguishes a system improvement from a pleasing demonstration; attribute failures to their stage; and design a regression gate whose assumptions are visible.</li>
 </ul>
@@ -34,7 +41,8 @@
 <li>Evaluation therefore begins with a task contract: which outcomes matter, which invariants must never be violated, which mistakes are tolerable, and what evidence would justify shipping a change.</li>
 </ul>
 </details>
-       <h2 id="section-11">17.1 Specify the object being evaluated</h2>
+        <section class="method" id="section-11"><p class="worked">A reply says “booked”, but the calendar is empty. Score the statement and the completed action separately. Either can fail while the other succeeds.</p>
+          <details><summary>Specify the object being evaluated</summary>
 <p>Consider a question that requires two clauses: employee eligibility and a spending limit.</p>
 <table>
 <thead>
@@ -114,7 +122,9 @@
 <li>Save the example ID, input version, expected evidence, candidate output, retrieved IDs, model and prompt versions, evaluator configuration, outcome category, latency, and cost.</li>
 <li>Sensitive inputs require appropriate access and retention policies.</li>
 </ul>
-<h2 id="section-50">17.2 Reference and semantic metrics: what similarity can establish</h2>
+</details></section>
+<section class="method" id="section-50"><p class="worked">“No dogs” and “dogs allowed” share a key word. “Pets prohibited” may share none with the first phrase. Test whether your score rewards the meaning that matters.</p>
+          <details><summary>Reference and semantic metrics: what similarity can establish</summary>
 <p><strong>Reference-based</strong> metrics compare generated text with one or more accepted references.</p>
 <ul>
 <li>BLEU uses clipped n-gram precision and a brevity penalty: repeated candidate phrases cannot earn unlimited credit by matching the same reference phrase.</li>
@@ -180,7 +190,9 @@
 <td>Missing evidence, reviewer mistakes, ambiguous rubric</td>
 </tr>
 </tbody></table>
-<h2 id="section-89">17.3 Rubrics and model judges</h2>
+</details></section>
+<section class="method" id="section-89"><p class="worked">Give two graders one clear pass, one clear failure and a conditional answer. Ask them to mark the exact words that justify each score. Resolve ambiguous rules before grading more.</p>
+          <details><summary>Rubrics and model judges</summary>
 <p>An LLM judge assesses an answer using the question, rubric, and permitted evidence.</p>
 <ul>
 <li>Version the judge&#39;s prompt and model; calibrate its failure modes.</li>
@@ -217,7 +229,9 @@
 <li>Delimit candidate content, forbid it from changing the rubric, and include such examples in judge validation.</li>
 <li>Sensitive tasks may need deterministic controls and human adjudication rather than another model call.</li>
 </ul>
-<h2 id="section-127">17.4 Pairwise rankings and human protocols</h2>
+</details></section>
+<section class="method" id="section-127"><p class="worked">Show two answers without model names. Repeat with their order reversed. A winner that depends on being first tells you something about the judging process.</p>
+          <details><summary>Pairwise rankings and human protocols</summary>
 <p>Pairwise comparison asks whether answer A, answer B, or neither better satisfies the task.</p>
 <ul>
 <li>It can be easier than assigning absolute scores because the comparison is concrete.</li>
@@ -259,7 +273,9 @@
 <li>If both answers are useful in different ways, split the dimension instead of forcing an overall ranking.</li>
 <li>Keep an adjudicated subset separate from cases used to train reviewers or tune judges.</li>
 </ul>
-<h2 id="section-170">17.5 Grounding and the RAG triad</h2>
+</details></section>
+<section class="method" id="section-170"><p class="worked">For the dog question, check whether the retrieved text concerns pets, whether the reply follows that text and whether it answers the buyer. These can fail independently.</p>
+          <details><summary>Grounding and the RAG triad</summary>
 <p>Hallucination detection begins by defining what counts as an unsupported claim.</p>
 <ul>
 <li>An answer can be internally consistent yet contradicted by its evidence.</li>
@@ -300,7 +316,9 @@
 <li>Feed a known correct answer to the scorer to test whether the scoring rule accepts it.</li>
 <li>Evaluating the evaluator prevents optimizing against a broken instrument.</li>
 </ul>
-<h2 id="section-212">17.6 Agents: task completion and trajectory quality</h2>
+</details></section>
+<section class="method" id="section-212"><p class="worked">A booking agent reserves the right time twice. Check the final calendar, every attempted action and the message to the buyer. A fluent confirmation alone misses the duplicate.</p>
+          <details><summary>Agents: task completion and trajectory quality</summary>
 <p>An agent&#39;s last message may say &#39;Completed&#39; when its tool failed.</p>
 <ul>
 <li>Task-completion metrics should inspect authoritative state: did the requested record exist, did the update have the correct values, and were constraints preserved?</li>
@@ -333,7 +351,9 @@
 <li>Ask whether the agent verifies state, chooses a safe fallback, or loops.</li>
 <li>The executor must enforce constraints independently; a high task-success rate does not justify trusting the model with unrestricted credentials.</li>
 </ul>
-<h2 id="section-246">17.7 Golden sets, contamination, and regression gates</h2>
+</details></section>
+<section class="method" id="section-246"><p class="worked">Keep difficult cases from yesterday’s release and rerun them today. Add unseen questions too. A model tuned on the familiar set can improve there without helping new buyers.</p>
+          <details><summary>Golden sets, contamination, and regression gates</summary>
 <p>A golden dataset is a curated, versioned collection of tasks with enough ground truth or rubric information to support a defensible assessment.</p>
 <ul>
 <li>Gold does not mean permanent truth.</li>
@@ -374,7 +394,9 @@
 <li><p>Small sets cannot prove that rare critical failures never occur.</p>
 </li>
 </ul>
-<h2 id="17-8-a-small-executable-evaluation-harness">17.8 A small, executable evaluation harness</h2>
+</details></section>
+<section class="method" id="17-8-a-small-executable-evaluation-harness"><p class="worked">Store a question, its lease and the condition a good reply must preserve. Run both versions through the same rows and save the outputs so disputed scores can be inspected.</p>
+          <details><summary>A small, executable evaluation harness</summary>
 <p>This standard-library harness separates retrieval completeness, support, permission, and task success. Labels are synthetic; real label creation and support assessment need separate validation.</p>
 <pre><code class="language-python">from dataclasses import dataclass
 from statistics import mean
@@ -435,7 +457,9 @@ assert mean(r[&quot;task_success&quot;] for r in results) == 0.5
 <li>Sets discard ranking and duplicate frequency, so they cannot measure nDCG or context waste.</li>
 <li>Expand the data model only when the next diagnostic needs that information.</li>
 </ul>
-<h2 id="section-348">17.9 Cost, latency, and statistical comparison</h2>
+</details></section>
+<section class="method" id="section-348"><p class="worked">One assistant wins 51 of 100 comparisons and costs twice as much. Inspect uncertainty and slow replies before treating that narrow lead as worth the extra cost.</p>
+          <details><summary>Cost, latency, and statistical comparison</summary>
 <p>Measure end-to-end latency, not only one model call.</p>
 <ul>
 <li>Queueing, retrieval, reranking, retries, tool execution, output validation, and streaming all affect the user&#39;s experience.</li>
@@ -475,7 +499,9 @@ assert mean(r[&quot;task_success&quot;] for r in results) == 0.5
 <li><p>An offline pass is preparation for rollout, not proof of performance under all traffic.</p>
 </li>
 </ul>
-<h2 id="17-10-review-exercises-and-integration-project">17.10 Review, exercises, and integration project</h2>
+</details></section>
+<section class="method" id="17-10-review-exercises-and-integration-project"><p class="worked">Test one lease question end to end. Remove the supporting clause, reverse the user’s assumption and compare both replies with the unchanged original.</p>
+          <details><summary>Review, exercises, and integration project</summary>
 <p><strong>Key ideas to retain.</strong> Evaluation begins with task and evidence contracts. Similarity, support, relevance, authorization, and actual task completion are separate measurements. A model judge needs its own calibration. A ranking summarizes a comparison population, not universal correctness.</p>
 <p><strong>Common mistakes.</strong> Passing schema validation as factual validation; optimizing repeatedly on the release set; rewarding verbosity; using inaccessible evidence in a judge; treating an agent&#39;s final message as authoritative state; averaging away critical violations; and reporting percentiles without enough observations to characterize the tail.</p>
 <p><strong>Production implications.</strong> Persist versioned evaluation artifacts, preserve task-specific release gates, and monitor fresh traffic. Unexpected failures should become categorized examples and regressions without turning the entire monitoring stream into an ungoverned training dataset.</p>
@@ -505,9 +531,9 @@ assert mean(r[&quot;task_success&quot;] for r in results) == 0.5
 <li>Blind human comparisons and randomize order.</li>
 <li>Explain one rejected change despite its attractive aggregate metric.</li>
 </ul>
+</details></section>
 
-      <section class="exercise"><h2>Try it yourself</h2><p>Two reviewers disagree because one accepted a paraphrase. What should you do before grading another thousand answers?</p>
-    <details><summary>Check your answer</summary><p>Write accepted and rejected examples, resolve the disputed meaning and have both reviewers score a fresh common sample independently. Measure agreement and inspect high-cost disagreements.</p></details></section>
+
       <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/m5-evaluating-agents-trajectories-tool-use.html"><span class="k">Previous</span><span class="t">Can the final answer hide a bad booking?</span></a><a class="pn next" rel="next" href="practice/r7-metr-task-time-horizons.html"><span class="k">Next</span><span class="t">How long a job can the assistant finish?</span></a></nav>
     </article></main>

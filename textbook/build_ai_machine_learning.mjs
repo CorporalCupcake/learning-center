@@ -90,13 +90,18 @@ const groups = JSON.parse(await readFile(resolve(source, '../collections.json'),
 const root = resolve(source, '../..');
 const cases = JSON.parse(await readFile(resolve(source, '../cases.json'), 'utf8'));
 const catalog = await readFile(resolve(root, 'assets/catalog.js'), 'utf8');
-const lessons = [...catalog.matchAll(/\{file: "([^"]+)", module: "[^"]+", title: "([^"]+)", codes:/g)]
-  .map(([, file, name]) => ({file, name, ...cases[file]}));
+const names = new Map([...catalog.matchAll(/\{file: "([^"]+)", module: "[^"]+", title: "([^"]+)", codes:/g)]
+  .map(([, file, name]) => [file, name]));
+const ids = JSON.parse(await readFile(resolve(source, '../lesson-ids.json'), 'utf8'));
+const lessons = ids.map(file => ({file, name: names.get(file), ...cases[file]}));
 if (lessons.length !== 186 || new Set(lessons.map(item => item.file)).size !== Object.keys(cases).length) {
   throw new Error('Reconcile the case collection with the lesson catalog.');
 }
 
 const readJSON = async file => JSON.parse(await readFile(resolve(source, '..', file), 'utf8'));
+const transfers = await readJSON('transfers.json');
+const dialogues = await readJSON('dialogues.json');
+const conversations = await readJSON('chapter-dialogues.json');
 const introductions = await readJSON('chapter-openings.json');
 const examples = new Map(Object.entries(await readJSON('section-examples.json')));
 const topics = parse(await fromMarkdown('topic-index.csv'), {columns: true, skip_empty_lines: true});
@@ -107,6 +112,7 @@ const units = [];
 const sequence = [];
 const searchRows = [];
 const topicRows = [];
+const moved = [];
 const practice = lessons.map(item => ({
   ...item, key: item.file, file: 'practice/' + item.file,
   label: item.question, summary: item.name
@@ -140,6 +146,7 @@ async function chapter(id) {
   const {body, headings} = renderMarkdown(markdown, anchors);
   const withExamples = body.replace(/(<h2 id="[^"]+">)(\d+\.\d+) (.*?<\/h2>)/g, (heading, start, section, title) => {
     const example = examples.get(section);
+    if (!example && !transfers[file]) throw new Error('Missing worked example for ' + section);
     if (!example) return heading;
     examples.delete(section);
     return start + section + ' ' + title + '<p class="worked">' + escape(example) + '</p>';
@@ -150,7 +157,31 @@ async function chapter(id) {
   for (const row of rows) {
     const target = anchors.get(row['Original section']);
     if (!content.includes('id="' + target + '"')) throw new Error('Unresolved anchor ' + row['Original ID']);
-    topicRows.push({label: row.Topic, description: row['Original section'], file: file + '#' + target, keywords: row['Original ID']});
+    (transfers[file] ? moved : topicRows).push({label: row.Topic, description: row['Original section'], file: file + '#' + target, keywords: row['Original ID']});
+  }
+  if (!transfers[file]) {
+    const [why, reasoning, variation, answer] = conversations[id];
+    const methods = content.slice(content.indexOf('<h2'));
+    const reading = methods.replace(/<h2 id="([^"]+)">([0-9.]+) (.*?)<\/h2>([\s\S]*?)(?=<h2 |$)/g,
+      (_, anchor, number, title, text) => {
+        const lead = text.match(/^<p class="worked">.*?<\/p>/)?.[0] || '';
+        // Each topic has its own permanent target for search, bookmarks and print.
+        return `<section class="method" id="${anchor}">${lead}
+          <details><summary>${title}</summary>${text.slice(lead.length)}</details></section>\n`;
+      });
+    const questions = [{id:'why', label:why}, {id:'change', label:variation},
+      {id:'try', label:'Try it yourself'}, {id:'methods', label:summary}];
+    return {file, label, summary, headings:questions,
+      searchTerms:headings.map(h=>h.label),
+      body:`<p>${escape(example)}</p>
+        <h2 id="why">${escape(why)}</h2><p>${escape(reasoning)}</p>
+        <p>${escape(explanation)}</p>
+        <h2 id="change">${escape(variation)}</h2><p>${escape(answer)}</p>
+        <div id="try">${check({exercise, solution})}</div>
+        <h2 id="methods">${escape(summary)}</h2>
+        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
+        <details class="objectives"><summary>Background and learning goals</summary>${content.slice(0,content.indexOf('<h2'))}</details>
+        ${reading}`};
   }
   // Keep the numbered sections and their public anchors intact.
   return {file, label, summary, headings,
@@ -189,10 +220,14 @@ for (const [prefix, title, ...parts] of plan) {
     sequence.push(item);
   }
 }
+const external = new Map();
+for (const [file, target] of Object.entries(transfers)) {
+  if (file.startsWith('reference-')) external.set(target, await chapter(file.slice(10,12)));
+}
 if (examples.size) throw new Error('Missing example headings ' + [...examples.keys()].join(', '));
 if (new Set(sequence.map(x => x.file)).size !== sequence.length ||
-    ![...practice, ...entries.map(e => ({file: htmlName(e.file)}))].every(x => sequence.some(y => y.file === x.file)) ||
-    topicRows.length !== topics.length) throw new Error('Some lessons are missing or repeated.');
+    ![...practice.filter(x => !transfers[x.key]), ...entries.map(e => ({file: htmlName(e.file)}))].every(x => sequence.some(y => y.file === x.file)) ||
+    topicRows.length + moved.length !== topics.length || sequence.some(x => transfers[x.key] || transfers[x.file])) throw new Error('Some lessons are missing or repeated.');
 
 const write = (file, html) => writeFile(resolve(destination, file), html.replace(/[ \t]+$/gm, ''));
 const savePage = (file, label, body) => write(file, page(label + ' · AI and machine learning', body));
@@ -205,9 +240,10 @@ const starts = groups.map(g => practice.findIndex(item => item.key === g.first))
 if (starts[0] !== 0 || starts.some((n,i) => i > 0 && n <= starts[i-1])) throw new Error('Check lesson groups');
 for (const [i, group] of groups.entries()) {
   const members = practice.slice(starts[i], starts[i + 1] ?? practice.length);
-  const last = members.reduce((a,b) => a.number > b.number ? a : b);
+  const remaining = members.filter(x => !transfers[x.key]);
+  const last = transfers[group.first] ? members.at(-1) : remaining.reduce((a,b) => a.number > b.number ? a : b);
   Object.assign(last, {exercise: group.exercise, solution: group.solution});
-  const targets = members.map(x => `<a id="case-${x.key.slice(0,-5)}" href="${x.file}">${escape(x.label)}</a>`);
+  const targets = members.map(x => `<a id="case-${x.key.slice(0,-5)}" href="${transfers[x.key] ? '../' + transfers[x.key] : x.file}">${escape(x.label)}</a>`);
   await write('case-' + group.first, `<!doctype html>
 <html lang="en"><meta charset="utf-8"><title>${escape(group.label)}</title>
 <p>These examples are now part of the lessons.</p>
@@ -220,8 +256,8 @@ location.replace(target.href);
 }
 
 const unitLink = item => `<a href="${item.key ? '../' : ''}index.html#unit-${item.unit.number}">Unit ${item.unit.number} · ${escape(item.unit.title)}</a>`;
-const check = item => item.exercise ? `<section class="exercise"><h2>Try it yourself</h2><p>${escape(item.exercise)}</p>
-    <details><summary>Check your answer</summary><p>${escape(item.solution)}</p></details></section>` : '';
+function check(item) { return item.exercise ? `<section class="exercise"><h2>Try it yourself</h2><p>${escape(item.exercise)}</p>
+    <details><summary>Check your answer</summary><p>${escape(item.solution)}</p></details></section>` : ''; }
 function neighbors(item) {
   const link = (to, rel, direction) => {
     const prefix = item.key ? '../' : '';
@@ -231,35 +267,85 @@ function neighbors(item) {
   return `<nav class="neighbors pn-row" aria-label="Reading order">${link(sequence[item.number-2], 'prev', 'Previous')}${link(sequence[item.number], 'next', 'Next')}</nav>`;
 }
 
-// These pages contain hand-authored diagrams, tables and interactive scripts.
-// Only rewrite the marked regions. Missing markers must fail the build.
+function region(html, key, content) {
+  const start = '<!-- ' + key + ' -->', end = '<!-- /' + key + ' -->';
+  const a = html.indexOf(start), b = html.indexOf(end);
+  if (a < 0 || b <= a) throw new Error('Missing generated block ' + key);
+  return html.slice(0,a) + start + '\n' + content + '\n' + html.slice(b);
+}
+function cite(item) {
+  return item.source ? `<p><a href="${escape(item.source)}">${escape(item.sourceLabel)}</a></p>` : '';
+}
+async function forward(file, href) {
+  await write(file, `<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Lesson moved</title>
+<a href="${href}">Continue to the lesson</a>
+<script>const link = document.querySelector('a'); if (!link.hash) link.hash = location.hash; location.replace(link.href);</script></html>
+`);
+}
+// These topics now live inside the corresponding Banking and PM lessons.
+// Keep the original anchors and bookmarked URLs working across the migration.
+for (const [i, item] of practice.entries()) {
+  const target = transfers[item.key];
+  if (!target) continue;
+  if (names.has(item.key)) throw new Error('Transferred lesson in AI catalogue');
+  const path = resolve(root, target);
+  const intro = [item.example,item.answer,item.explanation].map(p => `<p>${escape(p)}</p>`).join('\n');
+  const html = region(await readFile(path, 'utf8'), 'example-' + (i+1), intro);
+  await writeFile(path, region(html, 'solution-' + (i+1), check(item) + cite(item)));
+  await forward(item.file, '../../' + target + '#applied-' + (i+1));
+}
+for (const [target, item] of external) {
+  const path = resolve(root, target);
+  const body = `<div class="reading">${item.body}</div>${check(item)}`;
+  await writeFile(path, region(await readFile(path,'utf8'), 'chapter-' + item.file.slice(10,12),body));
+  await forward(item.file, '../' + target);
+}
+await forward('09-security-governance-and-banking.html','09-ai-safety-and-fairness.html');
+await forward('10-explain-it-and-deliver-it.html','10-reproducing-results.html');
+
 async function integrate(item, position) {
   let html = await readFile(resolve(destination, item.file), 'utf8');
-  function region(name, markup) {
-    const start = '<!-- course:' + name + ' -->';
-    const end = '<!-- /course:' + name + ' -->';
-    const a = html.indexOf(start), b = html.indexOf(end);
-    if (a < 0 || b <= a) throw new Error('Missing ' + name + ' marker in ' + item.file);
-    html = html.slice(0,a) + start + '\n' + markup + '\n' + html.slice(b);
-  }
-  const {example, answer, explanation} = item;
-  if (![item.label, example, answer, explanation].every(Boolean)) throw new Error('Incomplete ' + item.file);
-  region('crumbs', `<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a>${unitLink(item)}<a href="../topics.html">Search</a></div>`);
-  region('opening', `<header class="lesson-head">
-      <div class="meta">${position}</div>
-      <h1>${escape(item.label)}</h1>
-      <div class="prose"><p>${escape(example)}</p><p>${escape(answer)}</p><p>${escape(explanation)}</p></div>
-    </header>`);
-  region('footer', `${check(item)}
-    ${item.source ? `<p class="lesson-foot"><a href="${escape(item.source)}">${escape(item.sourceLabel)}</a></p>` : ''}
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    ${neighbors(item)}</div>`);
+  const [why, reasoning, question, solution] = dialogues[item.key];
+  const header = page(item.label + ' · AI and machine learning','').split('</head>')[0]
+    .replaceAll('../assets/', '../../assets/').replace('href="reader.css"', 'href="../reader.css"')
+    .replace('src="reading.js"', 'src="../reading.js"');
+  html = region(html,'course:page', header + '\n<link rel="stylesheet" href="../../assets/applications.css">');
+  html = region(html, 'course:lesson', `</head>
+<body>
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title">${unitLink(item)}<p>${position}</p><h1>${escape(item.label)}</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">${escape(why)}</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>${escape(item.example)}</p>
+<p>${escape(item.answer)}</p>
+<h2 id="reason">${escape(why)}</h2>
+<p>${escape(reasoning)}</p>
+<p>${escape(item.explanation)}</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>${escape(question)}</p>
+<details><summary>Check your reasoning</summary><p>${escape(solution)}</p></details></section>
+<details class="application" id="calculation"><summary>${escape(item.name)} · Worked details</summary>`);
+  html = region(html, 'course:end', `</details>
+${check(item)}${cite(item)}
+<button class="done-btn" type="button" hidden></button>
+${neighbors(item)}
+</article></main>`);
   await write(item.file, html);
 }
+
 for (const item of sequence) {
   const position = `Lesson ${item.number} of ${sequence.length}`;
   searchRows.push({file: item.file, label: item.label, description: position + ' · ' + item.summary,
-    keywords: [item.example, item.answer, item.explanation, item.unit.title, ...(item.headings || []).map(h=>h.label)].join(' ')});
+    keywords: [item.example, item.answer, item.explanation, item.unit.title, ...(item.searchTerms || []), ...(dialogues[item.key] || []), ...(item.headings || []).map(h=>h.label)].join(' ')});
   if (item.key) {
     await integrate(item, position);
     continue;
@@ -317,7 +403,7 @@ function courseHome() {
   <div class="opening">
     <div>
       <h1>AI &amp;<br><em>Machine Learning</em></h1>
-      <p class="lead">Start with two house prices. Learn to fit a model, test its mistakes and decide when a bank can trust it. Each lesson leads straight to the next.</p>
+      <p class="lead">Start with two house prices. Clean the data, build a model, test an assistant and check your results on examples the model has never seen.</p>
       <a class="start" href="${first}">Start the first lesson →</a>
       <a id="resume" hidden></a>
     </div>
@@ -330,6 +416,7 @@ function courseHome() {
       <p id="feedback" aria-live="polite">Choose a listing to check your reasoning.</p>
     </section>
   </div>
+  <p class="ds-route">Looking for data science? Start with <a href="#unit-1">Python, SQL and data cleaning</a>. Then try <a href="sales-audit.html">a complete analysis</a> and <a href="#unit-4">statistics and experiments</a>.</p>
   <section id="contents">
     <div class="contents-header"><h2>Course outline</h2><span>${sequence.length} lessons <span id="completed"></span></span></div>
     ${contents}
@@ -341,10 +428,10 @@ function courseHome() {
 }
 await write('index.html', courseHome());
 const csvCell = v => '"' + String(v).replaceAll('"','""') + '"';
-const csv = [['Topic','Original ID','Lesson','Unit','Section','Location'], ...topics.map(row => {
+const csv = [['Topic','Original ID','Lesson','Unit','Section','Location'], ...topics.filter(row => !transfers['reference-' + basename(row['Original manuscript'], '.md') + '.html']).map(row => {
   const link = 'reference-' + basename(row['Original manuscript'], '.md') + '.html';
   const item = sequence.find(x => x.file === link);
   return [row.Topic,row['Original ID'],item.number,item.unit.title,row['Original section'],link + '#section-' + row['Section line']];
 })];
 await write('topic-index.csv', csv.map(row => row.map(csvCell).join(',')).join('\n') + '\n');
-console.log(`Built ${units.length} units, ${sequence.length} lessons and ${topics.length} indexed topics.`);
+console.log(`Built ${units.length} units, ${sequence.length} lessons and ${topicRows.length} AI topics and ${moved.length} topics transferred to other courses.`);

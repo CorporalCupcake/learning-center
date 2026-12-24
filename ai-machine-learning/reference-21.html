@@ -20,18 +20,26 @@
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="index.html#unit-9">Unit 9 · Decisions under uncertainty</a><p>Lesson 131 of 250</p><h1>Should we keep showing the most popular home?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-10">29.1 Sequential feedback and Markov decision processes</a></li><li><a href="#section-31">29.2 Dynamic programming and tabular learning</a></li><li><a href="#section-51">29.3 Deep Q-networks and stability</a></li><li><a href="#section-71">29.4 Policy gradients, actor-critic, PPO, and GRPO</a></li><li><a href="#section-97">29.5 Learning from logs and demonstrations</a></li><li><a href="#section-120">29.6 Bandits: learning actions without a full transition model</a></li><li><a href="#choose-the-decision-learning-problem">Choose the decision-learning problem</a></li><li><a href="#section-151">29.7 Preferences, world models, and safe optimization</a></li><li><a href="#29-8-worked-bellman-updates-rewards-and-logging-support">29.8 Worked Bellman updates, rewards, and logging support</a></li><li><a href="#reward-design-changes-the-task">Reward design changes the task</a></li><li><a href="#terminal-and-truncated-experience">Terminal and truncated experience</a></li><li><a href="#what-an-offline-log-can-teach">What an offline log can teach</a></li><li><a href="#choosing-a-simpler-formulation">Choosing a simpler formulation</a></li><li><a href="#production-boundaries">Production boundaries</a></li><li><a href="#29-9-a-hand-trace-of-gradient-and-bandit-learning">29.9 A hand trace of gradient and bandit learning</a></li><li><a href="#29-10-troubleshooting-an-unfamiliar-rl-implementation">29.10 Troubleshooting an unfamiliar RL implementation</a></li><li><a href="#29-11-review-and-practice">29.11 Review and practice</a></li><li><a href="#key-ideas-to-retain">Key ideas to retain</a></li><li><a href="#mental-models">Mental models</a></li><li><a href="#common-mistakes">Common mistakes</a></li><li><a href="#production-implications">Production implications</a></li><li><a href="#questions-i-should-be-able-to-answer">Questions I should be able to answer</a></li><li><a href="#practical-exercise">Practical exercise</a></li><li><a href="#hints-read-after-attempting">Hints - read after attempting</a></li></ul></nav></aside>
+    <div class="lesson-title"><a href="index.html#unit-9">Unit 9 · Decisions under uncertainty</a><p>Lesson 134 of 194</p><h1>Should we keep showing the most popular home?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Would one more display tell us much?</a></li><li><a href="#change">How much traffic should we set aside?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Reinforcement Learning and Decision Making</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>One listing has earned 60 bookings from 100 displays. A new listing has one booking from one display. Picking the larger fraction every time would trust one lucky result. Never showing the newcomer prevents learning.</p><p>Giving some displays to uncertain options is exploration. Choosing for the best current payoff is exploitation. If today’s viewing changes tomorrow’s choices, you also need to value those later consequences.</p>
-       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Probability, optimization, neural networks, Bayesian Methods, and Causal Machine Learning.</p>
+      <p>One listing has earned 60 bookings from 100 displays. A new listing has one booking from one display. Picking the larger fraction every time would trust one lucky result. Never showing the newcomer prevents learning.</p>
+        <h2 id="why">Would one more display tell us much?</h2><p>Show the newcomer once more. A missed booking drops its rate from 100% to 50%. A miss for the established listing changes 60 out of 100 to 60 out of 101, just under 60%. The same event has very different weight.</p>
+        <p>Giving some displays to uncertain options is exploration. Choosing for the best current payoff is exploitation. If today’s viewing changes tomorrow’s choices, you also need to value those later consequences.</p>
+        <h2 id="change">How much traffic should we set aside?</h2><p>Ten displays out of a hundred is one possible trial, not a universal rule. Compare the bookings you might give up today with how often better information could improve future choices.</p>
+        <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>Why record the probability that each home was shown?</p>
+    <details><summary>Check your answer</summary><p>The display policy selects the feedback you observe. Known nonzero probabilities can support weighted comparisons under the right assumptions. An option never shown has no observed response to reweight.</p></details></section></div>
+        <h2 id="methods">Reinforcement Learning and Decision Making</h2>
+        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Probability, optimization, neural networks, Bayesian Methods, and Causal Machine Learning.</p>
 <p><strong>Competence after this chapter.</strong> You can specify a decision process, trace a Bellman or gradient update, distinguish online from offline evidence, and recognize unsupported actions and proxy-reward failures.</p>
 <ul>
 <li>Reinforcement learning makes this feedback explicit, but it needs more design discipline than a static prediction pipeline.</li>
 <li>Start with synthetic simulators and bounded action spaces; no example here demonstrates safe real-world autonomy.</li>
 </ul>
 </details>
-       <h2 id="section-10">29.1 Sequential feedback and Markov decision processes</h2>
+        <section class="method" id="section-10"><p class="worked">Showing Oak now changes what the buyer sees next. Keep track of the buyer’s current needs, the choice you make and the response that follows each choice.</p>
+          <details><summary>Sequential feedback and Markov decision processes</summary>
 <p>A predictor estimates an outcome from available inputs.</p>
 <ul>
 <li>A sequential policy chooses actions that alter both rewards and future inputs.</li>
@@ -51,7 +59,9 @@
 <li>Terminal states need zero future continuation, whereas a truncated rollout may still need bootstrapping.</li>
 <li>Confusing termination with a time limit biases values.</li>
 </ul>
-<h2 id="section-31">29.2 Dynamic programming and tabular learning</h2>
+</details></section>
+<section class="method" id="section-31"><p class="worked">A viewing today earns two points and opens a chance worth four tomorrow. If tomorrow counts half as much, today’s combined value is four. Work backwards through a short sequence.</p>
+          <details><summary>Dynamic programming and tabular learning</summary>
 <p>Value iteration repeatedly applies the optimal Bellman backup when transition and reward models are known.</p>
 <ul>
 <li>Policy iteration alternates evaluating one policy and improving actions according to those values.</li>
@@ -70,7 +80,9 @@
 <li>A reward bug, an incorrect terminal mask, or a state aliasing problem can all look like slow optimization.</li>
 <li>Start with a tiny deterministic MDP where optimal values are computable and test one transition&#39;s backup by hand.</li>
 </ul>
-<h2 id="section-51">29.3 Deep Q-networks and stability</h2>
+</details></section>
+<section class="method" id="section-51"><p class="worked">There are too many possible viewing histories for a lookup table. Learn a function to estimate each option’s value and use older experiences to avoid chasing only the latest outcome.</p>
+          <details><summary>Deep Q-networks and stability</summary>
 <p>DQN replaces a Q-table with a neural function of state and action.</p>
 <ul>
 <li>A replay buffer samples past transitions to reduce correlation and reuse experience; a delayed target network stabilizes the bootstrap target by holding it temporarily fixed.</li>
@@ -89,7 +101,9 @@
 <li>Buffer entries need terminal flags, truncation flags, and feature versions.</li>
 <li>A replayed state encoded under a changed preprocessing contract is not the original transition.</li>
 </ul>
-<h2 id="section-71">29.4 Policy gradients, actor-critic, PPO, and GRPO</h2>
+</details></section>
+<section class="method" id="section-71"><p class="worked">A buyer books after seeing Pine. Increase the chance of suggesting Pine when the outcome beats expectations. Limit how far one batch can change the recommendation rule.</p>
+          <details><summary>Policy gradients, actor-critic, PPO, and GRPO</summary>
 <p>Policy-gradient methods directly adjust action probabilities to increase expected return.</p>
 <ul>
 <li>The score-function gradient uses grad log pi(a|s) multiplied by a return or advantage estimate.</li>
@@ -120,7 +134,9 @@
 <li><p>This does not remove the need to validate rewards or imply a generic substitute for every control task.</p>
 </li>
 </ul>
-<h2 id="section-97">29.5 Learning from logs and demonstrations</h2>
+</details></section>
+<section class="method" id="section-97"><p class="worked">Historical agents rarely suggested distant homes. Their records reveal little about those choices. A model copying their decisions inherits their limited range of experience.</p>
+          <details><summary>Learning from logs and demonstrations</summary>
 <p>Offline RL learns from a fixed dataset instead of collecting new actions.</p>
 <ul>
 <li>An optimizer can exploit value errors on actions absent from the log, predicting enormous returns without evidence.</li>
@@ -142,7 +158,9 @@
 <li>Report uncertainty, weight concentration, and unsupported decisions before comparing policy values.</li>
 <li>Offline success is a filter for controlled testing rather than proof of deployed benefit.</li>
 </ul>
-<h2 id="section-120">29.6 Bandits: learning actions without a full transition model</h2>
+</details></section>
+<section class="method" id="section-120"><p class="worked">Select one of two headlines and immediately observe a click. If the choice has no lasting effect, balance learning about the less-tested headline with showing the current winner.</p>
+          <details><summary>Bandits: learning actions without a full transition model</summary>
 <p>A multi-armed bandit chooses among actions and observes the selected action&#39;s reward.</p>
 <ul>
 <li>Unlike a full MDP, the standard formulation does not model action-dependent future state transitions.</li>
@@ -197,7 +215,9 @@
 <td>Recovery states and demonstration quality limit transfer</td>
 </tr>
 </tbody></table>
-<h2 id="section-151">29.7 Preferences, world models, and safe optimization</h2>
+</details></section>
+<section class="method" id="section-151"><p class="worked">Buyers prefer shorter tours but still require an accessible route. Learn which feasible routes they prefer while keeping accessibility a condition every suggestion must meet.</p>
+          <details><summary>Preferences, world models, and safe optimization</summary>
 <p>RLHF uses human feedback to define or learn a reward-like preference signal and adjusts a policy toward preferred outputs, often with regularization toward a reference policy.</p>
 <ul>
 <li>Preferences are noisy and context dependent.</li>
@@ -221,7 +241,9 @@
 <li>Audit causal pathways from action to measurement, add independent outcome checks, and test adversarial trajectories.</li>
 <li>Safety is an architectural and evaluation responsibility, not a reward coefficient.</li>
 </ul>
-<h2 id="29-8-worked-bellman-updates-rewards-and-logging-support">29.8 Worked Bellman updates, rewards, and logging support</h2>
+</details></section>
+<section class="method" id="29-8-worked-bellman-updates-rewards-and-logging-support"><p class="worked">A booking pays three points now and the next best opportunity is worth ten. Counting future value at 0.8 gives a target of eleven. Record which action produced it.</p>
+          <details><summary>Worked Bellman updates, rewards, and logging support</summary>
 <p>Consider a synthetic maintenance process with states healthy, degraded, and failed.</p>
 <ul>
 <li>In healthy state, continuing yields reward 2 and moves to degraded; inspecting yields reward 1 and stays healthy.</li>
@@ -333,7 +355,9 @@ assert abs(values[&#39;degraded&#39;]-7.0) &lt; 1e-8
 assert values[&#39;failed&#39;] == 0.0
 print(&#39;Synthetic policy:&#39;, {s: best_action(s) for s in [&#39;healthy&#39;, &#39;degraded&#39;]})
 </code></pre>
-<h2 id="29-9-a-hand-trace-of-gradient-and-bandit-learning">29.9 A hand trace of gradient and bandit learning</h2>
+</details></section>
+<section class="method" id="29-9-a-hand-trace-of-gradient-and-bandit-learning"><p class="worked">An option worth four points earns six. Move a quarter of the distance toward six to get 4.5. A larger update reacts faster and gives a single outcome more influence.</p>
+          <details><summary>A hand trace of gradient and bandit learning</summary>
 <p>For a two-action stochastic policy, let one action have probability p=sigmoid(theta) and the other probability 1-p.</p>
 <ul>
 <li>After sampling the first action with advantage A, the score-function derivative is d log(p)/d theta = 1-p, so a gradient-ascent step changes theta by alpha<em>A</em>(1-p).</li>
@@ -380,7 +404,9 @@ print(&#39;Synthetic policy:&#39;, {s: best_action(s) for s in [&#39;healthy&#39
 <li>Separate optimizer traces from independent task metrics.</li>
 <li>A policy that improves proxy reward while violating a guardrail is a failed system even if its optimization algorithm behaves as intended.</li>
 </ul>
-<h2 id="29-10-troubleshooting-an-unfamiliar-rl-implementation">29.10 Troubleshooting an unfamiliar RL implementation</h2>
+</details></section>
+<section class="method" id="29-10-troubleshooting-an-unfamiliar-rl-implementation"><p class="worked">Reported reward doubles while bookings stay flat. Replay one session and tally rewards manually. A duplicate event may be paying twice for the same click.</p>
+          <details><summary>Troubleshooting an unfamiliar RL implementation</summary>
 <p>Trace one stored transition before interpreting training curves.</p>
 <ul>
 <li>Check observation preprocessing, action index, eligibility mask, reward, next observation, termination, truncation, and logging probability.</li>
@@ -404,7 +430,9 @@ print(&#39;Synthetic policy:&#39;, {s: best_action(s) for s in [&#39;healthy&#39
 <li>Increase model size only when evidence points to insufficient representation.</li>
 <li>This order makes debugging causal: each change tests a particular proposed failure mechanism.</li>
 </ul>
-<h2 id="29-11-review-and-practice">29.11 Review and practice</h2>
+</details></section>
+<section class="method" id="29-11-review-and-practice"><p class="worked">Choose a viewing sequence and change the value placed on tomorrow’s outcome. Find when the best first viewing changes.</p>
+          <details><summary>Review and practice</summary>
 <h3 id="key-ideas-to-retain">Key ideas to retain</h3>
 <p>Policies change future states and observations. Bellman updates combine immediate reward with continuation. Gradient methods shift probabilities using advantage. Offline learning and evaluation require support, and reward quality remains independent of optimizer quality.</p>
 <h3 id="mental-models">Mental models</h3>
@@ -431,9 +459,9 @@ print(&#39;Synthetic policy:&#39;, {s: best_action(s) for s in [&#39;healthy&#39
 </ul>
 <h3 id="hints-read-after-attempting">Hints - read after attempting</h3>
 <p>Use the explicit transition table as an oracle. Keep reward computation separate from environmental state updates. Check one backup and one policy-gradient direction before long training runs.</p>
+</details></section>
 
-      <section class="exercise"><h2>Try it yourself</h2><p>Why record the probability that each home was shown?</p>
-    <details><summary>Check your answer</summary><p>The display policy selects the feedback you observe. Known nonzero probabilities can support weighted comparisons under the right assumptions. An option never shown has no observed response to reweight.</p></details></section>
+
       <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/f9-bandits-and-reinforcement-learning.html"><span class="k">Previous</span><span class="t">Should we show a home nobody has seen?</span></a><a class="pn next" rel="next" href="practice/f9-recommender-systems-and-ranking.html"><span class="k">Next</span><span class="t">Why didn’t Oak appear in the top five?</span></a></nav>
     </article></main>

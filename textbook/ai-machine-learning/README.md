@@ -12,8 +12,8 @@ Oak Street is listed at $410,000. Similar homes sold for about $350,000. You hav
 6. [Where is the clue?](06-patterns-in-photos-time-and-networks.md) — Locate glass, sample sound, forecast visits and trace walking routes.
 7. [Did the recommendation help?](07-recommendations-and-decisions.md) — Rank homes and test whether a recommendation changed a booking.
 8. [Why did Oak appear twice?](08-running-the-system.md) — Recover from duplicate records, late corrections and slow requests.
-9. [Who gets the last review slot?](09-security-governance-and-banking.md) — Trace permissions and investigate a bank’s review queue.
-10. [Should the agency roll it out?](10-explain-it-and-deliver-it.md) — Present the results and design a branch pilot.
+9. [Should the assistant book the viewing?](09-ai-safety-and-fairness.md) — Separate instructions from evidence and compare model errors across groups.
+10. [Can you reproduce Friday’s result?](10-reproducing-results.md) — Replay a prediction from its inputs and test it against a baseline.
 
 After chapter 2, work through [adjusting a guess](optimization-math.md) and [comparing samples](statistics-for-models.md).
 

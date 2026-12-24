@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Modern A/B Testing: CUPED and Always-Valid Tests</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can yesterday’s workload sharpen today’s experiment? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -29,30 +31,34 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-5">Unit 5 · Testing and explaining predictions</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 53 of 250</div>
-      <h1>Can yesterday’s workload sharpen today’s experiment?</h1>
-      <div class="prose"><p>Busy branches handled more calls even before random assignment. How could that history reduce noise?</p><p>Suppose the pilot branches handle eight more calls than controls during the test. They also handled ten more beforehand. If each extra earlier call predicts half an extra later call, subtract 0.5 × 10 from the observed gap. The adjusted difference is three. Estimate that relationship using an agreed method and only use baseline measurements unaffected by the pilot.</p><p>CUPED reduces noise by removing predictable variation using pre-experiment information. An unrelated baseline may add little. Checking results every morning raises a separate problem. Repeated chances to stop on a favorable result can inflate false alarms. Use a planned stopping date or a sequential method designed to keep its error guarantee across repeated looks.</p></div>
-    </header>
-<!-- /course:opening -->
-
-        <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Sharper tests, and peeking that is safe</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-5">Unit 5 · Testing and explaining predictions</a><p>Lesson 55 of 194</p><h1>Can yesterday’s workload sharpen today’s experiment?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">Why use half the earlier gap?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>Busy branches handled more calls even before random assignment. How could that history reduce noise?</p>
+<p>Suppose the pilot branches handle eight more calls than controls during the test. They also handled ten more beforehand. If each extra earlier call predicts half an extra later call, subtract 0.5 × 10 from the observed gap. The adjusted difference is three. Estimate that relationship using an agreed method and only use baseline measurements unaffected by the pilot.</p>
+<h2 id="reason">Why use half the earlier gap?</h2>
+<p>Compare offices that differed by ten calls before the trial. If that difference usually shrinks to five on its own, subtracting all ten would overcorrect. The half comes from that relationship, not from assigning half the offices to each group.</p>
+<p>CUPED reduces noise by removing predictable variation using pre-experiment information. An unrelated baseline may add little. Checking results every morning raises a separate problem. Repeated chances to stop on a favorable result can inflate false alarms. Use a planned stopping date or a sequential method designed to keep its error guarantee across repeated looks.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>What if earlier volume predicts none of the new workload?</p>
+<details><summary>Check your reasoning</summary><p>Use a coefficient near zero. The observed eight-call gap then stays close to eight because the old workload explains little of it.</p></details></section>
+<details class="application" id="calculation"><summary>Modern A/B Testing: CUPED and Always-Valid Tests · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Sharper tests, and peeking that is safe</h3>
+      <div class="notes">
         <ul>
           <li>A café texts a voucher to half its customers (group B) and compares weekly spend with the rest (group A).</li>
           <li><b>Plan:</b> Steps 1 to 3 cut noise; Steps 4 and 5 make checking safe.</li>
@@ -60,32 +66,32 @@
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>The classic test drowns in customer differences</h2></div>
-      <div class="prose">
-        <p class="lead">Customer differences drown the classic test.</p>
+    <section class="calculation" id="step1">
+      <h3>The classic test drowns in customer differences</h3>
+      <div class="notes">
+        <p class="explain">Customer differences drown the classic test.</p>
         <p>Split customers at random, compare average spend. The voucher really adds about AED 10 (we built it so), but customers differ hugely:</p>
       </div>
       <div class="table-wrap"><table class="data">
         <tr><th>Group</th><th>Past weekly spend</th><th>Test-week spend</th></tr>
         <tr><td>A</td><td>20</td><td>24</td></tr><tr><td>A</td><td>60</td><td>54</td></tr><tr><td>A</td><td>100</td><td>103</td></tr><tr><td>A</td><td>140</td><td>138</td></tr><tr><td>B</td><td>30</td><td>37</td></tr><tr><td>B</td><td>70</td><td>85</td></tr><tr><td>B</td><td>110</td><td>116</td></tr><tr><td>B</td><td>150</td><td>162</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>The gap:</b> group B averages AED 100, group A AED 80: a gap of 20.</li>
           <li><b>The noise:</b> it wobbles by about ±37 with the luck of who landed where, so it cannot be told from zero.</li>
         </ul>
-        <p class="next">Stop comparing customers with strangers.</p>
+
       </div>
-      <div class="prose">
-        <div class="callout key"><b>CUPED</b> makes an A/B test sharper by using each customer's own past, and an <b>always-valid test</b> lets you check results every day without inflating false alarms.</div>
+      <div class="notes">
+        <div class="callout"><b>CUPED</b> makes an A/B test sharper by using each customer's own past, and an <b>always-valid test</b> lets you check results every day without inflating false alarms.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>Compare each customer with their own past: CUPED</h2></div>
-      <div class="prose">
-        <p class="lead">Past spend largely predicts test-week spend, so compare each customer with their own past: CUPED.</p>
+    <section class="calculation" id="step2">
+      <h3>Compare each customer with their own past: CUPED</h3>
+      <div class="notes">
+        <p class="explain">Past spend largely predicts test-week spend, so compare each customer with their own past: CUPED.</p>
         <ul>
           <li><b>Method:</b> fit a line from past to test-week spend (slope 1.01 here), then subtract what it explains: <b>adjusted = test spend − 1.01 × (past spend − 85)</b>, where 85 is the average past spend.</li>
           <li><b>Like</b> timing a runner against their last race.</li>
@@ -102,7 +108,7 @@
           <text class="mut" x="560" y="218" text-anchor="end">spend (AED). Dark = no voucher, teal = voucher. Lines mark group averages.</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>Spread shrinks:</b> the eight values now sit between 79 and 100, not 24 and 162. The gap is <b>10.2, wobbling by only ±3.2</b>.</li>
           <li><b>Half the raw 20 was luck:</b> group B had bigger past spend (average 90 against 80). The adjustment removes that too.</li>
@@ -110,10 +116,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>How much it helps, and what to avoid</h2></div>
-      <div class="prose">
-        <p class="lead">CUPED removes a share of spread equal to the <b>correlation squared</b> of past and test spend.</p>
+    <section class="calculation" id="step3">
+      <h3>How much it helps, and what to avoid</h3>
+      <div class="notes">
+        <p class="explain">CUPED removes a share of spread equal to the <b>correlation squared</b> of past and test spend.</p>
         <p>Ours is 0.99, so about 98% goes. Real data is weaker:</p>
       </div>
       <div class="read-ex">
@@ -121,7 +127,7 @@
         <div><b>Correlation 0.3</b><br>Under a tenth goes. Barely worth it.</div>
         <div><b>One-off outcomes (a first purchase)</b><br>Past behaviour predicts little, so CUPED helps little.</div>
       </div>
-      <div class="prose" style="margin-top:18px">
+      <div class="notes" style="margin-top:18px">
         <ul>
           <li><b>Use pre-assignment data only.</b> Later data can be changed by the voucher, so adjusting for it eats real effect.</li>
           <li><b>New customers</b> have no history: give them the average plus a "no history" flag. They gain less.</li>
@@ -134,22 +140,22 @@
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>The next problem: peeking</h2></div>
-      <div class="prose">
-        <p class="lead">A p-value assumes one look at a planned sample size, so each extra look risks a fluke.</p>
+    <section class="calculation" id="step4">
+      <h3>The next problem: peeking</h3>
+      <div class="notes">
+        <p class="explain">A p-value assumes one look at a planned sample size, so each extra look risks a fluke.</p>
         <ul>
           <li><b>The damage:</b> checking about 20 times, stopping at the first p-value below 0.05, turns 5% false alarms into roughly 25%.</li>
           <li><b>Yet you want to look:</b> a broken change should stop early, and complaints or failed payments need daily watching.</li>
         </ul>
-        <p class="next">We need a test valid at every look.</p>
+
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>Always-valid tests, and the e-value</h2></div>
-      <div class="prose">
-        <p class="lead">Three honest options exist. The e-value is valid however often you look.</p>
+    <section class="calculation" id="step5">
+      <h3>Always-valid tests, and the e-value</h3>
+      <div class="notes">
+        <p class="explain">Three honest options exist. The e-value is valid however often you look.</p>
         <ul>
           <li><b>Group-sequential:</b> fix a few looks in advance and share the 5% error budget across them. Rigid.</li>
           <li><b>Confidence sequence:</b> an interval valid at every sample size, but wider than a one-look interval.</li>
@@ -171,7 +177,7 @@
           <text class="lab" x="310" y="228" text-anchor="middle">days of the test (wealth on a log scale)</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>Stopping rule:</b> with no real effect, the chance wealth ever reaches 20 is at most 1 in 20. So "stop at 20" is a 5% test however often you check.</li>
           <li><b>Reading it:</b> 1 is no evidence; below 1 favours "no effect".</li>
@@ -181,47 +187,39 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole build in four lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole build in four lines</h3>
       <ol class="chain">
         <li>Customer differences hide the voucher's effect in noise.</li>
         <li>CUPED subtracts what past spend predicts: same effect, far less spread.</li>
         <li>Repeated checks of a classic test inflate false alarms to roughly 25%.</li>
         <li>An e-value multiplies daily evidence and stops at 20, however often you look.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="when">When to use which</h3>
         <ul>
           <li><b>CUPED</b> cuts cost with no bias, but helps little for new customers and one-off outcomes (Step 3).</li>
           <li><b>Always-valid tests</b> suit continuous monitoring. If you would only look once, they need somewhat stronger evidence, because they must stay valid at every look.</li>
           <li><b>Both assume customers do not affect each other.</b> If they share something scarce (appointment slots, a cashback budget), the test measures the wrong thing. Assign whole branches, or switch the product on and off in time blocks.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>CUPED:</b> campaigns on card spend or balances.</li>
-          <li><b>E-values:</b> daily guardrails such as complaints or failed payments.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Adjusting for something measured after assignment</div><p>The voucher may have changed it, so the adjustment removes real effect (Step 3).</p></li>
         <li><div class="t">Peeking at a classic test</div><p>Each look is another chance for a fluke: roughly 25% false alarms, not 5% (Step 4).</p></li>
         <li><div class="t">Reading an e-value as a probability</div><p>It is wealth against "no effect", and 20 is only a stopping threshold, not "95% sure".</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/r8-conformal-prediction.html"><span class="k">Previous</span><span class="t">How wide should the next price range be?</span></a><a class="pn next" rel="next" href="../04-learning-representations.html"><span class="k">Next</span><span class="t">Can a photo help us spot an attic?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/r8-conformal-prediction.html"><span class="k">Previous</span><span class="t">How wide should the next price range be?</span></a><a class="pn next" rel="next" href="../04-learning-representations.html"><span class="k">Next</span><span class="t">Can a photo help us spot an attic?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

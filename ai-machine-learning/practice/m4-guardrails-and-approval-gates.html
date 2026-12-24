@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Guardrails, Approval Gates and Simple Agent Designs</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where should the assistant pause? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -21,30 +23,34 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-7">Unit 7 · Language, search and assistants</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 91 of 250</div>
-      <h1>Where should the assistant pause?</h1>
-      <div class="prose"><p>A buyer asks what times are free. A calendar offers one remaining appointment. Is that enough to reserve it?</p><p>Show the available time. If the buyer asks to book, display the property, date and time together and get confirmation for that exact action. Have the booking service check permission and availability again when it writes the reservation. A new time requires a new decision.</p><p>The approval gate connects a person’s decision to a specific change. A read-only availability tool can answer the first question without any booking power. Separating these capabilities is a guardrail. It keeps an ambiguous “that looks good” from becoming a reservation on its own.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>The model proposes, code decides</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 94 of 194</p><h1>Where should the assistant pause?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">What did the buyer authorise?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>A buyer asks what times are free. A calendar offers one remaining appointment. Is that enough to reserve it?</p>
+<p>Show the available time. If the buyer asks to book, display the property, date and time together and get confirmation for that exact action. Have the booking service check permission and availability again when it writes the reservation. A new time requires a new decision.</p>
+<h2 id="reason">What did the buyer authorise?</h2>
+<p>Reading a calendar and changing it have different consequences. Quote the available time, then wait for a request that identifies the property and slot. At confirmation, check that the slot still exists.</p>
+<p>The approval gate connects a person’s decision to a specific change. A read-only availability tool can answer the first question without any booking power. Separating these capabilities is a guardrail. It keeps an ambiguous “that looks good” from becoming a reservation on its own.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>The only free time changes while the buyer replies. Can the assistant choose a replacement?</p>
+<details><summary>Check your reasoning</summary><p>No. Offer the new time and wait for agreement. Approval for one slot does not automatically cover another.</p></details></section>
+<details class="application" id="calculation"><summary>Guardrails, Approval Gates and Simple Agent Designs · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>The model proposes, code decides</h3>
+      <div class="notes">
         <ul>
           <li><b>The analogy:</b> a bank does not let a new analyst wire AED 2 million alone on day one. An AI agent is a new analyst at machine speed who can be fooled by a sentence hidden in a PDF.</li>
           <li>Six steps of controls for one <b>payments-support agent</b> that can read accounts, draft replies, freeze cards and send payments.</li>
@@ -52,10 +58,10 @@
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>Sort the actions: what needs a human?</h2></div>
-      <div class="prose">
-        <p class="lead">Decide per <i>action</i> whether a human is needed, using two questions.</p>
+    <section class="calculation" id="step1">
+      <h3>Sort the actions: what needs a human?</h3>
+      <div class="notes">
+        <p class="explain">Decide per <i>action</i> whether a human is needed, using two questions.</p>
         <p><b>Why:</b> letting every action run is unsafe; putting a person on every one is unworkable.</p>
         <ul>
           <li><b>Can it be undone cheaply?</b></li>
@@ -70,7 +76,7 @@
         <tr><td>Pay AED 250,000 to a new payee</td><td>No</td><td>Large</td><td>2 Needs approval</td></tr>
         <tr><td>Edit audit logs</td><td>No</td><td>Severe, and not needed</td><td>3 Removed</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>Tier 1 is the subtle one.</b> For a fraud freeze, waiting for approval is the harm: the money leaves while the ticket sits in a queue.</li>
           <li><b>So</b> make it cheap to undo and review it afterwards.</li>
@@ -92,15 +98,15 @@
           <path class="acc" d="M10,192H610M600,186l10,6l-10,6"/><text class="acc-t" x="200" y="206">more risk, more control</text>
         </svg>
       </figure>
-      <div class="prose">
-        <div class="callout key">A guardrail is <b>a check between what the model wants to do and what actually happens</b>, and the strongest ones are ordinary code the model cannot talk its way past.</div>
+      <div class="notes">
+        <div class="callout">A guardrail is <b>a check between what the model wants to do and what actually happens</b>, and the strongest ones are ordinary code the model cannot talk its way past.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>The problem: a prompt rule is a sign, not a lock</h2></div>
-      <div class="prose">
-        <p class="lead">A prompt is a request; a permission system is law.</p>
+    <section class="calculation" id="step2">
+      <h3>The problem: a prompt rule is a sign, not a lock</h3>
+      <div class="notes">
+        <p class="explain">A prompt is a request; a permission system is law.</p>
         <ul>
           <li><b>The obvious way</b> to enforce tier 2 is to tell the model "never transfer more than AED 10,000 without approval".</li>
           <li><b>Why it fails:</b> a clever user, or a hidden instruction in a document, can talk the model out of it.</li>
@@ -112,10 +118,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>The fix: enforce the gate in code</h2></div>
-      <div class="prose">
-        <p class="lead">Move the rule out of the model. The model only <i>proposes</i> a tool call; code it cannot edit decides.</p>
+    <section class="calculation" id="step3">
+      <h3>The fix: enforce the gate in code</h3>
+      <div class="notes">
+        <p class="explain">Move the rule out of the model. The model only <i>proposes</i> a tool call; code it cannot edit decides.</p>
         <ol>
           <li><b>Allow-list.</b> An unknown tool is an error.</li>
           <li><b>Check scope</b> with the end user's permissions.</li>
@@ -136,7 +142,7 @@
           <rect class="card" x="430" y="136" width="170" height="40" rx="8"/><text class="lab" x="444" y="161">Refused</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>Bound to the arguments.</b> An approval for "pay AED 5,000 to X" covers that call only. Otherwise the agent swaps the amount afterwards.</li>
           <li><b>The only path.</b> If a shell or another tool reaches the payments system, the gate is decoration.</li>
@@ -145,10 +151,10 @@
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>Add the layers around the gate</h2></div>
-      <div class="prose">
-        <p class="lead">Three more layers catch what the gate does not, each with a weakness.</p>
+    <section class="calculation" id="step4">
+      <h3>Add the layers around the gate</h3>
+      <div class="notes">
+        <p class="explain">Three more layers catch what the gate does not, each with a weakness.</p>
       </div>
       <div class="table-wrap"><table class="data">
         <tr><th>Layer</th><th>Checks</th><th>Why it cannot be the only one</th></tr>
@@ -156,7 +162,7 @@
         <tr><td><b>Output</b></td><td>Leaked data, banned advice</td><td>A judge model shares the blind spots of the model it judges.</td></tr>
         <tr><td><b>System</b></td><td>Logs, rate limits, budget caps, kill switch</td><td>Lets you stop a problem, but not prevent the first bad action.</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>Soft guardrails</b> (a model decides) only reduce how often something bad is attempted.</li>
           <li><b>Hard guardrails</b> (code allows or refuses) cap how bad it can get.</li>
@@ -164,10 +170,10 @@
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>Make the approval real</h2></div>
-      <div class="prose">
-        <p class="lead">If everything reaches a human, approval becomes a rubber stamp.</p>
+    <section class="calculation" id="step5">
+      <h3>Make the approval real</h3>
+      <div class="notes">
+        <p class="explain">If everything reaches a human, approval becomes a rubber stamp.</p>
         <p><b>Why:</b> the queue fills with harmless requests, like a smoke alarm that goes off whenever you make toast. People stop reading.</p>
         <ul>
           <li><b>Gate by risk, not volume.</b> Only tier 2 reaches a person.</li>
@@ -178,10 +184,10 @@
       </div>
     </section>
 
-    <section class="part" id="step6">
-      <div class="part-head"><span class="num">Step 6</span><h2>Pick the simplest agent design</h2></div>
-      <div class="prose">
-        <p class="lead">The controls apply however the agent is built. Use the recipe whenever it will do.</p>
+    <section class="calculation" id="step6">
+      <h3>Pick the simplest agent design</h3>
+      <div class="notes">
+        <p class="explain">The controls apply however the agent is built. Use the recipe whenever it will do.</p>
         <p>Think of a kitchen: a recipe, one improvising chef, or a brigade.</p>
       </div>
       <div class="table-wrap"><table class="data">
@@ -190,7 +196,7 @@
         <tr><td><b>Single agent</b></td><td>One model in a loop with tools</td><td>Open-ended: investigate a complaint across systems</td></tr>
         <tr><td><b>Multi-agent</b></td><td>An orchestrator hands work to workers</td><td>Independent parallel pieces, overflowing context, or different permissions</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>Moving right costs you</b> predictability (a workflow has one testable path), cost, latency and control.</li>
           <li><b>Token cost:</b> Anthropic reported roughly four times the tokens of chat for agents and fifteen times for multi-agent systems, so add complexity only when it measurably helps.</li>
@@ -199,8 +205,8 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in five lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole chain in five lines</h3>
       <ol class="chain">
         <li>Sort each action by reversibility and blast radius into a tier.</li>
         <li>Never enforce a tier in the prompt: small chances compound.</li>
@@ -208,17 +214,13 @@
         <li>Add input, output and system layers, knowing they are soft.</li>
         <li>Gate only risky actions, show evidence, and keep the design simple.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>Hard gates in code</b> on the only path to money and customer data.</li>
-          <li><b>Review a sample</b> of what ran freely.</li>
-        </ul>
+      <div class="notes" style="margin-top:20px">
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">A soft rule as the only gate</div><p>"The assistant is told never to approve refunds above AED 500." If the model ignored it, what would stop the action? If nothing, there is no guardrail.</p></li>
         <li><div class="t">A gate with a side door</div><p>A generic "call internal API" tool reaches the same endpoint, so the gate is bypassed. List every tool and what it can reach.</p></li>
@@ -226,16 +228,12 @@
         <li><div class="t">Rubber-stamp queues</div><p>99.7% approved in two seconds means nobody is reading. Gate only risky actions (Step 5).</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/m4-memory-short-term-long-term.html"><span class="k">Previous</span><span class="t">Which preferences should survive tomorrow?</span></a><a class="pn next" rel="next" href="../practice/a2-mcp-and-a2a.html"><span class="k">Next</span><span class="t">Who does the work behind one button?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/m4-memory-short-term-long-term.html"><span class="k">Previous</span><span class="t">Which preferences should survive tomorrow?</span></a><a class="pn next" rel="next" href="../practice/a2-mcp-and-a2a.html"><span class="k">Next</span><span class="t">Who does the work behind one button?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

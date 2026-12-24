@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What survives a payment format change? · Banking &amp; Treasury</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="../assets/applications.css">
+<style>
+  #applied-91 .pic { width: 100%; height: auto; display: block; max-width: 620px; margin: 0 auto; }
+  #applied-91 .pic .ink { stroke: var(--ink); stroke-width: 2.2; fill: none; }
+  #applied-91 .pic .h-ink { fill: var(--ink); }
+  #applied-91 .pic .box { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 2; }
+  #applied-91 .pic .box0 { fill: var(--neutral); fill-opacity: .12; stroke: var(--muted); stroke-width: 1.5; }
+  #applied-91 .figure .pic text.graphic-label { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+  #applied-91 .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+  #applied-91 .figure .pic text.mut { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+  #applied-91 .chain { counter-reset: c; list-style: none; padding: 0; max-width: var(--measure); display: grid; gap: 8px; }
+  #applied-91 .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+  #applied-91 .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<script src="../assets/courses.js" data-course="banking-treasury"></script>
+<header><a href="index.html">Banking &amp; Treasury</a><a href="index.html#unit-11">Unit 11 · Payment data, delegated spending and model oversight</a></header>
+<main>
+<article>
+<p class="meta">Unit 11 · Payment data, delegated spending and model oversight / Lesson 57 of 62</p>
+<h1>What survives a payment format change?</h1>
+<div class="application" id="applied-91">
+<!-- example-91 -->
+<p>A transfer has an invoice reference and a separate customer note. An export merges them into one sentence. Why does reconciliation suffer?</p>
+<p>Suppose invoice 412 is being paid and the customer writes “ask about 413.” The exported text contains two plausible numbers. Keep 412 in its own reference field and the note separately. Send a test payment through the conversion and confirm the receiving system still selects 412.</p>
+<p>ISO 20022 provides structured financial messages, including fields for remittance information. A useful field can still be empty or lost during conversion. Open finance raises a separate question about authorized sharing across providers. If permission covers invoice references only, the free-text note should stay outside that exchange.</p>
+<!-- /example-91 -->
+<div class="part" id="app-91-idea">
+      <div class="part-head"><h2>New fields, new data, and what they are really worth</h2></div>
+      <div class="prose">
+        <ul>
+          <li>One payment, from a Dubai trading company to a supplier abroad.</li>
+          <li><b>Our question:</b> at each step, what does the new data give a model, and when does it only seem to help?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part" id="app-91-step1">
+      <div class="part-head"><h2>The old message: one block of free text</h2></div>
+      <div class="prose">
+        <p class="lead">The old format is free text, so screening must guess.</p>
+        <ul>
+          <li><b>Format:</b> SWIFT MT squeezes a name and address into four 35-character lines, plus free text.</li>
+          <li><b>Result:</b> screening must <em>guess</em> whether "AL FARSI TRDG LLC, DUBAI" matches a listed entity.</li>
+          <li><b>Cost:</b> false alarms, and sometimes a miss.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <div class="fig-head"><span class="fig-title">The same payment, two formats</span></div>
+        <svg class="pic" viewBox="0 0 600 220" role="img" aria-label="Left: an old message with one free-text block. Right: a new message with separate labelled boxes for name, town, country, identifier, purpose and reference">
+          <rect class="box0" x="20" y="40" width="240" height="150" rx="6"/>
+          <text class="big" x="20" y="28">Old (SWIFT MT)</text>
+          <text class="graphic-label" x="34" y="72">AL FARSI TRDG LLC</text>
+          <text class="graphic-label" x="34" y="94">DUBAI</text>
+          <text class="graphic-label" x="34" y="116">PAYMENT FOR GOODS</text>
+          <text class="mut" x="34" y="170">one block of free text</text>
+          <path class="ink" d="M275,115H325" />
+          <path class="h-ink" d="M325,108L337,115L325,122z"/>
+          <text class="big" x="350" y="28">New (ISO 20022)</text>
+          <rect class="box" x="350" y="40" width="110" height="28" rx="4"/><text class="graphic-label" x="358" y="59">Name</text>
+          <rect class="box" x="470" y="40" width="110" height="28" rx="4"/><text class="graphic-label" x="478" y="59">Town</text>
+          <rect class="box" x="350" y="78" width="110" height="28" rx="4"/><text class="graphic-label" x="358" y="97">Country</text>
+          <rect class="box" x="470" y="78" width="110" height="28" rx="4"/><text class="graphic-label" x="478" y="97">Entity ID (LEI)</text>
+          <rect class="box" x="350" y="116" width="110" height="28" rx="4"/><text class="graphic-label" x="358" y="135">Purpose code</text>
+          <rect class="box" x="470" y="116" width="110" height="28" rx="4"/><text class="graphic-label" x="478" y="135">Invoice ref.</text>
+          <text class="mut" x="350" y="170">many labelled facts</text>
+        </svg>
+      </figure>
+      <div class="prose">
+        <p class="next">The fix: give each fact its own box.</p>
+      </div>
+      <div class="prose">
+        <div class="callout key"><b>ISO 20022</b> is the new standard format for payment messages, a form with labelled boxes instead of a free-text note. <b>Open finance</b> lets a customer share their accounts held at other firms with your bank.</div>
+      </div>
+    </div>
+
+    <div class="part" id="app-91-step2">
+      <div class="part-head"><h2>The fix: ISO 20022 gives each fact its own field</h2></div>
+      <div class="prose">
+        <p class="lead">ISO 20022 replaces MT. Name, town and country become separate fields that screening reads directly.</p>
+        <p>Its main messages:</p>
+        <ul>
+          <li><b>pain.001:</b> a customer tells their bank to pay.</li>
+          <li><b>pacs.008 and pacs.009:</b> the core bank-to-bank record. Cover payments now show the real payer and payee.</li>
+          <li><b>pacs.002 and pacs.004:</b> status reports and returns. Their reasons work as labels and features.</li>
+        </ul>
+      </div>
+      <div class="prose">
+        <p><b>Fields that pay off most:</b></p>
+        <ol>
+          <li><b>Structured parties and addresses.</b> Separate town and country give exact country-risk features and better sanctions matching. SWIFT removes the unstructured address option for cross-border traffic in November 2026.</li>
+          <li><b>Identifiers.</b> An LEI (legal entity identifier) names a company, a BIC a bank, and a UETR follows one payment across banks. They link the same entity without fuzzy name matching.</li>
+          <li><b>Ultimate debtor and creditor.</b> The real parties behind an intermediary. For anti-money-laundering (AML) work, often the most useful addition.</li>
+          <li><b>Purpose codes.</b> A coded reason in place of free text.</li>
+        </ol>
+        <p class="next">More fields look like more signal, but only if a field is filled, filled honestly, and tells you something new.</p>
+      </div>
+    </div>
+
+    <div class="part" id="app-91-step3">
+      <div class="part-head"><h2>The catch: a field helps only where it is filled</h2></div>
+      <div class="prose">
+        <p class="lead">Ask three questions of any new field.</p>
+        <ul>
+          <li><b>What is the fill rate?</b> Empty on 80% of payments is nearly useless. Filled with defaults ("N/A", "OTHR", the bank's own address) is worse, because a model treats them as information.</li>
+          <li><b>Who fills it?</b> Other banks' messages are only as good as their systems, so check each sender.</li>
+          <li><b>What does it add beyond what we have?</b> A signal that mostly repeats another adds almost nothing, however strong it looks alone.</li>
+        </ul>
+        <ul>
+          <li><b>Worked example, sanctions screening:</b> a fuzzy match on "Mohammed Al Farsi" fires on dozens of listed people.</li>
+          <li><b>The help:</b> an extra field, like a different country or an LEI resolving to another company, can clear some false hits automatically.</li>
+          <li><b>The sum:</b> say the fields could clear 55 of 100 false hits if every payment carried them. Only 60% do, so the saving is 55 &times; 0.6 = <b>33</b>, about a third, not a half.</li>
+        </ul>
+        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+          <p><b>Realised saving ≈ fill rate × clearing rate.</b> A field helps only on payments that carry it, so a headline figure measured on complete data overstates the gain while fill rate is low, as in the first months after migration.</p>
+        </div></details>
+      </div>
+    </div>
+
+    <div class="part" id="app-91-step4">
+      <div class="part-head"><h2>New data from outside: open finance</h2></div>
+      <div class="prose">
+        <p class="lead">ISO 20022 enriches payments you see. Open finance adds what you never see: holdings at other firms.</p>
+        <ul>
+          <li><b>Open banking</b> shared payment accounts only. <b>Open finance</b> adds cards, loans, insurance and investments.</li>
+          <li><b>UAE:</b> the Central Bank runs it under its Open Finance Regulation and the Al Tareq trust platform, phased in.</li>
+        </ul>
+        <p>Two rules shape its use:</p>
+        <ul>
+          <li><b>Consent and purpose.</b> The customer approves one use for a period, like a hotel key card that stops working at checkout. So you cannot keep the data and train on it for ever.</li>
+          <li><b>Pull, not feed.</b> Data arrives only when a customer grants access: rich for consenters, nothing for the rest.</li>
+        </ul>
+        <ul>
+          <li><b>Main uses:</b> credit decisions from cash flow (including thin-file customers), affordability checks, and mule detection.</li>
+          <li><b>Mule account:</b> passes on stolen money. One just funded from three other banks shows what your own data cannot.</li>
+        </ul>
+        <p>Step 3's third question sets its value:</p>
+        <ul>
+          <li><b>Established salaried customer:</b> may lift a credit model's accuracy (AUC) by only 0.3 points, because your own data shows most of it.</li>
+          <li><b>New-to-bank customer:</b> may add several points, because there is little else.</li>
+          <li><b>So value</b> is the gain in your weakest segment, times the reach.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part" id="app-91-step5">
+      <div class="part-head"><h2>Which source to lean on</h2></div>
+      <div class="prose" style="margin-bottom:16px">
+        <p class="lead">The safest habit: measure on your own history, not a vendor's "cuts false positives by 40%".</p>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <tr><th>Source</th><th>Strong at</th><th>Weak at</th></tr>
+        <tr><td><b>Parsed MT free text</b></td><td>Available everywhere today</td><td>Guesswork</td></tr>
+        <tr><td><b>ISO 20022 fields</b></td><td>Clean parties, links, purposes</td><td>Fill rate, defaults, version changes</td></tr>
+        <tr><td><b>Your own transactions</b></td><td>Covers all your customers</td><td>Blind to other banks</td></tr>
+        <tr><td><b>Open finance data</b></td><td>New facts on thin-file customers</td><td>Consenters only, one purpose</td></tr>
+      </table></div>
+    </div>
+
+    <div class="part" id="app-91-read">
+      <div class="part-head"><h2>The whole chain in four lines</h2></div>
+      <ol class="chain">
+        <li>Free-text messages force screening to guess.</li>
+        <li>ISO 20022 gives each fact its own field, so entities link and match exactly.</li>
+        <li>A field helps only where filled: saving is roughly fill rate times clearing rate.</li>
+        <li>Open finance adds outside data, but only for consenters and one purpose.</li>
+      </ol>
+      <div class="prose" style="margin-top:20px">
+        <h3 class="sub" id="app-91-when">When to lean on each</h3>
+        <ul>
+          <li><b>ISO 20022, strong at</b> replacing parsed text with fields and linking entities in a graph of who pays whom.</li>
+          <li><b>ISO 20022, weak at</b> creating signal. The facts were often in the text already, so it makes existing signal cheaper to get.</li>
+          <li><b>Open finance, strong at</b> filling gaps where you know little.</li>
+          <li><b>Open finance, weak at</b> reach, because only self-selected consenters appear.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part" id="app-91-check">
+      <div class="part-head"><h2>Common mistakes</h2></div>
+      <ul class="fails">
+        <li><div class="t">Assuming a field is filled</div><p>Most fields are optional (Step 3). Profile fill rate and top values per field and sender, and treat defaults as missing.</p></li>
+        <li><div class="t">Training on the old format, scoring on the new</div><p>A feature built from parsed text shifts once the fact arrives as a clean field. Compare across the cutover, and train on data spanning it.</p></li>
+        <li><div class="t">Using data beyond the consent</div><p>Data shared for an affordability check must not drift into marketing, because consent covers one purpose (Step 4).</p></li>
+        <li><div class="t">Training only on consenters</div><p>They are self-selected, not a random sample. Check calibration for each group separately.</p></li>
+      </ul>
+    </div>
+<!-- solution-91 -->
+
+<!-- /solution-91 -->
+</div>
+<details class="source-notes"><summary>Further examples from banking models</summary>
+<details><summary>SQL Thinking: Joins, Windows and Aggregation</summary>
+<ul>
+          <li><b>A doubled join</b> can inflate exposure or income. Compare row counts and totals before and after each join.</li>
+        </ul>
+</details>
+<details><summary>Python Data Tools: NumPy, pandas, Dates and Plotting</summary>
+<ul>
+          <li><b>Joins:</b> check row counts and totals after every one.</li>
+          <li><b>Days:</b> keep day boundaries in local time.</li>
+        </ul>
+</details>
+<details><summary>Reading, Testing and Structuring Code</summary>
+<ul>
+          <li><b>An auditor can ask you to rebuild any reported number,</b> so record code version, data snapshot, library versions, seeds and settings.</li>
+        </ul>
+</details>
+<details><summary>Warehouses, Lakes, Batch and Streaming</summary>
+<ul>
+          <li><b>The store</b> decides whether "what did this customer look like on 1 March?" gets a true answer.</li>
+          <li><b>The speed</b> decides whether a model stops card fraud in seconds or reports it tomorrow.</li>
+        </ul>
+</details>
+<details><summary>Feature Stores and Data Contracts</summary>
+<ul>
+          <li><b>A regulator may ask</b> which inputs produced a past decision.</li>
+          <li><b>So each feature needs</b> an owner, a version and an availability time.</li>
+        </ul>
+</details>
+<details><summary>Lineage, File Formats and Spark</summary>
+<ul>
+          <li><b>BCBS 239:</b> the Basel Committee's principles ask large banks for accurate, complete data with clear ownership and a reconstructable path from source to report.</li>
+          <li><b>Local rules:</b> ask compliance and model risk which bind you.</li>
+        </ul>
+</details>
+</details>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="reconciliation.html">← Lesson 56</a>
+<a rel="next" href="delegated-payments.html">Lesson 58 →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

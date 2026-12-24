@@ -2,12 +2,12 @@
 
 [Open the Learning Center](https://corporalcupcake.github.io/learning-center/).
 
-- [AI & Machine Learning](ai-machine-learning/) has 250 lessons in one sequence. Follow a listing from a simple decision rule through model training, then test an assistant, audit a bank’s review queue and defend a release decision.
+- [AI & Machine Learning](ai-machine-learning/) has 194 lessons in one sequence. Follow a listing from a simple decision rule through model training, clean sales data in Python, test a lease assistant and compare predictions on unseen homes.
 - [Quantum Computing](quantum-computing/) starts with a detector click and builds toward circuit design, hardware, quantum machine learning and financial simulation in 71 lessons with 14 labs.
 - [Blockchain, Cryptocurrency & Stablecoins](blockchain-crypto-stablecoins/) follows a payment through bank records, Bitcoin, Ethereum, markets, token issuance and redemption in 41 lessons with nine labs.
-- [Project Management](project-management/) takes a bank payment tracker from a funding request through planning, delivery, launch and handover in 24 lessons with three labs.
+- [Project Management](project-management/) takes a bank payment tracker from a funding request through planning, delivery, launch and handover in 36 lessons with three labs.
 - [Public Health & Epidemiology](public-health-epidemiology/) has 113 lectures and one diagnostic across nine blocks. Study population health, applied biostatistics, evidence and research design.
-- [Banking & Treasury](banking-treasury/) covers a bank’s accounts, lending, valuation, derivatives and liquidity in 39 lessons with four labs. The [final spreadsheet exercises](banking-treasury/practice/) draw on banking, stablecoins and quantum computing.
+- [Banking & Treasury](banking-treasury/) covers a bank’s accounts, lending, valuation, derivatives and liquidity in 62 lessons with four labs. The [final spreadsheet exercises](banking-treasury/practice/) draw on banking, stablecoins and quantum computing.
 
 ## Writing a lesson
 
@@ -22,15 +22,16 @@ python3 public-health-epidemiology/build.py
 python3 textbook/check_courses.py
 ```
 
-GitHub Pages publishes the root of `main`. Commit both the source material and its generated pages. The four courses that use `assets/reading-course.css` are edited directly as HTML.
+GitHub Pages publishes the root of `main`. Commit both the source material and its generated pages. Edit the courses using `assets/reading-course.css` as HTML outside the generated regions described below.
 
 ## Maintaining the AI course
 
-The [reading order](textbook/course-plan.mjs) places the [12 unit openings](textbook/ai-machine-learning/), 186 interactive lessons, 37 detailed chapters and [15 workshops](textbook/workshops/) in the same sequence. Search and the [downloadable topic map](ai-machine-learning/topic-index.csv) point into this sequence. The former case URLs only forward existing bookmarks.
+The [reading order](textbook/course-plan.mjs) places the [12 unit openings](textbook/ai-machine-learning/), 133 conversational lessons, 32 detailed chapters and [17 workshops](textbook/workshops/) in the same sequence. Search and the [downloadable topic map](ai-machine-learning/topic-index.csv) point into this sequence. The former case URLs only forward existing bookmarks.
 
-- Edit the [opening examples](textbook/cases.json) and [group exercises](textbook/collections.json) in the textbook directory. The filenames in [the catalogue](assets/catalog.js) identify lessons and saved progress. Keep their original order stable when editing the reading order.
+- Edit the [opening examples](textbook/cases.json), [follow-up questions and worked answers](textbook/dialogues.json) and [group exercises](textbook/collections.json) in the textbook directory. The filenames in [the catalogue](assets/catalog.js) identify lessons and saved progress. The [stable lesson IDs](textbook/lesson-ids.json) fix the original order for all 186 examples.
 - Edit the diagrams, text and interactive scripts in [the lesson HTML](ai-machine-learning/practice/) outside the marked `course:` regions. The build replaces those regions with the opening example, exercise and course navigation.
-- The [chapter manuscripts](textbook/chapters/) supply the full explanations. [Chapter openings](textbook/chapter-openings.json) add the opening question, example, explanation, exercise and solution. [Section examples](textbook/section-examples.json) use the numbered headings as keys. If manuscript headings move, update the [source map](textbook/ai-machine-learning/topic-index.csv) before building.
+- The [chapter manuscripts](textbook/chapters/) supply the full explanations. [Chapter openings](textbook/chapter-openings.json) add the opening question, example, explanation, exercise and solution. [Chapter conversations](textbook/chapter-dialogues.json) develop the same example and vary one assumption. [Section examples](textbook/section-examples.json) use the numbered headings as keys. Every AI section needs an example before the technical notes. If manuscript headings move, update the [source map](textbook/ai-machine-learning/topic-index.csv) before building.
+- [Transfers](textbook/transfers.json) place 53 examples and five chapters in Banking and Project Management. The builder updates the marked example, solution and chapter regions on those pages, and leaves forwarding pages for old bookmarks. The AI search covers 1,093 topics. The other 149 have destinations in those two courses.
 - The coverage check follows the reading order, checks all original examples appear inside their lessons, resolves all 1,242 topic destinations and tests local links. It verifies structure. A subject review must still check the reasoning and the examples.
 
 The AI curriculum review drew on [Stanford CS229](https://cs229.stanford.edu/), [Google’s Machine Learning Crash Course](https://developers.google.com/machine-learning/crash-course) and [Full Stack Deep Learning](https://fullstackdeeplearning.com/course/2022/) for foundations, training, testing, data quality and deployment.

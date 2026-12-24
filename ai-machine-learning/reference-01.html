@@ -20,15 +20,23 @@
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="index.html#unit-1">Unit 1 · Decisions, data and code</a><p>Lesson 9 of 250</p><h1>Why did editing a copy change the original?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-9">2.1 OOP, type hints, and dataclasses</a></li><li><a href="#identity-and-scope-two-common-bugs">Identity and scope: two common bugs</a></li><li><a href="#section-68">2.2 Functional programming: decorators and higher-order functions</a></li><li><a href="#section-81">2.3 Generators and iterators: memory-efficient iteration</a></li><li><a href="#section-107">2.4 Context managers: resource management</a></li><li><a href="#section-136">2.5 Async, multithreading, and concurrency</a></li><li><a href="#section-179">2.6 Multiprocessing</a></li><li><a href="#section-192">2.7 Packaging, virtual environments, and dependency management</a></li><li><a href="#section-204">2.8 Logging</a></li><li><a href="#section-217">2.9 Configuration management</a></li><li><a href="#section-225">2.10 Error handling: exceptions and recovery</a></li><li><a href="#section-234">2.11 Testing, mocking, and property-based testing</a></li><li><a href="#section-263">2.12 Profiling and performance optimization</a></li><li><a href="#2-13-algorithm-optimization-and-big-o-analysis">2.13 Algorithm optimization and big-O analysis</a></li><li><a href="#section-283">2.14 Git, branching workflows, and code review</a></li><li><a href="#section-292">2.15 SOLID principles, design patterns, and dependency injection</a></li><li><a href="#section-307">2.16 Linux, shell, and process management</a></li><li><a href="#section-315">2.17 SSH, Make, and task runners</a></li><li><a href="#section-322">2.18 Regular expressions: pattern matching</a></li><li><a href="#section-331">2.19 Pre-commit hooks</a></li><li><a href="#section-339">2.20 Linting, formatting, and type checking</a></li><li><a href="#section-349">2.21 Floating-point arithmetic: representation and catastrophic cancellation</a></li><li><a href="#section-358">2.22 Overflow, underflow, and the log-sum-exp trick</a></li><li><a href="#section-370">2.23 Determinism and reproducible randomness</a></li><li><a href="#section-379">2.24 Data validation with Pydantic</a></li><li><a href="#2-25-reading-and-safely-changing-an-unfamiliar-codebase">2.25 Reading and safely changing an unfamiliar codebase</a></li><li><a href="#2-26-review-and-deliberate-practice">2.26 Review and deliberate practice</a></li><li><a href="#concept-checks">Concept checks</a></li><li><a href="#practical-exercises">Practical exercises</a></li><li><a href="#exercise-hints">Exercise hints</a></li></ul></nav></aside>
+    <div class="lesson-title"><a href="index.html#unit-1">Unit 1 · Data science with Python and SQL</a><p>Lesson 9 of 194</p><h1>Why did editing a copy change the original?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Why did both names change?</a></li><li><a href="#change">What if you only want to share some of the notes?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Python and Software Engineering</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>Save Oak’s notes as a list. Give the list another name, then append “attic” through that name. Both names show the new note. You made a second way to reach the same object.</p><p>That relationship is aliasing. A fresh list fixes this simple example. Copying a folder of lists only at the outer level can leave every inner list shared. Trace which object each operation changes before choosing a copy strategy.</p>
-       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Basic Python syntax and Chapter 1&#39;s decision contract.</p>
+      <p>Save Oak’s notes as a list. Give the list another name, then append “attic” through that name. Both names show the new note. You made a second way to reach the same object.</p>
+        <h2 id="why">Why did both names change?</h2><p>Think of two shortcuts to the same notebook. Open either one and write a note. There’s still just one notebook. In Python, assigning a second name creates another way to find it.</p>
+        <p>That relationship is aliasing. A fresh list fixes this simple example. Copying a folder of lists only at the outer level can leave every inner list shared. Trace which object each operation changes before choosing a copy strategy.</p>
+        <h2 id="change">What if you only want to share some of the notes?</h2><p>Make a list for each agent, then let both records point to the same address. Updating one agent’s tags can now leave the other’s alone. Test the change by appending a tag and inspecting both records.</p>
+        <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>Two agents need different tags on the same listing. Is copying the outer dictionary enough?</p>
+    <details><summary>Check your answer</summary><p>If both append to its shared list of tags, no. Make a fresh tags list for each agent, or store immutable tags and replace the whole value on an edit. Test that the other record stays unchanged.</p></details></section></div>
+        <h2 id="methods">Python and Software Engineering</h2>
+        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Basic Python syntax and Chapter 1&#39;s decision contract.</p>
 <p><strong>Competence:</strong> Read unfamiliar code, define clear interfaces, manage resources and concurrent work, test failures, and diagnose numerical problems.</p>
 <p>Use this chapter as a practical reference. Detailed service, data, and deployment design follows in Parts IV-V.</p>
 </details>
-       <h2 id="section-9">2.1 OOP, type hints, and dataclasses</h2>
+        <section class="method" id="section-9"><p class="worked">Each time you search a lease you need the question and the person asking. Keep those two values together. Now the search function can take one request and you can check which fields it expects before writing it.</p>
+          <details><summary>OOP, type hints, and dataclasses</summary>
 <p>Use a class when state and behavior belong together; use a function for a stateless transformation.</p>
 <table>
 <thead>
@@ -103,7 +111,9 @@ assert [callback() for callback in callbacks] == [0, 1, 2]
 <li>Descriptors participate in attribute lookup; properties and bound methods use this mechanism.</li>
 <li>Multiple inheritance follows the method resolution order. Use it only when the cooperative initialization contract is clear.</li>
 </ul>
-<h2 id="section-68">2.2 Functional programming: decorators and higher-order functions</h2>
+</details></section>
+<section class="method" id="section-68"><p class="worked">You want the time taken by both a search and a price estimate. Wrap each function with the same timer. The wrapper starts the clock, calls the original function and passes the result back unchanged.</p>
+          <details><summary>Functional programming: decorators and higher-order functions</summary>
 <ul>
 <li><strong>Pure function:</strong> no external effects; the same inputs produce the same output.</li>
 <li><strong>Higher-order function:</strong> accepts or returns another function.</li>
@@ -116,7 +126,9 @@ assert [callback() for callback in callbacks] == [0, 1, 2]
 <li>An async wrapper must await the operation. Timing coroutine creation does not measure completed work.</li>
 <li>Keep important business policy visible rather than hiding it in decorators.</li>
 </ul>
-<h2 id="section-81">2.3 Generators and iterators: memory-efficient iteration</h2>
+</details></section>
+<section class="method" id="section-81"><p class="worked">A million listings won’t fit in memory. Read one line, return its price and pause until the caller asks for the next one. Keep a running total and count. The average no longer requires storing the entire file.</p>
+          <details><summary>Generators and iterators: memory-efficient iteration</summary>
 <table>
 <thead>
 <tr>
@@ -158,7 +170,9 @@ assert list(batches(iter([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]), 2)) == 
 <li>Errors may appear during consumption. Define whether a bad record stops the job or is quarantined.</li>
 <li>The caller owns files and network connections. Early termination must still close them.</li>
 </ul>
-<h2 id="section-107">2.4 Context managers: resource management</h2><p class="worked">A sale file opens, then row 17 fails to parse. If the close instruction is at the end, the error can skip it. Put the read inside a Python “with” block so the file is closed even when the exception leaves the block.</p>
+</details></section>
+<section class="method" id="section-107"><p class="worked">A sale file opens, then row 17 fails to parse. If the close instruction is at the end, the error can skip it. Put the read inside a Python “with” block so the file is closed even when the exception leaves the block.</p>
+          <details><summary>Context managers: resource management</summary>
 <p>Use <code>with</code> to pair acquisition with cleanup for files, locks, sessions, and temporary state.</p>
 <pre><code class="language-python">from contextlib import contextmanager
 
@@ -184,7 +198,9 @@ assert history == [&quot;acquire&quot;, &quot;release&quot;]
 <li>Closing a connection does not necessarily commit a transaction. Read the context manager&#39;s contract.</li>
 <li>Async context managers can await acquisition and cleanup. Ownership should match the request or job lifetime.</li>
 </ul>
-<h2 id="section-136">2.5 Async, multithreading, and concurrency</h2>
+</details></section>
+<section class="method" id="section-136"><p class="worked">While waiting for a photo to download, the app can request a second photo. Both can be in flight together even when a single worker handles the replies. This helps with waiting. It won’t halve the arithmetic in a price calculation.</p>
+          <details><summary>Async, multithreading, and concurrency</summary>
 <p>Concurrency lets operations make overlapping progress; parallelism executes them simultaneously.</p>
 <ul>
 <li>Calling <code>async def</code> creates a coroutine; awaiting or scheduling it starts execution.</li>
@@ -225,7 +241,9 @@ async def run_pipeline(items):
 <li>In a script, call <code>asyncio.run</code>; inside a running event loop, await the coroutine.</li>
 <li>Replace the synthetic sleep with a nonblocking client operation; test overload, failure, and cancellation. <a href="https://docs.python.org/3/library/asyncio-task.html">Python task documentation</a></li>
 </ul>
-<h2 id="section-179">2.6 Multiprocessing</h2>
+</details></section>
+<section class="method" id="section-179"><p class="worked">You need to resize 200 local photos. Give two processes a hundred each. They can work on different cores, but starting them and moving the photos costs time. Measure the whole run before adding more workers.</p>
+          <details><summary>Multiprocessing</summary>
 <table>
 <thead>
 <tr>
@@ -256,7 +274,9 @@ async def run_pipeline(items):
 <li>GIL-enabled CPython ordinarily runs one thread&#39;s Python bytecode at a time; native kernels may release the GIL.</li>
 <li>Optional free-threaded builds change that constraint, not the need for synchronization. Measure your actual runtime. <a href="https://docs.python.org/3/library/threading.html">Python threading documentation</a></li>
 </ul>
-<h2 id="section-192">2.7 Packaging, virtual environments, and dependency management</h2>
+</details></section>
+<section class="method" id="section-192"><p class="worked">Your colleague gets a different result from the same script. Their library rounds ties differently. Build a clean environment with the versions from your successful run and repeat the comparison before changing the calculation.</p>
+          <details><summary>Packaging, virtual environments, and dependency management</summary>
 <ul>
 <li>Declare the Python version, dependencies, entry points, and build configuration in the project&#39;s packaging files, commonly <code>pyproject.toml</code>.</li>
 <li>A virtual environment isolates Python packages; it does not reproduce drivers, the operating system, services, or data.</li>
@@ -268,7 +288,9 @@ async def run_pipeline(items):
 <li>Avoid starting workers, opening clients, or changing global logging during import.</li>
 <li>A notebook may retain stale module state after an edit; restart or reload deliberately.</li>
 </ul>
-<h2 id="section-204">2.8 Logging</h2><p class="worked">A quote disappears between the web form and the model. Record a request ID, stage, time and outcome at each handoff. Now the last successful stage tells you where to look without storing the buyer’s personal details.</p>
+</details></section>
+<section class="method" id="section-204"><p class="worked">A quote disappears between the web form and the model. Record a request ID, stage, time and outcome at each handoff. Now the last successful stage tells you where to look without storing the buyer’s personal details.</p>
+          <details><summary>Logging</summary>
 <p>Log an event name, timestamp, correlation/job ID, relevant version, duration, and outcome.</p>
 <table>
 <thead>
@@ -295,7 +317,9 @@ async def run_pipeline(items):
 </tr>
 </tbody></table>
 <p>Use logger configuration to control verbosity. Never log access tokens, passwords, unrestricted request bodies, or unnecessary personal data.</p>
-<h2 id="section-217">2.9 Configuration management</h2><p class="worked">A branch changes the daily call limit from five to ten. Store the limit separately from the scoring code and save the value with each run. Otherwise yesterday’s result may be impossible to reproduce.</p>
+</details></section>
+<section class="method" id="section-217"><p class="worked">A branch changes the daily call limit from five to ten. Store the limit separately from the scoring code and save the value with each run. Otherwise yesterday’s result may be impossible to reproduce.</p>
+          <details><summary>Configuration management</summary>
 <ul>
 <li>Keep configuration separate from application logic; load it once through a clear boundary.</li>
 <li>Validate types, ranges, required values, and incompatible combinations at startup.</li>
@@ -303,7 +327,9 @@ async def run_pipeline(items):
 <li>Keep secrets out of tracked files and logs. Record nonsecret configuration versions for reproducibility.</li>
 <li>Avoid silent defaults for settings that change safety or behavior.</li>
 </ul>
-<h2 id="section-225">2.10 Error handling: exceptions and recovery</h2><p class="worked">A slow feed may recover on a later attempt. A price of “Tuesday” will still be invalid. Treat the first as a possible temporary problem and send the second for correction with its row number.</p>
+</details></section>
+<section class="method" id="section-225"><p class="worked">A slow feed may recover on a later attempt. A price of “Tuesday” will still be invalid. Treat the first as a possible temporary problem and send the second for correction with its row number.</p>
+          <details><summary>Error handling: exceptions and recovery</summary>
 <p>Catch an error where you can recover, add context, translate it, or clean up.</p>
 <ul>
 <li>Catch narrow exception types; do not turn every failure into an empty result.</li>
@@ -311,7 +337,9 @@ async def run_pipeline(items):
 <li>Retry transient failures only, with a deadline and idempotency where effects may already have occurred.</li>
 <li>Cleanup does not imply success. Keep failure distinguishable from valid absence.</li>
 </ul>
-<h2 id="section-234">2.11 Testing, mocking, and property-based testing</h2>
+</details></section>
+<section class="method" id="section-234"><p class="worked">Oak’s newest price should win even when an older message arrives last. Run the update in both orders and check the answer. Now shuffle a hundred histories and check the same property each time.</p>
+          <details><summary>Testing, mocking, and property-based testing</summary>
 <table>
 <thead>
 <tr>
@@ -354,7 +382,9 @@ def test_evidence_permissions():
 <li>Useful properties: batching preserves order, normalization is idempotent, and unauthorized evidence never appears.</li>
 <li>Include empty, malformed, extreme, Unicode, and interrupted inputs.</li>
 </ul>
-<h2 id="section-263">2.12 Profiling and performance optimization</h2><p class="worked">A report takes ten seconds. Reading the file takes nine. Even eliminating every calculation saves at most one second. Measure time by stage before rewriting a loop.</p>
+</details></section>
+<section class="method" id="section-263"><p class="worked">A report takes ten seconds. Reading the file takes nine. Even eliminating every calculation saves at most one second. Measure time by stage before rewriting a loop.</p>
+          <details><summary>Profiling and performance optimization</summary>
 <ol>
 <li>Define the target: latency, throughput, memory, or cost.</li>
 <li>Measure a representative baseline and break the path into queue wait, parsing, retrieval, model work, and serialization.</li>
@@ -362,7 +392,9 @@ def test_evidence_permissions():
 <li>Fix the largest measured bottleneck, remeasure, and stop when the requirement is met.</li>
 </ol>
 <p>Batching, fewer round trips, better algorithms, and fewer copies often matter most. Vectorization can also allocate large temporary arrays; measure memory as well as speed.</p>
-<h2 id="2-13-algorithm-optimization-and-big-o-analysis">2.13 Algorithm optimization and big-O analysis</h2><p class="worked">For 100 homes, comparing each with every other home once takes 4,950 comparisons. For 200 it takes 19,900. Doubling the input nearly quadrupled the work because the number of pairs is n(n−1)/2.</p>
+</details></section>
+<section class="method" id="2-13-algorithm-optimization-and-big-o-analysis"><p class="worked">For 100 homes, comparing each with every other home once takes 4,950 comparisons. For 200 it takes 19,900. Doubling the input nearly quadrupled the work because the number of pairs is n(n−1)/2.</p>
+          <details><summary>Algorithm optimization and big-O analysis</summary>
 <table>
 <thead>
 <tr>
@@ -388,7 +420,9 @@ def test_evidence_permissions():
 </tr>
 </tbody></table>
 <p>Big-O flags scaling risks. Actual performance still depends on input size, constants, memory access, and the workload; verify improvements by measurement.</p>
-<h2 id="section-283">2.14 Git, branching workflows, and code review</h2><p class="worked">Two people edit the price rule. One changes the units and the other changes the cutoff. Save each change separately, inspect the differences together and test the combined result. A clean merge can still compare incompatible units.</p>
+</details></section>
+<section class="method" id="section-283"><p class="worked">Two people edit the price rule. One changes the units and the other changes the cutoff. Save each change separately, inspect the differences together and test the combined result. A clean merge can still compare incompatible units.</p>
+          <details><summary>Git, branching workflows, and code review</summary>
 <ul>
 <li>Inspect status and contribution rules before editing. Make small, coherent commits with a reason for change.</li>
 <li><strong>Feature branches:</strong> isolate changes for review.</li>
@@ -397,7 +431,9 @@ def test_evidence_permissions():
 <li>Rebasing rewrites history; coordinate before rewriting shared commits.</li>
 <li>Review changed behavior, invariants, failures, tests, and operational effects. Let automated tools handle routine style.</li>
 </ul>
-<h2 id="section-292">2.15 SOLID principles, design patterns, and dependency injection</h2>
+</details></section>
+<section class="method" id="section-292"><p class="worked">A test of the lease summarizer shouldn’t need a live document library. Pass in a search function that returns one known clause. Swap it for the real search function later without changing how the summarizer works.</p>
+          <details><summary>SOLID principles, design patterns, and dependency injection</summary>
 <table>
 <thead>
 <tr>
@@ -432,7 +468,9 @@ def test_evidence_permissions():
 <li><strong>Clean architecture:</strong> keep domain rules separate from transport and persistence adapters.</li>
 <li>Add a boundary when it makes a real change local. Avoid interfaces, wrappers, and patterns that add indirection without a useful contract.</li>
 </ul>
-<h2 id="section-307">2.16 Linux, shell, and process management</h2><p class="worked">A training job finishes overnight. An empty output file could mean zero results or an interrupted process. Record its exit status, errors and last completed batch before deciding to restart.</p>
+</details></section>
+<section class="method" id="section-307"><p class="worked">A training job finishes overnight. An empty output file could mean zero results or an interrupted process. Record its exit status, errors and last completed batch before deciding to restart.</p>
+          <details><summary>Linux, shell, and process management</summary>
 <ul>
 <li>Know paths, permissions, working directories, environment variables, process IDs, exit status, and signals.</li>
 <li>Quote shell arguments; validate paths before destructive operations.</li>
@@ -440,14 +478,18 @@ def test_evidence_permissions():
 <li>Redirect output intentionally and inspect processes before terminating them.</li>
 <li>Never treat an untrusted string as executable shell code.</li>
 </ul>
-<h2 id="section-315">2.17 SSH, Make, and task runners</h2><p class="worked">Two colleagues run the same notebook. Only one rebuilt the sales table after a correction. Declare which input files the report depends on so one documented task can rebuild stale stages on either approved machine.</p>
+</details></section>
+<section class="method" id="section-315"><p class="worked">Two colleagues run the same notebook. Only one rebuilt the sales table after a correction. Declare which input files the report depends on so one documented task can rebuild stale stages on either approved machine.</p>
+          <details><summary>SSH, Make, and task runners</summary>
 <ul>
 <li>SSH authenticates remote access and protects transport. Verify host identity; protect keys and limit permissions.</li>
 <li>Remote development also needs a known runtime, repository state, and safe secret handling.</li>
 <li>Make or another task runner names repeatable commands: install, check, test, build, and run.</li>
 <li>Keep targets discoverable and reproducible; a task name alone does not make its underlying command safe.</li>
 </ul>
-<h2 id="section-322">2.18 Regular expressions: pattern matching</h2><p class="worked">“OH-1234” has two letters, a dash and four digits. “OH-12345” contains the same starting pattern. Match the whole string if the field must have exactly that form. Matching the format still cannot prove the listing exists.</p>
+</details></section>
+<section class="method" id="section-322"><p class="worked">“OH-1234” has two letters, a dash and four digits. “OH-12345” contains the same starting pattern. Match the whole string if the field must have exactly that form. Matching the format still cannot prove the listing exists.</p>
+          <details><summary>Regular expressions: pattern matching</summary>
 <p>Use regex for a bounded text pattern; use a parser for structured syntax.</p>
 <ul>
 <li>Test anchors, escaping, Unicode, empty input, and near-matches.</li>
@@ -455,14 +497,18 @@ def test_evidence_permissions():
 <li>Avoid ambiguous nested repetition on large or untrusted inputs; it can cause costly backtracking.</li>
 <li>Prefer an ordinary string operation when it expresses the rule more clearly.</li>
 </ul>
-<h2 id="section-331">2.19 Pre-commit hooks</h2><p class="worked">You keep forgetting to run a fast formatting check. Ask Git to run it before saving each change locally. Repeat the essential checks in the shared build because local checks may differ between machines.</p>
+</details></section>
+<section class="method" id="section-331"><p class="worked">You keep forgetting to run a fast formatting check. Ask Git to run it before saving each change locally. Repeat the essential checks in the shared build because local checks may differ between machines.</p>
+          <details><summary>Pre-commit hooks</summary>
 <p>Pre-commit runs selected checks before committing, such as formatting, linting, and secret detection.</p>
 <ul>
 <li>Keep hooks fast and pinned; inspect their changes before committing.</li>
 <li>Hooks can be bypassed. Required CI checks remain necessary.</li>
 <li>A passing hook validates only its configured checks, not complete application correctness.</li>
 </ul>
-<h2 id="section-339">2.20 Linting, formatting, and type checking</h2><p class="worked">One reviewer spots an unused import, another fixes spacing and a third notices that a price is passed as text. These are three different jobs. Automate them separately and keep a behaviour test for the actual quote.</p>
+</details></section>
+<section class="method" id="section-339"><p class="worked">One reviewer spots an unused import, another fixes spacing and a third notices that a price is passed as text. These are three different jobs. Automate them separately and keep a behaviour test for the actual quote.</p>
+          <details><summary>Linting, formatting, and type checking</summary>
 <table>
 <thead>
 <tr>
@@ -484,7 +530,9 @@ def test_evidence_permissions():
 </tr>
 </tbody></table>
 <p>Follow one repository policy. These tools catch selected issues; they do not validate runtime data, model quality, permissions, or production behavior.</p>
-<h2 id="section-349">2.21 Floating-point arithmetic: representation and catastrophic cancellation</h2><p class="worked">On many computers 0.1 + 0.2 gives 0.30000000000000004. Each decimal was rounded to a nearby binary value. Use an agreed rounding rule and integer minor units or decimal arithmetic for recorded amounts.</p>
+</details></section>
+<section class="method" id="section-349"><p class="worked">On many computers 0.1 + 0.2 gives 0.30000000000000004. Each decimal was rounded to a nearby binary value. Use an agreed rounding rule and integer minor units or decimal arithmetic for recorded amounts.</p>
+          <details><summary>Floating-point arithmetic: representation and catastrophic cancellation</summary>
 <p>Floating-point numbers approximate many real values; rounding depends on magnitude and operation order. Numerical stability means avoiding unnecessary amplification of rounding error.</p>
 <ul>
 <li>Use tolerances justified by the calculation, not arbitrary exact equality.</li>
@@ -492,7 +540,9 @@ def test_evidence_permissions():
 <li>Reorder or reformulate unstable expressions; increasing precision alone may not repair the algorithm.</li>
 <li>Check units, dtype, scaling, and expected error before blaming the model.</li>
 </ul>
-<h2 id="section-358">2.22 Overflow, underflow, and the log-sum-exp trick</h2><p class="worked">Two alternatives score 1,001 and 1,000. Exponentiating them directly can exceed the number range. Subtract 1,001 from both first. The same ratio is now 1 to about 0.368. Add the shift back when recovering the logarithm of the sum.</p>
+</details></section>
+<section class="method" id="section-358"><p class="worked">Two alternatives score 1,001 and 1,000. Exponentiating them directly can exceed the number range. Subtract 1,001 from both first. The same ratio is now 1 to about 0.368. Add the shift back when recovering the logarithm of the sum.</p>
+          <details><summary>Overflow, underflow, and the log-sum-exp trick</summary>
 <p>For finite logits, use:</p>
 <p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>log</mi><mo>⁡</mo><munder><mo>∑</mo><mi>i</mi></munder><msup><mi>e</mi><msub><mi>z</mi><mi>i</mi></msub></msup><mo>=</mo><mi>m</mi><mo>+</mo><mi>log</mi><mo>⁡</mo><munder><mo>∑</mo><mi>i</mi></munder><msup><mi>e</mi><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi></mrow></msup><mo separator="true">,</mo><mspace width="2em"/><mi>m</mi><mo>=</mo><munder><mrow><mi>max</mi><mo>⁡</mo></mrow><mi>i</mi></munder><msub><mi>z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\log\sum_i e^{z_i}=m+\log\sum_i e^{z_i-m},\qquad m=\max_i z_i</annotation></semantics></math></span></p>
 <ul>
@@ -500,7 +550,9 @@ def test_evidence_permissions():
 <li>Softmax uses the same shift because numerator and denominator share the factor <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>m</mi></msup></mrow><annotation encoding="application/x-tex">e^m</annotation></semantics></math></span>.</li>
 <li>Validate infinite inputs and fully masked rows separately. This identity does not make an invalid input meaningful.</li>
 </ul>
-<h2 id="section-370">2.23 Determinism and reproducible randomness</h2><p class="worked">Run the same shuffle twice and different homes may enter the test set. Save the split IDs as well as the starting random seed. The same sequence of random positions can select different homes if the file order changes.</p>
+</details></section>
+<section class="method" id="section-370"><p class="worked">Run the same shuffle twice and different homes may enter the test set. Save the split IDs as well as the starting random seed. The same sequence of random positions can select different homes if the file order changes.</p>
+          <details><summary>Determinism and reproducible randomness</summary>
 <p>A seed initializes a pseudorandom stream; it does not guarantee identical execution.</p>
 <ul>
 <li>Reproducibility also depends on input ordering, worker scheduling, algorithms, hardware, and deterministic-kernel settings.</li>
@@ -508,7 +560,9 @@ def test_evidence_permissions():
 <li>Save RNG state for exact resumption where supported.</li>
 <li>Version data and split policy. A seed cannot fix changing file order or leaked evaluation data.</li>
 </ul>
-<h2 id="section-379">2.24 Data validation with Pydantic</h2><p class="worked">A form supplies the characters “1800” in an area field. Decide whether to accept numeric strings and convert them or insist on a number. Also check the area is positive. A valid type alone admits −4.</p>
+</details></section>
+<section class="method" id="section-379"><p class="worked">A form supplies the characters “1800” in an area field. Decide whether to accept numeric strings and convert them or insist on a number. Also check the area is positive. A valid type alone admits −4.</p>
+          <details><summary>Data validation with Pydantic</summary>
 <p>Use Pydantic at input boundaries such as APIs, configuration, and data pipelines.</p>
 <ul>
 <li>Choose coercion or strict validation deliberately.</li>
@@ -516,7 +570,9 @@ def test_evidence_permissions():
 <li>Convert accepted input into domain values; keep transport error formatting outside business logic.</li>
 <li>Static type hints alone provide no runtime validation.</li>
 </ul>
-<h2 id="2-25-reading-and-safely-changing-an-unfamiliar-codebase">2.25 Reading and safely changing an unfamiliar codebase</h2><p class="worked">Before changing the quote calculation, save one input, its expected quote and a failing example. Trace each transformation for those two records. A small change is easier to review when its intended difference is explicit.</p>
+</details></section>
+<section class="method" id="2-25-reading-and-safely-changing-an-unfamiliar-codebase"><p class="worked">Before changing the quote calculation, save one input, its expected quote and a failing example. Trace each transformation for those two records. A small change is easier to review when its intended difference is explicit.</p>
+          <details><summary>Reading and safely changing an unfamiliar codebase</summary>
 <ol>
 <li>Start at an executable entry point: CLI, application factory, worker, or training job.</li>
 <li>Trace one input through configuration, dependencies, validation, state, adapters, and output.</li>
@@ -525,7 +581,9 @@ def test_evidence_permissions():
 <li>Verify the regression, inspect the diff, and define recovery if the change fails.</li>
 </ol>
 <p>Check history, migrations, versions, and compatibility rules when a branch looks surprising. In an indexed repository, use its code-navigation tool before broad search.</p>
-<h2 id="2-26-review-and-deliberate-practice">2.26 Review and deliberate practice</h2>
+</details></section>
+<section class="method" id="2-26-review-and-deliberate-practice"><p class="worked">Give someone a file with two prices for Oak, an empty row and a missing field. Ask them to predict what your program will keep, reject and report. Then run the code and compare.</p>
+          <details><summary>Review and deliberate practice</summary>
 <p><strong>Remember:</strong> names reference objects; resources need owners; concurrent work needs bounds; interfaces expose contracts; tests establish behavior.</p>
 <h3 id="concept-checks">Concept checks</h3>
 <ol>
@@ -548,9 +606,9 @@ def test_evidence_permissions():
 <li>Follow constructed dependencies rather than guessing from file names.</li>
 <li>Subtract the maximum; define behavior for an entirely masked row.</li>
 </ul>
+</details></section>
 
-      <section class="exercise"><h2>Try it yourself</h2><p>Two agents need different tags on the same listing. Is copying the outer dictionary enough?</p>
-    <details><summary>Check your answer</summary><p>If both append to its shared list of tags, no. Make a fresh tags list for each agent, or store immutable tags and replace the whole value on an edit. Test that the other record stays unchanged.</p></details></section>
+
       <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/f11-numpy-arrays-broadcasting-and-vectorisation.html"><span class="k">Previous</span><span class="t">Why did the right prices land on the wrong homes?</span></a><a class="pn next" rel="next" href="practice/f3-eda-quality-visualisation.html"><span class="k">Next</span><span class="t">Why is there a second peak at 140?</span></a></nav>
     </article></main>

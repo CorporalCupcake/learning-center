@@ -20,18 +20,26 @@
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="index.html#unit-9">Unit 9 · Decisions under uncertainty</a><p>Lesson 126 of 250</p><h1>How much can one booking change your mind?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-10">27.1 Bayesian inference, priors, and posteriors</a></li><li><a href="#section-22">27.2 Conjugate priors: Beta-Binomial and Normal-Normal</a></li><li><a href="#section-38">27.3 Prior sensitivity</a></li><li><a href="#section-50">27.4 MCMC fundamentals</a></li><li><a href="#section-60">27.5 Metropolis-Hastings MCMC</a></li><li><a href="#section-73">27.6 Gibbs sampling</a></li><li><a href="#section-85">27.7 Hamiltonian Monte Carlo (HMC) and NUTS</a></li><li><a href="#section-101">27.8 Convergence diagnostics</a></li><li><a href="#keep-uncertainty-checks-separate">Keep uncertainty checks separate</a></li><li><a href="#section-127">27.9 Variational inference</a></li><li><a href="#section-142">27.10 Gaussian processes</a></li><li><a href="#section-154">27.11 Bayesian optimization</a></li><li><a href="#section-168">27.12 Bayesian neural networks</a></li><li><a href="#section-182">27.13 Bayesian hierarchical modelling</a></li><li><a href="#section-198">27.14 Bayesian A/B testing</a></li><li><a href="#section-211">27.15 Probabilistic programming (Stan, PyMC, NumPyro) - conceptual</a></li><li><a href="#27-16-worked-posterior-prediction-and-decisions">27.16 Worked posterior prediction and decisions</a></li><li><a href="#decision-loss-and-calibration">Decision loss and calibration</a></li><li><a href="#27-17-review-and-practice">27.17 Review and practice</a></li><li><a href="#key-ideas-to-retain">Key ideas to retain</a></li><li><a href="#mental-models">Mental models</a></li><li><a href="#common-mistakes">Common mistakes</a></li><li><a href="#production-implications">Production implications</a></li><li><a href="#questions-i-should-be-able-to-answer">Questions I should be able to answer</a></li><li><a href="#practical-exercise">Practical exercise</a></li><li><a href="#hints-read-after-attempting">Hints - read after attempting</a></li></ul></nav></aside>
+    <div class="lesson-title"><a href="index.html#unit-9">Unit 9 · Decisions under uncertainty</a><p>Lesson 129 of 194</p><h1>How much can one booking change your mind?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Where did the three-to-one odds come from?</a></li><li><a href="#change">Why predict 50% instead of 75%?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Bayesian Methods</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>Imagine two possible booking rates, 20% and 60%, initially equally plausible. A booking is three times as likely under the second. After one booking the odds become three to one, giving the higher rate 75% probability.</p><p>You updated the weight on each possible rate. That updated distribution is the posterior. To predict another buyer, average the rates using those weights. You get 50%, assuming independent buyers given the rate.</p>
-       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Probability, likelihood, expectation, calculus, and Model Evaluation. You should be able to describe an observation model and interpret a distribution.</p>
+      <p>Imagine two possible booking rates, 20% and 60%, initially equally plausible. A booking is three times as likely under the second. After one booking the odds become three to one, giving the higher rate 75% probability.</p>
+        <h2 id="why">Where did the three-to-one odds come from?</h2><p>Imagine a hundred equally plausible worlds. Fifty have the low rate and fifty the high one. Expect ten bookings in the first group and thirty in the second. Of the forty worlds with a booking, thirty have the higher rate.</p>
+        <p>You updated the weight on each possible rate. That updated distribution is the posterior. To predict another buyer, average the rates using those weights. You get 50%, assuming independent buyers given the rate.</p>
+        <h2 id="change">Why predict 50% instead of 75%?</h2><p>The 75% describes which world we think we’re in. Even in that world only 60% of buyers book. Mix three chances of 60% with one of 20% and divide by four.</p>
+        <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>A second independent buyer does not book. What happens to the odds?</p>
+    <details><summary>Check your answer</summary><p>A miss has likelihood 0.4 under the high rate and 0.8 under the low rate. Multiply three to one by one half. The odds become three to two, or 60% probability on the higher rate.</p></details></section></div>
+        <h2 id="methods">Bayesian Methods</h2>
+        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Probability, likelihood, expectation, calculus, and Model Evaluation. You should be able to describe an observation model and interpret a distribution.</p>
 <p><strong>Competence after this chapter.</strong> You can build a generative model, distinguish posterior uncertainty from predictive variability, choose analytic or approximate inference, and diagnose numerical and modeling failure separately.</p>
 <ul>
 <li>Bayesian reasoning makes assumptions and uncertainty explicit, but trustworthy decisions still require identification, validation, and a suitable loss function.</li>
 <li>The running example is a small synthetic conversion-rate or group-performance problem, not evidence about a real campaign.</li>
 </ul>
 </details>
-       <h2 id="section-10">27.1 Bayesian inference, priors, and posteriors</h2>
+        <section class="method" id="section-10"><p class="worked">Start with two equally plausible booking rates. A booking gives more weight to the rate that predicted it more often. Keep both possibilities until the evidence separates them.</p>
+          <details><summary>Bayesian inference, priors, and posteriors</summary>
 <p>Bayesian inference inverts the probability direction: instead of asking &quot;what is the likelihood of this data given a model&quot;, we ask &quot;what is the posterior probability of the model given the data&quot;? Bayes&#39; rule is:</p>
 <p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>θ</mi><mi mathvariant="normal">∣</mi><mtext>data</mtext><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false">(</mo><mtext>data</mtext><mi mathvariant="normal">∣</mi><mi>θ</mi><mo stretchy="false">)</mo><mtext> </mtext><mi>P</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false">(</mo><mtext>data</mtext><mo stretchy="false">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">P(\theta | \text{data}) = \frac{P(\text{data} | \theta) \, P(\theta)}{P(\text{data})}</annotation></semantics></math></span></p>
 <ul>
@@ -41,7 +49,9 @@
 <li>Model misspecification remains outside the calculation unless explicitly modeled: a narrow credible interval under a wrong likelihood can be confidently wrong.</li>
 <li>Generative reasoning begins by describing how observations arise, including missingness and dependence.</li>
 </ul>
-<h2 id="section-22">27.2 Conjugate priors: Beta-Binomial and Normal-Normal</h2>
+</details></section>
+<section class="method" id="section-22"><p class="worked">Start with two units of weight for bookings and two for misses. Three bookings and one miss update these to five and three. The next booking chance is five eighths under this model.</p>
+          <details><summary>Conjugate priors: Beta-Binomial and Normal-Normal</summary>
 <ul>
 <li>A prior is <strong>conjugate</strong> to a likelihood if the posterior has the same functional form as the prior.</li>
 <li>This makes updates analytically tractable: Beta priors are conjugate to Binomial likelihoods, and Normal priors are conjugate to Normal likelihoods (with known variance).</li>
@@ -56,7 +66,9 @@
 <li>Repeated sessions from the same user violate the independent-trials simplification.</li>
 <li>Analytic conjugate models are excellent baselines and unit-test references for numerical inference.</li>
 </ul>
-<h2 id="section-38">27.3 Prior sensitivity</h2>
+</details></section>
+<section class="method" id="section-38"><p class="worked">Repeat the calculation with twenty units on each side. The same four visits now move the estimate much less. The strength of the starting belief matters most with few observations.</p>
+          <details><summary>Prior sensitivity</summary>
 <p>The posterior is a compromise between prior and likelihood. With weak priors (high variance), data dominates; with strong priors (low variance), the prior pulls the posterior. <strong>Prior sensitivity</strong> analysis checks how robust your posterior is to prior specification.</p>
 <p>Sensitivity analysis varies plausible priors while keeping the likelihood and data fixed.</p>
 <ul>
@@ -66,7 +78,9 @@
 <li>If simulated rates, durations, or magnitudes are impossible, revise assumptions.</li>
 <li>Prior sensitivity is especially important with small samples, separation, rare events, and weakly identified hierarchical parameters.</li>
 </ul>
-<h2 id="section-50">27.4 MCMC fundamentals</h2><p class="worked">Imagine a walk among possible booking rates. Design moves so the time spent near each rate reflects its posterior weight. Consecutive positions can be similar, so a thousand steps need not give a thousand independent draws.</p>
+</details></section>
+<section class="method" id="section-50"><p class="worked">Imagine a walk among possible booking rates. Design moves so the time spent near each rate reflects its posterior weight. Consecutive positions can be similar, so a thousand steps need not give a thousand independent draws.</p>
+          <details><summary>MCMC fundamentals</summary>
 <p>MCMC builds a dependent sequence whose long-run distribution is the posterior under algorithmic conditions.</p>
 <ul>
 <li>Samples are not independent, so raw draw count overstates information.</li>
@@ -75,7 +89,9 @@
 <li>If modes are separated, chains may each remain stuck in one region despite apparently stable within-chain traces.</li>
 <li>Sampling improves numerical approximation to the specified model; it cannot establish that the likelihood represents reality.</li>
 </ul>
-<h2 id="section-60">27.5 Metropolis-Hastings MCMC</h2>
+</details></section>
+<section class="method" id="section-60"><p class="worked">Walk among possible booking rates. Propose a nearby rate each time. Sometimes accept a less supported rate too, so the walk can represent uncertainty beyond the single best value.</p>
+          <details><summary>Metropolis-Hastings MCMC</summary>
 <p>Metropolis-Hastings is the simplest MCMC algorithm. From current state θ, propose θ* from a proposal distribution q. Accept θ* with probability:</p>
 <p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>α</mi><mo>=</mo><mi>min</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mn>1</mn><mo separator="true">,</mo><mfrac><mrow><mi>p</mi><mo stretchy="false">(</mo><msup><mi>θ</mi><mo>∗</mo></msup><mo stretchy="false">)</mo><mi>q</mi><mo stretchy="false">(</mo><mi>θ</mi><mi mathvariant="normal">∣</mi><msup><mi>θ</mi><mo>∗</mo></msup><mo stretchy="false">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mi>q</mi><mo stretchy="false">(</mo><msup><mi>θ</mi><mo>∗</mo></msup><mi mathvariant="normal">∣</mi><mi>θ</mi><mo stretchy="false">)</mo></mrow></mfrac><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\alpha = \min\left(1, \frac{p(\theta^*) q(\theta | \theta^*)}{p(\theta) q(\theta^* | \theta)}\right)</annotation></semantics></math></span></p>
 <ul>
@@ -86,7 +102,9 @@
 <li>Respect parameter support: proposing a negative variance is invalid.</li>
 <li>Test the implementation against an analytic distribution and inspect mixing, not merely histogram resemblance.</li>
 </ul>
-<h2 id="section-73">27.6 Gibbs sampling</h2>
+</details></section>
+<section class="method" id="section-73"><p class="worked">Suppose price depends on a neighbourhood effect and a size effect. Draw a new neighbourhood effect given the current size effect, then reverse the roles and repeat.</p>
+          <details><summary>Gibbs sampling</summary>
 <p>Gibbs sampling updates each parameter by conditioning on all others. For a joint posterior p(θ₁, θ₂, ..., θₖ), iterate:</p>
 <ul>
 <li><p>Draw θ₁ ~ p(θ₁ | θ₂, ..., θₖ)</p>
@@ -104,7 +122,9 @@
 <li><p>Verify conditional formulas and compare posterior moments with a small conjugate reference.</p>
 </li>
 </ul>
-<h2 id="section-85">27.7 Hamiltonian Monte Carlo (HMC) and NUTS</h2>
+</details></section>
+<section class="method" id="section-85"><p class="worked">Imagine a long curved valley of plausible weights. Slopes can guide a proposal along it instead of taking tiny random steps. Check whether the path misses narrow regions.</p>
+          <details><summary>Hamiltonian Monte Carlo (HMC) and NUTS</summary>
 <p>Hamiltonian Monte Carlo introduces momentum and follows approximate Hamiltonian dynamics using gradients.</p>
 <ul>
 <li>It treats inference as a physics problem: sample from a potential energy U(θ) = -log p(θ) by simulating Hamiltonian dynamics (parameter position + auxiliary momentum).</li>
@@ -119,7 +139,9 @@
 <li>Noncentered parameterization often improves hierarchical funnel geometry.</li>
 <li>Diagnose scale, priors, parameterization, and numerical stability before simply increasing computation.</li>
 </ul>
-<h2 id="section-101">27.8 Convergence diagnostics</h2>
+</details></section>
+<section class="method" id="section-101"><p class="worked">Start several simulations at widely separated rates. If each stays near its starting point, pooling them gives a misleading impression of thorough exploration.</p>
+          <details><summary>Convergence diagnostics</summary>
 <p>How many iterations until MCMC samples are from the posterior? Diagnostics include:</p>
 <ul>
 <li><strong>Trace plots:</strong> Visual check - stationary after burn-in?</li>
@@ -170,7 +192,9 @@
 <td>Absence of other modeling errors</td>
 </tr>
 </tbody></table>
-<h2 id="section-127">27.9 Variational inference</h2>
+</details></section>
+<section class="method" id="section-127"><p class="worked">Replace a complicated range of plausible prices with a simpler curve that is cheap to fit. Check whether that shortcut loses a second peak or understates uncertainty.</p>
+          <details><summary>Variational inference</summary>
 <p>Instead of sampling, <strong>variational inference</strong> approximates the posterior with a simpler distribution (e.g., Gaussian).</p>
 <ul>
 <li>Optimize the approximation by minimizing KL divergence: KL(q || p) = E_q[log q(θ) - log p(θ | data)].</li>
@@ -184,7 +208,9 @@
 <li>A converged loss shows optimization progress under the chosen family, not posterior accuracy.</li>
 <li>Use VI when computational constraints justify approximation and downstream decisions tolerate validated uncertainty error.</li>
 </ul>
-<h2 id="section-142">27.10 Gaussian processes</h2>
+</details></section>
+<section class="method" id="section-142"><p class="worked">Two nearby homes may have similar prices. Specify how similarity falls with distance. New sale evidence should change nearby estimates more than distant ones under that assumption.</p>
+          <details><summary>Gaussian processes</summary>
 <p>A Gaussian process defines a prior over <em>functions</em>. For regression, the posterior mean and covariance can be computed in closed form from kernel (covariance function) evaluations. <strong>Kernel</strong>: K(x, x&#39;) specifies prior correlation; common choice is RBF (squared exponential).</p>
 <p>A Gaussian process defines a joint Gaussian distribution over function values through a mean function and covariance kernel.</p>
 <ul>
@@ -194,7 +220,9 @@
 <li>Use stable Cholesky solves rather than explicit matrix inversion.</li>
 <li>Uncertainty is conditional on the kernel and noise assumptions; it is not inherently honest under domain shift or misspecification.</li>
 </ul>
-<h2 id="section-154">27.11 Bayesian optimization</h2>
+</details></section>
+<section class="method" id="section-154"><p class="worked">A training run takes a day. Use earlier runs to estimate which setting looks good and where uncertainty is high. Choose the next run by weighing both.</p>
+          <details><summary>Bayesian optimization</summary>
 <p>Use a GP surrogate model + an <strong>acquisition function</strong> (e.g., expected improvement) to find the optimum of an expensive black-box function with few evaluations.</p>
 <p>Loop: (1) fit GP to observed points, (2) compute acquisition function on candidate points, (3) evaluate real function at highest-acquisition point, (4) repeat.</p>
 <p>Bayesian optimization uses a surrogate and an acquisition rule to allocate expensive evaluations.</p>
@@ -205,7 +233,9 @@
 <li>Normalize input ranges and record each evaluation&#39;s seed, budget, and feasibility.</li>
 <li>A method attractive for low-dimensional expensive tuning can be less useful for huge categorical spaces or cheap objectives.</li>
 </ul>
-<h2 id="section-168">27.12 Bayesian neural networks</h2>
+</details></section>
+<section class="method" id="section-168"><p class="worked">Several sets of network weights fit earlier homes. Ask each to quote an unusual house. Large disagreement is a reason to inspect how much the training data tell us about it.</p>
+          <details><summary>Bayesian neural networks</summary>
 <p>Put uncertainty over neural network weights. Two common approaches:</p>
 <ul>
 <li><strong>MC Dropout:</strong> Treat dropout as approximate Bayesian inference; run multiple forward passes with different dropout masks  -&gt;  ensemble-like uncertainty.</li>
@@ -219,7 +249,9 @@
 <li>Distinguish epistemic uncertainty from observation noise only within the modeling assumptions.</li>
 <li>Full Bayesian training can be costly; approximate last-layer inference may offer a more practical uncertainty baseline.</li>
 </ul>
-<h2 id="section-182">27.13 Bayesian hierarchical modelling</h2>
+</details></section>
+<section class="method" id="section-182"><p class="worked">One office has two sales and another has two thousand. Let the small office borrow information from the region while still allowing local prices to differ.</p>
+          <details><summary>Bayesian hierarchical modelling</summary>
 <p>Hierarchical models share statistical strength across groups via a <strong>hyperprior</strong>.</p>
 <ul>
 <li>Example: each group has a success rate θⱼ ~ Beta(α, β), and (α, β) themselves are random (hyperprior).</li>
@@ -234,7 +266,9 @@
 <li>Noncentered parameterizations help when group-level scale is weakly identified.</li>
 <li>Test predictions for new groups separately from familiar groups.</li>
 </ul>
-<h2 id="section-198">27.14 Bayesian A/B testing</h2>
+</details></section>
+<section class="method" id="section-198"><p class="worked">Compare two booking buttons by drawing plausible rates for each. Count how often the new one wins and how often the gain exceeds the smallest improvement worth deploying.</p>
+          <details><summary>Bayesian A/B testing</summary>
 <p>Compare two variants using posterior distributions. Instead of p-values, compute posterior probability that variant B is better: P(θ_B &gt; θ_A | data). Decision-theoretic: if P(θ_B &gt; θ_A) &gt; threshold, deploy variant B.</p>
 <p>Bayesian A/B analysis estimates posterior uncertainty about treatment outcomes and decision quantities such as expected loss.</p>
 <ul>
@@ -245,7 +279,9 @@
 <li>Evaluate long-term guardrails and heterogeneous effects.</li>
 <li>Decision costs and model assumptions determine whether a posterior advantage justifies deployment.</li>
 </ul>
-<h2 id="section-211">27.15 Probabilistic programming (Stan, PyMC, NumPyro) - conceptual</h2>
+</details></section>
+<section class="method" id="section-211"><p class="worked">Write down how a booking rate generates observed bookings. Simulate fake records first. If impossible outcomes appear, fix the model before feeding in real observations.</p>
+          <details><summary>Probabilistic programming (Stan, PyMC, NumPyro) - conceptual</summary>
 <p>Probabilistic programming languages (PPLs) let you write models declaratively and get MCMC/VI inference for free. Example in PyMC:</p>
 <p><strong>What these add:</strong></p>
 <ul>
@@ -263,7 +299,9 @@
 <li>Preserve the model definition, data version, inference configuration, and diagnostic report.</li>
 <li>An engine returning samples is only the start of validation.</li>
 </ul>
-<h2 id="27-16-worked-posterior-prediction-and-decisions">27.16 Worked posterior prediction and decisions</h2>
+</details></section>
+<section class="method" id="27-16-worked-posterior-prediction-and-decisions"><p class="worked">A booking earns $40 and contacting the buyer costs $12. A predicted 50% booking chance means $20 expected gross value. To decide whether to call, also estimate bookings without contact.</p>
+          <details><summary>Worked posterior prediction and decisions</summary>
 <p>A synthetic experiment records 8 successes in 20 independent trials.</p>
 <ul>
 <li>Under a Beta(1,1) prior, the posterior is Beta(9,13), with mean 9/22, about 0.409.</li>
@@ -336,7 +374,9 @@ print(&#39;Synthetic posterior mean:&#39;, round(mean, 3))
 print(&#39;Monte Carlo P(rate &gt; 0.5):&#39;, round(prob_above_half, 3))
 print(&#39;Expected payoff per attempt:&#39;, round(expected_payoff, 3))
 </code></pre>
-<h2 id="27-17-review-and-practice">27.17 Review and practice</h2>
+</details></section>
+<section class="method" id="27-17-review-and-practice"><p class="worked">Repeat the two-rate example after a booking and a miss. Explain why the chance of a high rate and the chance of the next booking are different numbers.</p>
+          <details><summary>Review and practice</summary>
 <h3 id="key-ideas-to-retain">Key ideas to retain</h3>
 <p>Posterior uncertainty is conditional on a likelihood and prior. Posterior predictive distributions also include future observation variation. Conjugate models provide reference calculations. Approximate inference needs numerical diagnostics and predictive checks.</p>
 <h3 id="mental-models">Mental models</h3>
@@ -362,9 +402,9 @@ print(&#39;Expected payoff per attempt:&#39;, round(expected_payoff, 3))
 </ul>
 <h3 id="hints-read-after-attempting">Hints - read after attempting</h3>
 <p>Use exact conjugate algebra as the first reference. Keep Monte Carlo error separate from posterior spread. Vary the prior and likelihood assumptions before declaring a robust decision.</p>
+</details></section>
 
-      <section class="exercise"><h2>Try it yourself</h2><p>A second independent buyer does not book. What happens to the odds?</p>
-    <details><summary>Check your answer</summary><p>A miss has likelihood 0.4 under the high rate and 0.8 under the low rate. Multiply three to one by one half. The odds become three to two, or 60% probability on the higher rate.</p></details></section>
+
       <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="07-recommendations-and-decisions.html"><span class="k">Previous</span><span class="t">Did the recommendation help?</span></a><a class="pn next" rel="next" href="practice/f9-causal-inference.html"><span class="k">Next</span><span class="t">Did the attic renovation pay for itself?</span></a></nav>
     </article></main>

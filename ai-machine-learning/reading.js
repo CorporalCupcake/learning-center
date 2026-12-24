@@ -18,7 +18,7 @@ if (lessonButton) {
   paintProgress();
 
   // Save a stable section anchor instead of a pixel position on long chapters.
-  const headings = [...document.querySelectorAll('article > h2[id]')];
+  const headings = [...document.querySelectorAll('article > h2[id], article > .method[id]')];
   if (headings.length > 4) {
     let scheduled = false;
     let current = '';
@@ -42,6 +42,18 @@ if (lessonButton) {
     window.addEventListener('pageshow', rememberSection);
   }
 }
+
+// A search result or saved place should open the relevant notes, even on a fresh load.
+function revealTopic() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target) return;
+  const notes = target.matches('.method') ? target.querySelector('details') : target.closest('details');
+  if (notes) notes.open = true;
+  const outer = target.closest('.application');
+  if (outer?.tagName === 'DETAILS') outer.open = true;
+}
+revealTopic();
+window.addEventListener('hashchange', revealTopic);
 
 // Recompute the worked examples from a single changed assumption.
 const experiments = {

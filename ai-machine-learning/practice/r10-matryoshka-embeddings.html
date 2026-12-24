@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Matryoshka and Multi-Vector Embeddings</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How can a quick search lose the only useful clause? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
@@ -23,53 +25,57 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-7">Unit 7 · Language, search and assistants</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 87 of 250</div>
-      <h1>How can a quick search lose the only useful clause?</h1>
-      <div class="prose"><p>Search a million passages using a short summary of each. Recheck only the closest hundred with richer representations. What failure is irreversible?</p><p>Suppose the only passage mentioning the dog exception ranks 101st in the quick search. A second pass restricted to the first hundred will never see it. Try a longer initial representation or keep 200 candidates. Count how many known relevant passages survive and time the added comparisons.</p><p>Matryoshka embeddings are trained so shorter prefixes of one numerical vector remain useful. Cutting an arbitrary vector in half offers no such assurance. Multi-vector retrieval instead keeps several representations per passage so a particular phrase can match strongly even when the whole document is about something else. Compare recall, memory and delay together.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Smaller lists, or more of them</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 90 of 194</p><h1>How can a quick search lose the only useful clause?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">Which stage should you change first?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>Search a million passages using a short summary of each. Recheck only the closest hundred with richer representations. What failure is irreversible?</p>
+<p>Suppose the only passage mentioning the dog exception ranks 101st in the quick search. A second pass restricted to the first hundred will never see it. Try a longer initial representation or keep 200 candidates. Count how many known relevant passages survive and time the added comparisons.</p>
+<h2 id="reason">Which stage should you change first?</h2>
+<p>Follow the correct passage through both lists. If it appears at rank 101, the first cutoff removed it. If it enters the second list at rank 80 and finishes at 60, the final scoring also needs attention.</p>
+<p>Matryoshka embeddings are trained so shorter prefixes of one numerical vector remain useful. Cutting an arbitrary vector in half offers no such assurance. Multi-vector retrieval instead keeps several representations per passage so a particular phrase can match strongly even when the whole document is about something else. Compare recall, memory and delay together.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>Does admitting 200 passages guarantee the exception appears in the final five?</p>
+<details><summary>Check your reasoning</summary><p>It gives passage 101 a chance. Measure whether the second scorer actually puts it in the five shown to the reader and how much longer the search takes.</p></details></section>
+<details class="application" id="calculation"><summary>Matryoshka and Multi-Vector Embeddings · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Smaller lists, or more of them</h3>
+      <div class="notes">
         <p>A search over 50 million bank document chunks, such as policies, contracts and scanned forms.</p>
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>Start simple: one list per chunk</h2></div>
-      <div class="prose">
-        <p class="lead">Embed every chunk and the question, then return the closest chunks. Two things hurt at scale.</p>
+    <section class="calculation" id="step1">
+      <h3>Start simple: one list per chunk</h3>
+      <div class="notes">
+        <p class="explain">Embed every chunk and the question, then return the closest chunks. Two things hurt at scale.</p>
         <ul>
           <li><b>Size:</b> at 1,024 numbers of 4 bytes each, 50 million chunks need <b>about 205 GB</b> of fast memory.</li>
           <li><b>Lost detail:</b> one list per page is an average, so a question about one stamp or amount is diluted.</li>
           <li><b>Fixes:</b> Steps 2 to 3 fix size. Steps 4 to 5 fix detail.</li>
         </ul>
       </div>
-      <div class="prose">
-        <div class="callout key">An <b>embedding</b> is a list of numbers that stands for a piece of text so that similar texts get similar lists. <b>Matryoshka</b> embeddings can be cut short without breaking, and <b>multi-vector</b> embeddings use one list per word or patch instead of one per document.</div>
+      <div class="notes">
+        <div class="callout">An <b>embedding</b> is a list of numbers that stands for a piece of text so that similar texts get similar lists. <b>Matryoshka</b> embeddings can be cut short without breaking, and <b>multi-vector</b> embeddings use one list per word or patch instead of one per document.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>The fix for size: make the list cuttable. That is Matryoshka</h2></div>
-      <div class="prose">
-        <p class="lead">Train the embedding so that the first numbers carry the big picture. That is Matryoshka.</p>
+    <section class="calculation" id="step2">
+      <h3>The fix for size: make the list cuttable. That is Matryoshka</h3>
+      <div class="notes">
+        <p class="explain">Train the embedding so that the first numbers carry the big picture. That is Matryoshka.</p>
         <p><b>Why:</b> keeping only the first 256 numbers fails with an ordinary embedding. Its information is smeared across all the numbers, so a prefix is an arbitrary slice.</p>
         <ul>
           <li><b>Matryoshka</b> (after Russian nesting dolls): coarse facts land first.</li>
@@ -92,7 +98,7 @@
           <text class="mut" x="40" y="176">Each prefix is trained to work alone, so you stop at the size you can afford.</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>Cut to 256 numbers:</b> 51 GB, 4 times smaller.</li>
           <li><b>Also use 8 bits per number, not 32:</b> 12.8 GB, 16 times smaller.</li>
@@ -102,10 +108,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>Use the cut: a short pass, then a careful pass</h2></div>
-      <div class="prose">
-        <p class="lead">Search everything with the short prefix, then re-score a shortlist with the full list.</p>
+    <section class="calculation" id="step3">
+      <h3>Use the cut: a short pass, then a careful pass</h3>
+      <div class="notes">
+        <p class="explain">Search everything with the short prefix, then re-score a shortlist with the full list.</p>
         <ol>
           <li><b>Skim:</b> search all 50 million chunks with the 64-number prefix (12.8 GB), and keep a shortlist.</li>
           <li><b>Read:</b> re-score only the shortlist with the full 1,024 numbers, like reading a few articles after skimming headlines.</li>
@@ -114,10 +120,10 @@
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>The problem: lost detail. Keep one list per piece</h2></div>
-      <div class="prose">
-        <p class="lead">Keep one vector per word or patch, so nothing is averaged away.</p>
+    <section class="calculation" id="step4">
+      <h3>The problem: lost detail. Keep one list per piece</h3>
+      <div class="notes">
+        <p class="explain">Keep one vector per word or patch, so nothing is averaged away.</p>
         <p><b>Why:</b> cutting does not restore detail. One list still blends the whole page, so "amount, stamp, date" on a scanned form is diluted.</p>
         <ul>
           <li><b>Multi-vector search:</b> a vector per word (or image patch).</li>
@@ -141,7 +147,7 @@
           <text class="mut" x="190" y="212">Add the three best scores: 0.9 + 0.8 + 0.7 = 2.4 is the document's score</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>Example:</b> "amount" matches one corner and "stamp" another, neither diluted.</li>
           <li><b>Reading it:</b> high MaxSim means the query is covered, not that the page is mainly about it.</li>
@@ -151,10 +157,10 @@
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>Put them together, and add pictures</h2></div>
-      <div class="prose">
-        <p class="lead">Combine Steps 3 and 4: a cheap prefix pass, then MaxSim on the shortlist.</p>
+    <section class="calculation" id="step5">
+      <h3>Put them together, and add pictures</h3>
+      <div class="notes">
+        <p class="explain">Combine Steps 3 and 4: a cheap prefix pass, then MaxSim on the shortlist.</p>
         <p><b>Why:</b> the heavy comparison runs on a few hundred pages, not millions.</p>
         <p><b>Pictures too:</b></p>
         <ul>
@@ -165,15 +171,15 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole build in four lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole build in four lines</h3>
       <ol class="chain">
         <li>One list per chunk is simple, but 205 GB and blurs detail.</li>
         <li>Train every prefix to work alone (Matryoshka) to cut 4x or 16x.</li>
         <li>Skim with a short prefix, then re-score a generous shortlist.</li>
         <li>For detail, keep a vector per piece and add best matches (MaxSim).</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="when">When to use it</h3>
         <ul>
           <li><b>Matryoshka</b> when memory and speed matter. Test it: if quality at 256 is close to 1,024 the cut was nearly free; a big gap means the model was not trained for it.</li>
@@ -182,16 +188,12 @@
           <li><b>Keyword search</b> for exact codes and names, often combined with the above. Dense vectors match paraphrases ("cancel my card", "terminate a plastic") but not exact words.</li>
           <li><b>One full vector</b> is enough for small collections and simple questions.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>Cutting</b> makes searching tens of millions of policy chunks affordable.</li>
-          <li><b>MaxSim</b> finds the one clause, amount or stamp in long scanned trade documents.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Chopping a model that was not trained for it</div><p>Its information is spread over all the numbers (Step 2), so a prefix is an arbitrary slice.</p></li>
         <li><div class="t">Forgetting to re-normalise</div><p>Different cuts are shorter than 1 by different amounts, so their scores cannot be compared.</p></li>
@@ -199,16 +201,12 @@
         <li><div class="t">Ignoring multi-vector storage</div><p>Per-piece vectors cost about 125 times as much storage (Step 4), so plan for it and re-score a shortlist rather than scan everything.</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/a6-agentic-rag.html"><span class="k">Previous</span><span class="t">When should the assistant follow another document link?</span></a><a class="pn next" rel="next" href="../reference-14.html"><span class="k">Next</span><span class="t">Why did the right quote produce the wrong answer?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/a6-agentic-rag.html"><span class="k">Previous</span><span class="t">When should the assistant follow another document link?</span></a><a class="pn next" rel="next" href="../reference-14.html"><span class="k">Next</span><span class="t">Why did the right quote produce the wrong answer?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

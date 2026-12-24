@@ -20,11 +20,18 @@
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 148 of 250</p><h1>Where did the missing second go?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-14">19.1 Trace the request lifecycle</a></li><li><a href="#section-63">19.2 Transactions, isolation, and idempotency</a></li><li><a href="#section-124">19.3 Architecture and asynchronous work</a></li><li><a href="#section-161">19.4 Bounded concurrency, deadlines, and cancellation</a></li><li><a href="#section-227">19.5 Resilience, caching, and load distribution</a></li><li><a href="#section-269">19.6 Observation, SLOs, and capacity economics</a></li><li><a href="#worked-database-race-one-approval-two-workers">Worked database race: one approval, two workers</a></li><li><a href="#trace-one-requests-deadline-and-resources">Trace one request&#39;s deadline and resources</a></li><li><a href="#overload-and-retry-amplification-scenario">Overload and retry amplification scenario</a></li><li><a href="#observability-and-release-interpretation">Observability and release interpretation</a></li><li><a href="#a-capacity-estimate-with-its-assumptions-exposed">A capacity estimate with its assumptions exposed</a></li><li><a href="#distinguish-the-protection-mechanisms">Distinguish the protection mechanisms</a></li><li><a href="#19-7-review-and-practice">19.7 Review and practice</a></li></ul></nav></aside>
+    <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 151 of 194</p><h1>Where did the missing second go?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Where would you look first?</a></li><li><a href="#change">What changes during the lunch rush?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">System Design for AI Services</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>A price request takes 1.2 seconds. Model scoring takes only 0.2. The request waits 0.7 for a worker and 0.3 for property data. A faster model can only remove part of the delay.</p><p>Give the request one identifier and time each stage. The resulting trace shows where the wait occurred. Check a slow request individually before adding up averages from different customers.</p>
-       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
+      <p>A price request takes 1.2 seconds. Model scoring takes only 0.2. The request waits 0.7 for a worker and 0.3 for property data. A faster model can only remove part of the delay.</p>
+        <h2 id="why">Where would you look first?</h2><p>Remove half of the scoring time and you save a tenth of a second. Remove half of the queue and you save 0.35 seconds. Compare when each request arrived with when a worker began processing it.</p>
+        <p>Give the request one identifier and time each stage. The resulting trace shows where the wait occurred. Check a slow request individually before adding up averages from different customers.</p>
+        <h2 id="change">What changes during the lunch rush?</h2><p>If the worker remains equally fast but requests arrive together, the wait can grow sharply. Group requests by arrival time and compare queue time and scoring time separately.</p>
+        <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>Two independent lookups each take 0.3 seconds. Must they add 0.6 seconds to the request?</p>
+    <details><summary>Check your answer</summary><p>Only if they run sequentially. If they start together and both results are needed, the slower one determines when work can continue, plus coordination overhead.</p></details></section></div>
+        <h2 id="methods">System Design for AI Services</h2>
+        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
 <p>Trace a request across identity, application code, persistence, queues, model inference, and observation; design bounded failure behavior.</p>
 <ul>
 <li></li>
@@ -35,7 +42,8 @@
 <li>This chapter adds HTTP lifecycle, authorization, transactions, isolation, cancellation, and deadlines because later deployment choices depend on them.</li>
 </ul>
 </details>
-       <h2 id="section-14">19.1 Trace the request lifecycle</h2>
+        <section class="method" id="section-14"><p class="worked">Follow one quote from the browser to the queue, property records, model and response. Mark when each stage starts and ends so two overlapping waits are counted correctly.</p>
+          <details><summary>Trace the request lifecycle</summary>
 <ul>
 <li>An interactive document question travels from a client through network routing, TLS termination, a reverse proxy or load balancer, application middleware, route matching, identity resolution, input validation, service logic, repositories or external clients, response validation, serialization, and back to the client.</li>
 <li>Frameworks package some of these steps together.</li>
@@ -91,7 +99,9 @@
 <li>Use an async implementation or isolate blocking work in a bounded executor.</li>
 <li>CPU-heavy parsing may require a separate process or worker depending on the workload.</li>
 </ul>
-<h2 id="section-63">19.2 Transactions, isolation, and idempotency</h2>
+</details></section>
+<section class="method" id="section-63"><p class="worked">Two buyers request the last viewing slot together. Each can see it free before either writes. Make the check and reservation one protected change so only one succeeds.</p>
+          <details><summary>Transactions, isolation, and idempotency</summary>
 <p>A database transaction groups operations that should commit or abort together.</p>
 <ul>
 <li>Atomicity protects against partial local commits; isolation determines how concurrent transactions observe one another; durability concerns committed data surviving supported failures.</li>
@@ -149,7 +159,9 @@ COMMIT;
 <li>Eventual convergence without conflicts or retained history assumptions is also not automatic.</li>
 <li>Record the exact version of evidence and model used even when replicas run different deployment versions during a canary.</li>
 </ul>
-<h2 id="section-124">19.3 Architecture and asynchronous work</h2>
+</details></section>
+<section class="method" id="section-124"><p class="worked">Show the quote immediately and prepare a downloadable report later. Return a way to check progress so the buyer can distinguish unfinished work from a lost request.</p>
+          <details><summary>Architecture and asynchronous work</summary>
 <p>A modular monolith separates business modules within one deployment.</p>
 <ul>
 <li>Microservices separate deployable services and network boundaries.</li>
@@ -185,7 +197,9 @@ COMMIT;
 <li>Name which kind you mean in architecture reviews.</li>
 <li>Queueing can support any of these patterns; it is not itself a model inference algorithm.</li>
 </ul>
-<h2 id="section-161">19.4 Bounded concurrency, deadlines, and cancellation</h2>
+</details></section>
+<section class="method" id="section-161"><p class="worked">A search result expires when the next letter arrives. Limit simultaneous searches and cancel obsolete ones so stale work cannot crowd out the current query.</p>
+          <details><summary>Bounded concurrency, deadlines, and cancellation</summary>
 <p>Concurrency allows independent work to overlap.</p>
 <ul>
 <li>Parallelism executes work simultaneously on separate compute resources.</li>
@@ -248,7 +262,9 @@ async def run_batch(items, operation, *, workers=4, queue_size=8):
 <li>For writes, reconcile outcome; for paid inference, attempt cancellation but account for consumption already incurred.</li>
 <li>Timeouts are an uncertainty boundary, not proof that nothing happened.</li>
 </ul>
-<h2 id="section-227">19.5 Resilience, caching, and load distribution</h2>
+</details></section>
+<section class="method" id="section-227"><p class="worked">Everyone opens Oak at noon. Reuse the same current public listing data across requests, but refresh it when the price changes. Measure how many requests still reach the source.</p>
+          <details><summary>Resilience, caching, and load distribution</summary>
 <p>Retries should target classified transient failures within a budget, with exponential backoff and jitter.</p>
 <ul>
 <li>Rate-limit responses may provide server guidance, but retry timing still must respect the caller&#39;s deadline.</li>
@@ -289,7 +305,9 @@ async def run_batch(items, operation, *, workers=4, queue_size=8):
 <li>Write-through and write-back have their own ordering and failure semantics; they do not provide automatic atomicity with a separate database.</li>
 <li>Measure hit benefit against invalidation complexity and security constraints.</li>
 </ul>
-<h2 id="section-269">19.6 Observation, SLOs, and capacity economics</h2>
+</details></section>
+<section class="method" id="section-269"><p class="worked">A target allows one slow response in a hundred. Count slow replies during the busiest hour as well as the full day before deciding how many workers to run.</p>
+          <details><summary>Observation, SLOs, and capacity economics</summary>
 <p>Structured logs record discrete events with fields such as request ID, stage, model version, status, and duration.</p>
 <ul>
 <li>Metrics aggregate behavior: admitted requests, error counts, queue depth, latency histograms, and tokens.</li>
@@ -484,7 +502,9 @@ async def run_batch(items, operation, *, workers=4, queue_size=8):
 <td>Authorization or factual correctness</td>
 </tr>
 </tbody></table>
-<h2 id="19-7-review-and-practice">19.7 Review and practice</h2>
+</details></section>
+<section class="method" id="19-7-review-and-practice"><p class="worked">Take a slow quote and repeat it with a warm cache, an empty cache and a busy queue. Compare which part of the timeline changes.</p>
+          <details><summary>Review and practice</summary>
 <p><strong>Key ideas to retain.</strong></p>
 <ul>
 <li>Distributed work has uncertain outcomes.</li>
@@ -527,9 +547,9 @@ async def run_batch(items, operation, *, workers=4, queue_size=8):
 <li>Model latency alone excludes queue residence.</li>
 <li>Verify cleanup with a fake client that records open resources.</li>
 </ul>
+</details></section>
 
-      <section class="exercise"><h2>Try it yourself</h2><p>Two independent lookups each take 0.3 seconds. Must they add 0.6 seconds to the request?</p>
-    <details><summary>Check your answer</summary><p>Only if they run sequentially. If they start together and both results are needed, the slower one determines when work can continue, plus coordination overhead.</p></details></section>
+
       <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/p5-designing-batch-propensity-and-campaign.html"><span class="k">Previous</span><span class="t">Can a failed batch restart safely?</span></a><a class="pn next" rel="next" href="practice/p4-cloud-building-blocks-compute-storage.html"><span class="k">Next</span><span class="t">Why is the accelerator waiting?</span></a></nav>
     </article></main>

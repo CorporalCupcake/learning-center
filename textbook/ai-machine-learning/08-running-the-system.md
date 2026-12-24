@@ -8,7 +8,7 @@ The first message says “Oak, revision 7”. The second says exactly the same t
 
 ## Which size belonged in the morning report?
 
-The attic existed at nine. The correction arrived at 9:15. At 9:00 the system could use only 1,500 square feet. At 9:15 it could use 1,800. Save both the time a fact became true and the time the bank or agency learned it. Use the second to replay what agents knew. Save the revision and update the current pointer together so both succeed or fail. That’s a **transaction**.
+The attic existed at nine. The correction arrived at 9:15. At 9:00 the system could use only 1,500 square feet. At 9:15 it could use 1,800. Save both the time a fact became true and the time the agency learned it. Use the second to replay what agents knew. Save the revision and update the current pointer together so both succeed or fail. That’s a **transaction**.
 
 ## Why are agents still waiting?
 

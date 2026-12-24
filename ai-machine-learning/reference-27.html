@@ -20,11 +20,18 @@
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 161 of 250</p><h1>Will a smaller model make the queue shorter?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-17">22.1 Quantization: storage, arithmetic, and calibration</a></li><li><a href="#section-61">22.2 Pruning and usable sparsity</a></li><li><a href="#section-82">22.3 Distillation, low-rank factors, and sharing</a></li><li><a href="#match-compression-to-the-resource-constraint">Match compression to the resource constraint</a></li><li><a href="#section-131">22.4 Conditional compute, architecture search, and edge deployment</a></li><li><a href="#section-167">22.5 Measure the Pareto frontier and integrate the system</a></li><li><a href="#worked-compression-decision-three-candidates">Worked compression decision: three candidates</a></li><li><a href="#quantization-outliers-and-calibration-failure">Quantization outliers and calibration failure</a></li><li><a href="#low-rank-and-early-exit-debugging">Low-rank and early-exit debugging</a></li><li><a href="#review-a-misleading-benchmark">Review a misleading benchmark</a></li><li><a href="#compression-release-checklist-with-reasons">Compression release checklist with reasons</a></li><li><a href="#22-6-review-and-practice">22.6 Review and practice</a></li></ul></nav></aside>
+    <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 164 of 194</p><h1>Will a smaller model make the queue shorter?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Why can’t we halve the whole wait?</a></li><li><a href="#change">What if fetching falls to five milliseconds?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Model Efficiency and Compression</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>A request spends 80 milliseconds waiting for records and 20 computing a score. Halving compute time saves 10 milliseconds. The request still takes 90 milliseconds.</p><p>Measure the whole path. Reducing the precision of stored numbers can reduce memory use and speed up supported operations. That is quantisation. Whether the saving matters depends on the bottleneck.</p>
-       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
+      <p>A request spends 80 milliseconds waiting for records and 20 computing a score. Halving compute time saves 10 milliseconds. The request still takes 90 milliseconds.</p>
+        <h2 id="why">Why can’t we halve the whole wait?</h2><p>Draw a line with eighty marks for fetching and twenty for scoring. Cross out ten scoring marks. You still have all eighty fetching marks. The proportion spent fetching has actually increased.</p>
+        <p>Measure the whole path. Reducing the precision of stored numbers can reduce memory use and speed up supported operations. That is quantisation. Whether the saving matters depends on the bottleneck.</p>
+        <h2 id="change">What if fetching falls to five milliseconds?</h2><p>The same scoring change now takes the total from 25 to 15 milliseconds. A saving of ten milliseconds has grown from 10% of the original delay to 40%. Recheck accuracy after changing number precision.</p>
+        <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>If scoring took no time at all, what is the best speedup in this sequential example?</p>
+    <details><summary>Check your answer</summary><p>100 divided by 80 is 1.25 times. Queues and overlapping work change this model, so measure under realistic load before promising a result.</p></details></section></div>
+        <h2 id="methods">Model Efficiency and Compression</h2>
+        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
 <p>Compare compression candidates using measured quality, latency, memory, and cost on target hardware.</p>
 <p><strong>Prerequisites.</strong></p>
 <p>Neural objectives, optimization, tensor shapes, model serving, and GPU memory behavior.</p>
@@ -35,7 +42,8 @@
 <li>Compression must be evaluated at the appropriate boundary, with no assumption that a synthetic demonstration proves a deployment benefit.</li>
 </ul>
 </details>
-       <h2 id="section-17">22.1 Quantization: storage, arithmetic, and calibration</h2>
+        <section class="method" id="section-17"><p class="worked">Round 0.436 and 0.444 to two decimals. Both become 0.44. Smaller representations can save memory while erasing a distinction that mattered near the decision cutoff.</p>
+          <details><summary>Quantization: storage, arithmetic, and calibration</summary>
 <p>Quantization represents numbers with a restricted set of values.</p>
 <ul>
 <li>For affine integer quantization, an approximate reconstruction is x_hat=s*(q-z), where s is a scale and z a zero point.</li>
@@ -76,7 +84,9 @@ assert np.max(np.abs(restored - weights)) &lt;= scale / 2 + 1e-6
 <li>A long-context workload dominated by KV storage may benefit little from further weight compression.</li>
 <li>Evaluate rare classifications, abstention, structured outputs, and multilingual behavior rather than only overall accuracy.</li>
 </ul>
-<h2 id="section-61">22.2 Pruning and usable sparsity</h2>
+</details></section>
+<section class="method" id="section-61"><p class="worked">Set half the weights to zero. A processor still multiplying by those zeroes may save no time. Benchmark a layout and operation that can actually skip the work.</p>
+          <details><summary>Pruning and usable sparsity</summary>
 <p>Unstructured pruning removes individual weights, often according to magnitude or estimated importance.</p>
 <ul>
 <li>Structured pruning removes whole channels, heads, blocks, or neurons.</li>
@@ -96,7 +106,9 @@ assert np.max(np.abs(restored - weights)) &lt;= scale / 2 + 1e-6
 <li>Track actual serialized size, peak resident memory, operations executed by the runtime, and task quality.</li>
 <li>A pruning mask itself adds state; exporting masks without compacting the model can increase rather than reduce artifact size.</li>
 </ul>
-<h2 id="section-82">22.3 Distillation, low-rank factors, and sharing</h2>
+</details></section>
+<section class="method" id="section-82"><p class="worked">A large model gives a home 60% apartment, 35% townhouse and 5% villa. A smaller model can learn from all three numbers, including the close second choice.</p>
+          <details><summary>Distillation, low-rank factors, and sharing</summary>
 <p>Knowledge distillation trains a student to reproduce teacher behavior.</p>
 <ul>
 <li>For classification, soften teacher and student logits with temperature T and minimize a divergence between their probability distributions, often combined with supervised cross-entropy.</li>
@@ -179,7 +191,9 @@ assert np.max(np.abs(restored - weights)) &lt;= scale / 2 + 1e-6
 </tr>
 </tbody></table>
 <p>Nominal compression and measured serving benefit are separate results. Preserve both in the release record.</p>
-<h2 id="section-131">22.4 Conditional compute, architecture search, and edge deployment</h2>
+</details></section>
+<section class="method" id="section-131"><p class="worked">Let a small model answer straightforward requests and send uncertain ones to a larger model. Check how often confidently wrong replies escape the second check.</p>
+          <details><summary>Conditional compute, architecture search, and edge deployment</summary>
 <p>Early-exit networks place prediction heads at intermediate layers.</p>
 <ul>
 <li>At inference, the system can stop when an earlier head meets an acceptance criterion; otherwise it continues.</li>
@@ -214,7 +228,9 @@ assert np.max(np.abs(restored - weights)) &lt;= scale / 2 + 1e-6
 <li>Server-generated models sent to devices must have a lifecycle for signing, rollback, and compatibility.</li>
 <li>Avoid assuming every on-device model requires quantization or every on-device task has a universal millisecond target.</li>
 </ul>
-<h2 id="section-167">22.5 Measure the Pareto frontier and integrate the system</h2>
+</details></section>
+<section class="method" id="section-167"><p class="worked">One version costs less and runs faster at the same accuracy. Another improves accuracy but doubles waiting time. Drop options worse on every measure before deciding which trade-off matters.</p>
+          <details><summary>Measure the Pareto frontier and integrate the system</summary>
 <p>An accuracy-latency-cost curve compares candidates under the same protocol.</p>
 <ul>
 <li>A candidate is Pareto-dominated if another is no worse on every relevant objective and better on at least one.</li>
@@ -335,7 +351,9 @@ assert np.max(np.abs(restored - weights)) &lt;= scale / 2 + 1e-6
 <li>A security-critical or policy-critical classifier may need an expiry/fallback contract.</li>
 <li>The release is complete when the system can detect unacceptable behavior and recover within its promised limits, not merely when a smaller file exists.</li>
 </ul>
-<h2 id="22-6-review-and-practice">22.6 Review and practice</h2>
+</details></section>
+<section class="method" id="22-6-review-and-practice"><p class="worked">Time one complete quote before and after compression. Check the worst pricing changes as well as average speed and storage saved.</p>
+          <details><summary>Review and practice</summary>
 <p><strong>Key ideas to retain.</strong></p>
 <ul>
 <li>Quantization changes representation; pruning changes connectivity; distillation changes the trained model; factorization changes matrix structure.</li>
@@ -369,9 +387,9 @@ assert np.max(np.abs(restored - weights)) &lt;= scale / 2 + 1e-6
 <li>Validate actual runtime operator support.</li>
 <li>Compare identical workloads and use paired quality cases.</li>
 </ul>
+</details></section>
 
-      <section class="exercise"><h2>Try it yourself</h2><p>If scoring took no time at all, what is the best speedup in this sequential example?</p>
-    <details><summary>Check your answer</summary><p>100 divided by 80 is 1.25 times. Queues and overlapping work change this model, so measure under realistic load before promising a result.</p></details></section>
+
       <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/a5-why-inference-got-cheap-moe.html"><span class="k">Previous</span><span class="t">Why have one model check another model’s draft?</span></a><a class="pn next" rel="next" href="replay.html"><span class="k">Next</span><span class="t">Why did yesterday’s model quote a different price today?</span></a></nav>
     </article></main>

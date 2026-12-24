@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Agentic RAG and GraphRAG</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When should the assistant follow another document link? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -26,30 +28,34 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-7">Unit 7 · Language, search and assistants</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 86 of 250</div>
-      <h1>When should the assistant follow another document link?</h1>
-      <div class="prose"><p>Oak’s lease delegates pet rules to the building association. Its policy points to an amendment. Which document answers the question?</p><p>Start with the signed lease. Find the named association and policy, then check which amendment was effective on the requested date. An amendment taking effect next month cannot settle today’s question. Keep the original clause alongside the amendment so you can see precisely what it changes.</p><p>A graph can store documents as nodes and relationships such as “amends” as links. Graph retrieval follows those links. In agentic retrieval, a model chooses the next lookup from the evidence so far. Limit the steps and track visited documents. If the chain loops or a required page is missing, report the gap.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Search in a loop, or search a map</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 89 of 194</p><h1>When should the assistant follow another document link?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">What makes the second lookup worthwhile?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>Oak’s lease delegates pet rules to the building association. Its policy points to an amendment. Which document answers the question?</p>
+<p>Start with the signed lease. Find the named association and policy, then check which amendment was effective on the requested date. An amendment taking effect next month cannot settle today’s question. Keep the original clause alongside the amendment so you can see precisely what it changes.</p>
+<h2 id="reason">What makes the second lookup worthwhile?</h2>
+<p>The original clause explicitly delegates a question. Record that link, fetch the named policy, then check whether the amendment changes the relevant paragraph for the requested date. Stop when you have an applicable rule and its conditions.</p>
+<p>A graph can store documents as nodes and relationships such as “amends” as links. Graph retrieval follows those links. In agentic retrieval, a model chooses the next lookup from the evidence so far. Limit the steps and track visited documents. If the chain loops or a required page is missing, report the gap.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>The amendment points back to the same policy. Should the assistant keep searching?</p>
+<details><summary>Check your reasoning</summary><p>Remember visited versions and cap the number of lookups. If the evidence remains circular or inconsistent, explain the uncertainty.</p></details></section>
+<details class="application" id="calculation"><summary>Agentic RAG and GraphRAG · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Search in a loop, or search a map</h3>
+      <div class="notes">
         <ul>
           <li><b>Our case:</b> Al-Noor Group has just defaulted.</li>
           <li><b>The question:</b> a manager asks <em>"Which of our clients buy from a supplier owned by Al-Noor Group?"</em> Two documents hold the answer.</li>
@@ -62,25 +68,25 @@
       </table></div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>The simplest version: one search</h2></div>
-      <div class="prose">
-        <p class="lead">Basic RAG (retrieval-augmented generation) does one search and answers from the top few passages.</p>
+    <section class="calculation" id="step1">
+      <h3>The simplest version: one search</h3>
+      <div class="notes">
+        <p class="explain">Basic RAG (retrieval-augmented generation) does one search and answers from the top few passages.</p>
         <ul>
           <li><b>Works for:</b> "what does our policy say about X?".</li>
           <li><b>Fails here:</b> search ranks passages by how well they match the question's words. Neither document contains both "Al-Noor" and a client name, so the top hits are probably news about the default.</li>
           <li><b>The cause:</b> the second lookup (the suppliers' customers) depends on the first (who Al-Noor owns), which one search cannot know in advance.</li>
         </ul>
       </div>
-      <div class="prose">
-        <div class="callout key"><b>Agentic RAG</b> lets the model search again and again until it has enough to answer. <b>GraphRAG</b> searches a map of how things are linked, instead of only a pile of passages.</div>
+      <div class="notes">
+        <div class="callout"><b>Agentic RAG</b> lets the model search again and again until it has enough to answer. <b>GraphRAG</b> searches a map of how things are linked, instead of only a pile of passages.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>The fix: search again. That is agentic RAG</h2></div>
-      <div class="prose">
-        <p class="lead">Search, check, then search again with a new query. That is agentic RAG.</p>
+    <section class="calculation" id="step2">
+      <h3>The fix: search again. That is agentic RAG</h3>
+      <div class="notes">
+        <p class="explain">Search, check, then search again with a new query. That is agentic RAG.</p>
         <ol>
           <li>Search "who does Al-Noor Group own?" and read the result: Delta Steel and Gulf Pipes.</li>
           <li>Ask "enough yet?" No, we do not know their customers. Write a new query from what was just learned: "who do Delta Steel and Gulf Pipes supply?" The result: Riyadh Builders and Najd Contracting.</li>
@@ -103,7 +109,7 @@
           <text class="bad-t" x="236" y="182">no: write a new query and search again</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>The model decides</b> what to search next, which source to use (a policy index, a database, the web) and when to stop.</li>
           <li><b>The cost:</b> several searches with variable delay, where basic RAG is one fixed, cheap search.</li>
@@ -111,10 +117,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>The new problem: when to stop</h2></div>
-      <div class="prose">
-        <p class="lead">Asked "do you have enough?", a model tends to say yes.</p>
+    <section class="calculation" id="step3">
+      <h3>The new problem: when to stop</h3>
+      <div class="notes">
+        <p class="explain">Asked "do you have enough?", a model tends to say yes.</p>
         <ul>
           <li><b>Example:</b> after search 1 it could answer "Delta Steel and Gulf Pipes", which is half the evidence stated with full confidence.</li>
           <li><b>Variants</b> such as Self-RAG and Corrective RAG differ mainly in how this is judged.</li>
@@ -127,10 +133,10 @@
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>A different fix: search a map. That is GraphRAG</h2></div>
-      <div class="prose">
-        <p class="lead">Our question is really about links: "owns", then "supplies". GraphRAG walks along them.</p>
+    <section class="calculation" id="step4">
+      <h3>A different fix: search a map. That is GraphRAG</h3>
+      <div class="notes">
+        <p class="explain">Our question is really about links: "owns", then "supplies". GraphRAG walks along them.</p>
         <p>It stores entities (companies, people, accounts) and labelled links:</p>
         <ol>
           <li>Find the starting node by ordinary search: "Al-Noor Group".</li>
@@ -156,7 +162,7 @@
           <text class="acc-t" x="310" y="192" text-anchor="middle">Both clients are two hops from the group</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <p>Two hops reach both clients with no query writing, and the path is the explanation. The settings matter:</p>
         <ul>
           <li><b>Hops too few:</b> with 1 hop you find Delta Steel and Gulf Pipes but never the clients.</li>
@@ -171,48 +177,40 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole build in four lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole build in four lines</h3>
       <ol class="chain">
         <li>One search cannot answer a question whose second lookup depends on the first.</li>
         <li>Agentic RAG searches in a loop, writing each query from the last result.</li>
         <li>A step budget and a checker stop it quitting early or never.</li>
         <li>GraphRAG instead walks stored links, hop by hop.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="when">When to use it</h3>
         <ul>
           <li><b>Basic RAG first,</b> with good chunking and hybrid search. Add a loop or graph only for questions that measurably fail without it: each adds cost and testing.</li>
           <li><b>Agentic RAG</b> when one fact leads to the next. Weak on predictable cost.</li>
           <li><b>GraphRAG</b> for ownership, supply and guarantee chains, because the answer is the links. Weak where links are missing or stale.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>Permission checks</b> must run inside the search, using the asker's identity, because a model told "do not reveal restricted files" can be talked out of it.</li>
-          <li><b>A loop makes this matter more:</b> more searches to check.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Letting the model judge its own sufficiency</div><p>It tends to say "enough" after a partial result (Step 3) and answers confidently from half the evidence.</p></li>
         <li><div class="t">Building a graph for simple questions</div><p>If the answer sits in one passage, there is no chain to walk, so a graph adds cost and nothing else.</p></li>
         <li><div class="t">Trusting a graph with gaps</div><p>A missing link hides everything behind it (Step 4), so an exposed client looks safe. Check completeness first.</p></li>
       </ul>
     </section>
-
-    <!-- course:footer -->
+<!-- course:end -->
+</details>
 <section class="exercise"><h2>Try it yourself</h2><p>The correct passage ranks number 30. The second pass sees only the first 20 passages. Can it fix the miss?</p>
     <details><summary>Check your answer</summary><p>No. Increase candidate recall first and then measure the extra time needed to compare more passages.</p></details></section>
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/m3-parsing-messy-pdfs-and-scans.html"><span class="k">Previous</span><span class="t">Did the fee belong to the wrong row?</span></a><a class="pn next" rel="next" href="../practice/r10-matryoshka-embeddings.html"><span class="k">Next</span><span class="t">How can a quick search lose the only useful clause?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/m3-parsing-messy-pdfs-and-scans.html"><span class="k">Previous</span><span class="t">Did the fee belong to the wrong row?</span></a><a class="pn next" rel="next" href="../practice/r10-matryoshka-embeddings.html"><span class="k">Next</span><span class="t">How can a quick search lose the only useful clause?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

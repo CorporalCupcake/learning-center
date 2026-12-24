@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Other Classic Models and Tuning Them</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which neighbor should Oak borrow from? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -28,38 +30,42 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-2">Unit 2 · From a table to a prediction</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 21 of 250</div>
-      <h1>Which neighbor should Oak borrow from?</h1>
-      <div class="prose"><p>One home differs by 100 square feet and another by two bedrooms. Raw numbers make two look closer than 100. What if we measure area in hundreds of square feet?</p><p>Assume all other details match. First the distances are 100 and 2. In hundreds of square feet they become 1 and 2, so the other home wins. Decide what differences should count equally or estimate scales from training data.</p><p>Nearest-neighbor regression averages prices of the closest homes. The number to average is a hyperparameter, a choice made outside the fitted prices. Try 1, 5 and 20 on the same validation sales. More neighbors can dilute an odd sale but eventually blur real street differences. Fit the scaling anew inside each training split to keep that comparison honest.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Three older models, and their settings</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-2">Unit 2 · From a table to a prediction</a><p>Lesson 22 of 194</p><h1>Which neighbor should Oak borrow from?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">What decides whether two homes are close?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>One home differs by 100 square feet and another by two bedrooms. Raw numbers make two look closer than 100. What if we measure area in hundreds of square feet?</p>
+<p>Assume all other details match. First the distances are 100 and 2. In hundreds of square feet they become 1 and 2, so the other home wins. Decide what differences should count equally or estimate scales from training data.</p>
+<h2 id="reason">What decides whether two homes are close?</h2>
+<p>Measure area in hundreds of square feet. The differences are now one and two, so the area neighbour wins. No new sale arrived. Choosing the scale changed whose evidence the model trusted.</p>
+<p>Nearest-neighbor regression averages prices of the closest homes. The number to average is a hyperparameter, a choice made outside the fitted prices. Try 1, 5 and 20 on the same validation sales. More neighbors can dilute an odd sale but eventually blur real street differences. Fit the scaling anew inside each training split to keep that comparison honest.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>How should you choose the scale and number of neighbours?</p>
+<details><summary>Check your reasoning</summary><p>Fit scales on training records and compare choices on held-out homes. Reserve a final sample to measure the chosen procedure.</p></details></section>
+<details class="application" id="calculation"><summary>Other Classic Models and Tuning Them · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Three older models, and their settings</h3>
+      <div class="notes">
         <p>Eight labelled houses, and a new one of 105 m², 3 km from the centre.</p>
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>Copy the neighbours: k-nearest neighbours</h2></div>
-      <div class="prose">
-        <p class="lead">kNN copies the neighbours: the <b>k</b> most similar houses vote.</p>
+    <section class="calculation" id="step1">
+      <h3>Copy the neighbours: k-nearest neighbours</h3>
+      <div class="notes">
+        <p class="explain">kNN copies the neighbours: the <b>k</b> most similar houses vote.</p>
         <ul>
           <li><b>Assumption:</b> similar houses sell for similar prices.</li>
           <li><b>No training:</b> measure the gap from the new house to every house, then take the k nearest (say 3).</li>
@@ -76,22 +82,22 @@
         <tr><td>G</td><td>130</td><td>8</td><td>expensive</td><td>25.5</td></tr>
         <tr><td>H</td><td>85</td><td>1</td><td>expensive</td><td>20.1</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>Result:</b> the nearest three are B, A and C: two cheap, one expensive, so kNN says <b>cheap</b>.</li>
           <li><b>Catch:</b> A and B are 11 to 12 km out. C, like the new house, is 3 km out.</li>
           <li><b>Choosing k:</b> with k = 1 one odd house decides. With k = 8 every house gets the overall majority. So k needs tuning (Step 5).</li>
         </ul>
       </div>
-      <div class="prose">
-        <div class="callout key">k-nearest neighbours, support vector machines and naive Bayes are three older classifiers, each built on <b>one simple assumption</b>; tuning picks their settings honestly.</div>
+      <div class="notes">
+        <div class="callout">k-nearest neighbours, support vector machines and naive Bayes are three older classifiers, each built on <b>one simple assumption</b>; tuning picks their settings honestly.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>Size swamps distance: rescale</h2></div>
-      <div class="prose">
-        <p class="lead">Rescale first, or bigger numbers decide everything.</p>
+    <section class="calculation" id="step2">
+      <h3>Size swamps distance: rescale</h3>
+      <div class="notes">
+        <p class="explain">Rescale first, or bigger numbers decide everything.</p>
         <ul>
           <li><b>Problem:</b> size gaps run to tens of m², distance gaps to a few km. The gap adds them, so size decides almost every comparison.</li>
           <li><b>Fix:</b> divide each gap by that feature's range (70 m², 13 km), so both run from 0 to 1.</li>
@@ -100,10 +106,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>kNN keeps every house: draw one road</h2></div>
-      <div class="prose">
-        <p class="lead">A <b>support vector machine (SVM)</b> draws one line with the <b>widest empty road</b> between the groups, on rescaled values.</p>
+    <section class="calculation" id="step3">
+      <h3>kNN keeps every house: draw one road</h3>
+      <div class="notes">
+        <p class="explain">A <b>support vector machine (SVM)</b> draws one line with the <b>widest empty road</b> between the groups, on rescaled values.</p>
         <ul>
           <li><b>Contrast:</b> kNN keeps and checks every house for each prediction.</li>
           <li><b>Assumption:</b> a wide road keeps separating new houses.</li>
@@ -129,7 +135,7 @@
           <text class="lab" x="12" y="110" text-anchor="middle" transform="rotate(-90 12 110)">distance to centre (rescaled) →</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>Edge houses</b> (circled E, F, G) alone fix the road. Shift any other house, short of the road, and the line stays.</li>
           <li><b>New house:</b> lands on the expensive side.</li>
@@ -139,10 +145,10 @@
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>Many inputs: add up evidence (naive Bayes)</h2></div>
-      <div class="prose">
-        <p class="lead"><b>Naive Bayes</b> takes each input on its own and adds up the evidence.</p>
+    <section class="calculation" id="step4">
+      <h3>Many inputs: add up evidence (naive Bayes)</h3>
+      <div class="notes">
+        <p class="explain"><b>Naive Bayes</b> takes each input on its own and adds up the evidence.</p>
         <p><b>Why:</b> with hundreds of inputs, such as a message's words, everything is about equally far from everything, so kNN's neighbours mean little.</p>
         <p>Use two yes/no inputs: big (100 m² or more) and near (under 6 km).</p>
       </div>
@@ -151,7 +157,7 @@
         <tr><td>Expensive (C, D, G, H)</td><td>3 of 4</td><td>3 of 4</td></tr>
         <tr><td>Cheap (A, B, E, F)</td><td>2 of 4</td><td>1 of 4</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>New house</b> (big and near). Expensive: ½ (share of houses) × ¾ × ¾ = 0.28. Cheap: ½ × ½ × ¼ = 0.06.</li>
           <li><b>Scaled</b> to total 100%, that is <b>82% expensive</b>.</li>
@@ -164,10 +170,10 @@
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>Who chooses k and C? Tuning</h2></div>
-      <div class="prose">
-        <p class="lead">k and C are <b>hyperparameters</b>: settings chosen before training.</p>
+    <section class="calculation" id="step5">
+      <h3>Who chooses k and C? Tuning</h3>
+      <div class="notes">
+        <p class="explain">k and C are <b>hyperparameters</b>: settings chosen before training.</p>
         <p><b>Why:</b> the model cannot learn them from the data. Try values and keep the best on held-out data.</p>
         <ul>
           <li><b>Grid search:</b> try every combination of a few listed values. Fine for one or two settings. Each extra one multiplies the trials.</li>
@@ -198,15 +204,15 @@
           </svg>
         </div>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <p><b>Scale:</b> search C on a log scale (0.001, 0.01, 0.1). A tenfold change matters, not a fixed step.</p>
       </div>
     </section>
 
-    <section class="part" id="step6">
-      <div class="part-head"><span class="num">Step 6</span><h2>The trap: the best score flatters</h2></div>
-      <div class="prose">
-        <p class="lead">The best score among many trials is partly luck, so it flatters.</p>
+    <section class="calculation" id="step6">
+      <h3>The trap: the best score flatters</h3>
+      <div class="notes">
+        <p class="explain">The best score among many trials is partly luck, so it flatters.</p>
         <ul>
           <li><b>Picture:</b> among 20 equally able students, the quiz winner got lucky. Try 20 settings and the winner is likewise partly lucky.</li>
           <li><b>Three sets, one job each:</b> <b>training</b> fits the model, <b>validation</b> picks the settings, <b>test</b> is used once at the end.</li>
@@ -217,15 +223,15 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The build in four lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The build in four lines</h3>
       <ol class="chain">
         <li>kNN: the nearest houses vote; rescale first.</li>
         <li>SVM: the widest road; only edge houses matter.</li>
         <li>Naive Bayes: multiply separate evidence; fast, over-confident.</li>
         <li>Tune k and C on validation data; touch the test set once.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="when">When to use which</h3>
         <ul>
           <li><b>kNN:</b> small data, or "find items like this one". It checks every stored house, so it predicts slowly.</li>
@@ -233,31 +239,24 @@
           <li><b>Naive Bayes:</b> a fast text baseline, because it only counts. Its probabilities are over-confident.</li>
           <li><b>For most tables,</b> start with logistic regression or gradient boosting. These three rarely win.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>Baselines and components,</b> such as nearest-neighbour lookup for similar transactions.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Forgetting to rescale for kNN and SVM</div><p>A feature with big numbers dominates the distance (Step 2).</p></li>
         <li><div class="t">Tuning on the test set</div><p>Every peek turns it into validation data, so the score is optimistic.</p></li>
         <li><div class="t">Quoting the best trial as the expected score</div><p>The winner is partly lucky; use fresh data.</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f4-bias-variance-and-generalisation.html"><span class="k">Previous</span><span class="t">Why does a perfect fit fail next week?</span></a><a class="pn next" rel="next" href="../neighbors.html"><span class="k">Next</span><span class="t">When would you trust a single nearby sale?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f4-bias-variance-and-generalisation.html"><span class="k">Previous</span><span class="t">Why does a perfect fit fail next week?</span></a><a class="pn next" rel="next" href="../neighbors.html"><span class="k">Next</span><span class="t">When would you trust a single nearby sale?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SQL Thinking: Joins, Windows and Aggregation</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where did the extra $410,000 come from? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -26,38 +28,42 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-1">Unit 1 · Decisions, data and code</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 11 of 250</div>
-      <h1>Where did the extra $410,000 come from?</h1>
-      <div class="prose"><p>Oak asks $410,000 and has two photos. Match its listing to both and the prices sum to $820,000. How do you keep just one price?</p><p>Count photos per listing first, so Oak has one row with a count of two. Attach that row to the price. You now have $410,000 and two photos. If Pine has no photos, keep Pine and replace its missing count with zero.</p><p>A join pairs matching rows. GROUP BY lets you reduce the photo table to one row per listing. A LEFT JOIN keeps every listing even without a match. A window function can rank both photos while retaining both rows, so summing prices still doubles Oak. Summing distinct prices would also fail if two real homes each cost $410,000.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Know what one row stands for</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-1">Unit 1 · Data science with Python and SQL</a><p>Lesson 11 of 194</p><h1>Where did the extra $410,000 come from?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">Why is counting distinct prices unsafe?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>Oak asks $410,000 and has two photos. Match its listing to both and the prices sum to $820,000. How do you keep just one price?</p>
+<p>Count photos per listing first, so Oak has one row with a count of two. Attach that row to the price. You now have $410,000 and two photos. If Pine has no photos, keep Pine and replace its missing count with zero.</p>
+<h2 id="reason">Why is counting distinct prices unsafe?</h2>
+<p>Imagine two different homes both listed at $410,000. Removing repeated prices now erases a real listing. Give each home a stable identifier and decide how many rows should survive for that identifier.</p>
+<p>A join pairs matching rows. GROUP BY lets you reduce the photo table to one row per listing. A LEFT JOIN keeps every listing even without a match. A window function can rank both photos while retaining both rows, so summing prices still doubles Oak. Summing distinct prices would also fail if two real homes each cost $410,000.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>One listing has two photos and three offers. How many rows will a direct join produce?</p>
+<details><summary>Check your reasoning</summary><p>Each photo pairs with each offer, giving six. Count photos and offers separately by listing before attaching the two counts.</p></details></section>
+<details class="application" id="calculation"><summary>SQL Thinking: Joins, Windows and Aggregation · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Know what one row stands for</h3>
+      <div class="notes">
         <p>Three customers have several accounts each. Can you sum their balances without counting anyone twice?</p>
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>Join two tables and watch a total go wrong</h2></div>
-      <div class="prose">
-        <p class="lead">A join can copy rows and lose rows.</p>
+    <section class="calculation" id="step1">
+      <h3>Join two tables and watch a total go wrong</h3>
+      <div class="notes">
+        <p class="explain">A join can copy rows and lose rows.</p>
         <ul>
           <li><b>customers</b> has one row per person; <b>accounts</b> has one row per account. What one row means is the <b>grain</b>.</li>
           <li><b>Join:</b> glues rows by a shared key, the customer id.</li>
@@ -88,15 +94,15 @@
           <text class="bad-t" x="10" y="205">SUM(salary) after the join = 75,000</text><text class="acc-t" x="10" y="229">True total = 45,000, and Yusuf has vanished</text>
         </svg>
       </figure>
-      <div class="prose">
-        <div class="callout key">SQL asks tables questions, and the habit that keeps answers right is to <b>know what one row stands for</b>, in each table and in your answer.</div>
+      <div class="notes">
+        <div class="callout">SQL asks tables questions, and the habit that keeps answers right is to <b>know what one row stands for</b>, in each table and in your answer.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>First fix: a left join keeps Yusuf</h2></div>
-      <div class="prose">
-        <p class="lead">A left join brings Yusuf back, with NULL for his account. The total stays wrong.</p>
+    <section class="calculation" id="step2">
+      <h3>First fix: a left join keeps Yusuf</h3>
+      <div class="notes">
+        <p class="explain">A left join brings Yusuf back, with NULL for his account. The total stays wrong.</p>
         <ul>
           <li><b>Left join:</b> keeps every row of the left table, filling the right side with <b>NULL</b> when there is no partner. For "our customers" questions, customers go on the left.</li>
           <li><b>Still wrong:</b> <code>SUM(salary)</code> is now 85,000, as matching still multiplies Aisha's rows.</li>
@@ -104,10 +110,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>Second fix: summarise accounts before joining</h2></div>
-      <div class="prose">
-        <p class="lead">Summarise accounts to one row per customer before joining.</p>
+    <section class="calculation" id="step3">
+      <h3>Second fix: summarise accounts before joining</h3>
+      <div class="notes">
+        <p class="explain">Summarise accounts to one row per customer before joining.</p>
         <p><b>Why:</b> the copies come from mismatched grain. <b>GROUP BY</b> gives one row per key.</p>
         <details class="reveal"><summary>Show the SQL and its result</summary><div class="ans"><pre><code>SELECT c.name, c.salary, t.total
 FROM customers c
@@ -121,7 +127,7 @@ LEFT JOIN (SELECT customer_id, SUM(balance) AS total
         <tr><td>Layla</td><td>15,000</td><td>8,000</td></tr>
       </table></div></div></details>
       </div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>Salary</b> now sums to 45,000.</li>
           <li><b>Window function:</b> same total, but <b>keeps every row</b>. <code>SUM(balance) OVER (PARTITION BY customer_id)</code> prints 36,000 beside each of Aisha's accounts.</li>
@@ -129,10 +135,10 @@ LEFT JOIN (SELECT customer_id, SUM(balance) AS total
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>The gap Yusuf leaves: NULL</h2></div>
-      <div class="prose">
-        <p class="lead">NULL means unknown, not zero, so some tests drop rows silently.</p>
+    <section class="calculation" id="step4">
+      <h3>The gap Yusuf leaves: NULL</h3>
+      <div class="notes">
+        <p class="explain">NULL means unknown, not zero, so some tests drop rows silently.</p>
         <ul>
           <li><b>Yusuf's total is NULL.</b> NULL equals nothing, not even another NULL, and WHERE keeps a row only if its test is true.</li>
           <li><b>Example:</b> <code>total &gt; 10000</code> returns Aisha, <code>total &lt;= 10000</code> Layla. Yusuf is in neither. Test for him with <code>IS NULL</code>.</li>
@@ -141,10 +147,10 @@ LEFT JOIN (SELECT customer_id, SUM(balance) AS total
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>Pick the record that was true at the time</h2></div>
-      <div class="prose">
-        <p class="lead">Use the record true at the time, not the latest.</p>
+    <section class="calculation" id="step5">
+      <h3>Pick the record that was true at the time</h3>
+      <div class="notes">
+        <p class="explain">Use the record true at the time, not the latest.</p>
         <ul>
           <li><b>Setup:</b> Aisha has credit-score snapshots of 640 on 1 March and 720 on 1 October. She applied for a loan on 15 April.</li>
           <li><b>"Latest record"</b> ranks rows by recency with <code>ROW_NUMBER()</code> and keeps number 1: 720. Fine for a dashboard.</li>
@@ -166,8 +172,8 @@ LEFT JOIN (SELECT customer_id, SUM(balance) AS total
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in five lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole chain in five lines</h3>
       <ol class="chain">
         <li>Know what one row means.</li>
         <li>A join gives one row per match, so one-to-many copies columns.</li>
@@ -175,7 +181,7 @@ LEFT JOIN (SELECT customer_id, SUM(balance) AS total
         <li>GROUP BY first to match grains; a window keeps rows.</li>
         <li>NULL is unknown; models use only what was known then.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="order">How to read any query</h3>
         <p>SQL runs in a different order from how it is written.</p>
       </div>
@@ -189,7 +195,7 @@ LEFT JOIN (SELECT customer_id, SUM(balance) AS total
           <text class="acc-t" x="14" y="112">WHERE filters rows before grouping. HAVING filters groups after.</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <p>So window functions cannot appear in WHERE, and LIMIT without ORDER BY returns an arbitrary set. For any query, ask:</p>
         <ol>
           <li>What is one row of each input and of the output?</li>
@@ -202,31 +208,24 @@ LEFT JOIN (SELECT customer_id, SUM(balance) AS total
         <details class="reveal"><summary>Show the average-of-averages rule</summary><div class="ans">
           <p>Never average averages. A branch of 100 customers and a branch of 900 cannot be weighted equally. Carry the sum and the count, and divide at the end: overall average = total sum ÷ total count.</p>
         </div></details>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>A doubled join</b> can inflate exposure or income. Compare row counts and totals before and after each join.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Summing a column repeated by a join</div><p>A join makes one row per match (Step 1). Compare with the sum on the source table.</p></li>
         <li><div class="t">The left join that lost its rows</div><p>WHERE tests on right-hand columns fail for NULL (Step 4).</p></li>
         <li><div class="t">Comparisons that drop NULLs</div><p>NULL is unknown, so a test and its opposite can both fail. Run both; counts should add to the total.</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f3-eda-quality-visualisation.html"><span class="k">Previous</span><span class="t">Why is there a second peak at 140?</span></a><a class="pn next" rel="next" href="../clean-sales.html"><span class="k">Next</span><span class="t">Why did four sales turn into five?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f3-eda-quality-visualisation.html"><span class="k">Previous</span><span class="t">Why is there a second peak at 140?</span></a><a class="pn next" rel="next" href="../practice/f3-feature-engineering.html"><span class="k">Next</span><span class="t">How far away is December from January?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

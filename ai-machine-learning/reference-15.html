@@ -20,11 +20,18 @@
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 94 of 250</p><h1>Did the booking go through?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-18">16.1 Tool contracts and structured interaction</a></li><li><a href="#section-90">16.2 Retries, error recovery, and effect ownership</a></li><li><a href="#section-125">16.3 Orchestration patterns and planning</a></li><li><a href="#section-176">16.4 Durable state machines and checkpoints</a></li><li><a href="#section-223">16.5 Memory and inter-agent communication</a></li><li><a href="#section-254">16.6 Frameworks, MCP, and integration boundaries</a></li><li><a href="#section-270">16.7 Guardrails, approval, and evaluation</a></li><li><a href="#worked-execution-authorize-propose-validate-act">Worked execution: authorize, propose, validate, act</a></li><li><a href="#a-small-durable-effect-model-for-tests">A small durable-effect model for tests</a></li><li><a href="#workflow-state-and-concurrency-review">Workflow state and concurrency review</a></li><li><a href="#evaluate-plans-memory-and-framework-behavior">Evaluate plans, memory, and framework behavior</a></li><li><a href="#memory-authority">Memory authority</a></li><li><a href="#state-and-effect-distinctions-to-keep-visible">State and effect distinctions to keep visible</a></li><li><a href="#16-8-review-and-practice">16.8 Review and practice</a></li></ul></nav></aside>
+    <div class="lesson-title"><a href="index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 97 of 194</p><h1>Did the booking go through?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Why can’t the assistant just try again?</a></li><li><a href="#change">What if the request is still running?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Bounded Agentic Workflows</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>A viewing request times out after the calendar accepts it. Sending a second independent request may reserve another slot. Give the original request a stable identifier and look up its recorded outcome.</p><p>A repeat can return the first result without creating another booking if the service enforces that rule. This is idempotency. A language model’s memory alone cannot guarantee it.</p>
-       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
+      <p>A viewing request times out after the calendar accepts it. Sending a second independent request may reserve another slot. Give the original request a stable identifier and look up its recorded outcome.</p>
+        <h2 id="why">Why can’t the assistant just try again?</h2><p>The calendar has already written a reservation. Only the reply was lost. Compare that with the request failing before it reached the calendar. Both look like silence to the assistant, yet one has already used the slot.</p>
+        <p>A repeat can return the first result without creating another booking if the service enforces that rule. This is idempotency. A language model’s memory alone cannot guarantee it.</p>
+        <h2 id="change">What if the request is still running?</h2><p>Look up the same request and report that confirmation is pending. Two workers may ask at once. The service must record one outcome for that request even when the workers overlap.</p>
+        <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>What if the buyer deliberately wants a second viewing?</p>
+    <details><summary>Check your answer</summary><p>Confirm the new intention and use a new identifier. A retry keeps the original identifier. A changed request under an old identifier should trigger a conflict check.</p></details></section></div>
+        <h2 id="methods">Bounded Agentic Workflows</h2>
+        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
 <p>Implement a tool-using system with explicit contracts, finite budgets, durable state, authorization, and observable failure handling.</p>
 <p><strong>Prerequisites.</strong></p>
 <p>Python interfaces, async execution, output schemas, retrieval, and generative inference. Chapter 19 later formalizes transactions and distributed delivery.</p>
@@ -36,7 +43,8 @@
 <li>Our document assistant begins with a fixed retrieve -&gt; draft -&gt; validate workflow and adds adaptive retrieval only where evaluation shows a need.</li>
 </ul>
 </details>
-       <h2 id="section-18">16.1 Tool contracts and structured interaction</h2>
+        <section class="method" id="section-18"><p class="worked">“Friday afternoon” cannot identify a unique calendar slot. Require the property, date, local time and time zone before asking a calendar to reserve anything.</p>
+          <details><summary>Tool contracts and structured interaction</summary>
 <p>Function calling and tool calling are structured model-to-software interactions.</p>
 <ul>
 <li>The model proposes a tool name and arguments; application code decides whether and how to execute.</li>
@@ -105,7 +113,9 @@ async def search_tool(args, principal, repository):
 <li>Return typed error categories and provenance with results.</li>
 <li>An ambiguous empty string gives the model little basis for recovery and can be mistaken for success.</li>
 </ul>
-<h2 id="section-90">16.2 Retries, error recovery, and effect ownership</h2>
+</details></section>
+<section class="method" id="section-90"><p class="worked">A booking reply is lost. Ask the calendar about the original request before retrying. Only the service recording the reservation can settle whether a slot was taken.</p>
+          <details><summary>Retries, error recovery, and effect ownership</summary>
 <p>A retry is another attempt, not a reversal of the first.</p>
 <ul>
 <li>Distinguish validation errors, authorization denial, transient availability failures, rate limits, and unknown outcomes.</li>
@@ -139,7 +149,9 @@ async def search_tool(args, principal, repository):
 <li>Compensation, such as withdrawing a draft, is a new action with its own authorization and failure modes.</li>
 <li>For irreversible actions, require approval and reconciliation rather than claiming automatic rollback.</li>
 </ul>
-<h2 id="section-125">16.3 Orchestration patterns and planning</h2>
+</details></section>
+<section class="method" id="section-125"><p class="worked">Checking two calendars can happen together. Choosing a common slot must wait for both replies. Drawing these dependencies tells you which actions can safely overlap.</p>
+          <details><summary>Orchestration patterns and planning</summary>
 <p>ReAct interleaves action selection and observations.</p>
 <ul>
 <li>Its benefit is adaptation: a failed search can change the next query.</li>
@@ -189,7 +201,9 @@ async def search_tool(args, principal, repository):
 <li>An arbiter should apply a rubric and source checks, preserve unresolved disagreement, and avoid majority vote on questions where one correct source outranks several guesses.</li>
 <li>Multiple agents can increase latency and correlated error without improving quality.</li>
 </ul>
-<h2 id="section-176">16.4 Durable state machines and checkpoints</h2>
+</details></section>
+<section class="method" id="section-176"><p class="worked">A booking service restarts after reserving Oak but before sending confirmation. Save the reservation ID and current stage so the next worker resumes with confirmation.</p>
+          <details><summary>Durable state machines and checkpoints</summary>
 <p>A state machine defines allowable states and transitions.</p>
 <ul>
 <li>For our assistant, use RECEIVED, RETRIEVING, DRAFTING, VALIDATING, WAITING_APPROVAL, COMPLETED, FAILED, and CANCELLED.</li>
@@ -233,7 +247,9 @@ async def search_tool(args, principal, repository):
 <li>Cancellation should propagate to child tasks; release permits and clients in <code>finally</code> or context managers.</li>
 <li>Some remote writes cannot be cancelled once sent, so local cancellation must trigger outcome reconciliation rather than assuming no effect occurred.</li>
 </ul>
-<h2 id="section-223">16.5 Memory and inter-agent communication</h2>
+</details></section>
+<section class="method" id="section-223"><p class="worked">The buyer changes Friday to Saturday. Pass the current date and the time it was confirmed to the scheduling assistant. An old conversation summary could otherwise restore Friday.</p>
+          <details><summary>Memory and inter-agent communication</summary>
 <p>Short-term memory is the active state needed for the current run.</p>
 <ul>
 <li>Long-term memory persists across runs.</li>
@@ -263,7 +279,9 @@ async def search_tool(args, principal, repository):
 <li>Isolated memory reduces unintended exposure while making synchronization more explicit.</li>
 <li>Give one owner authority to merge results and resolve conflicts.</li>
 </ul>
-<h2 id="section-254">16.6 Frameworks, MCP, and integration boundaries</h2>
+</details></section>
+<section class="method" id="section-254"><p class="worked">Two calendar providers call the same field “start” and “begins_at”. Give the assistant one description of a booking and translate at the boundary. Test time zones on both providers.</p>
+          <details><summary>Frameworks, MCP, and integration boundaries</summary>
 <p>LangGraph represents orchestration with state, graph transitions, and persistence/interrupt facilities.</p>
 <ul>
 <li>The OpenAI Agents SDK provides agent/tool composition, handoffs, guardrails, and tracing facilities.</li>
@@ -278,7 +296,9 @@ async def search_tool(args, principal, repository):
 <li>Tool metadata is input from another component and can be malicious or misleading.</li>
 <li>Do not pass an unrelated service&#39;s bearer token through to an MCP server. <a href="https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices">MCP security guidance</a>.</li>
 </ul>
-<h2 id="section-270">16.7 Guardrails, approval, and evaluation</h2>
+</details></section>
+<section class="method" id="section-270"><p class="worked">The assistant finds a free slot. That proves availability. Before booking, show the buyer the actual date and property and check that the approved details still match.</p>
+          <details><summary>Guardrails, approval, and evaluation</summary>
 <p>Guardrails are layered checks around inputs, actions, outputs, and workflow states.</p>
 <ul>
 <li>Some are deterministic, such as allowed tool lists and amount ceilings; others are model-based classifiers with measurable error.</li>
@@ -516,7 +536,9 @@ class FakeDraftLedger:
 <li>Tool failures should become typed observations, while unexpected implementation bugs should be surfaced for diagnosis rather than normalized into harmless-looking model text.</li>
 <li>Preserve stack/error details only in appropriately restricted logs.</li>
 </ul>
-<h2 id="16-8-review-and-practice">16.8 Review and practice</h2>
+</details></section>
+<section class="method" id="16-8-review-and-practice"><p class="worked">Replay a timeout, a cancellation and a changed date. For each, count actual reservations in the calendar as well as reading the assistant’s reply.</p>
+          <details><summary>Review and practice</summary>
 <p><strong>Key ideas to retain.</strong></p>
 <ul>
 <li>The model proposes; software validates, authorizes, executes, and records.</li>
@@ -560,9 +582,9 @@ class FakeDraftLedger:
 <li>Use a fake tool ledger in tests.</li>
 <li>Trace permission context from request to repository, and enforce it there too.</li>
 </ul>
+</details></section>
 
-      <section class="exercise"><h2>Try it yourself</h2><p>What if the buyer deliberately wants a second viewing?</p>
-    <details><summary>Check your answer</summary><p>Confirm the new intention and use a new identifier. A retry keeps the original identifier. A changed request under an old identifier should trigger a conflict check.</p></details></section>
+
       <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/a2-long-running-agents.html"><span class="k">Previous</span><span class="t">What if the assistant wakes up tomorrow?</span></a><a class="pn next" rel="next" href="practice/m5-reference-based-metrics-bleu-rouge.html"><span class="k">Next</span><span class="t">Can a worse answer share more words?</span></a></nav>
     </article></main>

@@ -1,0 +1,27 @@
+# Can you reproduce Friday’s result?
+
+On Friday the model flagged Oak before Pine. On Monday a colleague reruns the code and gets Pine first. Both runs report the same model version. Where would you look?
+
+## Replay one number
+
+On Friday the listing said 1,500 square feet. The saved rule added $100 per square foot to $200,000. Its estimate was $350,000, leaving a $60,000 gap from the asking price.
+
+On Monday the table says 1,800. The new estimate is $380,000. That still leaves a $30,000 gap, larger than Pine’s $20,000. The correction explains part of the difference. It cannot explain the reversal by itself.
+
+## Compare intermediate results
+
+Monday’s program also adds $30,000 for station access. The quote becomes $410,000. Now Oak’s gap is zero and Pine wins.
+
+Save the source revision, transformed inputs, exact model, output and sorting rule together. A colleague should be able to rebuild the ordering from that record. This is **reproducibility**.
+
+## Is Monday’s version better?
+
+Use later sales that neither version saw during development. Reconstruct the same morning for both versions using only the facts then available. Record each home’s error under each rule. Subtract the two errors on that home before averaging across homes.
+
+This **paired evaluation** prevents a model getting credit for an easier set of homes. If the real goal is finding data errors, also compare verified corrections at a fixed number of calls. A smaller price error need not improve that ranking.
+
+## Try a boundary case
+
+At 1,900 square feet with no station premium, Oak’s gap falls to $20,000. What decides the order now?
+
+The scores tie. Choose a reproducible tie rule, such as the earlier listing time followed by listing ID. Test that reversing the input rows keeps the same winner.

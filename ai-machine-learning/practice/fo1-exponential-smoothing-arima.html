@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Exponential Smoothing and ARIMA</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How quickly should a busy week fade? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -32,30 +34,34 @@
   .figure .pic text.lab { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
   .figure .pic text.big { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-8">Unit 8 · Signals, forecasts, images and networks</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 115 of 250</div>
-      <h1>How quickly should a busy week fade?</h1>
-      <div class="prose"><p>Expect 20 visits and observe 30. Give the surprise a weight of 0.3 and the next estimate becomes 23. What happens after another 30?</p><p>The remaining surprise is 30 − 23 = 7. Add 0.3 × 7 = 2.1 for a forecast of 25.1. If visits had dropped back to 20 instead, subtract 0.9 and forecast 22.1. The first busy week still affects the forecast, but less each week.</p><p>This is exponential smoothing. Each new observation leaves 70% of the old estimate’s weight in place. A weight nearer one follows a lasting change faster and also reacts more to a fluke. If increases tend to follow other increases, an ARIMA model can use earlier changes and earlier forecast errors to predict the next change.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Two ways to forecast from one series' own past</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-8">Unit 8 · Signals, forecasts, images and networks</a><p>Lesson 118 of 194</p><h1>How quickly should a busy week fade?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">What does a weight of 0.3 mean?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>Expect 20 visits and observe 30. Give the surprise a weight of 0.3 and the next estimate becomes 23. What happens after another 30?</p>
+<p>The remaining surprise is 30 − 23 = 7. Add 0.3 × 7 = 2.1 for a forecast of 25.1. If visits had dropped back to 20 instead, subtract 0.9 and forecast 22.1. The first busy week still affects the forecast, but less each week.</p>
+<h2 id="reason">What does a weight of 0.3 mean?</h2>
+<p>The estimate shifts by 30% of the ten-visit surprise. If the following observation returns to 20, the next estimate is 23 + 0.3 × (20 − 23) = 22.1. The effect fades instead of disappearing.</p>
+<p>This is exponential smoothing. Each new observation leaves 70% of the old estimate’s weight in place. A weight nearer one follows a lasting change faster and also reacts more to a fluke. If increases tend to follow other increases, an ARIMA model can use earlier changes and earlier forecast errors to predict the next change.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>What would a weight of one do?</p>
+<details><summary>Check your reasoning</summary><p>It copies the latest count. That reacts immediately to a lasting shift and follows every temporary spike as well.</p></details></section>
+<details class="application" id="calculation"><summary>Exponential Smoothing and ARIMA · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Two ways to forecast from one series' own past</h3>
+      <div class="notes">
         <ul>
           <li>A city bakery's central kitchen decides each morning how many loaves to bake per shop.</li>
           <li><b>Method:</b> start with the simplest forecast and fix its weaknesses one at a time.</li>
@@ -65,10 +71,10 @@
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>Weight recent weeks more: simple smoothing</h2></div>
-      <div class="prose">
-        <p class="lead">Simple smoothing blends each new week into a running level, so recent weeks count more and old ones fade.</p>
+    <section class="calculation" id="step1">
+      <h3>Weight recent weeks more: simple smoothing</h3>
+      <div class="notes">
+        <p class="explain">Simple smoothing blends each new week into a running level, so recent weeks count more and old ones fade.</p>
         <ul>
           <li><b>"Same as last week"</b> forecasts 142, copying one week's noise.</li>
           <li><b>The average of all six weeks,</b> 131, gives week 1 the same say as week 6 even though sales are rising.</li>
@@ -90,7 +96,7 @@
         <tr><td>5</td><td>132</td><td>0.3 × 132 + 0.7 × 127.7</td><td>129.0</td></tr>
         <tr><td>6</td><td>142</td><td>0.3 × 142 + 0.7 × 129.0</td><td>132.9</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>Forecast</b> for week 7 and beyond: <b>132.9</b>.</li>
           <li><b>Why "exponential":</b> the old level already holds older blends, so each earlier week's weight shrinks by the same fraction per step back.</li>
@@ -123,24 +129,24 @@
           <text class="lab" x="310" y="200" text-anchor="middle">height = weight in the forecast</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <details class="reveal"><summary>Show the formula</summary><div class="ans">
           <p><b>New level = alpha × latest actual + (1 − alpha) × old level.</b></p>
         </div></details>
         <ul>
           <li><b>The problem:</b> sales rose from 120 to 142, yet the forecast sits below the latest week and stays flat.</li>
         </ul>
-        <p class="next">It tracks only a level, and a level has no direction.</p>
+
       </div>
-      <div class="prose">
-        <div class="callout key"><b>Exponential smoothing</b> is a running average that forgets old days gradually, and <b>ARIMA</b> is a forecast built from how a series relates to its own past values and past mistakes.</div>
+      <div class="notes">
+        <div class="callout"><b>Exponential smoothing</b> is a running average that forgets old days gradually, and <b>ARIMA</b> is a forecast built from how a series relates to its own past values and past mistakes.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>Add a trend: Holt's method</h2></div>
-      <div class="prose">
-        <p class="lead">The fix is a second running estimate, the <b>trend</b> (loaves gained per week).</p>
+    <section class="calculation" id="step2">
+      <h3>Add a trend: Holt's method</h3>
+      <div class="notes">
+        <p class="explain">The fix is a second running estimate, the <b>trend</b> (loaves gained per week).</p>
         <ul>
           <li><b>Forecast</b> = level + trend × weeks ahead.</li>
           <li><b>Example:</b> the fitted level is 132.9 and the trend +3 a week.</li>
@@ -152,7 +158,7 @@
         <tr><td><b>Holt (trend +3)</b></td><td>135.9</td><td>138.9</td><td>141.9</td></tr>
         <tr><td><b>Holt, damped (0.9)</b></td><td>135.6</td><td>138.0</td><td>140.2</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>The problem:</b> Holt's line climbs for ever, but trends rarely continue.</li>
           <li><b>Damped</b> version fades the trend by 10% each step (factor 0.9), so the forecast flattens: 140.2 at week 9, not 141.9.</li>
@@ -161,10 +167,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>Add a weekly pattern: Holt-Winters</h2></div>
-      <div class="prose">
-        <p class="lead"><b>Holt-Winters</b> adds a repeating pattern of fixed length (seven days): an index per weekday, a multiplier against an average day.</p>
+    <section class="calculation" id="step3">
+      <h3>Add a weekly pattern: Holt-Winters</h3>
+      <div class="notes">
+        <p class="explain"><b>Holt-Winters</b> adds a repeating pattern of fixed length (seven days): an index per weekday, a multiplier against an average day.</p>
         <p><b>Why:</b> daily bread sales swing by weekday, but level plus trend gives Friday and Monday the same forecast.</p>
         <p>For Shop 1's bread, with a level of 200 loaves:</p>
       </div>
@@ -173,7 +179,7 @@
         <tr><td><b>Index</b></td><td>0.85</td><td>0.85</td><td>0.90</td><td>1.20</td><td>1.30</td><td>1.00</td><td>0.90</td></tr>
         <tr><td><b>Forecast (200 × index)</b></td><td>170</td><td>170</td><td>180</td><td>240</td><td>260</td><td>200</td><td>180</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>Indices average 1.0,</b> so the week still totals 1,400.</li>
           <li><b>Multipliers beat fixed additions</b> when swings grow with sales.</li>
@@ -183,10 +189,10 @@
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>A different route: ARIMA</h2></div>
-      <div class="prose">
-        <p class="lead"><b>ARIMA</b> models how a series relates to its own past, through three ideas, each with a size you can read off.</p>
+    <section class="calculation" id="step4">
+      <h3>A different route: ARIMA</h3>
+      <div class="notes">
+        <p class="explain"><b>ARIMA</b> models how a series relates to its own past, through three ideas, each with a size you can read off.</p>
         <p><b>Why:</b> smoothing only blends past levels. It cannot say "after a jump, sales usually bounce back", nor use inputs such as a holiday flag.</p>
         <ul>
           <li><b>AR, autoregression (p):</b> predict from the last p values.</li>
@@ -206,10 +212,10 @@
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>Choose using the ACF plot</h2></div>
-      <div class="prose">
-        <p class="lead">An <b>ACF plot</b> shows, for each lag, how strongly the series correlates with itself that many days back.</p>
+    <section class="calculation" id="step5">
+      <h3>Choose using the ACF plot</h3>
+      <div class="notes">
+        <p class="explain">An <b>ACF plot</b> shows, for each lag, how strongly the series correlates with itself that many days back.</p>
         <p><b>Reading it:</b> bars outside the dashed lines are stronger than luck would produce.</p>
       </div>
       <figure class="figure">
@@ -251,8 +257,8 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in five lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole chain in five lines</h3>
       <ol class="chain">
         <li>Simple smoothing: a level weighting recent weeks more. Flat forecast.</li>
         <li>Holt: add a trend, damped.</li>
@@ -260,7 +266,7 @@
         <li>ARIMA: model how changes depend on earlier changes and misses.</li>
         <li>Read the ACF to choose; test against seasonal naive.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="values">How to read the numbers</h3>
         <ul>
           <li><b>alpha near 0.1</b> moves slowly and ignores one odd day. <b>Near 0.9</b> it nearly copies the latest day, so a fitted alpha near 1 usually means noise or a trend.</li>
@@ -279,32 +285,24 @@
           <li><b>But</b> a new shop has no history to fit, and shops share nothing.</li>
           <li><b>One model across all shops</b> (<a href="fo1-ml-forecasting.html">FO1.3</a>) does better there.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>An ETS or ARIMA model per ATM</b> is a common first system for cash planning, refitted each night.</li>
-          <li><b>Salary days and Eid surges</b> need regressors or a machine-learning model.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Judging by in-sample fit</div><p>Software picks alpha and coefficients to fit the past closely. Judge on held-out forecasts against seasonal naive.</p></li>
         <li><div class="t">Forcing a seasonless model onto seasonal data</div><p>Plain smoothing has no weekday index, so it forecasts a flat line through the Friday peak. Check the ACF for lag-7 spikes first.</p></li>
         <li><div class="t">Differencing too much</div><p>Differencing a stationary series adds noise and widens the ranges.</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/fo1-forecasting-baselines-seasonality.html"><span class="k">Previous</span><span class="t">Which day is the right starting point?</span></a><a class="pn next" rel="next" href="../practice/fo1-ml-forecasting.html"><span class="k">Next</span><span class="t">Can the forecast use Friday’s bookings?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/fo1-forecasting-baselines-seasonality.html"><span class="k">Previous</span><span class="t">Which day is the right starting point?</span></a><a class="pn next" rel="next" href="../practice/fo1-ml-forecasting.html"><span class="k">Next</span><span class="t">Can the forecast use Friday’s bookings?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

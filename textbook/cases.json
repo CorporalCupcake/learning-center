@@ -15,7 +15,7 @@
     "question": "How convincing is a warning?",
     "example": "Ten of 1,000 listings contain errors. A check catches nine and flags 50 good listings. Is a flagged file probably wrong?",
     "answer": "Put only flagged listings on the desk. Nine are wrong and 50 are fine, so the chance of an error in this pile is 9/59, about 15%. The much larger 9/10 answers how often a bad file gets caught.",
-    "explanation": "The starting 10/1,000 is the base rate. Updating it using the flag is Bayes’ rule in counts. Imagine 100 bad files and the same 990 good ones. At the same detection rates you’d expect 90 real warnings and 50 false ones. Now nearly two thirds of flags would be real. A bank moving a card alert rule between portfolios faces the same shift."
+    "explanation": "The starting 10/1,000 is the base rate. Updating it using the flag is Bayes’ rule in counts. Imagine 100 bad files and the same 990 good ones. At the same detection rates you’d expect 90 real warnings and 50 false ones. Now nearly two thirds of flags would be real."
   },
   "f1-likelihood-entropy.html": {
     "question": "Which estimate makes the sale less surprising?",
@@ -69,7 +69,7 @@
     "question": "Why did yesterday’s model know so much?",
     "example": "A corrected floor area appears at 9:15. The historical export overwrites the original 9:00 value. A replay gets the price right every time. Which record should we use?",
     "answer": "Suppose Oak showed 1,500 square feet at nine and 1,800 at 9:15. Use 1,500 for the nine o’clock decision. Keep the correction as another version, so a ten o’clock decision can use 1,800.",
-    "explanation": "The attic may have existed for years. What matters for this replay is when the system could read about it. Letting the later value into an earlier prediction is temporal leakage. For a point-in-time join, filter to versions available by the decision time, then pick the latest eligible one. The same rule keeps tomorrow’s chargeback out of today’s payment score."
+    "explanation": "The attic may have existed for years. What matters for this replay is when the system could read about it. Letting the later value into an earlier prediction is temporal leakage. For a point-in-time join, filter to versions available by the decision time, then pick the latest eligible one."
   },
   "f11-numpy-arrays-broadcasting-and-vectorisation.html": {
     "question": "Why did the right prices land on the wrong homes?",
@@ -204,10 +204,10 @@
     "explanation": "Recreating past forecasts with the information available then is backtesting. Measure interval coverage alongside width at each forecast horizon. A scenario such as “what if the branch next door closes?” tests a specific assumption. A scenario needs its own probability assessment before you can treat it as a likely upper limit."
   },
   "fo1-forecasting-in-practice.html": {
-    "question": "How much cash should the branch order?",
-    "example": "A branch expects withdrawals of 90,000 and deposits of 60,000. Is 30,000 enough cash at opening?",
-    "answer": "Suppose all withdrawals come at nine and deposits arrive at noon. Start with 30,000 and you’re short 60,000 at nine. You’d need 90,000 available then. Reverse the order and the same 30,000 at opening plus 60,000 deposited would cover withdrawals, assuming deposits are immediately usable.",
-    "explanation": "Track cumulative withdrawals minus usable inflows at each time. The highest value is the peak funding need before any buffer. Subtract cash already on hand to find the extra order. A daily net cash-flow forecast can be exactly right and still miss the hour when a branch runs out."
+    "question": "How much stock should we have at opening?",
+    "example": "A shop expects to sell 90 boxes today and receive 60 more. Will 30 boxes on the shelf cover today’s orders?",
+    "answer": "Suppose all 90 orders arrive at nine and the delivery arrives at noon. You turn away 60 orders. Now move the delivery to eight. The same 30 boxes plus 60 new ones cover all 90 orders.",
+    "explanation": "A forecast for the whole day can be exactly right and still leave the shop empty at nine. To forecast the peak inventory requirement, add up orders so far at each hour, subtract usable deliveries so far and take the largest gap. Allow extra stock if the delivery time is uncertain."
   },
   "fo2-what-optimisation-is.html": {
     "question": "What can the manager actually choose?",
@@ -635,8 +635,8 @@
   },
   "p4-hybrid-and-on-premises-deployment.html": {
     "question": "Where should the document be read?",
-    "example": "A private archive sits inside the bank. A remote service needs only three approved figures. What data must travel?",
-    "answer": "Read the document inside the bank. Extract three fields, check their values and transmit only the fields approved for that destination. Inspect error reports and logs too. A failed extraction that attaches the original page to a remote support ticket would undo the restriction.",
+    "example": "A private archive sits on a local server. A remote service needs only three approved figures. What data must travel?",
+    "answer": "Read the document on a local server. Extract three fields, check their values and transmit only the fields approved for that destination. Inspect error reports and logs too. A failed extraction that attaches the original page to a remote support ticket would undo the restriction.",
     "explanation": "A hybrid deployment splits work between environments. Compare full request time and operating cost, including local maintenance, network delays and outages. If the remote service is unavailable, queue the permitted fields or use an approved local review path. The original archive need never leave its environment for this design."
   },
   "a11-sovereign-ai-g42-and-core42.html": {
@@ -647,15 +647,15 @@
   },
   "p5-designing-a-real-time-fraud.html": {
     "question": "Why can’t both services wait two seconds?",
-    "example": "A buyer may wait for a lease summary. A payment decision has a much shorter deadline. What should happen if a dependency is slow?",
-    "answer": "Suppose a payment has 200 milliseconds. Reserve 80 for recent activity, 40 for scoring, 30 for the decision and 50 for transport and variation. If the lookup stalls, invoke the bank’s tested fallback within that deadline. For a lease answer, wait longer if useful and identify missing evidence when the lookup fails.",
-    "explanation": "A latency budget divides a deadline among steps. Measure slow requests as well as the average. If one in a hundred payments takes two seconds, a good average can conceal repeated deadline failures. Test both what happens to the transaction and how often the fallback affects genuine customers."
+    "example": "You want to see suggested homes as you type. You also want a summary of the lease once you choose a home. Would a two-second delay feel the same in both places?",
+    "answer": "Type “Oak” and wait two seconds for suggestions for “O”. The result is already stale. A simple list of matching names returned immediately may be more useful. For the lease, you might gladly wait those two seconds to get the correct clause.",
+    "explanation": "This split is a latency budget. Measure the slow requests too. If one in a hundred searches takes two seconds, an excellent average can hide a daily frustration. Track how often the quick substitute appears and whether people still find the right home."
   },
   "p5-designing-batch-propensity-and-campaign.html": {
     "question": "Can a failed batch restart safely?",
     "example": "A job saves 800 of 1,000 quotes before stopping. What happens if the retry appends another thousand?",
     "answer": "Appending produces 1,800 rows for 1,000 listings. Keep the original input snapshot, give the run a stable ID and write each result by run ID plus listing ID. Retrying the first 800 now replaces their entries. Verify all expected IDs and publish only when the full set is ready.",
-    "explanation": "An idempotent write can be repeated without duplicating its result. Atomic publication lets readers see either the previous complete run or the new complete one. In a bank campaign, repeat the check before contacting anyone. Deduplicating scores after sending messages won’t undo a second contact."
+    "explanation": "An idempotent write can be repeated without duplicating its result. Atomic publication lets readers see either the previous complete run or the new complete one. If a quote triggers a notification, check for duplicates before sending it. Deduplicating scores after sending messages won’t undo a second contact."
   },
   "g1-threat-modelling-an-ai-system.html": {
     "question": "What must the assistant protect?",
@@ -703,13 +703,13 @@
     "question": "Does a spreadsheet count?",
     "example": "A worksheet assigns review priority using three weighted scores. Staff follow it every day. What happens if a weight is wrong?",
     "answer": "If the weight on missing documents doubles by mistake, incomplete applications may crowd urgent cases out of the first ten. Recalculate yesterday’s queue with both weights and count who moves. Ask who chose the weights, what they estimate and how staff use the result.",
-    "explanation": "Model risk arises when estimates are wrong or used beyond their intended purpose. Apply the bank’s model definition to the worksheet and record the outcome. Even a calculation classed as a business rule can need version control and testing. The consequence changes if staff move from viewing a suggestion to following it automatically."
+    "explanation": "Model risk arises when estimates are wrong or used beyond their intended purpose. Apply the team’s model definition to the worksheet and record the outcome. Even a calculation classed as a business rule can need version control and testing. The consequence changes if staff move from viewing a suggestion to following it automatically."
   },
   "g3-ongoing-monitoring-and-periodic-review.html": {
     "question": "Has the supplier’s score changed?",
     "example": "The endpoint looks identical but last month’s saved applications now receive different values. Where should a review begin?",
     "answer": "Send the same approved test files to the service again and compare the returned scores, input preparation and release identifiers. Ask the supplier for the change history. A shift from 0.49 to 0.51 matters immediately if the review cutoff is 0.50. Count changed decisions as well as average differences.",
-    "explanation": "Periodic validation checks continued suitability. A vendor update can trigger an earlier review even when the interface stays unchanged. If fixed files give stable scores but live averages shift, investigate the customer mix. If the supplier cannot explain a material change, document the uncertainty and escalate under the bank’s release process."
+    "explanation": "Periodic validation checks continued suitability. A vendor update can trigger an earlier review even when the interface stays unchanged. If fixed files give stable scores but live averages shift, investigate the customer mix. If the supplier cannot explain a material change, document the uncertainty and escalate before accepting the new version."
   },
   "a12-cbuae-sama-and-sdaia-expectations.html": {
     "question": "Which jurisdiction matters?",
@@ -724,10 +724,10 @@
     "explanation": "Control mapping links each requirement or risk question to relevant evidence and identifies gaps. The EU AI Act is legislation whose applicability needs checking. ISO/IEC 42001 specifies requirements for an AI management system. The NIST AI Risk Management Framework provides voluntary guidance. Reusing a test across reviews establishes only what that test actually measured."
   },
   "p7-governance-operating-model.html": {
-    "question": "Who can pause tomorrow’s release?",
-    "example": "The builder wants to launch, the reviewer finds an unresolved gap and the branch needs a decision. Who has authority?",
-    "answer": "Read the bank’s delegated authority before the release meeting. Suppose only the risk committee can accept this class of unresolved issue. The builder supplies evidence, the reviewer records the gap and the release stays on hold until the committee decides. If approved with limits, record who checks them and when approval expires.",
-    "explanation": "An operating model assigns decision rights. In a three-lines arrangement, the business owns and manages risk, independent risk functions challenge it and internal audit assesses how effectively those arrangements work. A reviewer needs access to evidence and a route to escalate. Recording an objection without routing it to someone empowered to act leaves the decision unresolved."
+    "question": "When is a better score enough to release a model?",
+    "example": "Your new pricing model cuts the average miss from $10,000 to $8,000. A second analyst spots a sale date among the inputs. Can you use the better model for tomorrow’s listings?",
+    "answer": "At the time of the quote, nobody knows when the home will sell. The comparison gave the new model information it will never have in use. Treat the result as unresolved until the model has been tested without it.",
+    "explanation": "This is independent model validation. Someone outside the training process checks the data, assumptions and results against the intended use. A release criterion is the evidence required before that model can serve real predictions. Here it must beat the existing rule using only information available at quote time."
   },
   "p7-inventory-and-risk-tiering.html": {
     "question": "Should two identical models get the same scrutiny?",

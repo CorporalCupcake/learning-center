@@ -20,15 +20,23 @@
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="index.html#unit-5">Unit 5 · Testing and explaining predictions</a><p>Lesson 46 of 250</p><h1>Would you accept a model that gets 99% right?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-9">6.1 Accuracy, Precision, Recall, F1, and related metrics</a></li><li><a href="#section-29">6.2 AUROC and AUPRC, threshold selection</a></li><li><a href="#section-46">6.3 Cost-based threshold optimization</a></li><li><a href="#choose-a-metric-for-the-decision">Choose a metric for the decision</a></li><li><a href="#section-77">6.4 MAE, MSE, RMSE, R²</a></li><li><a href="#section-91">6.5 MAPE and SMAPE</a></li><li><a href="#section-100">6.6 Quantile loss and pinball loss</a></li><li><a href="#section-107">6.7 Precision@K, Recall@K, Hit rate</a></li><li><a href="#section-115">6.8 MAP and MRR</a></li><li><a href="#section-124">6.9 NDCG</a></li><li><a href="#calculate-ranking-metrics-on-one-evidence-query">Calculate ranking metrics on one evidence query</a></li><li><a href="#section-165">6.10 Coverage and diversity</a></li><li><a href="#section-174">6.11 Reliability diagrams, ECE, MCE</a></li><li><a href="#section-187">6.12 Brier score and decomposition</a></li><li><a href="#section-196">6.13 Temperature scaling, Platt scaling, isotonic regression</a></li><li><a href="#same-ranking-different-probability-quality">Same ranking, different probability quality</a></li><li><a href="#section-247">6.14 Calibration under distribution shift</a></li><li><a href="#section-257">6.15 Aleatoric vs. epistemic uncertainty</a></li><li><a href="#section-267">6.16 MC Dropout and predictive intervals</a></li><li><a href="#section-275">6.17 Deep ensembles</a></li><li><a href="#section-285">6.18 Bayesian neural networks</a></li><li><a href="#section-293">6.19 Conformal prediction</a></li><li><a href="#work-through-a-split-conformal-set">Work through a split-conformal set</a></li><li><a href="#section-347">6.20 Selective prediction and abstention</a></li><li><a href="#section-356">6.21 Bootstrap confidence intervals and repeated cross-validation</a></li><li><a href="#a-paired-comparison-starts-with-paired-data">A paired comparison starts with paired data</a></li><li><a href="#section-384">6.22 DeLong test and McNemar&#39;s test for model comparison</a></li><li><a href="#section-393">6.23 Multiple-comparison correction</a></li><li><a href="#section-403">6.24 Decision curve analysis and net benefit</a></li><li><a href="#section-412">6.25 Stress testing and sensitivity analysis</a></li><li><a href="#section-420">6.26 Subgroup and slice-based evaluation</a></li><li><a href="#section-431">6.27 Adversarial evaluation</a></li><li><a href="#section-439">6.28 Out-of-distribution detection</a></li><li><a href="#section-447">6.29 Backtesting and temporal generalization</a></li><li><a href="#section-457">6.30 External validation</a></li><li><a href="#section-467">6.31 Latency and throughput</a></li><li><a href="#section-478">6.32 Memory usage and GPU utilization</a></li><li><a href="#section-488">6.33 Cost considerations</a></li><li><a href="#section-499">6.34 Online vs. offline evaluation and metric gaps</a></li><li><a href="#section-507">6.35 A/B testing and interleaving experiments</a></li><li><a href="#section-515">6.36 Guardrail metrics</a></li><li><a href="#6-37-review-and-deliberate-practice">6.37 Review and deliberate practice</a></li><li><a href="#key-ideas-and-mental-models">Key ideas and mental models</a></li><li><a href="#common-mistakes-and-production-implications">Common mistakes and production implications</a></li><li><a href="#concept-checks">Concept checks</a></li><li><a href="#practical-exercises">Practical exercises</a></li><li><a href="#exercise-hints">Exercise hints</a></li></ul></nav></aside>
+    <div class="lesson-title"><a href="index.html#unit-5">Unit 5 · Testing and explaining predictions</a><p>Lesson 48 of 194</p><h1>Would you accept a model that gets 99% right?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">What did the 99 correct answers buy us?</a></li><li><a href="#change">Why stop counting at five?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Evaluation, Validation and Reliability</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>One of every hundred listings needs a correction. A rule that clears them all gets 99 right and misses the only one worth calling. The team has five call slots.</p><p>List what the rule caught, missed and flagged unnecessarily. These counts form the confusion matrix. Change the call limit and the useful comparison can change even if the scores stay fixed.</p>
-       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Chapters 1-5: decision costs, sampling, probability, calibration concepts, leakage-free validation, and supervised modeling.</p>
+      <p>One of every hundred listings needs a correction. A rule that clears them all gets 99 right and misses the only one worth calling. The team has five call slots.</p>
+        <h2 id="why">What did the 99 correct answers buy us?</h2><p>The model made no calls. It saved work on 99 accurate listings, but the incorrect listing is still on the site. Suppose a new rule puts it third on the call list. With two slots we still miss it. With three we catch it.</p>
+        <p>List what the rule caught, missed and flagged unnecessarily. These counts form the confusion matrix. Change the call limit and the useful comparison can change even if the scores stay fixed.</p>
+        <h2 id="change">Why stop counting at five?</h2><p>Five is the team’s available time today. It is a choice about capacity. Test the ranking at several limits so that a change in staffing doesn’t mean starting the comparison again.</p>
+        <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>Five flags include the one error. What happened to accuracy and to the team’s goal?</p>
+    <details><summary>Check your answer</summary><p>Four false alarms leave 96 correct decisions. Accuracy fell to 96%, yet the team caught the error within capacity. Whether the four extra calls are worth it depends on their costs.</p></details></section></div>
+        <h2 id="methods">Evaluation, Validation and Reliability</h2>
+        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Chapters 1-5: decision costs, sampling, probability, calibration concepts, leakage-free validation, and supervised modeling.</p>
 <p><strong>Competence:</strong> Construct a task-specific evaluation, select thresholds with costs and capacity, compare models using paired evidence, diagnose calibration and shift, quantify uncertainty without overstating guarantees, and evaluate the entire production workflow.</p>
 <p><strong>Why this matters:</strong> Evaluation is the bridge between a fitted function and a justified decision. A high benchmark score is insufficient when the threshold is wrong, labels are delayed, subgroups fail, uncertainty is misinterpreted, or operational capacity is exceeded.</p>
 </details>
-       <h2 id="section-9">6.1 Accuracy, Precision, Recall, F1, and related metrics</h2>
+        <section class="method" id="section-9"><p class="worked">Five calls uncover one mistake. One in five calls helped. If there was only one mistake in the whole file, you also caught every mistake. The two fractions have different denominators.</p>
+          <details><summary>Accuracy, Precision, Recall, F1, and related metrics</summary>
 <p>A confusion matrix counts true positives TP, false positives FP, true negatives TN, and false negatives FN at one threshold.</p>
 <ul>
 <li>Accuracy is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>T</mi><mi>P</mi><mo>+</mo><mi>T</mi><mi>N</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">(TP+TN)/N</annotation></semantics></math></span>, precision is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>P</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">TP/(TP+FP)</annotation></semantics></math></span>, recall is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>P</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">TP/(TP+FN)</annotation></semantics></math></span>, specificity is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>N</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>T</mi><mi>N</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">TN/(TN+FP)</annotation></semantics></math></span>, and F1 is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>T</mi><mi>P</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2TP/(2TP+FP+FN)</annotation></semantics></math></span>.</li>
@@ -47,7 +55,9 @@
 <li>Cohen&#39;s kappa adjusts observed agreement for an expected agreement calculated from marginal rates; it is sensitive to prevalence and the chosen agreement model.</li>
 <li>Neither score directly represents action utility.</li>
 </ul>
-<h2 id="section-29">6.2 AUROC and AUPRC, threshold selection</h2>
+</details></section>
+<section class="method" id="section-29"><p class="worked">Read a ranked list from the top. Each time you include another listing, count real catches and false alarms. A sweep of cutoffs shows trade-offs that one chosen cutoff hides.</p>
+          <details><summary>AUROC and AUPRC, threshold selection</summary>
 <p><strong>Threshold selection:</strong> A threshold converts scores into decisions. For fixed scores, lowering it cannot reduce recall and cannot reduce the false-positive count; precision need not change monotonically. Choose the threshold using validation utility and workload rather than assuming 0.5 is appropriate.</p>
 <p>A ROC curve plots true-positive rate versus false-positive rate across thresholds.</p>
 <ul>
@@ -62,7 +72,9 @@
 <li>Select a threshold on validation data and evaluate the fixed policy on untouched test data.</li>
 <li>Tuning on the test set makes it selection data.</li>
 </ul>
-<h2 id="section-46">6.3 Cost-based threshold optimization</h2>
+</details></section>
+<section class="method" id="section-46"><p class="worked">A call costs $5 and correcting a real error saves $40. If a call always fixes an error, a one-in-eight chance just covers the cost. Higher call costs raise that cutoff.</p>
+          <details><summary>Cost-based threshold optimization</summary>
 <p>At each candidate threshold compute the full loss table, not just class balance.</p>
 <ul>
 <li>A simple cost is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>F</mi><mi>N</mi></mrow></msub><mi>F</mi><mi>N</mi><mo>+</mo><msub><mi>C</mi><mrow><mi>F</mi><mi>P</mi></mrow></msub><mi>F</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">C_{FN}FN+C_{FP}FP</annotation></semantics></math></span>; more realistic costs vary by amount, action, and outcome.</li>
@@ -109,7 +121,9 @@
 <td>Requires explicit costs and action assumptions</td>
 </tr>
 </tbody></table>
-<h2 id="section-77">6.4 MAE, MSE, RMSE, R²</h2>
+</details></section>
+<section class="method" id="section-77"><p class="worked">Two misses of 10 and 10 tie with misses of 0 and 20 on average absolute size. Squaring them gives totals of 200 and 400. The occasional large miss now matters more.</p>
+          <details><summary>MAE, MSE, RMSE, R²</summary>
 <p>MAE averages absolute residuals and has the same units as the target; it favors conditional medians under unconstrained point prediction.</p>
 <ul>
 <li>MSE averages squared residuals, penalizing large errors strongly and favoring conditional means.</li>
@@ -121,7 +135,9 @@
 <li>For demand, an overestimate and an underestimate can have different cost; one symmetric metric can hide this.</li>
 <li>For heavy-tailed amounts, a handful of records can dominate RMSE, so audit those records rather than declaring the whole model poor or silently deleting them.</li>
 </ul>
-<h2 id="section-91">6.5 MAPE and SMAPE</h2>
+</details></section>
+<section class="method" id="section-91"><p class="worked">A forecast of one visit misses an empty day by one. Dividing by the actual visit count would mean dividing by zero. Check the denominator before reporting percentage errors.</p>
+          <details><summary>MAPE and SMAPE</summary>
 <p><strong>MAPE</strong> (Mean Absolute Percentage Error) averages the per-observation ratios <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mi mathvariant="normal">∣</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">∣</mi><msub><mi>y</mi><mi>i</mi></msub><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">|y_i-\hat y_i|/|y_i|</annotation></semantics></math></span>, usually multiplied by 100 to express a percentage. It is undefined at zero and can be dominated by near-zero actuals. <strong>SMAPE</strong> (Symmetric Mean Absolute Percentage Error) uses a denominator involving both actual and predicted magnitudes; its convention and zero handling must be stated.</p>
 <ul>
 <li>Near-zero actuals can dominate.</li>
@@ -129,20 +145,26 @@
 <li>Relative-error metrics can overemphasize small cases when business value depends on large amounts.</li>
 <li>Compare absolute, relative, and cost-weighted views instead of assuming a metric&#39;s name guarantees comparability.</li>
 </ul>
-<h2 id="section-100">6.6 Quantile loss and pinball loss</h2><p class="worked">Forecast 90 calls when 100 arrive. At the 90th percentile, being ten short costs nine units. Forecasting 110 instead costs one. The asymmetric penalty encourages a forecast with relatively few shortages.</p>
+</details></section>
+<section class="method" id="section-100"><p class="worked">Forecast 90 calls when 100 arrive. At the 90th percentile, being ten short costs nine units. Forecasting 110 instead costs one. The asymmetric penalty encourages a forecast with relatively few shortages.</p>
+          <details><summary>Quantile loss and pinball loss</summary>
 <p>Pinball and quantile loss are names for the same asymmetric residual loss: with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>y</mi><mo>−</mo><msub><mover accent="true"><mi>q</mi><mo>^</mo></mover><mi>τ</mi></msub></mrow><annotation encoding="application/x-tex">u=y-\hat q_\tau</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mi>τ</mi></msub><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo>=</mo><mi>τ</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">\rho_\tau(u)=\tau u</annotation></semantics></math></span> for <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u\ge0</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>τ</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">(\tau-1)u</annotation></semantics></math></span> otherwise.</p>
 <ul>
 <li>At a high quantile, underprediction is penalized more.</li>
 <li>A prediction interval formed from lower and upper conditional quantiles should be evaluated for coverage and width together; a very broad interval can cover everything without helping a decision.</li>
 </ul>
-<h2 id="section-107">6.7 Precision@K, Recall@K, Hit rate</h2><p class="worked">Of five recommended homes, two are suitable. There are eight suitable homes in the catalogue. Precision among the five is 2/5 and recall is 2/8. If you only ask whether the list contains any suitable home, it succeeds.</p>
+</details></section>
+<section class="method" id="section-107"><p class="worked">Of five recommended homes, two are suitable. There are eight suitable homes in the catalogue. Precision among the five is 2/5 and recall is 2/8. If you only ask whether the list contains any suitable home, it succeeds.</p>
+          <details><summary>Precision@K, Recall@K, Hit rate</summary>
 <p>For each query, precision@K is relevant retrieved items divided by K under the stated short-list convention; recall@K is relevant retrieved items divided by the total relevant set.</p>
 <ul>
 <li>Hit rate asks whether at least one relevant item appears.</li>
 <li>A corpus with incomplete relevance labels can undercount useful results.</li>
 <li>Track whether authorization filters remove candidates and whether the remaining results contain sufficient answer evidence, not merely related keywords.</li>
 </ul>
-<h2 id="section-115">6.8 MAP and MRR</h2><p class="worked">Useful answers appear at positions two and four, with exactly two relevant answers available. The first earns reciprocal rank 1/2. Precision at each useful position is also 1/2. Move the second answer to position ten and only the latter assessment changes.</p>
+</details></section>
+<section class="method" id="section-115"><p class="worked">Useful answers appear at positions two and four, with exactly two relevant answers available. The first earns reciprocal rank 1/2. Precision at each useful position is also 1/2. Move the second answer to position ten and only the latter assessment changes.</p>
+          <details><summary>MAP and MRR</summary>
 <p>MRR averages <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">1/r</annotation></semantics></math></span> for the first relevant result at rank <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span>, with zero for no relevant result.</p>
 <ul>
 <li>It prioritizes getting one useful item early.</li>
@@ -150,7 +172,9 @@
 <li>MAP and MRR can disagree when one method finds the first item quickly but misses the remaining evidence.</li>
 <li>Distinguish this MAP from maximum a posteriori estimation in Chapter 3.</li>
 </ul>
-<h2 id="section-124">6.9 NDCG</h2>
+</details></section>
+<section class="method" id="section-124"><p class="worked">Both rankings include the best home. One shows it first, the other tenth. Give early matches more weight and compare each list with the best possible ordering.</p>
+          <details><summary>NDCG</summary>
 <p>DCG discounts lower-ranked gains, commonly using gain <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mi>r</mi><mi>e</mi><mi>l</mi></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^{rel}-1</annotation></semantics></math></span> and discount <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mo stretchy="false">(</mo><mi>r</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\log_2(r+1)</annotation></semantics></math></span>.</p>
 <ul>
 <li>NDCG divides by the ideal ranking&#39;s DCG.</li>
@@ -187,7 +211,9 @@ assert 0 &lt; actual / ideal &lt; 1
 <li>Ranking the same supporting sentence several times should not masquerade as broad answer coverage.</li>
 <li>Evaluate authorization and evidence sufficiency after ranking, because a correct but inaccessible document cannot be supplied to the user.</li>
 </ul>
-<h2 id="section-165">6.10 Coverage and diversity</h2><p class="worked">Every buyer gets the same five popular apartments. Plenty of people click, but only five out of a thousand homes ever appear. Count distinct homes across lists and check variety within each buyer’s list separately.</p>
+</details></section>
+<section class="method" id="section-165"><p class="worked">Every buyer gets the same five popular apartments. Plenty of people click, but only five out of a thousand homes ever appear. Count distinct homes across lists and check variety within each buyer’s list separately.</p>
+          <details><summary>Coverage and diversity</summary>
 <p>Coverage can mean fraction of queries served, fraction of catalog items exposed, or evidence requirements covered.</p>
 <ul>
 <li>Diversity can mean sources, categories, or semantic dissimilarity.</li>
@@ -195,7 +221,9 @@ assert 0 &lt; actual / ideal &lt; 1
 <li>More diversity is not inherently better when one authoritative policy is sufficient; more coverage is not better if unsupported questions receive invented answers.</li>
 <li>Evaluate these as constrained properties of the workflow.</li>
 </ul>
-<h2 id="section-174">6.11 Reliability diagrams, ECE, MCE</h2>
+</details></section>
+<section class="method" id="section-174"><p class="worked">Among 100 listings scored near 70%, only 45 really sell. Plot 45% against 70% and repeat for other score ranges. The gaps show where confidence goes wrong.</p>
+          <details><summary>Reliability diagrams, ECE, MCE</summary>
 <p><strong>Reliability diagram</strong>: bin predictions by confidence, plot actual frequency vs. predicted probability. Points on the diagonal = well calibrated.
 <strong>ECE</strong> (Expected Calibration Error): mean absolute difference between predicted probability and actual frequency across bins.
 <strong>MCE</strong> (Maximum Calibration Error): worst-case bin.</p>
@@ -206,7 +234,9 @@ assert 0 &lt; actual / ideal &lt; 1
 <li>Both depend on bins, sample size, and estimator noise.</li>
 <li>A model assigning every case the base rate can be calibrated but uninformative, so calibration and discrimination must be evaluated together.</li>
 </ul>
-<h2 id="section-187">6.12 Brier score and decomposition</h2><p class="worked">Two equally confident predictions of 0.8 face outcomes one and zero. Their squared misses are 0.04 and 0.64. The mean is 0.34. Group many similar scores to investigate whether the predicted rate matches what happens.</p>
+</details></section>
+<section class="method" id="section-187"><p class="worked">Two equally confident predictions of 0.8 face outcomes one and zero. Their squared misses are 0.04 and 0.64. The mean is 0.34. Group many similar scores to investigate whether the predicted rate matches what happens.</p>
+          <details><summary>Brier score and decomposition</summary>
 <p>For a binary event, Brier score is the mean <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mi>y</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(p-y)^2</annotation></semantics></math></span>.</p>
 <ul>
 <li>Under appropriate decomposition, it combines uncertainty of the population, resolution of predictions, and reliability error.</li>
@@ -214,7 +244,9 @@ assert 0 &lt; actual / ideal &lt; 1
 <li>Finite bins give an approximate decomposition, and choosing many bins with little data can make it unstable.</li>
 <li>Compare Brier with log loss and a base-rate predictor.</li>
 </ul>
-<h2 id="section-196">6.13 Temperature scaling, Platt scaling, isotonic regression</h2>
+</details></section>
+<section class="method" id="section-196"><p class="worked">A model orders homes well but quotes chances that are too high. Learn a correction from a separate set of completed sales. Check the corrected probabilities on later sales.</p>
+          <details><summary>Temperature scaling, Platt scaling, isotonic regression</summary>
 <p>These methods post-process predictions to improve calibration without retraining.
 <strong>Temperature scaling</strong>: scale logits by a temperature parameter T before softmax.
 <strong>Platt scaling</strong>: fit a logistic regression to predicted probabilities and true labels.
@@ -260,7 +292,9 @@ assert sigmoid(4 / 2) &lt; sigmoid(4)
 <li>In production, store the score interpretation and calibration population.</li>
 <li>If a model version changes, the old calibrator may no longer map its logits correctly.</li>
 </ul>
-<h2 id="section-247">6.14 Calibration under distribution shift</h2><p class="worked">In spring 70 of 100 homes scored near .7 sell. In summer only 40 of 100 do. The ordering may still help while probabilities have drifted. Compare similar groups and label windows before adjusting the mapping.</p>
+</details></section>
+<section class="method" id="section-247"><p class="worked">In spring 70 of 100 homes scored near .7 sell. In summer only 40 of 100 do. The ordering may still help while probabilities have drifted. Compare similar groups and label windows before adjusting the mapping.</p>
+          <details><summary>Calibration under distribution shift</summary>
 <p>If the test distribution differs from training (class imbalance changes, feature distribution shifts), calibration can degrade. Monitor ECE on each subgroup and retrain calibration if needed.</p>
 <p>Calibration is population dependent.</p>
 <ul>
@@ -268,7 +302,9 @@ assert sigmoid(4 / 2) &lt; sigmoid(4)
 <li>Diagnose calibration across time, sources, and subgroups, accounting for delayed labels.</li>
 <li>Recalibration needs representative recent outcomes and a selection policy; only observing reviewed alerts biases the available labels.</li>
 </ul>
-<h2 id="section-257">6.15 Aleatoric vs. epistemic uncertainty</h2><p class="worked">Two identical flats can sell for different prices because buyers differ. A remote district with just one recorded sale adds a second problem. More local examples can reduce uncertainty about the district even while buyer variation remains.</p>
+</details></section>
+<section class="method" id="section-257"><p class="worked">Two identical flats can sell for different prices because buyers differ. A remote district with just one recorded sale adds a second problem. More local examples can reduce uncertainty about the district even while buyer variation remains.</p>
+          <details><summary>Aleatoric vs. epistemic uncertainty</summary>
 <p><strong>Aleatoric uncertainty</strong> is irreducible noise in the data (measurement error, natural stochasticity). <strong>Epistemic uncertainty</strong> is due to lack of knowledge and decreases with more training data.</p>
 <p>Aleatoric uncertainty describes variability that remains under the chosen observation and model representation; epistemic uncertainty concerns uncertainty about learned structure or parameters.</p>
 <ul>
@@ -276,14 +312,18 @@ assert sigmoid(4 / 2) &lt; sigmoid(4)
 <li>Neither is directly observable from one softmax confidence.</li>
 <li>Models can be confidently wrong out of distribution.</li>
 </ul>
-<h2 id="section-267">6.16 MC Dropout and predictive intervals</h2><p class="worked">Keep random dropout active for repeated predictions on the same photo while holding other evaluation behaviour fixed. A wide range of scores is a warning. Compare the resulting intervals with real held-out outcomes before trusting their stated coverage.</p>
+</details></section>
+<section class="method" id="section-267"><p class="worked">Keep random dropout active for repeated predictions on the same photo while holding other evaluation behaviour fixed. A wide range of scores is a warning. Compare the resulting intervals with real held-out outcomes before trusting their stated coverage.</p>
+          <details><summary>MC Dropout and predictive intervals</summary>
 <p>MC dropout samples predictions with selected dropout behavior active and aggregates variation.</p>
 <ul>
 <li>Batch normalization should not accidentally update statistics during these passes.</li>
 <li>This approximation depends on training and dropout assumptions, and narrow variation does not certify certainty.</li>
 <li>Predictive intervals concern future outcomes, while confidence or credible intervals concern parameters or summaries; a parameter estimate can be precise even when individual outcomes remain noisy.</li>
 </ul>
-<h2 id="section-275">6.17 Deep ensembles</h2><p class="worked">Train three networks independently. All three quote 350 downtown, but outside town they quote 200, 300 and 500. Their disagreement highlights an uncertain region. Agreement would still miss a shared data error.</p>
+</details></section>
+<section class="method" id="section-275"><p class="worked">Train three networks independently. All three quote 350 downtown, but outside town they quote 200, 300 and 500. Their disagreement highlights an uncertain region. Agreement would still miss a shared data error.</p>
+          <details><summary>Deep ensembles</summary>
 <p>Train multiple models with different initializations and/or data subsets, average predictions. Variance across ensemble members is an uncertainty estimate.</p>
 <p>Deep ensembles fit several predictors with differing initialization, data ordering, or resampling and average outputs.</p>
 <ul>
@@ -291,14 +331,18 @@ assert sigmoid(4 / 2) &lt; sigmoid(4)
 <li>Evaluate predictive quality, calibration, and coverage, and account for several models&#39; serving memory and latency.</li>
 <li>Ensemble dispersion is a diagnostic, not a distribution-free uncertainty guarantee.</li>
 </ul>
-<h2 id="section-285">6.18 Bayesian neural networks</h2><p class="worked">Imagine two plausible weight settings that fit all three training homes but disagree about a fourth. Give each a probability based on prior beliefs and training evidence. Predict by averaging over plausible settings instead of fixing one.</p>
+</details></section>
+<section class="method" id="section-285"><p class="worked">Imagine two plausible weight settings that fit all three training homes but disagree about a fourth. Give each a probability based on prior beliefs and training evidence. Predict by averaging over plausible settings instead of fixing one.</p>
+          <details><summary>Bayesian neural networks</summary>
 <p>Bayesian neural networks place distributions over parameters and approximate posterior prediction.</p>
 <ul>
 <li>Exact inference is generally infeasible for realistic networks; variational or sampling approximations introduce computational and modeling choices.</li>
 <li>Priors on weights do not automatically encode sensible priors on functions.</li>
 <li>Inspect predictive behavior and convergence or approximation diagnostics instead of treating the Bayesian label as a reliability certificate.</li>
 </ul>
-<h2 id="section-293">6.19 Conformal prediction</h2>
+</details></section>
+<section class="method" id="section-293"><p class="worked">Put aside 99 homes and sort their absolute pricing errors. The 90th error is $35,000. Use that width around the next quote and check whether future homes resemble those 99.</p>
+          <details><summary>Conformal prediction</summary>
 <p>Split conformal prediction uses a fixed fitted model and a separate calibration set.</p>
 <ul>
 <li>For regression, compute nonconformity scores such as absolute residuals, choose the appropriate finite-sample order statistic near <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1-\alpha)(n+1)</annotation></semantics></math></span>, and return a set whose score is below that cutoff.</li>
@@ -347,7 +391,9 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 <ul>
 <li>Neither means a basic split interval is universally valid after arbitrary drift. This distinction is essential when uncertainty is used to authorize automation.</li>
 </ul>
-<h2 id="section-347">6.20 Selective prediction and abstention</h2><p class="worked">The model can answer 80 of 100 questions with four errors and pass twenty to a person. Error among answered questions is 5%. Report the 80% coverage too. Sending every difficult question away can make accuracy look artificially high.</p>
+</details></section>
+<section class="method" id="section-347"><p class="worked">The model can answer 80 of 100 questions with four errors and pass twenty to a person. Error among answered questions is 5%. Report the 80% coverage too. Sending every difficult question away can make accuracy look artificially high.</p>
+          <details><summary>Selective prediction and abstention</summary>
 <p>Selective prediction adds an abstention policy.</p>
 <ul>
 <li>Plot error or utility against coverage, where coverage is the fraction receiving an automated prediction.</li>
@@ -355,7 +401,9 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 <li>Define the human or fallback capacity, response time, and actual quality.</li>
 <li>An abstention threshold tuned on clean data can fail under shift; evaluate the entire route, not just the accepted subset.</li>
 </ul>
-<h2 id="section-356">6.21 Bootstrap confidence intervals and repeated cross-validation</h2>
+</details></section>
+<section class="method" id="section-356"><p class="worked">A few unusual homes decide the winner. Resample homes with both models’ errors kept together. How often does the winner change when those homes appear more or less often?</p>
+          <details><summary>Bootstrap confidence intervals and repeated cross-validation</summary>
 <p>Compare models on the same independent cases using paired differences.</p>
 <ul>
 <li>A paired bootstrap resamples units once and computes both metrics on that sample, preserving their correlation.</li>
@@ -381,7 +429,9 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 <li>An equivalence or noninferiority question needs a prespecified acceptable margin and corresponding procedure.</li>
 <li>A wide interval spanning both useful improvement and unacceptable harm usually calls for more evidence, not for choosing whichever point estimate is larger.</li>
 </ul>
-<h2 id="section-384">6.22 DeLong test and McNemar&#39;s test for model comparison</h2><p class="worked">On the same 100 homes A alone is right on nine and B alone on three. The other 88 do not distinguish their correctness. A paired test asks whether the twelve disagreements favour one model more than chance would suggest.</p>
+</details></section>
+<section class="method" id="section-384"><p class="worked">On the same 100 homes A alone is right on nine and B alone on three. The other 88 do not distinguish their correctness. A paired test asks whether the twelve disagreements favour one model more than chance would suggest.</p>
+          <details><summary>DeLong test and McNemar&#39;s test for model comparison</summary>
 <p>DeLong&#39;s method estimates uncertainty and covariance for correlated ROC AUC estimates on paired cases under its assumptions.</p>
 <ul>
 <li>It tests an AUC difference, not calibration or business utility.</li>
@@ -389,7 +439,9 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 <li>It compares fixed classification decisions and can use an exact binomial formulation when discordance counts are small.</li>
 <li>Threshold tuning must remain separate from this final comparison.</li>
 </ul>
-<h2 id="section-393">6.23 Multiple-comparison correction</h2><p class="worked">Run twenty independent tests at 5% when all null hypotheses hold. The chance of at least one false alarm is 1 − 0.95 raised to the twentieth power, about 64%. Define the family of comparisons before interpreting a winner.</p>
+</details></section>
+<section class="method" id="section-393"><p class="worked">Run twenty independent tests at 5% when all null hypotheses hold. The chance of at least one false alarm is 1 − 0.95 raised to the twentieth power, about 64%. Define the family of comparisons before interpreting a winner.</p>
+          <details><summary>Multiple-comparison correction</summary>
 <p>If you evaluate many metrics or many models, use correction (Bonferroni, Holm, FDR) to control false discovery rate.</p>
 <p>Experimenting with many models, thresholds, slices, and metrics creates multiple opportunities for a favorable result.</p>
 <ul>
@@ -397,7 +449,9 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 <li>Correlation among experiments does not remove selection bias.</li>
 <li>Report the number of candidates and distinguish discovery from confirmation.</li>
 </ul>
-<h2 id="section-403">6.24 Decision curve analysis and net benefit</h2><p class="worked">Suppose one useful intervention is worth four unnecessary checks. Eight useful interventions and twelve unnecessary checks are worth 8 − 12/4 = 5 useful interventions in net terms. Compare doing nothing and checking everyone under the same trade-off.</p>
+</details></section>
+<section class="method" id="section-403"><p class="worked">Suppose one useful intervention is worth four unnecessary checks. Eight useful interventions and twelve unnecessary checks are worth 8 − 12/4 = 5 useful interventions in net terms. Compare doing nothing and checking everyone under the same trade-off.</p>
+          <details><summary>Decision curve analysis and net benefit</summary>
 <p>Decision-curve analysis expresses net benefit relative to default policies using a threshold probability&#39;s implied harm-to-benefit ratio.</p>
 <ul>
 <li>A common binary formulation is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>P</mi><mi mathvariant="normal">/</mi><mi>N</mi><mo>−</mo><mo stretchy="false">(</mo><mi>F</mi><mi>P</mi><mi mathvariant="normal">/</mi><mi>N</mi><mo stretchy="false">)</mo><mtext> </mtext><msub><mi>p</mi><mi>t</mi></msub><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">TP/N-(FP/N)\,p_t/(1-p_t)</annotation></semantics></math></span>.</li>
@@ -405,14 +459,18 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 <li>In business settings, explicit value and cost accounting may be clearer.</li>
 <li>Utility framing must include the action, capacity, outcome horizon, and harms rather than claiming one metric universally establishes value.</li>
 </ul>
-<h2 id="section-412">6.25 Stress testing and sensitivity analysis</h2><p class="worked">Increase every input processing time by 20%, then test a simultaneous slowdown and rise in demand. The first change isolates one sensitivity. The second asks whether the whole service survives a plausible bad day.</p>
+</details></section>
+<section class="method" id="section-412"><p class="worked">Increase every input processing time by 20%, then test a simultaneous slowdown and rise in demand. The first change isolates one sensitivity. The second asks whether the whole service survives a plausible bad day.</p>
+          <details><summary>Stress testing and sensitivity analysis</summary>
 <p>Stress tests create plausible difficult conditions: missing feeds, larger inputs, uncommon languages, corrupted documents, delayed responses, or feature ranges beyond common history.</p>
 <ul>
 <li>Sensitivity analysis changes one modeling or cost assumption and observes the policy effect.</li>
 <li>Test transformations that preserve the intended label and transformations that deliberately change it, and state which is which.</li>
 <li>A stress suite supplements representative evaluation; it cannot estimate failure frequency without a sampling model.</li>
 </ul>
-<h2 id="section-420">6.26 Subgroup and slice-based evaluation</h2><p class="worked">A system gets 95 of 100 answers right. All five failures occur in ten scanned documents. Accuracy on that slice is only 50%. Record the small denominator before deciding how precisely you know the gap.</p>
+</details></section>
+<section class="method" id="section-420"><p class="worked">A system gets 95 of 100 answers right. All five failures occur in ten scanned documents. Accuracy on that slice is only 50%. Record the small denominator before deciding how precisely you know the gap.</p>
+          <details><summary>Subgroup and slice-based evaluation</summary>
 <p>Robustness evaluation investigates changes in populations, measurements, operating conditions, and feature-outcome relationships. A single held-out sample cannot answer every transportability question.</p>
 <p>Covariate shift changes <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(x)</annotation></semantics></math></span> with a stable conditional <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(y\mid x)</annotation></semantics></math></span>; label shift changes <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(y)</annotation></semantics></math></span> with stable <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo>∣</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(x\mid y)</annotation></semantics></math></span>; concept shift changes the predictive relation.</p>
 <ul>
@@ -421,21 +479,27 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 <li>Define slices before results when they are release-critical, provide denominators and intervals, and protect sensitive identifiers in logs.</li>
 <li>Small slices often require more evidence rather than confident conclusions.</li>
 </ul>
-<h2 id="section-431">6.27 Adversarial evaluation</h2><p class="worked">Two otherwise identical leases differ by the word “except”. A reliable assistant should change its answer to reflect the exception. Save the expected result for each version before evaluating the system.</p>
+</details></section>
+<section class="method" id="section-431"><p class="worked">Two otherwise identical leases differ by the word “except”. A reliable assistant should change its answer to reflect the exception. Save the expected result for each version before evaluating the system.</p>
+          <details><summary>Adversarial evaluation</summary>
 <p>Adversarial evaluation deliberately searches for failure, including perturbations, malformed inputs, and manipulation of the surrounding workflow.</p>
 <ul>
 <li>The adversary&#39;s access and budget define the threat model.</li>
 <li>A perturbation that is invisible numerically may be invalid semantically, while a document instruction can be semantically harmful without small norm.</li>
 <li>Measure failure modes relevant to the task and the defenses actually deployed.</li>
 </ul>
-<h2 id="section-439">6.28 Out-of-distribution detection</h2><p class="worked">A model trained on apartments receives a factory listing. Even a confident score may be unreliable. Compare unfamiliar records with training examples and decide which cases should go to an experienced reviewer.</p>
+</details></section>
+<section class="method" id="section-439"><p class="worked">A model trained on apartments receives a factory listing. Even a confident score may be unreliable. Compare unfamiliar records with training examples and decide which cases should go to an experienced reviewer.</p>
+          <details><summary>Out-of-distribution detection</summary>
 <p>OOD detection scores distance from a chosen training or reference distribution, using likelihood, embedding distances, uncertainty, or a discriminative detector.</p>
 <ul>
 <li>None universally detects every harmful novelty.</li>
 <li>A familiar-looking input can trigger a new failure, and an unfamiliar benign input can be rejected.</li>
 <li>Evaluate false rejection, missed novelty, and the fallback behavior; do not make the detector a substitute for authorization or output validation.</li>
 </ul>
-<h2 id="section-447">6.29 Backtesting and temporal generalization</h2><p class="worked">At each month end, rebuild the forecast using only data then available. Evaluate on the following month and advance the clock. Record the worst month alongside the average so a seasonal failure stays visible.</p>
+</details></section>
+<section class="method" id="section-447"><p class="worked">At each month end, rebuild the forecast using only data then available. Evaluate on the following month and advance the clock. Record the worst month alongside the average so a seasonal failure stays visible.</p>
+          <details><summary>Backtesting and temporal generalization</summary>
 <p>If your data has a time dimension, evaluate on held-out future periods (forward-looking split, not random split). Catches temporal distribution shift.</p>
 <p>Backtesting replays decisions through time with training information, feature availability, label maturity, and policy state preserved at each date.</p>
 <ul>
@@ -443,7 +507,9 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 <li>Evaluate rolling windows and relevant regimes, and record changes in population or operations.</li>
 <li>A test must simulate what the actual scorer knew, not what analysts know now.</li>
 </ul>
-<h2 id="section-457">6.30 External validation</h2><p class="worked">A second branch uses a different photo format. Freeze the model and evaluate there before adapting anything. Once you tune on that branch, reserve another independent sample for the next external claim.</p>
+</details></section>
+<section class="method" id="section-457"><p class="worked">A second branch uses a different photo format. Freeze the model and evaluate there before adapting anything. Once you tune on that branch, reserve another independent sample for the next external claim.</p>
+          <details><summary>External validation</summary>
 <p>Test on data from a different source, domain, or population. Catches distribution shift that cross-validation can&#39;t.</p>
 <p>External validation uses a different site, source, institution, or period to challenge transportability.</p>
 <ul>
@@ -451,7 +517,9 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 <li>Failure can reveal dataset shift, measurement incompatibility, or a genuinely different task.</li>
 <li>Calibration adaptation or refitting changes the method being evaluated and needs a new evidence boundary.</li>
 </ul>
-<h2 id="section-467">6.31 Latency and throughput</h2><p class="worked">A worker finishes one request every tenth of a second. That is ten per second when continuously busy. A new request behind nine others may still wait a full second for its answer.</p>
+</details></section>
+<section class="method" id="section-467"><p class="worked">A worker finishes one request every tenth of a second. That is ten per second when continuously busy. A new request behind nine others may still wait a full second for its answer.</p>
+          <details><summary>Latency and throughput</summary>
 <p><strong>Latency</strong>: how long does one prediction take? <strong>Throughput</strong>: predictions per second. Measure with <code>time.perf_counter()</code>.</p>
 <p>Latency is a distribution, not one average: report relevant percentiles, deadlines, and failed operations under a stated workload.</p>
 <ul>
@@ -460,7 +528,9 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 <li>A benchmark that excludes waiting or errors can report a fast model inside a slow service.</li>
 <li>Vary input length, batch size, and concurrency to find the saturation point.</li>
 </ul>
-<h2 id="section-478">6.32 Memory usage and GPU utilization</h2><p class="worked">A large batch occupies nearly all device memory while the processor waits on data. Memory occupancy measures space, not useful work. Record both peak allocation and time spent computing during the same run.</p>
+</details></section>
+<section class="method" id="section-478"><p class="worked">A large batch occupies nearly all device memory while the processor waits on data. Memory occupancy measures space, not useful work. Record both peak allocation and time spent computing during the same run.</p>
+          <details><summary>Memory usage and GPU utilization</summary>
 <p>For deep learning models, track memory and GPU. Smaller models = faster inference and lower cost.</p>
 <p>Measure peak memory, steady-state memory, and growth over repeated requests.</p>
 <ul>
@@ -468,7 +538,9 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 <li>Host-device copies, data loading, synchronization, and fragmentation can dominate.</li>
 <li>Use profiling to relate resource counters to completed tasks and deadline behavior.</li>
 </ul>
-<h2 id="section-488">6.33 Cost considerations</h2><p class="worked">A model costs 0.02 per request and answers half without human help. Ignoring reviews, that is 0.04 per automatically resolved request. Add the time spent fixing wrong answers before comparing alternatives.</p>
+</details></section>
+<section class="method" id="section-488"><p class="worked">A model costs 0.02 per request and answers half without human help. Ignoring reviews, that is 0.04 per automatically resolved request. Add the time spent fixing wrong answers before comparing alternatives.</p>
+          <details><summary>Cost considerations</summary>
 <p>Cost = (# requests per day) × (average latency in GPU-hours) × (GPU hourly rate) + storage + data.
 Smaller models and batch inference reduce cost.</p>
 <p>Compute cost per successful supported task: data access, model inference, retries, fallback, human review, and amortized indexing.</p>
@@ -477,21 +549,27 @@ Smaller models and batch inference reduce cost.</p>
 <li>For temporal decisions, add action cost and outcome value to infrastructure cost.</li>
 <li>Preserve accounting assumptions so a change in usage or provider pricing can be evaluated without reconstructing the experiment.</li>
 </ul>
-<h2 id="section-499">6.34 Online vs. offline evaluation and metric gaps</h2><p class="worked">A saved test says the new list finds more suitable homes. In the live product it loads slowly and buyers leave before seeing it. Measure successful viewings per visitor alongside the offline ranking metric.</p>
+</details></section>
+<section class="method" id="section-499"><p class="worked">A saved test says the new list finds more suitable homes. In the live product it loads slowly and buyers leave before seeing it. Measure successful viewings per visitor alongside the offline ranking metric.</p>
+          <details><summary>Online vs. offline evaluation and metric gaps</summary>
 <p>Offline tests use fixed datasets and do not model every feedback loop.</p>
 <ul>
 <li>Online exposure changes which outcomes are observed, users adapt to the product, and latency affects behavior.</li>
 <li>An offline-online gap can reflect logging mismatch, retrieval freshness, permission filtering, policy response, or selection, rather than a mysteriously worse model.</li>
 <li>Trace the entire task from input through action and outcome.</li>
 </ul>
-<h2 id="section-507">6.35 A/B testing and interleaving experiments</h2><p class="worked">You can give each visitor one of two ranking systems or weave suggestions from both into one list. The first compares complete experiences. The second can reveal a preference within a session when positions and credit are assigned fairly.</p>
+</details></section>
+<section class="method" id="section-507"><p class="worked">You can give each visitor one of two ranking systems or weave suggestions from both into one list. The first compares complete experiences. The second can reveal a preference within a session when positions and credit are assigned fairly.</p>
+          <details><summary>A/B testing and interleaving experiments</summary>
 <p>A/B tests compare policies under controlled allocation with defined exposure and outcome rules.</p>
 <ul>
 <li>Interleaving places results from competing rankers into one list under a designed attribution mechanism; it can be sensitive for preference comparisons, but does not replace every business outcome experiment.</li>
 <li>Guard against position bias and contamination.</li>
 <li>Randomization and statistical analysis must match the experimental unit.</li>
 </ul>
-<h2 id="section-515">6.36 Guardrail metrics</h2><p class="worked">Bookings rise 8% and complaints double. Decide how many complaints would stop the trial before seeing the results. Track the limit alongside the target instead of explaining away a bad side effect afterward.</p>
+</details></section>
+<section class="method" id="section-515"><p class="worked">Bookings rise 8% and complaints double. Decide how many complaints would stop the trial before seeing the results. Track the limit alongside the target instead of explaining away a bad side effect afterward.</p>
+          <details><summary>Guardrail metrics</summary>
 <p>Track metrics that <em>shouldn&#39;t break</em> (e.g., latency, diversity, coverage) alongside primary metrics (accuracy). Early warning system.</p>
 <p>Guardrail metrics are constraints on acceptable release behavior: unauthorized evidence, complaint burden, unsupported-answer severity, error rate, or subgroup harm.</p>
 <ul>
@@ -499,7 +577,9 @@ Smaller models and batch inference reduce cost.</p>
 <li>A model that improves primary utility but violates a hard authorization invariant cannot compensate by being more accurate elsewhere.</li>
 <li>Keep operational and quality guardrails in monitoring after release.</li>
 </ul>
-<h2 id="6-37-review-and-deliberate-practice">6.37 Review and deliberate practice</h2>
+</details></section>
+<section class="method" id="6-37-review-and-deliberate-practice"><p class="worked">Design two rankings that tie on calls made but differ in mistakes caught. Decide which number the team should track and when that comparison would mislead.</p>
+          <details><summary>Review and deliberate practice</summary>
 <h3 id="key-ideas-and-mental-models">Key ideas and mental models</h3>
 <p>Prediction quality, probability calibration, decision utility, and service performance are separate dimensions.</p>
 <ul>
@@ -538,9 +618,9 @@ Smaller models and batch inference reduce cost.</p>
 <li>For exercise 4, preserve customer grouping and model pairing.</li>
 <li>For exercise 5, include queue time and failed requests in the reported service behavior.</li>
 </ul>
+</details></section>
 
-      <section class="exercise"><h2>Try it yourself</h2><p>Five flags include the one error. What happened to accuracy and to the team’s goal?</p>
-    <details><summary>Check your answer</summary><p>Four false alarms leave 96 correct decisions. Accuracy fell to 96%, yet the team caught the error within capacity. Whether the four extra calls are worth it depends on their costs.</p></details></section>
+
       <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="audit.html"><span class="k">Previous</span><span class="t">Could a worse average score be a better call list?</span></a><a class="pn next" rel="next" href="practice/f8-global-versus-local-explanations.html"><span class="k">Next</span><span class="t">How do two clues share a $30,000 premium?</span></a></nav>
     </article></main>

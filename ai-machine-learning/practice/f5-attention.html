@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Embeddings and Attention</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which word should “it” point to? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -23,53 +25,57 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-6">Unit 6 · Neural networks and representation learning</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 59 of 250</div>
-      <h1>Which word should “it” point to?</h1>
-      <div class="prose"><p>“The attic has a window. It opens outward.” Replace “opens outward” with “needs insulation.” What earlier detail helps interpret each ending?</p><p>The window is a good fit for “opens outward.” The attic is a stronger candidate for “needs insulation.” Imagine a reader at the end of the first sentence pair giving the window a weight of 0.8 and the attic 0.2 when combining clues. Those illustrative weights can change with the ending.</p><p>An embedding is a numerical representation of a piece of text. In attention, a query describes what information is sought, keys help determine the match weights and values carry the information blended together. A left-to-right reader can use the ending only once it reaches it. The weights alone don’t prove which noun the model chose.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Numbers for meaning, then meaning from context</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 61 of 194</p><h1>Which word should “it” point to?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">Which clue changes the reading?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>“The attic has a window. It opens outward.” Replace “opens outward” with “needs insulation.” What earlier detail helps interpret each ending?</p>
+<p>The window is a good fit for “opens outward.” The attic is a stronger candidate for “needs insulation.” Imagine a reader at the end of the first sentence pair giving the window a weight of 0.8 and the attic 0.2 when combining clues. Those illustrative weights can change with the ending.</p>
+<h2 id="reason">Which clue changes the reading?</h2>
+<p>Keep every word through “it” fixed. A reader that can see only earlier words has exactly the same evidence at that position in both versions. A reader allowed to look ahead can use the different endings.</p>
+<p>An embedding is a numerical representation of a piece of text. In attention, a query describes what information is sought, keys help determine the match weights and values carry the information blended together. A left-to-right reader can use the ending only once it reaches it. The weights alone don’t prove which noun the model chose.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>Could one highly weighted word prove why the model answered as it did?</p>
+<details><summary>Check your reasoning</summary><p>No. Change the clue in otherwise matched sentences and test the resulting outputs. Other words and processing stages can carry the same information.</p></details></section>
+<details class="application" id="calculation"><summary>Embeddings and Attention · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Numbers for meaning, then meaning from context</h3>
+      <div class="notes">
         <p>Four steps, one question: what does "bank" mean in "The bank approved the loan"?</p>
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>Turn words into numbers</h2></div>
-      <div class="prose">
-        <p class="lead">A network cannot do sums with the word "loan", so give each word <b>one slot</b> (one-hot).</p>
+    <section class="calculation" id="step1">
+      <h3>Turn words into numbers</h3>
+      <div class="notes">
+        <p class="explain">A network cannot do sums with the word "loan", so give each word <b>one slot</b> (one-hot).</p>
         <p>With a four-word vocabulary (loan, credit, river, bus), loan is (1, 0, 0, 0), credit is (0, 1, 0, 0), and so on.</p>
         <ul>
           <li><b>The problem:</b> every pair is exactly the same distance apart (1.41).</li>
           <li><b>So:</b> "loan" is no closer to "credit" than to "bus", and nothing learned about one carries over to the other.</li>
         </ul>
       </div>
-      <div class="prose">
-        <div class="callout key">An embedding is a <b>list of numbers that places a word on a map</b>, near words of similar meaning; attention lets each word <b>re-position itself using the other words around it</b>.</div>
+      <div class="notes">
+        <div class="callout">An embedding is a <b>list of numbers that places a word on a map</b>, near words of similar meaning; attention lets each word <b>re-position itself using the other words around it</b>.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>The fix: embeddings, a map where meaning is distance</h2></div>
-      <div class="prose">
-        <p class="lead">An <b>embedding</b> is a short list of numbers <b>learned</b> for each word, placing similar words close.</p>
+    <section class="calculation" id="step2">
+      <h3>The fix: embeddings, a map where meaning is distance</h3>
+      <div class="notes">
+        <p class="explain">An <b>embedding</b> is a short list of numbers <b>learned</b> for each word, placing similar words close.</p>
         <ul>
           <li><b>Why:</b> words used in similar ways end up close, because that helps the network predict.</li>
           <li><b>Size:</b> real ones have hundreds of numbers; we use two.</li>
@@ -83,7 +89,7 @@
         <tr><td>river</td><td>(0.3, 3.0)</td><td>0.20</td></tr>
         <tr><td>bank</td><td>(0.8, 0.8)</td><td>0.77</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>Credit sits beside loan;</b> river is far away. Only distances and directions mean anything, never a single number.</li>
           <li><b>Beyond words:</b> embeddings can also describe sentences, images or customers, and each model has its own map.</li>
@@ -92,10 +98,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>The fix: attention, so context moves the word</h2></div>
-      <div class="prose">
-        <p class="lead">Each word <b>looks at every word in its sentence</b> and replaces its numbers with a blend of theirs, weighted by relevance.</p>
+    <section class="calculation" id="step3">
+      <h3>The fix: attention, so context moves the word</h3>
+      <div class="notes">
+        <p class="explain">Each word <b>looks at every word in its sentence</b> and replaces its numbers with a blend of theirs, weighted by relevance.</p>
         <p>For "bank" in "The bank approved the loan":</p>
         <ol>
           <li><b>Score</b> each word by how well it matches "bank" (multiply the two lists number by number, then add).</li>
@@ -108,7 +114,7 @@
         <tr><td>Score against "bank"</td><td>0.48</td><td>1.28</td><td>0.80</td><td>0.48</td><td>2.64</td></tr>
         <tr><td>Weight (rounded)</td><td>0.07</td><td>0.16</td><td>0.10</td><td>0.07</td><td><b>0.61</b></td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>"The bank approved the loan":</b> "loan" gets 61% of the attention, so the new "bank" is (2.07, 0.37): beside loan (similarity 1.00).</li>
           <li><b>"The river bank":</b> the same steps give river 73% and (0.39, 2.36): beside river (1.00).</li>
@@ -136,10 +142,10 @@
       </figure>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>The real version: query, key, value, and a cost</h2></div>
-      <div class="prose">
-        <p class="lead">Real attention gives each word <b>three separate lists</b>: query, key and value.</p>
+    <section class="calculation" id="step4">
+      <h3>The real version: query, key, value, and a cost</h3>
+      <div class="notes">
+        <p class="explain">Real attention gives each word <b>three separate lists</b>: query, key and value.</p>
         <p><b>Why:</b> in Step 3 each word's numbers did three jobs: ask, be matched, and be handed over. Each list is made from the embedding by learned weights:</p>
         <ul>
           <li><b>query</b>: what am I looking for?</li>
@@ -161,15 +167,15 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole chain in four lines</h3>
       <ol class="chain">
         <li>One-hot slots make every word equally far from every other.</li>
         <li>Embeddings put similar words close, but each word gets one fixed point.</li>
         <li>Attention blends in the words around it, so the point depends on context.</li>
         <li>Real attention uses query, key and value, and its cost grows with length squared.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="when">Reading and using them</h3>
         <ul>
           <li><b>A high weight</b> (0.61) means the word draws mostly from that one; even weights mean no clear focus. Weights show where information came from, not why the model decided.</li>
@@ -178,32 +184,24 @@
           <li><b>Very long inputs are its weak spot</b>, because of the length-squared cost, so long documents need chunking.</li>
           <li><b>In practice,</b> use a ready-made embedding model and a pretrained transformer, adjusted rather than trained from scratch.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>Embeddings</b> power search over policies and customer queries.</li>
-          <li><b>Attention-based models</b> read contracts, emails and complaints.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Treating embedding numbers as readable</div><p>The map is learned, so only positions and directions matter, not "the 17th number is about money".</p></li>
         <li><div class="t">Mixing embeddings from different models</div><p>Each model learns its own map, so points from two models cannot be compared.</p></li>
         <li><div class="t">Reading attention weights as proof of reasoning</div><p>They show where information flowed, not why the answer came out as it did.</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f5-convolutions.html"><span class="k">Previous</span><span class="t">What stays useful when the camera moves?</span></a><a class="pn next" rel="next" href="../reference-05.html"><span class="k">Next</span><span class="t">What can two layers see that one misses?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f5-convolutions.html"><span class="k">Previous</span><span class="t">What stays useful when the camera moves?</span></a><a class="pn next" rel="next" href="../reference-05.html"><span class="k">Next</span><span class="t">What can two layers see that one misses?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CNNs and RNNs: Patterns in Images and Sequences</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What stays useful when the camera moves? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -27,53 +29,57 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-6">Unit 6 · Neural networks and representation learning</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 58 of 250</div>
-      <h1>What stays useful when the camera moves?</h1>
-      <div class="prose"><p>A skylight moves from left to right across photos. A viewing progresses from entrance to stairs to attic. What information should survive each move?</p><p>Slide a small check for a dark-to-bright boundary across the image. The same check now responds wherever the skylight appears. For the tour, update a running summary after each frame. Seeing stairs just before a low ceiling may help identify the attic.</p><p>A convolution reuses one set of filter weights across positions. When the skylight moves, the response can move too. A recurrent network passes a changing hidden state from one time step to the next. Reverse the tour and each image still has the same edges, but the summary arriving at the low ceiling now contains a different history.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>One shortcut for grids, another for sequences</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 60 of 194</p><h1>What stays useful when the camera moves?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">What should stay the same and what should move?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>A skylight moves from left to right across photos. A viewing progresses from entrance to stairs to attic. What information should survive each move?</p>
+<p>Slide a small check for a dark-to-bright boundary across the image. The same check now responds wherever the skylight appears. For the tour, update a running summary after each frame. Seeing stairs just before a low ceiling may help identify the attic.</p>
+<h2 id="reason">What should stay the same and what should move?</h2>
+<p>Slide a tiny brightness detector across the roof. The same edge should trigger it wherever it lands, but the position of that response should move with the window. A list of events has another requirement. Which event came first can change the meaning.</p>
+<p>A convolution reuses one set of filter weights across positions. When the skylight moves, the response can move too. A recurrent network passes a changing hidden state from one time step to the next. Reverse the tour and each image still has the same edges, but the summary arriving at the low ceiling now contains a different history.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>Would taking the maximum response over the whole photo locate the skylight?</p>
+<details><summary>Check your reasoning</summary><p>It can tell you a strong match occurred. You have to retain the position or a spatial map to say where it occurred.</p></details></section>
+<details class="application" id="calculation"><summary>CNNs and RNNs: Patterns in Images and Sequences · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>One shortcut for grids, another for sequences</h3>
+      <div class="notes">
         <p>Find a pattern in a tiny image. Then look for one in a café’s daily sales. In the first case nearby pixels matter. In the second, yesterday’s sales might help you predict today’s.</p>
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>The problem: a plain network treats pixels as strangers</h2></div>
-      <div class="prose">
-        <p class="lead">A plain network treats pixels as strangers. The fix is one small set of weights, reused at every position.</p>
+    <section class="calculation" id="step1">
+      <h3>The problem: a plain network treats pixels as strangers</h3>
+      <div class="notes">
+        <p class="explain">A plain network treats pixels as strangers. The fix is one small set of weights, reused at every position.</p>
         <ul>
           <li><b>Size:</b> a 100×100 image is 10,000 numbers. A plain network gives every number its own weights, so a layer of just 1,000 neurons needs 10 million.</li>
           <li><b>No neighbours:</b> it cannot tell which pixels are neighbours, so an edge at the top left and the same edge at the bottom right are learned separately.</li>
           <li><b>Why reuse works:</b> an edge is an edge wherever it appears, so it need only be learned once.</li>
         </ul>
       </div>
-      <div class="prose">
-        <div class="callout key">A <b>CNN</b> slides a detector across a grid. An <b>RNN</b> reads a sequence while carrying information from one step to the next.</div>
+      <div class="notes">
+        <div class="callout">A <b>CNN</b> slides a detector across a grid. An <b>RNN</b> reads a sequence while carrying information from one step to the next.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>Slide a filter across the image</h2></div>
-      <div class="prose">
-        <p class="lead">A <b>filter</b> is a small grid of weights. At each position, multiply it by the pixels under it and add up.</p>
+    <section class="calculation" id="step2">
+      <h3>Slide a filter across the image</h3>
+      <div class="notes">
+        <p class="explain">A <b>filter</b> is a small grid of weights. At each position, multiply it by the pixels under it and add up.</p>
         <ul>
           <li><b>Image:</b> 6×6, left half light (0), right half dark (9).</li>
           <li><b>Filter:</b> 3×3, each row −1, 0, 1, which responds to light-to-dark edges.</li>
@@ -105,7 +111,7 @@
           <text class="mut" x="258" y="163">27 = edge found here</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>Feature map:</b> each row reads 0, 27, 27, 0. It lights up exactly where light meets dark.</li>
           <li><b>Real filters</b> are learned from data, and many are used to get many feature maps (edges, fur colour, and so on).</li>
@@ -114,10 +120,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>Shrink with pooling, then stack layers</h2></div>
-      <div class="prose">
-        <p class="lead"><b>Pooling</b> shrinks a feature map by keeping only the strongest value in each small patch (typically 2×2).</p>
+    <section class="calculation" id="step3">
+      <h3>Shrink with pooling, then stack layers</h3>
+      <div class="notes">
+        <p class="explain"><b>Pooling</b> shrinks a feature map by keeping only the strongest value in each small patch (typically 2×2).</p>
         <p><b>Why:</b> a feature map is nearly as big as the image, and it still records the exact pixel where a pattern was found.</p>
         <ul>
           <li><b>Result:</b> the map shrinks, and a pattern that moves a pixel within its patch gives the same result.</li>
@@ -131,10 +137,10 @@
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>A new problem: sequences have an order</h2></div>
-      <div class="prose">
-        <p class="lead">Sequences need one box, <b>reused at every step</b>, that carries a memory forward.</p>
+    <section class="calculation" id="step4">
+      <h3>A new problem: sequences have an order</h3>
+      <div class="notes">
+        <p class="explain">Sequences need one box, <b>reused at every step</b>, that carries a memory forward.</p>
         <ul>
           <li><b>Example:</b> a café guesses tomorrow's sales from the last few days: Monday 10, Tuesday 12, Wednesday 15 (SAR thousands).</li>
           <li><b>Not a grid detector:</b> the number of days varies and their <b>order matters</b>.</li>
@@ -157,7 +163,7 @@
           <text class="mut" x="42" y="28">guess for Tue: 5.0</text><text class="mut" x="192" y="28">guess for Wed: 8.5</text><text class="mut" x="342" y="28">guess for Thu: 11.75</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>Monday:</b> ½ × 0 + ½ × 10 = 5.0.</li>
           <li><b>Tuesday:</b> ½ × 5.0 + ½ × 12 = 8.5.</li>
@@ -167,10 +173,10 @@
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>The problem: memory fades, and steps cannot run together</h2></div>
-      <div class="prose">
-        <p class="lead">The memory fades, and steps cannot run together.</p>
+    <section class="calculation" id="step5">
+      <h3>The problem: memory fades, and steps cannot run together</h3>
+      <div class="notes">
+        <p class="explain">The memory fades, and steps cannot run together.</p>
         <ul>
           <li><b>Fading:</b> split Wednesday's 11.75 by day: Wednesday 7.5, Tuesday 3.0, Monday just <b>1.25</b>.</li>
           <li><b>Why:</b> each step shrinks the old memory again, so after 200 steps the early days are gone.</li>
@@ -185,8 +191,8 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole build in five lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole build in five lines</h3>
       <ol class="chain">
         <li>A plain network treats pixels as unrelated strangers and needs millions of weights.</li>
         <li>A CNN reuses one small filter everywhere and records where its pattern is found.</li>
@@ -194,7 +200,7 @@
         <li>An RNN reuses one box at every step and passes a memory forward.</li>
         <li>Its memory fades and its steps cannot run in parallel; gates and transformers address this.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="when">When to use which</h3>
         <ul>
           <li><b>CNN</b> for images, scanned documents and anything where the same pattern can appear anywhere. It is weak at relating two distant parts, because each cell sees only a small window; and it needs many examples.</li>
@@ -202,32 +208,24 @@
           <li><b>Transformer</b> for text, and gradient boosting for plain tables, which have no grid or order for these designs to use.</li>
           <li>For images, start from a pretrained CNN and adjust it, because a few hundred images are too few to learn filters from scratch.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>CNNs</b> read scanned cheques, ID documents and signatures.</li>
-          <li><b>Sequence models</b> look at a customer's transactions in order to spot fraud.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Training a CNN from scratch on a small set</div><p>It has millions of weights to set, so with a few hundred images it memorises them. Start from a pretrained CNN.</p></li>
         <li><div class="t">Expecting a basic RNN to remember a long history</div><p>Its memory is shrunk at every step (Step 5). Use an LSTM, GRU or transformer, or give it summary features of the past.</p></li>
         <li><div class="t">Shuffling time series before splitting</div><p>Train on the past and test on the future. A random split lets the model peek at what comes later.</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f6-overfitting-dropout-and-data-augmentation.html"><span class="k">Previous</span><span class="t">Is the logo doing all the work?</span></a><a class="pn next" rel="next" href="../practice/f5-attention.html"><span class="k">Next</span><span class="t">Which word should “it” point to?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f6-overfitting-dropout-and-data-augmentation.html"><span class="k">Previous</span><span class="t">Is the logo doing all the work?</span></a><a class="pn next" rel="next" href="../practice/f5-attention.html"><span class="k">Next</span><span class="t">Which word should “it” point to?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

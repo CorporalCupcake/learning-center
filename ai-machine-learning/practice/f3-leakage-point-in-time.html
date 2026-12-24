@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Data Leakage: When the Model Sees the Future</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why did yesterday’s model know so much? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -31,30 +33,34 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-1">Unit 1 · Decisions, data and code</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 13 of 250</div>
-      <h1>Why did yesterday’s model know so much?</h1>
-      <div class="prose"><p>A corrected floor area appears at 9:15. The historical export overwrites the original 9:00 value. A replay gets the price right every time. Which record should we use?</p><p>Suppose Oak showed 1,500 square feet at nine and 1,800 at 9:15. Use 1,500 for the nine o’clock decision. Keep the correction as another version, so a ten o’clock decision can use 1,800.</p><p>The attic may have existed for years. What matters for this replay is when the system could read about it. Letting the later value into an earlier prediction is temporal leakage. For a point-in-time join, filter to versions available by the decision time, then pick the latest eligible one. The same rule keeps tomorrow’s chargeback out of today’s payment score.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>The model must only see what it would have known</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-1">Unit 1 · Data science with Python and SQL</a><p>Lesson 14 of 194</p><h1>Why did yesterday’s model know so much?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">Which clock decides whether a fact is available?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>A corrected floor area appears at 9:15. The historical export overwrites the original 9:00 value. A replay gets the price right every time. Which record should we use?</p>
+<p>Suppose Oak showed 1,500 square feet at nine and 1,800 at 9:15. Use 1,500 for the nine o’clock decision. Keep the correction as another version, so a ten o’clock decision can use 1,800.</p>
+<h2 id="reason">Which clock decides whether a fact is available?</h2>
+<p>The attic was there yesterday. The system learned about it at 9:15 today. Replaying the nine o’clock call requires the old record even when you now know it was inaccurate.</p>
+<p>The attic may have existed for years. What matters for this replay is when the system could read about it. Letting the later value into an earlier prediction is temporal leakage. For a point-in-time join, filter to versions available by the decision time, then pick the latest eligible one.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>Can the correction serve as the answer you train against?</p>
+<details><summary>Check your reasoning</summary><p>Yes, if the goal is to detect omissions. Put the later observation on the answer side and keep the inputs frozen at decision time.</p></details></section>
+<details class="application" id="calculation"><summary>Data Leakage: When the Model Sees the Future · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>The model must only see what it would have known</h3>
+      <div class="notes">
         <ul>
           <li>On 15 March a university predicts which students will fail.</li>
           <li><b>Test AUC:</b> 0.98. (AUC ranks how well a model separates two groups: 0.5 is a coin flip, 1.0 perfect.) <b>Live,</b> a term later: 0.60.</li>
@@ -63,10 +69,10 @@
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>Find the cause: a number from the future</h2></div>
-      <div class="prose">
-        <p class="lead">The culprit was a number from the future.</p>
+    <section class="calculation" id="step1">
+      <h3>Find the cause: a number from the future</h3>
+      <div class="notes">
+        <p class="explain">The culprit was a number from the future.</p>
         <p><b>The feature:</b> "average attendance over the last 30 days", worked out on 30 April (the day the data was pulled), not 15 March.</p>
       </div>
       <div class="table-wrap"><table class="data">
@@ -75,7 +81,7 @@
         <tr><td>Omar</td><td>85%</td><td>88%</td><td>Passed</td></tr>
         <tr><td>Noor</td><td>60%</td><td>62%</td><td>Passed</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>In the pulled data,</b> 0% marks failures perfectly, because dropouts stopped attending <i>after</i> the decision.</li>
           <li><b>On 15 March</b> Lina looked fine, so live the model has nothing to use.</li>
@@ -97,21 +103,21 @@
           <text class="mut" x="60" y="200">past</text><text class="mut" x="540" y="200">future</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <div class="callout"><span class="k">Hold onto this</span>For every number the model sees, ask: <b>when did we first know this, and was that before the decision?</b> If you cannot answer, do not use it.</div>
         <ul>
           <li><b>Not overfitting,</b> which fresh data reveals. Leakage contaminates the test itself, so no number warns you.</li>
         </ul>
       </div>
-      <div class="prose">
-        <div class="callout key">Data leakage is when <b>your model is trained or tested using information it would not have had at the moment of the real decision</b>, so its scores look great and then collapse live.</div>
+      <div class="notes">
+        <div class="callout">Data leakage is when <b>your model is trained or tested using information it would not have had at the moment of the real decision</b>, so its scores look great and then collapse live.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>The next problem: "when" has three answers</h2></div>
-      <div class="prose">
-        <p class="lead">"When" has three answers. Use knowledge time.</p>
+    <section class="calculation" id="step2">
+      <h3>The next problem: "when" has three answers</h3>
+      <div class="notes">
+        <p class="explain">"When" has three answers. Use knowledge time.</p>
         <ul>
           <li><b>Event time:</b> when it happened. A grade was earned on 1 March.</li>
           <li><b>Knowledge time:</b> when our systems first held it. The grade was entered on 22 April.</li>
@@ -124,10 +130,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>Four ways the rule gets broken</h2></div>
-      <div class="prose">
-        <p class="lead">Four patterns break the rule.</p>
+    <section class="calculation" id="step3">
+      <h3>Four ways the rule gets broken</h3>
+      <div class="notes">
+        <p class="explain">Four patterns break the rule.</p>
         <ul>
           <li><b>Target leakage:</b> a feature that exists because of the outcome. "At-risk letters sent" predicts failure perfectly, because letters only go out once a student is already failing.</li>
           <li><b>Time leakage:</b> a window running past the decision date, like the attendance average.</li>
@@ -138,10 +144,10 @@
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>Fix the features: look up what was on file that day</h2></div>
-      <div class="prose">
-        <p class="lead">Join as of each decision date.</p>
+    <section class="calculation" id="step4">
+      <h3>Fix the features: look up what was on file that day</h3>
+      <div class="notes">
+        <p class="explain">Join as of each decision date.</p>
         <ul>
           <li><b>As-of join:</b> asks "what did our records say on 15 March?" and attaches the latest value known by then.</li>
           <li><b>A normal join</b> to a table overwritten in place gives every old row today's values: Step 1's leak, and restated data.</li>
@@ -150,8 +156,8 @@
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>Fix the test: split the way the model will be used</h2></div>
+    <section class="calculation" id="step5">
+      <h3>Fix the test: split the way the model will be used</h3>
       <figure class="figure">
         <div class="fig-head"><span class="fig-title">Honest ways to split the data</span></div>
         <svg class="pic" viewBox="0 0 620 230" role="img" aria-label="Random split shuffles train and test rows across all months; temporal split trains on early months and tests on later months">
@@ -165,8 +171,8 @@
           <text class="mut" x="20" y="206">Train on the past, test on what came later: how the model is really used.</text>
         </svg>
       </figure>
-      <div class="prose">
-        <p class="lead">Split the way the model will be used.</p>
+      <div class="notes">
+        <p class="explain">Split the way the model will be used.</p>
         <ul>
           <li><b>Random split:</b> fine only if rows are independent and nothing drifts; else test rows sit among training neighbours.</li>
           <li><b>Temporal split:</b> train on an earlier period, test on a later one, as in real use. Use whenever time matters.</li>
@@ -182,15 +188,15 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole chain in four lines</h3>
       <ol class="chain">
         <li>A leak is any number the model could not have had on the decision date.</li>
         <li>Judge each fact by when we knew it, not when it happened.</li>
         <li>Rebuild features as of each decision date, from history.</li>
         <li>Test on later periods and unseen people, learning only from training rows.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="spot">Spotting a leak</h3>
         <p><b>Benchmark:</b> hard human-behaviour problems such as loan-default scorecards typically reach an AUC of 0.70 to 0.80. <b>Treat anything far above as a leak until proved otherwise.</b></p>
         <ul>
@@ -199,32 +205,25 @@
           <li><b>Search the SQL</b> for CURRENT_DATE or NOW(), which anchor windows to the pull date.</li>
           <li><b>Do not trust importance charts:</b> a leaked feature looks like a great feature.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>Classic cases:</b> a credit score corrected months later; collections-stage fields used to predict default.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Using outcome fields as inputs</div><p>Notes or status codes written after the case was resolved exist because of the outcome (Step 3). Ask who sets the field and when.</p></li>
         <li><div class="t">Random split on grouped or time-ordered data</div><p>The same person on both sides, or months shuffled together, lets the model recognise rather than predict (Step 5).</p></li>
         <li><div class="t">Immature labels in the newest group</div><p>Recent cases look good because the outcome has not had time to happen. A sharp recent fall in the outcome rate by start month shows it.</p></li>
       </ul>
     </section>
-
-    <!-- course:footer -->
+<!-- course:end -->
+</details>
 <section class="exercise"><h2>Try it yourself</h2><p>Oak has two photos and three viewing records. Join both tables directly to the listing. How many rows appear?</p>
     <details><summary>Check your answer</summary><p>Six. Each photo pairs with each viewing. Aggregate each child table separately before joining if you need one row per listing.</p></details></section>
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f3-feature-engineering.html"><span class="k">Previous</span><span class="t">How far away is December from January?</span></a><a class="pn next" rel="next" href="../labels.html"><span class="k">Next</span><span class="t">When do two reviewers mean the same thing by “wrong”?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f3-feature-engineering.html"><span class="k">Previous</span><span class="t">How far away is December from January?</span></a><a class="pn next" rel="next" href="../labels.html"><span class="k">Next</span><span class="t">When do two reviewers mean the same thing by “wrong”?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Agent Loop and Tools</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Did the viewing actually get booked? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -23,53 +25,57 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-7">Unit 7 · Language, search and assistants</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 89 of 250</div>
-      <h1>Did the viewing actually get booked?</h1>
-      <div class="prose"><p>The assistant suggests four o’clock. The calendar returns “slot taken”. What should the next sentence say?</p><p>“Four o’clock is taken. I’ll check which times are still free.” Read the updated calendar. If five is open, offer it and wait for the buyer’s choice. After an authorized booking, check the returned time and confirmation number before reporting success.</p><p>An agent loop alternates a choice, a tool action and an observation. The calendar result changes what the assistant should do next. A timeout leaves the outcome unknown, so check the existing reservation before trying again. Stop when the goal is confirmed, a new decision belongs to the buyer or the attempt limit is reached.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>A model, some tools and a loop</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 92 of 194</p><h1>Did the viewing actually get booked?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">Which event makes a promise true?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>The assistant suggests four o’clock. The calendar returns “slot taken”. What should the next sentence say?</p>
+<p>“Four o’clock is taken. I’ll check which times are still free.” Read the updated calendar. If five is open, offer it and wait for the buyer’s choice. After an authorized booking, check the returned time and confirmation number before reporting success.</p>
+<h2 id="reason">Which event makes a promise true?</h2>
+<p>A proposed time tells you what the assistant wanted. A successful calendar record tells you what happened. Keep a separate status for each so a well-written sentence cannot silently turn a failed action into a success.</p>
+<p>An agent loop alternates a choice, a tool action and an observation. The calendar result changes what the assistant should do next. A timeout leaves the outcome unknown, so check the existing reservation before trying again. Stop when the goal is confirmed, a new decision belongs to the buyer or the attempt limit is reached.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>The service times out after accepting the booking. Is failure certain?</p>
+<details><summary>Check your reasoning</summary><p>No. Check the stored outcome for that request before trying again. A missing reply leaves the result unknown.</p></details></section>
+<details class="application" id="calculation"><summary>The Agent Loop and Tools · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>A model, some tools and a loop</h3>
+      <div class="notes">
         <p>A customer messages the bank's app, <i>"My AED 1,850 payment at an electronics shop was declined. Why?"</i></p>
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>The problem: a chatbot has no screen</h2></div>
-      <div class="prose">
-        <p class="lead">A plain chatbot can only guess. It sees one sentence and cannot look anything up.</p>
+    <section class="calculation" id="step1">
+      <h3>The problem: a chatbot has no screen</h3>
+      <div class="notes">
+        <p class="explain">A plain chatbot can only guess. It sees one sentence and cannot look anything up.</p>
         <ul>
           <li><b>Like a call-centre agent with no screen:</b> it lists the usual causes.</li>
           <li><b>It cannot know why <i>this</i> payment failed.</b></li>
         </ul>
-        <p class="next">It needs a way to look things up.</p>
+
       </div>
-      <div class="prose">
-        <div class="callout key">An agent is <b>a language model that can ask for tools to be run</b>, with ordinary code that keeps calling the model until it gives a final answer.</div>
+      <div class="notes">
+        <div class="callout">An agent is <b>a language model that can ask for tools to be run</b>, with ordinary code that keeps calling the model until it gives a final answer.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>The fix: let it ask for a tool</h2></div>
-      <div class="prose">
-        <p class="lead">A tool is a function plus a description. The model asks for it; your code runs it.</p>
+    <section class="calculation" id="step2">
+      <h3>The fix: let it ask for a tool</h3>
+      <div class="notes">
+        <p class="explain">A tool is a function plus a description. The model asks for it; your code runs it.</p>
         <ul>
           <li><b>The model sees</b> a <b>name</b>, a <b>description</b> and the <b>arguments</b>, never your code. The description is the interface: write it like notes for a new colleague.</li>
           <li><b>Example:</b> <code>list_recent_declines</code> gives this customer's declined payments, last 30 days, max 10.</li>
@@ -90,10 +96,10 @@
       </figure>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>Repeat until it can answer: the loop</h2></div>
-      <div class="prose">
-        <p class="lead">Your code calls the model again with each result added, until it answers instead of asking.</p>
+    <section class="calculation" id="step3">
+      <h3>Repeat until it can answer: the loop</h3>
+      <div class="notes">
+        <p class="explain">Your code calls the model again with each result added, until it answers instead of asking.</p>
       </div>
       <div class="table-wrap"><table class="data">
         <tr><th>Call</th><th>Model asks for</th><th>Result added</th></tr>
@@ -101,7 +107,7 @@
         <tr><td>2</td><td><code>get_hold_reason</code> for that payment</td><td>Extra check; SMS code not completed</td></tr>
         <tr><td>3</td><td>Nothing: final answer</td><td>"It was held for an extra check; the SMS code was not completed."</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>Your code checks each request</b> and runs it with the customer's own permissions.</li>
           <li><b>Three beats:</b> <b>reason</b> (what is still missing?), <b>act</b> (request a tool), <b>observe</b> (read the result).</li>
@@ -110,10 +116,10 @@
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>The new problem: nothing makes it stop</h2></div>
-      <div class="prose">
-        <p class="lead">The model decides when to stop, and nothing guarantees it will. Your code must set limits.</p>
+    <section class="calculation" id="step4">
+      <h3>The new problem: nothing makes it stop</h3>
+      <div class="notes">
+        <p class="explain">The model decides when to stop, and nothing guarantees it will. Your code must set limits.</p>
         <ul>
           <li><b>Three limits:</b> a <b>step cap, a cost ceiling and a timeout</b>. Hitting one hands over to a human.</li>
           <li><b>Tool errors are just results too.</b> The model can adapt, if the message is useful.</li>
@@ -123,10 +129,10 @@
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>The deeper problem: long loops fail</h2></div>
-      <div class="prose">
-        <p class="lead">Errors compound: each call is a link in a chain.</p>
+    <section class="calculation" id="step5">
+      <h3>The deeper problem: long loops fail</h3>
+      <div class="notes">
+        <p class="explain">Errors compound: each call is a link in a chain.</p>
         <ul>
           <li><b>Ten steps:</b> if each is right 95% of the time, all ten are right only 0.95<sup>10</sup> ≈ 60% of the time.</li>
           <li><b>Twenty steps:</b> only 36%. Excellent-sounding per-step quality is poor over a long task.</li>
@@ -136,10 +142,10 @@
       </div>
     </section>
 
-    <section class="part" id="step6">
-      <div class="part-head"><span class="num">Step 6</span><h2>Choose tools you can trust</h2></div>
-      <div class="prose">
-        <p class="lead">The tools you hand over decide the worst case.</p>
+    <section class="calculation" id="step6">
+      <h3>Choose tools you can trust</h3>
+      <div class="notes">
+        <p class="explain">The tools you hand over decide the worst case.</p>
       </div>
       <div class="table-wrap"><table class="data">
         <tr><th></th><th>Broad tool</th><th>Narrow tool</th></tr>
@@ -147,7 +153,7 @@
         <tr><td><b>Worst case if misused</b></td><td>Reads any table</td><td>Reads ten of one customer's own records</td></tr>
         <tr><td><b>Easy for the model to choose?</b></td><td>No</td><td>Yes, and the description says when not to use it</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>One tool, one job,</b> so each has a small, known worst case.</li>
           <li><b>Permissions live in the tool, not the prompt.</b> A tool that takes the customer's identity from the session and ignores any id the model supplies is a guarantee. "Only look at this customer" in a prompt is a request a malicious document can argue against.</li>
@@ -159,8 +165,8 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in five lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole chain in five lines</h3>
       <ol class="chain">
         <li>A chatbot guesses because it cannot look anything up.</li>
         <li>Tools let the model ask; your code runs them and returns results.</li>
@@ -168,23 +174,19 @@
         <li>Caps stop it running forever; checks stop errors compounding.</li>
         <li>Narrow tools with permissions in code keep the worst case small.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="when">When to use it</h3>
         <ul>
           <li><b>Chatbot with pasted facts</b> when you already know which facts are needed.</li>
           <li><b>Fixed workflow</b> (your code sets the sequence, like a recipe) when the steps are known. Rigid on odd cases, but easy to test and audit.</li>
           <li><b>Agent</b> (the model picks the sequence, like a cook improvising) when you cannot know which lookups are needed. Because of Step 5, it is weak at long tasks and at anything irreversible without checks.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>Best early systems:</b> often workflows with one small agentic step, because a fixed path can be tested and audited.</li>
-          <li><b>Order of tools:</b> read-only first; money-moving last, behind approval.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">No step cap</div><p>The model decides when to stop (Step 4), so a loop that can run forever will, sooner or later.</p></li>
         <li><div class="t">One powerful general tool</div><p>A tool like <code>run_sql</code> has no ceiling on what a wrong request can read.</p></li>
@@ -192,16 +194,12 @@
         <li><div class="t">Judging only by model quality</div><p>Also count steps and per-step failure rate, because errors compound (Step 5).</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../reference-14.html"><span class="k">Previous</span><span class="t">Why did the right quote produce the wrong answer?</span></a><a class="pn next" rel="next" href="../practice/m4-memory-short-term-long-term.html"><span class="k">Next</span><span class="t">Which preferences should survive tomorrow?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../reference-14.html"><span class="k">Previous</span><span class="t">Why did the right quote produce the wrong answer?</span></a><a class="pn next" rel="next" href="../practice/m4-memory-short-term-long-term.html"><span class="k">Next</span><span class="t">Which preferences should survive tomorrow?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

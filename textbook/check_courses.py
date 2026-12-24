@@ -69,7 +69,24 @@ def check_ai():
     assert len(lessons) == len(set(lessons)) and lessons
     cases = json.loads((ROOT / "textbook/cases.json").read_text())
     assert len(cases) == 186
-    assert {p.name for p in lessons if p.parent == AI / "practice"} == set(cases)
+    transfers = json.loads((ROOT / "textbook/transfers.json").read_text())
+    dialogues = json.loads((ROOT / "textbook/dialogues.json").read_text())
+    assert {p.name for p in lessons if p.parent == AI / "practice"} == set(dialogues)
+    assert set(dialogues) == set(cases) - transfers.keys()
+    for name, target in transfers.items():
+        dest = ROOT / target
+        assert dest.name in read(dest.parent / "index.html").refs, target
+        if name in cases:
+            assert cases[name]["example"] in unescape(read(dest).html), target
+            redirect = AI / "practice" / name
+        else:
+            redirect = AI / name
+        assert target in read(redirect).html, name
+    chapters = json.loads((ROOT / "textbook/chapter-dialogues.json").read_text())
+    assert {p.name for p in lessons if p.name.startswith("reference-")} == {
+        f"reference-{key}.html" for key in chapters
+    }
+    methods = 0
     path = lessons[0]
     previous = home
     for i, expected in enumerate(lessons, 1):
@@ -81,19 +98,41 @@ def check_ai():
             opening = unescape(page.html.split('id="idea"')[0])
             for field in ("question", "example", "answer", "explanation"):
                 assert cases[path.name][field] in opening, (path, field)
-            assert {"idea", "step1", "step2", "step3", "check"} <= page.ids, path
+            for paragraph in dialogues[path.name]:
+                assert paragraph in opening, path
+            assert {"reason", "try", "calculation"} <= page.ids, path
+            assert 'class="lesson-head"' not in page.html, path
+            assert 'id="bank"' not in page.html, path
+        if path.name.startswith("reference-"):
+            opening = unescape(page.html.split('id="methods"')[0])
+            for paragraph in chapters[path.stem[-2:]]:
+                assert paragraph in opening, path
+            count = page.html.count('<section class="method"')
+            assert count > 0 and count == page.html.count('><p class="worked">'), path
+            methods += count
         previous, path = path, (path.parent / urlsplit(page.relations["next"]).path).resolve()
     assert path == home
+    print(f"Verified {len(dialogues)} lesson dialogues, {len(chapters)} chapters and {methods} section examples")
     with (AI / "topic-index.csv").open(newline="", encoding="utf-8") as f:
         topics = list(csv.DictReader(f))
-    assert len(topics) == len({r["Original ID"] for r in topics}) == 1242
+    with (ROOT / "textbook/ai-machine-learning/topic-index.csv").open(newline="", encoding="utf-8") as f:
+        original = list(csv.DictReader(f))
+    assert len(original) == len({r["Original ID"] for r in original}) == 1242
+    retained = set()
+    for row in original:
+        file = "reference-" + Path(row["Original manuscript"]).stem + ".html"
+        if file in transfers:
+            assert "section-" + row["Section line"] in read(ROOT / transfers[file]).ids, row
+        else:
+            retained.add(row["Original ID"])
+    assert len(topics) == len(retained) and {r["Original ID"] for r in topics} == retained
     for row in topics:
         filename, anchor = row["Location"].split("#")
         chapter = AI / filename
         assert lessons[int(row["Lesson"]) - 1] == chapter, row
         assert anchor in read(chapter).ids, row
         assert row["Location"] in read(AI / "topics.html").html, row
-    print(f"Verified the {len(lessons)}-lesson AI sequence, {len(cases)} embedded examples and {len(topics)} topic destinations")
+    print(f"Verified the {len(lessons)}-lesson AI sequence, {len(cases)} embedded examples and all {len(original)} topic destinations across AI, Banking and PM")
 
 
 def check_outlines():

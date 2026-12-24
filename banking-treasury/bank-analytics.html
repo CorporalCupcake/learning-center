@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What does a blocked payment teach the model? · Banking &amp; Treasury</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="../assets/applications.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="banking-treasury"></script>
+<header><a href="index.html">Banking &amp; Treasury</a><a href="index.html#unit-11">Unit 11 · Payment data, delegated spending and model oversight</a></header>
+<main>
+<article>
+<p class="meta">Unit 11 · Payment data, delegated spending and model oversight / Lesson 62 of 62</p>
+<h1>What does a blocked payment teach the model?</h1>
+<!-- chapter-33 -->
+<div class="reading"><p>A bank holds ten unusual payments. Six customers confirm they initiated theirs. Two report a problem. Two never respond. Marking all ten as fraud would train the next model to copy the bank’s own intervention.</p><p>Keep the action, reason, later evidence and unresolved status separate. Decide whether the target is unauthorised activity, a scam or realised loss. Each needs different evidence and a different observation window.</p>
+       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Model Evaluation, Time Series, Graph Machine Learning, Causal Machine Learning, Recommender Systems and Ranking, Security, Governance, and Model Risk, and the LLM application chapters.</p>
+<p><strong>Competence after this chapter.</strong> You can translate banking tasks into defined targets, information contracts, reviewed decisions, and auditable evidence. You can identify where prediction is insufficient and where selection, delayed labels, or regulation-specific interpretation changes the design.</p>
+</details>
+       <h2 id="section-7">34.1 Transaction fraud: evidence, decisions, and delayed outcomes</h2>
+<p>Fraud detection supports several decisions: allow, deny, request an additional check, or send for investigation.</p>
+<ul>
+<li>These actions have different costs and change what labels become observable.</li>
+<li>A blocked transaction cannot reveal whether the customer would have completed an honest purchase.</li>
+<li>The feature contract must therefore record event time, availability time, action, and eventual label status separately.</li>
+</ul>
+<p><strong>Transaction fraud detection.</strong> A supervised model estimates fraud-related risk from transaction context and historical behavior.</p>
+<ul>
+<li>A rules baseline can catch known patterns and provide interpretable safeguards.</li>
+<li>Choose a decision threshold from loss, customer friction, and investigation capacity.</li>
+<li>AUC alone cannot set the threshold.</li>
+<li>Compare precision and recall at the actual alert or rejection budget, and monitor legitimate-customer disruption.</li>
+<li>Fraud prevalence and attack behavior vary over time, so random splits are especially misleading.</li>
+</ul>
+<p><strong>Card-not-present fraud.</strong> Online payments lack physical card presentation and can involve stolen credentials, automated testing, or deceptive merchant activity.</p>
+<ul>
+<li>Features may include transaction velocity, merchant context, device history, and authentication outcomes available before authorization.</li>
+<li>A burst rule can catch automation but also misclassify retries.</li>
+<li>Deduplicate network retries separately from distinct payment attempts.</li>
+<li>Evaluate novel merchant/device combinations and delayed chargeback windows, preserving whether the label is confirmed, disputed, or still pending.</li>
+</ul>
+<p><strong>Account takeover.</strong> A valid login can precede an unauthorized transfer.</p>
+<ul>
+<li>Combine authentication, session changes, device novelty, credential-reset events, and recipient changes without assuming novelty equals attack.</li>
+<li>An established customer traveling abroad produces legitimate novelty.</li>
+<li>Sequence context matters: reset -&gt; new session -&gt; new recipient -&gt; transfer is different from each event in isolation.</li>
+<li>A step-up challenge may be preferable to immediate denial.</li>
+<li>Assess missed attacks, abandoned legitimate sessions, and recovery burden together.</li>
+</ul>
+<p><strong>Behavioral anomaly detection.</strong> A deviation from a personal or peer baseline is a lead, not a fraud label.</p>
+<ul>
+<li>Customer behavior changes with salary cycles, travel, and major purchases.</li>
+<li>Use robust trailing summaries and compare account age and segment before alarming.</li>
+<li>A corrupted event stream or duplicated payment batch can make every customer appear anomalous.</li>
+<li>Alert explanations should identify the reference window and observed difference so investigators can distinguish data-quality failure from behavioral change.</li>
+</ul>
+<p><strong>Device and session fingerprinting.</strong> Device attributes can support linkage, but they are noisy, spoofable, and privacy-sensitive.</p>
+<ul>
+<li>Software updates may change identifiers, while shared networks or devices connect unrelated people.</li>
+<li>Store provenance and confidence for identity links and avoid treating a fingerprint as a verified person.</li>
+<li>Control access to linkage features and test model behavior when identifiers are missing or rotate.</li>
+<li>A dependence on one brittle identifier can create a sudden production failure.</li>
+</ul>
+<p><strong>Fraud graphs.</strong> Typed account/device/recipient graphs expose coordinated patterns.</p>
+<ul>
+<li>Follow Graph Machine Learning for snapshot validity and relation semantics.</li>
+<li>Shared devices and high-degree merchants have legitimate explanations.</li>
+<li>Compare graph-enhanced performance with a time-safe non-graph baseline, and preserve evidence paths rather than labeling an entire connected component as fraudulent.</li>
+<li>Investigator selection can contaminate neighbor labels, so label propagation needs care.</li>
+</ul>
+<p><strong>Real-time scoring.</strong> An authorization service has a strict end-to-end deadline.</p>
+<ul>
+<li>Feature retrieval, graph lookup, model inference, and policy rules must each have budgets.</li>
+<li>Missing or stale features require explicit fallback behavior; a timeout should not accidentally become a confident risk score.</li>
+<li>Log model version, feature freshness, action, and reason codes.</li>
+<li>Load-test bursts and dependent-service failures.</li>
+<li>Feature calculations must agree between training and serving, including timezone boundaries and deduplication.</li>
+</ul>
+<p><strong>Feedback loops and delayed labels.</strong> Chargebacks and investigations arrive after the action, sometimes with later corrections.</p>
+<ul>
+<li>Build labels from historical vintages and evaluate only matured cohorts when appropriate.</li>
+<li>Pending cases are not honest negatives.</li>
+<li>Actions influence future attack behavior and investigator attention, creating selection.</li>
+<li>Monitor both detection metrics and label availability.</li>
+<li>Retraining on only resolved investigated alerts can teach the model the previous triage policy rather than overall fraud risk.</li>
+</ul>
+<p><strong>Alert fatigue and precision targeting.</strong> A team with capacity for 100 reviews per day cannot act on 10,000 nominally good alerts.</p>
+<ul>
+<li>Rank by expected actionable loss or investigation value and measure yield at capacity.</li>
+<li>Group related alerts into cases, deduplicate repeated evidence, and expose uncertainty.</li>
+<li>Increasing precision can sacrifice coverage of uncommon attacks; track detection by attack type and time to action.</li>
+<li>Workload and customer harm are decision metrics, not secondary cosmetic measures.</li>
+</ul>
+<p><strong>Investigation agents.</strong> A bounded assistant can collect permitted evidence, summarize timelines, and draft hypotheses.</p>
+<ul>
+<li>It should not invent missing transactions or silently change case status.</li>
+<li>Retrieval permissions, read-only tools, source citations, and reviewer approval make the workflow auditable.</li>
+<li>Separate confirmed facts, inferred links, and unresolved questions.</li>
+<li>Tool failures should remain visible.</li>
+<li>Final adverse decisions need accountable ownership and an appropriate review process, not a model&#39;s confident narrative.</li>
+</ul>
+<h2 id="section-90">34.2 AML monitoring, entity networks, and accountable narratives</h2>
+<p>AML monitoring concerns suspicious patterns requiring review; it does not equate unusual activity with proven criminal conduct.</p>
+<ul>
+<li>Many relevant outcomes are rare, delayed, and incompletely labeled.</li>
+</ul>
+<p><strong>Transaction monitoring.</strong> Aggregate activity over appropriate windows, counterparties, and customer profiles.</p>
+<ul>
+<li>Rules can detect structured amounts, unusual corridors, or rapid movement, but operational definitions need domain review.</li>
+<li>Window boundaries, currency conversion dates, and duplicate records affect results.</li>
+<li>A scenario must have an explanation and a review route.</li>
+<li>Validate against carefully reviewed cases and known data faults, while acknowledging that undetected activity remains unlabeled.</li>
+</ul>
+<p><strong>Rules versus ML.</strong> Rules express known policy and typology logic; ML can combine weak signals and prioritize workload.</p>
+<ul>
+<li>A hybrid permits clear safeguards with adaptable ranking.</li>
+<li>Replacing all rules with an opaque classifier can lose coverage of known patterns and create validation complexity.</li>
+<li>Conversely, hundreds of overlapping rules can generate redundant cases.</li>
+<li>Version rule logic and model evidence together, and test changes on historical vintages with review-capacity constraints.</li>
+</ul>
+<p><strong>Alert prioritization.</strong> Prioritize cases by relevance, expected investigatory value, urgency, and quality of evidence.</p>
+<ul>
+<li>Investigator disposition is a noisy target because workload and prior information affect the outcome.</li>
+<li>Do not optimize merely for rapid closure.</li>
+<li>Report yield, case completeness, missed known patterns, and queue aging.</li>
+<li>Randomized review of a bounded sample can help estimate blind spots that a purely top-ranked queue never reveals.</li>
+</ul>
+<p><strong>False-positive reduction.</strong> Enrichment and deduplication often help before a stronger model.</p>
+<ul>
+<li>Distinguish expected business cycles, legitimate high-volume entities, and ingestion artifacts.</li>
+<li>Suppressing one alert can remove evidence later needed to connect a network, so case grouping may be safer than discarding observations.</li>
+<li>Test whether reductions disproportionately eliminate sparse or new-customer cases.</li>
+<li>Lower alert counts demonstrate workload change; they do not alone demonstrate preserved detection.</li>
+</ul>
+<p><strong>Entity resolution.</strong> Records with different spellings, addresses, identifiers, or transliterations may refer to one entity.</p>
+<ul>
+<li>Exact identifiers, normalized fields, fuzzy similarity, and contextual evidence can support probabilistic linkage.</li>
+<li>A false merge spreads suspicion across unrelated people; a false split hides coordination.</li>
+<li>Maintain link scores, provenance, and reversible merge decisions.</li>
+<li>Evaluate with domain-reviewed pairs and hard negatives such as similar names in the same city.</li>
+<li>Separate identity confidence from activity risk.</li>
+</ul>
+<p><strong>Network analysis.</strong> Typed paths identify shared ownership, recipients, devices, or funds movement.</p>
+<ul>
+<li>Path length alone is not risk.</li>
+<li>Time and amount constraints can distinguish a plausible movement chain from unrelated historical connections.</li>
+<li>Graph exploration needs permission boundaries and transparent traversal criteria.</li>
+<li>Display the evidence path and validity interval.</li>
+<li>Centrality measures and community detection from Graph Machine Learning provide features, not investigative conclusions.</li>
+</ul>
+<p><strong>Sanctions and PEP screening.</strong> Name matching involves multilingual variants, aliases, dates, and identifiers.</p>
+<ul>
+<li>Politically exposed person status and sanctions matches are distinct concepts with different handling under applicable policy.</li>
+<li>Screening against an outdated list or treating a fuzzy name match as verified identity is a serious system error.</li>
+<li>Record list version, match features, and reviewer outcome.</li>
+<li>Exact legal obligations vary by jurisdiction and institution; implementation must use qualified current guidance rather than a generic model threshold.</li>
+</ul>
+<p><strong>Case summarization.</strong> A summary should organize sourced events, explain why the case arose, and retain gaps or contradictions.</p>
+<ul>
+<li>Extractive evidence and structured fields constrain a generative draft.</li>
+<li>Compare every amount, date, and entity with its source, and avoid adjectives suggesting guilt.</li>
+<li>Evaluate factual accuracy and evidence completeness separately from readability.</li>
+</ul>
+<p><strong>Suspicious activity investigation.</strong> Investigators combine evidence, customer context, typologies, and requests for further information.</p>
+<ul>
+<li>Software should make the reasoning reproducible: which facts were viewed, what alternatives were considered, and what remained unknown.</li>
+<li>A model can propose next evidence-gathering steps within permissions, but should not infer intent from a statistical score alone.</li>
+<li>Escalations need explicit owners, deadlines, and decision records.</li>
+</ul>
+<p><strong>SAR narrative generation.</strong> Drafting a suspicious-activity report narrative is a constrained documentation task.</p>
+<ul>
+<li>The draft must distinguish observations from conclusions, retain chronology, and trace claims to validated evidence.</li>
+<li>Filing criteria, format, and deadlines depend on applicable law and institutional procedures and are outside this generic text.</li>
+<li>Keep human review and source verification before any submission.</li>
+<li>Evaluate omissions, unsupported claims, incorrect entity links, and arithmetic errors, not merely linguistic fluency.</li>
+</ul>
+<h2 id="section-166">34.3 KYC, identity, and periodic review</h2>
+<p><strong>Document extraction.</strong> Extract names, identifiers, dates, and addresses with page/region provenance.</p>
+<ul>
+<li>OCR uncertainty and document layout affect field assignment.</li>
+<li>Validate dates and formats using deterministic rules, but do not automatically overwrite unusual valid values.</li>
+<li>A legible identifier is not proof of document authenticity.</li>
+<li>Store the original evidence within access and retention rules, with reviewer corrections distinct from model output.</li>
+</ul>
+<p><strong>Identity verification.</strong> Matching an applicant to records or documents is a decision with false-accept and false-reject costs.</p>
+<ul>
+<li>Separate document validity, identity consistency, and eligibility checks.</li>
+<li>A model can verify a visual resemblance while missing stolen documents or account control.</li>
+<li>Evaluate across capture quality and relevant populations, using qualified domain review.</li>
+<li>Define escalation for contradictory identifiers and do not force every case into a confident binary output.</li>
+</ul>
+<p><strong>Liveness and biometrics.</strong> A liveness test seeks evidence of a live capture rather than a replay or manufactured presentation.</p>
+<ul>
+<li>Face similarity answers a different question.</li>
+<li>Capture devices, lighting, accessibility, and adversarial presentations affect performance.</li>
+<li>Synthetic examples and general vision benchmarks do not validate a biometric system.</li>
+<li>Provide a usable alternate verification route and document how uncertainty becomes an action.</li>
+<li>Treat biometric templates as sensitive data and tightly control access.</li>
+</ul>
+<p><strong>Screening.</strong> Identity and name screening should use current authorized reference sources, clear matching semantics, and a review workflow.</p>
+<ul>
+<li>Multiple records may refer to the same entity; common names produce hard negatives.</li>
+<li>Record the source version and features supporting each match.</li>
+<li>A search engine&#39;s ranking is not a verified identity match.</li>
+<li>Test missing dates, transliteration, initials, and aliases rather than only clean exact-name examples.</li>
+</ul>
+<p><strong>Customer risk scoring.</strong> A score combines evidence relevant to the institution&#39;s approved risk framework.</p>
+<ul>
+<li>It is not a moral judgment or a substitute for required checks.</li>
+<li>Missing data should produce a documented uncertainty or review policy, not silently assume low risk.</li>
+<li>Separate intrinsic customer context from behavior observed later.</li>
+<li>Monitor how score changes affect workload and whether high scores merely reflect better investigation coverage.</li>
+</ul>
+<p><strong>Periodic review automation.</strong> A review system schedules updates, detects changes, collects evidence, and routes exceptions.</p>
+<ul>
+<li>Event-driven refresh can complement fixed intervals, but requires reliable change detection and ownership.</li>
+<li>Version evidence so a reviewer can reconstruct what was known at the prior approval.</li>
+<li>Automate routine collection and validation first; retain accountable review for unresolved discrepancies.</li>
+<li>Measure completion, data freshness, queue aging, and correction rates rather than only automation percentage.</li>
+</ul>
+<h2 id="section-211">34.4 Credit, expected loss, validation, and recovery</h2>
+<p><strong>Credit scoring.</strong> A credit model estimates a defined risk under a specified product, population, and horizon.</p>
+<ul>
+<li>Delinquency, default, loss, and approval are different targets.</li>
+<li>Define when the performance window begins and how censored or refinanced accounts are treated.</li>
+<li>The action policy affects who enters the training set.</li>
+<li>A high discrimination score can coexist with inaccurate probabilities or unfair outcomes.</li>
+</ul>
+<p><strong>Application and behavioral scorecards.</strong> Application models use information available before origination; behavioral models use later account performance.</p>
+<ul>
+<li>A historical join to eventual account activity leaks into an application score.</li>
+<li>Monitor each model against its real decision time and target population.</li>
+<li>New applicants and established borrowers need separate evaluation because the information available and selection mechanisms differ.</li>
+</ul>
+<p><strong>Probability of default (PD).</strong> PD is a probability for a defined default event and horizon conditional on information and sometimes an economic scenario.</p>
+<ul>
+<li>Calibration matters when probabilities determine expected loss or pricing.</li>
+<li>Evaluate reliability by grade, vintage, and segment; separate discrimination from calibration.</li>
+<li>A short horizon PD cannot be substituted into a longer-horizon calculation without an appropriate survival or transition model.</li>
+</ul>
+<p><strong>Loss given default (LGD).</strong> LGD measures loss severity conditional on default, reflecting recoveries, timing, costs, collateral, and discounting conventions.</p>
+<ul>
+<li>Values can be distorted by unresolved recovery processes.</li>
+<li>Modeling only closed cases creates selection.</li>
+<li>Define gross versus net amounts and treatment of partial recoveries.</li>
+<li>LGD can depend on economic conditions and correlate with PD; independent plug-in multiplication may simplify a joint risk process excessively.</li>
+</ul>
+<p><strong>Exposure at default (EAD).</strong> EAD describes exposure when default occurs, which can differ from today&#39;s balance because customers draw commitments before default.</p>
+<ul>
+<li>Model utilization and credit conversion under the relevant horizon and policy.</li>
+<li>Data on line reductions or interventions can change observed exposure.</li>
+<li>Amount units, currencies, and facility aggregation must be explicit.</li>
+<li>A prediction should include scenario and freshness rather than a context-free number.</li>
+</ul>
+<p><strong>WOE and IV scorecards.</strong> Weight of evidence maps bins to log ratios of event/non-event shares under a specified sign convention.</p>
+<ul>
+<li>Information value sums differences in those shares times WOE.</li>
+<li>These summarize univariate separation; they do not prove predictive stability or causal importance.</li>
+<li>Fit bins on training only, smooth empty bins deliberately, and preserve monotonicity where justified.</li>
+<li>Too many bins can encode noise or identifier-like leakage.</li>
+<li>Test missing and previously unseen values explicitly.</li>
+</ul>
+<p><strong>Reject inference.</strong> Outcomes are usually observed for accepted applicants, while rejected applicants&#39; counterfactual repayment under approval is unknown.</p>
+<ul>
+<li>Imputation or reweighting relies on strong selection and modeling assumptions.</li>
+<li>Rejected applicants are not known defaults.</li>
+<li>Sensitivity analysis and carefully designed additional evidence may be needed.</li>
+<li>Treat estimates as assumptions-dependent; no algorithm universally fixes this missing-outcome problem.</li>
+</ul>
+<p><strong>Through-the-cycle and point-in-time models.</strong> TTC representations seek relatively stable long-run risk, while PIT estimates respond to current conditions.</p>
+<ul>
+<li>Actual implementations vary; do not equate model names with one precise horizon.</li>
+<li>Scenario and calibration choices must match the use case.</li>
+<li>A stable grade and a changing near-term PD can coexist.</li>
+<li>Document how macroeconomic information enters and how estimates respond to regime change.</li>
+</ul>
+<p><strong>Stress testing.</strong> Stress scenarios explore performance under adverse conditions and reveal nonlinear interactions or concentration.</p>
+<ul>
+<li>They are not probability forecasts unless probabilities are assigned appropriately.</li>
+<li>Specify scenario paths, model limitations, and management actions separately.</li>
+<li>Extrapolation beyond observed history increases uncertainty.</li>
+<li>Test whether downstream aggregation preserves currency, horizon, and portfolio scope, and avoid claiming a scenario calculation establishes resilience.</li>
+</ul>
+<p><strong>Model validation.</strong> Independent validation examines conceptual soundness, data quality, implementation, performance, limitations, and use.</p>
+<ul>
+<li>Reproducing training metrics is insufficient.</li>
+<li>Test historical vintages, overrides, missingness, out-of-time stability, and implementation parity.</li>
+<li>Maintain a limitation register and restrictions on use.</li>
+<li>Governance and Model Risk provides the general lifecycle; this application adds financial targets and selection effects.</li>
+</ul>
+<p><strong>Explainability.</strong> Reason codes should reflect the actual model and decision policy.</p>
+<ul>
+<li>Feature attributions describe model behavior under a baseline; they are not causes of repayment outcomes.</li>
+<li>Correlated variables and preprocessing complicate explanations.</li>
+<li>Validate stability and user comprehension, and distinguish model reasons from hard eligibility rules.</li>
+<li>Preserve the explanation version with the prediction.</li>
+</ul>
+<p><strong>Fair lending considerations.</strong> Assess legally and institutionally relevant risks with qualified current guidance.</p>
+<ul>
+<li>Generic fairness metrics can conflict and do not certify legal compliance.</li>
+<li>Data quality, proxies, selection, thresholds, and customer recourse all influence outcomes.</li>
+<li>Evaluate the complete decision workflow, including overrides and missing-data handling.</li>
+<li>Technical analysis can identify disparities and failure patterns while leaving legal interpretation to accountable experts.</li>
+</ul>
+<p><strong>Collections and recovery.</strong> Predicting recovery differs from estimating which contact strategy improves it.</p>
+<ul>
+<li>Optimize customer treatment, action costs, constraints, and repayment outcomes together.</li>
+<li>Delayed resolution requires censored/time-to-event handling.</li>
+<li>A model trained on past aggressive contact can confuse selection with effectiveness.</li>
+<li>Use causal designs for strategy choice and bounded, reviewed workflows for communications.</li>
+</ul>
+<p><strong>Early warning systems.</strong> Monitor deterioration before default using time-valid trends, behavioral changes, and external context.</p>
+<ul>
+<li>An alert must map to a useful investigation or intervention.</li>
+<li>Evaluate lead time, false alarms, and action yield, not only eventual-default classification.</li>
+<li>Feedback from intervention changes the outcome, so a warned account that avoids default is not automatically a false positive.</li>
+</ul>
+<h3 id="keep-financial-model-targets-distinct">Keep financial model targets distinct</h3>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Quantity being estimated</th>
+<th>Definition to preserve</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PD</td>
+<td>Probability of a specified default event</td>
+<td>Horizon, population, information, and scenario</td>
+</tr>
+<tr>
+<td>LGD</td>
+<td>Loss severity conditional on default</td>
+<td>Recoveries, timing, costs, and discounting convention</td>
+</tr>
+<tr>
+<td>EAD</td>
+<td>Exposure when default occurs</td>
+<td>Utilization, commitments, policy, and units</td>
+</tr>
+<tr>
+<td>Expected-loss approximation</td>
+<td>Compatible PD * LGD * EAD inputs</td>
+<td>Joint dependence and timing can require a richer expectation</td>
+</tr>
+</tbody></table>
+<h2 id="section-318">34.5 Markets, treasury, and changing regimes</h2>
+<p><strong>Financial time-series forecasting.</strong> Forecast prices, flows, balances, or operational volumes only after defining horizon and decision.</p>
+<ul>
+<li>Market data is dependent and subject to regime change.</li>
+<li>Temporal validation must include transaction costs, information publication delays, and revised data.</li>
+<li>Time Series explains forecasting mechanisms; prediction accuracy does not imply a profitable or deployable trading strategy.</li>
+</ul>
+<p><strong>Volatility modeling.</strong> Volatility is conditional variability, not return direction.</p>
+<ul>
+<li>ARCH/GARCH-style recursions model changing conditional variance using past shocks and variance.</li>
+<li>Heavy tails and abrupt changes can invalidate a Gaussian residual assumption.</li>
+<li>Evaluate forecast loss and tail behavior, and retain scenario uncertainty.</li>
+<li>A calm historical window can understate future risk even when the variance model fits well.</li>
+</ul>
+<p><strong>Portfolio analytics.</strong> Return, covariance, concentration, exposure, and scenario analysis describe different aspects of a portfolio.</p>
+<ul>
+<li>Estimated covariances can be unstable when assets outnumber observations.</li>
+<li>Shrinkage and constraints improve numerical behavior but encode assumptions.</li>
+<li>Report position, currency, and valuation timestamps.</li>
+<li>An optimizer amplifies estimation error by choosing extreme exposures, so stress inputs and compare simple allocations.</li>
+</ul>
+<p><strong>Liquidity risk.</strong> Ability to meet obligations depends on cash-flow timing, funding access, and assets&#39; realizable value.</p>
+<ul>
+<li>A balance forecast is insufficient when withdrawals and available funding become correlated during stress.</li>
+<li>Model scenarios and concentration, preserve cash-flow dates, and separate contractual from behavioral assumptions.</li>
+<li>Technical simulations in this chapter do not establish regulatory liquidity adequacy.</li>
+</ul>
+<p><strong>Interest-rate risk.</strong> Rate changes alter cash-flow discounting, income, and customer behavior.</p>
+<ul>
+<li>Duration approximates small price sensitivity, while nonlinear effects and optionality require richer modeling.</li>
+<li>Identify repricing dates and assumptions about deposits or prepayments.</li>
+<li>Parallel rate shocks are a useful simplification but miss curve-shape changes.</li>
+<li>Scenario definitions must remain consistent across valuation engines.</li>
+</ul>
+<p><strong>Backtesting discipline.</strong> Historical simulation must use only information available then, including constituent membership, revised macro data, corporate actions, and execution assumptions.</p>
+<ul>
+<li>Repeated strategy search over the same holdout creates selection bias.</li>
+<li>Freeze the decision rule, costs, and evaluation protocol before final testing.</li>
+<li>Report drawdowns, turnover, exposure, and sensitivity alongside average performance.</li>
+</ul>
+<p><strong>Non-stationarity and regime change.</strong> Structural breaks can change correlations, liquidity, behavior, and model calibration together.</p>
+<ul>
+<li>Drift signals need interpretation: market movement, feature pipeline failure, and changed policy are different causes.</li>
+<li>Use monitored baselines and escalation rules, with scenario tests and fallback behavior.</li>
+<li>Retraining faster is not always appropriate when the new data is sparse or the break represents an unmodeled mechanism.</li>
+</ul>
+<h2 id="section-365">34.6 Customer value, treatment effects, and eligible personalization</h2>
+<p><strong>Churn prediction.</strong> Define churn as an operational event: closure, inactivity, or a material balance decline have different meanings.</p>
+<ul>
+<li>A label based on future inactivity must use a specified window and exclude customers not observed long enough.</li>
+<li>Seasonal users are not necessarily lost.</li>
+<li>Link risk to an action workflow and measure whether that action changes outcomes rather than only predicts them.</li>
+</ul>
+<p><strong>Customer lifetime value.</strong> CLV integrates expected future contribution with retention, costs, and discounting assumptions.</p>
+<ul>
+<li>It is a scenario-dependent quantity, not an intrinsic permanent customer trait.</li>
+<li>Separate revenue from profit and treatment cost.</li>
+<li>Long extrapolation magnifies model error, so report sensitivity and useful horizons.</li>
+<li>A customer action can change both retention and profitability, creating policy dependence.</li>
+</ul>
+<p><strong>Next-best-action.</strong> Candidate actions must pass eligibility, suitability, contact-frequency, and operational constraints before ranking.</p>
+<ul>
+<li>Rank expected incremental value after action cost and harm, rather than raw purchase probability.</li>
+<li>A deterministic safeguard can prevent an otherwise high-scoring inappropriate offer.</li>
+<li>Track action, eligibility evidence, propensity, and outcome in the log.</li>
+</ul>
+<p><strong>Propensity modeling.</strong> A propensity-to-buy score predicts observed purchase under existing exposure and policy.</p>
+<ul>
+<li>It can support prioritization when those conditions remain similar, but it does not estimate incremental response to a campaign.</li>
+<li>Keep terminology distinct from a causal treatment propensity score.</li>
+<li>High baseline purchase probability can identify customers who would buy without any incentive.</li>
+</ul>
+<p><strong>Campaign uplift.</strong> Estimate the treatment-control difference using randomized or defensible observational evidence as taught in Causal Machine Learning.</p>
+<ul>
+<li>Include incentive and contact costs, fatigue, and adverse outcomes.</li>
+<li>Evaluate policy value on independent data and avoid choosing thresholds from the final experiment.</li>
+<li>Sparse segments need uncertainty and conservative eligibility.</li>
+</ul>
+<p><strong>Segmentation.</strong> Segments organize behavior, needs, or risk but need not correspond to stable real-world categories.</p>
+<ul>
+<li>Cluster shape depends on features and scaling.</li>
+<li>Explain segment characteristics and stability over time, and permit customers to move.</li>
+<li>Do not equate a descriptive segment with an appropriate intervention.</li>
+<li>Useful segments simplify decisions or service design; aesthetically separated clusters alone do not demonstrate value.</li>
+</ul>
+<p><strong>Personalization.</strong> Personalized retrieval and ranking use user context while respecting catalog eligibility and privacy.</p>
+<ul>
+<li>Recommender Systems and Ranking supplies the mechanisms and bias analysis.</li>
+<li>Sparse histories need transparent fallbacks.</li>
+<li>Evaluate diversity, customer usefulness, and fatigue, not only clicks.</li>
+<li>Exposure policy changes the next training dataset, so retain action logging.</li>
+</ul>
+<p><strong>Pricing analytics.</strong> Observed uptake at a price is selected by existing policy and customer characteristics.</p>
+<ul>
+<li>Price elasticity requires a causal demand argument, not simply a correlation between price and purchase.</li>
+<li>Constraints, fairness, competition, and customer trust shape the decision.</li>
+<li>Simulate costs and scenarios before trials and seek qualified guidance for applicable requirements.</li>
+<li>A stronger prediction model does not solve unobserved willingness-to-pay or missing price support.</li>
+</ul>
+<h2 id="section-419">34.7 Banking operations: grounded assistance and controlled automation</h2>
+<p><strong>Document AI.</strong> Use OCR/layout analysis or digital text extraction, then validate fields and preserve provenance.</p>
+<ul>
+<li>Amounts need currency and period; tables need row/column semantics.</li>
+<li>A number placed in the wrong field can be perfectly recognized and operationally wrong.</li>
+<li>Compare extraction confidence with downstream validation and route discrepancies for review.</li>
+</ul>
+<p><strong>Internal policy assistants.</strong> Retrieve current authorized policy passages and answer with source versions and scope.</p>
+<ul>
+<li>Access rules apply before retrieval, not only to the final response.</li>
+<li>A plausible uncited answer is insufficient when policies change or conflict.</li>
+<li>Abstain when evidence does not support the requested interpretation.</li>
+<li>Keep queries and retrieved evidence within institutional data controls.</li>
+</ul>
+<p><strong>Regulatory copilots.</strong> A copilot can locate, compare, and summarize authorized regulatory text.</p>
+<ul>
+<li>It must distinguish source language, interpretation, and advice, and show effective dates.</li>
+<li>Jurisdiction and product scope matter.</li>
+<li>Model-generated summaries are not legal determinations.</li>
+<li>Use current authoritative sources and accountable expert review for actual obligations; this chapter makes no compliance claims.</li>
+</ul>
+<p><strong>Financial statement analysis.</strong> Normalize periods, units, consolidation scope, and accounting definitions before comparing ratios.</p>
+<ul>
+<li>Restatements, footnotes, and one-off items can change interpretation.</li>
+<li>Preserve values and formulas with citations to source tables.</li>
+<li>An LLM may help organize narrative context, while arithmetic and consistency checks should use deterministic code.</li>
+</ul>
+<p><strong>Credit memo generation.</strong> Draft a structured memo from verified borrower data, risk analysis, assumptions, and evidence.</p>
+<ul>
+<li>Separate facts, forecasts, and proposed decisions.</li>
+<li>A memo must reveal missing documents and contradictory values rather than smoothing them into a confident story.</li>
+<li>Reviewer sign-off and version history preserve accountability.</li>
+<li>Evaluate unsupported statements and missing material risks, not just writing quality.</li>
+</ul>
+<p><strong>Treasury analytics.</strong> Combine balance, cash-flow, rate, and funding scenarios within a defined horizon.</p>
+<ul>
+<li>Reconcile inputs before forecasting and document scenario assumptions.</li>
+<li>Operational analytics and market-risk valuation can use different data cuts; do not merge them without timestamps and scope.</li>
+<li>Escalate missing feeds and concentration changes with a named owner.</li>
+</ul>
+<p><strong>Portfolio monitoring.</strong> Track exposure, credit migration, concentrations, covenant events, and model uncertainty.</p>
+<ul>
+<li>Dashboards need drill-down evidence and consistent aggregation.</li>
+<li>A portfolio average can hide one concentrated risk cluster.</li>
+<li>Monitor data completeness before interpreting apparent improvement, especially if failing accounts disappear from the dataset.</li>
+</ul>
+<p><strong>Contact-center intelligence.</strong> Categorize requests, retrieve permitted knowledge, and support resolution with reviewable evidence.</p>
+<ul>
+<li>Customers&#39; statements are not automatically verified account facts.</li>
+<li>Workflow integrations need authentication, authorization, and confirmation of consequential changes.</li>
+<li>Compare resolution quality, repeat contacts, and customer effort, not only shorter handling time.</li>
+</ul>
+<p><strong>Call transcription and QA.</strong> Transcripts contain recognition errors, overlapping speech, missing speakers, and uncertain numbers.</p>
+<ul>
+<li>Evaluate transcription by language, audio quality, and important field accuracy.</li>
+<li>QA models should cite the relevant utterances and distinguish missing evidence from a negative conclusion.</li>
+<li>Retain appropriate privacy/access controls and qualified review for consequential assessments.</li>
+</ul>
+<p><strong>Workflow automation.</strong> Automate validated transitions with explicit state, idempotency, retries, and audit logs.</p>
+<ul>
+<li>A generative component can propose structured steps while deterministic code controls permissions and execution.</li>
+<li>Side effects need a reliable completion record; retrying after a timeout can duplicate an action if the first attempt succeeded.</li>
+<li>Use bounded tools and review gates where decisions are consequential.</li>
+</ul>
+<p><strong>Reconciliation automation.</strong> Match records by identifiers, amount, currency, date, and tolerated timing differences.</p>
+<ul>
+<li>One-to-many settlements, fees, reversals, and rounding complicate naive exact matches.</li>
+<li>Preserve unmatched exceptions and the rationale for every proposed match.</li>
+<li>A balanced total can hide offsetting errors.</li>
+<li>Tests should cover duplicate identifiers, partial settlements, and retries.</li>
+<li>Generative summaries can explain exceptions, but the underlying balances and match rules should be deterministic and reproducible.</li>
+</ul>
+<h2 id="34-8-worked-banking-decisions-loss-and-reconciliation">34.8 Worked banking decisions, loss, and reconciliation</h2>
+<p>Consider a synthetic review queue with four transactions.</p>
+<ul>
+<li>Each has an illustrative fraud probability, amount at risk, review cost, and estimated fraction of loss recoverable through timely action.</li>
+<li>A simple expected review value is probability * amount * recoverable_fraction - review_cost.</li>
+<li>This is not a universal fraud objective: it omits customer friction, action effectiveness uncertainty, legal constraints, and many operational details.</li>
+</ul>
+<p>A high probability small transaction can have lower expected value than a lower probability large transaction.</p>
+<ul>
+<li><p>A probability threshold alone ignores amount and action effect.</p>
+</li>
+<li><p>Conversely, an amount-only priority can waste reviews on very large legitimate transfers.</p>
+</li>
+<li><p>The proposed score combines evidence and a loss assumption.</p>
+</li>
+<li><p>If review capacity is two cases, sorting by net expected value allocates the queue under this toy model, while preserving hard eligibility and urgency rules separately.</p>
+</li>
+<li><p>A real system needs estimates of action effect: some reviewed cases would have been stopped by another control, and some missed cases cannot be recovered.</p>
+</li>
+<li><p>Predicting fraud risk is distinct from estimating the incremental benefit of investigation.</p>
+</li>
+<li><p>Randomized bounded triage or a defensible causal design can inform that question.</p>
+</li>
+<li><p>Do not manufacture a realized-loss reduction by multiplying an offline score by transaction amount.</p>
+</li>
+</ul>
+<h3 id="delayed-labels-and-evaluation-vintages">Delayed labels and evaluation vintages</h3>
+<p>Suppose fraud confirmation commonly arrives 30 days after authorization.</p>
+<ul>
+<li>An evaluation ending today cannot label yesterday&#39;s unresolved transactions as clean.</li>
+<li>Construct a cohort of sufficiently matured outcomes or explicitly model pending/censored information.</li>
+<li>Store occurrence, ingestion, action, investigator resolution, and later correction timestamps.</li>
+<li>Historical training at time t can use only labels available by t, even if the eventual outcome is known today.</li>
+</ul>
+<p>Labeling investigated alerts alone produces an ascertainment problem.</p>
+<ul>
+<li>The selected high-risk queue has many confirmed cases, while the unreviewed population has unknown outcomes.</li>
+<li>Training a model to reproduce investigators&#39; dispositions may optimize previous review selection.</li>
+<li>Maintain independent samples or additional trustworthy labels where feasible, report the observed-label population, and keep unresolved events distinct from confirmed negatives.</li>
+<li>An aggregate precision curve should disclose both maturity and selection.</li>
+</ul>
+<h3 id="expected-credit-loss-as-a-modeling-chain">Expected credit loss as a modeling chain</h3>
+<p>A simple one-period expected-loss approximation is PD * LGD * EAD.</p>
+<ul>
+<li>With illustrative PD 0.02, LGD 0.4, and EAD 10,000 monetary units, this gives 80 units.</li>
+<li>This is a pedagogical calculation, not a regulatory accounting formula.</li>
+<li>It assumes definitions, horizon, and scope are compatible and uses plug-in quantities.</li>
+<li>Joint dependence, timing, discounting, scenario probabilities, and nonlinear exposure paths can require more careful expectation.</li>
+</ul>
+<p>If economic stress raises default risk and lowers recoveries, independently using long-run PD and LGD can miss their common scenario dependence.</p>
+<ul>
+<li>Scenario analysis computes conditional estimates consistently and combines them only under documented probabilities when appropriate.</li>
+<li>Stress testing without probabilities explores vulnerability rather than estimating a probabilistic expected loss.</li>
+<li>Currency and horizon mismatches can create larger errors than the model&#39;s statistical uncertainty.</li>
+</ul>
+<p>PD validation needs calibration by grade/vintage, discrimination, and stability.</p>
+<ul>
+<li>LGD needs recovery timing, unresolved cases, and costs.</li>
+<li>EAD needs future utilization and policy effects.</li>
+<li>Reject inference and accepted-sample selection complicate all downstream claims about applicants.</li>
+<li>A model can be numerically precise while the target population is unsupported.</li>
+<li>Governance should record this restriction as a condition on use rather than bury it in a technical appendix.</li>
+</ul>
+<h3 id="deterministic-reconciliation-with-exception-evidence">Deterministic reconciliation with exception evidence</h3>
+<p>The second code segment matches synthetic ledger and settlement records by reference, currency, and integer minor-unit amount.</p>
+<ul>
+<li>Integer minor units avoid a toy floating-point cent equality problem; real systems need currency-specific precision and explicit rounding conventions.</li>
+<li>A match is accepted only when exactly one counterpart exists.</li>
+<li>Duplicate records produce an exception instead of arbitrarily choosing the first row.</li>
+</ul>
+<p>This strict baseline does not solve netted settlements, fees, partial amounts, foreign exchange, or reversals.</p>
+<ul>
+<li>Those cases require explicit one-to-many rules and accounting interpretation.</li>
+<li>A matching algorithm should explain its confidence and rule, preserve unmatched records, and permit reviewer correction.</li>
+<li>Summing to the same total is not enough because two offsetting errors can cancel.</li>
+<li>Test both aggregate conservation and record-level provenance.</li>
+</ul>
+<p>A retry after timeout can duplicate a reconciliation posting if the first attempt completed.</p>
+<ul>
+<li>Use idempotency keys and a durable completion record for side effects.</li>
+<li>A generative assistant may explain the exception queue using sourced evidence, but must not alter balances or invent counterparts.</li>
+<li>The automation state should distinguish proposed match, approved match, posted action, and disputed correction.</li>
+</ul>
+<h3 id="grounded-narrative-check">Grounded narrative check</h3>
+<p>A case summary can state &#39;Two settlement rows share reference R2&#39; because the evidence supports it.</p>
+<ul>
+<li>It cannot infer that one is fraudulent merely because duplication occurred.</li>
+<li>An ingestion retry is a plausible alternative.</li>
+<li>Separate factual chronology, possible explanations, and required verification.</li>
+<li>Every amount, date, and entity link should be checked against permitted source records.</li>
+<li>Store the model prompt/configuration and source versions where needed for review, while protecting sensitive data.</li>
+</ul>
+<h3 id="operational-acceptance-criteria">Operational acceptance criteria</h3>
+<p>A banking prototype should pass latency, replay, access, provenance, data-quality, and exception tests before its offline score is called useful.</p>
+<ul>
+<li><p>Acceptance might require no silent feature timeouts, reproducible scores under a historical snapshot, no unsupported narrative amounts, and every unmatched settlement retained with a reason.</p>
+</li>
+<li><p>Thresholds and review capacity need accountable owners.</p>
+</li>
+<li><p>Load tests should include bursts and dependent-service failure; evaluation should include new devices, new customers, delayed labels, and drift.</p>
+</li>
+<li><p>&#39;The synthetic workbench correctly handles the specified delayed labels and duplicate records&#39; is an implementation result.</p>
+</li>
+<li><p>&#39;The bank will reduce fraud loss by 20%&#39; is unsupported without actual intervention evidence and costs.</p>
+</li>
+<li><p>Keep that distinction in launch documents, demonstrations, and presentations.</p>
+</li>
+</ul>
+<pre><code class="language-python">transactions = [
+    {&#39;id&#39;: &#39;T1&#39;, &#39;p&#39;: 0.8, &#39;amount&#39;: 10, &#39;recoverable&#39;: 0.8, &#39;cost&#39;: 5},
+    {&#39;id&#39;: &#39;T2&#39;, &#39;p&#39;: 0.2, &#39;amount&#39;: 1000, &#39;recoverable&#39;: 0.5, &#39;cost&#39;: 10},
+    {&#39;id&#39;: &#39;T3&#39;, &#39;p&#39;: 0.4, &#39;amount&#39;: 100, &#39;recoverable&#39;: 0.5, &#39;cost&#39;: 5},
+    {&#39;id&#39;: &#39;T4&#39;, &#39;p&#39;: 0.05, &#39;amount&#39;: 20, &#39;recoverable&#39;: 0.8, &#39;cost&#39;: 5},
+]
+for transaction in transactions:
+    transaction[&#39;value&#39;] = (transaction[&#39;p&#39;]*transaction[&#39;amount&#39;]
+                            *transaction[&#39;recoverable&#39;]-transaction[&#39;cost&#39;])
+queue = sorted(transactions, key=lambda t: t[&#39;value&#39;], reverse=True)[:2]
+assert [t[&#39;id&#39;] for t in queue] == [&#39;T2&#39;, &#39;T3&#39;]
+assert abs(0.02*0.4*10000-80) &lt; 1e-12
+
+ledger = [(&#39;R1&#39;, &#39;USD&#39;, 10000), (&#39;R2&#39;, &#39;USD&#39;, 2500), (&#39;R3&#39;, &#39;USD&#39;, 500)]
+settlements = [(&#39;R1&#39;, &#39;USD&#39;, 10000), (&#39;R2&#39;, &#39;USD&#39;, 2500), (&#39;R2&#39;, &#39;USD&#39;, 2500)]
+matched, exceptions = [], []
+for record in ledger:
+    candidates = [s for s in settlements if s == record]
+    if len(candidates) == 1:
+        matched.append(record)
+    else:
+        exceptions.append((record, &#39;missing&#39; if not candidates else &#39;duplicate&#39;))
+assert matched == [(&#39;R1&#39;, &#39;USD&#39;, 10000)]
+assert [reason for record, reason in exceptions] == [&#39;duplicate&#39;, &#39;missing&#39;]
+print(&#39;Synthetic review queue:&#39;, [t[&#39;id&#39;] for t in queue])
+print(&#39;Reconciliation exceptions retained:&#39;, len(exceptions))
+</code></pre>
+<h2 id="34-9-uncertainty-and-restrictions-on-use">34.9 Uncertainty and restrictions on use</h2>
+<p>A banking model inventory should record purpose, owner, target population, training/evaluation vintages, data dependencies, assumptions, limitations, and approved workflow.</p>
+<ul>
+<li>Restrict use explicitly: a transaction ranker validated for analyst prioritization has not thereby been validated for automatic rejection.</li>
+<li>A credit memo drafting assistant has not thereby been validated for autonomous approval.</li>
+<li>Reuse can change harm, labels, and decision costs even when the input/output schema stays identical.</li>
+</ul>
+<p>Monitor data and decisions together.</p>
+<ul>
+<li>Feature freshness, missingness, schema changes, label maturity, and queue capacity can explain performance shifts.</li>
+<li>Track overrides and their rationale without assuming they are automatically correct labels.</li>
+<li>Version model, policy thresholds, source data, and explanation logic so an audit can reconstruct the original action.</li>
+</ul>
+<p>Uncertainty belongs in escalation rules.</p>
+<ul>
+<li>Missing authoritative evidence should route for review or abstention; it should not produce a fabricated narrative.</li>
+<li>Low graph-link confidence should remain distinct from high suspicious-activity risk.</li>
+<li>A strong fraud score cannot establish identity.</li>
+<li>A narrow PD interval does not include every scenario or selection assumption.</li>
+</ul>
+<p>Governance should turn known limitations into operational boundaries and owners.</p>
+<ul>
+<li>Review them after policy changes, material drift, new data sources, and changed use.</li>
+<li>Independent validation and accountable domain interpretation support trustworthy operation, while generic test success does not certify financial benefit or compliance.</li>
+</ul>
+<h2 id="34-10-review-and-practice">34.10 Review and practice</h2>
+<h3 id="key-ideas-to-retain">Key ideas to retain</h3>
+<p>Banking AI must link defined targets and information vintages to reviewed decisions. Fraud and AML labels are delayed and selected. Credit targets require compatible horizons. Grounded drafts and deterministic reconciliation preserve evidence and accountability.</p>
+<h3 id="mental-models">Mental models</h3>
+<p>Risk score -&gt; policy -&gt; action -&gt; changed outcomes/labels is one loop. Separate identity confidence, unusual behavior, confirmed evidence, and the action permitted by policy.</p>
+<h3 id="common-mistakes">Common mistakes</h3>
+<p>Treating pending fraud as clean, rejecting customers with an analyst ranker validated for triage, equating a fuzzy name match with verified identity, multiplying incompatible PD/LGD/EAD estimates, and allowing narrative fluency to conceal missing evidence.</p>
+<h3 id="production-implications">Production implications</h3>
+<p>Version data, models, rules, source lists, and explanations. Preserve exception ledgers and reviewer decisions. Access, latency, replay, and adverse-outcome ownership matter as much as aggregate model metrics.</p>
+<h3 id="questions-i-should-be-able-to-answer">Questions I should be able to answer</h3>
+<ol>
+<li>How do actions and label maturity bias fraud training data?</li>
+<li>Why are propensity-to-buy and campaign uplift different?</li>
+<li>What assumptions lie behind a PD<em>LGD</em>EAD calculation?</li>
+<li>Why can balanced reconciliation totals hide errors?</li>
+<li>What evidence supports a case narrative or credit memo claim?</li>
+</ol>
+<h3 id="practical-exercise">Practical exercise</h3>
+<p>Build the synthetic review-priority and reconciliation workbench described in this part’s integration project.</p>
+<ul>
+<li>Create a historical evaluation with delayed labels, graph evidence, and a bounded review queue.</li>
+<li>Inject a duplicate settlement and stale feature.</li>
+<li>Draft a source-linked case narrative, then automatically reject unsupported amounts and unresolved identity claims.</li>
+</ul>
+<h3 id="hints-read-after-attempting">Hints - read after attempting</h3>
+<p>Start with exact rules and accounting checks. Record what each action and model was validated to do. Synthetic success verifies that specified mechanism, not financial benefit or regulatory compliance.</p>
+<h3 id="part-viii-integration-project-a-reviewed-fraud-and-reconciliation-workbench">Part VIII integration project: a reviewed fraud and reconciliation workbench</h3>
+<p>Create a synthetic event stream with authorizations, settlements, reversals, customer/device links, and delayed investigator labels.</p>
+<ul>
+<li>Build a time-safe fraud baseline, a typed evidence graph, a capacity-limited review queue, and deterministic reconciliation.</li>
+<li>Add a grounded assistant that drafts a case summary from permitted evidence without changing the case outcome.</li>
+</ul>
+<p>Deliver a data dictionary, label-maturity policy, chronological validation, queue-yield analysis, source-linked narrative, and exception ledger.</p>
+<ul>
+<li>Inject duplicated settlements, a stale device feature, a timeout after a successful tool action, and a late label correction.</li>
+<li>Explain how replay reconstructs the original decision and how each failure is detected.</li>
+<li>Reject any automated narrative containing an unsupported amount or entity link.</li>
+</ul>
+<p><strong>Hints.</strong> Begin with rules and exact matching, then add ML only where the baseline exposes a useful limitation.</p>
+<ul>
+<li>Separate confirmed fraud, reviewed benign cases, pending cases, and unreviewed events.</li>
+</ul>
+</div><section class="exercise"><h2>Try it yourself</h2><p>Can the bank claim that holding those ten payments prevented ten losses?</p>
+    <details><summary>Check your answer</summary><p>No. Even a confirmed problem does not establish the loss that would have occurred without intervention. Report verified findings separately from estimated loss avoided and state the assumptions behind the estimate.</p></details></section>
+<!-- /chapter-33 -->
+<details class="source-notes"><summary>Further examples from banking models</summary>
+<details><summary>What Optimisation Is: Goals, Decisions and Constraints</summary>
+<p>The same three parts appear in:</p>
+        <ul>
+          <li><b>ATM cash loading:</b> no machine runs dry, fewest cash-van trips.</li>
+          <li><b>Contact-centre rostering.</b></li>
+          <li><b>Campaign budget splits.</b></li>
+          <li><b>Asset holdings</b> that meet liquidity and capital limits.</li>
+        </ul>
+</details>
+<details><summary>Linear Programming: Getting the Most From Limited Resources</summary>
+<ul>
+          <li><b>Campaign budget</b> across channels: the shadow price of the budget is the return on the next riyal.</li>
+          <li><b>Cash splits</b> among branches and ATM routes.</li>
+          <li><b>Funding and asset mixes</b> under liquidity limits: a shadow price shows what loosening one limit is worth.</li>
+        </ul>
+</details>
+<details><summary>Integer Programming: Yes-or-No Decisions, Scheduling and Rostering</summary>
+<ul>
+          <li><b>Where it is used:</b> contact-centre rosters built from forecast call volumes, branch counter rosters, cash-in-transit routes for ATM refills, and yes/no choices such as which campaigns to fund within a budget or which branches to open.</li>
+          <li><b>Roster rules</b> (rest, hours, days off) come from HR and labour regulation. Take them from the current official source, not from the model builder.</li>
+        </ul>
+</details>
+<details><summary>Queues and Staffing: How Many People Do You Need?</summary>
+<ul>
+          <li><b>Contact-centre staffing:</b> this is the standard method.</li>
+          <li><b>Branch counters:</b> the same logic sizes them on salary days.</li>
+        </ul>
+</details>
+<details><summary>Simulation and Monte Carlo: Planning When the Future Is Uncertain</summary>
+<ul>
+          <li><b>ATM cash:</b> size the cash loaded (what is the chance it runs dry before the next refill?).</li>
+          <li><b>Liquidity:</b> test buffers against random outflows.</li>
+          <li><b>AI project sponsors:</b> give them a date range instead of a single date.</li>
+        </ul>
+</details>
+<details><summary>From Prediction to Decision: Optimising Under Uncertainty</summary>
+<ul>
+          <li><b>The same pattern</b> sets ATM cash loads (idle cash costs funding, running out costs customers), contact-centre staffing, liquidity buffers and campaign budgets.</li>
+          <li><b>The costs of being short and long differ,</b> so the best plan is rarely the middle of the forecast.</li>
+        </ul>
+</details>
+</details>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="model-validation.html">← Lesson 61</a>
+<a rel="next" href="practice/index.html">Three spreadsheet exercises →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

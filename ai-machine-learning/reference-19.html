@@ -20,14 +20,22 @@
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="index.html#unit-8">Unit 8 · Signals, forecasts, images and networks</a><p>Lesson 120 of 250</p><h1>What could we really forecast on Monday morning?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-7">24.1 The forecast contract: stationarity, differencing, and dependence</a></li><li><a href="#section-31">24.2 Exponential smoothing and ARIMA families</a></li><li><a href="#section-54">24.3 State-space reasoning, Kalman filtering, and decomposable forecasts</a></li><li><a href="#section-80">24.4 Temporal validation and information leakage</a></li><li><a href="#match-validation-to-the-deployment-policy">Match validation to the deployment policy</a></li><li><a href="#section-112">24.5 Aggregates, hierarchy, and intermittent demand</a></li><li><a href="#section-133">24.6 Neural forecasting: convolution and residual bases</a></li><li><a href="#section-156">24.7 Attention, covariates, and pretrained temporal representations</a></li><li><a href="#section-178">24.8 Forecast distributions, events, anomalies, and survival</a></li><li><a href="#24-9-worked-rolling-origin-forecast-and-leakage-investigation">24.9 Worked rolling-origin forecast and leakage investigation</a></li><li><a href="#from-a-correct-example-to-a-production-data-contract">From a correct example to a production data contract</a></li><li><a href="#debugging-forecast-deterioration">Debugging forecast deterioration</a></li><li><a href="#24-10-choosing-uncertainty-scores-and-update-cadence">24.10 Choosing uncertainty scores and update cadence</a></li><li><a href="#24-11-practical-model-selection-boundaries">24.11 Practical model-selection boundaries</a></li><li><a href="#24-12-review-and-practice">24.12 Review and practice</a></li><li><a href="#key-ideas-to-retain">Key ideas to retain</a></li><li><a href="#mental-models">Mental models</a></li><li><a href="#common-mistakes">Common mistakes</a></li><li><a href="#production-implications">Production implications</a></li><li><a href="#questions-i-should-be-able-to-answer">Questions I should be able to answer</a></li><li><a href="#practical-exercise">Practical exercise</a></li><li><a href="#hints-read-after-attempting">Hints - read after attempting</a></li></ul></nav></aside>
+    <div class="lesson-title"><a href="index.html#unit-8">Unit 8 · Signals, forecasts, images and networks</a><p>Lesson 123 of 194</p><h1>What could we really forecast on Monday morning?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">How can we tell which version of the weather was used?</a></li><li><a href="#change">What happens to the later observations?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Time Series</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>Monday’s forecast uses a promotion scheduled for Friday and Friday’s actual temperature. The promotion was already in the diary. The temperature was measured four days later.</p><p>Replace actual weather with the forecast issued by Monday. Recreate this cutoff each week. A rolling backtest checks the choices the team could actually have made at each date.</p>
-       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Signal Processing, probability, classical regression, and Model Evaluation. You need a precise information cutoff before comparing methods.</p>
+      <p>Monday’s forecast uses a promotion scheduled for Friday and Friday’s actual temperature. The promotion was already in the diary. The temperature was measured four days later.</p>
+        <h2 id="why">How can we tell which version of the weather was used?</h2><p>Write two dates beside the temperature. One says which day it describes. The other says when the forecast was issued. Friday can appear on both a Monday forecast and a Thursday update. Only one was available for the Monday decision.</p>
+        <p>Replace actual weather with the forecast issued by Monday. Recreate this cutoff each week. A rolling backtest checks the choices the team could actually have made at each date.</p>
+        <h2 id="change">What happens to the later observations?</h2><p>Keep them for scoring and for later decisions. When replaying next Monday, last Friday’s observed weather is now part of the past. Move the cutoff with the decision.</p>
+        <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>A promotion was cancelled on Wednesday. Do you erase it from Monday’s input?</p>
+    <details><summary>Check your answer</summary><p>Keep the schedule Monday knew. Change later forecasts once the cancellation arrives. Preserving both issue time and target time makes that replay possible.</p></details></section></div>
+        <h2 id="methods">Time Series</h2>
+        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Signal Processing, probability, classical regression, and Model Evaluation. You need a precise information cutoff before comparing methods.</p>
 <p><strong>Competence after this chapter.</strong> You can build horizon-specific baselines, reproduce a realistic updating policy, diagnose temporal leakage, and express forecasts as uncertainty for a decision.</p>
 </details>
-       <h2 id="section-7">24.1 The forecast contract: stationarity, differencing, and dependence</h2>
+        <section class="method" id="section-7"><p class="worked">Saturday gets more visits than Monday. Compare each day with the same weekday a week earlier. The differences can reveal growth hidden by the weekly cycle.</p>
+          <details><summary>The forecast contract: stationarity, differencing, and dependence</summary>
 <p>A time series is a sequence whose order carries information.</p>
 <ul>
 <li>Forecasting asks what will happen after an information cutoff, not what value best reconstructs an existing row.</li>
@@ -50,7 +58,9 @@
 <li>Inspect residual ACF after fitting: predictable residual structure shows information the model missed.</li>
 <li>Confidence bands from simple independence assumptions are only approximations for dependent or heavily searched data.</li>
 </ul>
-<h2 id="section-31">24.2 Exponential smoothing and ARIMA families</h2>
+</details></section>
+<section class="method" id="section-31"><p class="worked">Yesterday’s estimate was ten visits and twelve arrived. Move halfway toward twelve to predict eleven. Change the fraction and see how quickly one busy day stops mattering.</p>
+          <details><summary>Exponential smoothing and ARIMA families</summary>
 <p>A naive forecast repeats the last value; a seasonal naive forecast repeats the corresponding previous season.</p>
 <ul>
 <li>Simple exponential smoothing updates a level l_t = alpha y_t + (1-alpha)l_(t-1).</li>
@@ -72,7 +82,9 @@
 <li>If a regressor needs its own forecast, propagate that uncertainty or label the result as conditional on a scenario.</li>
 <li>Increasing p and q can fit noise, so compare temporal validation and residual behavior against simple baselines.</li>
 </ul>
-<h2 id="section-54">24.3 State-space reasoning, Kalman filtering, and decomposable forecasts</h2>
+</details></section>
+<section class="method" id="section-54"><p class="worked">A counter misses visitors on rainy days. Keep a running estimate of true traffic and give noisy readings less influence when updating it.</p>
+          <details><summary>State-space reasoning, Kalman filtering, and decomposable forecasts</summary>
 <p>A state-space model separates an evolving latent state from noisy observations.</p>
 <ul>
 <li>A linear Gaussian version is z_t = F z_(t-1)+w_t and y_t = H z_t+v_t, where process noise w and observation noise v have specified covariances.</li>
@@ -97,7 +109,9 @@
 <li>Compare a calendar-feature regression and seasonal naive model first.</li>
 <li>For exact configuration semantics, use the <a href="https://facebook.github.io/prophet/docs/quick_start.html">official Prophet model documentation</a>; framework defaults are implementation choices rather than forecasting principles.</li>
 </ul>
-<h2 id="section-80">24.4 Temporal validation and information leakage</h2>
+</details></section>
+<section class="method" id="section-80"><p class="worked">Recreate Monday’s dashboard exactly as it appeared on Monday. A weather file corrected on Friday can make a historical forecast look better than any forecast you could have issued.</p>
+          <details><summary>Temporal validation and information leakage</summary>
 <p>Random splits let a model learn from future regimes, adjacent observations, and sometimes the same event on both sides.</p>
 <ul>
 <li>Temporal cross-validation places training before validation and repeats this at several origins.</li>
@@ -149,7 +163,9 @@
 <td>Reduces usable observations</td>
 </tr>
 </tbody></table>
-<h2 id="section-112">24.5 Aggregates, hierarchy, and intermittent demand</h2>
+</details></section>
+<section class="method" id="section-112"><p class="worked">Two offices predict six and eight visits. The regional estimate is twelve. Choose how to reconcile the totals and check how often a small office has no visits at all.</p>
+          <details><summary>Aggregates, hierarchy, and intermittent demand</summary>
 <p>Hierarchical forecasts describe related totals, such as product -&gt; region -&gt; company.</p>
 <ul>
 <li>Independent forecasts can contradict one another: regional values might sum to 110 while the national forecast is 100.</li>
@@ -168,7 +184,9 @@
 <li>Evaluate lead-time demand, stockout cost, and overstock risk rather than only pointwise percentage error.</li>
 <li>MAPE is undefined at zero and can distort comparisons when denominators are tiny.</li>
 </ul>
-<h2 id="section-133">24.6 Neural forecasting: convolution and residual bases</h2>
+</details></section>
+<section class="method" id="section-133"><p class="worked">Feed the last four weeks of daily counts to a model that predicts the next seven days. Compare each day separately with simply repeating last week.</p>
+          <details><summary>Neural forecasting: convolution and residual bases</summary>
 <p>A temporal convolutional network uses causal convolutions over past observations.</p>
 <ul>
 <li>Dilations increase the receptive field without one filter per distant lag.</li>
@@ -190,7 +208,9 @@
 <li>See the originating <a href="https://arxiv.org/abs/1905.10437">N-BEATS paper</a> and <a href="https://arxiv.org/abs/2201.12886">N-HiTS paper</a> for their architecture definitions.</li>
 <li>Cross-sectional pooling across related series may matter more than adding another block.</li>
 </ul>
-<h2 id="section-156">24.7 Attention, covariates, and pretrained temporal representations</h2>
+</details></section>
+<section class="method" id="section-156"><p class="worked">A holiday next week is known today. Next week’s actual rain is unknown. Let the model use past holiday patterns and only the weather information available today.</p>
+          <details><summary>Attention, covariates, and pretrained temporal representations</summary>
 <p>Temporal Fusion Transformer combines variable selection, recurrent/local processing, static context, and attention to support multihorizon forecasts with different types of covariates.</p>
 <ul>
 <li>Separate static features, observed past inputs, and known future inputs explicitly.</li>
@@ -211,7 +231,9 @@
 <li>Benchmark on your historical vintages against small local baselines.</li>
 <li>Record checkpoint and inference configuration, and avoid interpreting a pretrained model&#39;s nominal uncertainty as calibrated for your population without tests.</li>
 </ul>
-<h2 id="section-178">24.8 Forecast distributions, events, anomalies, and survival</h2>
+</details></section>
+<section class="method" id="section-178"><p class="worked">Two offices expect ten visits. One usually sees nine to eleven and another sees zero or twenty. Their chances of exceeding fifteen are very different.</p>
+          <details><summary>Forecast distributions, events, anomalies, and survival</summary>
 <p>A probabilistic forecast describes possible outcomes rather than one best guess.</p>
 <ul>
 <li>Quantile regression targets conditional quantiles through pinball loss; distributional models choose a likelihood; ensembles approximate predictive variation under additional assumptions.</li>
@@ -234,7 +256,9 @@
 <li>Define the event and time origin, model censoring assumptions, and distinguish competing events where they change interpretation.</li>
 <li>Forecasting a failure time does not estimate the effect of a preventive intervention; that question belongs to Causal Machine Learning.</li>
 </ul>
-<h2 id="24-9-worked-rolling-origin-forecast-and-leakage-investigation">24.9 Worked rolling-origin forecast and leakage investigation</h2>
+</details></section>
+<section class="method" id="24-9-worked-rolling-origin-forecast-and-leakage-investigation"><p class="worked">Predict the week after January 7, advance the cutoff seven days and predict again. At every step rebuild the features using only information available by that cutoff.</p>
+          <details><summary>Worked rolling-origin forecast and leakage investigation</summary>
 <p>A synthetic weekly series contains one value per day.</p>
 <ul>
 <li>Its first four weeks repeat the same day-of-week pattern, then a level change adds 10 units.</li>
@@ -325,7 +349,9 @@ assert all(error == 10 for t, error in errors if 28 &lt;= t &lt; 35)
 assert all(error == 0 for t, error in errors if t &gt;= 35)
 print(&#39;Seasonal baseline adapts after one synthetic week.&#39;)
 </code></pre>
-<h2 id="24-10-choosing-uncertainty-scores-and-update-cadence">24.10 Choosing uncertainty scores and update cadence</h2>
+</details></section>
+<section class="method" id="24-10-choosing-uncertainty-scores-and-update-cadence"><p class="worked">A range covering everything from zero to a million rarely misses. Compare widths as well as coverage and track whether the ranges fail after a change in opening hours.</p>
+          <details><summary>Choosing uncertainty scores and update cadence</summary>
 <p>Quantile forecasts should be evaluated with a proper loss aligned to their target.</p>
 <ul>
 <li>For quantile q, pinball loss is q*(y-y_hat) when the observation is above the forecast and (1-q)*(y_hat-y) otherwise.</li>
@@ -365,7 +391,9 @@ print(&#39;Seasonal baseline adapts after one synthetic week.&#39;)
 <li>It does not automatically include a future change in policy or sensor.</li>
 <li>State that boundary and define a fallback when inputs or regimes leave validated support.</li>
 </ul>
-<h2 id="24-11-practical-model-selection-boundaries">24.11 Practical model-selection boundaries</h2>
+</details></section>
+<section class="method" id="24-11-practical-model-selection-boundaries"><p class="worked">An elaborate model wins at one day and loses at seven. If staff are scheduled a week ahead, choose using the seven-day comparison.</p>
+          <details><summary>Practical model-selection boundaries</summary>
 <p>Temporal model selection should use a tuning period and a final held-out period with enough origins to represent the intended deployment.</p>
 <ul>
 <li>Nested temporal evaluation is useful when comparing many hyperparameters, but limited history can make it expensive and unstable.</li>
@@ -387,7 +415,9 @@ print(&#39;Seasonal baseline adapts after one synthetic week.&#39;)
 <li>For irregular events, a fixed regular-grid conversion is itself a modeling operation and should be evaluated for distortion.</li>
 </ul>
 <p>Choose architecture after these contracts are correct. A TCN, basis-expansion network, transformer, or foundation model cannot fix wrong target windows or future covariates. The first useful professional skill is recognizing which failure layer the evidence implicates.</p>
-<h2 id="24-12-review-and-practice">24.12 Review and practice</h2>
+</details></section>
+<section class="method" id="24-12-review-and-practice"><p class="worked">Write down a forecast date, a target date and when every input became known. Remove anything that arrived too late and recalculate the error.</p>
+          <details><summary>Review and practice</summary>
 <h3 id="key-ideas-to-retain">Key ideas to retain</h3>
 <p>A forecast is defined by origin, horizon, information, and update policy. Temporal validation reproduces that policy. Point error and probabilistic calibration answer different questions. Hierarchical coherence and event timing add domain constraints.</p>
 <h3 id="mental-models">Mental models</h3>
@@ -413,11 +443,11 @@ print(&#39;Seasonal baseline adapts after one synthetic week.&#39;)
 </ul>
 <h3 id="hints-read-after-attempting">Hints - read after attempting</h3>
 <p>Keep each origin’s training and availability rules explicit. Test the sum constraint separately from accuracy. Analyze the transition week so many stable weeks do not hide failure.</p>
+</details></section>
 
-      <section class="exercise"><h2>Try it yourself</h2><p>A promotion was cancelled on Wednesday. Do you erase it from Monday’s input?</p>
-    <details><summary>Check your answer</summary><p>Keep the schedule Monday knew. Change later forecasts once the cancellation arrives. Preserving both issue time and target time makes that replay possible.</p></details></section>
+
       <button class="done-btn" type="button" hidden></button>
-      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/fo1-forecasting-in-practice.html"><span class="k">Previous</span><span class="t">How much cash should the branch order?</span></a><a class="pn next" rel="next" href="practice/r9-time-series-foundation-models-chronos.html"><span class="k">Next</span><span class="t">Can another branch help forecast a new one?</span></a></nav>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/fo1-forecasting-in-practice.html"><span class="k">Previous</span><span class="t">How much stock should we have at opening?</span></a><a class="pn next" rel="next" href="practice/r9-time-series-foundation-models-chronos.html"><span class="k">Next</span><span class="t">Can another branch help forecast a new one?</span></a></nav>
     </article></main>
 </body>
 </html>

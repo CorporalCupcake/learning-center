@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Why Inference Got Cheap: MoE, Speculative Decoding and Caching</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why have one model check another model’s draft? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -22,30 +24,34 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 160 of 250</div>
-      <h1>Why have one model check another model’s draft?</h1>
-      <div class="prose"><p>A small model proposes four text pieces. A larger model checks them together, accepts three and corrects the fourth. Where is the saving?</p><p>The larger model can evaluate the proposed positions in one pass. Generating those same pieces on its own would take a sequence of passes. Three accepted pieces repay some drafting cost. If the first proposal usually fails, most of the draft is wasted. Time the two models together.</p><p>Speculative decoding uses a verification rule to preserve the intended output distribution while reducing sequential work. Other savings come from different sources. A mixture of experts activates selected parts of a model for each token. Prefix caching reuses work on an identical opening, such as the same lease sent with several different questions.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Four ways to waste less per answer</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 163 of 194</p><h1>Why have one model check another model’s draft?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">Where does the saving come from?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>A small model proposes four text pieces. A larger model checks them together, accepts three and corrects the fourth. Where is the saving?</p>
+<p>The larger model can evaluate the proposed positions in one pass. Generating those same pieces on its own would take a sequence of passes. Three accepted pieces repay some drafting cost. If the first proposal usually fails, most of the draft is wasted. Time the two models together.</p>
+<h2 id="reason">Where does the saving come from?</h2>
+<p>Checking several proposed pieces together lets the larger model do useful work in parallel. If the first suggestion is usually rejected, much of that work is wasted and the extra drafting cost remains.</p>
+<p>Speculative decoding uses a verification rule to preserve the intended output distribution while reducing sequential work. Other savings come from different sources. A mixture of experts activates selected parts of a model for each token. Prefix caching reuses work on an identical opening, such as the same lease sent with several different questions.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>Should you choose the draft model with the highest acceptance alone?</p>
+<details><summary>Check your reasoning</summary><p>Compare total time per accepted output at equal quality. A very expensive draft can erase the benefit of accepting more pieces.</p></details></section>
+<details class="application" id="calculation"><summary>Why Inference Got Cheap: MoE, Speculative Decoding and Caching · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Four ways to waste less per answer</h3>
+      <div class="notes">
         <ul>
           <li>A bank assistant answering 200,000 questions a day, every call carrying the same 6,000-word instruction block.</li>
           <li><b>Method:</b> each step removes one waste.</li>
@@ -53,10 +59,10 @@
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>Where the cost comes from</h2></div>
-      <div class="prose">
-        <p class="lead">Generating text is <b>memory-bound</b>: for each token (a word or word-piece), every active weight is read from memory.</p>
+    <section class="calculation" id="step1">
+      <h3>Where the cost comes from</h3>
+      <div class="notes">
+        <p class="explain">Generating text is <b>memory-bound</b>: for each token (a word or word-piece), every active weight is read from memory.</p>
         <p><b>Why:</b> the chip does little arithmetic with them. Like a chef walking to the pantry all shift.</p>
         <p>A plain "dense" model wastes in three ways:</p>
         <ul>
@@ -64,17 +70,17 @@
           <li><b>Each big-model pass</b> gives just one token.</li>
           <li><b>The 6,000-word block</b> is read afresh on all 200,000 calls.</li>
         </ul>
-        <p class="next">The next steps remove them one at a time.</p>
+
       </div>
-      <div class="prose">
-        <div class="callout key">Inference (running a trained model to get answers) got cheap because several tricks <b>read fewer weights, get more tokens per read, or skip repeated work</b>, and the savings stacked.</div>
+      <div class="notes">
+        <div class="callout">Inference (running a trained model to get answers) got cheap because several tricks <b>read fewer weights, get more tokens per read, or skip repeated work</b>, and the savings stacked.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>Read fewer weights: mixture of experts</h2></div>
-      <div class="prose">
-        <p class="lead">A mixture of experts (MoE) sends each token to only the best few of many parallel expert blocks.</p>
+    <section class="calculation" id="step2">
+      <h3>Read fewer weights: mixture of experts</h3>
+      <div class="notes">
+        <p class="explain">A mixture of experts (MoE) sends each token to only the best few of many parallel expert blocks.</p>
         <p><b>Router:</b> a small block that picks the best few experts for each token. Like a triage nurse sending each patient to the right specialists.</p>
       </div>
       <figure class="figure">
@@ -97,7 +103,7 @@
           <text class="acc-t" x="490" y="80">only these two</text><text class="acc-t" x="490" y="98">do any work</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>Total parameters:</b> what you must store.</li>
           <li><b>Active parameters:</b> what each token uses. They set the compute.</li>
@@ -105,14 +111,14 @@
           <li><b>Memory does not shrink.</b> Any token may need any expert, so all sit in fast memory and hosting cost follows the total.</li>
           <li><b>Quality sits between</b> a dense model of the active size and one of the total size.</li>
                   </ul>
-        <p class="next">Still left: each big-model pass produces only one token.</p>
+
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>More tokens per read: speculative decoding</h2></div>
-      <div class="prose">
-        <p class="lead">Checking is cheaper than writing, so a small model drafts ahead.</p>
+    <section class="calculation" id="step3">
+      <h3>More tokens per read: speculative decoding</h3>
+      <div class="notes">
+        <p class="explain">Checking is cheaper than writing, so a small model drafts ahead.</p>
         <ul>
           <li><b>Draft:</b> a small model guesses the next few tokens.</li>
           <li><b>Check:</b> the big model checks them all in one pass, keeps those it agrees with, and corrects the first it does not.</li>
@@ -135,20 +141,20 @@
           <text class="lab" x="140" y="140">Four tokens from one big-model pass: three kept, one corrected.</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>Same output:</b> the big model checks every token, so output is exactly what it would write alone. A poor draft wastes time, never accuracy.</li>
           <li><b>Speed depends on the draft:</b> templated letters speed up a lot, as the draft is right more often. Creative text much less.</li>
           <li><b>Cost:</b> it spends spare arithmetic capacity, so a busy shared server gains less.</li>
         </ul>
-        <p class="next">Still left: the 6,000-word block is read again on every call.</p>
+
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>Skip repeated work: prompt caching</h2></div>
-      <div class="prose">
-        <p class="lead">Caching reuses the model's notes on an unchanged prompt start, so only the new end is processed.</p>
+    <section class="calculation" id="step4">
+      <h3>Skip repeated work: prompt caching</h3>
+      <div class="notes">
+        <p class="explain">Caching reuses the model's notes on an unchanged prompt start, so only the new end is processed.</p>
         <ul>
           <li><b>KV cache:</b> the model's notes on what it has already read.</li>
           <li><b>Reuse:</b> when a new prompt starts with exactly the same tokens as a recent one. Like a bookmark.</li>
@@ -164,10 +170,10 @@
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>Do less work: routing and retrieval</h2></div>
-      <div class="prose">
-        <p class="lead">Routing and retrieval change what the model does, so unlike Steps 3 and 4 they can change the answers.</p>
+    <section class="calculation" id="step5">
+      <h3>Do less work: routing and retrieval</h3>
+      <div class="notes">
+        <p class="explain">Routing and retrieval change what the model does, so unlike Steps 3 and 4 they can change the answers.</p>
         <p><b>Why:</b> the big model answers easy questions, and long documents are re-read.</p>
         <ul>
           <li><b>Routing:</b> most questions are easy and big models cost far more.</li>
@@ -181,8 +187,8 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole stack in five lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole stack in five lines</h3>
       <ol class="chain">
         <li>Generation is memory-bound: cost follows weights read, tokens and repeats.</li>
         <li>MoE reads only a few experts per token, but stores them all.</li>
@@ -190,7 +196,7 @@
         <li>Caching skips re-reading an unchanged start.</li>
         <li>Routing and retrieval send less work to the big model, and can change answers.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="claims">Reading the claims</h3>
         <ul>
           <li><b>"600 billion parameters, 35 billion active."</b> Compute is that of 35 billion, memory that of 600 billion (Step 2). Ask for both numbers.</li>
@@ -202,16 +208,12 @@
           <li><b>Free lunches:</b> caching and speculative decoding never change the answer. Tokens are reused, or the big model checks each one. Start with caching and rules-based routing.</li>
           <li><b>Trade quality for money:</b> routing and retrieval change what is answered or seen, so pair a cost number with a quality number.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>Route by risk as well as difficulty:</b> a cheap model should never be the only author of an adverse decision that reaches a customer.</li>
-          <li><b>Ask how tenants are isolated</b> before putting customer data in cached prompts.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Judging an MoE by one number</div><p>"600 billion, so as good as a 600 billion dense model" and "35 billion active, so cheap to host" are both wrong. Quality sits between; hosting follows the total.</p></li>
         <li><div class="t">Breaking the cache by accident</div><p>The cache matches from the first token, so a timestamp at the top makes every call a miss.</p></li>
@@ -219,17 +221,13 @@
         <li><div class="t">Stuffing everything into the prompt</div><p>Every call pays to read it all, it runs slower, and it can show a user documents they should not see.</p></li>
       </ul>
     </section>
-
-    <!-- course:footer -->
+<!-- course:end -->
+</details>
 <section class="exercise"><h2>Try it yourself</h2><p>A service spends 900 ms loading data and 100 ms predicting. What happens if prediction becomes twice as fast?</p>
     <details><summary>Check your answer</summary><p>Total time drops from 1,000 to 950 ms. A 50% improvement in one step saved 5% overall.</p></details></section>
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/p3-quantization-pruning-and-distillation.html"><span class="k">Previous</span><span class="t">Can a smaller model preserve the same decisions?</span></a><a class="pn next" rel="next" href="../reference-27.html"><span class="k">Next</span><span class="t">Will a smaller model make the queue shorter?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/p3-quantization-pruning-and-distillation.html"><span class="k">Previous</span><span class="t">Can a smaller model preserve the same decisions?</span></a><a class="pn next" rel="next" href="../reference-27.html"><span class="k">Next</span><span class="t">Will a smaller model make the queue shorter?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

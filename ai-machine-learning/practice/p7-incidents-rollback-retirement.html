@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Model Incidents, Rollback and Retirement</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why is the old model still running? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -23,30 +25,34 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-11">Unit 11 · Banking, customer protection and model risk</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 186 of 250</div>
-      <h1>Why is the old model still running?</h1>
-      <div class="prose"><p>The main service rolled back, but an overnight job still loads the faulty file. How would you find the remaining users?</p><p>Find every service and scheduled job that loaded the faulty version. Pause affected runs, restore the compatible model and input conversions, and inspect the next execution records. Compare known test quotes and list customers whose earlier outputs may need correction. An overnight job that hasn’t run yet still needs verification.</p><p>Rollback restores a known working release. Retirement removes an old version from active use while retaining required evidence. Check both by observing actual executions and preventing new jobs from selecting the retired version. A successful rollback limits new harm. It does not repair quotes that already went out.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>A fire drill for live models</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-11">Unit 11 · AI safety, fairness and model validation</a><p>Lesson 188 of 194</p><h1>Why is the old model still running?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">What else consumes the model?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>The main service rolled back, but an overnight job still loads the faulty file. How would you find the remaining users?</p>
+<p>Find every service and scheduled job that loaded the faulty version. Pause affected runs, restore the compatible model and input conversions, and inspect the next execution records. Compare known test quotes and list customers whose earlier outputs may need correction. An overnight job that hasn’t run yet still needs verification.</p>
+<h2 id="reason">What else consumes the model?</h2>
+<p>List the web service, overnight job, cached scores and any exported lists. For each, record the version actually used. Replay a known input through every active path before declaring the old behaviour restored.</p>
+<p>Rollback restores a known working release. Retirement removes an old version from active use while retaining required evidence. Check both by observing actual executions and preventing new jobs from selecting the retired version. A successful rollback limits new harm. It does not repair quotes that already went out.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>What happens to yesterday’s wrong outputs?</p>
+<details><summary>Check your reasoning</summary><p>Identify the affected records and recompute or withdraw them as appropriate. Changing the running model does not automatically correct saved results.</p></details></section>
+<details class="application" id="calculation"><summary>Model Incidents, Rollback and Retirement · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>A fire drill for live models</h3>
+      <div class="notes">
         <ul>
           <li><b>Like a fire drill:</b> exits and authority are settled in advance, so the first minutes go on acting, not arguing.</li>
           <li><b>Our incident, in six stages:</b> at 01:00 the bank's card-fraud model (high materiality) starts blocking 3.1% of card payments instead of the usual 0.4%.</li>
@@ -55,10 +61,10 @@
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>Detect: someone must notice</h2></div>
-      <div class="prose">
-        <p class="lead">Monitoring with a threshold must notice the fault before angry customers do.</p>
+    <section class="calculation" id="step1">
+      <h3>Detect: someone must notice</h3>
+      <div class="notes">
+        <p class="explain">Monitoring with a threshold must notice the fault before angry customers do.</p>
         <p><b>Why:</b> nothing has crashed. A model can be "up" and still be wrong, so no IT alarm fires.</p>
         <p><b>The fix:</b> monitoring with a threshold (see <a href="p7-designing-monitoring.html">Designing Model Monitoring</a>). Here, an alert if the block rate passes 1%.</p>
         <ul>
@@ -67,15 +73,15 @@
           <li><b>01:30:</b> the on-call model owner confirms the rise is real and not a dashboard glitch. Now it is an incident.</li>
         </ul>
       </div>
-      <div class="prose">
-        <div class="callout key">A model incident is <b>any moment a live model behaves outside what was approved and could harm customers or the bank</b>, and incident management is the pre-agreed routine for stopping the harm, telling the right people, fixing the cause and learning from it.</div>
+      <div class="notes">
+        <div class="callout">A model incident is <b>any moment a live model behaves outside what was approved and could harm customers or the bank</b>, and incident management is the pre-agreed routine for stopping the harm, telling the right people, fixing the cause and learning from it.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>Contain: stop the harm before finding the cause</h2></div>
-      <div class="prose">
-        <p class="lead">Contain first and diagnose afterwards, using a response agreed in advance.</p>
+    <section class="calculation" id="step2">
+      <h3>Contain: stop the harm before finding the cause</h3>
+      <div class="notes">
+        <p class="explain">Contain first and diagnose afterwards, using a response agreed in advance.</p>
         <p><b>Why:</b> every minute of investigating is another minute of declined customers.</p>
         <ul>
           <li><b>Fallback:</b> what the bank does while the model is off. For the chatbot, route the topic to a human agent.</li>
@@ -121,7 +127,7 @@
           <text class="lab" x="352" y="224" text-anchor="middle">contain: 30 min</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>Time to detect</b> (01:00 to 01:20): 20 minutes.</li>
           <li><b>Time to contain</b> (01:20 to 01:50): 30 minutes.</li>
@@ -130,10 +136,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>Communicate: size it and tell the right people</h2></div>
-      <div class="prose">
-        <p class="lead">Size the harm, then tell the right people at the right speed.</p>
+    <section class="calculation" id="step3">
+      <h3>Communicate: size it and tell the right people</h3>
+      <div class="notes">
+        <p class="explain">Size the harm, then tell the right people at the right speed.</p>
         <ul>
           <li><b>Extra customers affected:</b> payments in the window times the extra block rate.</li>
           <li><b>Our numbers:</b> at about 4,000 payments an hour overnight, 50 minutes is about 3,333 payments. 3,333 × (0.031 − 0.004) ≈ 90 genuine customers.</li>
@@ -147,7 +153,7 @@
         <tr><td><b>Sev 2</b></td><td>The 01:00 fault (about 90 customers). The chatbot quoting a SAR 15 transfer fee that is now SAR 25, to about 190 customers</td><td>Same day. Owner and risk team involved.</td></tr>
         <tr><td><b>Sev 3</b></td><td>Input drift amber for two weeks, no harm seen</td><td>Fix within an agreed time.</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>Same fault, two levels:</b> Sev 2 at 01:00 and Sev 1 at midday, because more customers are hit each minute. Severity follows exposure, not cause.</li>
           <li><b>Tell:</b> fraud operations, the contact centre, model risk and the owner's manager.</li>
@@ -156,10 +162,10 @@
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>Fix: find the cause and restore safely</h2></div>
-      <div class="prose">
-        <p class="lead">Find the cause, then restore through an approved route, not a rushed fix.</p>
+    <section class="calculation" id="step4">
+      <h3>Fix: find the cause and restore safely</h3>
+      <div class="notes">
+        <p class="explain">Find the cause, then restore through an approved route, not a rushed fix.</p>
         <ul>
           <li><b>The cause:</b> the data team changed a merchant feed at 00:55, and <i>merchant country</i> began arriving empty. The model read an empty country as unusual.</li>
           <li><b>The repair:</b> fix the feed, replay a day of payments, and confirm scores look normal before moving back to the model.</li>
@@ -176,10 +182,10 @@
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>Learn: a blameless review with owned actions</h2></div>
-      <div class="prose">
-        <p class="lead">Within a week, review "what let this happen?", not "who did it?".</p>
+    <section class="calculation" id="step5">
+      <h3>Learn: a blameless review with owned actions</h3>
+      <div class="notes">
+        <p class="explain">Within a week, review "what let this happen?", not "who did it?".</p>
         <ul>
           <li><b>Why:</b> if the story ends at the fix, the next feed change repeats it.</li>
           <li><b>No blame:</b> blame teaches people to hide problems, which become the next incident.</li>
@@ -192,7 +198,7 @@
         <tr><td>Feed changes need a model-impact notice to the model owner before release</td><td>Change manager</td><td>30 days</td></tr>
         <tr><td>Rehearse the fallback switch each quarter and record the time</td><td>Fraud model owner</td><td>First drill next month</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>"Be more careful"</b> would change nothing.</li>
           <li><b>A good action</b> is specific, has an owner and a date, and changes a system or a rule.</li>
@@ -201,10 +207,10 @@
       </div>
     </section>
 
-    <section class="part" id="step6">
-      <div class="part-head"><span class="num">Step 6</span><h2>Retire: end the model's life in a controlled way</h2></div>
-      <div class="prose">
-        <p class="lead">Retire a model as a controlled change, not by switching it off.</p>
+    <section class="calculation" id="step6">
+      <h3>Retire: end the model's life in a controlled way</h3>
+      <div class="notes">
+        <p class="explain">Retire a model as a controlled change, not by switching it off.</p>
         <ul>
           <li><b>When:</b> a model is replaced, cannot be repaired, or its vendor withdraws it.</li>
           <li><b>Why:</b> simply switching it off leaves a forgotten "zombie" that still costs money and turns up in audits, with records lost.</li>
@@ -219,8 +225,8 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The routine in six lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The routine in six lines</h3>
       <ol class="chain">
         <li>An alert fires; a person confirms it matters. Now it is an incident.</li>
         <li>Contain first, with a rehearsed, pre-authorised fallback.</li>
@@ -229,40 +235,31 @@
         <li>Review without blame, with dated actions.</li>
         <li>Retire deliberately, and keep the archive.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="when">Strengths and limits</h3>
         <ul>
           <li><b>Strong at</b> cutting harm and ending arguments about who decides, because authority and fallback are agreed beforehand.</li>
           <li><b>Weak at</b> undoing what happened: blocked payments stay declined and wrong answers have been read. Keep a list of what the bad version decided, so each customer can be put right.</li>
           <li>A chatbot error found by complaints after four days means monitoring missed it. That gap is the real finding.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>Treat it like any operational-risk event:</b> log it in the bank's incident system and involve operational risk and compliance.</li>
-          <li><b>The regulator:</b> they decide whether and when to tell it, using the current SAMA and CBUAE text.</li>
-          <li><b>Customers who paid more than they were told</b> may be owed the difference: up to about SAR 1,900 here, SAR 10 on each of about 190 chats.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">A fallback that has never been run</div><p>On paper it works, but then the old version will not install or nobody has the access to switch. Rehearse and time it every quarter.</p></li>
         <li><div class="t">Diagnosing before containing</div><p>The team investigates for two hours while customers are still declined, because each minute adds more harm. Stop the harm first, then find the cause.</p></li>
         <li><div class="t">An emergency fix pushed live untested</div><p>A rushed patch is itself an unreviewed change, so it can cause the second incident. Roll back to an approved version if you can.</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/p7-designing-monitoring.html"><span class="k">Previous</span><span class="t">When should a dashboard wake somebody?</span></a><a class="pn next" rel="next" href="../practice/p7-audit-ready-evidence.html"><span class="k">Next</span><span class="t">Could you reconstruct a disputed decision next year?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/p7-designing-monitoring.html"><span class="k">Previous</span><span class="t">When should a dashboard wake somebody?</span></a><a class="pn next" rel="next" href="../practice/p7-audit-ready-evidence.html"><span class="k">Next</span><span class="t">Could you reconstruct a disputed decision next year?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

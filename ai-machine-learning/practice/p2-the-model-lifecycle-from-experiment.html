@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Model Lifecycle and Versioning</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Could you recreate last Friday’s estimate? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -24,30 +26,34 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 153 of 250</div>
-      <h1>Could you recreate last Friday’s estimate?</h1>
-      <div class="prose"><p>You saved the model but the area conversion changed over the weekend. Can loading the old weights reproduce the quote?</p><p>Friday’s estimator expected 15 hundreds of square feet. Send it 1,500 instead and the space contribution grows a hundredfold even with identical weights. Recover Friday’s raw input, conversion code, data snapshot and fitted model. Compare both the intermediate value and final quote with the saved run.</p><p>A model registry can assign a fixed version to the trained artifact and link it to the rest of the release. A label such as “current” can move, so save the actual version used. Keep the evaluation set, result and approval with it. Recreating a number and explaining why that release was chosen require different evidence.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Every model gets a life story and an exact identity</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 156 of 194</p><h1>Could you recreate last Friday’s estimate?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">What belongs beside the weights?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>You saved the model but the area conversion changed over the weekend. Can loading the old weights reproduce the quote?</p>
+<p>Friday’s estimator expected 15 hundreds of square feet. Send it 1,500 instead and the space contribution grows a hundredfold even with identical weights. Recover Friday’s raw input, conversion code, data snapshot and fitted model. Compare both the intermediate value and final quote with the saved run.</p>
+<h2 id="reason">What belongs beside the weights?</h2>
+<p>Save one example of the original input and the exact numbers that reached the model. Recreate that pair using the old conversion. If the inputs still differ, checking the model alone cannot reproduce Friday.</p>
+<p>A model registry can assign a fixed version to the trained artifact and link it to the rest of the release. A label such as “current” can move, so save the actual version used. Keep the evaluation set, result and approval with it. Recreating a number and explaining why that release was chosen require different evidence.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>The scores now match but the displayed order differs. Where next?</p>
+<details><summary>Check your reasoning</summary><p>Check tie-breaking, eligibility filters and the final ordering rule. The displayed list contains decisions made after scoring.</p></details></section>
+<details class="application" id="calculation"><summary>The Model Lifecycle and Versioning · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Every model gets a life story and an exact identity</h3>
+      <div class="notes">
         <ul>
           <li>One card-fraud model.</li>
           <li><b>The bank must always say:</b> how it was made, who allowed it, what it is, and how to undo it.</li>
@@ -55,10 +61,10 @@
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>Experiment, and log every attempt</h2></div>
-      <div class="prose">
-        <p class="lead">Log every attempt, so anyone can rerun "the good one".</p>
+    <section class="calculation" id="step1">
+      <h3>Experiment, and log every attempt</h3>
+      <div class="notes">
+        <p class="explain">Log every attempt, so anyone can rerun "the good one".</p>
         <p><b>Why:</b> developers try many versions of the fraud model. <code>model_final_v2.pkl</code> says nothing about its data or code.</p>
         <p>The fix is an <b>experiment tracker</b> (MLflow, Weights &amp; Biases) that records each run:</p>
       </div>
@@ -68,35 +74,35 @@
         <tr><td>58</td><td>a3f9</td><td>2026-03-01</td><td>6</td><td>81%</td></tr>
         <tr><td>142</td><td>c71b</td><td>2026-03-01</td><td>8</td><td>84%</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>Log a snapshot ID,</b> not a table name. A table name points at today's rows, a snapshot ID at the rows the model saw.</li>
           <li><b>The winner is partly luck:</b> run 142 wins with 84%, but it won a contest of 200 tries. Report only the highest of 100 die rolls and it looks lucky because you picked it.</li>
         </ul>
-        <p class="next">Check the winner on data the selection never touched.</p>
+
       </div>
-      <div class="prose">
-        <div class="callout key">The model lifecycle is the <b>set of stages a model passes through from first experiment to retirement</b>, and versioning gives every model an exact, unchangeable identity so you can always say which one is live and why.</div>
+      <div class="notes">
+        <div class="callout">The model lifecycle is the <b>set of stages a model passes through from first experiment to retirement</b>, and versioning gives every model an exact, unchangeable identity so you can always say which one is live and why.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>Validate independently, then approve</h2></div>
-      <div class="prose">
-        <p class="lead">A separate team re-tests the winner on untouched data. Then a named person approves it.</p>
+    <section class="calculation" id="step2">
+      <h3>Validate independently, then approve</h3>
+      <div class="notes">
+        <p class="explain">A separate team re-tests the winner on untouched data. Then a named person approves it.</p>
         <ul>
           <li><b>Re-test:</b> run 142 on an untouched test set (builders cannot mark their own exam) scores <b>81%</b>. The extra 3 points were luck.</li>
           <li><b>Approve:</b> a named person or committee approves it for a stated use.</li>
           <li><b>Tier:</b> scrutiny depends on it. A fraud model that can block thousands of customers gets the full process, because a mistake is costly. An internal-email router does not.</li>
         </ul>
-        <p class="next">An approval is a document. Nothing ties it to the exact model that will run.</p>
+
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>Register: an unchangeable version plus movable labels</h2></div>
-      <div class="prose">
-        <p class="lead">Register the approved run as an unchangeable version, with movable labels.</p>
+    <section class="calculation" id="step3">
+      <h3>Register: an unchangeable version plus movable labels</h3>
+      <div class="notes">
+        <p class="explain">Register the approved run as an unchangeable version, with movable labels.</p>
         <ul>
           <li><b>Registry:</b> the approved run becomes <b>fraud-card v2</b>. The tracker records <i>attempts</i>; the registry records <i>decisions</i>: which versions exist, who approved them, which is live.</li>
           <li><b>Immutable version:</b> once saved it never changes. So v2's approval stays true: v2 cannot be quietly swapped.</li>
@@ -117,24 +123,24 @@
       </figure>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>Deploy by label, undo by label</h2></div>
-      <div class="prose">
-        <p class="lead">Serving asks for a label, so promotion and rollback just move it.</p>
+    <section class="calculation" id="step4">
+      <h3>Deploy by label, undo by label</h3>
+      <div class="notes">
+        <p class="explain">Serving asks for a label, so promotion and rollback just move it.</p>
         <ul>
           <li><b>Serving</b> asks for "the champion of fraud-card", not a file path.</li>
           <li><b>Promotion</b> is moving the label to v3, once v3 passes its own validation and approval.</li>
           <li><b>Rollback</b> is moving it back to v2 if v3 misbehaves.</li>
           <li><b>Rollback needs</b> the old champion kept and its software environment pinned: a target that no longer installs is no rollback.</li>
         </ul>
-        <p class="next">The world keeps moving.</p>
+
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>Monitor, then retrain or retire</h2></div>
-      <div class="prose">
-        <p class="lead">A model can pass every test and still go stale like milk.</p>
+    <section class="calculation" id="step5">
+      <h3>Monitor, then retrain or retire</h3>
+      <div class="notes">
+        <p class="explain">A model can pass every test and still go stale like milk.</p>
         <p><b>Why:</b> fraud tactics change after training. And you only know a prediction was right once the outcome is confirmed.</p>
         <p>Take a <b>label delay</b> of 3 months and reviews every 6 months:</p>
         <ul>
@@ -149,8 +155,8 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole loop in five lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole loop in five lines</h3>
       <ol class="chain">
         <li>Log every experiment so any run can be rebuilt.</li>
         <li>Validate the best run independently, then approve.</li>
@@ -169,22 +175,18 @@
           <text x="310" y="204" text-anchor="middle">A change to a live model starts the loop again as a new version.</text>
         </svg>
       </figure>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="when">Strengths and cost</h3>
         <ul>
           <li><b>Strong</b> at audit trails and quick rollback, because each version is immutable and linked to its evidence.</li>
           <li><b>Weak</b>: it adds process, and fails if anything bypasses the registry, because a hand-copied file escapes every control.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>Model-risk rules</b> (US SR 11-7, replaced in April 2026 by SR 26-2; CBUAE Model Management Standards; SAMA's expectations) share one idea: each stage leaves evidence.</li>
-          <li><b>A prediction is auditable only if</b> you can name the model version, data version and code commit behind it.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">The notebook that became production</div><p>With no log (Step 1) nobody can rebuild it. Ask for the command that retrains the live model from scratch.</p></li>
         <li><div class="t">An identity that is only a name</div><p>An approval for "the fraud model" names nothing that can be tied to what runs. Approve an exact version ID.</p></li>
@@ -192,16 +194,12 @@
         <li><div class="t">One review cycle for every model</div><p>Fraud patterns shift fast, so a fraud model decays faster than a stable one and needs more frequent review. Set cadence by risk.</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../reference-28.html"><span class="k">Previous</span><span class="t">Why is an expensive processor sitting idle?</span></a><a class="pn next" rel="next" href="../practice/p2-deployment-patterns-batch-real-time.html"><span class="k">Next</span><span class="t">How can we test tomorrow’s list today?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../reference-28.html"><span class="k">Previous</span><span class="t">Why is an expensive processor sitting idle?</span></a><a class="pn next" rel="next" href="../practice/p2-deployment-patterns-batch-real-time.html"><span class="k">Next</span><span class="t">How can we test tomorrow’s list today?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

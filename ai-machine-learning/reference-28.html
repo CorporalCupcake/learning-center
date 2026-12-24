@@ -20,16 +20,24 @@
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 152 of 250</p><h1>Why is an expensive processor sitting idle?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-11">20.1 Cloud services as explicit contracts</a></li><li><a href="#section-66">20.2 Images, orchestration, and resource ownership</a></li><li><a href="#section-109">20.3 Distributed training: what is replicated and what is sharded?</a></li><li><a href="#choose-the-distributed-layout-by-the-bottleneck">Choose the distributed layout by the bottleneck</a></li><li><a href="#section-182">20.4 GPUs and attention execution</a></li><li><a href="#worked-deployment-trace-and-failure-investigation">Worked deployment trace and failure investigation</a></li><li><a href="#distributed-gradient-arithmetic-and-checkpoints">Distributed gradient arithmetic and checkpoints</a></li><li><a href="#kernel-and-serving-optimization-experiment">Kernel and serving optimization experiment</a></li><li><a href="#inspect-a-collective-with-a-tiny-numerical-reference">Inspect a collective with a tiny numerical reference</a></li><li><a href="#20-5-review-and-practice">20.5 Review and practice</a></li></ul></nav></aside>
+    <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 155 of 194</p><h1>Why is an expensive processor sitting idle?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">What happens across two batches?</a></li><li><a href="#change">Where should we spend the next dollar?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Cloud, Containers, and Distributed Compute</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>A worker spends eight seconds reading a batch and two seconds training on it. Buying a second accelerator barely helps if both wait on the same slow reader.</p><p>If loading and computing can overlap, start reading the next batch during the current update. After the first batch the slower stage still takes eight seconds. Measure data movement, waiting and actual compute separately.</p>
-       <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
+      <p>A worker spends eight seconds reading a batch and two seconds training on it. Buying a second accelerator barely helps if both wait on the same slow reader.</p>
+        <h2 id="why">What happens across two batches?</h2><p>Read the first batch from second zero to eight. Train on it until ten while reading the next from eight to sixteen. The second update finishes at eighteen. Doing everything in sequence would have taken twenty.</p>
+        <p>If loading and computing can overlap, start reading the next batch during the current update. After the first batch the slower stage still takes eight seconds. Measure data movement, waiting and actual compute separately.</p>
+        <h2 id="change">Where should we spend the next dollar?</h2><p>The training device waited from second ten to sixteen. Try caching or preparing records earlier and measure whether the gap shrinks. Faster arithmetic alone leaves that wait in place.</p>
+        <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>What happens if the reader improves to one second per batch?</p>
+    <details><summary>Check your answer</summary><p>With ideal overlap the two-second compute stage now sets the steady pace. A new machine might help there. Include start-up, transfer and synchronisation in a real comparison.</p></details></section></div>
+        <h2 id="methods">Cloud, Containers, and Distributed Compute</h2>
+        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
 <p>Read a deployment specification, distinguish infrastructure and model bottlenecks, and reason about distributed memory and communication.</p>
 <p><strong>Prerequisites.</strong></p>
 <p>Chapter 19&#39;s request budgets, consistency, and resource limits; neural-network gradients and transformer tensor shapes.</p>
 </details>
-       <h2 id="section-11">20.1 Cloud services as explicit contracts</h2>
+        <section class="method" id="section-11"><p class="worked">You rent a processor for an hour. The training file lives elsewhere. Include the time and cost of moving it, storing checkpoints and waiting for resources before comparing prices.</p>
+          <details><summary>Cloud services as explicit contracts</summary>
 <p>AWS, Azure, and Google Cloud provide compute, storage, networking, identity, and managed services.</p>
 <ul>
 <li>Choose from existing organizational skills, required regions, supported hardware, isolation requirements, operational integration, and measured total cost.</li>
@@ -83,7 +91,9 @@
 <li>Provider upgrades and remote drift can change plans even when your configuration file did not change.</li>
 <li>IaC makes changes inspectable; it does not make every apply safe or automatically reversible.</li>
 </ul>
-<h2 id="section-66">20.2 Images, orchestration, and resource ownership</h2>
+</details></section>
+<section class="method" id="section-66"><p class="worked">Two workers use the same code but different libraries. Package those libraries with the program and declare how much memory a worker needs. Check where its output survives a restart.</p>
+          <details><summary>Images, orchestration, and resource ownership</summary>
 <p>Docker builds images containing application code and user-space dependencies.</p>
 <ul>
 <li>Containers share the host kernel, so image portability depends on CPU architecture, kernel/runtime behavior, drivers, and external dependencies.</li>
@@ -125,7 +135,9 @@
 <li>Keep migrations and rollback compatibility in the release plan.</li>
 <li>For one small service, a managed container platform can be operationally simpler than running a cluster.</li>
 </ul>
-<h2 id="section-109">20.3 Distributed training: what is replicated and what is sharded?</h2>
+</details></section>
+<section class="method" id="section-109"><p class="worked">Split a batch across two machines. Both must agree on the update before the next step. If exchanging updates takes longer than the work saved, the run slows down.</p>
+          <details><summary>Distributed training: what is replicated and what is sharded?</summary>
 <p>Data parallelism puts a model replica on each worker and feeds different examples to each.</p>
 <ul>
 <li>Distributed Data Parallel, DDP, synchronizes gradients so replicas apply compatible updates.</li>
@@ -227,7 +239,9 @@
 </tr>
 </tbody></table>
 <p>These layouts can be combined. Choose from measured memory, computation, and topology rather than parameter-count cutoffs.</p>
-<h2 id="section-182">20.4 GPUs and attention execution</h2>
+</details></section>
+<section class="method" id="section-182"><p class="worked">A long lease produces many word-to-word comparisons. Process smaller blocks while reusing fast local memory. Check both the resulting answers and how much data moved.</p>
+          <details><summary>GPUs and attention execution</summary>
 <p>A GPU contains many parallel execution units and a memory hierarchy.</p>
 <ul>
 <li>CUDA kernels execute grids of thread blocks; threads within warps follow hardware scheduling rules.</li>
@@ -341,7 +355,9 @@ assert np.allclose(mean, [4.0, 6.0])
 <li>A real all-reduce provides the aggregate to each participating rank according to the selected operation.</li>
 <li>The code helps verify intended values while the runtime must also satisfy participation, ordering, datatype, and failure semantics.</li>
 </ul>
-<h2 id="20-5-review-and-practice">20.5 Review and practice</h2>
+</details></section>
+<section class="method" id="20-5-review-and-practice"><p class="worked">Draw a timeline for reading, training and synchronizing three batches. Mark the idle gaps and calculate the best possible saving from one extra processor.</p>
+          <details><summary>Review and practice</summary>
 <p><strong>Key ideas to retain.</strong></p>
 <ul>
 <li>Cloud controls, container packaging, distributed state, and GPU kernels are different layers.</li>
@@ -381,9 +397,9 @@ assert np.allclose(mean, [4.0, 6.0])
 <li>Separate concatenating output shards from summing partial outputs.</li>
 <li>Time completed work.</li>
 </ul>
+</details></section>
 
-      <section class="exercise"><h2>Try it yourself</h2><p>What happens if the reader improves to one second per batch?</p>
-    <details><summary>Check your answer</summary><p>With ideal overlap the two-second compute stage now sets the steady pace. A new machine might help there. Include start-up, transfer and synchronisation in a real comparison.</p></details></section>
+
       <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/a11-sovereign-ai-g42-and-core42.html"><span class="k">Previous</span><span class="t">Who can see a record while it is processed?</span></a><a class="pn next" rel="next" href="practice/p2-the-model-lifecycle-from-experiment.html"><span class="k">Next</span><span class="t">Could you recreate last Friday’s estimate?</span></a></nav>
     </article></main>

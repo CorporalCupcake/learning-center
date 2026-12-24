@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gradient Descent: How Models Learn</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How far should the next guess move? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -27,38 +29,42 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-3">Unit 3 · How models learn</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 24 of 250</div>
-      <h1>How far should the next guess move?</h1>
-      <div class="prose"><p>Two homes sold for $300k and $400k. Start both at $300k. You’re $50k below the average. Move halfway to $325k. Where does the next half-step land?</p><p>At $325,000 you’re $25,000 above the first sale and $75,000 below the second. Count overshoots as positive and shortfalls as negative. The average error is ($25,000 − $75,000) ÷ 2 = −$25,000. Add half the shortfall, $12,500, to reach $337,500.</p><p>Why follow the average error? Score each miss by squaring it, then take half the average score. For this particular loss, the slope equals the average signed error. Subtract a fraction of that slope to go downhill. This is gradient descent. The fraction is the learning rate. A full step lands exactly at $350,000 here. Change the loss and the same step could overshoot.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Feel the slope, step downhill</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-3">Unit 3 · How models learn</a><p>Lesson 25 of 194</p><h1>How far should the next guess move?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">Why does the direction reverse above $350k?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>Two homes sold for $300k and $400k. Start both at $300k. You’re $50k below the average. Move halfway to $325k. Where does the next half-step land?</p>
+<p>At $325,000 you’re $25,000 above the first sale and $75,000 below the second. Count overshoots as positive and shortfalls as negative. The average error is ($25,000 − $75,000) ÷ 2 = −$25,000. Add half the shortfall, $12,500, to reach $337,500.</p>
+<h2 id="reason">Why does the direction reverse above $350k?</h2>
+<p>Try $375k. The small home is overpriced by $75k and the large one underpriced by $25k. The average signed miss is now positive $25k. Subtract half and you move down to $362.5k.</p>
+<p>Why follow the average error? Score each miss by squaring it, then take half the average score. For this particular loss, the slope equals the average signed error. Subtract a fraction of that slope to go downhill. This is gradient descent. The fraction is the learning rate. A full step lands exactly at $350,000 here. Change the loss and the same step could overshoot.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>What if you always subtract twice the average miss?</p>
+<details><summary>Check your reasoning</summary><p>From $300k you jump to $400k, then back to $300k. The direction is right but the step never shrinks.</p></details></section>
+<details class="application" id="calculation"><summary>Gradient Descent: How Models Learn · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Feel the slope, step downhill</h3>
+      <div class="notes">
         <p>A home has twice the floor area of another. Would doubling your price estimate help? Try changing just the amount you charge per square metre.</p>
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>The problem: find the best setting</h2></div>
-      <div class="prose">
-        <p class="lead">Find the w that makes predictions miss the least.</p>
+    <section class="calculation" id="step1">
+      <h3>The problem: find the best setting</h3>
+      <div class="notes">
+        <p class="explain">Find the w that makes predictions miss the least.</p>
         <p>Three houses sold. We predict <b>price = w × area</b> (area in 100 m², price in AED 100,000).</p>
       </div>
       <div class="table-wrap"><table class="data">
@@ -67,7 +73,7 @@
         <tr><td>B</td><td>0.8</td><td>4.0</td></tr>
         <tr><td>C</td><td>1.0</td><td>5.0</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>w</b> is the setting the model must learn.</li>
           <li><b>Error:</b> for any w, the average squared miss over the three houses. Try several:</li>
@@ -77,23 +83,23 @@
         <tr><th>w</th><th>0</th><th>2</th><th>4</th><th>5</th><th>6</th><th>8</th></tr>
         <tr><td><b>Error</b></td><td>16.7</td><td>6.0</td><td>0.7</td><td>0</td><td>0.7</td><td>6.0</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>A bowl:</b> the error falls to zero at w = 5, then rises.</li>
           <li><b>Blind trying fails</b> for millions of settings.</li>
           <li><b>The model sees only the error where it stands,</b> not the whole bowl.</li>
         </ul>
-        <p class="next">The fix: use the slope under its feet.</p>
+
       </div>
-      <div class="prose">
-        <div class="callout key">Gradient descent is how a model learns: it <b>checks which way its error shrinks, takes a small step that way, and repeats</b> until the error stops falling.</div>
+      <div class="notes">
+        <div class="callout">Gradient descent is how a model learns: it <b>checks which way its error shrinks, takes a small step that way, and repeats</b> until the error stops falling.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>The fix: read the slope</h2></div>
-      <div class="prose">
-        <p class="lead">The slope says which way the error rises. Step the opposite way.</p>
+    <section class="calculation" id="step2">
+      <h3>The fix: read the slope</h3>
+      <div class="notes">
+        <p class="explain">The slope says which way the error rises. Step the opposite way.</p>
         <ul>
           <li><b>Slope (derivative):</b> which way the error rises and how steeply.</li>
           <li><b>At w = 0</b> it is <b>−6.7</b>: negative, so the error falls as w goes up.</li>
@@ -104,10 +110,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>Take a step, then repeat</h2></div>
-      <div class="prose">
-        <p class="lead">Move against the slope, scaled by a number you choose: the learning rate.</p>
+    <section class="calculation" id="step3">
+      <h3>Take a step, then repeat</h3>
+      <div class="notes">
+        <p class="explain">Move against the slope, scaled by a number you choose: the learning rate.</p>
         <p><b>Why:</b> the slope gives direction, not distance. Start at w = 0, rate 0.5:</p>
         <div class="callout"><span class="k">One step</span><b>new w = old w − learning rate × slope</b> = 0 − 0.5 × (−6.7) = <b>3.33</b></div>
         <p><b>Repeat</b> from 3.33: the slope is −2.2, so the next w is 3.33 + 1.11 = 4.44. Then 4.81, then 4.94.</p>
@@ -127,7 +133,7 @@
           <text class="lab" x="52" y="16" text-anchor="end">error</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>The loop:</b> guess, measure the error, find the gradient, step against it, repeat until the error stops improving.</li>
           <li><b>Needs only a measurable error,</b> so it works for any model, including neural networks.</li>
@@ -136,10 +142,10 @@
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>The next problem: how big a step?</h2></div>
-      <div class="prose">
-        <p class="lead">The learning rate sets the step size. Too small crawls; too large blows up.</p>
+    <section class="calculation" id="step4">
+      <h3>The next problem: how big a step?</h3>
+      <div class="notes">
+        <p class="explain">The learning rate sets the step size. Too small crawls; too large blows up.</p>
         <p><b>Why:</b> we picked 0.5 without justification. Three rates, each from w = 0 (the bottom is 5):</p>
       </div>
       <div class="table-wrap"><table class="data">
@@ -150,7 +156,7 @@
         <tr><td>3</td><td>1.75</td><td>4.81</td><td>12.28</td></tr>
         <tr><td>4</td><td>2.18</td><td>4.94</td><td>−3.25</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <p>On a clean bowl, each step multiplies the distance from the bottom by one fixed factor: <b>0.87, 0.33 and −1.13</b>.</p>
         <ul>
           <li><b>Between 0 and 1</b> closes in. 0.87 is too slow (four steps cover under half the distance). 0.33 is quick.</li>
@@ -163,10 +169,10 @@
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>Real surfaces need smarter steps</h2></div>
-      <div class="prose">
-        <p class="lead">Real surfaces are not clean bowls. Three upgrades fix that.</p>
+    <section class="calculation" id="step5">
+      <h3>Real surfaces need smarter steps</h3>
+      <div class="notes">
+        <p class="explain">Real surfaces are not clean bowls. Three upgrades fix that.</p>
         <ul>
           <li><strong>SGD (stochastic):</strong> the slope over every row is slow, so it uses a small random batch. Each step is cheap and slightly noisy. Nearly every real model uses this form.</li>
           <li><strong>Momentum:</strong> keeps part of the previous direction, like a heavy ball. This smooths the zig-zags of Step 4 and rolls over small bumps.</li>
@@ -175,15 +181,15 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole chain in four lines</h3>
       <ol class="chain">
         <li>Error is a bowl over the settings; the model feels only the local slope.</li>
         <li>Step opposite to the slope, scaled by the learning rate.</li>
         <li>Repeat until the error stops falling.</li>
         <li>Too small a rate crawls; too large blows up.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="readit">Reading the loss curve</h3>
         <ul>
           <li><strong>Falling smoothly:</strong> the rate is about right.</li>
@@ -195,32 +201,24 @@
           <li><strong>Strong at:</strong> huge models, because it needs only a measurable error, never a formula for the answer (closed-form fitting jumps to the answer but works only for simple models).</li>
           <li><strong>Weak at:</strong> needing a sensible rate (Step 4), and slowing where the slope is near zero.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><strong>Every credit-scoring neural network and fine-tuned language model</strong> is trained this way.</li>
-          <li><strong>A run that diverges</strong> is usually a learning-rate problem.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Learning rate left at the default</div><p>A good rate depends on the surface; defaults suit typical cases. If the loss misbehaves, try the rate before changing the model.</p></li>
         <li><div class="t">Unscaled features</div><p>If salary is in thousands and age in tens, the bowl becomes a long narrow valley, and one rate cannot suit both directions, so steps zig-zag. Scale features first.</p></li>
         <li><div class="t">Stopping too early or too late</div><p>If held-out error rises while training error falls, stop: the model is memorising.</p></li>
               </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../optimization-math.html"><span class="k">Previous</span><span class="t">How far should we move the guess?</span></a><a class="pn next" rel="next" href="../derivative.html"><span class="k">Next</span><span class="t">Where did the slope of minus 50 come from?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../optimization-math.html"><span class="k">Previous</span><span class="t">How far should we move the guess?</span></a><a class="pn next" rel="next" href="../derivative.html"><span class="k">Next</span><span class="t">Where did the slope of minus 50 come from?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

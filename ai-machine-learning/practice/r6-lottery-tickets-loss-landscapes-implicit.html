@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Why Gradient Descent Finds Good Solutions</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which perfect line should we choose? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -27,30 +29,34 @@
   .chain li { counter-increment: c; padding: 10px 14px 10px 44px; position: relative; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-6">Unit 6 · Neural networks and representation learning</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 70 of 250</div>
-      <h1>Which perfect line should we choose?</h1>
-      <div class="prose"><p>Two input columns are identical. Weights 1 and 3 predict the same as 2 and 2. Why might training prefer the second pair?</p><p>If both columns contain 5, either pair predicts 20. In fact any weights adding to four agree on every row. Starting at zero, each column gives the same contribution to the gradient, so ordinary gradient descent changes both weights equally. If it reaches a perfect fit, it must land at 2 and 2.</p><p>This preference among equally good fits is implicit bias. Here 2² + 2² = 8 is smaller than 1² + 3² = 10. The equal pair has the smallest squared length among all exact fits. Start two units apart and equal updates preserve that gap. The conclusion depends on this simple linear setup and the starting point.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Many perfect fits, one chosen</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 72 of 194</p><h1>Which perfect line should we choose?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">When would the two answers disagree?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>Two input columns are identical. Weights 1 and 3 predict the same as 2 and 2. Why might training prefer the second pair?</p>
+<p>If both columns contain 5, either pair predicts 20. In fact any weights adding to four agree on every row. Starting at zero, each column gives the same contribution to the gradient, so ordinary gradient descent changes both weights equally. If it reaches a perfect fit, it must land at 2 and 2.</p>
+<h2 id="reason">When would the two answers disagree?</h2>
+<p>Imagine a repair breaks the duplication and the next row has values 5 and 6. With weights 1 and 3 the quote is 23. With 2 and 2 it is 22. Old records with equal columns couldn’t tell you which response makes sense.</p>
+<p>This preference among equally good fits is implicit bias. Here 2² + 2² = 8 is smaller than 1² + 3² = 10. The equal pair has the smallest squared length among all exact fits. Start two units apart and equal updates preserve that gap. The conclusion depends on this simple linear setup and the starting point.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>Would a thousand more duplicated rows settle it?</p>
+<details><summary>Check your reasoning</summary><p>No. Every row still tests only the sum of the weights. You need examples where the columns vary independently or a reason to constrain them.</p></details></section>
+<details class="application" id="calculation"><summary>Why Gradient Descent Finds Good Solutions · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Many perfect fits, one chosen</h3>
+      <div class="notes">
         <ul>
           <li><b>Small case:</b> one borrower, two weights.</li>
           <li><b>Scale-up:</b> 20 borrowers, 1,000 weights.</li>
@@ -58,10 +64,10 @@
       </div>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>The puzzle: many weights fit equally well</h2></div>
-      <div class="prose">
-        <p class="lead">Many different weights fit the training data perfectly.</p>
+    <section class="calculation" id="step1">
+      <h3>The puzzle: many weights fit equally well</h3>
+      <div class="notes">
+        <p class="explain">Many different weights fit the training data perfectly.</p>
         <ul>
           <li><b>The model</b> predicts <b>2 × w1 + 1 × w2</b>, where w1 and w2 are its weights. One borrower has inputs (2, 1) and outcome 5.</li>
           <li><b>Any weights</b> with 2 w1 + w2 = 5 fit perfectly.</li>
@@ -74,22 +80,22 @@
         <tr><td>(1, 3)</td><td>5</td><td>3.16</td></tr>
         <tr><td>(0, 5)</td><td>5</td><td>5.00</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>All four are perfect here,</b> yet they score the next borrower differently.</li>
           <li><b>At scale:</b> with 20 borrowers and 1,000 weights, countless perfect fits remain and most fail on borrower 21.</li>
           <li><b>Deep networks</b> live here and still predict well, so something else must choose.</li>
         </ul>
       </div>
-      <div class="prose">
-        <div class="callout key">Many different settings of a network fit the training data perfectly, and <b>gradient descent quietly picks one of them</b>, usually a simple one that predicts well on new data.</div>
+      <div class="notes">
+        <div class="callout">Many different settings of a network fit the training data perfectly, and <b>gradient descent quietly picks one of them</b>, usually a simple one that predicts well on new data.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>Gradient descent picks the smallest fit</h2></div>
-      <div class="prose">
-        <p class="lead">Gradient descent from zero lands on the smallest perfect fit.</p>
+    <section class="calculation" id="step2">
+      <h3>Gradient descent picks the smallest fit</h3>
+      <div class="notes">
+        <p class="explain">Gradient descent from zero lands on the smallest perfect fit.</p>
         <ul>
           <li><b>Start</b> both weights at zero and take small steps (size 0.1) that cut the miss.</li>
           <li><b>Each step</b> adds a multiple of the borrower's inputs (2, 1) to the weights, and nothing else.</li>
@@ -119,7 +125,7 @@
           <text class="lab" x="430" y="234">weight 1</text><text class="lab" x="88" y="14">weight 2</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>Why it stops there:</b> the weights only ever move along (2, 1), so they stay on that straight line from the start and meet the perfect-fit line at (2, 1), the smallest in Step 1's table.</li>
           <li><b>Untouched directions</b> stay where they started. With 1,000 weights the same holds: from zero it lands on the smallest perfect fit.</li>
@@ -130,10 +136,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>Real networks: which valley does it settle in?</h2></div>
-      <div class="prose">
-        <p class="lead">A network has many valleys, and step size decides which one it settles in.</p>
+    <section class="calculation" id="step3">
+      <h3>Real networks: which valley does it settle in?</h3>
+      <div class="notes">
+        <p class="explain">A network has many valleys, and step size decides which one it settles in.</p>
         <ul>
           <li><b>A linear model</b> has one valley floor. <b>A network</b> has many, some wide, some narrow, with equal training loss.</li>
           <li><b>Narrow ravine:</b> loss jumps when the weights shift slightly. <b>Wide valley:</b> it barely moves. New data shifts the loss a little, so wide valleys tend to generalise better.</li>
@@ -145,7 +151,7 @@
         <tr><td>Wide (curvature 5)</td><td>0.5</td><td>0.5, 0.25, 0.125</td></tr>
         <tr><td>Narrow (curvature 50)</td><td>−4</td><td>−4, 16, −64</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>Wide valley:</b> the distance shrinks.</li>
           <li><b>Narrow valley:</b> each step overshoots further and is thrown out.</li>
@@ -161,10 +167,10 @@
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>The problem: so why not train the small version?</h2></div>
-      <div class="prose">
-        <p class="lead">A small network can match the big one, but only from the original start.</p>
+    <section class="calculation" id="step4">
+      <h3>The problem: so why not train the small version?</h3>
+      <div class="notes">
+        <p class="explain">A small network can match the big one, but only from the original start.</p>
         <ul>
           <li><b>Pruning</b> deletes a trained network's smallest weights, and most can go with little loss. Yet training that small network from scratch usually does worse.</li>
           <li><b>The lottery ticket hypothesis:</b> a big network contains a small sub-network that, trained from the original starting values, matches it.</li>
@@ -180,15 +186,15 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole chain in four lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole chain in four lines</h3>
       <ol class="chain">
         <li>Many weight settings fit the training data perfectly.</li>
         <li>Descent from near zero lands on the smallest: implicit regularisation.</li>
         <li>Large steps cannot rest in sharp valleys, so it ends in a flat one.</li>
         <li>A small sub-network may match, but only from its original starting values.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="how">Reading the results</h3>
         <ul>
           <li><b>Parameter count is the wrong size measure.</b> A model with 1,000 weights can behave far more simply, because training picks a simple solution (Step 2).</li>
@@ -202,31 +208,24 @@
           <li><b>Lottery tickets:</b> not as stated. Finding one needs the dense run first, so it saves inference, not training cost. Scattered holes rarely speed up hardware, so production prunes, fine-tunes and quantises, with no rewinding.</li>
           <li><b>Limits:</b> proofs cover simple models; for large networks this is observation.</li>
         </ul>
-        <h3 class="sub" id="bank">In a bank</h3>
-        <ul>
-          <li><b>Document step size, stopping point and weight decay:</b> they change which model you deploy at identical training loss.</li>
-        </ul>
+
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Trusting training loss to compare runs</div><p>Two runs at zero loss can sit in valleys of different sharpness (Step 3). Compare on held-out data.</p></li>
         <li><div class="t">Assuming a pruned network can be trained from scratch</div><p>It often does worse from random starts: the puzzle tickets address.</p></li>
       </ul>
     </section>
-
-    <!-- course:footer -->
+<!-- course:end -->
+</details>
 <section class="exercise"><h2>Try it yourself</h2><p>A probe predicts location perfectly. What further evidence would support a claim that location affects the price?</p>
     <details><summary>Check your answer</summary><p>Compare plausible paired inputs or controlled internal changes and check whether prices move consistently while unrelated outputs remain stable.</p></details></section>
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/r6-double-descent-and-grokking.html"><span class="k">Previous</span><span class="t">Why did the bigger model improve again?</span></a><a class="pn next" rel="next" href="../05-language-search-and-assistants.html"><span class="k">Next</span><span class="t">Can I bring my dog to Oak Street?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/r6-double-descent-and-grokking.html"><span class="k">Previous</span><span class="t">Why did the bigger model improve again?</span></a><a class="pn next" rel="next" href="../05-language-search-and-assistants.html"><span class="k">Next</span><span class="t">Can I bring my dog to Oak Street?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>

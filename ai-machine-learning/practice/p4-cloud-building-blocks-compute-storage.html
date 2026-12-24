@@ -1,14 +1,16 @@
+<!-- course:page -->
 <!doctype html>
 <html lang="en">
 <head>
-<title>Cloud Building Blocks and GPUs</title>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
-<script src="../../assets/catalog.js"></script>
-<link rel="stylesheet" href="../../assets/lesson.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why is the accelerator waiting? · AI and machine learning</title>
+  <link rel="stylesheet" href="../reader.css">
+  <script src="../../assets/catalog.js"></script>
+  <script defer src="../reading.js"></script>
+
+<link rel="stylesheet" href="../../assets/applications.css">
+<!-- /course:page -->
 <style>
   .pic { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
   .pic .ink { stroke: var(--ink); stroke-width: 2; fill: none; }
@@ -29,30 +31,34 @@
   .chain li::before { content: counter(c); position: absolute; left: 14px; top: 10px; font-weight: 700; color: var(--accent); }
   .read-ex b { font-family: var(--font-mono); font-size: 14px; }
 </style>
+<!-- course:lesson -->
 </head>
 <body>
-<div class="page">
-  <!-- course:crumbs -->
-<div class="crumbs"><a href="../index.html">AI &amp; Machine Learning</a><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><a href="../topics.html">Search</a></div>
-<!-- /course:crumbs -->
-
-  <nav class="rail" aria-label="Contents">
-    <div class="label">Contents</div>
-    <ol></ol>
-  </nav>
-
-  <main>
-    <!-- course:opening -->
-<header class="lesson-head">
-      <div class="meta">Lesson 149 of 250</div>
-      <h1>Why is the accelerator waiting?</h1>
-      <div class="prose"><p>Preparing a photo takes 80 milliseconds and processing it takes 20. What happens if the processing time halves?</p><p>One photo takes 80 + 10 = 90 milliseconds, a saving of ten. Now prepare the next photo while the accelerator processes the previous one. With one worker per stage, a new photo can finish about every 80 milliseconds once the line fills. Halving the faster stage again barely helps.</p><p>Latency measures time for one request. Throughput counts completions per unit time, here at most about 12.5 photos a second with that preparation stage. Before renting a faster GPU, time storage reads, preparation, transfers and computation separately. A second preparation worker might keep the existing accelerator busier.</p></div>
-    </header>
-<!-- /course:opening -->
-
-    <section class="part" id="idea">
-      <div class="part-head"><span class="num">Try it on new data</span><h2>Rent the computers, then control who uses them</h2></div>
-      <div class="prose">
+<script src="../../assets/courses.js" data-course="ai-machine-learning"></script>
+<header class="site-header"><div class="shell header-row">
+<a class="wordmark" href="../index.html">AI &amp; Machine Learning</a>
+<a href="../index.html#contents">Contents</a><a href="../topics.html">Search</a>
+</div></header>
+<main id="main" class="shell reader">
+<div class="lesson-title"><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 152 of 194</p><h1>Why is the accelerator waiting?</h1></div>
+<aside class="section-rail"><nav aria-label="On this page"><ul>
+<li><a href="#reason">How much time can a faster processor save?</a></li>
+<li><a href="#try">Try it yourself</a></li>
+<li><a href="#calculation">Worked details</a></li>
+</ul></nav></aside>
+<article class="prose">
+<p>Preparing a photo takes 80 milliseconds and processing it takes 20. What happens if the processing time halves?</p>
+<p>One photo takes 80 + 10 = 90 milliseconds, a saving of ten. Now prepare the next photo while the accelerator processes the previous one. With one worker per stage, a new photo can finish about every 80 milliseconds once the line fills. Halving the faster stage again barely helps.</p>
+<h2 id="reason">How much time can a faster processor save?</h2>
+<p>Start a stopwatch when the image arrives. The original path takes 100 milliseconds. Halving processing brings it to 90. Even instant processing leaves all 80 milliseconds of preparation if the stages remain sequential.</p>
+<p>Latency measures time for one request. Throughput counts completions per unit time, here at most about 12.5 photos a second with that preparation stage. Before renting a faster GPU, time storage reads, preparation, transfers and computation separately. A second preparation worker might keep the existing accelerator busier.</p>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>What if image two can be prepared while image one is being processed?</p>
+<details><summary>Check your reasoning</summary><p>After startup, the slower stage sets the steady rate. Preparation still takes 80 milliseconds per image, so speeding it up is the more promising test.</p></details></section>
+<details class="application" id="calculation"><summary>Cloud Building Blocks and GPUs · Worked details</summary>
+<!-- /course:lesson -->
+<section class="calculation" id="idea">
+      <h3>Rent the computers, then control who uses them</h3>
+      <div class="notes">
         <ul>
           <li>A bank wants to serve a 70-billion-parameter assistant to staff, and its fraud team retrains a model once a quarter.</li>
           <li><b>Why rent:</b> servers bought for that peak would sit idle all year. Renting pays only while in use, though a forgotten machine keeps billing.</li>
@@ -73,10 +79,10 @@
       </figure>
     </section>
 
-    <section class="part" id="step1">
-      <div class="part-head"><span class="num">Step 1</span><h2>Rent compute: four sizes</h2></div>
-      <div class="prose">
-        <p class="lead">Compute comes in four kinds. Going down the table, you control less.</p>
+    <section class="calculation" id="step1">
+      <h3>Rent compute: four sizes</h3>
+      <div class="notes">
+        <p class="explain">Compute comes in four kinds. Going down the table, you control less.</p>
       </div>
       <div class="table-wrap"><table class="data">
         <tr><th>Kind</th><th>What you rent</th><th>Typical use</th><th>Watch for</th></tr>
@@ -85,22 +91,22 @@
         <tr><td><b>Serverless function</b></td><td>Code run per request</td><td>Light glue work</td><td>Slow first start, time limits, rarely GPUs</td></tr>
         <tr><td><b>Managed ML platform</b></td><td>A service that trains or hosts the model</td><td>Notebooks, hosted endpoints</td><td>Costly; lock-in</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>Always-on assistant:</b> suits a container.</li>
           <li><b>Quarterly retraining:</b> suits a virtual machine.</li>
         </ul>
-        <p class="next">The standard price is the dearest way to pay.</p>
+
       </div>
-      <div class="prose">
-        <div class="callout key">The cloud is <b>rented computers, storage and networking, with a permission system on top</b>. You pay for what you use instead of buying hardware.</div>
+      <div class="notes">
+        <div class="callout">The cloud is <b>rented computers, storage and networking, with a permission system on top</b>. You pay for what you use instead of buying hardware.</div>
       </div>
     </section>
 
-    <section class="part" id="step2">
-      <div class="part-head"><span class="num">Step 2</span><h2>Pay the right way for each job</h2></div>
-      <div class="prose">
-        <p class="lead">Match the payment method to the job. On-demand is flexible but dearest.</p>
+    <section class="calculation" id="step2">
+      <h3>Pay the right way for each job</h3>
+      <div class="notes">
+        <p class="explain">Match the payment method to the job. On-demand is flexible but dearest.</p>
         <ol>
           <li><b>On-demand.</b> List price per hour used: flexible, but dearest.</li>
           <li><b>Committed.</b> Promise steady spend for one or three years for roughly a third to over half off. You pay whether you use it or not.</li>
@@ -115,7 +121,7 @@
         <div><b>Always-on assistant endpoint (100% of hours)</b><br>Commit. You pay 60% instead of 100%.</div>
         <div><b>Nightly job, 3 hours a day (12.5%)</b><br>Stay on-demand: a commitment would pay for 87.5% idle. If the job can restart, interruptible is cheaper still.</div>
       </div>
-      <div class="prose" style="margin-top:14px">
+      <div class="notes" style="margin-top:14px">
         <p><b>Most surprise bills are something left on.</b> Two things catch it:</p>
         <ul>
           <li><b>Autoscaling:</b> idle machines shut down.</li>
@@ -124,10 +130,10 @@
       </div>
     </section>
 
-    <section class="part" id="step3">
-      <div class="part-head"><span class="num">Step 3</span><h2>Store the data, and choose where it lives</h2></div>
-      <div class="prose">
-        <p class="lead">Store data in object storage, and choose the region it lives in.</p>
+    <section class="calculation" id="step3">
+      <h3>Store the data, and choose where it lives</h3>
+      <div class="notes">
+        <p class="explain">Store data in object storage, and choose the region it lives in.</p>
         <ul>
           <li><b>Object storage:</b> a huge, cheap filing system where each file is fetched whole by name. The default home for ML data.</li>
           <li><b>Block storage:</b> a disk attached to one machine, for databases. <b>File storage:</b> a shared network drive.</li>
@@ -136,28 +142,28 @@
           <li><b>Zone:</b> a separate building inside a region, so two zones survive one building failing.</li>
           <li><b>Ceiling:</b> zones share the region's network and your own bad deployments, so extra zones help only up to a point. Next comes a second region.</li>
         </ul>
-        <p class="next">Who may open that data?</p>
+
       </div>
     </section>
 
-    <section class="part" id="step4">
-      <div class="part-head"><span class="num">Step 4</span><h2>Identity: who may do what</h2></div>
-      <div class="prose">
-        <p class="lead">Every action is made by an <b>identity</b>, and a <b>policy</b> says what it may do.</p>
+    <section class="calculation" id="step4">
+      <h3>Identity: who may do what</h3>
+      <div class="notes">
+        <p class="explain">Every action is made by an <b>identity</b>, and a <b>policy</b> says what it may do.</p>
         <ul>
           <li><b>Identity:</b> a person or a program.</li>
           <li><b>Policy:</b> what that identity may do. Like a hotel key card: your room, not every door.</li>
           <li><b>Least privilege:</b> the retraining job reads one bucket, not "all storage", so a stolen credential exposes only that.</li>
           <li><b>Short-lived credentials:</b> a token that expires in an hour, not a password in a config file, so a leak soon becomes useless.</li>
         </ul>
-        <p class="next">Can the 70B assistant run at all?</p>
+
       </div>
     </section>
 
-    <section class="part" id="step5">
-      <div class="part-head"><span class="num">Step 5</span><h2>Pick a GPU: will it fit, and how fast?</h2></div>
-      <div class="prose">
-        <p class="lead">A GPU is a chip with <b>thousands of simple workers doing the same step at once</b>.</p>
+    <section class="calculation" id="step5">
+      <h3>Pick a GPU: will it fit, and how fast?</h3>
+      <div class="notes">
+        <p class="explain">A GPU is a chip with <b>thousands of simple workers doing the same step at once</b>.</p>
         <ul>
           <li><b>Why it suits neural networks:</b> they are mostly huge piles of identical multiplications.</li>
           <li><b>Not for tabular models</b> such as credit scoring: a CPU is far cheaper.</li>
@@ -171,7 +177,7 @@
         <tr><td>8 bits</td><td>70 GB</td><td>Yes, 10 GB left for cache</td><td>48 words a second</td></tr>
         <tr><td>4 bits</td><td>35 GB</td><td>Yes</td><td>96 words a second</td></tr>
       </table></div>
-      <div class="prose" style="margin-top:16px">
+      <div class="notes" style="margin-top:16px">
         <ul>
           <li><b>Memory-bound:</b> to write one word the GPU reads <i>all</i> the weights, then does little arithmetic. Speed depends on bandwidth, not headline TFLOPS.</li>
         </ul>
@@ -186,7 +192,7 @@
           <text class="lab" x="30" y="140">The slow arrow (bandwidth) sets the speed. A faster chip would not help.</text>
         </svg>
       </figure>
-      <div class="prose">
+      <div class="notes">
         <ul>
           <li><b>One-user ceiling</b> = bandwidth ÷ weight bytes: 3.35 TB/s ÷ 70 GB is about 48 words a second.</li>
           <li><b>Fewer bits is faster,</b> because fewer bytes means less reading.</li>
@@ -195,8 +201,8 @@
       </div>
     </section>
 
-    <section class="part" id="read">
-      <div class="part-head"><span class="num">Recap</span><h2>The whole build in five lines</h2></div>
+    <section class="calculation" id="read">
+      <h3>The whole build in five lines</h3>
       <ol class="chain">
         <li>Rent the compute kind that matches the job.</li>
         <li>Commit above the break-even; stay on-demand or interruptible below.</li>
@@ -204,7 +210,7 @@
         <li>Give each job least-privilege, short-lived access.</li>
         <li>Size the GPU: weights must fit, and bandwidth sets one user's speed.</li>
       </ol>
-      <div class="prose" style="margin-top:20px">
+      <div class="notes" style="margin-top:20px">
         <h3 class="sub" id="when">Strengths and costs</h3>
         <ul>
           <li><b>Strong at</b> elastic capacity with no hardware to run: you rent only what you need.</li>
@@ -217,24 +223,20 @@
       </div>
     </section>
 
-    <section class="part" id="check">
-      <div class="part-head"><span class="num">Mistakes</span><h2>Common mistakes</h2></div>
+    <section class="calculation" id="check">
+      <h3>Common mistakes</h3>
       <ul class="fails">
         <li><div class="t">Paying for idle machines</div><p>A GPU notebook left on all weekend, or a one-year commitment for a 3-hour nightly job: you pay whether it runs or not. Set auto-shutdown and budget alerts.</p></li>
         <li><div class="t">Over-broad identity</div><p>A shared admin key or credentials in code means one leak opens everything. Ask which identity each job runs as and what it can touch.</p></li>
         <li><div class="t">Counting TFLOPS for a memory-bound job</div><p>The biggest headline number does not help when the GPU waits on memory. Divide bandwidth by model bytes first.</p></li>
       </ul>
     </section>
+<!-- course:end -->
+</details>
 
-    <!-- course:footer -->
+<button class="done-btn" type="button" hidden></button>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../reference-29.html"><span class="k">Previous</span><span class="t">Where did the missing second go?</span></a><a class="pn next" rel="next" href="../practice/p4-hybrid-and-on-premises-deployment.html"><span class="k">Next</span><span class="t">Where should the document be read?</span></a></nav>
+</article></main>
+<!-- /course:end -->
 
-
-    <div class="lesson-nav"><div class="done-row"><button type="button" class="done-btn"></button></div>
-    <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../reference-29.html"><span class="k">Previous</span><span class="t">Where did the missing second go?</span></a><a class="pn next" rel="next" href="../practice/p4-hybrid-and-on-premises-deployment.html"><span class="k">Next</span><span class="t">Where should the document be read?</span></a></nav></div>
-<!-- /course:footer -->
-  </main>
-</div>
-
-<script src="../../assets/lesson.js"></script>
-</body>
-</html>
+</body></html>
