@@ -9,6 +9,7 @@
 - [Public Health & Epidemiology](public-health-epidemiology/) has 113 lectures and one diagnostic across nine blocks. Study population health, applied biostatistics, evidence and research design.
 - [Banking & Treasury](banking-treasury/) covers a bank’s accounts, lending, valuation, derivatives and liquidity in 62 lessons with four labs. The [final spreadsheet exercises](banking-treasury/practice/) draw on banking, stablecoins and quantum computing.
 - [Research & White Papers](research/) follows an emerging technology claim through evidence review, study design, analysis, writing, publication and updates in 40 lessons with seven labs. The [practice kit](research/research-kit.zip) includes synthetic data, reproducible Python analysis and working templates.
+- [Presentations](presentations/) turns the synthetic payment study into a committee briefing in 32 lessons with eight labs, a timed rehearsal and an [editable slide deck](presentations/kit/briefing.pptx).
 
 ## Writing a lesson
 
@@ -22,6 +23,8 @@ node textbook/build_ai_machine_learning.mjs
 python3 public-health-epidemiology/build.py
 python3 textbook/research/build.py
 python3 textbook/research/check.py
+python3 -B textbook/presentations/build.py
+python3 -B textbook/presentations/check.py
 python3 textbook/check_courses.py
 python3 textbook/check_decisions.py
 node textbook/check_quantum_modes.mjs
@@ -29,6 +32,12 @@ python3 textbook/check_quantum_examples.py
 ```
 
 GitHub Pages publishes the root of `main`. Commit both the source material and its generated pages. Edit the courses using `assets/reading-course.css` as HTML outside the generated regions described below.
+
+## Maintaining Presentations
+
+Edit the [lesson manuscript](textbook/presentations/lessons.txt), [references](textbook/presentations/sources.txt) and [slide content](textbook/presentations/slides.json). Keep lesson filenames stable for saved practice notes. The regular build uses Python’s standard library and packs the checked-in deck, PDF, cues and worksheets into the practice kit.
+
+When changing the slide content or layout, first run [deck.py](textbook/presentations/deck.py) with python-pptx 1.0.2 and reportlab 4.2.5 in an isolated Python environment. Rebuild and check as above. Verify the slide numbers, [storyboard timings](presentations/kit/storyboard.csv), [timed routes](presentations/studio.js) and figures against the Research example.
 
 ## Maintaining Research & White Papers
 
