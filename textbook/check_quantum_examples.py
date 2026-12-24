@@ -40,7 +40,7 @@ def check():
                 run("-c", unescape(solution))
                 solutions += 1
             count += 1
-    assert len(units) == 11 and count == 79
+    assert len(units) == 12 and count == 85
     print(f"Checked the simulator, {count} predictions and {solutions} worked programs across {len(units)} units.")
 
 

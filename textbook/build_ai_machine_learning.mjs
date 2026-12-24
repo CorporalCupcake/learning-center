@@ -420,6 +420,7 @@ function courseHome() {
     </section>
   </div>
   <p class="ds-route">Start with <a href="#unit-1">data science and statistics</a> by hand. Explore <a href="#unit-4">experiments and uncertainty</a> or <a href="#unit-8">time series and forecasting</a>.</p>
+  <p>Work out the first 25 predictions by hand. From Unit 3, trace a short Python example in each lesson and explain what the result means. Each unit ends with a new decision and a worked answer.</p>
   <section id="contents">
     <div class="contents-header"><h2>Course outline</h2><span>${sequence.length} lessons <span id="completed"></span></span></div>
     ${contents}
@@ -438,3 +439,6 @@ const csv = [['Topic','Original ID','Lesson','Unit','Section','Location'], ...to
 })];
 await write('topic-index.csv', csv.map(row => row.map(csvCell).join(',')).join('\n') + '\n');
 console.log(`Built ${units.length} units, ${sequence.length} lessons and ${topicRows.length} AI topics and ${moved.length} topics transferred to other courses.`);
+
+// Apply the shared lesson checks after all course regions have been updated.
+await import("./build_decisions.mjs");

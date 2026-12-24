@@ -1,0 +1,504 @@
+{
+  "balance-sheet.html": {
+    "scene": "A bank has 20 in cash and 80 in loans. It owes 90. How much belongs to its owners?",
+    "code": "cash, loans, owed = 20, 80, 90\nprint(cash + loans - owed)",
+    "result": "10",
+    "interpretation": "The owners get what remains after paying the bank’s debts.",
+    "misconception": "Everything the bank holds belongs to its owners.",
+    "reason": "Assets total 100. Subtract 90 of obligations. Moving five from cash to a performing loan leaves this figure unchanged.",
+    "question": "Why subtract owed after adding cash and loans?"
+  },
+  "products.html": {
+    "scene": "Stock sells after 30 days. The supplier wants payment after ten. Count days needing funding.",
+    "code": "sale, due = 30, 10\nprint(max(0, sale-due))",
+    "result": "20",
+    "interpretation": "If the sale brings in cash before payment is due, the funding gap is zero.",
+    "misconception": "The shop has to borrow for the absolute difference between the dates.",
+    "reason": "Count from day ten to day thirty. Longer terms from the supplier shorten the gap.",
+    "question": "Why take the larger of zero and sale minus due?"
+  },
+  "entries.html": {
+    "scene": "Record a loan of 50 and deposit the proceeds here. How much does equity change immediately, ignoring fees and losses?",
+    "code": "asset_change = 50\nliability_change = 50\nprint(asset_change - liability_change)",
+    "result": "0",
+    "interpretation": "An equal increase on both sides leaves equity unchanged.",
+    "misconception": "The entire new loan is income.",
+    "reason": "The bank gains a claim and owes a deposit of equal size. Later repayments and interest need separate entries."
+  },
+  "settlement.html": {
+    "scene": "A owes B 80 and B owes A 35. Assume they settle only the difference. How much leaves A?",
+    "code": "outbound, inbound = 80, 35\nprint(outbound - inbound)",
+    "result": "45",
+    "interpretation": "Both obligations enter the net amount.",
+    "misconception": "The original 80 disappears when B sends 35.",
+    "reason": "Offset 35 in each direction. Settling separately could require more cash earlier."
+  },
+  "earnings.html": {
+    "scene": "Interest earned is 60, funding costs 25 and other expenses 20. Find profit before tax with no other items.",
+    "code": "income = 60\nfunding = 25\nprint(income - funding - 20)",
+    "result": "15",
+    "interpretation": "The interest margin still has to pay expenses.",
+    "misconception": "Gross interest is distributable profit.",
+    "reason": "Thirty-five remains after funding. Another twenty goes to expenses."
+  },
+  "credit.html": {
+    "scene": "A shop expects cash of 90 before its instalment. It must pay staff 50 and the bank 45. Find the cash shortfall.",
+    "code": "available = 90 - 50\nprint(max(0, 45-available))",
+    "result": "5",
+    "interpretation": "Timing can cause a shortfall despite future sales.",
+    "misconception": "Uncollected sales settle the instalment.",
+    "reason": "Forty remains after payroll. A receipt of five before the deadline would close the gap."
+  },
+  "expected-loss.html": {
+    "scene": "On exposure of 1,000 assume a 2% default chance and 40% loss if it happens. Estimate the one-period average loss.",
+    "code": "exposure = 1000\nprint(exposure * 0.02 * 0.40)",
+    "result": "8.0",
+    "interpretation": "The loss fraction applies in the default branch.",
+    "misconception": "Every borrower loses 40% of the balance.",
+    "reason": "A default costs 400 in this toy model. Weight by two chances in a hundred. Actual provisioning needs more inputs."
+  },
+  "capital.html": {
+    "scene": "A toy limit requires capital of ten per 100 risk-weighted assets. With 12 capital and 90 already in use, find spare risk-weighted capacity.",
+    "code": "capital = 12\nprint(capital / 0.10 - 90)",
+    "result": "30.0",
+    "interpretation": "Risk weights affect how much lending fits.",
+    "misconception": "This is a cash balance.",
+    "reason": "The rule supports 120 risk-weighted units. Subtract the existing 90. A different weight changes the loan amount."
+  },
+  "cost-of-funds.html": {
+    "scene": "A service earns 90 after operating costs. Expected loss is 30 and the funding charge is 25. Find the return on 500 allocated capital in percent.",
+    "code": "profit = 90 - 30 - 25\nprint(100 * profit / 500)",
+    "result": "7.0",
+    "interpretation": "The return uses earnings after the stated charges.",
+    "misconception": "The allocated capital is another expense.",
+    "reason": "Thirty-five remains for 500 of capital. Compare the resulting rate with a hurdle on the same basis."
+  },
+  "time-value.html": {
+    "scene": "Place 100 for a year at 6%. How much more will you have than a promised 105?",
+    "code": "later = 100 * 1.06\nprint(round(later-105, 2))",
+    "result": "1.0",
+    "interpretation": "Compare cash flows on one date.",
+    "misconception": "Compare 100 directly to 105.",
+    "reason": "One choice grows to 106. Holding timing and risk fixed, that leaves one extra."
+  },
+  "bonds-and-sukuk.html": {
+    "scene": "Discount the same 105 at 5% and then 10%. Find the fall in today’s value.",
+    "code": "def value(rate):\n    return 105/(1+rate)\nprint(round(value(0.05)-value(0.10), 2))",
+    "result": "4.55",
+    "interpretation": "It reprices the same payment at two different rates.",
+    "misconception": "It adds the prices of two separate payments.",
+    "reason": "The first call divides 105 by 1.05 to get 100. The second divides the same 105 by 1.10 to get about 95.45. Subtract before rounding the difference.",
+    "question": "Why call value twice?"
+  },
+  "curves.html": {
+    "scene": "One riyal due next year costs 0.96 today. One due later costs 0.90. Price payments of 5 then 105.",
+    "code": "payments = [5, 105]\nfactors = [0.96, 0.90]\nprint(sum(x*d for x,d in zip(payments, factors)))",
+    "result": "99.3",
+    "interpretation": "Each payment is paired with the discount factor for its date.",
+    "misconception": "Each payment gets multiplied by every available factor.",
+    "reason": "The two present values are 4.8 and 94.5. The pairs must be in chronological order.",
+    "question": "What is zip doing with the two lists?"
+  },
+  "bond-book.html": {
+    "scene": "A bond is quoted at 99 per 100 face. Accrued interest is 1.5 per 100. What is due on 1,000 face?",
+    "code": "units = 1000 / 100\nprint(units * (99 + 1.5))",
+    "result": "1005.0",
+    "interpretation": "The invoice includes accrued interest.",
+    "misconception": "The quote alone is the invoice.",
+    "reason": "Ten blocks each cost 100.5. The added amount compensates the seller for the accrued portion."
+  },
+  "derivatives.html": {
+    "scene": "Lock 1,000 dollars at 3.75 riyals each. At maturity spot is 3.80. How many riyals less does the locked purchase cost?",
+    "code": "locked = 1000 * 3.75\nspot = 1000 * 3.80\nprint(spot - locked)",
+    "result": "50.0",
+    "interpretation": "The agreed rate fixes the outlay in this example.",
+    "misconception": "The buyer always gets whichever rate is cheaper.",
+    "reason": "The locked purchase costs 3,750. At spot 3.70 the comparison would reverse."
+  },
+  "swap-pricing.html": {
+    "scene": "A two-year floating leg is worth 95. Each unit of annual fixed payment has present value 1.9. Find the balancing annual payment.",
+    "code": "floating = 95\nannuity = 1.9\nprint(floating / annuity)",
+    "result": "50.0",
+    "interpretation": "Multiplying the payment back by 1.9 matches the legs.",
+    "misconception": "The annual payment equals the whole floating leg.",
+    "reason": "Two discounted payments of the same size have a combined value of 95 when each is 50. Divide by notional for a rate."
+  },
+  "options.html": {
+    "scene": "Pay four for a right to buy at 100. The asset ends at 102. Find net profit ignoring financing.",
+    "code": "def net(price):\n    return max(price-100, 0)-4\nprint(net(102))",
+    "result": "-2",
+    "interpretation": "The premium was paid even if the option expires unused.",
+    "misconception": "The premium is paid only when exercising.",
+    "reason": "At 102 the right to buy at 100 is worth two. Deduct the premium of four to get a loss of two. At 98 you would walk away and still lose the four. At 104 you break even.",
+    "question": "Why is the four outside max()?"
+  },
+  "option-pricing.html": {
+    "scene": "A share finishes at 108 or 92. A call pays eight or zero. How many shares match the difference?",
+    "code": "payoff_gap = 8 - 0\nprice_gap = 108 - 92\nprint(payoff_gap / price_gap)",
+    "result": "0.5",
+    "interpretation": "A fixed repayment cancels in the difference.",
+    "misconception": "This ratio is a forecast of the up move.",
+    "reason": "Half a share changes by eight. A separate fixed payment aligns the levels."
+  },
+  "greeks.html": {
+    "scene": "A call’s local sensitivity is 0.6 per unit. A dealer sold 100 calls. Estimate the change in the short position if the underlying rises one.",
+    "code": "units = -100\ndelta = 0.6\nprint(units * delta * 1)",
+    "result": "-60.0",
+    "interpretation": "The seller has the opposite sign to the holder.",
+    "misconception": "The premium caps the seller’s loss.",
+    "reason": "The buyer gains about sixty. The estimate assumes a small move and unchanged other inputs."
+  },
+  "embedded-options.html": {
+    "scene": "A borrower repays 1,000 early. Reinvestment earns 4% instead of 6% for a full year. Find lost interest.",
+    "code": "old = 1000 * 0.06\nnew = 1000 * 0.04\nprint(old-new)",
+    "result": "20.0",
+    "interpretation": "The timing choice belongs to the borrower here.",
+    "misconception": "Returned principal replaces all future interest.",
+    "reason": "Sixty falls to forty. A repayment charge could change the economics."
+  },
+  "income-and-value.html": {
+    "scene": "Eighty of deposits reprice immediately by one percentage point. Only 30 of loans do. Estimate the annual change in net interest.",
+    "code": "loan_change = 30 * 0.01\ndeposit_change = 80 * 0.01\nprint(loan_change - deposit_change)",
+    "result": "-0.5",
+    "interpretation": "Repricing speed affects near-term earnings.",
+    "misconception": "The whole book immediately resets.",
+    "reason": "Income rises by 0.3 and expense by 0.8. Valuing later cash flows asks another question."
+  },
+  "rate-hedge.html": {
+    "scene": "A bond book loses 8,000 per basis point. Each hedge lot gains 2,000. How many lots offset this local move?",
+    "code": "loss = 8000\ngain_per_lot = 2000\nprint(loss // gain_per_lot)",
+    "result": "4",
+    "interpretation": "This matches one specified sensitivity.",
+    "misconception": "All curve movements are now harmless.",
+    "reason": "Four lots offset 8,000 for that move. Different maturities may react differently to the next shock."
+  },
+  "market-risk.html": {
+    "scene": "The desk lost 250. Rates explain 180 and spreads explain 50. What loss remains unexplained?",
+    "code": "reported = -250\nexplained = -180 - 50\nprint(reported-explained)",
+    "result": "-20",
+    "interpretation": "The residual needs reconciliation.",
+    "misconception": "The residual proves misconduct.",
+    "reason": "The model explains a loss of 230. Check missing trades, timing and approximation before assigning a cause."
+  },
+  "downgrades.html": {
+    "scene": "Of 100 issuers, 15 were flagged. Six flagged issuers later fell a grade. What percentage of warnings came true?",
+    "code": "flagged, confirmed = 15, 6\nprint(100 * confirmed / flagged)",
+    "result": "40.0",
+    "interpretation": "The denominator counts warnings.",
+    "misconception": "This measures the fraction of all downgrades caught.",
+    "reason": "Six of fifteen warnings came true. Measuring missed downgrades needs outcomes for unflagged issuers too."
+  },
+  "scenario-risk.html": {
+    "scene": "In 100 scenarios exactly two losses exceed 10. Their sizes are 12 and 48. Find the average among breaches.",
+    "code": "breaches = [12, 48]\nprint(sum(breaches)/len(breaches))",
+    "result": "30.0",
+    "interpretation": "Breach frequency alone misses severity.",
+    "misconception": "This is the average over all 100 scenarios.",
+    "reason": "The two losses total 60. Raising only 48 changes the average while the breach count stays two."
+  },
+  "counterparty.html": {
+    "scene": "A dealer owes ten. We owe six under an assumed enforceable netting agreement. Eligible collateral covers three. Find unsecured current exposure.",
+    "code": "net = 10 - 6\nprint(max(net-3, 0))",
+    "result": "1",
+    "interpretation": "The agreement changes which amounts can offset.",
+    "misconception": "This amount must be the final loss.",
+    "reason": "Four remains after netting and one after collateral. Future prices and recovery still matter."
+  },
+  "liquidity.html": {
+    "scene": "The desk has SAR 120 million of eligible liquid assets and stressed net outflows of SAR 100 million. If SAR 30 million of the assets become unavailable, what percentage of the outflows can the desk cover?",
+    "code": "usable = 120 - 30\noutflows = 100\nprint(100 * usable / outflows)",
+    "result": "90.0",
+    "interpretation": "Only usable assets belong in this numerator.",
+    "misconception": "The original 120 all remain accessible.",
+    "reason": "The desk has 90 million available. Divide by the 100 million due, then multiply by 100 to express the fraction as a percentage. If outflows doubled, the coverage percentage would halve."
+  },
+  "repo.html": {
+    "scene": "A lender deducts 15% from collateral worth ten million. How much more cash is needed to raise nine million?",
+    "code": "credit = 10*(1-0.15)\nprint(9-credit)",
+    "result": "0.5",
+    "interpretation": "Market value and lending value differ.",
+    "misconception": "Collateral of ten always raises ten.",
+    "reason": "The lender advances 8.5 million. A second source must cover half a million."
+  },
+  "investment-book.html": {
+    "scene": "Buy two blocks from distinct issuers. A offers 7% and 6%. B offers 5%. Find the best allowed sum of rates in percentage points.",
+    "code": "a = [7, 6]\nb = [5]\nprint(max(a) + max(b))",
+    "result": "12",
+    "interpretation": "The second A block breaches the issuer constraint.",
+    "misconception": "The two largest numbers always form the best legal pair.",
+    "reason": "Pick seven and five. With equal amounts the portfolio yield is the average, six percent."
+  },
+  "funding.html": {
+    "scene": "Funding of 30 comes due next week. Only 18 is committed for renewal. Find the uncommitted part.",
+    "code": "due = 30\nrenewed = 18\nprint(due-renewed)",
+    "result": "12",
+    "interpretation": "An expected renewal can still leave a gap.",
+    "misconception": "The entire balance has rolled over.",
+    "reason": "Twelve still needs a source. Track the date as well as the amount."
+  },
+  "reverse-stress.html": {
+    "scene": "Withdrawals use seven of a 12-unit cushion. A margin call takes another six. Find the remaining headroom.",
+    "code": "buffer = 12\nprint(buffer-7-6)",
+    "result": "-1",
+    "interpretation": "Together the shocks breach the minimum.",
+    "misconception": "Testing each shock separately proves resilience.",
+    "reason": "Five remains after withdrawals. A call of six crosses the floor by one."
+  },
+  "intraday.html": {
+    "scene": "Open with three. Pay eight before receiving eight. Find the minimum extra opening cash.",
+    "code": "balance = low = 3\nfor flow in [-8, 8]:\n    balance += flow\n    low = min(low, balance)\nprint(max(0, -low))",
+    "result": "5",
+    "interpretation": "The lowest intraday balance determines the gap.",
+    "misconception": "An unchanged closing balance rules out a shortage.",
+    "reason": "The path is three, minus five, three. Reverse the two flows and no additional cash is needed."
+  },
+  "token-claims.html": {
+    "scene": "A dealer holds 100 tokens. Only 20 can be redeemed before Monday. How much still depends on a later exit?",
+    "code": "held, redeemable = 100, 20\nprint(held - redeemable)",
+    "result": "80",
+    "interpretation": "A balance can exceed immediate redemption capacity.",
+    "misconception": "The remainder is necessarily worthless.",
+    "reason": "Eighty remains exposed to exit timing. The holder’s redemption terms determine who can request cash."
+  },
+  "reserves.html": {
+    "scene": "Ten million tokens and ten million cash. Burn two million for cash and then lose one million of reserves. Find remaining coverage in percent.",
+    "code": "supply = 10-2\ncash = 10-2-1\nprint(100*cash/supply)",
+    "result": "87.5",
+    "interpretation": "Matched redemption alone preserved coverage.",
+    "misconception": "Burning tokens alone caused the shortfall.",
+    "reason": "The redemption left eight on each side. The subsequent loss reduced only the reserve side."
+  },
+  "payout-pricing.html": {
+    "scene": "A supplier needs 3,670 today. The weekend exit delivers 3,640 before a fee of ten. How much must the desk add?",
+    "code": "required = 3670\nprint(required-(3640-10))",
+    "result": "40",
+    "interpretation": "Delivery cost includes the conversion gap.",
+    "misconception": "The fee is the only difference.",
+    "reason": "The exit nets 3,630. Compare it with the exact promised amount before accepting a quote."
+  },
+  "limits.html": {
+    "scene": "Six million is promised. Nine is available but two must remain untouched. Can the desk take another two?",
+    "code": "cash, reserve = 9, 2\npromised = 6\nprint(cash-reserve-promised >= 2)",
+    "result": "False",
+    "interpretation": "Only one million remains free.",
+    "misconception": "The reserve automatically funds new orders.",
+    "reason": "Nine less two less six leaves one. Promising two would consume part of the reserve."
+  },
+  "payments-and-protection.html": {
+    "scene": "A trader agrees a deal and both sides confirm the terms. Which step is still missing from the record?",
+    "code": "events = [\"agreed\", \"confirmed\"]\nprint(\"settled\" in events)",
+    "result": "False",
+    "interpretation": "The record still needs settlement evidence.",
+    "misconception": "Confirmation itself moves the money.",
+    "reason": "The list records agreement on terms. Follow the cash movement and match the settlement reference."
+  },
+  "quantum-pricing.html": {
+    "scene": "A desk allows total pricing error of 5,000 on 100,000 units. Find the per-unit budget.",
+    "code": "limit, units = 5000, 100000\nprint(limit/units)",
+    "result": "0.05",
+    "interpretation": "A small systematic error can accumulate across units.",
+    "misconception": "The whole budget applies to every unit.",
+    "reason": "Five hundredths times 100,000 exhausts the allowance. Reserve part for input rounding if needed."
+  },
+  "decision.html": {
+    "scene": "A ten-minute deadline includes 480 seconds preparing data and 130 checking results. Can an instantaneous calculation meet it?",
+    "code": "budget = 10*60\nprint(480 + 0 + 130 <= budget)",
+    "result": "False",
+    "interpretation": "The surrounding work already exceeds the deadline.",
+    "misconception": "A faster calculation alone guarantees success.",
+    "reason": "The two other steps take 610 seconds. At least ten seconds must be removed even before allowing time for computation."
+  },
+  "committee-case.html": {
+    "scene": "Promises total 900. The desk has 700 and an assured Saturday facility of 150. What remains unfunded?",
+    "code": "promised = 900\nprint(max(0, promised-700-150))",
+    "result": "50",
+    "interpretation": "Monday proceeds arrive too late for this promise.",
+    "misconception": "A confirmed future receipt is always cash today.",
+    "reason": "Only 850 is available by Saturday. Schedule the remaining fifty later or arrange another source before promising it."
+  },
+  "customer-files.html": {
+    "scene": "Three account records have two verified legal-owner identifiers. Count distinct owners.",
+    "code": "owners = [\"person\", \"company\", \"person\"]\nprint(len(set(owners)))",
+    "result": "2",
+    "interpretation": "An owner can have multiple accounts.",
+    "misconception": "Everyone at the same address is one owner.",
+    "reason": "The set keeps each identifier once. An address alone would conflate different legal owners."
+  },
+  "remote-identity.html": {
+    "scene": "Two checks rely on the same recording. How many independent source records are represented?",
+    "code": "sources = [\"call7\", \"call7\"]\nprint(len(set(sources)))",
+    "result": "1",
+    "interpretation": "Reusing one recording provides one source.",
+    "misconception": "Two scores guarantee independent evidence.",
+    "reason": "Both observations share the same input. Source count alone also cannot establish identity."
+  },
+  "identity-networks.html": {
+    "scene": "Three applications share a contact. Count the records using it.",
+    "code": "contacts = [\"K\",\"K\",\"L\",\"K\"]\nprint(contacts.count(\"K\"))",
+    "result": "3",
+    "interpretation": "A shared contact raises a question for review.",
+    "misconception": "The count proves all three applicants are one person.",
+    "reason": "Three records match. A shared business office is one possible explanation to check."
+  },
+  "behaviour.html": {
+    "scene": "A typing interval rises from 100 to 150 milliseconds after an injury. What percentage increase is measured?",
+    "code": "before, after = 100, 150\nprint(100*(after-before)/before)",
+    "result": "50.0",
+    "interpretation": "The measure describes a change in timing.",
+    "misconception": "The measure conclusively identifies a different user.",
+    "reason": "The gap is fifty relative to a hundred. Context affects how the reviewer interprets it."
+  },
+  "card-review.html": {
+    "scene": "Two payments have the same estimated 1% loss chance. Estimate the difference in expected loss assuming full loss on each event.",
+    "code": "amounts = [10, 2000]\nprint(round(0.01*(max(amounts)-min(amounts)), 2))",
+    "result": "19.9",
+    "interpretation": "Amount changes the consequence.",
+    "misconception": "Equal probabilities imply equal losses.",
+    "reason": "Expected amounts are 0.10 and 20. A decision also needs the cost and likely benefit of intervention."
+  },
+  "instant-scams.html": {
+    "scene": "A customer confirms sending a payment and reports deception. Can both statements be recorded together?",
+    "code": "confirmed = True\ndeception_reported = True\nprint(confirmed and deception_reported)",
+    "result": "True",
+    "interpretation": "Initiation and deception describe separate facts.",
+    "misconception": "Confirmation settles the deception question.",
+    "reason": "The flags can coexist. Preserve both and route the report for appropriate review."
+  },
+  "monitoring.html": {
+    "scene": "A shop normally takes 100. Last festival it took 300. This festival it takes 315. Find growth against the comparable event in percent.",
+    "code": "prior, current = 300, 315\nprint(100*(current-prior)/prior)",
+    "result": "5.0",
+    "interpretation": "The comparison period changes the interpretation.",
+    "misconception": "The seasonal comparison proves every transfer is legitimate.",
+    "reason": "Fifteen over 300 is five percent. The different baseline explains why the original alert needs context."
+  },
+  "name-matching.html": {
+    "scene": "Two names sound similar. Their verified records are still unresolved. Does the example permit an automatic merge?",
+    "code": "similar = True\nverified_same = False\nprint(similar and verified_same)",
+    "result": "False",
+    "interpretation": "A possible match requires further review.",
+    "misconception": "Similarity settles legal identity.",
+    "reason": "The second condition is unmet. A spelling variant may suggest a candidate without proving the link."
+  },
+  "late-labels.html": {
+    "scene": "A dispute window lasts 21 days. How many of these payment ages have reached it?",
+    "code": "ages = [2, 10, 21, 30]\nprint(sum(age >= 21 for age in ages))",
+    "result": "2",
+    "interpretation": "Only two cohorts have the full observation window.",
+    "misconception": "No dispute yet means a confirmed clean outcome.",
+    "reason": "The 21- and 30-day cases qualify. Treating younger cases as clean would distort the comparison."
+  },
+  "provisions.html": {
+    "scene": "Ordinary loss is 100 and downturn loss 400. Raise downturn weight to 30%. Find weighted loss.",
+    "code": "weight = 0.30\nprint((1-weight)*100 + weight*400)",
+    "result": "190.0",
+    "interpretation": "The scenario weights change the estimate.",
+    "misconception": "The worse scenario is now certain.",
+    "reason": "Seventy plus 120 gives the weighted amount. At 20% the same losses would average 160."
+  },
+  "irregular-income.html": {
+    "scene": "Income of 9,000 arrives every third month. How much does the monthly average suggest?",
+    "code": "months = [0, 0, 9000]\nprint(sum(months)/len(months))",
+    "result": "3000.0",
+    "interpretation": "An average can hide two months without receipts.",
+    "misconception": "Each month contains the average amount.",
+    "reason": "Divide the quarter’s total by three. Compare payment dates with available savings before assessing the gap."
+  },
+  "credit-memos.html": {
+    "scene": "The memo says sales rose from 80 to 100. Check growth as a percentage.",
+    "code": "old, new = 80, 100\nprint(100*(new-old)/old)",
+    "result": "25.0",
+    "interpretation": "Use the original figure as the base.",
+    "misconception": "Divide the difference by the final figure.",
+    "reason": "Twenty divided by eighty gives a quarter. Retain both source values and dates."
+  },
+  "retention.html": {
+    "scene": "A customer’s estimated retention rises from 40% to 60% with a call. Find the change in percentage points.",
+    "code": "with_call, without = 60, 40\nprint(with_call-without)",
+    "result": "20",
+    "interpretation": "The decision needs the incremental effect.",
+    "misconception": "The full 60 points are caused by the call.",
+    "reason": "The difference is twenty points under these assumptions. Estimating it credibly requires a comparison group."
+  },
+  "relationship-value.html": {
+    "scene": "A customer contributes 40 in each of three years if retained. Survival chances are 1, 0.8 and 0.6. Ignore discounting. Find expected total.",
+    "code": "survival = [1, 0.8, 0.6]\nprint(sum(40*p for p in survival))",
+    "result": "96.0",
+    "interpretation": "Later receipts depend on retention.",
+    "misconception": "All promised receipts are certain.",
+    "reason": "The contributions are 40, 32 and 24. Their expected sum falls below an immediate 100."
+  },
+  "trade-documents.html": {
+    "scene": "The transcript says 50 and the invoice says 15. Find the absolute discrepancy.",
+    "code": "voice, invoice = 50, 15\nprint(abs(voice-invoice))",
+    "result": "35",
+    "interpretation": "The discrepancy needs verification.",
+    "misconception": "The larger amount is authoritative.",
+    "reason": "Thirty-five measures disagreement. It does not choose the right source."
+  },
+  "arabic-contracts.html": {
+    "scene": "The contract lists cost 100 plus profit ten. The summary says total 100. How much is omitted?",
+    "code": "cost, profit, stated = 100, 10, 100\nprint(cost+profit-stated)",
+    "result": "10",
+    "interpretation": "The summary failed the arithmetic check.",
+    "misconception": "A matching cost validates the total.",
+    "reason": "The components add to 110. Inspect the original amount labels before correcting the summary."
+  },
+  "reconciliation.html": {
+    "scene": "Two entries of 500 compete for one statement line. How many remain under a one-to-one rule?",
+    "code": "entries, lines = 2, 1\nprint(entries - min(entries, lines))",
+    "result": "1",
+    "interpretation": "At most one entry can consume that line.",
+    "misconception": "Equal amounts clear both entries.",
+    "reason": "One still needs evidence. A unique reference decides which match is supported."
+  },
+  "payment-messages.html": {
+    "scene": "An export requires amount, invoice and currency. It retains amount and currency. How many fields are missing?",
+    "code": "required = {\"amount\",\"invoice\",\"currency\"}\nkept = {\"amount\",\"currency\"}\nprint(len(required-kept))",
+    "result": "1",
+    "interpretation": "The invoice reference needs reconciliation.",
+    "misconception": "Matching the total proves the export is complete.",
+    "reason": "The set difference contains invoice. A free-text copy may be unusable as a structured reference."
+  },
+  "delegated-payments.html": {
+    "scene": "A customer approves a total budget of 80. Both items cost 60 each. Do they fit together?",
+    "code": "basket = [60, 60]\nprint(sum(basket) <= 80)",
+    "result": "False",
+    "interpretation": "The total breaches the limit.",
+    "misconception": "Each item fits so the basket fits.",
+    "reason": "Together they cost 120. A separate limit of one item would also need checking."
+  },
+  "transaction-models.html": {
+    "scene": "Five ordered merchant events form consecutive pairs. How many next-event training examples fit?",
+    "code": "events = [\"A\",\"B\",\"C\",\"D\",\"E\"]\nprint(len(list(zip(events, events[1:]))))",
+    "result": "4",
+    "interpretation": "It pairs each event with the next one.",
+    "misconception": "It pairs each event with itself.",
+    "reason": "Pair A with B through D with E. These targets describe sequence learning, not confirmed disputes.",
+    "question": "Why pair events with events[1:]?"
+  },
+  "regulatory-perimeter.html": {
+    "scene": "A review needs facts about two markets. Only one is documented. Is the file complete under this checklist?",
+    "code": "needed = {\"A\",\"B\"}\ndocumented = {\"A\"}\nprint(needed <= documented)",
+    "result": "False",
+    "interpretation": "One location is unassessed.",
+    "misconception": "Review in one market automatically covers both.",
+    "reason": "The subset check fails for B. This tracks evidence and makes no legal determination."
+  },
+  "model-validation.html": {
+    "scene": "A fictional approval lists forecasting only. Does it include an automated lending decision?",
+    "code": "approved = [\"forecasting\"]\nprint(\"lending decision\" in approved)",
+    "result": "False",
+    "interpretation": "The changed use needs its own review.",
+    "misconception": "Using the same model preserves all approvals.",
+    "reason": "The proposed action is absent. Compare affected users, authority and consequences before expanding use."
+  },
+  "bank-analytics.html": {
+    "scene": "Ten held payments yield six confirmations, two complaints and two missing responses. Count known outcomes.",
+    "code": "held, unknown = 10, 2\nprint(held-unknown)",
+    "result": "8",
+    "interpretation": "A hold is an action, separate from the eventual label.",
+    "misconception": "All held items are confirmed fraud.",
+    "reason": "Eight have responses and two remain unresolved. Even a response may require investigation before assigning a final label."
+  }
+}

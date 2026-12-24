@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How can a balanced day run short at 10:00? · Banking &amp; Treasury</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
+<!-- decision:assets --><link rel="stylesheet" href="../assets/trace.css">
+<script defer src="../assets/trace.js"></script><!-- /decision:assets -->
 </head>
 <body>
 <script src="../assets/courses.js" data-course="banking-treasury"></script>
@@ -12,7 +14,8 @@
 <main>
 <article>
 <p class="meta">Unit 7 · Settlement under pressure / Lesson 31 of 62</p>
-<h1>How can a balanced day run short at 10:00?</h1>
+<h1>How can a balanced day run short at 10:00?</h1><!-- decision:map --><ol class="unit-map" aria-label="In this unit"><li><b>1</b> A morning debit</li><li><b>2</b> An afternoon receipt</li><li><b>3</b> A weekend redemption</li></ol><!-- /decision:map -->
+
 <p class="intro">The bank starts with SAR 3 million. It expects 12 million in and 12 million out. The first supplier needs 8 million before any receipts arrive.</p>
 <div class="reading">
 <table><thead><tr><th>Time</th><th>Flow (SAR m)</th><th>Running balance</th></tr></thead><tbody>
@@ -37,6 +40,30 @@
 <h2>Try it yourself</h2>
 <p>The noon credit arrives after 14:00 and neither payment can move. How much extra liquidity is needed?</p>
 <details><summary>Check your answer</summary><p>Payments total 12 before any receipts. Opening cash covers 3. The gap is 9, which is 4 above the original plan.</p></details>
+<!-- decision:case --><section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Predict the result</h2>
+<p>Open with three. Pay eight before receiving eight. Find the minimum extra opening cash.</p>
+<pre tabindex="0" aria-label="Python example"><code class="language-python">balance = low = 3
+for flow in [-8, 8]:
+    balance += flow
+    low = min(low, balance)
+print(max(0, -low))</code></pre>
+<details class="clues"><summary>Help reading <code>max(0, -low)</code></summary>
+<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
+<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>max selects the largest and min the smallest. A key function supplies the value used for comparing entries.</p><p>An operator before the equals sign updates the existing value. For example, x += 1 increases x by one.</p></details>
+<form data-reason="0" data-kind="number" hidden>
+<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What does this calculation tell you?</legend>
+<label><input type="radio" name="reason" value="0"><span>The lowest intraday balance determines the gap.</span></label>
+<label><input type="radio" name="reason" value="1"><span>An unchanged closing balance rules out a shortage.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<details class="walkthrough"><summary>Check the reasoning</summary>
+<p>The code prints <samp>5</samp>. The path is three, minus five, three. Reverse the two flows and no additional cash is needed.</p>
+<p><strong>The lowest intraday balance determines the gap.</strong></p></details>
+</section><!-- /decision:case -->
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://www.bankofcanada.ca/2022/12/staff-working-paper-2022-53/">Bank of Canada · Payment sequencing and liquidity</a></li>
 <li><a href="https://www.bankofcanada.ca/2026/09/staff-working-paper-2026-32/">Bank of Canada · Quantum reordering applied to TARGET2</a></li>

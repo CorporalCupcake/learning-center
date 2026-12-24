@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="reader.css">
   <script src="../assets/catalog.js"></script>
   <script defer src="reading.js"></script>
+<!-- decision:assets --><link rel="stylesheet" href="../assets/trace.css">
+<script defer src="../assets/trace.js"></script><!-- /decision:assets -->
 </head>
 <body>
 <script src="../assets/courses.js" data-course="ai-machine-learning"></script>
@@ -22,7 +24,8 @@
   <main id="main" class="shell reader">
     <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 153 of 203</p><h1>Why did Oak appear twice?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#which-number-identifies-a-repeat">Which number identifies a repeat?</a></li><li><a href="#which-size-belonged-in-the-morning-report">Which size belonged in the morning report?</a></li><li><a href="#why-are-agents-still-waiting">Why are agents still waiting?</a></li><li><a href="#how-do-we-try-a-new-version">How do we try a new version?</a></li></ul></nav></aside>
-    <article class="prose reference">
+    <article class="prose reference"><!-- decision:map --><ol class="unit-map" aria-label="In this unit"><li><b>1</b> Record the inputs</li><li><b>2</b> Time the pipeline</li><li><b>3</b> Reproduce the outcome</li></ol><!-- /decision:map -->
+
       <p>The server saved Oak’s listing but the receipt went missing. The agency resent it. Now Oak appears twice.</p>
 <h2 id="which-number-identifies-a-repeat">Which number identifies a repeat?</h2>
 <p>The first message says “Oak, revision 7”. The second says exactly the same thing. Keep one copy. Tomorrow’s correction says “Oak, revision 8”. Keep that too. This is why we need both numbers. Allow only one row per <code>(listing ID, revision)</code>. A database uniqueness constraint enforces this even with simultaneous writes. Repeating a delivery now leaves the same result. That’s <strong>idempotence</strong>. Corrections get new revisions. Old retries must leave newer ones current.</p>
@@ -36,7 +39,28 @@
 <p>If typical area falls from 1,500 to 140 overnight, check for a switch to square metres. That shift in input distribution is <strong>drift</strong>. Check units before retraining.</p>
 
 
-      <button class="done-btn" type="button" hidden></button>
+      <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Predict the result</h2>
+<p>The feed repeats a sale identifier once. Count unique sales.</p>
+<pre tabindex="0" aria-label="Python example"><code class="language-python">events = ["A","B","A"]
+print(len(set(events)))</code></pre>
+<details class="clues"><summary>Help reading <code>len(set(events))</code></summary>
+<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
+<p>A set keeps each distinct value once. The difference of two sets keeps what appears only in the first.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>len counts the entries in a collection.</p></details>
+<form data-reason="1" data-kind="number" hidden>
+<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What does this calculation tell you?</legend>
+<label><input type="radio" name="reason" value="0"><span>Every arrival is a new sale.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Repeated delivery can represent one event.</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<details class="walkthrough"><summary>Check the reasoning</summary>
+<p>The code prints <samp>2</samp>. Two identifiers survive. Distinguish duplicate delivery from a genuine correction with a new version.</p>
+<p><strong>Repeated delivery can represent one event.</strong></p></details>
+</section><!-- /decision:case -->
+<button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="allocation.html"><span class="k">Previous</span><span class="t">Why would you skip the most valuable call?</span></a><a class="pn next" rel="next" href="practice/p1-warehouses-lakes-and-lakehouses.html"><span class="k">Next</span><span class="t">Which records need to arrive immediately?</span></a></nav>
     </article></main>
 </body>

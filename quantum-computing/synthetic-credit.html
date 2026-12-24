@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can realistic-looking credit scenarios hide a capital shortfall? · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="sketches.css">
+<link rel="stylesheet" href="../assets/trace.css">
+<script defer src="../assets/trace.js"></script>
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 12 · Quantum communication and banking evidence / Lesson 83 of 85</p>
+<h1>Can realistic-looking credit scenarios hide a capital shortfall?</h1>
+<p class="intro">A bank lends to two shops on the same street. In ten of a hundred simulated years the first shop defaults. The same is true of the second. Is the bank ever going to lose both loans together?</p>
+<div class="reading">
+<h2>Make two sheets with 100 rows each</h2>
+<p>Label the columns Shop A and Shop B. Each row represents one possible year. Each default costs one million after recoveries. In the first sheet, mark the same ten rows for both shops. In the second, mark ten rows for each shop but overlap only one of them. That one overlapping row is what you would expect on average with independent 10% chances.</p>
+<figure class="sketch"><ol class="route"><li><strong>First sheet</strong>90 years lose zero. Ten lose two million.</li><li><strong>Second sheet</strong>81 years lose zero. Eighteen lose one. One loses two.</li><li><strong>Average loss</strong>Both sheets lose 20 million across 100 rows.</li></ol><figcaption>Each shop looks identical on its own. A loss exceeds one million in ten rows on the first sheet and only one row on the second.</figcaption></figure>
+<h2>How much sits above the average loss?</h2>
+<p>Order each sheet from the smallest loss to the largest. At the 95th row the first sheet loses two million and the second one million. The average loss is 0.2 million on either sheet.</p>
+<p>Suppose an internal model sets a cushion equal to that 95th-row loss minus the average. It asks for 1.8 million in the first case and 0.8 million in the second. This illustrates an <strong>economic capital</strong> calculation for unexpected losses. The horizon, confidence level and rule are chosen for this exercise. A bank’s regulatory capital calculation has its own requirements.</p>
+<h2>Where could a quantum model enter?</h2>
+<p>A computer that learns a distribution can draw artificial rows resembling past observations. This is <strong>synthetic data</strong>. A shared flood risk could explain why two shops fail together. Test whether the generator preserves the dependence, especially under stress.</p>
+<p>One approach models individual outcomes and their dependence separately. The part connecting their ranks is called a <strong>copula</strong>. In a simple continuous example, convert each asset return into its percentile among that asset’s own returns. Then inspect how often low percentiles occur together. For discrete defaults, the joint counts above are the more direct check.</p>
+<p>A Fidelity and IonQ research collaboration tested quantum generative models on joint market data using trapped-ion devices. A circuit can produce samples whose bit patterns encode joint outcomes. The experiment does not establish that an entire loan portfolio can be modelled more accurately or economically.</p>
+<h2>What should the credit team test?</h2>
+<p>Keep later real periods separate. Compare default rates, joint losses, tail estimates, calibration and computing cost against a simple shared-factor model and stronger conventional generators. Measure uncertainty over new samples and training runs. A million generated rows can reduce sampling noise around a mistaken model.</p>
+</div>
+<section class="trace" aria-labelledby="trace-title">
+<h2 id="trace-title">Predict the result</h2>
+<p>Use millions. Each list repeats losses in ascending order. Python starts counting positions at zero.</p>
+<pre tabindex="0" aria-label="Python example"><code class="language-python">together = [0]*90 + [2]*10
+apart = [0]*81 + [1]*18 + [2]
+def cushion(losses):
+    ordered = sorted(losses)
+    return ordered[94] - sum(losses)/100
+
+print(cushion(together) - cushion(apart))</code></pre>
+<form data-reason="0" data-kind="number" hidden>
+<label>What does it print? <input name="guess" type="text" autocomplete="off" required></label>
+<fieldset><legend>Why use index 94?</legend>
+<label><input type="radio" name="reason" value="0"><span>It selects the 95th ordered loss in these 100 rows</span></label>
+<label><input type="radio" name="reason" value="1"><span>It averages the worst five years</span></label>
+<label><input type="radio" name="reason" value="2"><span>It drops all zero losses</span></label>
+</fieldset>
+<button type="submit">Check both answers</button>
+<span class="feedback" role="status"></span>
+</form>
+<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
+<p>Python prints <samp>1.0</samp>. The means cancel and the boundary values differ by one million. For a different sample size derive the rank again.</p></details>
+</section>
+<h2>Try it yourself</h2>
+<p>How would you challenge a claim that the second sheet is accurate because its average loss is right?</p>
+<details><summary>Check your answer</summary><p>Ask for simultaneous defaults. Both models predict the same average, yet only one year in the second sheet exceeds one million compared with ten in the first. Compare the joint rate with independent evidence about shared shocks.</p></details>
+
+<details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
+<li><a href="https://arxiv.org/abs/2109.06315">Zhu and colleagues · Generative quantum learning of joint probability distributions</a></li>
+<li><a href="https://www.bis.org/bcbs/events/b2eacla.pdf">BIS workshop · Economic capital and unexpected losses</a></li>
+</ul></details>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="quantum-money.html">← Lesson 82</a>
+<a rel="next" href="fraud-and-retention.html">Lesson 84 →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

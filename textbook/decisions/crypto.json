@@ -1,0 +1,332 @@
+{
+  "money-and-ledgers.html": {
+    "scene": "Try the same payment with smaller amounts. You have ten riyals and the courier has two. You pay the courier three at the same bank. How much does the bank now owe the two of you in total?",
+    "code": "you, courier = 10, 2\nyou -= 3\ncourier += 3\nprint(you + courier)",
+    "result": "12",
+    "interpretation": "The bank reduces what it owes you and increases what it owes the courier by the same amount.",
+    "misconception": "The bank charges both customers for the payment.",
+    "reason": "The first update changes your balance from ten to seven. The second takes the courier from two to five. Adding them gives the same twelve as before. Skip the second update and three riyals disappear from the total.",
+    "question": "Why do the two updates use opposite signs?"
+  },
+  "shared-ledgers.html": {
+    "scene": "Two screens show different stages of one payment. Can the clerk mark it paid?",
+    "code": "sent = True\ncredited = False\nprint(sent and credited)",
+    "result": "False",
+    "interpretation": "The receiver’s credit is still unconfirmed.",
+    "misconception": "The screens describe two payments.",
+    "reason": "The sender finished its step. Ask the receiving bank about the same reference before advancing the status."
+  },
+  "what-is-crypto.html": {
+    "scene": "A customer moves six of ten units to another address she also controls. Count her units across both addresses.",
+    "code": "first, second = 10, 0\nfirst -= 6\nsecond += 6\nprint(first + second)",
+    "result": "10",
+    "interpretation": "Ownership can stay the same when the address changes.",
+    "misconception": "Every outgoing entry is a purchase.",
+    "reason": "Four remain at the first address and six arrive at the second. A fee would reduce the sum."
+  },
+  "signing-a-payment.html": {
+    "scene": "A signed instruction passes its permission check. Can the ledger accept a payment of six from a balance of four?",
+    "code": "permitted = True\nbalance = 4\nprint(permitted and balance >= 6)",
+    "result": "False",
+    "interpretation": "Permission and available funds answer separate questions.",
+    "misconception": "Permission guarantees sufficient funds.",
+    "reason": "The second test fails. Increasing the balance to six would satisfy both checks in this simplified rule."
+  },
+  "wallets-and-custody.html": {
+    "scene": "Two of three authorised signers must agree. One is away and one declines. Can the transfer proceed?",
+    "code": "approvals = [True, False, False]\nprint(sum(approvals) >= 2)",
+    "result": "False",
+    "interpretation": "One more approval is needed.",
+    "misconception": "Three registered signers are sufficient.",
+    "reason": "Each True counts once. Availability of the record and permission to spend are different things."
+  },
+  "nodes-and-validation.html": {
+    "scene": "Two bills arrive for six and seven. Only ten units are available. How much remains if the six arrives first?",
+    "code": "cash = 10\nfor bill in [6, 7]:\n    if bill <= cash:\n        cash -= bill\nprint(cash)",
+    "result": "4",
+    "interpretation": "Order matters when the bills cannot both clear.",
+    "misconception": "Both fit because each is below ten.",
+    "reason": "Ten falls to four. The seven fails. Reverse the order and three remain."
+  },
+  "blocks-and-hashes.html": {
+    "scene": "A new reader checks three pages. Each later page should name its immediate predecessor. Do these references line up?",
+    "code": "pages = [\"A\",\"B\",\"C\"]\nparents = [\"A\",\"A\"]\nprint(pages[:-1] == parents)",
+    "result": "False",
+    "interpretation": "At least one link needs investigation.",
+    "misconception": "The last page must be authentic.",
+    "reason": "Dropping the final label gives A,B. The last reference points to A instead of B. Even a consistent chain still needs validation."
+  },
+  "bitcoin-and-ethereum.html": {
+    "scene": "A wallet spends two receipts worth 12 and 8 thousandths of a bitcoin. Pay 13 and allow one for fees. How many thousandths come back?",
+    "code": "inputs = [12, 8]\npayment, fee = 13, 1\nprint(sum(inputs) - payment - fee)",
+    "result": "6",
+    "interpretation": "The sender needs a separate change output.",
+    "misconception": "The original receipts shrink in place.",
+    "reason": "Twenty goes in. Thirteen to the courier and one in fees leave six in a new output."
+  },
+  "bitcoin-mining.html": {
+    "scene": "Two valid competing histories have these incremental work scores. Does the longer list carry more work?",
+    "code": "east = [3, 3, 3]\nwest = [5, 5]\nprint(sum(east) > sum(west))",
+    "result": "False",
+    "interpretation": "The shorter valid branch can have more cumulative work.",
+    "misconception": "Three blocks always beat two.",
+    "reason": "East totals nine and west ten. The scores are illustrative. A block still has to satisfy the rules before it can count."
+  },
+  "ethereum-consensus.html": {
+    "scene": "For a toy vote, require at least two thirds of 90 units of stake. Two out of three voters support it. Is that enough here?",
+    "code": "support = 20 + 30\nprint(3 * support >= 2 * 90)",
+    "result": "False",
+    "interpretation": "Voting weight falls short.",
+    "misconception": "Two voters automatically carry two thirds.",
+    "reason": "Fifty falls short of the required sixty. Multiplying both sides by three avoids rounding."
+  },
+  "validation-and-finality.html": {
+    "scene": "A transfer appears in block 100 and the chain tip is 102. Count confirmations including the first block.",
+    "code": "included, tip = 100, 102\nprint(tip - included + 1)",
+    "result": "3",
+    "interpretation": "The inclusion block counts once.",
+    "misconception": "Only later blocks count in this convention.",
+    "reason": "List 100, 101 and 102. A confirmation count alone cannot tell you whether a bank will release funds."
+  },
+  "ethereum-accounts.html": {
+    "scene": "An account starts with 20 small units. It pays 12 plus a separate fee of 1. What balance remains?",
+    "code": "balance = 20\nbalance -= 12 + 1\nprint(balance)",
+    "result": "7",
+    "interpretation": "The account balance is updated directly.",
+    "misconception": "The balance is a newly created change receipt.",
+    "reason": "Subtract the payment and charge together. A second instruction has to use the updated seven."
+  },
+  "gas-and-receipts.html": {
+    "scene": "A call fails after using 30 units of work at two fee units each. What fee was used?",
+    "code": "work, price = 30, 2\ntransfer = 0\nprint(work * price)",
+    "result": "60",
+    "interpretation": "Execution consumed resources even though no value moved.",
+    "misconception": "A failed transfer always costs zero.",
+    "reason": "Multiply work by its price. The zero belongs to the transfer amount. Unused work is outside this calculation."
+  },
+  "contracts-and-tokens.html": {
+    "scene": "The owner has ten tokens but authorised a service to use only four. How many can the service take at most?",
+    "code": "balance, allowance = 10, 4\nprint(min(balance, allowance))",
+    "result": "4",
+    "interpretation": "The smaller limit binds.",
+    "misconception": "A service always controls the entire balance.",
+    "reason": "Both limits must hold. If the balance fell to three, three would bind instead."
+  },
+  "rollups.html": {
+    "scene": "A batch costs 900 fee units plus 2 per transfer. Find the average across 100 transfers.",
+    "code": "n = 100\nprint((900 + 2*n) / n)",
+    "result": "11.0",
+    "interpretation": "More transfers spread the fixed charge.",
+    "misconception": "A lower unit price guarantees faster withdrawal.",
+    "reason": "The batch costs 1,100. Doubling volume halves only the fixed share per transfer."
+  },
+  "bridges.html": {
+    "scene": "Two tokens display the same symbol. Does the receiving desk accept this network and contract pair?",
+    "code": "accepted = (\"A\", \"17\")\nincoming = (\"B\", \"17\")\nprint(incoming == accepted)",
+    "result": "False",
+    "interpretation": "Network identity is part of the comparison.",
+    "misconception": "Matching the second field is enough.",
+    "reason": "The first fields differ. Confirm support for the precise asset before counting it towards payout."
+  },
+  "exchanges.html": {
+    "scene": "Sell 100 coins. The first buyer takes 30 at 100 cents. Another takes the rest at 98. Find proceeds in cents.",
+    "code": "first = 30\nprint(first*100 + (100-first)*98)",
+    "result": "9860",
+    "interpretation": "The top price applies only to available size.",
+    "misconception": "All 100 coins earn the top price.",
+    "reason": "The orders pay 3,000 and 6,860 cents. The average is 98.6 cents before fees."
+  },
+  "liquidity-pools.html": {
+    "scene": "A pool starts with ten of each coin. Add two blue. How many gold leave if the product stays fixed and fees are zero?",
+    "code": "blue = gold = 10\nnew_gold = blue*gold/(blue+2)\nprint(round(gold - new_gold, 2))",
+    "result": "1.67",
+    "interpretation": "The pool delivers less than two gold.",
+    "misconception": "The starting one-for-one ratio holds for every size.",
+    "reason": "The pool must keep 100/12 gold. Subtract that from ten to find the output. Larger trades change the ratio more."
+  },
+  "defi-lending.html": {
+    "scene": "A borrower owes 80 against collateral now worth 100. The toy pool flags debt above 75% of collateral. Does it trigger?",
+    "code": "debt, collateral = 80, 100\nprint(debt > 0.75 * collateral)",
+    "result": "True",
+    "interpretation": "The collateral value alone can trigger a warning.",
+    "misconception": "A warning requires the debt to grow.",
+    "reason": "The limit has dropped to 75 while the debt stayed at 80. A warning alone doesn’t tell you the eventual recovery."
+  },
+  "stablecoin-lifecycle.html": {
+    "scene": "An issuer has 100 tokens outstanding. It mints 20 and burns 8. A holder sends 5 to a friend. How many remain outstanding?",
+    "code": "supply = 100\nsupply += 20\nsupply -= 8\nprint(supply)",
+    "result": "112",
+    "interpretation": "An ordinary transfer changes the holder.",
+    "misconception": "An ordinary transfer creates five more tokens.",
+    "reason": "Minting and burning change the total. The friend’s five leave somebody else’s balance."
+  },
+  "stablecoin-designs.html": {
+    "scene": "A reserve contains 80 cash and assets worth 25 yesterday. Those assets lose 40%. What can be realised now, assuming immediate sale?",
+    "code": "cash, assets = 80, 25\nprint(cash + assets*(1-0.40))",
+    "result": "95.0",
+    "interpretation": "A cushion of five can disappear.",
+    "misconception": "The original asset amount is guaranteed.",
+    "reason": "The assets lose ten. The pool falls from 105 to 95 against 100 claims."
+  },
+  "depegs-and-market-liquidity.html": {
+    "scene": "Buy 100 tokens for 98 cents each. Assume redemption at 100 cents and total costs of 250 cents. Find the net gain in cents.",
+    "code": "tokens = 100\nprint(tokens*(100-98) - 250)",
+    "result": "-50",
+    "interpretation": "The apparent discount can become a loss.",
+    "misconception": "A below-par quote guarantees profit.",
+    "reason": "The gap earns 200 cents before costs. Delays or a rejected redemption could worsen it."
+  },
+  "stablecoins-deposits-and-cbdc.html": {
+    "scene": "The dashboard combines 70 in bank money and 30 issuer tokens. How much is a direct claim on this bank under those labels?",
+    "code": "claims = {\"bank\": 70, \"issuer\": 30}\nprint(claims[\"bank\"])",
+    "result": "70",
+    "interpretation": "The dashboard total spans different debtors.",
+    "misconception": "One screen implies one debtor.",
+    "reason": "Look up the named obligor. Moving all 100 to a single screen changes no contract."
+  },
+  "claims.html": {
+    "scene": "Of 101 million in assets, 8 million are temporarily unavailable. How much is accessible now?",
+    "code": "assets, blocked = 101, 8\nprint(assets - blocked)",
+    "result": "93",
+    "interpretation": "Access today differs from ultimate recovery.",
+    "misconception": "The blocked balance is necessarily worthless.",
+    "reason": "Ninety-three is accessible. A delay can obstruct payment even if the dispute later resolves in full."
+  },
+  "supply.html": {
+    "scene": "There are 100 originals including eight locked to support eight copies. Count claims once.",
+    "code": "native, locked, copies = 100, 8, 8\nprint(native - locked + copies)",
+    "result": "100",
+    "interpretation": "Each copy replaces a locked spendable unit in this model.",
+    "misconception": "Every displayed balance is an additional claim.",
+    "reason": "Ninety-two originals circulate beside eight copies. Confirm matching locks and copies before making this adjustment."
+  },
+  "reserves-and-redemptions.html": {
+    "scene": "The issuer needs 35 by noon. It has 25 now and receives 15 at four. How big is the noon gap?",
+    "code": "due, now, later = 35, 25, 15\nprint(max(0, due-now))",
+    "result": "10",
+    "interpretation": "A later inflow misses the cutoff.",
+    "misconception": "A positive closing balance settles every earlier request.",
+    "reason": "The issuer is ten short at noon. The four o’clock receipt helps only if the deadline moves or another source bridges the gap."
+  },
+  "reserve-ladder.html": {
+    "scene": "The cashier has 20. Three claims of 8 arrive in sequence. Count complete claims paid in order without splitting one.",
+    "code": "cash = 20\npaid = 0\nfor claim in [8,8,8]:\n    if claim > cash:\n        break\n    cash -= claim\n    paid += 1\nprint(paid)",
+    "result": "2",
+    "interpretation": "It stops the queue at the first claim that cannot be paid in full.",
+    "misconception": "It skips this claimant and tries every later claim.",
+    "reason": "Eight twice leaves four. The break ends the loop at the first unmet claim. A different priority rule changes who waits.",
+    "question": "What does break do when a claim is too large?"
+  },
+  "exit-price.html": {
+    "scene": "A quote covers 200 of 1,000 tokens at 99 cents. No other buyer is confirmed. How many cents are executable now?",
+    "code": "size, bid_size = 1000, 200\nprint(min(size, bid_size)*99)",
+    "result": "19800",
+    "interpretation": "Depth limits executable proceeds.",
+    "misconception": "The quote values a committed sale of all 1,000.",
+    "reason": "Only 200 can sell at the quoted bid. The value of the rest is still unknown."
+  },
+  "cross-border-payment.html": {
+    "scene": "A token leg takes two minutes. Checks take eight and the payout queue another fifty. Count end-to-end minutes for sequential steps.",
+    "code": "times = [8, 2, 50]\nprint(sum(times))",
+    "result": "60",
+    "interpretation": "The payout queue dominates.",
+    "misconception": "The token leg determines the whole journey.",
+    "reason": "Removing the two-minute step still leaves 58 minutes. Time the supplier’s usable credit."
+  },
+  "liquidity-and-fx.html": {
+    "scene": "Twelve suppliers need 100 each. Available cash is 950 and no cash can arrive until Monday. How many full payments fit?",
+    "code": "cash = 950\nprint(min(12, cash // 100))",
+    "result": "9",
+    "interpretation": "Fifty remains unusable for another full payment.",
+    "misconception": "Rounding to ten payments is safe.",
+    "reason": "Floor division discards the incomplete payment. Three suppliers still need another funding arrangement."
+  },
+  "fx-settlement.html": {
+    "scene": "A dealer promises 367 dirhams for 100 dollars. Conversion yields 365 and costs one dirham. Find the shortfall.",
+    "code": "promised, converted, cost = 367, 365, 1\nprint(promised - (converted-cost))",
+    "result": "3",
+    "interpretation": "The actual conversion and costs matter.",
+    "misconception": "The displayed rate pays every charge.",
+    "reason": "Only 364 is available. Someone must fund the remaining three under the agreement."
+  },
+  "compliance-and-privacy.html": {
+    "scene": "An invoice and payout message have different names. Can a matching payment amount close a required name review?",
+    "code": "amount_ok = True\nname_resolved = False\nprint(amount_ok and name_resolved)",
+    "result": "False",
+    "interpretation": "One required check is incomplete.",
+    "misconception": "Equal amounts identify the same company.",
+    "reason": "The toy gate needs both conditions. A spelling difference alone doesn’t decide whether the firms are the same."
+  },
+  "reconciliation.html": {
+    "scene": "The partner received the token. The supplier has no confirmed credit. Can the tracker say complete?",
+    "code": "events = [\"sent\", \"received\"]\nprint(\"credited\" in events)",
+    "result": "False",
+    "interpretation": "Payout evidence is still missing.",
+    "misconception": "Receipt at the partner proves supplier credit.",
+    "reason": "The list stops at the partner. Reconcile the payout reference before making another transfer."
+  },
+  "saudi-and-gcc-context.html": {
+    "scene": "A domestic route takes seconds but doesn’t reach the destination. Count routes that meet both destination and weekend requirements.",
+    "code": "routes = [(False, True), (True, False), (True, True)]\nprint(sum(reaches and open_now for reaches, open_now in routes))",
+    "result": "1",
+    "interpretation": "Only the third route qualifies.",
+    "misconception": "The quickest domestic leg settles the whole corridor.",
+    "reason": "Read each pair left to right. The first misses the destination and the second misses the window."
+  },
+  "regulatory-scope.html": {
+    "scene": "An internal checklist requests custody and conversion evidence. Only custody is documented. How many requested items remain?",
+    "code": "needed = {\"custody\", \"conversion\"}\nshown = {\"custody\"}\nprint(len(needed - shown))",
+    "result": "1",
+    "interpretation": "The team still needs conversion evidence.",
+    "misconception": "The file proves that conversion is forbidden.",
+    "reason": "Set subtraction identifies a missing document. A qualified review must establish the actual permissions."
+  },
+  "bank-business-models.html": {
+    "scene": "One problem is a missing status update. Another is a late payout. Which does a message alone address?",
+    "code": "status_visible = True\npaid = False\nprint(status_visible and paid)",
+    "result": "False",
+    "interpretation": "Better visibility can leave the payment late.",
+    "misconception": "A new status screen delivers the funds.",
+    "reason": "The message changes the first flag. Measure enquiries and actual payout time separately."
+  },
+  "prudential.html": {
+    "scene": "The bank credited 100 before receiving 70 from a converter. What amount is still outstanding?",
+    "code": "credited, received = 100, 70\nprint(credited-received)",
+    "result": "30",
+    "interpretation": "Exposure can arise without holding tokens.",
+    "misconception": "The shortfall is already a final loss.",
+    "reason": "Thirty remains due. Later collection could reduce the loss to zero."
+  },
+  "service-economics.html": {
+    "scene": "A route saves 15 per payment before a monthly fixed cost of 600. How many payments break even?",
+    "code": "from math import ceil\nprint(ceil(600 / (125-110)))",
+    "result": "40",
+    "interpretation": "Only payments with positive marginal savings recover the fixed cost here.",
+    "misconception": "The full old fee is saved on every payment.",
+    "reason": "Forty payments save 600. At 39 the project is still 15 short. Check that the saving stays positive before dividing."
+  },
+  "pilot-controls.html": {
+    "scene": "One hundred is needed for the next payment. The partner has 150 but has promised 60 already. Can it accept another?",
+    "code": "cash, reserved = 150, 60\nprint(cash-reserved >= 100)",
+    "result": "False",
+    "interpretation": "Outstanding commitments consume capacity.",
+    "misconception": "Gross cash is all available.",
+    "reason": "Ninety is free. A new promise would exceed available cash by ten."
+  },
+  "incident.html": {
+    "scene": "Two notifications carry one payment reference. How many distinct payments do they name?",
+    "code": "alerts = [\"PAY-024\", \"PAY-024\"]\nprint(len(set(alerts)))",
+    "result": "1",
+    "interpretation": "One investigation can reconcile both alerts.",
+    "misconception": "Two alerts require two payouts.",
+    "reason": "The set removes repeated references. It cannot prove whether the underlying payment settled. Check the authoritative record."
+  },
+  "capstone.html": {
+    "scene": "Three test payments met their time targets. One has no beneficiary receipt. Count fully evidenced successes.",
+    "code": "cases = [(True,True), (True,False), (True,True)]\nprint(sum(on_time and receipt for on_time, receipt in cases))",
+    "result": "2",
+    "interpretation": "One case remains unverified.",
+    "misconception": "All three can be counted unconditionally.",
+    "reason": "Two satisfy both tests. Present the third as unresolved and find the missing evidence before widening the pilot."
+  }
+}

@@ -3,7 +3,7 @@
 [Open the Learning Center](https://corporalcupcake.github.io/learning-center/).
 
 - [AI & Machine Learning](ai-machine-learning/) has 203 lessons in one sequence. Unit 1 teaches data science and statistics by hand. Unit 3 introduces Python and SQL. Unit 8 follows one time series from a handwritten forecast to a walk-forward evaluation and a staffing decision.
-- [Quantum Computing](quantum-computing/) starts with a detector click and builds toward circuit design, analog and digital control on neutral atoms, quantum machine learning and financial simulation in 79 lessons with 19 labs, 79 Python exercises and a [small offline simulator](quantum-computing/quantum_lab.py).
+- [Quantum Computing](quantum-computing/) starts with two lamps and builds toward circuit design, analog and digital control on neutral atoms, quantum machine learning, financial simulation and quantum communication in banking in 85 lessons with 19 labs, 85 Python exercises and a [small offline simulator](quantum-computing/quantum_lab.py).
 - [Blockchain, Cryptocurrency & Stablecoins](blockchain-crypto-stablecoins/) follows a payment through bank records, Bitcoin, Ethereum, markets, token issuance and redemption in 41 lessons with nine labs.
 - [Project Management](project-management/) takes a bank payment tracker from a funding request through planning, delivery, launch and handover in 36 lessons with three labs.
 - [Public Health & Epidemiology](public-health-epidemiology/) has 113 lectures and one diagnostic across nine blocks. Study population health, applied biostatistics, evidence and research design.
@@ -20,11 +20,18 @@ npm ci --prefix textbook
 node textbook/build_ai_machine_learning.mjs
 python3 public-health-epidemiology/build.py
 python3 textbook/check_courses.py
+python3 textbook/check_decisions.py
 node textbook/check_quantum_modes.mjs
 python3 textbook/check_quantum_examples.py
 ```
 
 GitHub Pages publishes the root of `main`. Commit both the source material and its generated pages. Edit the courses using `assets/reading-course.css` as HTML outside the generated regions described below.
+
+## Maintaining the prediction exercises
+
+The AI build also runs [the exercise builder](textbook/build_decisions.mjs). Edit the [cases and unit challenges](textbook/decisions/) for AI, Banking, Project Management and Blockchain there. The builder reads the course outlines, matches each case by filename and replaces the marked `decision:` regions. Each unit opens with three steps and ends with a problem you can solve before opening its answer.
+
+The first 25 AI exercises use arithmetic by hand. The other 317 examples use Python 3 and the standard library. The [shared answer checker](assets/trace.js) compares the prediction and explanation locally. It never runs learner input. The two Python checks above execute the repository’s example code and compare its output with the published answers.
 
 ## Maintaining the AI course
 
