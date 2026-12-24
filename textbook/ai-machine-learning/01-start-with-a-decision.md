@@ -25,20 +25,16 @@ Check the homes are comparable. Use the median as a **baseline**, the simple est
 
 Replay the morning with the original listing. Using a later correction would give the model information unavailable at nine. That’s **leakage**.
 
-Keep the eventual $395,000 sale separately as the **target** to predict. A withdrawn home’s sale price remains unknown.
+If you want to predict what Oak will sell for, save the eventual sale price separately. If you want to find a listing mistake, save the reviewer’s verdict instead. The answer you want to predict is the **target**. A withdrawn home can have a verified listing mistake and no known sale price.
 
-## How much code does the rule need?
+## What exactly do we have evidence for?
 
-Read the first two lines as “take the asking price and estimate, subtract them, then ignore the sign”. The lines starting with `assert` check two results we already worked out. You can follow the calculation now and learn the Python syntax in the next few lessons.
+Six nearby sales tell us how Oak and Pine compare with a few neighbours. They tell us nothing yet about how often a large gap signals a mistake. For that, keep the gap measured at nine and the result of an independent check for each listing.
 
-```python
-def review_gap(asking, estimate):
-    return abs(asking - estimate)
+Suppose you call only Oak. If you find a mistake, can you report that half the listings were wrong? You know one was wrong. Pine remains unchecked, so the true count could be one or two. Mark that unanswered question explicitly. It will matter every time we calculate a rate.
 
-oak = review_gap(410000, 350000)
-pine = review_gap(470000, 450000)
-assert oak > pine
-assert review_gap(290000, 350000) == oak
-```
+## Where do data science and statistics fit?
 
-The second check tests both directions. For overpriced homes only, replace the return value with `max(asking - estimate, 0)`. The first check still passes. The second fails.
+You began with a decision, worked out what to measure and chose a comparison. You also found a hole in the evidence. Fill that hole by checking some smaller gaps too. Then see whether the rule still helps on new listings.
+
+That whole process is **data science**. **Statistics** gives you ways to describe what you saw and judge how much it tells you about listings you haven’t checked. We’ll start by making sure we haven’t accidentally counted the same sale twice.

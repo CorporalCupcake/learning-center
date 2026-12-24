@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What disappears when you shuffle the dates? · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="index.html#unit-8">Unit 8 · Time series, signals, images and networks</a><p>Lesson 121 of 203</p><h1>What disappears when you shuffle the dates?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#is-business-growing-or-is-it-just-saturday">Is business growing or is it just Saturday?</a></li><li><a href="#why-would-yesterday-be-a-worse-clue-than-last-week">Why would yesterday be a worse clue than last week?</a></li><li><a href="#which-change-should-we-try-to-predict">Which change should we try to predict?</a></li><li><a href="#what-if-the-office-never-sent-fridays-file">What if the office never sent Friday’s file?</a></li><li><a href="#make-a-forecast-before-looking-ahead">Make a forecast before looking ahead</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>Oak has a viewing office. You need to decide how many appointments to offer this Saturday. Someone hands you four counts of past Saturday visits, all from different weeks.</p>
+<table>
+<thead>
+<tr>
+<th>Record</th>
+<th align="right">First Saturday</th>
+<th align="right">Second</th>
+<th align="right">Third</th>
+<th align="right">Fourth</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td align="right">18</td>
+<td align="right">20</td>
+<td align="right">22</td>
+<td align="right">24</td>
+</tr>
+<tr>
+<td>B</td>
+<td align="right">24</td>
+<td align="right">18</td>
+<td align="right">22</td>
+<td align="right">20</td>
+</tr>
+</tbody></table>
+<p>Both rows average 21. They even contain the same four numbers. Would you make the same guess for next Saturday?</p>
+<p>In A you could try adding two to 24, giving 26. In B you’d have a hard time defending that rule. Sorting B from smallest to largest would manufacture a pattern that never happened.</p>
+<p>A <strong>time series</strong> pairs each observation with a time. The order and the spacing between observations carry information. Oak’s records follow A.</p>
+<h2 id="is-business-growing-or-is-it-just-saturday">Is business growing or is it just Saturday?</h2>
+<p>Now open the daily log. Each cell counts completed visits during a whole day.</p>
+<table>
+<thead>
+<tr>
+<th>Week</th>
+<th align="right">Sun</th>
+<th align="right">Mon</th>
+<th align="right">Tue</th>
+<th align="right">Wed</th>
+<th align="right">Thu</th>
+<th align="right">Fri</th>
+<th align="right">Sat</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td align="right">7</td>
+<td align="right">8</td>
+<td align="right">7</td>
+<td align="right">9</td>
+<td align="right">10</td>
+<td align="right">6</td>
+<td align="right">18</td>
+</tr>
+<tr>
+<td>2</td>
+<td align="right">9</td>
+<td align="right">10</td>
+<td align="right">9</td>
+<td align="right">11</td>
+<td align="right">12</td>
+<td align="right">8</td>
+<td align="right">20</td>
+</tr>
+<tr>
+<td>3</td>
+<td align="right">11</td>
+<td align="right">12</td>
+<td align="right">11</td>
+<td align="right">13</td>
+<td align="right">14</td>
+<td align="right">10</td>
+<td align="right">22</td>
+</tr>
+<tr>
+<td>4</td>
+<td align="right">13</td>
+<td align="right">14</td>
+<td align="right">13</td>
+<td align="right">15</td>
+<td align="right">16</td>
+<td align="right">12</td>
+<td align="right">24</td>
+</tr>
+</tbody></table>
+<p>Friday to Saturday in week four gives a rise of twelve. Did the office suddenly become twice as popular? Check the earlier Fridays. The same twelve-visit jump happened every week.</p>
+<p>The repeating pattern tied to the calendar is <strong>seasonality</strong>. The slower movement underneath it is the <strong>trend</strong>. Compare Saturday with the previous Saturday and the increase is only two. The same two-visit rise appears for every weekday here. I chose unusually tidy counts to make the two effects easy to separate.</p>
+<p>One way to explain the 24 is to start from week one’s Friday count of six, add six for the three weeks of growth and add twelve for Saturday. Using Friday as our reference was a choice. Starting from the first Saturday gives 18 + 6 instead. The prediction stays the same when we change the bookkeeping consistently.</p>
+<h2 id="why-would-yesterday-be-a-worse-clue-than-last-week">Why would yesterday be a worse clue than last week?</h2>
+<p>At the end of Friday, look back from the Saturday you want to predict. Yesterday’s value is one daily step back. Last Saturday’s value is seven daily steps back. Those are <strong>lag 1</strong> and <strong>lag 7</strong>. Keep only Saturdays and last Saturday becomes lag 1 because one row now represents a week.</p>
+<p>To see whether a seven-day relationship holds, make pairs. Week one’s Sunday 7 goes with week two’s Sunday 9. Monday 8 goes with 10. Continue for all 21 pairs. Every second value equals the first plus two.</p>
+<p>A plot of those pairs would fall exactly on a rising line. The ordinary correlation between these two columns is +1. Comparing a series with its own shifted values is <strong>autocorrelation</strong>. Some software instead centres both columns on the full-series mean and uses a common denominator across lags, so the reported sample autocorrelation can differ.</p>
+<p>Does that prove a seven-day cycle? A straight upward trend alone could give the same correlation. Look at the repeating Friday-to-Saturday jump as well. To ask what last Saturday adds after accounting for the six intervening days, compare predictions with and without that older observation. The linear relationship left after removing the intervening lags from both sides is <strong>partial autocorrelation</strong>. Four weeks leave very little evidence for estimating that reliably.</p>
+<h2 id="which-change-should-we-try-to-predict">Which change should we try to predict?</h2>
+<p>Subtract each day’s value from the value seven days later. Every result in this log is +2. This is <strong>seasonal differencing</strong>. If we predict another +2, add it back to last Saturday’s 24 to get 26.</p>
+<p>The original level keeps rising. The changes look stable. Many forecasting methods are easier to fit when the average and spread stay steady and relationships depend on the gap between dates. That is the idea behind <strong>weak stationarity</strong>. Four neat weeks can illustrate it. They cannot establish that the pattern will continue.</p>
+<h2 id="what-if-the-office-never-sent-fridays-file">What if the office never sent Friday’s file?</h2>
+<p>An empty record might mean the office closed, the counter failed or the file arrived late. Record zero only when you know there were zero visits. Keep the date in the calendar either way. Deleting it shifts the row positions and can turn a seven-row lookup into an eight-day gap.</p>
+<h2 id="make-a-forecast-before-looking-ahead">Make a forecast before looking ahead</h2>
+<p>It’s Friday evening in week five. Today’s count is 12. Last Saturday had 24 visits. What would you guess using yesterday, the same weekday last week and the weekly increase? Write down all three.</p>
+<details class="exercise" id="check-your-reasoning"><summary>Check your reasoning</summary>
+<p>The guesses are 12, 24 and 26. Saturday actually brings 20. Their absolute misses are 8, 4 and 6. Repeating last Saturday wins this round. The weekly growth rule looked perfect until we needed it. We’ll keep that surprise in the record when we compare the rules over several weeks.</p>
+</details>
+
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="06-patterns-in-photos-time-and-networks.html"><span class="k">Previous</span><span class="t">Where is the clue?</span></a><a class="pn next" rel="next" href="practice/fo1-forecasting-baselines-seasonality.html"><span class="k">Next</span><span class="t">Which day is the right starting point?</span></a></nav>
+    </article></main>
+</body>
+</html>

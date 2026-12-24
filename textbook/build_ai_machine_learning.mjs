@@ -204,7 +204,7 @@ for (const [prefix, title, ...parts] of plan) {
       const md = await fromMarkdown('../workshops/' + part + '.md');
       const [summary, ...text] = md.trim().split('\n');
       item = {...renderMarkdown(text.join('\n').trim()), file: part + '.html', summary};
-      if (['learn','base-rates','audit','review'].includes(part)) {
+      if (['learn','base-rates','audit','review','forecast-replay','attention-weights','spread'].includes(part)) {
         const last = item.body.lastIndexOf('<h2', item.body.indexOf('<h2 id="check-your-reasoning"') - 1);
         if (last === -1) throw new Error('Missing experiment location in ' + part);
         item.body = item.body.slice(0, last) + `<div hidden class="experiment" data-experiment="${part}"></div>` + item.body.slice(last);
@@ -306,7 +306,8 @@ await forward('10-explain-it-and-deliver-it.html','10-reproducing-results.html')
 
 async function integrate(item, position) {
   let html = await readFile(resolve(destination, item.file), 'utf8');
-  const [why, reasoning, question, solution] = dialogues[item.key];
+  const [why, reasoning, question, solution, furtherQuestion, furtherAnswer] = dialogues[item.key];
+  if (Boolean(furtherQuestion) !== Boolean(furtherAnswer)) throw new Error('Incomplete follow-up in ' + item.key);
   const header = page(item.label + ' · AI and machine learning','').split('</head>')[0]
     .replaceAll('../assets/', '../../assets/').replace('href="reader.css"', 'href="../reader.css"')
     .replace('src="reading.js"', 'src="../reading.js"');
@@ -322,6 +323,7 @@ async function integrate(item, position) {
 <div class="lesson-title">${unitLink(item)}<p>${position}</p><h1>${escape(item.label)}</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
 <li><a href="#reason">${escape(why)}</a></li>
+${furtherQuestion ? `<li><a href="#further">${escape(furtherQuestion)}</a></li>` : ''}
 <li><a href="#try">Try it yourself</a></li>
 <li><a href="#calculation">Worked details</a></li>
 </ul></nav></aside>
@@ -331,6 +333,7 @@ async function integrate(item, position) {
 <h2 id="reason">${escape(why)}</h2>
 <p>${escape(reasoning)}</p>
 <p>${escape(item.explanation)}</p>
+${furtherQuestion ? `<h2 id="further">${escape(furtherQuestion)}</h2><p>${escape(furtherAnswer)}</p>` : ''}
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>${escape(question)}</p>
 <details><summary>Check your reasoning</summary><p>${escape(solution)}</p></details></section>
 <details class="application" id="calculation"><summary>${escape(item.name)} · Worked details</summary>`);
@@ -416,7 +419,7 @@ function courseHome() {
       <p id="feedback" aria-live="polite">Choose a listing to check your reasoning.</p>
     </section>
   </div>
-  <p class="ds-route">Looking for data science? Start with <a href="#unit-1">Python, SQL and data cleaning</a>. Then try <a href="sales-audit.html">a complete analysis</a> and <a href="#unit-4">statistics and experiments</a>.</p>
+  <p class="ds-route">Start with <a href="#unit-1">data science and statistics</a> by hand. Explore <a href="#unit-4">experiments and uncertainty</a> or <a href="#unit-8">time series and forecasting</a>.</p>
   <section id="contents">
     <div class="contents-header"><h2>Course outline</h2><span>${sequence.length} lessons <span id="completed"></span></span></div>
     ${contents}

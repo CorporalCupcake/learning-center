@@ -20,8 +20,8 @@
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="index.html#unit-1">Unit 1 · Data science with Python and SQL</a><p>Lesson 6 of 194</p><h1>How do four rows become a rule in code?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#trace-one-pass">Trace one pass</a></li><li><a href="#what-if-the-gap-equals-the-cutoff">What if the gap equals the cutoff?</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
+    <div class="lesson-title"><a href="index.html#unit-3">Unit 3 · How models learn · Python and SQL</a><p>Lesson 29 of 203</p><h1>How do four rows become a rule in code?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#trace-one-pass">Trace one pass</a></li><li><a href="#how-would-we-calculate-oaks-gap-directly">How would we calculate Oak’s gap directly?</a></li><li><a href="#can-we-reproduce-the-four-sales-from-unit-1">Can we reproduce the four sales from Unit 1?</a></li><li><a href="#what-if-the-gap-equals-the-cutoff">What if the gap equals the cutoff?</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
     <article class="prose reference">
       <p>Keep prices in thousands. For each past home, write the gap and whether it really had an error. In Python, square brackets collect the rows into a list. Parentheses pair the values within a row.</p>
 <pre><code class="language-python">homes = [(5, False), (15, False), (25, True), (45, True)]
@@ -43,6 +43,39 @@ assert mistakes(30, homes) == 1
 <p>The <code>for</code> line takes each pair apart. On the second row, 15 is at least 10. The prediction is <code>True</code>, the verified answer is <code>False</code> and <code>!=</code> asks whether they differ. Add one to the count.</p>
 <p>Indentation puts that addition inside the condition. The final <code>return</code> lines up with <code>for</code> so it runs after all rows. Move it inside the loop and you would only check one house.</p>
 <p>An <code>assert</code> line stops the program if a promised result is false. For the earlier Oak rule, <code>abs(-60)</code> returns 60, which is why price gaps in either direction counted.</p>
+<h2 id="how-would-we-calculate-oaks-gap-directly">How would we calculate Oak’s gap directly?</h2>
+<p>Read the first two lines as “subtract the estimate from the asking price, then ignore the sign”. Here we use whole dollars.</p>
+<pre><code class="language-python">def review_gap(asking, estimate):
+    return abs(asking - estimate)
+
+oak = review_gap(410000, 350000)
+pine = review_gap(470000, 450000)
+assert oak &gt; pine
+assert review_gap(290000, 350000) == oak
+</code></pre>
+<p>The second check tests both directions. For overpriced homes only, replace the return value with <code>max(asking - estimate, 0)</code>. The first check still passes. The second fails.</p>
+<h2 id="can-we-reproduce-the-four-sales-from-unit-1">Can we reproduce the four sales from Unit 1?</h2>
+<p>Read one sale at a time. Keep its revision, area and price together under the home’s name. Replace them only if a later revision arrives. We expect four sales with a mean of 380 in thousands.</p>
+<pre><code class="language-python">rows = [
+    (&quot;Oak&quot;, 1, 1500, 350), (&quot;Pine&quot;, 1, None, 420),
+    (&quot;Oak&quot;, 2, 1800, 380), (&quot;Elm&quot;, 1, 1600, 360),
+    (&quot;Ash&quot;, 1, 1700, 360)
+]
+
+def latest(rows):
+    result = {}
+    for home, revision, area, price in rows:
+        if home not in result or revision &gt; result[home][0]:
+            result[home] = (revision, area, price)
+    return result
+
+sales = latest(rows)
+assert len(sales) == 4
+assert sum(p for r, a, p in sales.values()) / len(sales) == 380
+assert latest(reversed(rows)) == sales
+</code></pre>
+<p>The dictionary holds the highest revision seen for each home.</p>
+<p>The final check asks whether changing the arrival order changes the answer. Conflicting prices under the same revision still require investigation.</p>
 <h2 id="what-if-the-gap-equals-the-cutoff">What if the gap equals the cutoff?</h2>
 <p>Add <code>(20, True)</code> to a fresh copy of the four rows. Predict what happens if you replace <code>&gt;=</code> with <code>&gt;</code>.</p>
 <details class="exercise" id="check-your-reasoning"><summary>Check your reasoning</summary>
@@ -50,7 +83,7 @@ assert mistakes(30, homes) == 1
 </details>
 
       <button class="done-btn" type="button" hidden></button>
-      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="reference-34.html"><span class="k">Previous</span><span class="t">What makes a call worth making?</span></a><a class="pn next" rel="next" href="practice/f10-reading-python-fluently.html"><span class="k">Next</span><span class="t">Which test catches the policy change?</span></a></nav>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="derivative.html"><span class="k">Previous</span><span class="t">Where did the slope of minus 50 come from?</span></a><a class="pn next" rel="next" href="practice/f10-reading-python-fluently.html"><span class="k">Next</span><span class="t">Which test catches the policy change?</span></a></nav>
     </article></main>
 </body>
 </html>

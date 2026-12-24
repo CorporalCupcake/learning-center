@@ -4,7 +4,7 @@ These manuscripts introduce the units of the [full course](../../ai-machine-lear
 
 Oak Street is listed at $410,000. Similar homes sold for about $350,000. You have time for one call this morning. Is Oak the right call?
 
-1. [Which listing would you check first?](01-start-with-a-decision.md) — Choose between two listings and test the rule in Python.
+1. [Which listing would you check first?](01-start-with-a-decision.md) — Compare two listings, choose a summary and decide what the evidence supports.
 2. [What are 300 extra square feet worth?](02-from-data-to-models.md) — Estimate the value of an attic using a line, a tree and several trees together.
 3. [Did we check the right house?](03-can-you-trust-the-result.md) — Count useful calls and the mistakes nobody saw.
 4. [Can a photo help us spot an attic?](04-learning-representations.md) — Build a detector for the edge of a skylight in PyTorch.
@@ -15,7 +15,7 @@ Oak Street is listed at $410,000. Similar homes sold for about $350,000. You hav
 9. [Should the assistant book the viewing?](09-ai-safety-and-fairness.md) — Separate instructions from evidence and compare model errors across groups.
 10. [Can you reproduce Friday’s result?](10-reproducing-results.md) — Replay a prediction from its inputs and test it against a baseline.
 
-After chapter 2, work through [adjusting a guess](optimization-math.md) and [comparing samples](statistics-for-models.md).
+Unit 1 covers data science and statistics without programming. Start with the [sales table](../workshops/clean-sales.md), then explore [spread](../workshops/spread.md), [correlation](../workshops/association.md) and [sampling](../workshops/sampling.md). Unit 3 introduces programming after [adjusting a guess](optimization-math.md). Unit 4 opens with [comparing samples](statistics-for-models.md). Unit 8 includes a [time series](../workshops/time-series.md) and a [forecast replay](../workshops/forecast-replay.md).
 
 [Search by subject](../../ai-machine-learning/topics.html) or [download the lesson and section map](../../ai-machine-learning/topic-index.csv).
 

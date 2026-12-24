@@ -1,4 +1,4 @@
-Data science • Clean a messy table and test the result in Python
+Data science • Identify observations, variables, missing values and duplicate records
 # Why did four sales turn into five?
 
 Oak sold once. Its price was corrected the next morning. Pine sold but the area is missing. Elm and Ash happen to have the same price. How many homes belong in the average?
@@ -23,34 +23,22 @@ Keep Pine in the average price. Leave its area unknown. A zero would claim we me
 
 These decisions are **data cleaning**. Writing down the meaning of each row, its key, units and allowed missing values gives you a **data dictionary**.
 
-## Can we repeat it tomorrow?
+## Which values can we average?
 
-```python
-rows = [
-    ("Oak", 1, 1500, 350), ("Pine", 1, None, 420),
-    ("Oak", 2, 1800, 380), ("Elm", 1, 1600, 360),
-    ("Ash", 1, 1700, 360)
-]
+Look at Oak’s second entry. The name identifies a home. The revision tells you which entry came later. Area measures space and price records money. Those columns are **variables**. Each revised record is an **observation** of the sale at a particular point in time.
 
-def latest(rows):
-    result = {}
-    for home, revision, area, price in rows:
-        if home not in result or revision > result[home][0]:
-            result[home] = (revision, area, price)
-    return result
+A revision of 2 is newer than 1, but the sale is not twice as recent. The order is meaningful. Dividing the numbers would be misleading. Compare that with a price of 400, which really is twice a price of 200 in the same currency.
 
-sales = latest(rows)
-assert len(sales) == 4
-assert sum(p for r, a, p in sales.values()) / len(sales) == 380
-assert latest(reversed(rows)) == sales
-```
+Names are **categories**. Revision numbers give an **order**. Prices and areas are **quantitative** measurements. If we also counted bedrooms, the count would be **discrete** because bedrooms come in whole units. Area can vary continuously even if we round it to the nearest square foot.
 
-The dictionary holds the highest revision seen for each home. Reversing the input checks that arrival order does not decide which record wins.
+## Can we repeat the cleaning tomorrow?
+
+Keep the highest revision for each sale. Try reading the table from bottom to top. The four surviving prices should stay the same.
 
 ## What would break this rule?
 
-Another file contains two copies of Oak revision 2 with different prices. Would the last test still pass? What if we wanted yesterday’s report?
+Another file contains two copies of Oak revision 2 with different prices. Would reversing the order still give the same result? What if we wanted yesterday’s report?
 
 ## Check your reasoning
 
-A tie with conflicting values makes the first arrival win. Flag the conflict and seek the source record before using either value. For yesterday’s report, filter to revisions available by yesterday’s deadline before choosing the latest one. In a real dataset use a sale ID so a home sold twice can contribute two sales.
+The highest revision no longer gives a unique answer. Keeping the first matching row would make the result depend on arrival order. Flag the conflict and seek the source record before using either value. For yesterday’s report, filter to revisions available by yesterday’s deadline before choosing the latest one. In a real dataset use a sale ID so a home sold twice can contribute two sales.

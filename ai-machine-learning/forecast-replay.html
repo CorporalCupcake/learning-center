@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which rule would you have trusted on Friday? · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="index.html#unit-8">Unit 8 · Time series, signals, images and networks</a><p>Lesson 126 of 203</p><h1>Which rule would you have trusted on Friday?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#write-down-three-guesses-for-week-three">Write down three guesses for week three</a></li><li><a href="#reveal-one-answer-and-advance">Reveal one answer and advance</a></li><li><a href="#can-we-make-the-order-explicit-in-python">Can we make the order explicit in Python?</a></li><li><a href="#now-open-the-last-two-saturdays">Now open the last two Saturdays</a></li><li><a href="#what-if-we-change-the-weight">What if we change the weight?</a></li><li><a href="#what-if-both-weeks-had-to-be-booked-at-once">What if both weeks had to be booked at once?</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>Open the Saturday log one row at a time. We’re going to compare three ways to set next Saturday’s appointment count. The exercise is to make each guess <strong>before</strong> reading the answer.</p>
+<table>
+<thead>
+<tr>
+<th>Week</th>
+<th align="right">1</th>
+<th align="right">2</th>
+<th align="right">3</th>
+<th align="right">4</th>
+<th align="right">5</th>
+<th align="right">6</th>
+<th align="right">7</th>
+<th align="right">8</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Visits</td>
+<td align="right">18</td>
+<td align="right">20</td>
+<td align="right">22</td>
+<td align="right">24</td>
+<td align="right">20</td>
+<td align="right">23</td>
+<td align="right">?</td>
+<td align="right">?</td>
+</tr>
+</tbody></table>
+<p>We’ll choose a rule using weeks 3 through 6. Keep weeks 7 and 8 for a final check. Why start scoring at week 3? One candidate needs two earlier observations. Starting together gives each rule the same Saturdays.</p>
+<h2 id="write-down-three-guesses-for-week-three">Write down three guesses for week three</h2>
+<p>We’ve seen 18 and 20. We could repeat <strong>20</strong>. We could extend the increase of two and predict <strong>22</strong>. Or we could move halfway from 18 towards 20 and predict <strong>19</strong>.</p>
+<p>The last rule keeps a running estimate. After an actual count arrives, move halfway from the old estimate towards that count. The weight of one half is a choice we’ll freeze for this comparison.</p>
+<h2 id="reveal-one-answer-and-advance">Reveal one answer and advance</h2>
+<p>Week three brings 22 visits. Repeating 20 misses by two. Continuing the rise gets it exactly right. The halfway estimate of 19 misses by three. Update that estimate to (19 + 22) ÷ 2 = 20.5 for week four.</p>
+<table>
+<thead>
+<tr>
+<th>Saturday</th>
+<th align="right">Repeat</th>
+<th align="right">Continue change</th>
+<th align="right">Halfway</th>
+<th align="right">Actual</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>3</td>
+<td align="right">20</td>
+<td align="right">22</td>
+<td align="right">19</td>
+<td align="right">22</td>
+</tr>
+<tr>
+<td>4</td>
+<td align="right">22</td>
+<td align="right">24</td>
+<td align="right">20.5</td>
+<td align="right">24</td>
+</tr>
+<tr>
+<td>5</td>
+<td align="right">24</td>
+<td align="right">26</td>
+<td align="right">22.25</td>
+<td align="right">20</td>
+</tr>
+<tr>
+<td>6</td>
+<td align="right">20</td>
+<td align="right">16</td>
+<td align="right">21.125</td>
+<td align="right">23</td>
+</tr>
+</tbody></table>
+<p>The growth rule wins twice in a row. Then the direction changes and it misses by six and seven. Averaging the absolute misses gives 3.25 for that rule, 2.75 for repeating and about <strong>2.66</strong> for halfway.</p>
+<p>Repeating the forecast, reveal and update cycle at successive dates is <strong>walk-forward validation</strong>. The halfway rule wins by less than a tenth of a visit on four dates. That is thin evidence. Keep the other forecasts for comparison.</p>
+<h2 id="can-we-make-the-order-explicit-in-python">Can we make the order explicit in Python?</h2>
+<p>The loop stops the historical slice just before the date being predicted. Only after building the three guesses does it read the new count. The positions start at zero, so the third Saturday has position two. Each pass hands back the week number, all three guesses and the actual count for scoring. The first update happens after week two, even though scoring starts in week three.</p>
+<pre><code class="language-python">from statistics import mean
+
+def replay(visits, weight=0.5):
+    level = visits[0]
+    for i in range(1, len(visits)):
+        past = visits[:i]
+        if len(past) &gt;= 2:
+            guesses = {
+                &quot;repeat&quot;: past[-1],
+                &quot;change&quot;: past[-1] + (past[-1] - past[-2]),
+                &quot;halfway&quot;: level,
+            }
+            yield i + 1, guesses, visits[i]
+        level += weight * (visits[i] - level)
+
+def errors(rows):
+    scores = {}
+    for rule in rows[0][1]:
+        misses = [abs(actual - guesses[rule])
+                  for week, guesses, actual in rows]
+        scores[rule] = mean(misses)
+    return scores
+
+visits = [18, 20, 22, 24, 20, 23]
+trial = list(replay(visits))
+scores = errors(trial)
+assert scores == {&quot;repeat&quot;: 2.75, &quot;change&quot;: 3.25, &quot;halfway&quot;: 2.65625}
+chosen = min(scores, key=scores.get)
+</code></pre>
+<h2 id="now-open-the-last-two-saturdays">Now open the last two Saturdays</h2>
+<p>Week seven brings 30 visits and week eight brings 22. Our halfway rule predicted about 22.06 for week seven. It can use the observed 30 <strong>after</strong> that Saturday, giving about 26.03 for week eight.</p>
+<pre><code class="language-python">rows = list(replay(visits + [30, 22]))
+assert rows[:4] == trial
+test = errors(rows[4:])
+assert test[chosen] == 5.984375
+assert test[&quot;repeat&quot;] == 7.5
+assert test[&quot;change&quot;] == 9.5
+</code></pre>
+<p>Our winner still beats the other two, yet its typical miss across these two dates is almost six visits. Winning and being accurate enough to use are different questions.</p>
+<h2 id="what-if-we-change-the-weight">What if we change the weight?</h2>
+<p>Follow the solid line from week six to week seven. Actual visits jump from 23 to 30. The dashed forecast can respond only in week eight, when the solid line has already fallen to 22. Move the slider to see how much the forecast follows the spike. A higher weight learns faster from the jump and can overshoot when visits drop back. Once you use these test results to pick a new weight, you’ll need fresh Saturdays to evaluate it.</p>
+<div hidden class="experiment" data-experiment="forecast-replay"></div><h2 id="what-if-both-weeks-had-to-be-booked-at-once">What if both weeks had to be booked at once?</h2>
+<p>At the end of week six you must commit to both weeks seven and eight. Can you still claim the second prediction was 26.03? What guess would the halfway rule actually have made?</p>
+<details class="exercise" id="check-your-reasoning"><summary>Check your reasoning</summary>
+<p>No. The jump to 30 had not happened yet. The halfway rule has no trend term, so both predictions at that point are 22.0625. Week eight now misses by only 0.0625. That lucky result came from a different task. Keep separate scores for one-week and two-week forecasts, matching when the office really commits.</p>
+</details>
+
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/fo1-ml-forecasting.html"><span class="k">Previous</span><span class="t">Can the forecast use Friday’s bookings?</span></a><a class="pn next" rel="next" href="practice/fo1-hierarchical-forecasting.html"><span class="k">Next</span><span class="t">Why do the branches add up to more than the city?</span></a></nav>
+    </article></main>
+</body>
+</html>

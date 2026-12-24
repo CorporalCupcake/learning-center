@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When does a bad Saturday change next week’s forecast? · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="index.html#unit-8">Unit 8 · Time series, signals, images and networks</a><p>Lesson 124 of 203</p><h1>When does a bad Saturday change next week’s forecast?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#what-if-visits-return-towards-a-usual-level">What if visits return towards a usual level?</a></li><li><a href="#what-if-we-care-about-the-last-surprise">What if we care about the last surprise?</a></li><li><a href="#why-did-the-opening-say-we-missed-by-six">Why did the opening say we missed by six?</a></li><li><a href="#what-if-the-level-itself-keeps-moving">What if the level itself keeps moving?</a></li><li><a href="#where-did-the-rest-of-the-week-go">Where did the rest of the week go?</a></li><li><a href="#what-if-the-counter-itself-is-unreliable">What if the counter itself is unreliable?</a></li><li><a href="#what-would-you-investigate-before-adding-more-terms">What would you investigate before adding more terms?</a></li><li><a href="#swap-the-two-uncertainties">Swap the two uncertainties</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>Oak’s first four Saturdays brought 18, 20, 22 and 24 visits. We predicted 26 for week five. Only 20 people came. Should we keep predicting growth, lower the whole forecast, or treat the shortfall as temporary?</p>
+<p>We’ll test a few explanations. The numbers below describe different possible models for the same office. I chose simple weights so we can see what they do. Five weekends would be far too little evidence to estimate all of them reliably.</p>
+<h2 id="what-if-visits-return-towards-a-usual-level">What if visits return towards a usual level?</h2>
+<p>Suppose a longer record tells us 22 is typical. Yesterday’s 20 sits two below that. Imagine half the gap usually survives to the next Saturday. Half of −2 is −1. Add it to 22 and you get <strong>21</strong>.</p>
+<p>This is a one-lag <strong>autoregression</strong>, or AR(1). It uses a past observation to predict a future one.</p>
+<p><code>next estimate = 22 + 0.5 × (latest count − 22)</code></p>
+<p>If the weight were zero, the answer would be 22. With a weight of one, it would be 20. At one half, a second week without fresh news takes the prediction from 21 to 21.5. The old surprise gradually wears off.</p>
+<h2 id="what-if-we-care-about-the-last-surprise">What if we care about the last surprise?</h2>
+<p>A second forecaster uses a typical level of 22 and predicted 22 for week five. The actual count of 20 surprised that forecaster by −2. Let half of that unexpected part carry forward. This rule also predicts 21.</p>
+<p>Now look two weeks ahead before seeing another result. Next week’s surprise has an expected value of zero. By then the week-five surprise is too old to count. The two-week prediction is back to <strong>22</strong>, while our first rule predicted 21.5.</p>
+<p>This is a <strong>moving-average error model</strong>, MA(1). It uses the last unexpected error. A rolling average of the last two actual counts would give (24 + 20) ÷ 2 = 22. Despite their similar names, the calculations use different inputs.</p>
+<h2 id="why-did-the-opening-say-we-missed-by-six">Why did the opening say we missed by six?</h2>
+<p>We had three separate books of predictions. The growth rule expected 26. The second forecaster expected 22. Each compares the same observed 20 with its own earlier forecast. That difference is its <strong>forecast error</strong>. Taking the error from one model and updating another would mix two stories.</p>
+<h2 id="what-if-the-level-itself-keeps-moving">What if the level itself keeps moving?</h2>
+<p>The changes across the five Saturdays are +2, +2, +2 and −4. Try predicting the next change as half the latest change. That gives −2. To get back to visits, add −2 to the last observed 20. The next forecast is <strong>18</strong>.</p>
+<p>This toy model uses one past change, takes differences once and uses no past surprise term. Those three counts give <strong>ARIMA(1, 1, 0)</strong> with no constant. The letters stand for autoregressive integrated moving average. The integration step here is the addition that turned the predicted change back into a level.</p>
+<p>More generally, in ARIMA(p, d, q), p counts past terms in the autoregression, d counts differencing passes and q counts past error terms. Bigger numbers create more ways to fit the past. Check whether they improve future predictions.</p>
+<h2 id="where-did-the-rest-of-the-week-go">Where did the rest of the week go?</h2>
+<p>We deliberately kept only Saturdays. Restore the daily log and last Saturday now sits seven steps back. A seasonal model can use that seven-day relationship alongside yesterday’s count. <strong>SARIMA</strong> adds seasonal terms. The period is seven for daily observations with a weekly cycle. For Saturdays alone, seven would reach seven weeks back.</p>
+<p>If a promotion is already scheduled, include a calendar indicator alongside those terms. That is an example of <strong>SARIMAX</strong> with an external predictor. Use the plan that actually existed when you made the forecast.</p>
+<h2 id="what-if-the-counter-itself-is-unreliable">What if the counter itself is unreliable?</h2>
+<p>Suppose the underlying flow of visitors changes slowly. We expect 24. A doorway counter reports 20, but sometimes misses a group. We need to estimate the real level before projecting it forward.</p>
+<p>Imagine the predicted level has uncertainty measured by a variance of 4, while independent measurement noise has variance 12. The observation gets weight 4 ÷ (4 + 12) = 0.25. Move one quarter of the way from 24 to 20. Our revised estimate is <strong>23</strong>.</p>
+<p>That is a scalar <strong>Kalman filter</strong> measurement update. The weight is called the gain. A full filter also updates its uncertainty and accounts for how much the underlying level could move before the next reading. Unlike a fixed smoothing weight, the gain can change as the quality of the evidence changes.</p>
+<h2 id="what-would-you-investigate-before-adding-more-terms">What would you investigate before adding more terms?</h2>
+<p>Save each forecast before revealing the outcome. If the errors alternate predictably, or repeat every seven days, there is still structure to explain. If they all jump after the booking website changes, investigate what changed in the process. A more complicated model can easily learn a broken count.</p>
+<h2 id="swap-the-two-uncertainties">Swap the two uncertainties</h2>
+<p>Keep the prediction at 24 and the reading at 20. Now the predicted level has variance 12 and measurement noise has variance 4. Where should your estimate land? What if the counter sent nothing at all?</p>
+<details class="exercise" id="check-your-reasoning"><summary>Check your reasoning</summary>
+<p>The gain becomes 12 ÷ 16 = 0.75. Move three quarters of the four-visit gap, giving 21. The counter is now more trustworthy relative to the starting estimate. Without a reading, skip this measurement update. Keep the predicted 24 and its uncertainty. Recording a zero would describe an entirely different Saturday.</p>
+</details>
+
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/fo1-exponential-smoothing-arima.html"><span class="k">Previous</span><span class="t">How quickly should a busy week fade?</span></a><a class="pn next" rel="next" href="practice/fo1-ml-forecasting.html"><span class="k">Next</span><span class="t">Can the forecast use Friday’s bookings?</span></a></nav>
+    </article></main>
+</body>
+</html>

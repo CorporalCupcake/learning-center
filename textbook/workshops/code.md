@@ -29,6 +29,50 @@ Indentation puts that addition inside the condition. The final `return` lines up
 
 An `assert` line stops the program if a promised result is false. For the earlier Oak rule, `abs(-60)` returns 60, which is why price gaps in either direction counted.
 
+## How would we calculate Oak’s gap directly?
+
+Read the first two lines as “subtract the estimate from the asking price, then ignore the sign”. Here we use whole dollars.
+
+```python
+def review_gap(asking, estimate):
+    return abs(asking - estimate)
+
+oak = review_gap(410000, 350000)
+pine = review_gap(470000, 450000)
+assert oak > pine
+assert review_gap(290000, 350000) == oak
+```
+
+The second check tests both directions. For overpriced homes only, replace the return value with `max(asking - estimate, 0)`. The first check still passes. The second fails.
+
+## Can we reproduce the four sales from Unit 1?
+
+Read one sale at a time. Keep its revision, area and price together under the home’s name. Replace them only if a later revision arrives. We expect four sales with a mean of 380 in thousands.
+
+```python
+rows = [
+    ("Oak", 1, 1500, 350), ("Pine", 1, None, 420),
+    ("Oak", 2, 1800, 380), ("Elm", 1, 1600, 360),
+    ("Ash", 1, 1700, 360)
+]
+
+def latest(rows):
+    result = {}
+    for home, revision, area, price in rows:
+        if home not in result or revision > result[home][0]:
+            result[home] = (revision, area, price)
+    return result
+
+sales = latest(rows)
+assert len(sales) == 4
+assert sum(p for r, a, p in sales.values()) / len(sales) == 380
+assert latest(reversed(rows)) == sales
+```
+
+The dictionary holds the highest revision seen for each home.
+
+The final check asks whether changing the arrival order changes the answer. Conflicting prices under the same revision still require investigation.
+
 ## What if the gap equals the cutoff?
 
 Add `(20, True)` to a fresh copy of the four rows. Predict what happens if you replace `>=` with `>`.

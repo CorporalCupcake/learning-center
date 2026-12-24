@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How many places should we actually offer? · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="index.html#unit-8">Unit 8 · Time series, signals, images and networks</a><p>Lesson 129 of 203</p><h1>How many places should we actually offer?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why-might-an-extra-place-be-worth-keeping">Why might an extra place be worth keeping?</a></li><li><a href="#why-do-24-and-30-tie">Why do 24 and 30 tie?</a></li><li><a href="#what-would-we-ask-the-forecasting-model-to-learn">What would we ask the forecasting model to learn?</a></li><li><a href="#how-is-that-different-from-an-80-range">How is that different from an 80% range?</a></li><li><a href="#what-about-a-service-nobody-uses-most-days">What about a service nobody uses most days?</a></li><li><a href="#change-the-cost-of-turning-someone-away">Change the cost of turning someone away</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>The office can offer 22 appointments next Saturday. The forecast also says 22. Are we finished?</p>
+<p>Imagine five equally likely outcomes for visits, <strong>16, 18, 22, 24 and 30</strong>. These are invented possibilities to keep the arithmetic visible. Their average is 22. Twice in five, however, there will be more visitors than places.</p>
+<h2 id="why-might-an-extra-place-be-worth-keeping">Why might an extra place be worth keeping?</h2>
+<p>An empty place costs one unit of staff time. Turning a visitor away costs four units in rebooking and disruption. First try 22 places.</p>
+<p>When 16 turn up, six places go unused. When 30 arrive, eight people have to return, costing 8 × 4 = 32. Do the same for each possible Saturday.</p>
+<table>
+<thead>
+<tr>
+<th>Places</th>
+<th align="right">16 arrive</th>
+<th align="right">18</th>
+<th align="right">22</th>
+<th align="right">24</th>
+<th align="right">30</th>
+<th align="right">Average cost</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>18</td>
+<td align="right">2</td>
+<td align="right">0</td>
+<td align="right">16</td>
+<td align="right">24</td>
+<td align="right">48</td>
+<td align="right">18</td>
+</tr>
+<tr>
+<td>22</td>
+<td align="right">6</td>
+<td align="right">4</td>
+<td align="right">0</td>
+<td align="right">8</td>
+<td align="right">32</td>
+<td align="right">10</td>
+</tr>
+<tr>
+<td>24</td>
+<td align="right">8</td>
+<td align="right">6</td>
+<td align="right">2</td>
+<td align="right">0</td>
+<td align="right">24</td>
+<td align="right">8</td>
+</tr>
+<tr>
+<td>30</td>
+<td align="right">14</td>
+<td align="right">12</td>
+<td align="right">8</td>
+<td align="right">6</td>
+<td align="right">0</td>
+<td align="right">8</td>
+</tr>
+</tbody></table>
+<p>The mean was right. Using it as the staffing decision cost two extra units on average.</p>
+<h2 id="why-do-24-and-30-tie">Why do 24 and 30 tie?</h2>
+<p>At 24, one extra place sits empty in four outcomes. That adds one unit four times. In the remaining outcome it saves four units. The effects cancel. Every integer capacity from 24 through 30 has the same average cost here.</p>
+<p>Each place is worth adding while the expected saving from fewer shortages outweighs the extra idle time. With constant costs, the balance point is 4 ÷ (4 + 1) = 0.8. At least 80% of these outcomes fit into 24 places. That makes 24 the smallest <strong>80th percentile</strong> capacity.</p>
+<p>This explains why a high <strong>quantile</strong> can be a better planning target than an average. With a different cost ratio, the target changes. If an entire extra shift must be booked at once, price the actual shift options directly.</p>
+<h2 id="what-would-we-ask-the-forecasting-model-to-learn">What would we ask the forecasting model to learn?</h2>
+<p>Suppose it learns to predict that 80th percentile. Missing by five on the low side gets a penalty of 0.8 × 5 = 4. Missing by five on the high side gets 0.2 × 5 = 1. Minimising this <strong>pinball loss</strong> gives the model the same four-to-one incentive as the office. We divided all costs by five, so the best choice stays the same.</p>
+<h2 id="how-is-that-different-from-an-80-range">How is that different from an 80% range?</h2>
+<p>A one-sided 80th percentile leaves roughly 20% above the bound for a continuous forecast distribution. A central 80% <strong>prediction interval</strong> usually stretches from the 10th to the 90th percentile, leaving roughly 10% on each side. With a few discrete outcomes the attainable percentages can jump past the target.</p>
+<p>Keep a log of forecast ranges and actual counts. If 40 of 50 land inside, coverage is 80%. Now suppose all ten misses happened on ten holiday weekends. The overall number is reassuring, but the range failed on every holiday. Check width, direction of misses and coverage by situation.</p>
+<h2 id="what-about-a-service-nobody-uses-most-days">What about a service nobody uses most days?</h2>
+<p>Suppose an accessibility shuttle gets no requests on eight days out of ten, then five requests on each remaining day. That averages one per day. A one-seat shuttle still leaves four people behind on each busy day.</p>
+<p>Estimate the chance of any requests, 2 ÷ 10, and the number given a busy day, five. Multiplying recovers the average of one while the two separate pieces preserve the risk of a busy day. This is a simple approach to <strong>intermittent demand</strong>. A percentage miss that divides by actual requests breaks down on the eight zero days.</p>
+<h2 id="change-the-cost-of-turning-someone-away">Change the cost of turning someone away</h2>
+<p>If turning someone away and leaving a place empty each cost one unit, would you still offer 24 places? Use the same five possible Saturdays.</p>
+<details class="exercise" id="check-your-reasoning"><summary>Check your reasoning</summary>
+<p>The target becomes 1 ÷ (1 + 1) = 0.5, the median. At 22 places, the five costs are 6, 4, 0, 2 and 8, averaging 4. At 24 they are 8, 6, 2, 0 and 6, averaging 4.4. The visits did not change. The cost of guessing low did.</p>
+</details>
+
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/fo1-intervals-scenarios-backtesting.html"><span class="k">Previous</span><span class="t">How often should the range miss?</span></a><a class="pn next" rel="next" href="practice/fo1-forecasting-in-practice.html"><span class="k">Next</span><span class="t">How much stock should we have at opening?</span></a></nav>
+    </article></main>
+</body>
+</html>

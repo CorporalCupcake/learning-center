@@ -67,6 +67,13 @@ def check_ai():
     home = AI / "index.html"
     lessons = [AI / f for f in read(home).lessons]
     assert len(lessons) == len(set(lessons)) and lessons
+    assert f"{len(lessons)} lessons" in read(ROOT / "index.html").html
+    first_unit = read(home).html.split('id="unit-1">')[1].split('</details>')[0]
+    assert "Data science and statistics" in first_unit
+    for filename in re.findall(r'data-key="[^"]+" href="([^"]+)"', first_unit):
+        assert not re.search(r'\b(python|sql|numpy|pandas)\b|<pre>', read(AI / filename).html, re.I), filename
+    for name in ("time-series", "forecast-models", "forecast-replay", "forecast-risk"):
+        assert AI / (name + ".html") in lessons, name
     cases = json.loads((ROOT / "textbook/cases.json").read_text())
     assert len(cases) == 186
     transfers = json.loads((ROOT / "textbook/transfers.json").read_text())
@@ -98,6 +105,7 @@ def check_ai():
             opening = unescape(page.html.split('id="idea"')[0])
             for field in ("question", "example", "answer", "explanation"):
                 assert cases[path.name][field] in opening, (path, field)
+            assert len(dialogues[path.name]) in (4, 6), path
             for paragraph in dialogues[path.name]:
                 assert paragraph in opening, path
             assert {"reason", "try", "calculation"} <= page.ids, path

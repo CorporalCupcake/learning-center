@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How does a word choose what to carry forward? · AI and machine learning</title>
+  <link rel="stylesheet" href="reader.css">
+  <script src="../assets/catalog.js"></script>
+  <script defer src="reading.js"></script>
+</head>
+<body>
+<script src="../assets/courses.js" data-course="ai-machine-learning"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="index.html">AI &amp; Machine Learning</a>
+      <a href="index.html#contents">Contents</a>
+      <a href="topics.html">Search</a>
+
+    </div>
+  </header>
+  <main id="main" class="shell reader">
+    <div class="lesson-title"><a href="index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 66 of 203</p><h1>How does a word choose what to carry forward?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#separate-matching-from-the-message">Separate matching from the message</a></li><li><a href="#where-did-the-three-votes-come-from">Where did the three votes come from?</a></li><li><a href="#could-the-word-it-see-outward">Could the word “it” see “outward”?</a></li><li><a href="#why-have-more-than-one-set-of-weights">Why have more than one set of weights?</a></li><li><a href="#change-the-strength-of-the-match">Change the strength of the match</a></li><li><a href="#what-if-the-message-changes-instead">What if the message changes instead?</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
+    <article class="prose reference">
+      <p>“The attic has a window. It opens outward.” Imagine you are reading the last word and want a clue about what opens. Two earlier words are competing for your attention, “attic” and “window”.</p>
+<p>Give “window” three votes and “attic” one. That means we take three quarters of our information from the window and one quarter from the attic. What exactly are we taking three quarters of?</p>
+<h2 id="separate-matching-from-the-message">Separate matching from the message</h2>
+<p>Imagine each word has two numbers to pass on. In this toy example, the first represents a clue about a room and the second a clue about something that opens.</p>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th align="right">Votes</th>
+<th align="right">Share</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>attic</td>
+<td align="right">1</td>
+<td align="right">0.25</td>
+<td>[8, 0]</td>
+</tr>
+<tr>
+<td>window</td>
+<td align="right">3</td>
+<td align="right">0.75</td>
+<td>[0, 4]</td>
+</tr>
+</tbody></table>
+<p>Multiply each message by its share. The attic contributes [2, 0]. The window contributes [0, 3]. Adding gives <strong>[2, 3]</strong>. The result keeps something from both words.</p>
+<p>The messages are called <strong>values</strong>. The shares are <strong>attention weights</strong>. I gave the two coordinates convenient meanings so we can follow the arithmetic. Real models learn many coordinates and individual ones rarely have such clean labels.</p>
+<h2 id="where-did-the-three-votes-come-from">Where did the three votes come from?</h2>
+<p>The word being processed produces a numerical request, its <strong>query</strong>. Each earlier word supplies a description to match against, its <strong>key</strong>. The model learns how to make queries, keys and values from the words’ current representations.</p>
+<p>Use a one-number query of 1. Give the attic a key of 0 and the window a key of about 1.099. Multiplying the query by each key gives scores of 0 and 1.099. Why choose that peculiar number? Raising e to 1.099 gives about three. Raising e to zero gives one.</p>
+<p>Divide those positive numbers by their sum to get the shares 0.25 and 0.75. This conversion is <strong>softmax</strong>. It works for negative scores too. Adding the same amount to both scores multiplies both vote counts by the same factor, leaving the shares unchanged.</p>
+<p>With several coordinates, multiply matching entries and add them. In <strong>scaled dot-product attention</strong>, divide that score by the square root of the key length before applying softmax. This helps keep larger vectors from producing extreme differences just because more terms were added. Our example used length one, so that divisor was one.</p>
+<h2 id="could-the-word-it-see-outward">Could the word “it” see “outward”?</h2>
+<p>In a model trained to predict the next word from the prefix, the position at “it” can see the earlier attic and window. It cannot know the ending yet. A <strong>causal mask</strong> excludes later positions before computing the shares. The position at “outward” has a longer history and can use the new evidence.</p>
+<p>A reader processing the entire sentence at once can instead draw on both sides. The allowed information depends on the task.</p>
+<h2 id="why-have-more-than-one-set-of-weights">Why have more than one set of weights?</h2>
+<p>One calculation might retrieve the object that opens. Another might pick up its location. Each <strong>attention head</strong> has its own learned projections. The model combines their outputs. Inspecting one large weight tells us which message was emphasized in that calculation. It cannot by itself explain the final answer.</p>
+<h2 id="change-the-strength-of-the-match">Change the strength of the match</h2>
+<p>Keep the messages fixed. The slider sets the number of window votes for every one attic vote. Predict the output at equal votes before moving it. At zero votes we explicitly exclude the window, just as a mask would. A finite softmax score alone always gives a positive share.</p>
+<div hidden class="experiment" data-experiment="attention-weights"></div><h2 id="what-if-the-message-changes-instead">What if the message changes instead?</h2>
+<p>Keep three window votes and one attic vote. Change the window message from [0, 4] to [0, 8]. Do the shares change? What reaches the next layer?</p>
+<details class="exercise" id="check-your-reasoning"><summary>Check your reasoning</summary>
+<p>Equal votes produce [4, 2]. With the original three-to-one votes and the new message, the answer becomes [2, 6]. The shares stay fixed because only the value changed. In a real model, editing a word can change all three projections at once. Holding two of them fixed here lets us see what the third one does.</p>
+</details>
+
+      <button class="done-btn" type="button" hidden></button>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/f5-attention.html"><span class="k">Previous</span><span class="t">Which word should “it” point to?</span></a><a class="pn next" rel="next" href="reference-05.html"><span class="k">Next</span><span class="t">What can two layers see that one misses?</span></a></nav>
+    </article></main>
+</body>
+</html>
