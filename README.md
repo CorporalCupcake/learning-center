@@ -8,6 +8,7 @@
 - [Project Management](project-management/) takes a bank payment tracker from a funding request through planning, delivery, launch and handover in 36 lessons with three labs.
 - [Public Health & Epidemiology](public-health-epidemiology/) has 113 lectures and one diagnostic across nine blocks. Study population health, applied biostatistics, evidence and research design.
 - [Banking & Treasury](banking-treasury/) covers a bank’s accounts, lending, valuation, derivatives and liquidity in 62 lessons with four labs. The [final spreadsheet exercises](banking-treasury/practice/) draw on banking, stablecoins and quantum computing.
+- [Research & White Papers](research/) follows an emerging technology claim through evidence review, study design, analysis, writing, publication and updates in 40 lessons with seven labs. The [practice kit](research/research-kit.zip) includes synthetic data, reproducible Python analysis and working templates.
 
 ## Writing a lesson
 
@@ -19,6 +20,8 @@ Use the [15 teaching criteria](TEACHING.md) for every course and review. Start w
 npm ci --prefix textbook
 node textbook/build_ai_machine_learning.mjs
 python3 public-health-epidemiology/build.py
+python3 textbook/research/build.py
+python3 textbook/research/check.py
 python3 textbook/check_courses.py
 python3 textbook/check_decisions.py
 node textbook/check_quantum_modes.mjs
@@ -26,6 +29,12 @@ python3 textbook/check_quantum_examples.py
 ```
 
 GitHub Pages publishes the root of `main`. Commit both the source material and its generated pages. Edit the courses using `assets/reading-course.css` as HTML outside the generated regions described below.
+
+## Maintaining Research & White Papers
+
+Edit [the manuscript](textbook/research/lessons.txt), [checks](textbook/research/checks.txt), [sources](textbook/research/sources.txt) and [worked paper](textbook/research/model.html). The research build writes the HTML, notebook prompts and ZIP. Keep existing lesson slugs stable because they identify saved notes. The course stores only practice entries the learner explicitly saves in the browser.
+
+Edit the [practice files](research/kit/) directly. If the synthetic inputs change, rerun `python3 research/kit/analyse.py` before rebuilding. Verify the worked paper, affected lessons, [lab calculations](research/desk.js) and expected results together. The research check runs trusted example code and extracts the ZIP to a temporary directory to reproduce the table and test invalid inputs.
 
 ## Maintaining the prediction exercises
 

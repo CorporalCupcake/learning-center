@@ -148,7 +148,7 @@ def check_outlines():
     lectures = {ref for ref in health.refs if ref.startswith("lectures/") and ref.endswith(".html")}
     assert len(lectures) == 114, "Check the 113 public health lectures and diagnostic"
     print("Public health lectures and diagnostic", len(lectures))
-    for name in ("quantum-computing", "blockchain-crypto-stablecoins", "banking-treasury", "project-management"):
+    for name in ("quantum-computing", "blockchain-crypto-stablecoins", "banking-treasury", "project-management", "research"):
         folder = ROOT / name
         index = read(folder / "index.html").html
         order = re.findall(r'<a href="([^"]+\.html)"><small>\d+</small>', index)
