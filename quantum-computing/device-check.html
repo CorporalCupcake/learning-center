@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Will a programme that runs on a laptop run in Dhahran? · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 66 of 79</p>
+<h1>Will a programme that runs on a laptop run in Dhahran?</h1>
+<p class="intro">Your laptop produced a perfect 101. The hardware service rejected the job before the first shot. The file asked for a separate pulse on B, a seven-microsecond sequence and 1,200 repetitions. Which part should you change?</p>
+<div class="reading">
+<h2>Read the device description first</h2>
+<p>Each request raises a different question. The public Orion Gamma table gives useful starting checks. A reservation or a live device configuration may impose further limits. Verify them against the selected device when you prepare a job.</p>
+<table><thead><tr><th>What the file asks for</th><th>What to check</th></tr></thead><tbody>
+<tr><td>Drive only B</td><td>The published channel is global. All addressed atoms share the waveform. A local gate needs separately documented support or a different implementation.</td></tr>
+<tr><td>7 µs of coherent evolution</td><td>The generic limit is 6,000 ns, which is 6 µs. Rework the schedule and recompute its effect.</td></tr>
+<tr><td>1,200 independent shots</td><td>The generic limit is 500 shots per job. Split the repeats into 500, 500 and 200, subject to the service’s actual settings.</td></tr>
+</tbody></table>
+<p>Why split shots but keep the sequence together? A fresh shot is supposed to start over. A second job after measurement has lost the first job’s quantum state. Two shorter independent jobs cannot continue a coherent seven-microsecond evolution.</p>
+<h2>What would a valid first experiment contain?</h2>
+<p>Suppose we only want to check the three-choice mapping. Start with a small sequence in <strong>Pulser</strong>, Pasqal’s toolkit for describing neutral-atom programmes. Read this as a specification for a dry run.</p>
+<ol>
+<li><strong>Register.</strong> Select an allowed trap layout. Keep an explicit map of atom IDs to A, B and C. Check every spacing, the radius, the available traps and the selected sites. Recalculate interactions from the actual coordinates.</li>
+<li><strong>Channel.</strong> Choose the device’s supported ground–Rydberg drive. Record whether it acts globally. Use the live interaction coefficient to calculate pair shifts. The lab’s illustrative 8 is not a calibration value.</li>
+<li><strong>Sequence.</strong> Provide duration, drive and detuning waveforms and phase. Check the clock period, amplitude and detuning bounds, waveform response and total duration. A schedule that fits in six microseconds can still demand a change the channel cannot produce.</li>
+<li><strong>Measurement.</strong> Declare the readout basis. In Pulser’s ground–Rydberg convention an excitation is read as 1. In its digital basis a different internal level carries the 1. Verify the order before decoding.</li>
+<li><strong>Evidence.</strong> Save the accepted sequence, configuration and simulator assumptions. Compare the ideal prediction to a noise-aware simulation and then to returned hardware counts, tracking rejected or missing shots separately.</li>
+</ol>
+<h2>How could the right bits mean the wrong decision?</h2>
+<p>The service returns bits in register order. Imagine you registered B, A, C. A returned 101 means B and C were selected. Those two clash. Under our original A, B, C reporting convention it becomes 011. We need the register order for every job, even when the drawing looks unchanged.</p>
+<h2>What should we ask about an upgrade?</h2>
+<p>Ask the provider to run the two-atom phase experiment on the named backend. Request the actual channels used, whether the gate can target B without A, how the interacting state is entered and left, the measured error and total execution time. Confirm that no measurement or reset separates the operations. A circuit diagram alone leaves those questions open.</p>
+</div>
+
+<h2>Try it yourself</h2>
+<p>A 500-shot job returns 450 readable events. Of those, 180 are 101 in the correct order. What two fractions belong in the report?</p>
+<details><summary>Check your answer</summary><p>180/450 = 40% of readable events were the target. The yield per requested shot was 180/500 = 36%. Report the 50 missing outcomes and investigate whether losses depend on the state before interpreting the first number.</p></details>
+<details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
+<li><a href="https://docs.pasqal.com/qpu-emulators/qpus/">Pasqal · FRESNEL_SA1 device card and Orion specifications</a></li>
+<li><a href="https://docs.pasqal.com/pulser/v1.8.0/tutorials/creating/">Pulser · Building a sequence</a></li>
+<li><a href="https://docs.pasqal.com/pulser/v1.2.2/conventions/">Pulser · State labels and measurement order</a></li>
+<li><a href="https://docs.pasqal.com/pulser/apidoc/_autosummary/pulser.DigitalAnalogDevice/">Pulser · DigitalAnalogDevice and its supported controls</a></li>
+</ul></details>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="hybrid-loop.html">← Lesson 65</a>
+<a rel="next" href="mode-choice.html">Lesson 67 →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

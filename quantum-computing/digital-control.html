@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How would gates express the same three requests? · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="mode-labs.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 63 of 79</p>
+<h1>How would gates express the same three requests?</h1>
+<p class="intro">Give a circuit three qubits in 000. Flip A and C and you get 101 every time on an ideal machine. That looks perfect. What did we have to know in order to write those two instructions?</p>
+<div class="reading">
+<p>We supplied the answer ourselves. That circuit is a good way to test wiring and readout. A solver needs instructions that come from the <em>rules</em>, so the same recipe can handle a new set of conflicts.</p>
+<h2>Start without choosing a winner</h2>
+<p>Apply a Hadamard gate, H, to each qubit. All eight strings now have the same amplitude, 1/√8. Measure immediately and 101 has a 1/8 chance, just like 111. Instead, let’s use the conflicts before we read anything.</p>
+<p>Keep the earlier reward of 3 per request and the cost of 8 per clash. This time we can specify the two clashing pairs separately and assign <em>zero</em> cost to A with C. There is no distance tail in this ideal circuit.</p>
+<p class="example">For bits a, b, c, use E = −3(a + b + c) + 8(ab + bc). The scores for 100, 110, 101 and 111 are −3, 2, −6 and 7. First check that these scores rank the answers correctly.</p>
+<h2>How can a gate represent a cost?</h2>
+<p>Imagine each amplitude as an arrow. Turn each arrow by an angle −γE. Choose γ = π/8 for illustration. A selected request contributes a turn of +3π/8. An adjacent pair contributes −π, which reverses that arrow. A single-qubit phase gate gives the first turn to the 1 component. A controlled phase gives the second only to the pair’s 11 component.</p>
+<p>For 101, two single turns add to 3π/4. For 110 the same two turns incur one penalty, giving −π/4. The arrows now point in opposite directions. Their lengths are still identical. If you measured here, both answers would still have probability 1/8.</p>
+<h2>How do angles turn into a preference?</h2>
+<p>Use an X rotation on each qubit. Now some of each pattern’s amplitude can reach neighbouring patterns. The incoming arrows add or cancel according to their phases. This is the <strong>mixing layer</strong>. Alternating cost and mixing layers and tuning their angles is the idea behind the <strong>quantum approximate optimization algorithm</strong>, or QAOA.</p>
+<p>One illustrative layer uses three single-qubit phases, two controlled phases and three X rotations after the preparation gates. The two controlled phases share B. Hardware may have to schedule them separately or decompose them into more operations. The gate list is the digital programme. The machine still uses physical signals to implement it.</p>
+<h2>Why might the digital version help?</h2>
+<p>Change B’s reward alone from 3 to 7. Replace its phase by +7γ and leave the others alone. Now B alone scores −7, beating the endpoints at −6. A shared global detuning would change all three rewards together. You would need another encoding or extra local controls to make that same edit on the atoms. This is one reason to ask which individual controls are exposed.</p>
+<h2>Which angle should we try?</h2>
+<p>Start with γ = 4π/32, the same π/8 as before. Give every wire an X rotation of angle 2β. At β = 0 the probability of 101 is 12.5%. Raise β to 12π/32 and it becomes about 31.6%. Each of the eight initial arrows now contributes to the final amplitude for 101.</p>
+<p>Raise B’s reward to 7 while keeping those angles. The new optimum is 010, yet 101 remains more likely. The cost formula changed correctly. The angles still need testing. Try γ = 9π/32 and β = 8π/32. The chance of 010 rises to about 65.3%.</p>
+<p>The analog simulation used a residual end-to-end penalty, a different starting state and a different schedule. Comparing these particular percentages cannot tell us which technology is faster. That comparison needs matched tasks, tuning budgets and real timing.</p>
+</div>
+<h2>Lab · Tune a one-layer circuit</h2>
+<div class="lab" id="circuit">
+<p>Each slider tick represents π/32. Change γ with β held at zero, then turn on the mixer. The bars are ideal probabilities for the eight strings in A, B, C order.</p>
+<label>Reward for B<select id="reward"><option value="3">3</option><option value="7">7</option></select></label>
+<label>Cost angle γ (ticks)<input type="range" id="gamma" min="0" max="32" value="4"></label>
+<label>Mixer parameter β (ticks)<input type="range" id="beta" min="0" max="16" value="0"></label>
+<div class="mode-bars" aria-label="Circuit probabilities"></div>
+<output for="reward gamma beta"></output>
+</div>
+<script src="mode-labs.js"></script>
+<h2>Try it yourself</h2>
+<p>Keep the original rewards. Set every mixing angle to zero. Would increasing the neighbour penalty from 8 to 80 make 101 appear more often?</p>
+<details><summary>Check your answer</summary><p>No. These phase operations preserve every arrow’s length. Without a later operation that mixes amplitudes, the ideal readout stays uniform. There is also a periodicity issue. At γ = π/8, a penalty of 80 gives a turn of −10π, equivalent to no turn at all.</p></details>
+<details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
+<li><a href="https://arxiv.org/abs/1411.4028">Farhi, Goldstone and Gutmann · Alternating cost and mixing operations</a></li>
+<li><a href="https://www.pasqal.com/technology/analog-and-digital-in-quantum-computing/">Pasqal · Analog and digital computing</a></li>
+</ul></details>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="analog-sweep.html">← Lesson 62</a>
+<a rel="next" href="digital-analog.html">Lesson 64 →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

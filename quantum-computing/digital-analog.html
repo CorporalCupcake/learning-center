@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What would a mixed gate-and-pulse machine add? · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="mode-labs.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 64 of 79</p>
+<h1>What would a mixed gate-and-pulse machine add?</h1>
+<p class="intro">Keep just A and B. We want B to finish at 1 if A is 1, and at 0 if A is 0. Could the interaction between two nearby atoms do part of that job?</p>
+<div class="reading">
+<h2>Make a difference we can’t see yet</h2>
+<p>Prepare A in 1 and B in 0. Apply H to B alone. We now have equal positive amplitudes for 10 and 11. Turn off the mixing drive. Suppose the only remaining energy shift acts when both atoms are excited.</p>
+<p>Let them interact for long enough that the 11 arrow turns half a circle. The 10 arrow stays put. The state has changed from (|10⟩ + |11⟩)/√2 to (|10⟩ − |11⟩)/√2. An immediate readout still gives 10 and 11 equally often.</p>
+<h2>Make the sign visible</h2>
+<p>Apply H to B once more. The two paths to B = 0 now cancel and those to B = 1 reinforce. The result is 11. Start A in 0 instead. Neither component has two excitations, both signs stay positive and the second H returns B to 0. At exactly this angle the ideal sequence acts as a controlled flip, including on a superposition of A.</p>
+<table><thead><tr><th>Step</th><th>What the programmer requests</th></tr></thead><tbody>
+<tr><td>Prepare</td><td>Choose A, then apply H only to B.</td></tr>
+<tr><td>Interact</td><td>Let the pair evolve together for a chosen time.</td></tr>
+<tr><td>Interfere</td><td>Apply H to B again before measuring either atom.</td></tr>
+</tbody></table>
+<p>Here we specify individual gates and an interval of native interaction in one coherent programme. This is <strong>digital-analog quantum computing</strong>. A fully digital description could call that middle operation a controlled phase gate. In the mixed description we deliberately choose the Hamiltonian and how long it acts. In a larger register one such interval can affect many pairs together.</p>
+<h2>What sets the waiting time?</h2>
+<p>For an interaction shift V in radians per microsecond, the 11 amplitude gains a phase −Vt. If V = 8 rad/µs, a half turn takes π/8 µs, about 0.393 µs. Double the distance in the same 1/r⁶ model and the wait grows 64-fold to about 25.1 µs. This example uses an invented coupling. It shows why timing and geometry belong in a feasibility estimate.</p>
+<p>With A fixed at 1, the final amplitude for 11 is (1 − e<sup>−iVt</sup>)/2. Its squared magnitude is sin²(Vt/2). At half the intended time, the controlled flip succeeds only half the time.</p>
+<h2>Which assumptions could fail in Dhahran?</h2>
+<p>We assumed we can address B separately, make the desired interaction act in the computational basis, remove unwanted single-qubit phases and keep other atoms from contributing extra phases. In a real neutral-atom platform, stored digital states may have to be mapped into and out of interacting Rydberg states. Those transfers take time and can introduce errors.</p>
+<p>Pasqal’s published Saudi device listing gives a global Rydberg channel. Pulser also documents a separate <code>DigitalAnalogDevice</code> model. A programme accepted by that model does not establish that the Saudi processor offers the same operations. Ask for a backend-specific demonstration.</p>
+</div>
+<h2>Lab · Reveal a phase with a gate</h2>
+<div class="lab" id="phase">
+<p>Start at one half turn, π. Remove the final gate, vary the angle and put the gate back. Each pair of bits is written in A, B order. This is an ideal prospective control example.</p>
+<label>Initial A<select id="control"><option value="1">1</option><option value="0">0</option></select></label>
+<label>Interaction angle (multiples of π)<input type="range" id="angle" min="0" max="2" step=".05" value="1"></label>
+<label><input type="checkbox" id="mix" checked> Apply the final H to B</label>
+<div class="mode-bars" aria-label="Two-qubit readout probabilities"></div>
+<output for="control angle mix"></output>
+</div>
+<script src="mode-labs.js"></script>
+<h2>Try it yourself</h2>
+<p>If A starts in an equal positive superposition and B starts at 0, what should a perfect half-turn sequence produce? What happens if you measure A first?</p>
+<details><summary>Check your answer</summary><p>With A left coherent, the two branches give (|00⟩ + |11⟩)/√2. Measuring A before the sequence gives a classical mixture of those two outcomes. Both look identical in the usual bit readout. Apply H to both outputs before reading them to test the difference. The coherent state still gives matching bits, while the mixture gives all four outcomes equally often.</p></details>
+<details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
+<li><a href="https://docs.pasqal.com/qadence/tutorials/digital_analog_qc/daqc-cnot/">Pasqal · Combining gates and native interactions</a></li>
+<li><a href="https://docs.pasqal.com/pulser/apidoc/_autosummary/pulser.DigitalAnalogDevice/">Pulser · DigitalAnalogDevice and its supported controls</a></li>
+<li><a href="https://docs.pasqal.com/pulser/v1.2.2/conventions/">Pulser · State labels and measurement order</a></li>
+<li><a href="https://docs.pasqal.com/qpu-emulators/qpus/">Pasqal · FRESNEL_SA1 device card and Orion specifications</a></li>
+</ul></details>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="digital-control.html">← Lesson 63</a>
+<a rel="next" href="hybrid-loop.html">Lesson 65 →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

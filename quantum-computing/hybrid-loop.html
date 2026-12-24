@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can a bank run a hybrid experiment on an analog processor? · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 65 of 79</p>
+<h1>Can a bank run a hybrid experiment on an analog processor?</h1>
+<p class="intro">At nine o’clock a laptop sends a three-atom layout and a pulse. It gets back 100 strings, changes the pulse duration and submits a second job. Did the atoms need to execute any digital gates?</p>
+<div class="reading">
+<p>No. The laptop did the arithmetic between runs. The atoms saw only the controls in each pulse programme. This is already a <strong>classical–quantum hybrid workflow</strong>. The same arrangement could later use a digital circuit or a digital-analog programme for the quantum step.</p>
+<h2>What exactly comes back?</h2>
+<p>Here are two fictional batches for A, B and C. Every sample is counted once. We want the largest number of compatible requests. We can check every possible answer in this small example.</p>
+<table><thead><tr><th>Readout</th><th>Meaning</th><th>Pulse P</th><th>Pulse Q</th></tr></thead><tbody>
+<tr><td>000</td><td>Serve none</td><td>10</td><td>4</td></tr>
+<tr><td>001, 010, 100</td><td>Serve one</td><td>56</td><td>36</td></tr>
+<tr><td>101</td><td>Serve two</td><td>30</td><td>40</td></tr>
+<tr><td>011, 110, 111</td><td>Clash</td><td>4</td><td>20</td></tr>
+</tbody></table>
+<p>For P, 96% of the strings obey the conflicts. For Q it’s 80%. But Q produces the best answer 40% of the time versus P’s 30%. If you report just the best string found, both runs appear identical.</p>
+<h2>Which pulse should the laptop try next?</h2>
+<p>If the laptop can inspect each output and keep the best legal one, Q looks promising. If the aim is the mean number served per shot and we give invalid strings zero credit, P scores (56 + 2 × 30)/100 = 1.16. Q scores (36 + 2 × 40)/100 = 1.16 too. A different definition of success changes the apparent ranking.</p>
+<p>Try another duration near Q while reserving fresh jobs for a final comparison. Changing a pulse parameter, evaluating samples and sending a revised parameter back is a <strong>variational loop</strong> when the classical search uses those measurements to optimise a chosen objective. An exhaustive list of preset durations is a useful comparison.</p>
+<h2>Is ten extra hits convincing?</h2>
+<p>For two independent 100-shot batches, a rough standard error for the difference is √(0.30 × 0.70/100 + 0.40 × 0.60/100) ≈ 0.067. Ten percentage points is about one and a half such errors. Repeat both settings in alternating order across multiple jobs. Shared drift, day-to-day variation and selecting the best of many settings can all make a single comparison look too good.</p>
+<h2>What changes on a larger task?</h2>
+<p>For three bits a laptop can enumerate all eight strings immediately. On a larger task the optimum may be unknown. Set a legal quality threshold before running, compare with a strong classical solver under the same deadline and keep the raw samples. If a classical repair step changes 111 into 101, record the repaired success separately and try that repair on classical candidates too.</p>
+</div>
+
+<h2>Try it yourself</h2>
+<p>Suppose P returns 100 shots in ten seconds and Q in twenty. With identical checking costs and no overlap, which delivered more raw 101 samples per second?</p>
+<details><summary>Check your answer</summary><p>P delivered 30/10 = 3 per second and Q delivered 40/20 = 2. That reverses the per-shot preference. If the desk needs only one acceptable answer, measure time to the first checked batch that contains one. The numbers above are invented timings.</p></details>
+<details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
+<li><a href="https://www.pasqal.com/technology/analog-and-digital-in-quantum-computing/">Pasqal · Analog and digital computing</a></li>
+<li><a href="https://docs.pasqal.com/qpu-emulators/qpus/">Pasqal · FRESNEL_SA1 device card and Orion specifications</a></li>
+</ul></details>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="digital-analog.html">← Lesson 64</a>
+<a rel="next" href="device-check.html">Lesson 66 →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

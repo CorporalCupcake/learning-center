@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>If 101 has the lowest energy, why would we read 010? · Quantum Computing &amp; Quantum AI</title>
+<link rel="stylesheet" href="../assets/reading-course.css">
+<link rel="stylesheet" href="mode-labs.css">
+</head>
+<body>
+<script src="../assets/courses.js" data-course="quantum-computing"></script>
+<header><a href="index.html">Quantum Computing &amp; Quantum AI</a></header>
+<main>
+<article>
+<p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 62 of 79</p>
+<h1>If 101 has the lowest energy, why would we read 010?</h1>
+<p class="intro">Our three requests have a clear winner. Accept both ends and reject the middle. Yet an experiment can return the middle atom alone. The final list of energies tells us which answer we want. How did the atoms get there?</p>
+<div class="reading">
+<h2>Start where the atoms actually are</h2>
+<p>Prepare 000. With the drive off, charge three units for each excitation. Excite any one atom and the energy rises from zero to three. At the end we want to <em>reward</em> each excitation by three units, keeping the cost for neighbouring pairs.</p>
+<p>Here is a tempting shortcut. Leave the drive off and flip the sign of the reward. The winner changes from 000 to 101 on paper. But the physical state stays 000. The energy terms alone can turn phases. They cannot transfer probability between these bit strings.</p>
+<h2>Give the state a way to change</h2>
+<p>Turn the drive up as the reward changes, then ease it back to zero. The drive connects strings differing by one bit. Amplitude can reach 101 along 000 → 100 → 101 and 000 → 001 → 101. These routes can reinforce or cancel one another. Measuring halfway would change the experiment.</p>
+<table><thead><tr><th>Time</th><th>Drive Ω</th><th>Detuning Δ</th><th>What that does</th></tr></thead><tbody>
+<tr><td>Start</td><td>0</td><td>−3</td><td>000 is the lowest-energy starting state.</td></tr>
+<tr><td>Halfway</td><td>2</td><td>0</td><td>Different patterns can mix strongly.</td></tr>
+<tr><td>End</td><td>0</td><td>+3</td><td>Read the final pattern and check the rules.</td></tr>
+</tbody></table>
+<p>That gradual change is a <strong>sweep</strong>. The Hamiltonian is the operator that specifies the energy terms and the mixing at each moment. In the ideal slow limit, a system starting in its lowest-energy state can follow that state if it stays separated from higher energies and the change is gentle enough. This is <strong>adiabatic evolution</strong>. A small energy gap can make the required time very long. Finite sweeps can also succeed through interference.</p>
+<h2>Will going slower always help?</h2>
+<p>At 5 µm spacing in this model, two microseconds gives about a 56.3% chance of 101. Three gives about 55.2%. Six gives about 86.1%. The small dip is real in this ideal calculation. On a physical device, a longer run also leaves more time for noise.</p>
+<p>Now double the spacing to 10 µm. Each adjacent penalty falls from 8 to 0.125. Even the final lowest-energy string changes to 111. A slower sweep can do a better job of solving the wrong problem.</p>
+<details><summary>What exactly does the lab calculate?</summary>
+<p>With s the fraction of the pulse completed, Ω = 2 sin(πs) and Δ = −3 + 6s. We use angular frequencies in rad/µs, zero laser phase and an illustrative neighbour shift V = 8(5/d)⁶. The outer shift is V/64. This deliberately scaled interaction is separate from a real rubidium calibration.</p>
+<p>For the pattern abc, the diagonal term is −Δ(a + b + c) + V(ab + bc + ac/64). Each single-bit flip has coupling Ω/2. The lab tracks all eight complex amplitudes. Over 800 small steps it applies half the diagonal evolution, the three X rotations, then the other half. This symmetric approximation is how the browser simulates the continuous drive. It does not imply the device executes 800 gates.</p></details>
+</div>
+<h2>Lab · Run a three-atom sweep</h2>
+<div class="lab" id="sweep">
+<p>Start at zero duration. Increase the time at a fixed distance, then compare 5 and 10 µm at six microseconds. The bars show ideal probabilities, with no sampling noise or device calibration.</p>
+<label>Neighbour spacing (µm)<input type="range" id="spacing" min="5" max="10" step=".25" value="5"></label>
+<label>Duration (µs)<input type="range" id="time" min="0" max="6" step=".1" value="2"></label>
+<div class="mode-bars" aria-label="Probabilities for A, B and C in order"></div>
+<output for="spacing time"></output>
+</div>
+<script src="mode-labs.js"></script>
+<h2>Try it yourself</h2>
+<p>At 10 µm, calculate the final score of 111 and compare it with 101. Why must the bank still reject 111?</p>
+<details><summary>Check your answer</summary><p>For 111 the score is −9 + 0.25 + 0.125/64 ≈ −8.748. For 101 it is −6 + 0.125/64 ≈ −5.998. The first wins by 2.75 in this model, yet it double-uses both assets. The desk’s constraints are the final check.</p></details>
+<details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
+<li><a href="https://docs.pasqal.com/pulser/v1.8.0/programming/">Pulser · Driving and interaction Hamiltonians</a></li>
+<li><a href="https://docs.pasqal.com/pulser/v1.5.7/register/">Pulser · Registers and blockade radius</a></li>
+</ul></details>
+<footer><nav aria-label="Lesson navigation">
+<a rel="prev" href="pulse-layout.html">← Lesson 61</a>
+<a rel="next" href="digital-control.html">Lesson 63 →</a>
+</nav></footer>
+</article>
+</main>
+</body>
+</html>

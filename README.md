@@ -3,7 +3,7 @@
 [Open the Learning Center](https://corporalcupcake.github.io/learning-center/).
 
 - [AI & Machine Learning](ai-machine-learning/) has 203 lessons in one sequence. Unit 1 teaches data science and statistics by hand. Unit 3 introduces Python and SQL. Unit 8 follows one time series from a handwritten forecast to a walk-forward evaluation and a staffing decision.
-- [Quantum Computing](quantum-computing/) starts with a detector click and builds toward circuit design, hardware, quantum machine learning and financial simulation in 71 lessons with 14 labs.
+- [Quantum Computing](quantum-computing/) starts with a detector click and builds toward circuit design, analog and digital control on neutral atoms, quantum machine learning and financial simulation in 79 lessons with 18 labs.
 - [Blockchain, Cryptocurrency & Stablecoins](blockchain-crypto-stablecoins/) follows a payment through bank records, Bitcoin, Ethereum, markets, token issuance and redemption in 41 lessons with nine labs.
 - [Project Management](project-management/) takes a bank payment tracker from a funding request through planning, delivery, launch and handover in 36 lessons with three labs.
 - [Public Health & Epidemiology](public-health-epidemiology/) has 113 lectures and one diagnostic across nine blocks. Study population health, applied biostatistics, evidence and research design.
@@ -20,6 +20,7 @@ npm ci --prefix textbook
 node textbook/build_ai_machine_learning.mjs
 python3 public-health-epidemiology/build.py
 python3 textbook/check_courses.py
+node textbook/check_quantum_modes.mjs
 ```
 
 GitHub Pages publishes the root of `main`. Commit both the source material and its generated pages. Edit the courses using `assets/reading-course.css` as HTML outside the generated regions described below.
