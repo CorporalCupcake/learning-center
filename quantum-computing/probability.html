@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>When should you add chances and when should you multiply? · Quantum Computing &amp; Quantum AI</title>
+<title>How can six ones mean both 60% and 30%? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
 <link rel="stylesheet" href="../assets/trace.css">
@@ -15,53 +15,44 @@
 <main>
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 02 of 85</p>
-<h1>When should you add chances and when should you multiply?</h1>
-<p class="intro">Keep the machine on B. This time a screen stops some photons before they reach the sensors. You press 100 times and the top lamp lights up 30 times. How can someone watching the very same experiment say “half went to the top”?</p>
+<h1>How can six ones mean both 60% and 30%?</h1>
+<p class="intro">Run the first two rows from lesson 1. Here’s one possible record. Your friend says 60% of the answers were ones. You say 30%. Who counted correctly?</p>
 <div class="reading">
-<p>Write one slip for each press. Mark it “upper” for the top lamp, “lower” for the bottom lamp or “stopped” if neither lit up. Assume the sensors catch every photon that gets past the screen.</p>
-<p>In this example 40 photons stopped, leaving 60 clicks. Mix all the slips in a bowl. If you draw one at random, the chance of “upper” depends on which slips you put in.</p>
-<figure class="sketch">
-<table><thead><tr><th scope="col">What the slip says</th><th scope="col">All slips</th><th scope="col">Stops removed</th></tr></thead>
-<tbody><tr><th scope="row">Stopped</th><td>40</td><td>0</td></tr>
-<tr><th scope="row">Upper</th><td>30</td><td>30</td></tr>
-<tr><th scope="row">Lower</th><td>30</td><td>30</td></tr>
-<tr><th scope="row">Total</th><td>100</td><td>60</td></tr>
-</tbody></table>
-<figcaption>Read across the upper row. The number of winning slips stays at 30. Only the size of the pile changes.</figcaption>
-</figure>
-<h2>Follow one route</h2>
-<p>First keep the upper and lower slips. Both mean the photon passed the screen. You retain 60 out of 100. Now keep only upper clicks from those 60. That keeps 30/60 of the smaller pile. Together the two steps keep (60/100) × (30/60) = 30/100. The 60 cancels because the second fraction starts where the first leaves off.</p>
-<p>The fraction within the smaller group is a <strong>conditional probability</strong> for this random draw. Write P(upper | passed) = ½. Read the vertical line as “given that”. Multiplication along this route works even if passing changes what happens next.</p>
-<h2>Combine different routes</h2>
-<p>Which slips record no upper click? There are 40 stopped and 30 lower. No slip belongs to both piles, so add 40/100 + 30/100 = 0.70. You could also subtract the upper fraction from one. Adding “passed” and “upper” would count the 30 upper slips twice.</p>
-<h2>Predict a new batch</h2>
-<p>Suppose each photon has a 60% chance of passing the screen and still has a 50% chance of going up if it passes. We’re assuming those chances for our model. One batch alone can’t establish them exactly. Multiply 0.6 × 0.5 to get 0.3 per press. In 200 presses we expect 200 × 0.3 = 60 upper clicks. A real batch might give 57. We call 57/200 an observed frequency. A probability describes the model used to predict that frequency.</p>
-<p>If one attempt leaves the chances for the next unchanged, successive attempts are <strong>independent</strong> under this model. Two upper clicks in a row then have chance 0.3 × 0.3 = 0.09. If a detector needs time to recover after a flash, measure that second chance again. You might find that it has changed.</p>
+<figure class="sketch"><table><thead><tr><th>Program</th><th>Ten fresh runs</th><th>Ones</th></tr></thead><tbody><tr><td>Read</td><td>0 0 0 0 0 0 0 0 0 0</td><td>0</td></tr><tr><td>H → Read</td><td>1 0 0 1 0 1 1 1 0 1</td><td>6</td></tr></tbody></table><figcaption>Cover the top row. Six ones out of ten. Uncover it. The same six ones now sit among twenty digits.</figcaption></figure>
+<h2>Which digits are you choosing from?</h2>
+<p>Pick one of the 20 results at random. The chance of picking a 1 is 6/20, or 30%. Now suppose I tell you it came from the H row. Only ten positions remain possible. The chance becomes 6/10, or 60%. A chance calculated within a specified group is a <strong>conditional probability</strong>. Write P(1 | H) and read the bar as “given”.</p>
+<h2>When do you multiply?</h2>
+<p>Follow the two steps. Half the positions are in the H row. Six tenths of that row are ones. A fraction of a fraction means multiply. (10/20) × (6/10) = 6/20. The tens cancel because the second step starts with the group the first step kept.</p>
+<h2>When do you add?</h2>
+<p>Now count zeros. Ten are in the first row and four in the second. No position belongs to both rows. Add 10/20 + 4/20 = 14/20. Adding all H results to all ones would count six positions twice.</p>
+<h2>Will 60% of the next row be ones?</h2>
+<p>Six tenths describes what happened. That is an <strong>observed frequency</strong>. The ideal program predicts a probability of ½ on each fresh H run. In 200 such runs we expect 100 ones. We might see 97.</p>
+<p>Suppose one run leaves the odds on the next unchanged. We call these runs <strong>independent</strong>. The chance of two consecutive ones is ½ × ½ = ¼. Reading the same qubit twice without starting over is different, as we’ll see next.</p>
 <section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Which pile did the program use?</h2>
-<p>The slash divides. Python evaluates the names using the values already saved. Replace the denominator mentally before trying it.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">upper = 20
-passed = 80
-sent = 100
-print(upper / passed)</code></pre>
+<h2 id="trace-title">Which row did the program use?</h2>
+<p>In a larger log, 80 of 100 runs used one H. Twenty of those returned 1. The slash divides. Python evaluates the names using the values already saved. Replace the denominator mentally before trying it.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">ones = 20
+with_h = 80
+total = 100
+print(ones / with_h)</code></pre>
 <form data-reason="2" data-kind="number" hidden>
 <label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What would <code>upper / sent</code> measure?</legend>
-<label><input type="radio" name="reason" value="0"><span>The fraction stopped by the filter</span></label>
-<label><input type="radio" name="reason" value="1"><span>The upper fraction among survivors</span></label>
-<label><input type="radio" name="reason" value="2"><span>The upper fraction among all attempts</span></label>
+<fieldset><legend>What would <code>ones / total</code> measure?</legend>
+<label><input type="radio" name="reason" value="0"><span>The fraction that skipped H</span></label>
+<label><input type="radio" name="reason" value="1"><span>The fraction of ones among H runs</span></label>
+<label><input type="radio" name="reason" value="2"><span>The fraction of ones among all runs</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<noscript><p>What would <code>upper / sent</code> measure?</p></noscript>
+<noscript><p>What would <code>ones / total</code> measure?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.25</samp>. The code draws from 80 survivors. The unused <code>sent</code> would change the denominator to 100 and the result to 0.2. Defining a name alone has no effect on the calculation.</p>
+<p>Python prints <samp>0.25</samp>. The code draws from the 80 H runs. The unused <code>total</code> would change the denominator to 100 and the result to 0.2. Defining a name alone has no effect on the calculation.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>
-<p>In another batch 80 of 100 pass, and 20 go up. Which fraction would you compare with a prediction about light leaving the filter?</p>
-<details><summary>Check your answer</summary><p>Use 20/80 = ¼. The chance of the whole route in the log is 0.8 × ¼ = 0.2. The other 60 passed and went down.</p></details>
+<p>Go back to the two rows of ten. Given that you picked a zero, what is the chance it came from the H row?</p>
+<details><summary>Check your answer</summary><p>Circle all 14 zeros. Four circles are in the H row. That gives 4/14, or about 29%. Dividing by ten would answer a different question, how often the H row gave zero.</p></details>
 </div>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="system.html">← Lesson 01</a>

@@ -18,7 +18,7 @@
     <style>
       :host { display:block; background:#153b34; color:#fff; }
       nav { max-width:84rem; width:92%; margin:auto; display:flex; align-items:center;
-        gap:.3rem; padding:.55rem 0; font:500 14px/1.4 system-ui,sans-serif; }
+        gap:.3rem; padding:.55rem 0; font:500 14px/1.4 var(--type); }
       a { color:#ecf4ed; text-decoration:none; padding:.55rem .8rem; border-radius:.4rem; }
       a:first-child { margin-right:auto; font-weight:700; padding-left:0; }
       a:hover, a:focus-visible { text-decoration:underline; text-underline-offset:.25em; }

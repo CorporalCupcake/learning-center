@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Why can a third filter let more light through? · Quantum Computing &amp; Quantum AI</title>
+<title>What happens if we read halfway through? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
 <link rel="stylesheet" href="../assets/trace.css">
@@ -15,31 +15,21 @@
 <main>
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 07 of 85</p>
-<h1>Why can a third filter let more light through?</h1>
-<p class="intro">Line up two filters. Turn the first horizontal and the last vertical. Even with a bright source, the far side stays dark. Could putting a third filter in the gap let light through?</p>
+<h1>What happens if we read halfway through?</h1>
+<p class="intro">Run H twice from 0 and read. You get 0 every time. Now add a single instruction between the two Hs. Ask for a reading and write it down. Will the last digit still be 0?</p>
 <div class="reading">
-<p>Start counting immediately after the horizontal filter. We’ll wait for 1,000 photons to reach that point in each trial. Keep both end filters fixed. Slide a diagonal filter into the gap for the second trial.</p>
-<figure class="sketch">
-<table><thead><tr><th scope="col">Just after H</th><th scope="col">In the gap</th><th scope="col">Through V</th></tr></thead>
-<tbody><tr><th scope="row">1,000 horizontal</th><td>No filter</td><td>0</td></tr>
-<tr><th scope="row">1,000 horizontal</th><td>About 500 leave at 45°</td><td>About 250</td></tr>
-</tbody></table>
-<figcaption>The extra filter loses some light but prepares the survivors in a direction that the last filter can pass. It changes what arrives at V.</figcaption>
-</figure>
-<h2>Follow the survivors</h2>
-<p>About 500 pass the diagonal filter and leave it diagonal. Half of those pass the vertical filter. That gives ½ × ½ = ¼ of the original group.</p>
-<p>The first result changes the state you use for the second prediction. This ideal update is called <strong>projection</strong>. We use filters because an ordinary detector may absorb the photon.</p>
-<h2>What if the two filters match?</h2>
-<p>Send diagonal photons through two horizontal filters. About half pass the first. Every survivor is now horizontal, so all pass the second. What if an instrument measures H or V and keeps the photon, but you lose the record? Half of a large diagonal batch will now be H and half V. To predict another test, average the two groups’ probabilities. The lost record matters because the measurement has already separated the alternatives.</p>
-<h2>Account for every photon</h2>
-<p>Return to the three filters. Of the 1,000 already through H, the middle filter stops about 500. The final filter stops about 250. The remaining 250 pass. These routes exhaust the 1,000 attempts. Among the 500 reaching the final filter, the pass fraction is 250/500. Quoting that half as the fraction of all attempts would double the prediction.</p>
-<p>What if a device turns every H photon through 45° without absorbing any? Then all 1,000 arrive at the last filter as D and about 500 pass. Both versions supply D photons to the last test. They differ in how many survive to reach it.</p>
-<h2>Vary the middle angle</h2>
-<p>At 30° the middle filter passes cos² 30° = ¾. Those photons still have 60° to go to align with V, so ¼ pass the last test. The product is 3/16. At 60° the two fractions swap and the product stays 3/16.</p>
-<p>In general the product is p(1 − p), where p is the chance of passing the middle filter after H. Expand ¼ − (p − ½)² to recover that product. A square is always at least zero, so the largest possible fraction is ¼, achieved at 45°.</p>
+<h2>Keep two columns in your notebook</h2>
+<p>Run H → Read → H → Read. Write the halfway digit on the left and the final digit on the right. Use the same qubit throughout one run. Start fresh for the next row.</p>
+<figure class="sketch"><table><thead><tr><th>First reading</th><th>Second reading</th><th>Expected rows out of 1,000</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>250</td></tr><tr><td>0</td><td>1</td><td>250</td></tr><tr><td>1</td><td>0</td><td>250</td></tr><tr><td>1</td><td>1</td><td>250</td></tr></tbody></table><figcaption>Cover the first column. About 500 rows now end in 1. With no halfway reading there were none.</figcaption></figure>
+<p>After the first H the qubit is in the plus state. A halfway read leaves it in either |0⟩ or |1⟩. From either of those, a single H gives a half chance of each digit. Even if we throw the notebook away, the measurement has already changed what the second H receives.</p>
+<h2>What if we keep only rows starting with 0?</h2>
+<p>Cross out the last two rows of the table. About 500 runs remain. Half of those end in 1. That’s about 250 of the original 1,000. Keeping runs with a chosen outcome is <strong>postselection</strong>. Remember to count the discarded work.</p>
+<h2>Change the halfway test</h2>
+<p>Start at 0. Turn the dial forward by θ, read, keep only zeros, then turn back by θ and read again. At 90° before discarding any rows, the two readings have the same odds as in the table. At 60° the first test keeps a fraction p = cos²(30°) = ¾. The retained qubits are now in state 0, so the reverse turn gives a chance sin²(−30°) = ¼ of ending in 1.</p>
+<p>In general the fraction kept and ending in 1 is p(1 − p). At 60° it’s 3/16. At 90° it’s ¼. That’s the largest possible value because p(1 − p) = ¼ − (p − ½)².</p>
 <section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Write a filter you can reuse</h2>
-<p><code>def</code> defines a function. The indented line runs each time we call it. <code>n</code> receives the incoming count and <code>p</code> the pass chance. <code>return</code> sends the expected count back.</p>
+<h2 id="trace-title">Count runs with the pair 01</h2>
+<p><code>def</code> defines a function. The indented line runs each time we call it. <code>n</code> receives the incoming count and <code>p</code> the chance of keeping a row. <code>return</code> sends the expected count back.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def survivors(n, p):
     return n * p
 
@@ -49,8 +39,8 @@ print(survivors(middle, 0.25))</code></pre>
 <label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
 <fieldset><legend>What is passed into the second call as <code>n</code>?</legend>
 <label><input type="radio" name="reason" value="0"><span>The original 1,000</span></label>
-<label><input type="radio" name="reason" value="1"><span>The last pass probability</span></label>
-<label><input type="radio" name="reason" value="2"><span>The expected count after the middle filter</span></label>
+<label><input type="radio" name="reason" value="1"><span>The last probability</span></label>
+<label><input type="radio" name="reason" value="2"><span>The expected count after the middle stage</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
@@ -61,19 +51,17 @@ print(survivors(middle, 0.25))</code></pre>
 </details>
 </section>
 <h2>Try it yourself</h2>
-<p>Of 1,000 diagonal photons, about half pass H. What fraction of those survivors passes D? What fraction of the starting photons passes both?</p>
-<details><summary>Check your answer</summary><p>Half the survivors pass D because H and D are 45° apart. Multiplying the two conditional steps gives <code>½ × ½ = ¼</code>, or roughly 250 of the original 1,000.</p></details>
+<p>A report says “half ended in 1” for the 90° test after keeping first zeros. How many runs out of the original 1,000 count towards that claim?</p>
+<details><summary>Check your answer</summary><p>About 250 end in 1 among about 500 retained runs. The other 500 runs were excluded from the report.</p></details>
 </div>
-
-<details><summary>What fraction reaches the end if you rotate the middle filter from 45° to 30°?</summary><p>The middle filter passes cos² 30° = ¾. Its survivors are at 30°, which is 60° away from vertical. The final filter passes ¼ of those. The overall fraction is 3/16, about 18.75%.</p></details>
 <div class="challenge">
-<h2>Design a test with a hidden filter</h2>
-<p>Someone secretly inserts either a diagonal filter or a lossless 45° rotator between H and V. You can count photons after H and after V. Write a Python function that predicts the final count for each device. Would a single click identify it?</p>
+<h2>Find the missing rows</h2>
+<p>Two programs read halfway through two Hs. One completes every run and one stops after a halfway 1. Both report only the number of final ones. Predict each count from 1,000 starts. Could a single final 1 identify the program?</p>
 <details><summary>Compare your solution</summary>
-<p>With 1,000 photons after H the filter passes about 500 to V, the rotator all 1,000. Both supply diagonal light to V. One click is compatible with both. Over many trials compare the final fraction with ¼ and ½. First measure detector losses with a known preparation. Otherwise a weak detector could make the rotator look like the filter.</p>
-<pre tabindex="0" aria-label="Python solution"><code>def final_count(n, has_filter):
-    reaching_v = n/2 if has_filter else n
-    return reaching_v/2</code></pre>
+<p>Both can produce a final 1. Over many runs expect about 500 ones from the complete log or 250 with the early stop. Ask for the total number of completed rows to check your explanation.</p>
+<pre tabindex="0" aria-label="Python solution"><code>def final_count(n, stops_early):
+    completed = n/2 if stops_early else n
+    return completed/2</code></pre>
 </details>
 </div>
 <footer><nav aria-label="Lesson navigation">

@@ -170,7 +170,7 @@ def home():
 <p>Use the fictional payment case or bring a public topic of your own. Each lesson includes a decision to make and a speaking or design task. The final exercise asks a listener to tell you what they understood.</p>
 <div class="grid">{''.join(blocks)}</div>
 <h2 id="kit">Practice materials</h2>
-<p>Download the <a href="kit/briefing.pptx" download>editable PowerPoint with notes</a>, <a href="kit/briefing.pdf">PDF</a> or <a href="presentation-kit.zip" download>complete practice kit</a>. The kit includes a storyboard, speaker cues, a question log, a rehearsal scorecard and a follow-up template. The PowerPoint bars are editable shapes. Update their widths and labels together if you change the numbers.</p>
+<p>Download the <a href="kit/briefing.pptx" download>editable PowerPoint with notes</a>, <a href="kit/briefing.pdf">PDF</a> or <a href="presentation-kit.zip" download>complete practice kit</a>. The kit includes a storyboard, speaker cues, a question log, a rehearsal scorecard and a follow-up template. For offline editing, install the included Atkinson Hyperlegible fonts if needed. The PDF embeds them. The PowerPoint bars are editable shapes. Update their widths and labels together if you change the numbers.</p>
 <h2 id="notes">My presentation notes</h2>
 <p>Save practice notes in any lesson. They stay in this browser on this site and may be visible to others using it. Keep sensitive material out. Export before clearing browser data. For offline use, download <a href="kit/workbook.md" download>all 32 prompts</a>.</p>
 <div id="notebook" hidden><p role="status"></p><div id="entries"></div><button id="export">Export Markdown</button><button id="clear">Clear presentation notes</button></div>

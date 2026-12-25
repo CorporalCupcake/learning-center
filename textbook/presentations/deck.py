@@ -88,6 +88,12 @@ def export():
     import io
     from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    for style in ('Bold', 'Regular'):
+        stem = 'AtkinsonHyperlegible-' + style
+        pdfmetrics.registerFont(TTFont(stem, str(OUT / 'kit' / (stem + '.ttf'))))
+
     pdf = Canvas(str(OUT/'kit/briefing.pdf'), pagesize=(960,540), invariant=1)
     pdf.setTitle('Keep customer replies offline · Synthetic committee briefing')
     pdf.setAuthor('Learning Center')
@@ -114,7 +120,7 @@ def export():
                 shape.line.fill.background()
                 shape.shadow.inherit = False
                 continue
-            face = 'Helvetica-Bold' if bold else 'Helvetica'
+            face = 'AtkinsonHyperlegible-Bold' if bold else 'AtkinsonHyperlegible-Regular'
             assert stringWidth(label, face, size) <= w - 2, (n, label)
             pdf.setFont(face, size)
             pdf.drawString(x, 540-y-size*.95, label)
@@ -131,7 +137,7 @@ def export():
             p.alignment = 1
             p.space_before = p.space_after = Pt(0)
             p.text = label
-            p.font.name, p.font.size, p.font.bold = 'Arial', Pt(size), bold
+            p.font.name, p.font.size, p.font.bold = 'Atkinson Hyperlegible', Pt(size), bold
             p.font.color.rgb = rgb
         pg.notes_slide.notes_text_frame.text = (
             (str(slide['time']) + ' seconds' if 'time' in slide else 'Backup only') +
