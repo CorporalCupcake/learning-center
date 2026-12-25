@@ -16,7 +16,30 @@ def run(*args):
     ).stdout.strip()
 
 
+def check_opening_runs():
+    """The second lesson groups the first lesson's record without resampling."""
+    first, second = [(COURSE / name).read_text() for name in ("system.html", "probability.html")]
+
+    def record(page):
+        table = page.split('<table class="six-runs">', 1)[1].split('</table>', 1)[0]
+        return re.findall(r'<td>([LR])</td>', table)
+
+    runs = record(first)
+    assert len(runs) == 6 and record(second) == runs
+    pairs = [a + b for a, b in zip(runs[::2], runs[1::2])]
+    strip = second.split('<p class="pair-strip">', 1)[1].split('</p>', 1)[0]
+    assert pairs == [a + b for a, b in re.findall(r'>([LR]) ([LR])<', strip)]
+    assert pairs[1] == "RR", "Lessons 2 and 3 revisit runs 3 and 4"
+    for page, counts in [
+        (first, dict(runs=len(runs), right=runs.count("R"))),
+        (second, dict(pairs=len(pairs), first_right=runs[::2].count("R"), both_right=pairs.count("RR"))),
+    ]:
+        for key, value in counts.items():
+            assert re.search(rf'\b{key} = {value}\b', page), (key, value)
+
+
 def check():
+    check_opening_runs()
     outline = (COURSE / "index.html").read_text()
     units = re.findall(r'<section id="unit-\d+">(.*?)</section>', outline, re.S)
     run("quantum_lab.py")

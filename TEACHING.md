@@ -20,7 +20,7 @@ Use these 18 criteria when writing or reviewing **any subject**. Apply them in t
 ## Explain how and why
 
 7. **Explain each choice.** Where did the number come from? What problem does the step solve? Separate physical constraints, measured values, assumptions and arbitrary labels. Vary one choice and explain what changes.
-8. **Keep the example going.** Carry the same objects, labels, units and numbers through the explanation where possible. When switching examples, explain why and map what carries over.
+8. **Keep the example going.** Carry the same objects, labels, units and numbers through the explanation where possible. When the next lesson builds on this one, carry the actual results across the page break. Say what stays the same and which single question changes. When switching examples, explain why and map what carries over.
 9. **Introduce mathematics after the intuition.** Say in words what you need to calculate. Define every new symbol and unit, show how the relationship arises, substitute numbers and translate the result back into the example. Check a simple limiting case.
 10. **Use visuals to teach.** Pick a layout, graph, table or interactive control that answers a specific question. Explain how to read it and what to notice. Let the reader predict a change and compare it with the result. Keep the meaning available in words.
 11. **Trim repetition while protecting depth.** Remove filler, duplicated explanations and decorative examples. Spend more words on the step that makes the next one possible.
