@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What can a single zero tell you? · Quantum Computing &amp; Quantum AI</title>
+<title>Is reading twice the same as running twice? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
 <link rel="stylesheet" href="../assets/trace.css">
@@ -15,20 +15,18 @@
 <main>
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 03 of 85</p>
-<h1>What can a single zero tell you?</h1>
-<p class="intro">You’re checking the code for an experiment before submitting it to a processor. The program should give 0 and 1 equally often over many runs. Your first test gives 0. How can you check whether the preparation step actually ran?</p>
+<h1>Is reading twice the same as running twice?</h1>
+<p class="intro">You find the electron on the right. You check again immediately, without moving it or applying another pulse. Should you expect a half chance again?</p>
 <div class="reading">
-<h2>Separate the program from hardware errors</h2>
-<p>Use a simulator on your laptop. It calculates the chances for an ideal device and uses them to generate sample results. That lets you test the instructions without the equipment errors we saw in the logs.</p>
-<p>First start at 0 and read immediately. Every run should give 0. Then insert one operation between starting and reading. It prepares the qubit so that each answer has a half chance. An operation on a qubit is called a <strong>gate</strong>. This one is the <strong>Hadamard gate</strong>, written H.</p>
-<p>Both versions can give that first 0. Now repeat the whole program. If you see a 1, you can rule out the version that simply reads the starting zero in this ideal test. You still haven’t proved the chances are exactly equal. For that, inspect the simulator’s predicted probabilities.</p>
-<h2>What if we don’t start over?</h2>
-<p>Start at 0, run H and read. Suppose you see 1. Leave the qubit alone and read again immediately. This time you are certain to see 1. The first measurement has left the qubit in the state that gives 1. A first reading of 0 would likewise repeat.</p>
-<figure class="sketch"><table><thead><tr><th>After the first 1</th><th>Chance of another 1</th></tr></thead><tbody><tr><td>Read again immediately</td><td>100%</td></tr><tr><td>Start again at 0, apply H, read</td><td>50%</td></tr></tbody></table><figcaption>Look at the next instruction in the code. Reading twice leaves you with two entries in the log, but starting over is what gives you a fresh trial.</figcaption></figure>
-<p>We write |0⟩ for the state that gives 0 with certainty in this test, |1⟩ for the state that gives 1, and |+⟩ for the state we prepared by applying H to |0⟩. Read |+⟩ as “ket plus”. The brackets mark a state. The plain digit in the log is the recorded answer.</p>
-<p>The rule we used after reading is the state update for an ideal, repeatable measurement. Real devices can disturb or consume the system. Check what the device leaves behind before planning a second reading.</p>
-<h2>What if you measure position?</h2>
-<p>A lab is deciding how much of a track its detector needs to cover. Now the log holds a position, like 1.7 metres, instead of a bit. In a simple simulation, prepare a fresh particle on each run and record its position after three seconds. For easy arithmetic, assume it is equally likely to be found anywhere along a four-metre stretch starting at zero. A detector covering the first two metres catches half the particles. Spread them over eight metres instead and it catches a quarter.</p>
+<p>Imagine the first run in slow motion. You start on the left, apply a one-tick pulse and switch it off. Just before reading, either side is equally likely. The sensor reports right.</p>
+<p>Suppose the sensor leaves the electron where it found it and the two spots stay isolated. Check again and you get right with certainty. To get the original odds back, you have to start the experiment over.</p>
+<figure class="sketch"><table><thead><tr><th>After finding it on the right</th><th>Chance of right next</th></tr></thead><tbody><tr><td>Read again straight away</td><td>100%</td></tr><tr><td>Reset to left and apply one tick</td><td>50%</td></tr></tbody></table><figcaption>Two readings can come from one run. Count independent trials only when you’ve actually prepared fresh ones.</figcaption></figure>
+<h2>What information do we need for a prediction?</h2>
+<p>Our <strong>system</strong> is the electron in the two spots. Putting it on the left and applying a chosen pulse is the <strong>preparation</strong>. The <strong>state</strong> is the mathematical description that lets us predict the next measurement. A single result, or <strong>outcome</strong>, is what the sensor reported on this run.</p>
+<p>For example, a one-tick pulse and a two-tick pulse can both produce a right result. That one reading cannot tell you which preparation was used. They predict different odds on a fresh run.</p>
+<p>Write |0⟩ for the state that gives left with certainty and |1⟩ for the one that gives right. Read |1⟩ as “ket one”. The brackets distinguish a state from the digit 1 in the notebook. After our ideal repeatable measurement reports right, we use |1⟩ to predict the immediate repeat. Real sensors can disturb the system, so check what they leave behind.</p>
+<h2>What if we want a more precise position?</h2>
+<p>Until now we only needed two places. For a different experiment, imagine a detector that covers part of a long track. How much of it should we cover? Now the log holds a position, like 1.7 metres, instead of a bit. In a simple simulation, prepare a fresh particle on each run and record its position after three seconds. For easy arithmetic, assume it is equally likely to be found anywhere along a four-metre stretch starting at zero. A detector covering the first two metres catches half the particles. Spread them over eight metres instead and it catches a quarter.</p>
 <p>Plot position horizontally. To make the whole area one, the four-metre rectangle needs height ¼ per metre. That height is <strong>probability density</strong>. The area above your detector’s interval gives its chance of a hit.</p>
 <p>To produce the height ¼, start with a number of size ½ and multiply its size by itself. The state supplies such a number, an <strong>amplitude</strong>, at each position. The function giving that number is the <strong>position wavefunction</strong> ψ(x,t). An amplitude can also have a direction or sign. We’ll see why that matters when we combine alternatives. Squaring its magnitude gives the height |ψ(x,3)|². At four seconds the curve may change. A trajectory would instead give a single position at each time.</p>
 <h2>Read the height and the width together</h2>
@@ -64,7 +62,7 @@ print(width / end)</code></pre>
 <h2>Lab · Turn density into an interval probability</h2>
 <div class="lab" data-unit="7"></div>
 <script src="labs.js"></script>
-<details><summary>Do five zeros prove the program skipped H?</summary><p>No. Five fresh H runs can also give five zeros. The chance is (½)⁵ = 1/32. Repeating a read of the same measured zero five times would give five zeros with certainty.</p></details>
+<details><summary>Do five left readings prove the pulse was off?</summary><p>No. Five independent one-tick runs can all give left with probability (½)⁵ = 1/32. Five immediate repeats on the same measured left state could all agree for a different reason.</p></details>
 <p class="meta">Source and further reading · <a href="https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/pages/video-lectures/part-1/">MIT Quantum Physics I — Basic concepts</a></p>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="probability.html">← Lesson 02</a>

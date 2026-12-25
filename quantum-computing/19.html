@@ -16,9 +16,9 @@
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 36 of 85</p>
 <h1>What takes time between two readings?</h1>
-<p class="intro">A device takes 0.8 microseconds to perform a gate. Your colleague multiplies by 10,000 and quotes 8 milliseconds for the experiment. Where should you start and stop the timer to check that estimate?</p>
+<p class="intro">Your job needs 10,000 answers. The gate takes 0.8 microseconds. Does that mean you can finish in 8 milliseconds? Only if getting ready and reading the answer take no time.</p>
 <div class="reading">
-<p>Follow one qubit from the end of one reading to the end of the next. Assume a single device, no overlapping steps and the following illustrative timings. A microsecond is a millionth of a second.</p>
+<p>Time one complete run before multiplying. Start the clock just after the last reading and stop it after the next. Here’s a simplified timing record for a single device doing one job at a time.</p>
 <figure class="sketch">
 <ol class="route"><li><strong>Reset · 2 μs</strong>Prepare the starting state again.</li><li><strong>Gate · 0.8 μs</strong>Perform the controlled change.</li><li><strong>Read · 1.2 μs</strong>Convert the response into a bit.</li></ol>
 <figcaption>Only one fifth of this time belongs to the gate. Even making the gate instantaneous would leave 3.2 microseconds per run.</figcaption>
@@ -31,6 +31,26 @@
 <h2>Follow a single shot through the machine</h2>
 <p>Reset aims to supply the same starting state each time. A control pulse changes the amplitudes. The device then converts the final state into a physical signal. Picture a meter with a line at 0.5 volts. In this toy readout, the electronics report 0 below the line and 1 at or above it. A noisy reading of 0.48 instead of 0.52 changes the reported bit even if the state preparation was perfect. The dividing line is the readout threshold.</p>
 <p>A superconducting device can infer the level from an electrical response. The bit labels can stay identical while the pulse sequence, signal and dominant errors change. A device using neutral atoms can instead let their positions help set the interaction. We will calculate those distances in Unit 9.</p>
+<div class="lab" id="readout" hidden>
+<h3>Count the misses</h3>
+<p>Reset a qubit to 0, flip it to 1 and read it. Repeat from scratch. Underline any readings that differ from 1. This check is sensitive to errors in preparation as well as readout.</p>
+<div role="group" aria-label="Number of attempts to show">
+<button type="button" data-count="4" aria-pressed="true">First 4</button>
+<button type="button" data-count="10" aria-pressed="false">First 10</button>
+<button type="button" data-count="100" aria-pressed="false">All 100</button>
+</div>
+<div class="log" role="group" aria-label="Readings in order"></div>
+<output aria-live="polite">Asked for 1. One miss in four attempts.</output>
+<label><input type="checkbox"> Underline misses</label>
+<p>Now show all 100. What if we store 0 instead? This time every 1 is a miss.</p>
+<div role="group" aria-label="Digit to store">
+<button type="button" data-target="1" aria-pressed="true">Store 1</button>
+<button type="button" data-target="0" aria-pressed="false">Store 0</button>
+</div>
+<p><small>These are invented practice records. Each longer view keeps the earlier attempts and shows more of the same record.</small></p>
+</div>
+<script src="readout.js"></script>
+<p>In these example runs 15 of 100 requested ones came back as zeros. Only five of 100 requested zeros came back as ones. Counting more runs helps estimate those rates. Faster gates alone may leave both problems in place.</p>
 <h2>Compare at an equal target</h2>
 <p>Suppose another setup needs 6 microseconds per shot but only 5,000 shots to reach the same validated precision. That is 30 milliseconds against 40. Check that the precision includes systematic error and the same task. If the second device adds a 50 millisecond setup each time, its one-batch total becomes 80 milliseconds. Sharing setup across many batches changes the comparison again.</p>
 <section class="trace" aria-labelledby="trace-title">

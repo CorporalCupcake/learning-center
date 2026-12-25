@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>How can ten missing ones hide twenty mistakes? · Quantum Computing &amp; Quantum AI</title>
+<title>What are the odds of finding it on the right twice? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
 <link rel="stylesheet" href="../assets/trace.css">
@@ -15,47 +15,46 @@
 <main>
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 02 of 85</p>
-<h1>How can ten missing ones hide twenty mistakes?</h1>
-<p class="intro">Try two runs. Store 0 on the first and 1 on the second. You get back 1 and then 0. You expected one of each digit, and you got one of each. Did the computer get either run right?</p>
+<h1>What are the odds of finding it on the right twice?</h1>
+<p class="intro">If you find the electron on the right twice in a row, what are the chances of getting right again?</p>
 <div class="reading">
-<p>Both readings were wrong. The first gave you an extra 1. The second lost a 1. When you count only the ones, the two mistakes cancel.</p>
-<h2>What happened in our 200 attempts?</h2>
-<p>Go back to the two records from lesson 1. We asked for 100 zeros and 100 ones. Only 90 ones came back. How many individual readings were wrong?</p>
-<figure class="sketch"><table><thead><tr><th>Requested</th><th>Reported 0</th><th>Reported 1</th></tr></thead><tbody><tr><th scope="row">0 on 100 runs</th><td>95</td><td><strong>5</strong></td></tr><tr><th scope="row">1 on 100 runs</th><td><strong>15</strong></td><td>85</td></tr></tbody></table><figcaption>Read down the last column. The 90 ones include 85 that belong there and five that don’t.</figcaption></figure>
-<p>We lost 15 ones and gained five unexpected ones. The count fell by ten, but <strong>20 readings disagreed with the request</strong>. The two types of mistake partly cancel in the total.</p>
-<h2>Why might the report say 15% on one page and 10% on another?</h2>
-<p>Cover the first row. Of the 100 runs requesting 1, fifteen returned 0. That’s 15%. Uncover it. Across both tests there were 20 mismatches in 200 runs, or 10%. The two pages answer different questions.</p>
-<p>Pick one record at random. If you know it came from the second row, the chance it shows 0 is 15/100. That’s a <strong>conditional probability</strong>. Write P(reported 0 | requested 1). Read the bar as “given that”.</p>
+<h2>What happens before the next reading?</h2>
+<p>Suppose we start each run on the left and apply the same one-tick pulse. Every run starts from scratch. The chance of right is still ½. There’s no rule that left has to catch up.</p>
+<p>When one result leaves the chances for the next unchanged, we call the trials <strong>independent</strong>. Restarting the device in the same way matters. Reading it again without resetting is a different experiment.</p>
+<h2>How likely was the pair before we started?</h2>
+<p>Write R for right and L for left. The first reading gives two possibilities. Each has two possible follow-ups. That leaves four equally likely pairs.</p>
+<figure class="sketch"><table><thead><tr><th>First run</th><th>Second left</th><th>Second right</th></tr></thead><tbody><tr><th>Left</th><td>LL</td><td>LR</td></tr><tr><th>Right</th><td>RL</td><td><strong>RR</strong></td></tr></tbody></table><figcaption>Point to RR. It occupies one of four cells. Now cover the first row. If you already know the first reading was right, RR occupies one of the two remaining cells.</figcaption></figure>
+<p>Before either run, the chance of RR is ¼. Once you know the first was right, the chance of a second right is ½. The answer changed because the question changed.</p>
 <h2>When do you multiply?</h2>
-<p>What fraction of the whole file requested 1 and returned 0? Half the records requested 1. Of those, 15% returned 0. A fraction of a fraction means multiply. (100/200) × (15/100) = 15/200, or 7.5%.</p>
+<p>Half the pairs start with R. Of those, half also end with R. Half of a half means multiply. The chance of RR is ½ × ½ = ¼.</p>
+<p>The second factor is a <strong>conditional probability</strong>. We write P(second R | first R). Read the bar as “given”. Even if the device kept some memory of the first run, we could still multiply. We’d have to measure that second chance instead of assuming ½.</p>
 <h2>When do you add?</h2>
-<p>A mismatch can happen in either direction. No record can belong to both groups, so add 15/200 + 5/200. That gives 20/200, the 10% we found earlier.</p>
-<h2>Would you use 10% for a different job?</h2>
-<p>Suppose you plan 100 checks, 90 requesting 1 and only ten requesting 0. If the rates hold, expect 90 × 0.15 + 10 × 0.05 = 14 mismatches. The expected total changes because the harder test now runs more often.</p>
-<p>Those original rates are <strong>observed frequencies</strong>. They estimate the chances on future runs. If one run leaves the odds on the next unchanged, we call the runs <strong>independent</strong>. Under that assumption, two misses in a row when requesting 1 have an estimated chance of 0.15 × 0.15 = 0.0225. A drifting device could make misses cluster together.</p>
+<p>Suppose you want exactly one right. Either LR or RL works. The two possibilities cannot happen together in a single pair, so add ¼ + ¼ = ½. If you wanted <em>at least</em> one right, include RR too. That makes ¾.</p>
+<h2>How do we check the prediction?</h2>
+<p>Count pairs rather than individual readings. If 26 of 100 pairs are RR, the fraction you observed is 26/100. That’s the <strong>observed frequency</strong>. The model predicted ¼. Repeating a small sample won’t always give exactly 25.</p>
 <section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Which runs are we counting?</h2>
-<p>Use the same two logs. The slash divides. Before calculating, point to the row used for the denominator.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">lost_ones = 15
-requested_ones = 100
-total = 200
-print(lost_ones / requested_ones)</code></pre>
+<h2 id="trace-title">Choose the right denominator</h2>
+<p>Of the 100 pairs, 50 started with R. Of those, 26 ended with R too. The slash divides. Look at the denominator before you calculate.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">pairs = 100
+first_right = 50
+both_right = 26
+print(both_right / first_right)</code></pre>
 <form data-reason="2" data-kind="number" hidden>
 <label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What would <code>lost_ones / total</code> measure?</legend>
-<label><input type="radio" name="reason" value="0"><span>The fraction of all runs with any mismatch</span></label>
-<label><input type="radio" name="reason" value="1"><span>The fraction of requested ones that came back as zeros</span></label>
-<label><input type="radio" name="reason" value="2"><span>The fraction of all runs that requested 1 and returned 0</span></label>
+<fieldset><legend>What would <code>both_right / pairs</code> tell you?</legend>
+<label><input type="radio" name="reason" value="0"><span>The fraction ending in R</span></label>
+<label><input type="radio" name="reason" value="1"><span>The fraction of pairs starting in R that also end in R</span></label>
+<label><input type="radio" name="reason" value="2"><span>The fraction of all pairs that were RR</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
+<noscript><p>What would <code>both_right / pairs</code> tell you?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.15</samp>. It divides 15 by 100. Changing the denominator to 200 gives 0.075. We would need to count the five unexpected ones as well to measure all mismatches.</p>
-</details></section>
+<p>Python prints <samp>0.52</samp>. The program divides 26 by the 50 pairs in the bottom row. Replacing the denominator with 100 gives 0.26. That uses the whole table.</p></details></section>
 <h2>Try it yourself</h2>
-<p>The investigator filters the log to show only reported ones. What fraction were unexpected?</p>
-<details><summary>Check your answer</summary><p>Cover the column of reported zeros. Five of the 90 remaining entries were unexpected, about 5.6%. Dividing by 100 would answer how often a request for 0 produced a 1.</p></details>
+<p>You want both runs to finish on the right. What happens if the first pulse lasts two ticks and the second lasts one?</p>
+<details><summary>Check your answer</summary><p>The first run is certain to finish right in our ideal model. The second starts fresh, with a half chance. The chance of RR is now 1 × ½ = ½. The four cells are no longer equally likely.</p></details>
 </div>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="system.html">← Lesson 01</a>

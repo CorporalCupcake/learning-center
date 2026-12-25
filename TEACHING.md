@@ -1,8 +1,10 @@
 # How to teach in the Learning Center
 
-Ask a computer to store a 1. Read it back. It says 1. Can you trust it to work every time?
+Quantum mechanics can predict the chances of different results, even when we cannot predict the next result.
 
-Now show four attempts. The readings are **1 1 1 0**. The reader can point to the first problem and ask how often it happens. That question gives us a reason to count more results.
+One electron starts on the left. After a short pulse, we might find it on either side. A longer pulse can make the right side certain in our ideal model. Now there’s a reason to try different timings.
+
+Before writing an example, finish the sentence “I want you to understand that …” in plain language. Say that point directly when it helps the reader. Make the example show exactly why it’s true. Cut any story or equipment the reader has to puzzle out first.
 
 Use these 18 criteria when writing or reviewing **any subject**. Apply them in the reading itself. A quiz, glossary or optional note cannot supply a missing step in the explanation.
 

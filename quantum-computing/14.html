@@ -16,23 +16,23 @@
 <article>
 <p class="meta">Unit 5 · Algorithms and physical simulation / Lesson 30 of 85</p>
 <h1>Can one call tell you whether two answers match?</h1>
-<p class="intro">A sealed box has two buttons, 0 and 1. Press either one and the box returns a stored answer, also 0 or 1. You only want to know whether the answers agree. How many presses do you need to be certain?</p>
+<p class="intro">A program has two possible inputs, 0 and 1. Each returns a single bit. You need to know only whether the answers agree. If you can test one input per call, how many calls do you need?</p>
 <div class="reading">
-<p>If the first press returns 1, the other answer could still be 0 or 1. So an ordinary lookup needs both. For a one-call experiment we need a different interface to the same rule. It keeps the input and flips a spare qubit when that input’s answer is 1. It leaves no record of which input was used.</p>
+<p>If the first call returns 1, the other answer could still be 0 or 1. So an ordinary lookup needs both. For a one-call experiment we need a different interface to the same rule. It keeps the input and flips a spare qubit when that input’s answer is 1. It leaves no record of which input was used.</p>
 <figure class="sketch">
 <ol class="route"><li><strong>Prepare</strong>Put plus on the input and minus on the spare.</li><li><strong>Call once</strong>A flip of the spare reverses the sign of that input’s contribution.</li><li><strong>Compare</strong>Use H on the input to test whether the signs match.</li></ol>
 <figcaption>Both stored answers remain hidden individually. Reading the stored answer in the middle would break the experiment. Write the four possible pairs as 00, 01, 10 and 11. Draw a ring around the two pairs you would call “same”.</figcaption>
 </figure>
-<h2>Use the box to place signs</h2>
-<p>Suppose the two answers are 1 and 0. Prepare |+⟩ and |−⟩ and run the reversible box once. The first answer puts a minus on the 0 branch. The other leaves the 1 branch alone.</p>
+<h2>Use the function to place signs</h2>
+<p>Suppose the two answers are 1 and 0. Prepare |+⟩ and |−⟩ and call the reversible version of the function once. The first answer puts a minus on the 0 branch. The other leaves the 1 branch alone.</p>
 <div class="example"><p>The input becomes (−|0⟩ + |1⟩)/√2. H turns it into −|1⟩. Reading 1 tells you the answers differ.</p></div>
 <p>If the answers agree, the signs match and H gives 0. A matching pair is <strong>constant</strong>, a differing pair <strong>balanced</strong>. This is <strong>Deutsch’s algorithm</strong>. Its one-call count assumes a coherent implementation of the box. Building it and reading the answer still cost work.</p>
-<h2>Check every possible box</h2>
+<h2>Check all four functions</h2>
 <p>Write a plus for answer 0 and a minus for answer 1. H takes the sum of the two signs for the first output and their difference for the second. Both are divided by two after including the initial split.</p>
 <table><thead><tr><th>Answers in order</th><th>Signs</th><th>Final amplitudes</th><th>Bit</th></tr></thead><tbody><tr><td>0, 0</td><td>+, +</td><td>(1,0)</td><td>0</td></tr><tr><td>0, 1</td><td>+, −</td><td>(0,1)</td><td>1</td></tr><tr><td>1, 0</td><td>−, +</td><td>(0,−1)</td><td>1</td></tr><tr><td>1, 1</td><td>−, −</td><td>(−1,0)</td><td>0</td></tr></tbody></table>
 <p>The last row differs from the first by a global sign. The two middle rows also differ only by a global sign. This explains why the final bit tells you exactly whether the answers agree while hiding which answer came first.</p>
 <h2>What counts as one call?</h2>
-<p>For answers (1,0) build the box by flipping the work bit unconditionally, then flipping it again when x is 1. That uses X and CNOT inside one call. A box that measures x, looks up a row and sends back a bit would leave a record of the chosen input and spoil the interference. If an engineer already knows the two answers to build the box, reading that specification may settle the question immediately. The saving concerns calls to a supplied operation.</p>
+<p>For answers (1,0) build the function by flipping the work bit unconditionally, then flipping it again when x is 1. That uses X and CNOT inside one call. A box that measures x, looks up a row and sends back a bit would leave a record of the chosen input and spoil the interference. If an engineer already knows the two answers to build the box, reading that specification may settle the question immediately. The saving concerns calls to a supplied operation.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Compare two answers through their signs</h2>
 <p>This classical simulation writes both entries explicitly. Trace what happens to them before the final measurement.</p>

@@ -16,9 +16,9 @@
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 41 of 85</p>
 <h1>How can you find a flipped bit without reading the message?</h1>
-<p class="intro">A message is either 000 or 111. You can ask whether neighbours agree, but you can’t read any digit. Both pairs disagree. If at most one digit flipped, which one needs fixing?</p>
+<p class="intro">You wrote 000. One error turned it into 010. The middle digit now disagrees with both neighbours. Would the same clue work if you had started at 111?</p>
 <div class="reading">
-<p>Lay three cards face down, each with a digit hidden underneath. A referee places a token between neighbours whenever their digits differ. Only the middle card belongs to both pairs. A change there turns 000 into 010 or 111 into 101. Both gaps get tokens either way.</p>
+<p>Flip the middle of 111. You get 101. Again both neighbours disagree with the middle. That means we can locate one bad digit using just two yes-or-no checks. We can leave the original message unknown.</p>
 <p>Why hide the digits? We want a check that still works when both strings carry amplitudes. Learning which string was present would spoil their ability to interfere later.</p>
 <h2>Ask only about agreement</h2>
 <p>Use 1 for disagreement and 0 for agreement. Two spare qubits, called <strong>ancillas</strong>, hold these pair checks. Each checks <strong>parity</strong>. Their combined result is the <strong>syndrome</strong>.</p>
@@ -28,7 +28,7 @@
 <tr><td>Middle flip</td><td>11</td></tr>
 <tr><td>Right flip</td><td>01</td></tr>
 </tbody></table>
-<p>Turn over all three cards at once, exchanging 0 and 1 on each. Every neighbouring match stays a match and every disagreement stays a disagreement. That is why seeing the tokens alone cannot tell you which message you started with.</p>
+<p>Exchange all three zeros and ones at once. For example, 010 becomes 101. Every neighbouring match stays a match and every disagreement stays a disagreement. That is why checking only the disagreements cannot tell you which message you started with.</p>
 <h2>Build a check with gates</h2>
 <p>Begin with a spare 0. Use data wire 1 to control a flip of the spare, then wire 2 to control another. Data 00 leaves it at 0. Data 11 flips it twice, also ending at 0. Either 01 or 10 flips it once. Repeat with a different spare and data wires 2 and 3. Read only the spares.</p>
 <p>The first check can be written Z ⊗ Z ⊗ I. Its score is +1 when the first two bits agree because multiplying two identical signs gives +1. Its score is −1 for disagreement. Reading a spare bit of 1 therefore records a negative score.</p>

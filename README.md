@@ -3,7 +3,7 @@
 [Open the Learning Center](https://corporalcupcake.github.io/learning-center/).
 
 - [AI & Machine Learning](ai-machine-learning/) has 203 lessons in one sequence. Unit 1 teaches data science and statistics by hand. Unit 3 introduces Python and SQL. Unit 8 follows one time series from a handwritten forecast to a walk-forward evaluation and a staffing decision.
-- [Quantum Computing](quantum-computing/) starts with a check of how reliably a quantum processor reports known inputs and builds toward circuit design, analog and digital control on neutral atoms, quantum machine learning, financial simulation and quantum communication in banking in 85 lessons with 20 labs, 85 Python exercises and a [small offline simulator](quantum-computing/quantum_lab.py).
+- [Quantum Computing](quantum-computing/) starts with one electron and two places to find it and builds toward circuit design, analog and digital control on neutral atoms, quantum machine learning, financial simulation and quantum communication in banking in 85 lessons with 21 labs, 85 Python exercises and a [small offline simulator](quantum-computing/quantum_lab.py).
 - [Blockchain, Cryptocurrency & Stablecoins](blockchain-crypto-stablecoins/) follows a payment through bank records, Bitcoin, Ethereum, markets, token issuance and redemption in 41 lessons with nine labs.
 - [Project Management](project-management/) takes a bank payment tracker from a funding request through planning, delivery, launch and handover in 36 lessons with three labs.
 - [Public Health & Epidemiology](public-health-epidemiology/) has 113 lectures and one diagnostic across nine blocks. Study population health, applied biostatistics, evidence and research design.
