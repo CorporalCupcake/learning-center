@@ -34,6 +34,30 @@
 <p>For a column (a,b)ᵀ, the top row of the <strong>outer product</strong> is (aa*, ab*) and the bottom row is (ba*, bb*). Reflecting across the diagonal conjugates each entry. This symmetry, trace one and nonnegative eigenvalues are the checks for a physical density matrix.</p>
 <p>The plus amplitude is (a+b)/√2. Squaring its magnitude gives (aa* + ab* + ba* + bb*)/2. So the chance of plus is half the sum of all four entries. The all-halves table gives 1 and the diagonal-only table gives ½. This calculation also works for a mixture because averaging the entries and summing commute.</p>
 <p>Multiply the plus table by itself. Each entry is ¼ + ¼ = ½ again. Squaring the coin table gives diagonal entries ¼ each. Adding the diagonal explains the two purity values.</p>
+<h2>Lab · Same counts, different states</h2>
+<div class="lab">
+<p>Compare the plus state, the minus state and the equal mixture of 0 and 1. The bars show the probability of reading 0. At 0° you measure Z. At 90° you measure X. Predict which states the new measurement will distinguish.</p>
+<label>Test direction <input id="angle" type="range" min="0" max="180" step="1" value="0"><span id="degrees">0°</span></label>
+<label>Plus <progress id="pure" max="1" value="0.5"></progress></label>
+<label>Minus <progress id="opposite" max="1" value="0.5"></progress></label>
+<label>Equal mixture <progress max="1" value="0.5"></progress></label>
+<output aria-live="polite"></output></div>
+<script>
+const angle = document.querySelector('#angle');
+function compareStates() {
+  const degrees = angle.valueAsNumber;
+  const probability = Math.cos((90 - degrees) * Math.PI / 360) ** 2;
+  document.querySelector('#degrees').textContent = degrees + '°';
+  document.querySelector('#pure').value = probability;
+  document.querySelector('#opposite').value = 1 - probability;
+  const right = Math.round(1000 * probability);
+  angle.closest('.lab').querySelector('output').textContent =
+    'Expected zeros per 1,000 runs · Plus ' + right +
+    ' · Minus ' + (1000 - right) + ' · Mixture 500';
+}
+angle.addEventListener('input', compareStates);
+compareStates();
+</script>
 <h2>What if Z fires by mistake?</h2>
 <p>A gate maps the column to U|ψ⟩ and the conjugated row to ⟨ψ|U†. Multiplying them gives UρU†. If Z happens with probability p, average the two possibilities to get (1 − p)ρ + pZρZ. At p = ½ the off-diagonal terms of |+⟩ cancel. This noisy update is a <strong>quantum channel</strong>.</p>
 <h2>What if you see only half a Bell pair?</h2>

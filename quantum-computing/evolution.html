@@ -3,11 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>How do we set the chance of a 1 to exactly a quarter? · Quantum Computing &amp; Quantum AI</title>
+<title>How does a quantum state change? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
-<link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -15,55 +12,20 @@
 <main>
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 06 of 85</p>
-<h1>How do we set the chance of a 1 to exactly a quarter?</h1>
-<p class="intro">Start at 0 and read it back on an ideal machine. You get 0 every time. Add H before reading and you get 1 about half the time. Can we make 1 appear about a quarter of the time instead?</p>
+<h1>How does a quantum state change?</h1>
+<p class="intro"><strong>Quantum evolution</strong> is the change in a system’s state over time. To predict the state at a later time, you need the starting state and a rule for how it changes.</p>
 <div class="reading">
-<p>Here’s why you might want that. A bank is testing code that counts how often a loss exceeds a limit. For practice, give it four equally likely losses of 1, 2, 4 and 9 million riyals. Set the limit at 6 million. Only the last loss crosses it.</p>
-<p>Write 1 for “over the limit” and 0 otherwise. The four cases give <strong>0 0 0 1</strong>. That’s one chance in four. We can use a single qubit with those odds to test the counting code. In lesson 71 we’ll build the four cases themselves.</p>
-<h2>Draw the two boxes as distances</h2>
-<p>The last lesson had one box for each of the two amplitudes. We can draw both with a single pencil. Put a pencil flat on graph paper with its eraser on a fixed dot and its tip pointing right. Let the pencil’s length stand for one. How far the tip reaches to the right gives the 0 entry. How high it rises gives the 1 entry. At the start those distances are 1 and 0.</p>
-<p>We want the second entry to give ¼ when squared. Its height must be ½. Turn the pencil until the tip is half a pencil length above the starting line. You’ve turned it by 30°.</p>
-<figure class="sketch"><svg viewBox="0 0 320 155" role="img" aria-label="Right triangle with hypotenuse one at 30 degrees. Run is root three over two. Rise is one half.">
-<path d="M40 120H210V22M198 120V108H210M80 120A40 40 0 0 0 74.64 100" stroke="currentColor" fill="none" stroke-width="1.6"/>
-<path d="M40 120 210 22l-8 12m8-12-14 1" stroke="var(--accent)" stroke-width="3" fill="none"/>
-<g font-size="14" fill="currentColor"><text x="88" y="112">30°</text><text x="87" y="62">Length 1</text><text x="82" y="143">Run √3/2</text><text x="220" y="78">Rise ½</text></g></svg>
-<figcaption>Trace from the eraser to the pencil tip. The rise squared gives ¼. The horizontal distance squared gives the other ¾.</figcaption></figure>
-<h2>Which angle goes into the program?</h2>
-<p>The instruction we’ll use is called a <strong>Y rotation</strong>, written Rᵧ(θ). Its dial goes from 0° for keeping 0 to 180° for turning 0 into 1. Our pencil covers that same change in just 90°, from pointing right to pointing up. The dial angle is twice the pencil angle. This is the angle convention for a qubit. We’ll use it consistently, so a half turn on the dial takes 0 to 1. Later we’ll see it on a globe.</p>
-<p>Set the dial to 60°. The pencil turns 30°. For a start at 0 the entries are cos(θ/2) and sin(θ/2), the horizontal and vertical distances on a unit circle. At 90° on the dial you prepare plus. This matches H on input 0. The two instructions act differently on input 1.</p>
-<h2>What if you turn back?</h2>
-<p>Try +60° on one batch and −60° on another. Both predict a quarter ones. Before reading, add +60° to both. The first pencil now points 60° above horizontal and gives ¾ ones. The second points right again and gives zero ones. Squaring the heights too soon would lose the sign that made the difference.</p>
-<p>Each turn preserves total probability and can be undone by the opposite turn. Such a quantum operation is <strong>unitary</strong>. Reading partway through the program can prevent that reversal.</p>
-<h2>How does that explain the timing in lesson 1?</h2>
-<p>In the ideal chip model, one tick advances the dial by 90°. At two ticks the pencil points straight up, so the right probability is 1. At four ticks the pencil points left. Its height is zero, so we find the electron on the left. These directions describe two numbers on paper. They do not trace the electron’s motion. We chose the phase convention that makes the entries real for this motion.</p>
-<h2>How did the previous slider work?</h2>
-<p>Put the preparation and the test on the same dial. For the test, turn backwards by its setting before reading. A preparation of 120° and a test of 60° leave a net 60°. For Team 1 the preparation is 90°. For Team 2 it’s −90°. Team 3 averages the results for 0° and 180°.</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Turn two dial readings into one angle</h2>
-<p>The first line brings two functions into scope. <code>radians</code> converts degrees for <code>cos</code>. Python evaluates what’s inside the innermost brackets first.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import cos, radians
-preparation = 120
-axis = 60
-theta = radians((preparation - axis) / 2)
-print(round(cos(theta) ** 2, 2))</code></pre>
-<form data-reason="1" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>Why subtract the axis setting?</legend>
-<label><input type="radio" name="reason" value="0"><span>The dial subtracts 60 results.</span></label>
-<label><input type="radio" name="reason" value="1"><span>The two orientations are measured from a shared reference.</span></label>
-<label><input type="radio" name="reason" value="2"><span>The cosine requires a negative angle.</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>Why subtract the axis setting?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.75</samp>. The difference is 60°. Halving it gives 30°. Its cosine is about 0.866, whose square is 0.75. Add 10° to both settings and the output stays fixed.</p>
-</details>
-</section>
-<h2>Try it yourself</h2>
-<p>Turn the preparation to 150° and the test to 90°. What changes in the prediction? Which line would give a wrong answer if we forgot the half angle?</p>
-<details><summary>Check your answer</summary><p>The gap stays 60°. The chance of zero is still ¾. Without the division by two in <code>theta</code>, the program would square cos 60° and predict ¼ instead. Check the extreme case too. After 180° that error would predict the wrong digit with certainty.</p></details>
+<h2>What determines the change?</h2>
+<p>The <strong>Hamiltonian</strong> describes the system’s energy, including the interactions that can change its state. For an isolated system in a pure state, the <strong>Schrödinger equation</strong> tells you how the Hamiltonian determines the rate of change of the state vector.</p>
+<p>Over time, the magnitudes of the amplitudes can change, their relative phases can change, or both. A change in phase alone can matter later through interference.</p>
+<h2>How do we describe that change in a program?</h2>
+<p>A <strong>quantum gate</strong> specifies a controlled transformation of a state. It tells you how to calculate the output amplitudes from the input amplitudes. The hardware must produce that transformation through physical interactions.</p>
+<p>An ideal gate acts on each contribution to the state and adds the results. This property is called <strong>linearity</strong>. The length of a state vector is the square root of the sum of its squared amplitude magnitudes. An ideal gate preserves that length, so a normalised state stays normalised. A linear gate with this property is <strong>unitary</strong>. It has an inverse that restores the input state.</p>
+<h2>How do gates relate to a measurement basis?</h2>
+<p>The <strong>X basis</strong> is another measurement basis for a qubit. Its states are called plus and minus. In the Z basis, the two amplitudes of each state have equal magnitude. The two amplitudes have the same sign in the plus state and opposite signs in the minus state.</p>
+<p>The <strong>Hadamard gate</strong>, written H, converts between these bases. It maps |0⟩ to plus, written |+⟩, and |1⟩ to minus, written |−⟩. It also performs the reverse mapping. Applying it before a Z measurement lets you measure in the X basis. Applying it twice without a measurement in between restores the initial state.</p>
+<h2>Can we vary a transformation continuously?</h2>
+<p>A <strong>rotation gate</strong> changes the state by an amount set by an angle around a chosen axis. Specifying the axis and angle determines the operation. On hardware, a controlled signal applied for a limited time is called a <strong>pulse</strong>. Its strength, duration and phase help determine which rotation takes place.</p>
 </div>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="superposition.html">← Lesson 05</a>

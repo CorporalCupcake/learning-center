@@ -1,8 +1,6 @@
 # How to teach in the Learning Center
 
-Quantum mechanics can predict the chances of different results, even when we cannot predict the next result.
-
-One electron starts on the left. After a short pulse, we might find it on either side. A longer pulse can make the right side certain in our ideal model. Now there’s a reason to try different timings.
+**Quantum Computing, Unit 1 only.** Explain the idea directly and define each term when it first appears. Keep the wording consistent across all seven lessons. Explain the relationships in plain language. Leave scenarios, analogies, worked examples, code and labs for Unit 2 onward.
 
 Before writing an example, finish the sentence “I want you to understand that …” in plain language. Say that point directly when it helps the reader. Make the example show exactly why it’s true. Cut any story or equipment the reader has to puzzle out first.
 

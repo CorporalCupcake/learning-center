@@ -3,11 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Can two states give the same odds and still behave differently? · Quantum Computing &amp; Quantum AI</title>
+<title>What is a qubit, and what does it mean to measure one? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
-<link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -15,62 +12,19 @@
 <main>
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 04 of 85</p>
-<h1>Can two states give the same odds and still behave differently?</h1>
-<p class="intro">A one-tick pulse and a three-tick pulse both put the electron on the right about half the time. If you’re writing a program, can you swap one for the other?</p>
+<h1>What is a qubit, and what does it mean to measure one?</h1>
+<p class="intro">A <strong>qubit</strong> is one unit of quantum information. Its state can be described using two reference states that a suitable measurement can distinguish with certainty.</p>
 <div class="reading">
-<h2>Let each pulse run one tick longer</h2>
-<p>Start each test on the left. Wait until the very end to read. One tick plus one makes two, so you find the electron on the right. Three ticks plus one makes four, so you find it on the left.</p>
-<figure class="sketch"><table><thead><tr><th>First pulse</th><th>Stop and read</th><th>Continue one tick before reading</th></tr></thead><tbody><tr><td>1 tick</td><td>Half right</td><td>Always right</td></tr><tr><td>3 ticks</td><td>Half right</td><td>Always left</td></tr></tbody></table><figcaption>Cover the last column. The first test can’t tell the preparations apart. One extra operation makes the difference visible.</figcaption></figure>
-<h2>How do we ask a different question in code?</h2>
-<p>On a programmable quantum computer, an instruction that changes the state is called a <strong>gate</strong>. Let’s use one called H, short for Hadamard. It lets us make two states that look identical on a direct read and tell them apart later.</p>
-<p>Starting at 0, one H gives equal odds and two Hs return you to 0. H is its own undo button. Keep it separate from our one-tick pulse. Two of those pulses took us to 1. Equal odds halfway through do not make the two operations interchangeable.</p>
-<p>Here’s a common programming check. If a setup routine already applied H, what happens when the next line applies it again? Compare the middle and last rows.</p>
-<div class="lab" id="first-program">
-<h3>Compare three versions of the code</h3>
-<div class="program"><button type="button" data-steps="0">Read</button><div><span class="digits">· · · · · · · · · ·</span><span class="totals">Start at 0</span></div></div>
-<div class="program"><button type="button" data-steps="1">H → Read</button><div><span class="digits">· · · · · · · · · ·</span><span class="totals">One H</span></div></div>
-<div class="program"><button type="button" data-steps="2">H → H → Read</button><div><span class="digits">· · · · · · · · · ·</span><span class="totals">Two Hs</span></div></div>
-<output aria-live="polite">Run the middle row, then the last. Can a 1 still appear after the second H?</output>
-<p><small>Each button simulates ten new runs starting at 0. Read the instructions from left to right. Each digit is the final reading of one run.</small></p>
-</div>
-<script src="first-program.js"></script>
-
-<p>With one H, either digit can appear. With two, you get the starting zero back every time in this ideal simulation. That explains how accidentally adding a second H could turn a mixture of results into a row of zeros.</p>
-<p>Why did the second H matter? After the first H the state still carries information about how it was prepared. We can use that fact to test two different preparations. Start one version at 0 and the other at 1, then apply H to both. Which test will tell them apart?</p>
-<figure class="sketch"><table><thead><tr><th>Preparation</th><th>You read directly</th><th>You apply H then read</th></tr></thead><tbody><tr><td>H applied to 0</td><td>Half each</td><td>Always 0</td></tr><tr><td>H applied to 1</td><td>Half each</td><td>Always 1</td></tr></tbody></table><figcaption>Trace one row with your finger. Preparation stays fixed. Each column is a different way to test a fresh copy.</figcaption></figure>
-<details><summary>What if the code calls H three times?</summary><p>The first two calls undo each other. The result is the same as one H. Pressing the one-H button three times instead runs three separate batches, each with its own readings.</p></details>
-<h2>What question did you ask?</h2>
-<p>We call the first preparation |+⟩, or “ket plus”. We call the second |−⟩, or “ket minus”. Applying H before the final read lets you distinguish plus from minus. The names will make sense when we do the arithmetic in the next lesson.</p>
-<p>Each test has a pair of reference states it can tell apart perfectly. Such a pair gives a <strong>basis</strong> for describing the qubit. The usual direct test uses the <strong>Z basis</strong>, |0⟩ and |1⟩. The test that adds H before reading uses the <strong>X basis</strong>, |+⟩ and |−⟩. An X test here means H then read. Applying a gate called X would be a different instruction.</p>
-<h2>Why give the digits scores?</h2>
-<p>Give each 0 a score of +1 and each 1 a score of −1. A tie now scores zero. For a plus preparation the X test always scores +1. The Z test averages ½ × 1 + ½ × (−1) = 0, even though no run scores zero.</p>
-<p>A measurement with numerical scores defines an <strong>observable</strong>. A state guaranteed to give a particular score is an <strong>eigenstate</strong> of that observable. The score is its <strong>eigenvalue</strong>. Plus is an eigenstate of X with eigenvalue +1. It has no definite Z score.</p>
-<h2>Recover the counts from an average</h2>
-<p>Suppose 80 of 100 outcomes score +1 and the rest score −1. The sum is 80 − 20 = 60. Divide by 100 to get 0.6. With probability p for the digit 0 the predicted average, or <strong>expectation value</strong>, is p − (1 − p) = 2p − 1. Reverse the arithmetic to get p = (1 + 0.6)/2 = 0.8.</p>
-<p>Score the same readings 1 and 0 instead and the average becomes 0.8 directly. The labels change the arithmetic. Adding H before reading changes the experiment.</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Score each digit once</h2>
-<p>Square brackets collect values into a list. <code>sum</code> adds its entries and <code>len</code> counts them. A minus sign here records a reading of 1.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">scores = [1, 1, -1, 1]
-print(sum(scores) / len(scores))</code></pre>
-<form data-reason="1" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does the last line estimate?</legend>
-<label><input type="radio" name="reason" value="0"><span>The fraction of zeros</span></label>
-<label><input type="radio" name="reason" value="1"><span>The mean signed score</span></label>
-<label><input type="radio" name="reason" value="2"><span>The number of runs</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>What does the last line estimate?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.5</samp>. The entries total 2 across four readings. The fraction of zeros is 3/4. Replacing each −1 with 0 would make the same averaging code return that fraction.</p>
-</details>
-</section>
-<h2>Try it yourself</h2>
-<p>The program prepares |−⟩ every time. What average score do you predict in X? In Z?</p>
-<details><summary>Check your answer</summary><p>The X test adds H, restoring the starting 1. That scores −1 every time. A direct Z reading gives equal chances, so the expected score is zero.</p></details>
+<h2>What is a basis?</h2>
+<p>A <strong>basis</strong> is a set of reference states. You can express any state vector as a unique combination of them. The numbers specifying that combination are its amplitudes in that basis.</p>
+<p>A qubit has two reference states in each basis. In a measurement basis, the two states are perfectly distinguishable. Each corresponds to a different outcome.</p>
+<p>The usual pair is written <strong>|0⟩ and |1⟩</strong>. Read these as “ket zero” and “ket one”. The brackets indicate state vectors. The digits inside are labels. This pair is called the <strong>computational basis</strong>, or <strong>Z basis</strong>.</p>
+<h2>What does the measurement return?</h2>
+<p>A measurement in the Z basis returns one ordinary bit, 0 or 1. Each reference state gives its own label with certainty. For any pure qubit state, the two amplitudes in that basis tell you the probabilities of those labels.</p>
+<p>You can choose another pair of reference states. Changing the basis you use to write a state changes its description. Changing the basis you measure in changes the physical question and can change the outcome probabilities.</p>
+<h2>What does it mean for a quantity to be definite?</h2>
+<p>A measurable physical quantity is called an <strong>observable</strong>. A pure state that gives a definite value for that observable is an <strong>eigenstate</strong>. The definite value is its <strong>eigenvalue</strong>. A different observable can still have several possible values in that same state.</p>
+<p>The <strong>expectation value</strong> is the predicted average of the measured values. Multiply each possible value by its probability and add the products. The average can be a value that no individual measurement returns.</p>
 </div>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="state.html">← Lesson 03</a>

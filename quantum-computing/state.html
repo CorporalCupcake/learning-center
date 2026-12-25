@@ -3,11 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Is reading twice the same as running twice? · Quantum Computing &amp; Quantum AI</title>
+<title>How does a quantum state give us probabilities? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
-<link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -15,55 +12,20 @@
 <main>
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 03 of 85</p>
-<h1>Is reading twice the same as running twice?</h1>
-<p class="intro">Run 3 ended on the right. In lesson 2 we started over for run 4. This time, pause before resetting. If we read the same electron again immediately, what should we expect?</p>
+<h1>How does a quantum state give us probabilities?</h1>
+<p class="intro">An <strong>amplitude</strong> is a number used to calculate a measurement probability. For a list of distinct outcomes with one amplitude per outcome, square the size of each amplitude to get the corresponding probability.</p>
 <div class="reading">
-<p>Replay run 3 in slow motion. You start on the left, apply a one-tick pulse and switch it off. Just before reading, either side is equally likely. The sensor reports right.</p>
-<p>Suppose the sensor leaves the electron where it found it and the two spots stay isolated. Check again and you get right with certainty. To get the original odds back, you have to start the experiment over.</p>
-<figure class="sketch"><table><thead><tr><th>After finding it on the right</th><th>Chance of right next</th></tr></thead><tbody><tr><td>Read again straight away</td><td>100%</td></tr><tr><td>Reset to left and apply one tick</td><td>50%</td></tr></tbody></table><figcaption>Two readings can come from one run. Count independent trials only when you’ve actually prepared fresh ones.</figcaption></figure>
-<h2>What information do we need for a prediction?</h2>
-<p>Our <strong>system</strong> is the electron in the two spots. Putting it on the left and applying a chosen pulse is the <strong>preparation</strong>. The <strong>state</strong> is the mathematical description that lets us predict the next measurement. A single result, or <strong>outcome</strong>, is what the sensor reported on this run.</p>
-<p>For example, a one-tick pulse and a two-tick pulse can both produce a right result. That one reading cannot tell you which preparation was used. They predict different odds on a fresh run.</p>
-<p>Write |0⟩ for the state that gives left with certainty and |1⟩ for the one that gives right. Read |1⟩ as “ket one”. The brackets distinguish a state from the digit 1 in the notebook. After our ideal repeatable measurement reports right, we use |1⟩ to predict the immediate repeat. Real sensors can disturb the system, so check what they leave behind.</p>
-<h2>What if we want a more precise position?</h2>
-<p>Until now we only needed two places. For a different experiment, imagine a detector that covers part of a long track. How much of it should we cover? Now the log holds a position, like 1.7 metres, instead of a bit. In a simple simulation, prepare a fresh particle on each run and record its position after three seconds. For easy arithmetic, assume it is equally likely to be found anywhere along a four-metre stretch starting at zero. A detector covering the first two metres catches half the particles. Spread them over eight metres instead and it catches a quarter.</p>
-<p>Plot position horizontally. To make the whole area one, the four-metre rectangle needs height ¼ per metre. That height is <strong>probability density</strong>. The area above your detector’s interval gives its chance of a hit.</p>
-<p>To produce the height ¼, start with a number of size ½ and multiply its size by itself. The state supplies such a number, an <strong>amplitude</strong>, at each position. The function giving that number is the <strong>position wavefunction</strong> ψ(x,t). An amplitude can also have a direction or sign. We’ll see why that matters when we combine alternatives. Squaring its magnitude gives the height |ψ(x,3)|². At four seconds the curve may change. A trajectory would instead give a single position at each time.</p>
-<h2>Read the height and the width together</h2>
-<p>In ψ(x,t), x tells you where to look and t tells you when. To keep the units consistent, measure the amplitude in inverse square root metres. Multiplying that unit by itself gives “per metre”. With an eight-metre spread the amplitude could be 1/√8 and its square is ⅛ per metre.</p>
-<div class="example"><p>Cover metres 3 through 6 in the four-metre experiment. Only the stretch from 3 to 4 contributes. Multiply 1 metre by ¼ per metre to get ¼. In the eight-metre experiment the full three metres contribute, giving ⅜.</p></div>
-<p>The rectangular shape is a convenient snapshot for counting area. It says nothing about which way the particle is moving.</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Count the part inside the detector</h2>
-<p>The detector runs from 3 to 6 metres. The detector’s coverage and the possible particle positions overlap only in part. <code>min</code> takes the smaller input and <code>max</code> takes the larger.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">end = 4
-width = max(0, min(6, end) - 3)
-print(width / end)</code></pre>
-<form data-reason="2" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>Why is there a <code>max</code> here?</legend>
-<label><input type="radio" name="reason" value="0"><span>It picks the most likely position.</span></label>
-<label><input type="radio" name="reason" value="1"><span>It makes every detector at least one metre wide.</span></label>
-<label><input type="radio" name="reason" value="2"><span>It prevents a negative overlap if the region ends before 3.</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>Why is there a <code>max</code> here?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.25</samp>. The inner call stops at 4. Subtract 3 to get one metre. Dividing by four integrates a constant density. Set <code>end</code> to 2 and the overlap becomes zero.</p>
-</details>
-</section>
-<h2>Try it yourself</h2>
-<p>At three seconds, the area under the probability density from 0 to 1 meter is 0.3. The area from 1 to 2 meters is 0.4. What is the chance of finding the particle between 0 and 2 meters?</p>
-<details><summary>Check your answer</summary><p>Adding the two interval areas gives 0.3 + 0.4 = 0.7. A detection at exactly their shared boundary has probability zero for this continuous density. Each repeat starts with a fresh copy of the same preparation.</p></details>
+<h2>Where do amplitudes come from?</h2>
+<p>A <strong>state vector</strong> is a mathematical description of a quantum state. When a single state vector is enough to describe the system, we call its state a <strong>pure state</strong>.</p>
+<p>For the measurements we start with, you can write the state vector as a list of amplitudes, one for each possible outcome. The measurement you choose determines which list to use.</p>
+<p>An amplitude can be a complex number. Its size is its <strong>magnitude</strong>. Its <strong>phase</strong> is an angle that matters when amplitudes combine. For nonzero real numbers, a change of sign corresponds to a phase change of half a turn. Two amplitudes can have the same magnitude and different phases.</p>
+<p>If an amplitude is called <em>a</em>, its magnitude is written |<em>a</em>|. The probability of the corresponding outcome is |<em>a</em>|². This connection between amplitudes and probabilities is the <strong>Born rule</strong>. The state is <strong>normalised</strong> when its probabilities add up to 1.</p>
+<h2>What is a wavefunction?</h2>
+<p>Position can vary continuously. To describe a pure state in terms of position, we use a function that gives an amplitude at every position. This is the <strong>position wavefunction</strong>.</p>
+<p>In ψ(x,t), <em>x</em> is the position and <em>t</em> is the time. Both are inputs. The output is the amplitude at that position and time. A trajectory would give a position as a function of time.</p>
+<h2>What does the squared magnitude mean for position?</h2>
+<p>At a fixed time, |ψ(x,t)|² gives <strong>probability density</strong>, the probability per unit of length in one dimension. The area under this density over an interval gives the probability of finding the system in that interval. The total area over all positions is 1.</p>
 </div>
-
-<h2>Lab · Turn density into an interval probability</h2>
-<div class="lab" data-unit="7"></div>
-<script src="labs.js"></script>
-<details><summary>Do five left readings prove the pulse was off?</summary><p>No. Five independent one-tick runs can all give left with probability (½)⁵ = 1/32. Five immediate repeats on the same measured left state could all agree for a different reason.</p></details>
-<p class="meta">Source and further reading · <a href="https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/pages/video-lectures/part-1/">MIT Quantum Physics I — Basic concepts</a></p>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="probability.html">← Lesson 02</a>
 <a rel="next" href="basis.html">Lesson 04 →</a>

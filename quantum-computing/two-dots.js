@@ -13,7 +13,7 @@
     sites.forEach((site, i) => site.classList.toggle('occupied', i === (side ?? 0)));
     const [left, right] = results[ticks];
     output.textContent = side === undefined
-      ? 'Ready. The electron starts on the left.'
+      ? 'Ready. The left atom starts excited.'
       : 'Last result: ' + (side ? 'right' : 'left') + '. At this setting: ' +
         left + ' left and ' + right + ' right in ' + (left + right) + ' runs.';
     totals[ticks].cells[1].textContent = left;

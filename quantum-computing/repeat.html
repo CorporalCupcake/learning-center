@@ -3,11 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What happens if we read halfway through? · Quantum Computing &amp; Quantum AI</title>
+<title>What changes when you measure a quantum system? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
-<link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -15,54 +12,21 @@
 <main>
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 07 of 85</p>
-<h1>What happens if we read halfway through?</h1>
-<p class="intro">You’re debugging the program that applies H twice to 0. The simulator always returns 0. To see what happens halfway through, you add a measurement after the first H and save the digit. Suddenly the final result varies. Did the act of checking change the calculation?</p>
+<h1>What changes when you measure a quantum system?</h1>
+<p class="intro">A measurement gives a recorded outcome. It can also change the state of the system. If you continue working with that system, your next prediction must account for what the measurement did.</p>
 <div class="reading">
-<h2>What changes when we add a measurement?</h2>
-<p>Start at 0. Run H → Read → H → Read. Write the halfway digit on the left and the final digit on the right. Use the same qubit throughout one run. Start fresh for the next row.</p>
-<figure class="sketch"><table><thead><tr><th>First reading</th><th>Second reading</th><th>Expected rows out of 1,000</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>250</td></tr><tr><td>0</td><td>1</td><td>250</td></tr><tr><td>1</td><td>0</td><td>250</td></tr><tr><td>1</td><td>1</td><td>250</td></tr></tbody></table><figcaption>Cover the first column. About 500 rows now end in 1. With no halfway reading there were none.</figcaption></figure>
-<p>After the first H the qubit is in the plus state. A halfway read leaves it in either |0⟩ or |1⟩. From either of those, a single H gives a half chance of each digit. Even if we delete the halfway column, the measurement has already changed what the second H receives.</p>
-<h2>What if we keep only rows starting with 0?</h2>
-<p>Suppose the rest of the program needs a confirmed zero as its input. Cross out the last two rows of the table. About 500 runs remain. Half of those end in 1. That’s about 250 of the original 1,000. Keeping runs with a chosen outcome is <strong>postselection</strong>. Remember to count the discarded work.</p>
-<h2>Change the halfway test</h2>
-<p>Start at 0. Turn the dial forward by θ, read, keep only zeros, then turn back by θ and read again. At 90° before discarding any rows, the two readings have the same odds as in the table. At 60° the first test keeps a fraction p = cos²(30°) = ¾. The retained qubits are now in state 0, so the reverse turn gives a chance sin²(−30°) = ¼ of ending in 1.</p>
-<p>In general the fraction kept and ending in 1 is p(1 − p). At 60° it’s 3/16. At 90° it’s ¼. That’s the largest possible value because p(1 − p) = ¼ − (p − ½)².</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Count runs with the pair 01</h2>
-<p><code>def</code> defines a function. The indented line runs each time we call it. <code>n</code> receives the incoming count and <code>p</code> the chance of keeping a row. <code>return</code> sends the expected count back.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def survivors(n, p):
-    return n * p
-
-middle = survivors(1000, 0.75)
-print(survivors(middle, 0.25))</code></pre>
-<form data-reason="2" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What is passed into the second call as <code>n</code>?</legend>
-<label><input type="radio" name="reason" value="0"><span>The original 1,000</span></label>
-<label><input type="radio" name="reason" value="1"><span>The last probability</span></label>
-<label><input type="radio" name="reason" value="2"><span>The expected count after the middle stage</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>What is passed into the second call as <code>n</code>?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>187.5</samp>. The first call returns 750. The next takes a quarter of 750. The fractional answer is a long-run mean. A single batch always has an integer count.</p>
-</details>
-</section>
-<h2>Try it yourself</h2>
-<p>A report says “half ended in 1” for the 90° test after keeping first zeros. How many runs out of the original 1,000 count towards that claim?</p>
-<details><summary>Check your answer</summary><p>About 250 end in 1 among about 500 retained runs. The other 500 runs were excluded from the report.</p></details>
-</div>
-<div class="challenge">
-<h2>Find the missing rows</h2>
-<p>Two programs read halfway through two Hs. One completes every run and one stops after a halfway 1. Both report only the number of final ones. Predict each count from 1,000 starts. Could a single final 1 identify the program?</p>
-<details><summary>Compare your solution</summary>
-<p>Both can produce a final 1. Over many runs expect about 500 ones from the complete log or 250 with the early stop. Ask for the total number of completed rows to check your explanation.</p>
-<pre tabindex="0" aria-label="Python solution"><code>def final_count(n, stops_early):
-    completed = n/2 if stops_early else n
-    return completed/2</code></pre>
-</details>
+<h2>What state do we use after the measurement?</h2>
+<p>For an ideal measurement in a qubit basis, the observed outcome determines which basis state remains. This is a <strong>projective measurement</strong>. If you immediately repeat it in the same basis and nothing else changes, you get the same result with certainty.</p>
+<p>This guarantee depends on the kind of measurement. A physical device can disturb the system further or leave it unavailable for another measurement.</p>
+<h2>How is repeating a measurement different from starting again?</h2>
+<p>Measuring again uses the state left by the first measurement. Preparing the original state again restores the original probabilities. A measurement after a fresh preparation can therefore give a different result even when an immediate repeat would be certain.</p>
+<h2>Does it matter if we ignore the outcome?</h2>
+<p>Yes. Measuring in a basis can remove the relative phase information needed for interference between its alternatives. Deleting the recorded result cannot undo that physical change.</p>
+<p>When you know the outcome, use the state associated with it. When you ignore the outcome, average the predictions for the possible states left behind, weighted by their probabilities.</p>
+<h2>What if we keep only certain outcomes?</h2>
+<p>One complete repetition of a procedure is a <strong>run</strong>. Selecting which runs to keep according to a measurement result is called <strong>postselection</strong>. The probability of a later result among retained runs is a conditional probability. To find the probability of retaining a run <em>and</em> getting that later result, multiply the chance of retention by the conditional probability.</p>
+<h2>How does this fit together?</h2>
+<p>Preparation determines the starting state. Evolution changes that state. The state and the chosen measurement together determine the probabilities. Measurement gives one outcome and determines what state description to use if the process continues.</p>
 </div>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="evolution.html">← Lesson 06</a>

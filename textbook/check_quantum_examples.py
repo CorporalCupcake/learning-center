@@ -16,40 +16,46 @@ def run(*args):
     ).stdout.strip()
 
 
-def check_opening_runs():
-    """The second lesson groups the first lesson's record without resampling."""
-    first, second = [(COURSE / name).read_text() for name in ("system.html", "probability.html")]
+FOUNDATIONS = {
+    "system.html": ("physical system", "state", "preparation", "measurement", "outcome"),
+    "probability.html": ("probability", "relative frequency", "conditional probability"),
+    "state.html": ("amplitude", "Born rule", "position wavefunction", "probability density"),
+    "basis.html": ("qubit", "basis", "eigenstate", "expectation value"),
+    "superposition.html": ("superposition", "relative phase", "interference", "mixed state"),
+    "evolution.html": ("Hamiltonian", "Schrödinger equation", "quantum gate"),
+    "repeat.html": ("projective measurement", "postselection"),
+}
 
-    def record(page):
-        table = page.split('<table class="six-runs">', 1)[1].split('</table>', 1)[0]
-        return re.findall(r'<td>([LR])</td>', table)
 
-    runs = record(first)
-    assert len(runs) == 6 and record(second) == runs
-    pairs = [a + b for a, b in zip(runs[::2], runs[1::2])]
-    strip = second.split('<p class="pair-strip">', 1)[1].split('</p>', 1)[0]
-    assert pairs == [a + b for a, b in re.findall(r'>([LR]) ([LR])<', strip)]
-    assert pairs[1] == "RR", "Lessons 2 and 3 revisit runs 3 and 4"
-    for page, counts in [
-        (first, dict(runs=len(runs), right=runs.count("R"))),
-        (second, dict(pairs=len(pairs), first_right=runs[::2].count("R"), both_right=pairs.count("RR"))),
-    ]:
-        for key, value in counts.items():
-            assert re.search(rf'\b{key} = {value}\b', page), (key, value)
+def check_definition(page, text):
+    """Unit 1 is direct reading. Interactive exercises start in Unit 2."""
+    terms = {word.casefold() for word in re.findall(r"<strong>(.*?)</strong>", text)}
+    for term in FOUNDATIONS[page]:
+        assert term.casefold() in terms, (page, term)
+    article = text.split("<article>", 1)[1].split("</article>", 1)[0]
+    assert not re.search(r"<(?:form|pre|code|script|table|details|button)\b", article), page
+    assert not re.search(r'class="(?:challenge|lab|trace|example|six-runs)"', article), page
 
 
 def check():
-    check_opening_runs()
     outline = (COURSE / "index.html").read_text()
     units = re.findall(r'<section id="unit-\d+">(.*?)</section>', outline, re.S)
     run("quantum_lab.py")
     count = 0
     solutions = 0
-    for unit in units:
+    for number, unit in enumerate(units, 1):
         pages = re.findall(r'<a href="(.*?)"><small>\d+</small>', unit)
         assert pages
+        if number == 1:
+            assert pages == list(FOUNDATIONS)
         for page in pages:
             text = (COURSE / page).read_text()
+            title = re.search(r"<h1>(.*?)</h1>", text)[1]
+            label = title + (' · Lab' if 'class="lab"' in text else '')
+            assert f"</small>{label}</a>" in unit, page
+            if number == 1:
+                check_definition(page, text)
+                continue
             [(sample, expected)] = re.findall(
                 r'<code class="language-python">(.*?)</code>.*?<samp>(.*?)</samp>',
                 text, re.S
@@ -63,8 +69,8 @@ def check():
                 run("-c", unescape(solution))
                 solutions += 1
             count += 1
-    assert len(units) == 12 and count == 85
-    print(f"Checked the simulator, {count} predictions and {solutions} worked programs across {len(units)} units.")
+    assert len(units) == 12 and count + len(FOUNDATIONS) == 85
+    print(f"Checked {len(FOUNDATIONS)} concept lessons, the simulator, {count} predictions and {solutions} worked programs across {len(units)} units.")
 
 
 if __name__ == "__main__":

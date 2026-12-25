@@ -3,11 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What are the odds of finding it on the right twice? · Quantum Computing &amp; Quantum AI</title>
+<title>What does a probability tell you? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
-<link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -15,56 +12,19 @@
 <main>
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 02 of 85</p>
-<h1>What are the odds of finding it on the right twice?</h1>
-<p class="intro">Look at runs 3 and 4 from lesson 1. We found the electron on the right both times. If we repeated those two runs, how likely would we be to get two rights again?</p>
+<h1>What does a probability tell you?</h1>
+<p class="intro">A <strong>probability</strong> tells you how likely an outcome is under specified conditions. It ranges from 0 to 1, where 1 means certainty.</p>
 <div class="reading">
-<p>Keep everything the same. One electron. Two spots on the chip. Start on the left, apply the pulse for one tick and check which side the electron is on. Start over for every run.</p>
-<figure class="sketch">
-<table class="six-runs"><thead><tr><th scope="row">Run</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr></thead>
-<tbody><tr><th scope="row">Side</th><td>R</td><td>L</td><td>R</td><td>R</td><td>L</td><td>R</td></tr></tbody></table>
-<figcaption>The same six readings as before. R means right. L means left.</figcaption></figure>
-<h2>Count pairs instead of single readings</h2>
-<p>Draw a line after every second result. Read the same row again.</p>
-<p class="pair-strip"><span>R L</span><strong>R R</strong><span>L R</span></p>
-<p>Runs 1 and 2 gave right then left. Runs 3 and 4 gave two rights. Runs 5 and 6 gave left then right. Only the middle pair has two rights.</p>
-<p>That’s one pair out of three in this little record. We call that the <strong>observed frequency</strong>. How often should we expect it to happen if we keep running the experiment?</p>
-<h2>What could have happened in runs 3 and 4?</h2>
-<p>Rewind to just before run 3. It could give L or R. Either way, run 4 starts over on the left and could also give L or R. The first result leaves the chances on the next run unchanged. We call these runs <strong>independent</strong>.</p>
-<figure class="sketch"><table><thead><tr><th>Run 3</th><th>Run 4 gives L</th><th>Run 4 gives R</th></tr></thead><tbody><tr><th>L</th><td>LL</td><td>LR</td></tr><tr><th>R</th><td>RL</td><td><strong>RR</strong></td></tr></tbody></table><figcaption>The first table showed what happened. This one shows all four equally likely ways those two runs could have gone.</figcaption></figure>
-<p><strong>Before run 3</strong>, only one of four possibilities gives RR. The chance is ¼.</p>
-<p><strong>After seeing R on run 3</strong>, cover the top row. Just RL and RR remain. Now the chance of another R is ½. We already got the first right. We only need one more.</p>
+<h2>Why must the probabilities add up to one?</h2>
+<p>When you list every possible outcome of a measurement, exactly one of them must occur. Their probabilities therefore add up to 1. The way the total probability is divided among the outcomes is called a <strong>probability distribution</strong>.</p>
+<h2>How do we check a prediction?</h2>
+<p>Repeat the preparation and measurement under the same conditions. Count how often the outcome occurs and divide by the total number of repetitions. That observed fraction is its <strong>relative frequency</strong>.</p>
+<p>Probability is what the theory predicts. Relative frequency is what you observed. If each repetition starts fresh and has the same probabilities, the observed fraction tends to approach the prediction over many repetitions. It can still move farther away on the next repetition.</p>
+<h2>When do you add probabilities?</h2>
+<p>An <strong>event</strong> is a set of outcomes you want to count together. If the outcomes exclude one another, add their probabilities. Each result then counts only once. If two events can overlap, adding their probabilities would count the overlap twice. Subtract the probability of that overlap once.</p>
 <h2>When do you multiply?</h2>
-<p>Half the pairs start with R. Of those, half also end with R. Half of a half means multiply. The chance of RR is ½ × ½ = ¼.</p>
-<p>The second factor is a <strong>conditional probability</strong>. We write P(second R | first R). Read the bar as “given”. Even if the device kept some memory of the first run, we could still multiply. We’d have to measure that second chance instead of assuming ½.</p>
-<h2>When do you add?</h2>
-<p>Suppose you want exactly one right. Either LR or RL works. The two possibilities cannot happen together in a single pair, so add ¼ + ¼ = ½. If you wanted <em>at least</em> one right, include RR too. That makes ¾.</p>
-<h2>Why did we see one in three instead of one in four?</h2>
-<p>We only had three pairs. Exactly a quarter of three would be three quarters of a pair, which we could never count. The theory gives the chance for each new pair. A short record can easily differ from it.</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Which pairs should the program count?</h2>
-<p>Look back at <strong>RL, RR, LR</strong>. The first two pairs start with R. Of those two, only RR ends with R. In Python the slash divides one number by another.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">pairs = 3
-first_right = 2
-both_right = 1
-print(both_right / first_right)</code></pre>
-<form data-reason="2" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What would <code>both_right / pairs</code> tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>The fraction ending in R</span></label>
-<label><input type="radio" name="reason" value="1"><span>The fraction of pairs starting in R that also end in R</span></label>
-<label><input type="radio" name="reason" value="2"><span>The fraction of all pairs that were RR</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>What would <code>both_right / pairs</code> tell you?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.5</samp>. It counts one RR among the two pairs starting with R. Divide by <code>pairs</code> instead and you get one third, the fraction of all three pairs that were RR.</p></details></section>
-<details><summary>How would we check the prediction with more runs?</summary><p>Keep the same pulse and collect 200 fresh runs. Pair them in order, using each run once. If 26 of the 100 pairs give RR, the observed frequency is 26%, close to the 25% prediction. If 50 pairs started with R, the fraction of those that ended with R is 26/50, or 52%.</p></details>
-<h2>Try it yourself</h2>
-<p>You want both runs to finish on the right. What happens if the first pulse lasts two ticks and the second lasts one?</p>
-<details><summary>Check your answer</summary><p>The first run is certain to finish right in our ideal model. The second starts fresh, with a half chance. The chance of RR is now 1 × ½ = ½. The four cells are no longer equally likely.</p></details>
-<p>We started over between runs 3 and 4. What if we had simply read the electron twice? That one change is the next experiment.</p>
+<p>To find the probability that two events both occur, multiply the probability of the first by the probability of the second given that the first occurred.</p>
+<p>That second probability is a <strong>conditional probability</strong>. If knowing the first event occurred leaves the probability of the second unchanged, the events are <strong>independent</strong>. Only then can you use the second event’s original probability in the multiplication.</p>
 </div>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="system.html">← Lesson 01</a>
