@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Did the loss really cross the limit five times? · Quantum Computing &amp; Quantum AI</title>
+<title>If you store a 1, will you get a 1 back? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
 <link rel="stylesheet" href="../assets/trace.css">
@@ -15,37 +15,53 @@
 <main>
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 01 of 85</p>
-<h1>Did the loss really cross the limit five times?</h1>
-<p class="intro">Your bank is testing a quantum program that simulates one day of losses at a time. It returns 1 if the simulated loss exceeds SAR 1 million and 0 otherwise. Out of 100 runs, five came back as 1. Before reporting that the loss crossed the limit on five simulated days, how could you check whether the machine sometimes reports 1 by mistake?</p>
+<h1>If you store a 1, will you get a 1 back?</h1>
+<p class="intro">You ask a quantum computer to store a 1. Then you ask it to read back what it stored. The screen shows <strong>1</strong>. It worked once. Will it work every time?</p>
 <div class="reading">
-<h2>Give it a job where you know the answer</h2>
-<p>The limit is just an example. We can check the machine without calculating a single loss. On your laptop, set up two short tests using the same memory unit that held the answer. In one test, tell the processor to reset the unit to 0 and read it immediately. In the other, reset it to 0, flip it to 1 and read it. Repeat each test 100 times. You know what should come back on every run.</p>
-<p>Open the results for the test where you asked for 1. Here are the first ten entries in our practice log.</p>
-<figure class="sketch"><p><strong>1 1 1 0 1 1 1 1 1 0</strong></p><figcaption>Read from left to right. Each digit is a fresh attempt to prepare and read a 1. On runs 4 and 10 you asked for 1 and got 0.</figcaption></figure>
-<p>Two misses in ten runs give you a reason to check the rest of the log. Does the same thing happen when you ask for 0?</p>
-<div class="lab" id="readout">
-<h3>Check both test logs</h3>
-<p>Each row contains ten runs. Find the two zeros in the first row. Mark the mismatches, then switch to the other log. Which digit gave the machine more trouble?</p>
-<button type="button" data-target="1" aria-pressed="true">Asked for 1</button>
-<button type="button" data-target="0" aria-pressed="false">Asked for 0</button>
-<label><input type="checkbox"> Underline mismatches</label>
-<div class="log" aria-hidden="true"></div>
-<output aria-live="polite">With 1 requested, 85 runs returned 1 and 15 returned 0.</output>
-<p><small>These are two fixed practice logs with invented results. Switching views shows the same records each time. No job is sent to a processor.</small></p>
+<h2>Try it three more times</h2>
+<p>Start fresh each time. Store a 1, read it back and write down the answer. Here’s a practice record of all four attempts.</p>
+<figure class="sketch">
+<table><thead><tr><th scope="col">Attempt</th><th scope="col">You asked for</th><th scope="col">You got</th></tr></thead>
+<tbody><tr><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>2</td><td>1</td><td>1</td></tr>
+<tr><td>3</td><td>1</td><td>1</td></tr>
+<tr><td>4</td><td>1</td><td><strong>0</strong></td></tr></tbody></table>
+<figcaption>Compare the last two columns. On the fourth attempt you asked for the same thing and got a different answer.</figcaption>
+</figure>
+<h2>What went wrong on the fourth try?</h2>
+<p>Maybe the computer failed to store the 1. Maybe it stored the 1 correctly but read it back as 0. Both would give us the same last row. We know the answer was wrong. We still need to find out why.</p>
+<p>Each time we store a digit and read it back, we’ve done one complete run. You’ll also hear a run called a <strong>shot</strong>. So far we’ve seen one miss in four shots. What happens if we keep going?</p>
+<div class="lab" id="readout" hidden>
+<h3>Count the misses</h3>
+<p>Each digit is one answer. Start with the four above. Show ten attempts and count the zeros. Then check your count by underlining the misses.</p>
+<div role="group" aria-label="Number of attempts to show">
+<button type="button" data-count="4" aria-pressed="true">First 4</button>
+<button type="button" data-count="10" aria-pressed="false">First 10</button>
+<button type="button" data-count="100" aria-pressed="false">All 100</button>
+</div>
+<div class="log" role="group" aria-label="Readings in order"></div>
+<output aria-live="polite">Asked for 1. One miss in four attempts.</output>
+<label><input type="checkbox"> Underline misses</label>
+<p>Now show all 100. What if we store 0 instead? This time every 1 is a miss.</p>
+<div role="group" aria-label="Digit to store">
+<button type="button" data-target="1" aria-pressed="true">Store 1</button>
+<button type="button" data-target="0" aria-pressed="false">Store 0</button>
+</div>
+<p><small>These are invented practice records. Each longer view keeps the earlier attempts and shows more of the same record.</small></p>
 </div>
 <script src="readout.js"></script>
-<h2>What should you do with the results?</h2>
-<p>When we asked for 1, the processor reported 0 on 15 of 100 runs. When we asked for 0, it reported 1 on just 5 of 100. The same machine made mistakes in both directions, more often in one direction in this sample.</p>
-<p>Go back to the five ones in your simulation. You saw just as many ones when you expected none. You can report five <em>recorded</em> ones. You can’t yet say how many simulated losses actually exceeded the limit. Repeat both checks alongside a larger batch of simulations and compare the rates.</p>
-<h2>Where could a mistake happen?</h2>
-<p>Look back at run 4. Maybe the machine never set the unit to 1. Maybe it changed before the reading. Maybe the device read it incorrectly. The log shows only what you asked for and what came back. You’d need more tests to isolate the cause.</p>
-<p>The unit you selected is called a <strong>qubit</strong>. It’s the physical <strong>system</strong> we’re studying. Setting it up is <strong>preparation</strong>. Reading it is a <strong>measurement</strong>. The single digit returned is the <strong>outcome</strong>. One complete run is often called a <strong>shot</strong>.</p>
-<p>We use a mathematical description called the <strong>state</strong> to predict what a measurement can return and how likely each result is. In this check, each intended state has one certain answer on an ideal device. Later we’ll deliberately prepare a state where both answers are possible even if everything works perfectly.</p>
+<noscript><p>Here are the first ten answers in each practice record. For 1 we got <strong>1 1 1 0 1 1 1 1 1 0</strong>. For 0 we got <strong>0 0 0 0 0 0 0 1 0 0</strong>. Count the answers that differ from the digit we tried to store.</p></noscript>
+<p>When we tried to store 1, we got 0 on 15 of 100 attempts. When we tried to store 0, we got 1 on 5 of 100. In this test the computer had more trouble returning a 1. That’s why it helps to check both digits.</p>
+<h2>What did we just test?</h2>
+<p>We used one small part of the quantum computer to store our digit. That part is called a <strong>qubit</strong>. It’s the <strong>system</strong> we chose to study.</p>
+<p>Go back to the fourth row. Setting up the qubit to give 1 is the <strong>preparation</strong>. Reading it is a <strong>measurement</strong>. The 0 we wrote down is the <strong>outcome</strong>.</p>
+<p>What should we expect when we read a qubit? To predict that, we use a mathematical description called its <strong>state</strong>. For the two states we tried to prepare here, a perfect machine would give the requested digit every time.</p>
+<p>So far we’ve seen a machine make mistakes. The surprising part comes in lesson 3. We’ll deliberately prepare a qubit so that <em>either</em> answer is possible, even on a perfect machine.</p>
 <section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Check the report in Python</h2>
-<p>The report for the first test lists 100 runs and 85 ones. How many readings disagreed with the request? In Python, <code>=</code> saves a value under a name and <code>print</code> displays it.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">runs = 100
-ones = 85
+<h2 id="trace-title">Count the first ten attempts in Python</h2>
+<p>We tried to store 1 ten times. Eight answers were ones. How many were zeros? In Python, <code>=</code> saves a value under a name and <code>print</code> displays it.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">runs = 10
+ones = 8
 misses = runs - ones
 print(misses)</code></pre>
 <form data-reason="1" data-kind="number" hidden>
@@ -59,10 +75,10 @@ print(misses)</code></pre>
 <span class="feedback" role="status"></span>
 </form>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>15</samp>. Remove the 85 matching ones from the 100 readings. The remaining 15 must be zeros. This assumes every attempt returned a reading. A missing record would need its own count.</p></details></section>
+<p>Python prints <samp>2</samp>. Subtract the eight correct answers from ten. Look back at the first ten digits. The zeros are in positions 4 and 10. This assumes every attempt returned a reading. A missing record would need its own count.</p></details></section>
 <h2>Try it yourself</h2>
-<p>You open the other log, where every request was 0. It contains five ones. If you set <code>ones = 5</code> and run the same code, will it count mistakes?</p>
-<details><summary>Check your answer</summary><p>It prints 95. Those zeros are now correct. The five ones are the mistakes, so you can use <code>misses = ones</code>. A column of digits only makes sense if you know what each run was supposed to do.</p></details>
+<p>Switch to <strong>Store 0</strong> and look at the first ten attempts. Only one answer is a 1. Set <code>ones = 1</code>. Will the same subtraction still count mistakes?</p>
+<details><summary>Check your answer</summary><p>It prints 9. Those nine zeros are correct this time. The single 1 is the mistake, so use <code>misses = ones</code>. A column of digits only makes sense if you know what each run was supposed to do.</p></details>
 </div>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="index.html">Course outline</a>

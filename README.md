@@ -13,7 +13,7 @@
 
 ## Writing a lesson
 
-Use the [17 teaching criteria](TEACHING.md) for every course and review. Use realistic examples throughout. Start with a decision someone actually faces. Walk through one example in plain language, then name the idea and show the calculation. Change one detail in the same example and let the reader predict what happens before revealing the answer. Cut repetition while keeping the explanation, assumptions and limits.
+Use the [18 teaching criteria](TEACHING.md) for every course and review. Start with the simplest realistic example. Show one action and its result, then build up to the full decision one step at a time. Walk through one example in plain language, then name the idea and show the calculation. Change one detail in the same example and let the reader predict what happens before revealing the answer. Cut repetition while keeping the explanation, assumptions and limits.
 
 ## Building and checking the site
 
