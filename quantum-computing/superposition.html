@@ -16,21 +16,22 @@
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 05 of 85</p>
 <h1>How can two different states look identical?</h1>
-<p class="intro">Three teams each send you 1,000 qubits. You read them directly and count about 500 zeros from each team. Could those three batches behave differently in a program?</p>
+<p class="intro">Three teams are testing ways to prepare the input for the same quantum program. Their test reports all show about 500 zeros in 1,000 runs. Can you safely substitute one team’s code for another’s?</p>
 <div class="reading">
-<p>Ask each team to repeat its recipe. This time add H just before each read. That’s the X test from the previous lesson.</p>
+<p>The next instruction in the actual program is H, and the test requires a zero after that step. Run each preparation again in the ideal simulator, include that H, then read. That’s the X test from the previous lesson.</p>
 <figure class="sketch"><table><thead><tr><th>Team</th><th>Zeros in a direct read</th><th>Zeros after H</th></tr></thead><tbody><tr><td>1</td><td>About 500</td><td>1,000</td></tr><tr><td>2</td><td>About 500</td><td>0</td></tr><tr><td>3</td><td>About 500</td><td>About 500</td></tr></tbody></table><figcaption>Cover the last column. The direct counts hide every difference that matters to the next instruction.</figcaption></figure>
 <h2>How did they do it?</h2>
-<p>Team 1 started at 0 and applied H. Team 2 started at 1 and applied H. Your extra H undid theirs. Team 3 tossed a coin and sent either 0 or 1 directly, forgetting which. Your H was the only H, so either starting digit gave an even split.</p>
+<p>Team 1 started at 0 and applied H. Team 2 started at 1 and applied H. The program’s next H undid theirs. Team 3 used an ordinary random bit to choose 0 or 1 with equal chances and discarded the record of the choice. The program’s H was the only H, so either starting digit gave an even split.</p>
 <h2>What does H have to remember?</h2>
 <p>Draw two boxes. Label them 0 and 1. Put a number in each. We call these numbers <strong>amplitudes</strong>. Square the size of each to find the chance of reading that digit. This is the <strong>Born rule</strong>. The starting state |0⟩ has entries (1, 0). The state |1⟩ has (0, 1).</p>
 <p>What number squares to ½? Try ½. Its square is only ¼. Instead use 1/√2, about 0.707. Its negative works too. This gives the two teams a way to produce identical chances with different entries.</p>
 <div class="example"><p>Team 1 sends |+⟩ = (1, 1)/√2.<br>Team 2 sends |−⟩ = (1, −1)/√2.</p></div>
 <p>The division by √2 applies to both entries inside each pair. The second entry’s sign relative to the first is an example of <strong>relative phase</strong>. Both preparations are <strong>pure states</strong>, each described by one pair of amplitudes. Both combine the two Z reference states, a <strong>superposition</strong> in that basis. In the X basis each is itself a reference state.</p>
-<h2>Now solve the puzzle from lesson 1</h2>
+<h2>Why did the extra H restore zero?</h2>
 <p>Write a and b in the two boxes. H replaces them with their sum divided by √2 and their difference divided by √2. Compute both from the original entries. That division keeps the two squared sizes adding up to one.</p>
 <figure class="sketch"><table><thead><tr><th>Before H</th><th>New 0 entry</th><th>New 1 entry</th></tr></thead><tbody><tr><td>Plus</td><td>½ + ½ = 1</td><td>½ − ½ = 0</td></tr><tr><td>Minus</td><td>½ − ½ = 0</td><td>½ + ½ = 1</td></tr></tbody></table><figcaption>Each half comes from dividing 1/√2 by √2 again. Trace the first row. Two contributions reinforce at 0 and cancel at 1. This is interference.</figcaption></figure>
-<p>Team 3 used a different recipe. Calculate the chances for each possible preparation separately and average them. The chance of zero after H is ½ × ½ + ½ × ½ = ½. This is a <strong>mixed state</strong>. Replacing that coin toss with the plus state would predict 1,000 zeros instead.</p>
+<p>Team 3 used a different recipe. Calculate the chances for each possible preparation separately and average them. The chance of zero after H is ½ × ½ + ½ × ½ = ½. This is a <strong>mixed state</strong>. Replacing that random choice with the plus state would predict 1,000 zeros instead.</p>
+<p>Only the first preparation gives the required zero after the extra H. A test that checks just the first column would approve all three implementations.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Put the square in the right place</h2>
 <p>Python uses <code>** 2</code> for squaring. <code>round(value, 2)</code> keeps two decimal places of precision. Here <code>a</code> and <code>b</code> are the two contributions to the new 0 entry for Team 2, after division by √2.</p>
@@ -41,7 +42,7 @@ print(round((a + b) ** 2, 2))</code></pre>
 <label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
 <fieldset><legend>When is this calculation appropriate?</legend>
 <label><input type="radio" name="reason" value="0"><span>We are adding the probabilities of separately recorded outcomes.</span></label>
-<label><input type="radio" name="reason" value="1"><span>We are averaging the probabilities for two coin outcomes.</span></label>
+<label><input type="radio" name="reason" value="1"><span>We are averaging the probabilities for the two possible values of a random bit.</span></label>
 <label><input type="radio" name="reason" value="2"><span>Both terms contribute to the same final amplitude.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
@@ -62,7 +63,7 @@ print(round((a + b) ** 2, 2))</code></pre>
 <label>Test direction <input id="angle" type="range" min="0" max="180" step="1" value="0"><span id="degrees">0°</span></label>
 <label>Team 1 · Plus <progress id="pure" max="1" value="0.5"></progress></label>
 <label>Team 2 · Minus <progress id="opposite" max="1" value="0.5"></progress></label>
-<label>Team 3 · Coin <progress max="1" value="0.5"></progress></label>
+<label>Team 3 · Random bit <progress max="1" value="0.5"></progress></label>
 <output aria-live="polite"></output></div>
 <script>
 const angle = document.querySelector('#angle');

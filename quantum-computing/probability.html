@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>How can six ones mean both 60% and 30%? · Quantum Computing &amp; Quantum AI</title>
+<title>How can ten missing ones hide twenty mistakes? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
 <link rel="stylesheet" href="../assets/trace.css">
@@ -15,44 +15,45 @@
 <main>
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 02 of 85</p>
-<h1>How can six ones mean both 60% and 30%?</h1>
-<p class="intro">Run the first two rows from lesson 1. Here’s one possible record. Your friend says 60% of the answers were ones. You say 30%. Who counted correctly?</p>
+<h1>How can ten missing ones hide twenty mistakes?</h1>
+<p class="intro">You asked for 100 zeros and 100 ones. Your colleague adds up the results and finds 90 ones. “We’re ten short, so ten readings went wrong.” Can you see what the total hides?</p>
 <div class="reading">
-<figure class="sketch"><table><thead><tr><th>Program</th><th>Ten fresh runs</th><th>Ones</th></tr></thead><tbody><tr><td>Read</td><td>0 0 0 0 0 0 0 0 0 0</td><td>0</td></tr><tr><td>H → Read</td><td>1 0 0 1 0 1 1 1 0 1</td><td>6</td></tr></tbody></table><figcaption>Cover the top row. Six ones out of ten. Uncover it. The same six ones now sit among twenty digits.</figcaption></figure>
-<h2>Which digits are you choosing from?</h2>
-<p>Pick one of the 20 results at random. The chance of picking a 1 is 6/20, or 30%. Now suppose I tell you it came from the H row. Only ten positions remain possible. The chance becomes 6/10, or 60%. A chance calculated within a specified group is a <strong>conditional probability</strong>. Write P(1 | H) and read the bar as “given”.</p>
+<h2>Put the two logs side by side</h2>
+<figure class="sketch"><table><thead><tr><th>Requested</th><th>Reported 0</th><th>Reported 1</th></tr></thead><tbody><tr><th scope="row">0 on 100 runs</th><td>95</td><td><strong>5</strong></td></tr><tr><th scope="row">1 on 100 runs</th><td><strong>15</strong></td><td>85</td></tr></tbody></table><figcaption>Read down the last column. The 90 ones include 85 that belong there and five that don’t.</figcaption></figure>
+<p>We lost 15 ones and gained five unexpected ones. The count fell by ten, but <strong>20 readings disagreed with the request</strong>. The two types of mistake partly cancel in the total.</p>
+<h2>Why might the report say 15% on one page and 10% on another?</h2>
+<p>Cover the first row. Of the 100 runs requesting 1, fifteen returned 0. That’s 15%. Uncover it. Across both tests there were 20 mismatches in 200 runs, or 10%. The two pages answer different questions.</p>
+<p>Pick one record at random. If you know it came from the second row, the chance it shows 0 is 15/100. That’s a <strong>conditional probability</strong>. Write P(reported 0 | requested 1). Read the bar as “given that”.</p>
 <h2>When do you multiply?</h2>
-<p>Follow the two steps. Half the positions are in the H row. Six tenths of that row are ones. A fraction of a fraction means multiply. (10/20) × (6/10) = 6/20. The tens cancel because the second step starts with the group the first step kept.</p>
+<p>What fraction of the whole file requested 1 and returned 0? Half the records requested 1. Of those, 15% returned 0. A fraction of a fraction means multiply. (100/200) × (15/100) = 15/200, or 7.5%.</p>
 <h2>When do you add?</h2>
-<p>Now count zeros. Ten are in the first row and four in the second. No position belongs to both rows. Add 10/20 + 4/20 = 14/20. Adding all H results to all ones would count six positions twice.</p>
-<h2>Will 60% of the next row be ones?</h2>
-<p>Six tenths describes what happened. That is an <strong>observed frequency</strong>. The ideal program predicts a probability of ½ on each fresh H run. In 200 such runs we expect 100 ones. We might see 97.</p>
-<p>Suppose one run leaves the odds on the next unchanged. We call these runs <strong>independent</strong>. The chance of two consecutive ones is ½ × ½ = ¼. Reading the same qubit twice without starting over is different, as we’ll see next.</p>
+<p>A mismatch can happen in either direction. No record can belong to both groups, so add 15/200 + 5/200. That gives 20/200, the 10% we found earlier.</p>
+<h2>Would you use 10% for a different job?</h2>
+<p>Suppose you plan 100 checks, 90 requesting 1 and only ten requesting 0. If the rates hold, expect 90 × 0.15 + 10 × 0.05 = 14 mismatches. The expected total changes because the harder test now runs more often.</p>
+<p>Those original rates are <strong>observed frequencies</strong>. They estimate the chances on future runs. If one run leaves the odds on the next unchanged, we call the runs <strong>independent</strong>. Under that assumption, two misses in a row when requesting 1 have an estimated chance of 0.15 × 0.15 = 0.0225. A drifting device could make misses cluster together.</p>
 <section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Which row did the program use?</h2>
-<p>In a larger log, 80 of 100 runs used one H. Twenty of those returned 1. The slash divides. Python evaluates the names using the values already saved. Replace the denominator mentally before trying it.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">ones = 20
-with_h = 80
-total = 100
-print(ones / with_h)</code></pre>
+<h2 id="trace-title">Which runs are we counting?</h2>
+<p>Use the same two logs. The slash divides. Before calculating, point to the row used for the denominator.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">lost_ones = 15
+requested_ones = 100
+total = 200
+print(lost_ones / requested_ones)</code></pre>
 <form data-reason="2" data-kind="number" hidden>
 <label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What would <code>ones / total</code> measure?</legend>
-<label><input type="radio" name="reason" value="0"><span>The fraction that skipped H</span></label>
-<label><input type="radio" name="reason" value="1"><span>The fraction of ones among H runs</span></label>
-<label><input type="radio" name="reason" value="2"><span>The fraction of ones among all runs</span></label>
+<fieldset><legend>What would <code>lost_ones / total</code> measure?</legend>
+<label><input type="radio" name="reason" value="0"><span>The fraction of all runs with any mismatch</span></label>
+<label><input type="radio" name="reason" value="1"><span>The fraction of requested ones that came back as zeros</span></label>
+<label><input type="radio" name="reason" value="2"><span>The fraction of all runs that requested 1 and returned 0</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<noscript><p>What would <code>ones / total</code> measure?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.25</samp>. The code draws from the 80 H runs. The unused <code>total</code> would change the denominator to 100 and the result to 0.2. Defining a name alone has no effect on the calculation.</p>
-</details>
-</section>
+<p>Python prints <samp>0.15</samp>. It divides 15 by 100. Changing the denominator to 200 gives 0.075. We would need to count the five unexpected ones as well to measure all mismatches.</p>
+</details></section>
 <h2>Try it yourself</h2>
-<p>Go back to the two rows of ten. Given that you picked a zero, what is the chance it came from the H row?</p>
-<details><summary>Check your answer</summary><p>Circle all 14 zeros. Four circles are in the H row. That gives 4/14, or about 29%. Dividing by ten would answer a different question, how often the H row gave zero.</p></details>
+<p>The investigator filters the log to show only reported ones. What fraction were unexpected?</p>
+<details><summary>Check your answer</summary><p>Cover the column of reported zeros. Five of the 90 remaining entries were unexpected, about 5.6%. Dividing by 100 would answer how often a request for 0 produced a 1.</p></details>
 </div>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="system.html">← Lesson 01</a>

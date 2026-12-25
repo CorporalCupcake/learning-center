@@ -1,10 +1,10 @@
 # How to teach in the Learning Center
 
-“Half the runs gave 1.” Half of which runs? What did we do, when did we read the answer and why do we care?
+You’re checking a quantum processor before using it. When you asked for 0 a hundred times, five readings came back as 1. Your experiment also produced five ones in a hundred runs. How would you tell whether you’d found a rare event or just seen the same errors again?
 
-Show two rows of digits. In the first row we ran one instruction before reading. In the second we ran it twice before reading. Each digit records a fresh run. Now the reader can point to the difference and ask what caused it.
+Start with the record a person doing the work would see. Show how to compare what they asked for with what came back. Then explain what they can conclude, what remains uncertain and what they would check next.
 
-Use these 16 criteria when writing or reviewing **any subject**. Apply them in the reading itself. A quiz, glossary or optional note cannot supply a missing step in the explanation.
+Use these 17 criteria when writing or reviewing **any subject**. Apply them in the reading itself. A quiz, glossary or optional note cannot supply a missing step in the explanation.
 
 ## Make the idea visible
 
@@ -30,6 +30,7 @@ Use these 16 criteria when writing or reviewing **any subject**. Apply them in t
 14. **Make relevance specific.** Where it helps, use banking, treasury, AI or emerging technology to show which real decision changes. Keep the lesson focused on its subject.
 15. **Give the lesson a clear route.** Use a purposeful opening, descriptive headings, short paragraphs and transitions that explain why the next question matters. Integrate worked examples into the main reading.
 16. **Answer questions before they arise.** Read sentence by sentence as a beginner. Stop wherever someone might wonder “How do we know?”, “Why this step?”, “What is physically happening?”, “Could we do it more simply?” or “Does that contradict what I just learned?” Supply the missing link there, before using it.
+17. **Make every example realistic.** Start with a task someone actually does or a phenomenon they could observe. Say who needs the answer, why they need it and what they would do with it. Use plausible tools, actions, units, numbers and constraints. Check that the steps could produce the result you describe. A small example can use invented data if you label it and explain what you simplified. Keep the part that makes the real problem work. Use analogies to clarify that part only after grounding it in the real situation. If the only reason to do something is to demonstrate the term, find a better example.
 
 ## When teaching code and algorithms
 
@@ -39,4 +40,4 @@ Ask for two predictions before revealing the answer. What will the code print? W
 
 ## Final read-through
 
-Cover the answer. Can a new reader sketch the setup, say what one run means, predict what will change and justify the prediction? Can they tell a measured result from a model, and explain where the model stops working? If a reader needs to guess, repair the first missing step and read forward again.
+Would someone in this situation actually do this, with these tools, for this reason? Could they see this result and act on it? Cover the answer. Can a new reader sketch the setup, say what one run means, predict what will change and justify the prediction? Can they tell a measured result from a model, and explain where the model stops working? If a reader needs to guess, repair the first missing step and read forward again.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Why does doing the same thing twice bring back zero? · Quantum Computing &amp; Quantum AI</title>
+<title>Did the loss really cross the limit five times? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
 <link rel="stylesheet" href="../assets/trace.css">
@@ -15,52 +15,54 @@
 <main>
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 01 of 85</p>
-<h1>Why does doing the same thing twice bring back zero?</h1>
-<p class="intro">Imagine a calculator with a key marked H. Start at 0, press H and ask for the answer. You get 1. Start again at 0 and do the same thing. This time you get 0. Does H just pick a digit at random?</p>
+<h1>Did the loss really cross the limit five times?</h1>
+<p class="intro">Your bank is testing a quantum program that simulates one day of losses at a time. It returns 1 if the simulated loss exceeds SAR 1 million and 0 otherwise. Out of 100 runs, five came back as 1. Before reporting that the loss crossed the limit on five simulated days, how could you check whether the machine sometimes reports 1 by mistake?</p>
 <div class="reading">
-<h2>Try it in three small steps</h2>
-<p>The calculator below has two instructions. <strong>H</strong> changes what’s stored inside. <strong>Read</strong> shows a single digit, either 0 or 1. Until you ask it to read, the calculator shows no answer.</p>
-<p>Each button runs the instructions on it from left to right. It repeats that program ten times. Each digit comes from a fresh start at 0. Try the first two buttons. If H simply picked a fresh random digit, what would you expect the third row to look like?</p>
-<div class="lab" id="first-program">
-<h3>Start every run at 0</h3>
-<div class="program"><button type="button" data-steps="0">Read</button><div><span class="digits">· · · · · · · · · ·</span><span class="totals">No H</span></div></div>
-<div class="program"><button type="button" data-steps="1">H → Read</button><div><span class="digits">· · · · · · · · · ·</span><span class="totals">One H</span></div></div>
-<div class="program"><button type="button" data-steps="2">H → H → Read</button><div><span class="digits">· · · · · · · · · ·</span><span class="totals">Two Hs</span></div></div>
-<output aria-live="polite">Try the first two rows. Before trying the third, guess whether any ones will appear.</output>
-<p><small>This is an ideal simulation. Each button replaces just its own row.</small></p>
+<h2>Give it a job where you know the answer</h2>
+<p>The limit is just an example. We can check the machine without calculating a single loss. On your laptop, set up two short tests using the same memory unit that held the answer. In one test, tell the processor to reset the unit to 0 and read it immediately. In the other, reset it to 0, flip it to 1 and read it. Repeat each test 100 times. You know what should come back on every run.</p>
+<p>Open the results for the test where you asked for 1. Here are the first ten entries in our practice log.</p>
+<figure class="sketch"><p><strong>1 1 1 0 1 1 1 1 1 0</strong></p><figcaption>Read from left to right. Each digit is a fresh attempt to prepare and read a 1. On runs 4 and 10 you asked for 1 and got 0.</figcaption></figure>
+<p>Two misses in ten runs give you a reason to check the rest of the log. Does the same thing happen when you ask for 0?</p>
+<div class="lab" id="readout">
+<h3>Check both test logs</h3>
+<p>Each row contains ten runs. Find the two zeros in the first row. Mark the mismatches, then switch to the other log. Which digit gave the machine more trouble?</p>
+<button type="button" data-target="1" aria-pressed="true">Asked for 1</button>
+<button type="button" data-target="0" aria-pressed="false">Asked for 0</button>
+<label><input type="checkbox"> Underline mismatches</label>
+<div class="log" aria-hidden="true"></div>
+<output aria-live="polite">With 1 requested, 85 runs returned 1 and 15 returned 0.</output>
+<p><small>These are two fixed practice logs with invented results. Switching views shows the same records each time. No job is sent to a processor.</small></p>
 </div>
-<script src="first-program.js"></script>
-<h2>What changed in the last row?</h2>
-<p>With no H you read the starting zero. With one H you might see <strong>1 0 0 1 0 1 1 1 0 1</strong>. Try that row again and the order may change. With two Hs you get <strong>0 0 0 0 0 0 0 0 0 0</strong>. Every time.</p>
-<p>The important detail is <strong>when you ask for the answer</strong>. In the last row there’s no reading between the two Hs. If you press the middle button twice, you’ve already asked for an answer and started a new run. That’s a different experiment.</p>
-<h2>Why does zero come back?</h2>
-<p>The second H undoes the first. The surprising part is what the calculator keeps in between. After one H, even a perfect description of what’s inside gives you only the chances of the two readings.</p>
-<p>That description still contains enough information for another H to undo the first. If H simply picked a fresh random digit each time, the last row would be random too. We’ll work out exactly what information survives in lesson 5.</p>
-<h2>What did you just program?</h2>
-<p>You used a single <strong>qubit</strong>, a unit of quantum information. The qubit is the <strong>system</strong> we’re studying. Its <strong>state</strong> is the description we use to predict what will happen next. H changes that state. Its full name is the <strong>Hadamard gate</strong>.</p>
-<p>Asking for the answer is a <strong>measurement</strong>. The digit you get is the <strong>outcome</strong>. After one H, each digit has a ½ chance. Ten runs can easily give six ones. After two Hs the chance of 1 is zero. That’s what quantum mechanics lets us predict, even when we can’t call the next digit.</p>
+<script src="readout.js"></script>
+<h2>What should you do with the results?</h2>
+<p>When we asked for 1, the processor reported 0 on 15 of 100 runs. When we asked for 0, it reported 1 on just 5 of 100. The same machine made mistakes in both directions, more often in one direction in this sample.</p>
+<p>Go back to the five ones in your simulation. You saw just as many ones when you expected none. You can report five <em>recorded</em> ones. You can’t yet say how many simulated losses actually exceeded the limit. Repeat both checks alongside a larger batch of simulations and compare the rates.</p>
+<h2>Where could a mistake happen?</h2>
+<p>Look back at run 4. Maybe the machine never set the unit to 1. Maybe it changed before the reading. Maybe the device read it incorrectly. The log shows only what you asked for and what came back. You’d need more tests to isolate the cause.</p>
+<p>The unit you selected is called a <strong>qubit</strong>. It’s the physical <strong>system</strong> we’re studying. Setting it up is <strong>preparation</strong>. Reading it is a <strong>measurement</strong>. The single digit returned is the <strong>outcome</strong>. One complete run is often called a <strong>shot</strong>.</p>
+<p>We use a mathematical description called the <strong>state</strong> to predict what a measurement can return and how likely each result is. In this check, each intended state has one certain answer on an ideal device. Later we’ll deliberately prepare a state where both answers are possible even if everything works perfectly.</p>
 <section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Count the zeros in the middle row</h2>
-<p>Use the example row above. There are ten digits, six of them ones. In Python, <code>=</code> saves a value under a name. The minus sign subtracts and <code>print</code> shows the result.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">runs = 10
-ones = 6
-zeros = runs - ones
-print(zeros)</code></pre>
+<h2 id="trace-title">Check the report in Python</h2>
+<p>The report for the first test lists 100 runs and 85 ones. How many readings disagreed with the request? In Python, <code>=</code> saves a value under a name and <code>print</code> displays it.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">runs = 100
+ones = 85
+misses = runs - ones
+print(misses)</code></pre>
 <form data-reason="1" data-kind="number" hidden>
 <label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>Why does the subtraction work?</legend>
-<label><input type="radio" name="reason" value="0"><span>Equal chances force equal counts.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Each run contributes exactly one digit, either 0 or 1.</span></label>
-<label><input type="radio" name="reason" value="2"><span>Each 1 must be followed by 0.</span></label>
+<fieldset><legend>Why does the subtraction count misses?</legend>
+<label><input type="radio" name="reason" value="0"><span>Every test should produce equal counts of zeros and ones.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Every run requested 1 and returned exactly one digit.</span></label>
+<label><input type="radio" name="reason" value="2"><span>The processor always misses the same number of runs.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>4</samp>. Cross out the six ones. Four zeros remain. We counted a finished row. We haven’t predicted digit eleven.</p></details></section>
+<p>Python prints <samp>15</samp>. Remove the 85 matching ones from the 100 readings. The remaining 15 must be zeros. This assumes every attempt returned a reading. A missing record would need its own count.</p></details></section>
 <h2>Try it yourself</h2>
-<p>Start at 0. Run H three times, then read once. Are you certain to get 0?</p>
-<details><summary>Check your answer</summary><p>Cover the first two Hs with your thumb. They undo each other. You’re left with one H before the reading, so either digit is possible.</p></details>
+<p>You open the other log, where every request was 0. It contains five ones. If you set <code>ones = 5</code> and run the same code, will it count mistakes?</p>
+<details><summary>Check your answer</summary><p>It prints 95. Those zeros are now correct. The five ones are the mistakes, so you can use <code>misses = ones</code>. A column of digits only makes sense if you know what each run was supposed to do.</p></details>
 </div>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="index.html">Course outline</a>

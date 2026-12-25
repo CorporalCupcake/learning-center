@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Can you tell which program prepared the qubit? · Quantum Computing &amp; Quantum AI</title>
+<title>Why did a code change make every result zero? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
 <link rel="stylesheet" href="../assets/trace.css">
@@ -15,12 +15,25 @@
 <main>
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 04 of 85</p>
-<h1>Can you tell which program prepared the qubit?</h1>
-<p class="intro">I start with either 0 or 1, apply H once and hand you the qubit. You get one chance to tell me which digit I started with. What would you do before reading?</p>
+<h1>Why did a code change make every result zero?</h1>
+<p class="intro">Your program used to give a mix of zeros and ones. After a code change the simulator returns only zeros. You check the file. A setup routine already applied H, and the new code applies H again. Could that extra instruction explain what happened?</p>
 <div class="reading">
-<h2>Undo my last step</h2>
-<p>Reading straight away gives you equal chances of 0 and 1 either way. Try putting your own H immediately after mine. The two Hs undo each other, so you read my starting digit. This works from 1 just as it did from 0.</p>
-<figure class="sketch"><table><thead><tr><th>What I send</th><th>You read directly</th><th>You apply H then read</th></tr></thead><tbody><tr><td>H applied to 0</td><td>Half each</td><td>Always 0</td></tr><tr><td>H applied to 1</td><td>Half each</td><td>Always 1</td></tr></tbody></table><figcaption>Trace one row with your finger. What I send stays fixed. Each column is a different way to test a fresh copy.</figcaption></figure>
+<h2>Reproduce the change</h2>
+<p>Compare the original program with the edited one. Keep the same starting state and read only once at the end. The first row is a check of what happens if you skip both instructions.</p>
+<div class="lab" id="first-program">
+<h3>Compare three versions of the code</h3>
+<div class="program"><button type="button" data-steps="0">Read</button><div><span class="digits">· · · · · · · · · ·</span><span class="totals">Start at 0</span></div></div>
+<div class="program"><button type="button" data-steps="1">H → Read</button><div><span class="digits">· · · · · · · · · ·</span><span class="totals">One H</span></div></div>
+<div class="program"><button type="button" data-steps="2">H → H → Read</button><div><span class="digits">· · · · · · · · · ·</span><span class="totals">Two Hs</span></div></div>
+<output aria-live="polite">Run the middle row, then the last. Can a 1 still appear after the second H?</output>
+<p><small>Each button simulates ten new runs starting at 0. Read the instructions from left to right. Each digit is the final reading of one run.</small></p>
+</div>
+<script src="first-program.js"></script>
+
+<p>With one H, either digit can appear. With two, you get the starting zero back every time in this ideal simulation. The second H undoes the first. Check whether the preparation routine already contains H before adding another one.</p>
+<p>Why did the second H matter? After the first H the state still carries information about how it was prepared. We can use that fact to test two different preparations. Start one version at 0 and the other at 1, then apply H to both. Which test will tell them apart?</p>
+<figure class="sketch"><table><thead><tr><th>Preparation</th><th>You read directly</th><th>You apply H then read</th></tr></thead><tbody><tr><td>H applied to 0</td><td>Half each</td><td>Always 0</td></tr><tr><td>H applied to 1</td><td>Half each</td><td>Always 1</td></tr></tbody></table><figcaption>Trace one row with your finger. Preparation stays fixed. Each column is a different way to test a fresh copy.</figcaption></figure>
+<details><summary>What if the code calls H three times?</summary><p>The first two calls undo each other. The result is the same as one H. Pressing the one-H button three times instead runs three separate batches, each with its own readings.</p></details>
 <h2>What question did you ask?</h2>
 <p>We already call the first preparation |+⟩. We call the second |−⟩, or “ket minus”. Applying H before the final read lets you distinguish plus from minus. The names will make sense when we do the arithmetic in the next lesson.</p>
 <p>Each test has a pair of reference states it can tell apart perfectly. Such a pair gives a <strong>basis</strong> for describing the qubit. The usual direct test uses the <strong>Z basis</strong>, |0⟩ and |1⟩. The test that adds H before reading uses the <strong>X basis</strong>, |+⟩ and |−⟩. An X test here means H then read. Applying a gate called X would be a different instruction.</p>
@@ -51,8 +64,8 @@ print(sum(scores) / len(scores))</code></pre>
 </details>
 </section>
 <h2>Try it yourself</h2>
-<p>I send you |−⟩ every time. What average score do you predict in X? In Z?</p>
-<details><summary>Check your answer</summary><p>The X test adds H, restoring my original 1. That scores −1 every time. A direct Z reading gives equal chances, so the expected score is zero.</p></details>
+<p>The program prepares |−⟩ every time. What average score do you predict in X? In Z?</p>
+<details><summary>Check your answer</summary><p>The X test adds H, restoring the starting 1. That scores −1 every time. A direct Z reading gives equal chances, so the expected score is zero.</p></details>
 </div>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="state.html">← Lesson 03</a>
