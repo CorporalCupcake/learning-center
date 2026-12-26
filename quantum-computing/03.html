@@ -16,15 +16,15 @@
 <article>
 <p class="meta">Unit 3 · Mathematics of a qubit / Lesson 18 of 85</p>
 <h1>How do two gates undo each other?</h1>
-<p class="intro">You test a gate twice on 0 and get 0 back. Would you ship it as an undo operation? First check what happens to 1. A device that erases everything to 0 would also pass the first test.</p>
+<p class="intro">If a gate undoes itself, applying it twice should restore every input. Getting 0 back when you started in |0⟩ is a weak test. A device that resets every input to |0⟩ would pass.</p>
 <div class="reading">
-<p>The gate we want is H. Two Hs should restore the original input, including any relative sign. Testing 1 catches the eraser. Checking the two rows below tells us what happens to a general input.</p>
+<p>Starting in |1⟩ catches that mistake. But a gate that changes only the relative sign could still pass both readout tests. To prove what the ideal gate does, follow the amplitudes instead. Start with H.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Start</th><th scope="col">After one H</th><th scope="col">After two H</th></tr></thead>
 <tbody><tr><th scope="row">(1, 0)</th><td>(1, 1)/√2</td><td>(1, 0)</td></tr>
 <tr><th scope="row">(0, 1)</th><td>(1, −1)/√2</td><td>(0, 1)</td></tr>
 </tbody></table>
-<figcaption>The second row has a difference where the first has a sum. Keeping the signs lets us check the full operation even on combinations of these inputs. Fold the two rows together. Matching entries reinforce in the sum and disappear in the difference.</figcaption>
+<figcaption>Read each row from left to right. We recover the starting amplitudes, including their signs. Checking the output digits alone would miss that distinction.</figcaption>
 </figure>
 <h2>Does that work for any input?</h2>
 <p>Read each input pair as a column. The table gives the two entries after one operation. Try the H rule twice and see which terms cancel.</p>
@@ -39,32 +39,38 @@
 <p>For H, the rows are (1,1)/√2 and (1,−1)/√2. Multiply the first row by the two outputs of the preceding H. This gives [(a+b)+(a−b)]/2 = a. The second gives [(a+b)−(a−b)]/2 = b. Each denominator is 2 because the two factors of √2 multiply.</p>
 <p>Try swapping the order of X and H. On |0⟩, X then H gives |−⟩. H then X gives |+⟩ because swapping equal entries changes nothing. A final H distinguishes them with certainty. Two circuits can contain the very same gates and answer different questions.</p>
 <h2>What reverses a different gate?</h2>
-<p>A unitary gate U has perpendicular unit columns. Transpose and conjugate its matrix to get U†, its inverse. U†U = I means every input returns unchanged.</p>
-<p>The T gate turns the second amplitude by π/4, multiplying it by exp(iπ/4). Twice gives the S gate, multiplication by i on that component. Add a two-wire operation that flips the second wire only when the first carries 1. We will build this controlled-NOT in the next unit. Together H, T and controlled-NOT can approximate any unitary up to global phase to a chosen accuracy. That makes them a <strong>universal gate set</strong>. Hardware may use different gates to implement them.</p>
+<p>The previous lesson recovered the input by turning each output column into a conjugated row. For a unitary gate U this reverse operation is written U†, pronounced “U dagger”. In U†U = I, the symbol I means the identity operation. It leaves every state unchanged.</p>
+<p>For a gate that needs a different inverse, consider a phase change. The T gate turns the second amplitude by π/4, multiplying it by exp(iπ/4). Twice gives the S gate, multiplication by i on that component. Add a two-wire operation that flips the second wire only when the first carries 1. We will build this controlled-NOT in the next unit. Together H, T and controlled-NOT can approximate any unitary up to global phase to a chosen accuracy. That makes them a <strong>universal gate set</strong>. Hardware may use different gates to implement them.</p>
 <h2>Undo a phase gate</h2>
 <p>On (1,1)ᵀ/√2, S gives (1,i)ᵀ/√2. A second S gives (1,−1)ᵀ/√2, so replaying the gate fails to undo it. Its inverse S† multiplies the second entry by −i. Since (−i)i = 1 the original state returns. Three forward S gates supply that inverse because i³ = −i. The price of an inverse depends on the available operations.</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Undo a phase operation</h2>
-<p>Use an argument to choose the direction of a turn. In Python <code>x if condition else y</code> chooses one of two values.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def phase(b, undo):
-    factor = -1j if undo else 1j
-    return factor * b
+<section class="trace" aria-labelledby="trace-title" data-sdk="qiskit">
+<h2 id="trace-title">Reverse a phase gate in Qiskit</h2>
+<p>The first H prepares plus. The last H checks whether we recovered plus. Between them, <code>s</code> applies a quarter turn to the |1⟩ amplitude and <code>sdg</code> applies S†.</p>
+<pre tabindex="0" aria-label="Python with Qiskit"><code class="language-python">from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
 
-b = phase(1, False)
-print(phase(b, True).real)</code></pre>
-<form data-reason="2" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>Why does the second call use −i?</legend>
-<label><input type="radio" name="reason" value="0"><span>It removes any minus sign from the input.</span></label>
-<label><input type="radio" name="reason" value="1"><span>It measures the qubit.</span></label>
-<label><input type="radio" name="reason" value="2"><span>It reverses the first quarter turn.</span></label>
+circuit = QuantumCircuit(1)
+circuit.h(0)
+circuit.s(0)
+circuit.sdg(0)
+circuit.h(0)
+
+state = Statevector.from_instruction(circuit)
+print(round(state.probabilities()[0], 6))</code></pre>
+<p>Here we want a prediction before taking any shots. <code>Statevector.from_instruction</code> simulates the gates starting in |0⟩. <code>probabilities()[0]</code> asks for the probability of 0. Rounding hides tiny numerical errors. A hardware measurement would return one digit per shot.</p>
+<form data-reason="0" data-kind="number" hidden>
+<label>What does the program print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Why include the last H?</legend>
+<label><input type="radio" name="reason" value="0"><span>It converts a relative phase difference into a change in the Z probabilities.</span></label>
+<label><input type="radio" name="reason" value="1"><span>It measures the qubit and saves the result.</span></label>
+<label><input type="radio" name="reason" value="2"><span>It reverses any phase gate on its own.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<noscript><p>Why does the second call use −i?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>1.0</samp>. The first output is i. Multiplying by −i returns 1. Calling the forward version twice gives −1, a relative sign if the other amplitude stays fixed.</p>
+<noscript><p>Why include the last H?</p></noscript>
+<details class="walkthrough"><summary>Follow the circuit and check your prediction</summary>
+<p>The program prints <samp>1.0</samp>. S and S† cancel. The last H takes plus back to |0⟩. Replace <code>sdg</code> with another <code>s</code> and the two quarter turns make a half turn. Plus becomes minus and the final H gives |1⟩. The printed probability then becomes 0.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>

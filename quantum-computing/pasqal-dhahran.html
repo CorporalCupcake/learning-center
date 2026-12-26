@@ -6,8 +6,6 @@
 <title>What can we send to the machine in Dhahran? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,61 +14,36 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 58 of 85</p>
 <h1>What can we send to the machine in Dhahran?</h1>
-<p class="intro">A bank has two assets it can pledge today. It can use both for one large request or one each for two smaller requests. If every completed request counts equally, which choice serves more customers?</p>
+<p class="intro">A bank can promise an asset as security for a transaction. Once it does, the asset is tied up for the day in our example. Which requests can the bank accept without promising the same asset twice?</p>
 <div class="reading">
-<p>Call the small requests A and C and the large request B. Lay two cards down for the assets. Put one under A and one under C. Both are covered, leaving nothing for B. Move both cards to B and you cover only one request. That’s the entire problem we’ll give two different kinds of quantum machine.</p>
+<p>The bank has two assets. Request A needs the first, C needs the second and B needs both. Accepting B alone serves one request. Accepting A and C serves two. Since each completed request counts equally, we already know the best answer. Now we can test whether a quantum programme represents the rules correctly.</p>
 <figure class="sketch">
-<table><thead><tr><th scope="col">Pair</th><th scope="col">Shared card</th><th scope="col">Can both proceed?</th></tr></thead>
+<table><thead><tr><th scope="col">Pair</th><th scope="col">Shared asset</th><th scope="col">Can both proceed?</th></tr></thead>
 <tbody><tr><th scope="row">A and B</th><td>First</td><td>No</td></tr>
 <tr><th scope="row">B and C</th><td>Second</td><td>No</td></tr>
 <tr><th scope="row">A and C</th><td>None</td><td>Yes</td></tr>
 </tbody></table>
-<figcaption>Draw a line only for a conflict. The result is A—B—C. That little drawing is the common input to two very different ways of programming the machine. Put a finger on B. It touches both conflict lines. Cover B and the two remaining cards share no line.</figcaption>
+<figcaption>Join two requests when they compete for an asset. The result is a <strong>conflict graph</strong>, A—B—C. A line means the two requests cannot both proceed. There is no line between A and C.</figcaption>
 </figure>
-<p>Write one bit for each request, in the order A, B, C. We want <strong>101</strong>. We can check the answer by hand, which makes this a good first test of a machine.</p>
+<p>Write one bit for each request, in the order A, B, C. A 1 means accept and a 0 means decline. The best answer is <strong>101</strong>. Another allowed answer, 010, completes only B. The string 110 breaks the rule because A and B both need the first asset.</p>
 <h2>What instructions would we give it?</h2>
-<p>One team draws three dots in a line. The middle dot is close to both ends. They ask the machine to put an atom at each dot and apply the same control pulse to all three. They want nearby atoms to discourage one another from switching on. When they read the atoms, a 1 means “take this request”.</p>
-<p>Another team draws three wires. They write a sequence of operations that attach a penalty to A and B being selected together, then to B and C. Other operations make those penalties affect the chances of reading each answer.</p>
+<p>One team draws three dots in a line. The middle dot is close to both ends. They ask the machine to put an atom at each dot and apply the same control pulse to all three. Each atom carries a qubit. The team wants the interaction between close neighbours to make two adjacent 1s unlikely, just as the rules require.</p>
+<p>Another team assigns each request a qubit, drawn as a wire in a circuit. They write a sequence of operations that attach a penalty to A and B being selected together, then to B and C. Other operations make those penalties affect the chances of reading each answer.</p>
 <p>The first programme specifies an arrangement and how to drive a physical system over time. That is <strong>analog quantum computing</strong>. The second specifies an ordered circuit of quantum gates. That is <strong>digital quantum computing</strong>. Both can end in exactly the same three-bit readout. “Analog” describes how we control the computation. It says nothing about whether the final report contains bits.</p>
 <h2>Could we run either file in Dhahran?</h2>
-<p>Aramco reported a November 2025 deployment and inaugurated the 200-qubit neutral-atom processor and its cloud service in Dhahran on 18 May 2026. Pasqal’s device catalogue, updated 7 December 2026, lists the Saudi processor as <strong>FRESNEL_SA1</strong>, an Orion Gamma device in analog mode. Its published generation specifications list a shared Rydberg control channel. Start by testing whether a layout and pulse sequence are supported.</p>
+<p>Aramco reported a November 2025 deployment and inaugurated the 200-qubit neutral-atom processor and its cloud service in Dhahran on 18 May 2026. Pasqal’s device catalogue, updated 7 December 2026, lists the Saudi processor as <strong>FRESNEL_SA1</strong>, an Orion Gamma device in analog mode. Its published controls include a way to drive all the atoms together, called a global Rydberg channel. The layout and pulse are therefore the first instructions to check. The listing alone gives us no reason to assume that the second team can submit its gate circuit directly.</p>
 <p>Aramco’s May 2024 announcement described an intended upgrade to hybrid analog-digital operation. An announced upgrade and an enabled control on a particular cloud device are different pieces of evidence. The worked examples here treat mixed gate-and-pulse execution as a prospective capability. Check the live device description before planning a run.</p>
 <h2>Why might two people both say “hybrid”?</h2>
 <table><thead><tr><th>What happened?</th><th>What was combined?</th></tr></thead><tbody>
 <tr><td>A laptop picks a pulse, the atoms produce samples, the laptop scores them and picks another pulse.</td><td>Classical and quantum processors. The quantum part can be entirely analog.</td></tr>
-<tr><td>Apply selected gates, let the atoms interact together, then apply more gates before reading them.</td><td>Digital and analog quantum operations within one coherent run.</td></tr>
+<tr><td>Apply selected gates, let the atoms interact together, then apply more gates before reading them.</td><td>Digital and analog quantum operations within one coherent run, while relative phases can still affect the answer.</td></tr>
 </tbody></table>
 <p>One experiment could use both. Ask what happens between preparation and measurement, then ask what happens between separate runs. Those two questions will guide the rest of this unit.</p>
 </div>
 
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Translate shared assets into a rule</h2>
-<p>Sets store the asset labels each request needs. <code>&amp;</code> finds their shared entries. A nonempty set counts as true in an <code>if</code>.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">assets = [{"first"}, {"first", "second"}, {"second"}]
-clashes = 0
-for i in range(3):
-    for j in range(i+1, 3):
-        if assets[i] &amp; assets[j]:
-            clashes += 1
-print(clashes)</code></pre>
-<form data-reason="1" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>Why start the second loop at <code>i+1</code>?</legend>
-<label><input type="radio" name="reason" value="0"><span>Ignore clashes with the middle request.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Check each distinct pair once.</span></label>
-<label><input type="radio" name="reason" value="2"><span>Include each request’s conflict with itself.</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>Why start the second loop at <code>i+1</code>?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>2</samp>. The loop visits AB, AC and BC. Only AC has an empty intersection. This step constructs the conflict graph. Choosing an allocation is a separate problem.</p>
-</details>
-</section>
 <h2>Try it yourself</h2>
 <p>A supplier sends a histogram with 310 copies of 101 in 500 runs and a picture of the machine. What can you infer about the programming mode?</p>
-<details><summary>Check your answer</summary><p>The observed success fraction is 62%. The strings alone cannot distinguish an analog programme, a digital circuit or a simulator. Ask for the backend identifier, executed instructions, measurement convention and job record.</p></details>
+<details><summary>Check your answer</summary><p>The observed success fraction is 62%. The strings alone cannot distinguish an analog programme, a digital circuit or a simulator. Ask for the name of the device or simulator, executed instructions, measurement convention and job record.</p></details>
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://docs.pasqal.com/qpu-emulators/qpus/">Pasqal · FRESNEL_SA1 device card and Orion specifications</a></li>
 <li><a href="https://www.aramco.com/en/news-media/news/2026/aramco-and-pasqal-launch-commercial-quantum-computing-as-a-service-platform">Aramco · Dhahran inauguration and cloud service, 18 May 2026</a></li>

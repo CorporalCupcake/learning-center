@@ -6,8 +6,6 @@
 <title>Does catching more cases mean the bank made a better decision? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,42 +14,20 @@
 <article>
 <p class="meta">Unit 12 · Quantum communication and banking evidence / Lesson 84 of 85</p>
 <h1>Does catching more cases mean the bank made a better decision?</h1>
-<p class="intro">Investigators can check 50 payments before closing. A new system flags 100. Would finding fraud at position 87 help them stop it today?</p>
+<p class="intro">Investigators can review 50 payments before closing. A new model ranks 100 payments for review. A confirmed fraud at position 87 helps the model’s reported detection rate, but can the team act on it today?</p>
 <div class="reading">
-<p>Only the first 50 can be acted on in time. On a day with 20 confirmed fraud cases, the old list of 50 caught 12. The new list of 100 included 16. Where those 16 appear now matters.</p>
+<p>Only the first 50 can be reviewed in time. Suppose a later investigation confirms 20 fraud cases among the day’s payments. The old list of 50 contained 12 of them. The new list of 100 contained 16. We need to know where those 16 appeared.</p>
 <h2>Give both systems the same queue</h2>
-<p>The original rule caught 12/20 = 60% of the fraud cases. The second caught 16/20 = 80% across its full list. This fraction is <strong>recall</strong>. Yet the old list included 38 false alarms and the new list included 84. Catching more cases can increase the number of innocent customers interrupted.</p>
-<p>Inspect the new method’s first 50. If they contain only ten fraud cases, the desk catches two fewer than before. If they contain 15, it catches three more. The full-list totals are identical in both stories. Ask for the ranking at the real cutoff.</p>
-<figure class="sketch"><ol class="route"><li><strong>Choose a cutoff</strong>Fifty investigations fit.</li><li><strong>Wait for outcomes</strong>Give both lists the same time for disputes to appear.</li><li><strong>Compare</strong>Count losses prevented, false alarms and time to decide.</li></ol><figcaption>For a live payment, a result that arrives after the intervention window cannot stop that transaction. Mark the fiftieth payment on both lists. Swap cases 50 and 51 and watch which customer receives the last available review.</figcaption></figure>
+<p>The share of all confirmed cases that appears on a list is its <strong>recall</strong>. The old list reached 12/20 = 60% and the full new list 16/20 = 80%. But the old list contained 50 − 12 = 38 false alarms and the full new one 100 − 16 = 84. The two lists demand different amounts of work.</p>
+<p>At the actual cutoff the old list has <strong>precision</strong> of 12/50 = 24%, the share of reviewed payments that are fraudulent. If the top 50 on the new list contain ten frauds, precision falls to 20% and recall to 50%. If they contain 15, precision rises to 30% and recall to 75%. Either ranking is consistent with 16 frauds in the full list.</p>
+<figure class="sketch"><ol class="route"><li><strong>Choose a cutoff</strong>Fifty investigations fit.</li><li><strong>Wait for outcomes</strong>Give both lists the same time for disputes to appear.</li><li><strong>Compare</strong>Count losses prevented, false alarms and time to decide.</li></ol><figcaption>Swapping cases 50 and 51 changes who gets the last review without changing the full list’s recall. Finding a fraud also differs from preventing a loss. The team must have time to intervene.</figcaption></figure>
 <h2>What did the quantum model see?</h2>
-<p>A published Intesa Sanpaolo study began with transaction-monitoring alerts and reduced the problem for its circuit experiments. It reported a recall result on its evaluation. A second-stage classifier receiving alerts faces a different population from a model scoring every payment. Ask which cases entered, how features were reduced and whether the comparison includes preprocessing and readout time.</p>
+<p>A published Intesa Sanpaolo study began with transaction-monitoring alerts and reduced the inputs for its circuit experiments. Its recall concerns the population evaluated. A second-stage classifier can only rank cases that reached it. If an earlier filter misses a fraud entirely, even perfect recall among the alerts cannot recover it. Ask which cases entered, how features were reduced and whether timing includes preprocessing and readout.</p>
 <h2>Now move the same logic to retention</h2>
-<p>Imagine two clients. One has a 90% chance of leaving whether called or not. Another has a 40% chance without a call and a 15% chance with one. If calls cost the same and each retained relationship has equal value, call the second person. The estimated reduction is 25 percentage points.</p>
-<p>Predicting who leaves is <strong>churn prediction</strong>. Estimating whose decision the call changes is an <strong>uplift</strong> question. No person can simultaneously receive and skip the same call. A suitable randomised comparison can estimate average effects for comparable groups.</p>
+<p>Suppose staff can make one call. For one client the estimated chance of leaving is 90% with or without a call. For another it falls from 40% to 15% with a call. At equal call cost and relationship value, the second call offers the larger expected benefit. It reduces the estimated chance of leaving by 25 percentage points.</p>
+<p>Predicting who leaves is <strong>churn prediction</strong>. Estimating the change caused by a call is an <strong>uplift</strong> question. We cannot observe the same person’s response to both choices. Randomly assigning comparable clients to receive a call or no call lets us estimate an average effect by comparing the two groups’ retention rates.</p>
 <p>Itaú and QC Ware describe quantum and quantum-inspired work on customer retention. A quantum-inspired algorithm can run on ordinary hardware. Ask which implementation produced each reported result. Also ask whether an “8% improvement” takes precision from 25% to 27% (relative) or 33% (eight percentage points). These starting values are illustrative.</p>
 </div>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>A one marks confirmed fraud. Both rankings contain three cases in total. Only the first three positions can be investigated.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">old = [1, 1, 0, 0, 1]
-new = [0, 1, 0, 1, 1]
-def caught(order, slots):
-    return sum(order[:slots])
-
-print(caught(new, 3) - caught(old, 3))</code></pre>
-<form data-reason="0" data-kind="number" hidden>
-<label>What does it print? <input name="guess" type="text" autocomplete="off" required></label>
-<fieldset><legend>Why slice before summing?</legend>
-<label><input type="radio" name="reason" value="0"><span>To score only actions the team can take</span></label>
-<label><input type="radio" name="reason" value="1"><span>To remove false alarms</span></label>
-<label><input type="radio" name="reason" value="2"><span>To select the three most recent payments</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>-1</samp>. The old prefix has two hits and the new one has one. With five slots this difference disappears.</p></details>
-</section>
 <h2>Try it yourself</h2>
 <p>A churn model identifies 100 likely departures. The bank calls all 100 and 70 stay. Did it save 70 relationships?</p>
 <details><summary>Check your answer</summary><p>We observed 70 stays. Some might have stayed without a call. Compare with a suitable untreated group and subtract the cost of the calls and offers.</p></details>

@@ -6,8 +6,6 @@
 <title>Can a different payment order free up cash? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,28 +14,28 @@
 <article>
 <p class="meta">Unit 11 · Testing a quantum banking claim / Lesson 74 of 85</p>
 <h1>Can a different payment order free up cash?</h1>
-<p class="intro">Bank A pays B eight million. B immediately uses seven of that eight to pay C. The banks have already settled fifteen million with just eight million in starting cash. How far can they get?</p>
+<p class="intro">Bank A pays B eight million. B uses seven of that receipt to pay C, and C uses six to pay A. The banks have transferred 21 million with only eight million in starting cash. Would the same cash suffice in any order?</p>
 <div class="reading">
-<p>One payment remains. C owes A six million. Replay all three with eight counters worth a million each, starting with every counter at A. Keep a separate pile for each bank.</p>
-<p>Move each payment in full before starting the next. A bank can use a counter as soon as it arrives. Track the actual balances first. Later we’ll remove the opening cash to work out the minimum from the flows alone.</p>
+<p>When a payment settles in this model, the sender’s balance falls and the recipient’s balance rises by the same amount. Each payment must settle in full before the next begins. Receipts can be reused immediately and no bank may overdraw.</p>
+<p>Write AB for A paying B, BC for B paying C and CA for C paying A. Start with eight million at A and nothing at B or C. Follow the balances in millions through the order AB, BC, CA.</p>
 <figure class="sketch">
-<table><thead><tr><th scope="col">After payment</th><th scope="col">Counters at A, B, C</th><th scope="col">Total</th></tr></thead>
+<table><thead><tr><th scope="col">After payment</th><th scope="col">Balances at A, B, C (millions)</th><th scope="col">Total</th></tr></thead>
 <tbody><tr><th scope="row">Opening</th><td>8, 0, 0</td><td>8</td></tr>
 <tr><th scope="row">A pays B eight</th><td>0, 8, 0</td><td>8</td></tr>
 <tr><th scope="row">B pays C seven</th><td>0, 1, 7</td><td>8</td></tr>
 <tr><th scope="row">C pays A six</th><td>6, 1, 1</td><td>8</td></tr>
 </tbody></table>
-<figcaption>Check the row after A pays B. C still has nothing. If C has to pay next, how much extra must it bring to the table? Move the counters for one payment at a time. Stop before a move that would leave an empty hand owing more.</figcaption>
+<figcaption>The total never changes. After AB, B can pay seven immediately, while C still has nothing. That difference matters if we change the order.</figcaption>
 </figure>
 <h2>Swap the last two payments</h2>
 <p>Now C must pay before receiving from B. It needs 6 of its own. Opening cash rises to 14 even though the final net payments are identical.</p>
-<p>For each bank, find the largest cumulative amount sent minus received, floored at zero. That’s its minimum opening cash. A bank needs enough to survive its deepest shortfall, even if it gets all the money back by closing time. Add the three amounts to score the schedule.</p>
-<h2>Recreate two rows of the lab</h2>
-<p>Assume each instruction settles in full, one at a time, and receipts become available immediately. Begin with zero cumulative flows. For AB subtract 8 from A and add 8 to B. The row reads (−8,8,0). After BC it reads (−8,1,7). After CA it reads (−2,1,1). Each row sums to zero because every outflow is another bank’s inflow. The lowest A entry is −8. The other two banks never go negative.</p>
+<p>How can we work out the opening balances without guessing them? Track each bank’s receipts minus payments from zero, ignoring the opening deposit. A negative number records a funding need. The largest deficit at any step tells us how much the bank must bring at the start. A bank that never goes below zero needs no opening cash. Add the three requirements to score the order.</p>
+<h2>Why the lab shows negative numbers</h2>
+<p>For AB, subtract 8 from A and add 8 to B. Cumulative flows are now (−8, 8, 0). After BC they are (−8, 1, 7). After CA they are (−2, 1, 1). Each row sums to zero. Add the opening balances (8, 0, 0) to any row to recover the actual balances in the table. Only the sender can set a new peak deficit at each step.</p>
 <p>Now begin with CA. The first row is (6,0,−6). AB changes it to (−2,8,−6), and BC finishes at (−2,1,1). C must open with 6 and A with 2. That is the same total of 8 with a different burden on the participants.</p>
 <h2>How do we encode the order?</h2>
-<p>Use one bit per payment and time slot. A 1 assigns the payment to that slot. Each row and column must total one. Nine bits give 512 strings but only six valid orders before deadlines.</p>
-<p>A mixed-integer solver can choose opening cash while keeping every balance nonnegative. A binary sampler needs extra encoding or a classical scoring step. Removing forbidden slots can shrink the problem.</p>
+<p>Use a three-by-three grid. Each row represents a payment and each column a time slot. A 1 assigns the payment to that slot. Exactly one 1 per row makes each payment occur once. Exactly one per column prevents two payments using the same slot. Nine bits give 2⁹ = 512 strings. Only 3 × 2 × 1 = 6 describe valid orders before deadlines.</p>
+<p>A mixed-integer solver can choose opening cash while keeping every balance nonnegative. A quantum sampler using this grid needs penalties for invalid assignments. It must also represent the funding calculation or leave it to a classical check. Removing forbidden slots before sampling can reduce the number of bits.</p>
 <h2>Check every candidate</h2>
 <table><thead><tr><th>Order</th><th>Opening A / B / C</th><th>Total in millions</th></tr></thead><tbody><tr><td>AB BC CA</td><td>8 / 0 / 0</td><td>8</td></tr><tr><td>AB CA BC</td><td>8 / 0 / 6</td><td>14</td></tr><tr><td>BC AB CA</td><td>8 / 7 / 0</td><td>15</td></tr><tr><td>BC CA AB</td><td>2 / 7 / 0</td><td>9</td></tr><tr><td>CA AB BC</td><td>2 / 0 / 6</td><td>8</td></tr><tr><td>CA BC AB</td><td>2 / 7 / 6</td><td>15</td></tr></tbody></table>
 <p>No schedule can use less than 8 under these assumptions. Immediately before AB settles, A must hold 8 and the other banks must have nonnegative balances. The total stays fixed throughout. This independent lower bound certifies the two best orders.</p>
@@ -51,34 +49,6 @@
 <output for="order"></output>
 </div>
 <script src="finance-labs.js"></script>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Calculate opening cash from a payment queue</h2>
-<p>Use indices 0, 1, 2 for A, B, C. Follow each balance starting at zero. A negative balance records what the bank would have needed at that point.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def required(order):
-    net = [0, 0, 0]
-    need = [0, 0, 0]
-    for sender, receiver, amount in order:
-        net[sender] -= amount
-        net[receiver] += amount
-        need[sender] = max(need[sender], -net[sender])
-    return sum(need)
-
-print(required([(0,1,8), (2,0,6), (1,2,7)]))</code></pre>
-<form data-reason="1" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>Why update only the sender’s peak deficit?</legend>
-<label><input type="radio" name="reason" value="0"><span>All three banks share one balance.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Receiving funds cannot deepen a deficit.</span></label>
-<label><input type="radio" name="reason" value="2"><span>The receiver can never send later.</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>Why update only the sender’s peak deficit?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>14</samp>. A reaches −8 first. C reaches −6 before B pays it. The required amounts add to 14. Exchange the last two payments and C can reuse its receipt, reducing the requirement to 8.</p>
-</details>
-</section>
 <h2>Try it yourself</h2>
 <p>The system total falls to 8, but A can provide only 2. Which optimal order can work if B starts with zero?</p>
 <details><summary>Check your answer</summary><p>C pays A first using 6, A adds 2 and pays B 8, then B pays C 7. Confirm C can provide 6. A minimum total alone can hide an infeasible allocation.</p></details>

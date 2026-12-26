@@ -6,8 +6,6 @@
 <title>When do two nearby choices really exclude each other? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,50 +14,25 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 61 of 85</p>
 <h1>When do two nearby choices really exclude each other?</h1>
-<p class="intro">The bank has already picked A. Adding B would promise the same asset twice. Adding C would use the other asset. How can the chip give those two choices different costs?</p>
+<p class="intro">Compare two ways to extend the selection A. Adding B would promise the first asset twice. Adding C would use the second asset. How can the atoms make one addition costly and the other favourable?</p>
 <div class="reading">
-<p>Put one atom under each request. On a ruler place A at 0, B at 5 and C at 10 micrometres. From A, the forbidden partner is close and the allowed partner is twice as far away. That single difference will do most of the work.</p>
-<p>Read an excited atom as “take this request.” Lower energy will represent a better choice. Give each new selection a reward of 3, then add a cost for selecting two atoms together. The distance decides how much of that reward you give back.</p>
+<p>Use the straight layout with A at 0, B at 5 and C at 10 µm. Read an excited atom as a selected request. We are comparing possible final patterns here. All three atoms will still start in their ground states when we run the experiment.</p>
+<p>We want the best allowed pattern to have the lowest energy when the drive ends. Give each selected request a reward by <em>subtracting</em> 3 from the energy. Add 8 for each selected pair 5 µm apart. We chose these illustrative numbers so that a nearby pair costs more than the reward for adding one request.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Starting from A</th><th scope="col">Gap</th><th scope="col">Pair cost</th></tr></thead>
 <tbody><tr><th scope="row">Add B</th><td>5 µm</td><td>8</td></tr>
 <tr><th scope="row">Add C</th><td>10 µm</td><td>8/64</td></tr></tbody></table>
-<figcaption>Compare adding B or C to A alone. The reward is the same. The pair cost decides whether adding a request raises or lowers the energy. Slide C a little closer to A without changing its reward. Only the distance-dependent part of that comparison moves.</figcaption>
+<figcaption>At twice the separation the interaction falls to 1/64 of its original value. Adding B changes the energy by −3 + 8 = +5. Adding C changes it by −3 + 0.125 = −2.875.</figcaption>
 </figure>
 <h2>Follow the cost of exciting a second atom</h2>
-<p>A and B are 5 µm apart. A and C are twice as far apart, at 10 µm. Under the distance law, the two endpoints add only 8/64 = 0.125. For the numerical sweep in the next lesson we divide energy by ℏ and use angular frequencies in rad/µs. The shift of 8 at 5 µm is deliberately invented to make this calculation simple. A single choice costs −3. Adjacent choices cost −6 + 8 = 2. Both endpoints cost −6 + 0.125 = −5.875. All three cost −9 + 16 + 0.125 = 7.125. The best pattern is 101.</p>
+<p>Starting from zero for 000, each single request has energy −3. Both conflicting pairs, 110 and 011, have energy −6 + 8 = 2. The compatible pair 101 has energy −6 + 0.125 = −5.875. For 111 we must count all three pairs, giving −9 + 8 + 8 + 0.125 = 7.125. This accounts for all eight possibilities. The unique minimum is 101.</p>
 <p>Move the spacing to 10 micrometres while keeping the controls fixed. The neighbour penalty falls to 0.125. Now even a forbidden pair can be cheaper than a single choice. A valid physical layout can encode the wrong decision problem.</p>
 <h2>What does the pulse do?</h2>
-<p>In one simplified model with ℏ = 1, let nᵢ equal 1 for an excited atom and 0 otherwise. The energy terms for a measured pattern are −ΔΣnᵢ + Σ Vᵢⱼnᵢnⱼ, summing each pair once. The drive’s frequency offset, or <strong>detuning</strong> Δ, adjusts the incentive to excite. The pair energy Vᵢⱼ = C₆/rᵢⱼ⁶ shifts the frequency needed to excite both atoms.</p>
-<p>A drive term ΩΣXᵢ/2 mixes the patterns. Ω sets the strength of the drive. When the pair shift greatly exceeds the resonant drive strength, exciting the second neighbour is suppressed. Equating the magnitudes gives a rough blockade scale (|C₆|/|Ω|) raised to the power 1/6. It depends on the drive. Interaction strength changes continuously with distance.</p>
+<p>A pulse lets us change the reward. We express energy divided by the reduced Planck constant ℏ as an angular frequency in rad/µs. In these units a positive detuning Δ of 3 contributes −3 per excitation in our model. The shift of 8 rad/µs is an invented value for this calculation. A hardware run would need the calibrated interaction strength.</p>
+<p>Let nᵢ be 1 when atom i is excited and 0 otherwise. Multiplying nᵢnⱼ counts a pair only when both are excited. The energy for a pattern is <strong>−ΔΣnᵢ + Σ Vᵢⱼnᵢnⱼ</strong>, counting each pair once. The shift Vᵢⱼ = C₆/rᵢⱼ⁶ depends on the separation rᵢⱼ and the interaction coefficient C₆ for the chosen atomic states.</p>
+<p>With the drive on, the additional term (Ω/2)ΣXᵢ connects patterns that differ in one bit. Each Xᵢ flips the bit at site i. For a drive resonant with an isolated atom, a shift much larger than |Ω| makes the second excitation unlikely. Setting |C₆|/r⁶ = |Ω| gives a rough blockade radius (|C₆|/|Ω|)¹⁄⁶ for a nonzero drive. There is no sharp cutoff. Changing the detuning can also bring a shifted transition closer to resonance.</p>
 <h2>Test the proposed programme</h2>
-<p>Begin with ground-state atoms, turn on the drive, vary its strength and detuning, then turn down the drive and read the pattern. Changing controls too quickly can leave weight on unwanted states. Slower programmes face sequence limits and noise. Compare the sampled frequencies of all eight patterns with exact enumeration. Record invalid patterns before any repair. Changing the physical controls affects the distribution even if the intended business rules stay fixed.</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Find the lowest energy pattern</h2>
-<p>Enumerate all three-bit strings. Multiplying two bits gives 1 only if both requests were chosen. <code>join</code> combines the three text digits into a single label.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from itertools import product
-def energy(bits):
-    a, b, c = bits
-    pairs = a*b + b*c + a*c/64
-    return -3*sum(bits) + 8*pairs
-
-best = min(product([0, 1], repeat=3), key=energy)
-print("".join(str(b) for b in best))</code></pre>
-<form data-reason="2" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What is <code>a*c/64</code> modelling?</legend>
-<label><input type="radio" name="reason" value="0"><span>A direct conflict of equal strength on every pair</span></label>
-<label><input type="radio" name="reason" value="1"><span>The probability of reading C</span></label>
-<label><input type="radio" name="reason" value="2"><span>The residual interaction between the end atoms</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>What is <code>a*c/64</code> modelling?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>101</samp>. The endpoints earn 6 at a cost of 0.125. Their energy is −5.875. Setting the interaction coefficient to 0.125 instead favours 111. The loop identifies the minimum without predicting how often a pulse reaches it.</p>
-</details>
-</section>
+<p>A low energy for 101 tells us how the final patterns rank. It gives no probability for reading 101. To find that probability we need the full history of the drive and detuning. Simulate the sequence, compare the observed counts with the predicted probabilities and check every returned pattern against the original conflicts before any repair.</p>
 <h2>Try it yourself</h2>
 <p>With a reward of 3 per selected endpoint, what end-to-end penalty makes 101 tie a single choice?</p>
 <details><summary>Check your answer</summary><p>Solve −6 + V = −3, giving V = 3. Above that value the intended compatible pair is less attractive than a single choice. Check residual interactions as well as intended conflicts.</p></details>

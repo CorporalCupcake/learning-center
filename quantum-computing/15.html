@@ -16,10 +16,10 @@
 <article>
 <p class="meta">Unit 5 · Algorithms and physical simulation / Lesson 31 of 85</p>
 <h1>How can a repeating pattern make half the outputs disappear?</h1>
-<p class="intro">Look at the pattern 1, 0, 1, 0. It repeats after two places. A quantum program can turn that spacing into a pattern of which outputs are missing. How?</p>
+<p class="intro">Suppose the amplitudes of four basis states repeat every two positions. How can interference reveal that spacing?</p>
 <div class="reading">
-<p>Label four input positions 0 through 3. Put equal positive amplitudes on positions 0 and 2 and zero elsewhere. The ones in our sketch just mark occupied positions. The actual amplitudes there are 1/√2 so the probabilities add to one.</p>
-<p>Build four output slots. Give each slot one arrow from input 0 and one from input 2. Let the first stay fixed. Turn the other half a turn between slots. We’ll derive that turn from the input label below.</p>
+<p>In the order 00, 01, 10, 11 take the column (1,0,1,0)/√2. Call these positions 0, 1, 2 and 3. We want each occupied position to contribute to every output, with a phase that depends on its position.</p>
+<p>For input 0 the phase stays fixed across all four outputs. For input 2 it advances by half a turn at each step. The arrows show the two contributions before we add them.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Output slot</th><th scope="col">From 0 and from 2</th><th scope="col">Result</th></tr></thead>
 <tbody><tr><th scope="row">0</th><td>→  →</td><td>Add</td></tr>
@@ -27,23 +27,23 @@
 <tr><th scope="row">2</th><td>→  →</td><td>Add</td></tr>
 <tr><th scope="row">3</th><td>→  ←</td><td>Cancel</td></tr>
 </tbody></table>
-<figcaption>Look down the middle column. Two half turns return the second arrow to its starting direction. The empty slots come from cancellation, even though each input feeds every slot. Think of stepping two spaces around a four-seat table. You visit the same two seats over and over, even after many rounds.</figcaption>
+<figcaption>At even outputs the arrows agree. At odd outputs the half-turn difference makes their sum zero.</figcaption>
 </figure>
 <h2>Read the label on the wires</h2>
-<p>The right bit counts ones and the next counts twos. Thus 00, 01, 10 and 11 stand for 0, 1, 2 and 3. With three wires the leftmost is worth four, so 101 stands for 4 + 0 + 1 = 5. The integer is shorthand for one basis string. Its size says nothing about how likely that string is.</p>
+<p>The rightmost bit has place value one and the bit to its left has place value two. Thus 00, 01, 10 and 11 stand for 0, 1, 2 and 3. With three wires the leftmost is worth four, so 101 stands for 4 + 0 + 1 = 5. The integer is shorthand for one basis string. Its size says nothing about how likely that string is.</p>
 <h2>Which labels survive?</h2>
-<p>Each incoming arrow has length 1/√2. Divide its probability equally among four slots, so each contribution alone has squared length ⅛ and length 1/√8. At 0 and 2 they add to 1/√2, giving probability ½ each. At 1 and 3 they cancel.</p>
+<p>Each of the two nonzero input amplitudes has length 1/√2. The transform spreads each input amplitude evenly over four outputs, so each contribution alone has squared length ⅛ and length 1/√8. At 0 and 2 they add to 1/√2, giving probability ½ each. At 1 and 3 they cancel.</p>
 <h2>Build the four-output calculation</h2>
 <p>Write 0 as 00 and 2 as 10. H on the left wire of 00 prepares (|00⟩ + |10⟩)/√2. The next operation spreads a single input label evenly across four outputs. For a unit input, four equal squared lengths must add to one. That’s where the factor ½ for each outgoing arrow comes from.</p>
 <div class="example"><p>Ignoring that common scale, the contribution from input 0 is (1,1,1,1). Input 2 adds (1,−1,1,−1). The sum is (2,0,2,0). Its squared lengths divided by eight total one.</p></div>
 <h2>Where did the alternating signs come from?</h2>
 <p>The <strong>quantum Fourier transform</strong> makes input x turn through x full cycles across N output positions. For x = 2 and N = 4 that’s half a turn per step.</p>
-<p>At label k, multiply each input amplitude by exp(2πixk/N)/√N and add. The inverse uses the opposite sign in the exponent. With a power of two labels, Hadamards, controlled phase turns and wire reordering implement the transform. One readout samples one frequency label. Recovering the whole pattern takes more measurements.</p>
-<h2>Why do we need a joint measurement record?</h2>
+<p>Here exp(iθ) means cos θ + i sin θ, a unit complex number at angle θ radians. Multiplying by it rotates an amplitude without changing its length. At label k, multiply each input amplitude by exp(2πixk/N)/√N and add. The inverse uses the opposite sign in the exponent. With a power of two labels, Hadamards, controlled phase turns and wire reordering implement the transform. One readout samples one frequency label. Recovering the whole pattern takes more measurements.</p>
+<h2>What can repeated measurements establish?</h2>
 <p>Imagine sampling 0 once. That is consistent with our two surviving labels, but a single input 00 would also produce 0 a quarter of the time. In that second model each shot has probability ½ of landing on an even label. Six independent even results have probability (½)⁶ = 1/64 in the second model and certainty in the first. This is evidence about a particular comparison. It still leaves many possible input states.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Compute a four-point transform</h2>
-<p><code>range(n)</code> runs from 0 through n−1. <code>enumerate</code> gives each index and its value. <code>exp</code> from <code>cmath</code> turns a complex arrow.</p>
+<p><code>output</code> computes the complex amplitude at a single label k. Python writes i as <code>1j</code> and complex zero as <code>0j</code>. <code>enumerate</code> supplies each input position x and amplitude a. The loop rotates each contribution and adds it to the running total. We divide by √N before squaring the magnitude because the contributions can cancel.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from cmath import exp, pi
 from math import sqrt
 def output(state, k):
@@ -72,7 +72,7 @@ print(round(abs(z)**2, 6))</code></pre>
 </details>
 </section>
 <h2>Try it yourself</h2>
-<p>Take <code>N = 4</code> and input <code>|1⟩</code>. List the phases of the four output amplitudes and predict the measured distribution.</p>
+<p>Take <code>N = 4</code> and input label 1 <code>(|01⟩)</code>. List the phases of the four output amplitudes and predict the measured distribution.</p>
 <details><summary>Check your answer</summary><p>The amplitudes are <code>(1,i,−1,−i)/2</code>. Each outcome has probability ¼. A relative phase pattern by itself can be invisible until a further operation, such as the inverse transform, combines the entries.</p></details>
 </div>
 

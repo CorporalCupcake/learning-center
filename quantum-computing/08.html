@@ -16,12 +16,11 @@
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 23 of 85</p>
 <h1>How can one wire decide whether another flips?</h1>
-<p class="intro">Two qubits start at 10. Here is the rule. When the first digit is 1, flip the second digit. So 10 becomes 11. What happens to 00?</p>
+<p class="intro">A gate can flip the right qubit whenever the left one is 1. The same gate works when the left qubit is in a superposition. How can it do that without reading the left bit?</p>
 <div class="reading">
-<p>It stays 00. Now we can follow the same rule when both 00 and 10 have amplitude. The important part is that we never stop to read the first digit.</p>
-<p>Start both wires at 0. Use H on the left to give 00 and 10 equal amplitudes. Trace those two rows of the table first. The rule leaves 00 alone and moves 10 to 11. The hardware performs one joint operation. Reading the left wire to decide what to do would lose the ability to recombine the two alternatives.</p>
+<p>Follow what happens to each basis state. The gate leaves 00 and 01 alone and exchanges 10 with 11. It moves each amplitude with its phase intact. This one operation on the pair preserves the possibility of interference.</p>
 <h2>Which bit controls the flip?</h2>
-<p>The left bit controls the action on the right, the target. This <strong>controlled-NOT</strong> (CNOT) moves each amplitude, preserving its phase without measuring either wire.</p>
+<p>The left qubit is the <strong>control</strong> and the right is the <strong>target</strong>. The gate is called <strong>controlled-NOT</strong> (CNOT).</p>
 <table><thead><tr><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>
 <tr><td>00</td><td>00</td></tr>
 <tr><td>01</td><td>01</td></tr>
@@ -29,38 +28,39 @@
 <tr><td>11</td><td>10</td></tr>
 </tbody></table>
 <p>Write the rule as (a,b) → (a,b ⊕ a). The ⊕ adds bits and keeps the remainder after division by two.</p>
-<p>Try 01, then 10. Both have a single 1, yet only 10 changes. Put your finger on the left digit first each time. It chooses the action and stays where it was.</p>
-<h2>Draw the schedule</h2>
+<p>Start with |00⟩ and apply H to the left qubit. The state is (|00⟩ + |10⟩)/√2. According to the table, CNOT leaves the first term in place and moves the second to |11⟩. The result is (|00⟩ + |11⟩)/√2. A direct measurement will always give matching bits.</p>
+<h2>Read a circuit diagram</h2>
 <pre aria-label="Left wire passes through H and then controls a flip on the right wire">left   |0⟩ ── H ── ● ──
                    │
 right  |0⟩ ─────── ⊕ ──</pre>
-<p>The dot and cross share a column because they describe one two-wire operation. A circuit line tracks a physical or logical qubit over time. The vertical connector tells you which wires interact. No detector sits on the dot.</p>
+<p>The upper wire corresponds to the left digit. The control dot and target symbol share a column because they describe one two-wire operation. A circuit line tracks a physical or logical qubit over time. The vertical connector tells you which wires interact. Measuring the control first would also give matching bits after a conditional flip, but the two alternatives could no longer interfere. The next lesson tests that difference.</p>
 <p>Change the starting target to 1. H on the left now gives (|01⟩ + |11⟩)/√2. The 01 contribution stays put. The 11 contribution moves to 10. You now get opposite bits every time. A second CNOT restores both original contributions because adding the same control bit twice gives zero modulo two.</p>
 <h2>How many steps take time?</h2>
 <p>Read the circuit from left to right. H and CNOT both need the left wire, so they take two layers. Gates on separate wires can share a layer in an ideal schedule. The number of layers is the circuit’s <strong>depth</strong>.</p>
 <h2>Check what the gate can copy</h2>
 <p>With a blank target, inputs 0 and 1 become 00 and 11. A genuine second copy of |+⟩ would give |+⟩ ⊗ |+⟩ with four nonzero amplitudes. Our circuit gives only two. In fact any linear device that copies those two basis inputs with the same blank and no other change must send their superposition to the sum of those outputs. It cannot also copy every unknown state. This is the core of the <strong>no-cloning theorem</strong>.</p>
 <section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Implement the controlled flip</h2>
-<p><code>^</code> on bits returns 1 when they differ. <code>str</code> turns a digit into text and <code>+</code> joins two pieces of text. Preserve the order of the two wires.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def cnot(a, b):
-    return a, b ^ a
+<h2 id="trace-title">Apply CNOT to a superposition</h2>
+<p>Save the <a href="quantum_lab.py" download>Python simulator</a> beside your script. The simulator returns a new amplitude list after each gate. <code>zero(2)</code> prepares |00⟩. The next two lines follow the diagram. The last line reads the probability of 11 from position 3.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from quantum_lab import zero, gate, H, controlled_flip, probabilities
 
-a, b = cnot(1, 1)
-print(str(a) + str(b))</code></pre>
-<form data-reason="0" data-kind="number" hidden>
+state = zero(2)
+state = gate(state, 0, H)
+state = controlled_flip(state, 0, 1)
+print(round(probabilities(state)[3], 2))</code></pre>
+<form data-reason="1" data-kind="number" hidden>
 <label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>Which part preserves the control?</legend>
-<label><input type="radio" name="reason" value="0"><span>Returning <code>a</code> unchanged as the first entry</span></label>
-<label><input type="radio" name="reason" value="1"><span>Converting the bits into strings</span></label>
-<label><input type="radio" name="reason" value="2"><span>Computing <code>b ^ a</code> twice</span></label>
+<fieldset><legend>What do 0 and 1 specify in the controlled flip?</legend>
+<label><input type="radio" name="reason" value="0"><span>Two measured bits</span></label>
+<label><input type="radio" name="reason" value="1"><span>The control wire followed by the target wire</span></label>
+<label><input type="radio" name="reason" value="2"><span>The two positions to exchange in the list</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<noscript><p>Which part preserves the control?</p></noscript>
+<noscript><p>What do 0 and 1 specify in the controlled flip?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>10</samp>. The right bit becomes 1 XOR 1, which is 0. Another call restores 11. This function maps one basis label. To operate on a superposition, move every amplitude to its corresponding label.</p>
+<p>Python prints <samp>0.5</samp>. H puts amplitude 1/√2 at 00 and 10. CNOT moves the 10 amplitude to 11, so its squared magnitude is ½. Reverse the wire arguments and the probability becomes zero because the right bit is 0 in both terms.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>

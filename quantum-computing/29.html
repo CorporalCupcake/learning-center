@@ -16,51 +16,54 @@
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 48 of 85</p>
 <h1>How similar are two rotations?</h1>
-<p class="intro">A test circuit turns a qubit by a quarter turn. You try to undo it. If your turn matches exactly, every run ends back at 0. How could you use the return rate to measure a near match?</p>
+<p class="intro">Prepare a state from one input, then try to undo the preparation using another input. Identical preparations return the register to zero every time. How much does that probability fall when the two inputs differ?</p>
 <div class="reading">
-<p>Imagine moving a clock hand from 12 to 3. Moving back two hours leaves it at 1. Moving back four leaves it at 11. The misses are equally large. We want a score that treats them equally.</p>
-<p>Prepare 0. Turn about Y through angle x, then backwards about the same axis through angle z. Count how often you read 0 over fresh runs. Keep x fixed at π/2 and try three undo settings.</p>
+<p>Start with |0⟩ and rotate about Y by x. Apply a second rotation about Y by −z and measure. The remaining angle is x − z. Keep x fixed at π/2 and compare three choices of z.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Undo angle z</th><th scope="col">Turn left over</th><th scope="col">Chance of 0</th></tr></thead>
 <tbody><tr><th scope="row">0</th><td>π/2</td><td>½</td></tr>
 <tr><th scope="row">π/2</th><td>0</td><td>1</td></tr>
 <tr><th scope="row">π</th><td>−π/2</td><td>½</td></tr>
 </tbody></table>
-<figcaption>Both misses are equally far from the target. The return rate captures closeness here but loses the direction of the miss. Put a fingertip on the target setting and mark equal steps to its left and right. The score alone cannot tell you which way you missed.</figcaption>
+<figcaption>Rotating too little and rotating too far by the same amount give the same return probability. This score measures closeness and loses the direction of the difference.</figcaption>
 </figure>
 <h2>Use the return rate as a score</h2>
-<p>For inputs x and z the remaining turn is x − z. The chance of returning to zero is cos²((x − z)/2). Compare 0 with 0, π/2 and π. The scores are 1, ½ and 0.</p>
-<p>A similarity rule like this is a <strong>kernel</strong>. More generally, prepare with U(x), undo with U(z)† and count all-zero readings. Their fraction estimates K(x,z) = |⟨φ(z)|φ(x)⟩|².</p>
+<p>After the two rotations the amplitude at 0 is cos((x − z)/2). The chance of returning to zero is cos²((x − z)/2). Compare 0 with 0, π/2 and π. The scores are 1, ½ and 0.</p>
+<p>A similarity rule with the matrix property we will check below is called a <strong>kernel</strong>. More generally, prepare with U(x), undo with U(z)† and count all-zero readings. The amplitude of returning to zero is the inner product of the two prepared states. Squaring the magnitude gives the probability, so the all-zero fraction estimates K(x,z) = |⟨φ(z)|φ(x)⟩|².</p>
 <h2>Use three training examples</h2>
-<p>With angles 0, π/2 and π the rows are (1,½,0), (½,1,½) and (0,½,1). A new angle π/3 gives similarities ¾, (2 + √3)/4 ≈ 0.933 and ¼. A nearest-example classifier would use the middle example’s label. A weighted method can use the entire row. In both cases the final decision can run on a classical computer.</p>
+<p>Compare each of the angles 0, π/2 and π with all three in that order. The rows are (1,½,0), (½,1,½) and (0,½,1). A new angle π/3 gives similarities ¾, (2 + √3)/4 ≈ 0.933 and ¼. A nearest-example classifier would use the middle example’s label. A weighted method can use the entire row. In both cases the final decision can run on a classical computer.</p>
 <p>To estimate the first new entry with 400 shots, count the all-zero strings. Expect about 300. The fraction has standard error √(0.75 × 0.25/400) ≈ 0.022. Two nearly tied neighbours could change places between runs.</p>
 <h2>How many comparisons?</h2>
-<p>Build a row and column per example. Symmetry and diagonal ones leave n(n − 1)/2 pairs. The exact <strong>Gram matrix</strong> has nonnegative eigenvalues because its entries are inner products Tr(ρₓρ_z) of the density matrices.</p>
+<p>Build a row and column per example. Symmetry and diagonal ones leave n(n − 1)/2 pairs. This table of pairwise similarities is the <strong>Gram matrix</strong>. For pure preparations the exact matrix has nonnegative eigenvalues because its entries are inner products Tr(ρ<sub>x</sub>ρ<sub>z</sub>) of the density matrices.</p>
 <p>Here a classical computer can calculate the same score as (1 + cos x cos z + sin x sin z)/2. Use that as a benchmark.</p>
 <h2>Check the matrix before fitting</h2>
-<p>The nonnegative-eigenvalue property is called <strong>positive semidefiniteness</strong>. For any real weights w, summing wᵢKᵢⱼwⱼ over pairs gives the squared matrix length of the weighted sum of the state tables. A square cannot be negative. Independently sampled entries can violate this condition or break symmetry. Measure both effects. If you average mirrored entries or set negative eigenvalues to zero, document the change and fit it without using test labels.</p>
+<p>The nonnegative-eigenvalue property is called <strong>positive semidefiniteness</strong>. For any real weights w, summing wᵢKᵢⱼwⱼ over pairs gives the sum of the squared magnitudes of all entries in the weighted sum of the density matrices. This follows by expanding the square, which gives one trace product for each pair. A square cannot be negative. Independently sampled entries can violate this condition or break symmetry. Measure both effects. If you average mirrored entries or set negative eigenvalues to zero, document the change and fit it without using test labels.</p>
 <section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Compute one similarity row</h2>
-<p>A list comprehension evaluates the expression once for each reference. Keep the new angle fixed and change only the reference.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import pi, cos
-def kernel(x, z):
-    return cos((x-z)/2)**2
+<h2 id="trace-title">Run the preparation and its inverse</h2>
+<p>Use the <a href="quantum_lab.py" download>simulator</a>. <code>ry</code> returns the matrix for a Y rotation. The first gate prepares the new example at π/3. The second undoes the preparation for the middle training example at π/2. Read position 0 of the probability list.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import cos, sin, pi
+from quantum_lab import zero, gate, probabilities
 
-row = [kernel(pi/3, z) for z in [0, pi/2, pi]]
-print(round(row[1], 3))</code></pre>
-<form data-reason="2" data-kind="number" hidden>
+def ry(angle):
+    c, s = cos(angle/2), sin(angle/2)
+    return ((c, -s), (s, c))
+
+state = gate(zero(1), 0, ry(pi/3))
+state = gate(state, 0, ry(-pi/2))
+print(round(probabilities(state)[0], 3))</code></pre>
+<form data-reason="1" data-kind="number" hidden>
 <label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>Why is the middle entry largest?</legend>
-<label><input type="radio" name="reason" value="0"><span>The entries have been sorted by score.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Index one automatically compares an example with itself.</span></label>
-<label><input type="radio" name="reason" value="2"><span>The middle reference is closest in angle on this interval.</span></label>
+<fieldset><legend>Why is the second angle negative?</legend>
+<label><input type="radio" name="reason" value="0"><span>To remove the global phase</span></label>
+<label><input type="radio" name="reason" value="1"><span>To apply the inverse training preparation</span></label>
+<label><input type="radio" name="reason" value="2"><span>To switch the result to position 1</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<noscript><p>Why is the middle entry largest?</p></noscript>
+<noscript><p>Why is the second angle negative?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.933</samp>. The residual is −π/6 and its half is −π/12. Squaring the cosine gives about 0.933. The endpoints give 0.75 and 0.25. These similarities needn’t sum to one.</p>
+<p>Python prints <samp>0.933</samp>. The remaining angle is −π/6. The probability of 0 is cos²(−π/12) ≈ 0.933. Try the positive angle instead. The rotations then add and the return probability falls to about 0.067.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>

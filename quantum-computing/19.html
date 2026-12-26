@@ -6,8 +6,6 @@
 <title>What takes time between two readings? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,20 +14,20 @@
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 36 of 85</p>
 <h1>What takes time between two readings?</h1>
-<p class="intro">Your job needs 10,000 answers. The gate takes 0.8 microseconds. Does that mean you can finish in 8 milliseconds? Only if getting ready and reading the answer take no time.</p>
+<p class="intro">A gate takes 0.8 microseconds. Repeating it 10,000 times would take 8 milliseconds. How much time does the processor need to return 10,000 separate measurements?</p>
 <div class="reading">
-<p>Time one complete run before multiplying. Start the clock just after the last reading and stop it after the next. Here’s a simplified timing record for a single device doing one job at a time.</p>
+<p>Each independent run, or <strong>shot</strong>, needs a fresh starting state and a readout. Count the interval from the end of one readout to the end of the next. The example below assumes the three stages run in sequence on one device.</p>
 <figure class="sketch">
 <ol class="route"><li><strong>Reset · 2 μs</strong>Prepare the starting state again.</li><li><strong>Gate · 0.8 μs</strong>Perform the controlled change.</li><li><strong>Read · 1.2 μs</strong>Convert the response into a bit.</li></ol>
 <figcaption>Only one fifth of this time belongs to the gate. Even making the gate instantaneous would leave 3.2 microseconds per run.</figcaption>
 </figure>
 <h2>Count a whole shot</h2>
-<p>Each run now takes 2 + 0.8 + 1.2 = 4 microseconds. There are 1,000 microseconds in a millisecond. Running them in sequence takes 40 milliseconds before calibration, communication or queueing.</p>
+<p>Each run now takes 2 + 0.8 + 1.2 = 4 microseconds. There are 1,000 microseconds in a millisecond. The 10,000 shots take 40,000 microseconds, or 40 milliseconds, before calibration, communication or queueing.</p>
 <h2>What gets reset?</h2>
 <p>A superconducting circuit can use microwave pulses to move between two energy levels. A trapped ion uses two internal states controlled by electromagnetic fields. Each chosen pair carries a <strong>physical qubit</strong>.</p>
 <p>A pulse can also reach a third level. Leaving the pair is called <strong>leakage</strong>. When comparing devices, check preparation, gates and readout on the actual hardware. Limited connections may add gates.</p>
 <h2>Follow a single shot through the machine</h2>
-<p>Reset aims to supply the same starting state each time. A control pulse changes the amplitudes. The device then converts the final state into a physical signal. Picture a meter with a line at 0.5 volts. In this toy readout, the electronics report 0 below the line and 1 at or above it. A noisy reading of 0.48 instead of 0.52 changes the reported bit even if the state preparation was perfect. The dividing line is the readout threshold.</p>
+<p>Reset aims to supply the same starting state each time. A control pulse changes the amplitudes. The device then converts the final state into a physical signal. Suppose the electronics use a threshold of 0.5 volts. In this simplified model, a signal below the threshold produces 0 and one at or above it produces 1. A noisy reading of 0.48 instead of 0.52 changes the reported bit even if the state preparation was perfect.</p>
 <p>A superconducting device can infer the level from an electrical response. The bit labels can stay identical while the pulse sequence, signal and dominant errors change. A device using neutral atoms can instead let their positions help set the interaction. We will calculate those distances in Unit 9.</p>
 <div class="lab" id="readout" hidden>
 <h3>Count the misses</h3>
@@ -51,31 +49,8 @@
 </div>
 <script src="readout.js"></script>
 <p>In these example runs 15 of 100 requested ones came back as zeros. Only five of 100 requested zeros came back as ones. Counting more runs helps estimate those rates. Faster gates alone may leave both problems in place.</p>
-<h2>Compare at an equal target</h2>
-<p>Suppose another setup needs 6 microseconds per shot but only 5,000 shots to reach the same validated precision. That is 30 milliseconds against 40. Check that the precision includes systematic error and the same task. If the second device adds a 50 millisecond setup each time, its one-batch total becomes 80 milliseconds. Sharing setup across many batches changes the comparison again.</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Time a whole batch</h2>
-<p>Count a setup cost once and a per-shot cost repeatedly. The function receives times in microseconds and returns milliseconds.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def elapsed(shots, reset, gate, read):
-    setup = 5000
-    return (setup + shots*(reset + gate + read))/1000
-
-print(elapsed(10000, 2, 0.8, 1.2))</code></pre>
-<form data-reason="1" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>Why is setup outside the product?</legend>
-<label><input type="radio" name="reason" value="0"><span>It has already been converted to milliseconds.</span></label>
-<label><input type="radio" name="reason" value="1"><span>This example pays it once per batch.</span></label>
-<label><input type="radio" name="reason" value="2"><span>It runs in parallel with every gate.</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>Why is setup outside the product?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>45.0</samp>. The shots take 40,000 microseconds. Add 5,000 once and divide by 1,000. Splitting into two separately prepared batches would add another five milliseconds.</p>
-</details>
-</section>
+<h2>Compare devices at the same accuracy</h2>
+<p>Suppose another setup needs 6 microseconds per shot but only 5,000 shots to reach the same validated accuracy. That is 30 milliseconds against 40. Use the same task and account for both random variation and systematic error. If the second device adds a 50-millisecond setup each time, its one-batch total becomes 80 milliseconds. Sharing setup across many batches changes the comparison again.</p>
 <h2>Try it yourself</h2>
 <p>A hardware run has a long wait between its two gates. Name a cost and a physical effect that an ideal gate count misses.</p>
 <details><summary>Check your answer</summary><p>The wait adds device time per shot. During that time an excitation can decay or coherence can fall. Both effects matter when comparing devices that implement the same circuit.</p></details>

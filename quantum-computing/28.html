@@ -6,8 +6,6 @@
 <title>Why can two different inputs look identical? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,18 +14,18 @@
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 47 of 85</p>
 <h1>Why can two different inputs look identical?</h1>
-<p class="intro">A branch has 3 million and needs 4 million. Another has 6 million and needs 8 million. The second is short twice as much. Could a model accidentally turn these two cases into exactly the same input?</p>
+<p class="intro">One branch has 3 million available and needs 4 million. Another has 6 million and needs 8 million. The proportions match, but the second shortfall is twice as large. Can a circuit distinguish the two cases?</p>
 <div class="reading">
-<p>Flag any shortfall over 1.5 million in this exercise. Subtract the available amount from the draw first. The shortfalls are 1 and 2, so only the second needs a flag. Now try turning each pair into two qubit amplitudes by dividing by its length.</p>
+<p>Flag any shortfall over 1.5 million in this exercise. Subtract the available amount from the required amount. The shortfalls are 1 million and 2 million, so only the second needs a flag. Now try turning each pair into two qubit amplitudes by dividing by its length.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Amounts</th><th scope="col">Length</th><th scope="col">What the qubit gets</th></tr></thead>
 <tbody><tr><th scope="row">(3, 4)</th><td>√(9 + 16) = 5</td><td>(0.6, 0.8)</td></tr>
 <tr><th scope="row">(6, 8)</th><td>√(36 + 64) = 10</td><td>(0.6, 0.8)</td></tr>
 </tbody></table>
-<figcaption>Both arrows point the same way. Making them unit length erases the one difference the rule needs. Draw the two cash arrows from the same origin. The longer one ends twice as far away, but both cross the unit circle at exactly the same spot.</figcaption>
+<figcaption>Both pairs give the same state, 0.6|0⟩ + 0.8|1⟩. Dividing by the length removes the scale needed to apply the rule.</figcaption>
 </figure>
 <h2>Choose an encoding for a cash buffer</h2>
-<p>Dividing by the length preserved the ratio. That would be useful for a question about proportions. Here the labels depend on the shortfall in millions. Any circuit given the identical normalized input must predict the same distribution for both. More training cannot recover the missing size.</p>
+<p>Using the entries of a unit vector as amplitudes is called <strong>amplitude encoding</strong>. It preserves the ratio, which would be useful for a question about proportions. In this task the labels depend on the shortfall in millions. Any circuit given the identical normalized input must predict the same distribution for both. More training cannot recover the missing size.</p>
 <p>A zero vector needs its own policy because dividing by its length is impossible. One option is a separate “no activity” bit. Missing figures require a different flag if missing and confirmed zero have different business meanings.</p>
 <h2>What should the model keep?</h2>
 <p>If size matters, save the length as a separate input. The rule that turns each input x into a state |φ(x)⟩ is a <strong>feature map</strong>. Different choices lose different information.</p>
@@ -39,40 +37,13 @@
 <h2>What if we use angles?</h2>
 <p>A Y rotation by x and another by x + 2π prepare the same physical state up to global phase. Choose a range that keeps important values distinct. Also count preparation work. Loading 2ⁿ arbitrary amplitudes can take work proportional to that many entries.</p>
 <h2>Check endpoints and an interior point</h2>
-<p>Map a utilization fraction u between 0 and 1 to x = πu. At 0, ½ and 1, a direct read gives probabilities of 1 equal to 0, ½ and 1. At u = ⅓ the score is sin²(π/6) = ¼. Even a straight-line angle mapping produces a curved probability. Choose any clipping limits on training data, record how often new data exceed them and preserve an excess amount if breaches matter.</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Catch an information loss</h2>
-<p><code>hypot</code> calculates the length of a two-entry vector. Compare the transformed inputs before spending time training.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import hypot
-def encode(x, y):
-    length = hypot(x, y)
-    if length == 0:
-        return None
-    return x/length, y/length
-
-print(encode(3, 4) == encode(6, 8))</code></pre>
-<form data-reason="0" data-kind="text" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What would distinguish these cases?</legend>
-<label><input type="radio" name="reason" value="0"><span>Keeping the original length alongside each pair</span></label>
-<label><input type="radio" name="reason" value="1"><span>Using a deeper circuit on the same pair</span></label>
-<label><input type="radio" name="reason" value="2"><span>Running more shots on the same pair</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>What would distinguish these cases?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>True</samp>. Both pairs become (0.6, 0.8). The model can no longer recover shortfalls of 1 and 2. The zero-vector guard avoids division by zero. Real-valued comparisons in general need a tolerance.</p>
-</details>
-</section>
+<p>For a different task, let u be the fraction of a cash buffer already used. Map u between 0 and 1 to x = πu. Applying R<sub>y</sub>(x) to |0⟩ gives amplitude sin(x/2) at 1, so its probability is sin²(πu/2). At 0, ½ and 1, a direct read gives probabilities of 1 equal to 0, ½ and 1. At u = ⅓ the score is sin²(π/6) = ¼. Even a straight-line angle mapping produces a curved probability. If you cap values outside a chosen range, select those limits using training data, record how often new data exceed them and preserve an excess amount if breaches matter.</p>
 <h2>Try it yourself</h2>
 <p>For a toy model, encode payment-liquidity utilization from 0 to 100% as an angle. What happens if you map 0% to 0 and 100% to <code>2π</code>?</p>
 <details><summary>Check your answer</summary><p>Those endpoints produce the same physical qubit state. Scaling to <code>[0,π]</code> distinguishes them in the 0/1 readout. Specify how you handle values outside the expected range using the training pipeline.</p></details>
 </div>
 
-<details><summary>How would you encode a temperature range from 0 to 100 without wrapping?</summary><p>Use θ = πx/100 over the specified range. Then P(1) = sin²(θ/2) increases from zero to one. Decide how to handle out-of-range values before evaluating on new data.</p></details>
-
+<details><summary>Would a second qubit prepared from the same normalized pair recover the shortfall?</summary><p>No. Both inputs would still prepare identical states on both qubits. A second input carrying the original length would distinguish the two cases.</p></details>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="27.html">← Lesson 46</a>
 <a rel="next" href="29.html">Lesson 48 →</a>

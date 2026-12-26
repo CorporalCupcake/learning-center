@@ -16,12 +16,12 @@
 <article>
 <p class="meta">Unit 5 · Algorithms and physical simulation / Lesson 30 of 85</p>
 <h1>Can one call tell you whether two answers match?</h1>
-<p class="intro">A program has two possible inputs, 0 and 1. Each returns a single bit. You need to know only whether the answers agree. If you can test one input per call, how many calls do you need?</p>
+<p class="intro">A function f takes a single bit and returns a single bit. Can we determine whether f(0) and f(1) agree without learning either value separately?</p>
 <div class="reading">
-<p>If the first call returns 1, the other answer could still be 0 or 1. So an ordinary lookup needs both. For a one-call experiment we need a different interface to the same rule. It keeps the input and flips a spare qubit when that input’s answer is 1. It leaves no record of which input was used.</p>
+<p>If a lookup of f(0) returns 1, f(1) could still be 0 or 1. To decide with certainty by ordinary lookup, we need both calls. For a one-call experiment we need a different interface to the same rule. It keeps the input and flips a spare qubit when that input’s answer is 1. It must work on a superposition without leaving a separate record of which input was used. A supplied operation of this kind is often called an <strong>oracle</strong>.</p>
 <figure class="sketch">
 <ol class="route"><li><strong>Prepare</strong>Put plus on the input and minus on the spare.</li><li><strong>Call once</strong>A flip of the spare reverses the sign of that input’s contribution.</li><li><strong>Compare</strong>Use H on the input to test whether the signs match.</li></ol>
-<figcaption>Both stored answers remain hidden individually. Reading the stored answer in the middle would break the experiment. Write the four possible pairs as 00, 01, 10 and 11. Draw a ring around the two pairs you would call “same”.</figcaption>
+<figcaption>The work qubit stays in |−⟩ up to a sign. Only the relative sign between the two input amplitudes affects the final bit.</figcaption>
 </figure>
 <h2>Use the function to place signs</h2>
 <p>Suppose the two answers are 1 and 0. Prepare |+⟩ and |−⟩ and call the reversible version of the function once. The first answer puts a minus on the 0 branch. The other leaves the 1 branch alone.</p>
@@ -34,29 +34,42 @@
 <h2>What counts as one call?</h2>
 <p>For answers (1,0) build the function by flipping the work bit unconditionally, then flipping it again when x is 1. That uses X and CNOT inside one call. A box that measures x, looks up a row and sends back a bit would leave a record of the chosen input and spoil the interference. If an engineer already knows the two answers to build the box, reading that specification may settle the question immediately. The saving concerns calls to a supplied operation.</p>
 <section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Compare two answers through their signs</h2>
-<p>This classical simulation writes both entries explicitly. Trace what happens to them before the final measurement.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def different(f0, f1):
-    a = (-1) ** f0
-    b = (-1) ** f1
-    return ((a-b)/2)**2
+<h2 id="trace-title">Run the complete two-qubit circuit</h2>
+<p>Save the <a href="quantum_lab.py" download>simulator</a> beside the script. X prepares the second wire in |1⟩. Applying H to both wires then gives |+⟩ ⊗ |−⟩. The function implements the (1,0) oracle with the two gates above. After the last H, positions 2 and 3 correspond to 10 and 11.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from quantum_lab import zero, gate, controlled_flip, H, probabilities
 
-print(different(1, 0))</code></pre>
+X = ((0, 1), (1, 0))
+
+def oracle(state):
+    state = gate(state, 1, X)
+    return controlled_flip(state, 0, 1)
+
+state = gate(zero(2), 1, X)
+state = gate(state, 0, H)
+state = gate(state, 1, H)
+state = oracle(state)
+p = probabilities(gate(state, 0, H))
+print(round(p[2] + p[3], 2))</code></pre>
 <form data-reason="2" data-kind="number" hidden>
 <label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does the result represent?</legend>
-<label><input type="radio" name="reason" value="0"><span>Proof that Python made one quantum call</span></label>
-<label><input type="radio" name="reason" value="1"><span>The first hidden answer itself</span></label>
-<label><input type="radio" name="reason" value="2"><span>The probability of measuring the “different” outcome</span></label>
+<fieldset><legend>Why add the last two probabilities?</legend>
+<label><input type="radio" name="reason" value="0"><span>To read the work bit only</span></label>
+<label><input type="radio" name="reason" value="1"><span>To undo a sign change</span></label>
+<label><input type="radio" name="reason" value="2"><span>To include both work-bit values when the input reads 1</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<noscript><p>What does the result represent?</p></noscript>
+<noscript><p>Why add the last two probabilities?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>1.0</samp>. The signs are −1 and +1, giving amplitude −1 and probability one. Swap the answers and the amplitude reverses while the probability stays fixed. The simulator receives both values explicitly.</p>
+<p>Python prints <samp>1.0</samp>. The oracle flips the work qubit once for input 0 and twice for input 1. The resulting signs are − and +. H sends all the probability to input 1, split equally between 10 and 11. Replace the body of <code>oracle</code> with <code>return state</code> for a constant-zero function. The printed probability becomes 0.</p>
 </details>
 </section>
+<details><summary>Run the same algorithm in Qiskit</summary>
+<p>Download <a href="deutsch.py" download>deutsch.py</a> and run <code>python deutsch.py</code> in the Qiskit environment from lesson 13. It tests all four rows of the table. Before you run it, predict what will change between the two middle rows.</p>
+<p>Read <code>deutsch(oracle)</code> first. The first three gates prepare the input in plus and the work qubit in minus. <code>circuit.append(oracle, [0, 1])</code> makes the single query. The last H converts the sign difference into a bit. <code>measure(0, 0)</code> saves only the input qubit’s result in the one classical bit. The work qubit never needs to be read.</p>
+<p>Both middle rows return 1. The other rows return 0. The 32 shots repeat the whole experiment for each function to check reliability. Each shot contains one query. The separate <code>make_oracle</code> function uses the known answers to build test cases. The algorithm receives only the resulting gate.</p>
+</details>
 <h2>Try it yourself</h2>
 <p>You read 1 at the end of Deutsch’s algorithm. Can you tell whether the function was <code>(0,1)</code> or <code>(1,0)</code>?</p>
 <details><summary>Check your answer</summary><p>Either case gives readout 1. The circuit answers whether the two function values differ. The two cases differ by a global phase in this circuit.</p></details>

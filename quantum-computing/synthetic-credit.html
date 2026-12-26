@@ -6,8 +6,6 @@
 <title>Can realistic-looking credit scenarios hide a capital shortfall? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,45 +14,23 @@
 <article>
 <p class="meta">Unit 12 · Quantum communication and banking evidence / Lesson 83 of 85</p>
 <h1>Can realistic-looking credit scenarios hide a capital shortfall?</h1>
-<p class="intro">Two shops each miss one payment. If they miss in different months, the bank loses one payment at a time. If they miss in the same month, the bank has to absorb both at once. What would a model need to preserve?</p>
+<p class="intro">Two loan models agree on how often each borrower defaults and on the bank’s average loss. Yet one predicts a loss of two million ten times as often as the other. How can both statements be true?</p>
 <div class="reading">
-<p>The dates have to line up correctly. Apply the same idea to defaults on two loans. In our example each shop defaults in ten of a hundred simulated years. How often do both default in the same year?</p>
-<h2>Make two sheets with 100 rows each</h2>
-<p>Label the columns Shop A and Shop B. Each row represents one possible year. Each default costs one million after recoveries. In the first sheet, mark the same ten rows for both shops. In the second, mark ten rows for each shop but overlap only one of them. That one overlapping row is what you would expect on average with independent 10% chances.</p>
-<figure class="sketch"><ol class="route"><li><strong>First sheet</strong>90 years lose zero. Ten lose two million.</li><li><strong>Second sheet</strong>81 years lose zero. Eighteen lose one. One loses two.</li><li><strong>Average loss</strong>Both sheets lose 20 million across 100 rows.</li></ol><figcaption>Each shop looks identical on its own. A loss exceeds one million in ten rows on the first sheet and only one row on the second. Slide one shop’s column down ten rows, wrapping the bottom rows to the top. Each shop still has ten losses even if the overlap disappears.</figcaption></figure>
+<p>The missing information is how often the borrowers default <em>together</em>. Suppose the bank lends to two shops. In this example a default means a shop fails to repay as agreed, leaving a loss of one million after the bank recovers what it can.</p>
+<h2>Compare 100 possible years</h2>
+<p>Each row represents an alternative outcome for the same coming year. In both models each shop defaults in ten of the 100 equally weighted rows. The first model puts both shops’ defaults in the same ten rows. The second overlaps just one row, the frequency expected under independence because 0.10 × 0.10 = 0.01.</p>
+<figure class="sketch"><ol class="route"><li><strong>First sheet</strong>90 years lose zero. Ten lose two million.</li><li><strong>Second sheet</strong>81 years lose zero. Eighteen lose one. One loses two.</li><li><strong>Average loss</strong>Both sheets average 0.2 million per year.</li></ol><figcaption>On the second sheet, each shop has nine defaults without the other. That gives 18 single defaults and one shared default, leaving 100 − 18 − 1 = 81 years with neither.</figcaption></figure>
 <h2>How much sits above the average loss?</h2>
-<p>Order each sheet from the smallest loss to the largest. At the 95th row the first sheet loses two million and the second one million. The average loss is 0.2 million on either sheet.</p>
-<p>Suppose an internal model sets a cushion equal to that 95th-row loss minus the average. It asks for 1.8 million in the first case and 0.8 million in the second. This illustrates an <strong>economic capital</strong> calculation for unexpected losses. The horizon, confidence level and rule are chosen for this exercise. A bank’s regulatory capital calculation has its own requirements.</p>
+<p>Sort the losses as in lesson 73. On the first sheet rows 91–100 lose two million. On the second, rows 82–99 lose one million and only row 100 loses two. The 95th percentile is therefore two million on the first sheet and one million on the second. Both average 20/100 = 0.2 million.</p>
+<p>Suppose an internal model sets a cushion equal to that 95th-row loss minus the average. It asks for 1.8 million in the first case and 0.8 million in the second. Using the second sheet when the first better represents the risk would leave a gap of one million. This illustrates an <strong>economic capital</strong> calculation for unexpected losses. The horizon, confidence level and rule are chosen for this exercise. A bank’s regulatory capital calculation has its own requirements.</p>
 <h2>Where could a quantum model enter?</h2>
-<p>A computer that learns a distribution can draw artificial rows resembling past observations. This is <strong>synthetic data</strong>. A shared flood risk could explain why two shops fail together. Test whether the generator preserves the dependence, especially under stress.</p>
+<p>An artificial set of rows sampled from a learned distribution is called <strong>synthetic data</strong>. A shared flood risk might make both shops default together. A generator trained only to match the two individual default rates could miss that dependence entirely.</p>
 <p>One approach models individual outcomes and their dependence separately. The part connecting their ranks is called a <strong>copula</strong>. In a simple continuous example, convert each asset return into its percentile among that asset’s own returns. Then inspect how often low percentiles occur together. For discrete defaults, the joint counts above are the more direct check.</p>
-<p>A Fidelity and IonQ research collaboration tested quantum generative models on joint market data using trapped-ion devices. A circuit can produce samples whose bit patterns encode joint outcomes. The experiment does not establish that an entire loan portfolio can be modelled more accurately or economically.</p>
+<p>For our shops, let 1 mean default and 0 mean repayment. A two-qubit generator would need to learn the probabilities of 00, 01, 10 and 11. The first model assigns 10% to 11, the second only 1%. Training a circuit on the two separate rates leaves that difference unresolved.</p>
+<p>A Fidelity and IonQ collaboration tested quantum generative models on joint market data using trapped-ion devices. That experiment concerned market observations. Applying the approach to loans would require new evidence on joint defaults and on the cost of generating reliable estimates.</p>
 <h2>What should the credit team test?</h2>
-<p>Keep later real periods separate. Compare default rates, joint losses, tail estimates, calibration and computing cost against a simple shared-factor model and stronger conventional generators. Measure uncertainty over new samples and training runs. A million generated rows can reduce sampling noise around a mistaken model.</p>
+<p>Set aside later real periods for testing. Compare with a model in which a shared economic condition affects both borrowers, as well as stronger conventional generators. Check whether predicted default rates match observed frequencies, including simultaneous losses. Compare the tails, uncertainty across training runs and total cost. A million generated rows can estimate the wrong distribution very precisely.</p>
 </div>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>Use millions. Each list repeats losses in ascending order. Python starts counting positions at zero.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">together = [0]*90 + [2]*10
-apart = [0]*81 + [1]*18 + [2]
-def cushion(losses):
-    ordered = sorted(losses)
-    return ordered[94] - sum(losses)/100
-
-print(cushion(together) - cushion(apart))</code></pre>
-<form data-reason="0" data-kind="number" hidden>
-<label>What does it print? <input name="guess" type="text" autocomplete="off" required></label>
-<fieldset><legend>Why use index 94?</legend>
-<label><input type="radio" name="reason" value="0"><span>It selects the 95th ordered loss in these 100 rows</span></label>
-<label><input type="radio" name="reason" value="1"><span>It averages the worst five years</span></label>
-<label><input type="radio" name="reason" value="2"><span>It drops all zero losses</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>1.0</samp>. The means cancel and the boundary values differ by one million. For a different sample size derive the rank again.</p></details>
-</section>
 <h2>Try it yourself</h2>
 <p>How would you challenge a claim that the second sheet is accurate because its average loss is right?</p>
 <details><summary>Check your answer</summary><p>Ask for simultaneous defaults. Both models predict the same average, yet only one year in the second sheet exceeds one million compared with ten in the first. Compare the joint rate with independent evidence about shared shocks.</p></details>

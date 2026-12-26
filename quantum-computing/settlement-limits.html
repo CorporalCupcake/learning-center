@@ -6,8 +6,6 @@
 <title>What if the cheapest payment order breaks a deadline? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,53 +14,24 @@
 <article>
 <p class="meta">Unit 11 · Testing a quantum banking claim / Lesson 75 of 85</p>
 <h1>What if the cheapest payment order breaks a deadline?</h1>
-<p class="intro">Yesterday A paid B first, so B could reuse the cash. Today B has to pay C seven million before anything arrives. What does B need at the start?</p>
+<p class="intro">Keep the same three payments, but require B to pay C before either other payment settles. Both orders that used eight million now miss the deadline. How much opening cash is needed if each bank also has its own limit?</p>
 <div class="reading">
-<p>All seven million. That uses B’s entire allowance. A can supply at most two million and C at most six. Work forward from the first payment to see which bank can move next.</p>
-<p>Write AB for “A pays B eight,” BC for “B pays C seven” and CA for “C pays A six.” The limits are ceilings on opening cash. They don’t restrict how much a bank may receive. Start B with 7 and A with 2. Leave C empty.</p>
+<p>AB transfers 8 million, BC transfers 7 million and CA transfers 6 million. With BC first, B must provide 7 million before it has received anything. That uses its entire allowance. A can supply at most 2 million and C at most 6 million.</p>
+<p>These limits apply to opening cash. Later receipts can take a bank above its opening limit. Try opening balances of (2, 7, 0) million in A, B, C order.</p>
 <figure class="sketch">
 <ol class="route"><li><strong>First payment</strong>BC leaves balances (2, 0, 7).</li><li><strong>Which bank can pay?</strong>A needs 8 but has 2. C needs 6 and has 7.</li><li><strong>Try CA next</strong>Balances become (8, 0, 1). A can now pay B.</li></ol>
-<figcaption>Read every balance in A, B, C order. Check the last payment yourself. It should leave (0, 8, 1), still nine million in total. Put each bank’s allowance in its own envelope. Spare capacity in A’s envelope cannot automatically cover a gap at C.</figcaption>
+<figcaption>After AB the balances are (0, 8, 1), still nine million in total. B may receive 8 even though it could supply only 7 at the start.</figcaption>
 </figure>
 <h2>Remove impossible choices before searching</h2>
 <p>With BC fixed first, only two sequences remain. BC then AB needs A to supply all 8 before receiving anything. Its cap is 2, so reject it. BC then CA then AB allows C to reuse 6 of its receipt. A adds 2 to the incoming 6. The opening vector is (2,7,0) and the total is 9.</p>
-<p>An extra million in the opening total is the price of this deadline in the toy model. A solver reporting 8 has either ignored a constraint or used different assumptions about credit or timing.</p>
+<p>Why can’t we open with less? B needs all 7 to pay first. Even after receiving 6 from C, A must supply another 2 to send 8. These lower bounds add to 9, and our schedule attains it. With the same caps but no priority rule, CA, AB, BC could use 8. The deadline alone adds one million.</p>
 <h2>Write the restrictions so a solver can check them</h2>
 <p>Let xᵢₜ be one when instruction i occupies slot t. Each instruction must appear once and each slot must hold exactly one instruction. Fix x for BC in slot 1 to one. Give bank j an opening amount Lⱼ between zero and its cap. Each instruction contributes a signed flow Fⱼᵢ to that bank, positive for receipts and negative for payments.</p>
-<div class="example"><p>For each bank and each slot t require Lⱼ + Σ Fⱼᵢ xᵢₛ ≥ 0, summing over all instructions i and slots s up to t. Minimize the sum of Lⱼ across banks.</p></div>
+<div class="example"><p>Start with the bank’s opening cash. Add the signed flows of every payment through slot t. The result must stay nonnegative at <em>every</em> step. In symbols, Lⱼ + Σ Fⱼᵢ xᵢₛ ≥ 0, summing over all instructions i and slots s up to t. Minimise the sum of Lⱼ across banks.</p></div>
 <p>For A through slot two the test is Lₐ + 6 times the CA indicators so far − 8 times the AB indicators so far. In the valid order this is 2 + 6 = 8. In the rejected order it is 2 − 8 = −6. Testing only closing balances misses this breach.</p>
-<h2>What would a binary sampler pay for?</h2>
-<p>One way to enforce the row rule is to add a multiple of (sum of row bits − 1)² for each payment. Repeat for columns. A nonnegative balance inequality needs a bounded amount for unused balance or an external calculation. With BC fixed, a single remaining choice bit can instead select the order of AB and CA. Score both classically before considering a device.</p>
+<h2>How many bits are still needed?</h2>
+<p>For a general queue we could add a multiple of (sum of row bits − 1)² for each payment and repeat for each slot. A balance inequality also needs bits for the remaining balance or an external check. Here fixing BC first leaves only two orders. One bit can choose between them, say 0 for AB next and 1 for CA next. Checking both directly already settles the decision.</p>
 <p>If incoming funds are delayed for a slot, the immediate-reuse rule fails. Replay with timestamped availability and check every participant separately. In a pilot the operator must also have authority over the instructions it reorders.</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Reject a schedule at the first breach</h2>
-<p>Fix the opening balances and test only the two remaining orders after BC. <code>return False</code> ends the function as soon as a transfer cannot settle.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def clears(order):
-    cash = [2, 7, 0]
-    for a, b, size in order:
-        if cash[a] &lt; size:
-            return False
-        cash[a] -= size
-        cash[b] += size
-    return True
-
-ab, bc, ca = (0,1,8), (1,2,7), (2,0,6)
-print(clears([bc, ab, ca]))</code></pre>
-<form data-reason="2" data-kind="text" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>Why is the final <code>return True</code> outside the loop?</legend>
-<label><input type="radio" name="reason" value="0"><span>The first payment decides feasibility.</span></label>
-<label><input type="radio" name="reason" value="1"><span>It resets the opening balances.</span></label>
-<label><input type="radio" name="reason" value="2"><span>Every payment must succeed before accepting the order.</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>Why is the final <code>return True</code> outside the loop?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>False</samp>. BC succeeds. A still has only 2 when AB needs 8. Returning True after the first payment would hide that failure. Try [bc, ca, ab] to see why receipt timing matters.</p>
-</details>
-</section>
 <h2>Try it yourself</h2>
 <p>Suppose B can open with at most 6 million, with BC still first and no credit line. What should a solver return?</p>
 <details><summary>Check your answer</summary><p>No feasible schedule. B needs 7 before any receipt can arrive. Relaxing the priority or adding credit changes the problem and must be reported explicitly.</p></details>

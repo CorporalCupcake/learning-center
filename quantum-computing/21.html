@@ -6,8 +6,6 @@
 <title>What does a qubit lose while it waits? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,51 +14,27 @@
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 38 of 85</p>
 <h1>What does a qubit lose while it waits?</h1>
-<p class="intro">Prepare 1, wait, then read. A zero tells us the 1 didn’t survive. Would this test catch an error that changes only the sign of an amplitude?</p>
+<p class="intro">If a stored |1⟩ still reads 1 after a delay, have we learned whether a superposition would survive the same wait?</p>
 <div class="reading">
-<p>No. Changing the sign leaves its squared size unchanged. We need a second test that turns a sign change into a different count. Compare two batches after the same 100-microsecond wait. In the first, 37 of 100 ones survive. In the second, we’ll test whether two amplitudes still cancel.</p>
+<p>A direct measurement can reveal lost excitation, but changing the phase of an amplitude leaves its squared magnitude unchanged. To test phase coherence we need a second preparation and a different measurement. Compare two batches with the same 100-microsecond wait. In the first, suppose 37 of 100 prepared ones survive. In the second, prepare plus and test how often the amplitudes still cancel at the minus output.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">What you want to learn</th><th scope="col">Prepare</th><th scope="col">Count after waiting</th></tr></thead>
 <tbody><tr><th scope="row">Does energy remain?</th><td>1</td><td>Ones in direct readout</td></tr>
 <tr><th scope="row">Can amplitudes still combine?</th><td>Plus</td><td>Plus versus minus in an X test</td></tr>
 </tbody></table>
-<figcaption>The second test uses H before readout. A perfect return gives only plus. An even split gives no contrast in that setting, so check predictable turns before concluding that information was lost. On two strips, mark the same waiting time. One strip tracks how much of the original 1 remains. The other tracks whether two contributions still cancel.</figcaption>
+<figcaption>The X test uses H before readout. A predictable rotation can also change the plus count, so account for that rotation before estimating coherence loss.</figcaption>
 </figure>
 <h2>Measure energy loss</h2>
 <p>Let t be the delay. Imagine losing the same fraction of the remaining excitations during each equal interval. In that simple model the chance of remaining excited falls as exp(−t/T₁). At t = T₁ it reaches 36.8%. Our <strong>relaxation time</strong> T₁ is about 100 microseconds.</p>
 <h2>Try a different input</h2>
-<p>Prepare |+⟩ and measure X on fresh copies at different delays. Account for predictable rotation. The difference between the two outcome probabilities can decay as exp(−t/T₂). T₂ measures how long this contrast lasts.</p>
-<p>Random phase changes can reduce contrast even with unchanged 0/1 populations. That contribution is <strong>pure dephasing</strong>. In the independent memoryless model, 1/T₂ = 1/(2T₁) + 1/Tφ.</p>
+<p>Prepare |+⟩ and measure X on fresh copies at different delays. Account for predictable rotation. The difference between the two outcome probabilities, called the contrast, can decay as exp(−t/T₂). T₂ measures how long this contrast lasts.</p>
+<p>Random phase changes can reduce contrast even with unchanged 0/1 populations. That contribution is <strong>pure dephasing</strong>. Write Tφ for the time over which this mechanism alone reduces contrast to 1/e of its initial value. When the two processes act independently at constant rates, 1/T₂ = 1/(2T₁) + 1/Tφ.</p>
 <div class="example"><p>With T₁ = 100 and Tφ = 200 microseconds, each term contributes 0.005 per microsecond. Their sum gives T₂ = 100 microseconds.</p></div>
 <h2>Read the vertical scale correctly</h2>
-<p>If X contrast is 0.368, the plus and minus probabilities differ by 0.368 and sum to one. Solving gives P(+) = 0.684 and P(−) = 0.316. In 1,000 shots expect about 684 plus. In contrast, the 0.368 from the first experiment was already a probability of 1. The two plots can have the same vertical number and imply different counts.</p>
+<p>If X contrast is 0.368, the plus and minus probabilities differ by 0.368 and sum to one. Solving gives P(+) = 0.684 and P(−) = 0.316. In 1,000 shots expect about 684 plus. In contrast, the 0.368 from the first experiment was already the probability of reading the bit 1. The two plots can have the same vertical number and imply different counts.</p>
 <h2>Fit a time and test the model</h2>
 <p>To undo exp, ask which exponent produced the observed fraction. This inverse is the natural logarithm, written ln. For example ln(0.368) is close to −1. With negligible thermal excitation and calibrated readout, a survival fraction s gives ln s = −t/T₁. Thus T₁ = −t/ln s. At 100 microseconds with s = 0.37 you obtain about 100.6 microseconds. Doubling the wait should square the survival fraction, giving about 0.137. Check several delays before trusting a single fitted time.</p>
-<p>The symbol Tφ describes pure dephasing alone. Even if it becomes very long, relaxation still contributes half its rate to the loss of coherence. Reversible drift in the phase can also make X small at one delay. Measure Y as well and check whether the transverse length √(X² + Y²) shrinks or merely turns.</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Turn contrast into a probability</h2>
-<p>During the wait, assume exponential decay of X contrast. Times are in the same units. <code>exp</code> here takes a real number.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import exp
-def plus(delay, lifetime):
-    contrast = exp(-delay/lifetime)
-    return (1 + contrast)/2
-
-print(round(plus(100, 100), 3))</code></pre>
-<form data-reason="2" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What falls to about 0.368 after one lifetime?</legend>
-<label><input type="radio" name="reason" value="0"><span>The plus probability itself</span></label>
-<label><input type="radio" name="reason" value="1"><span>The number of shots</span></label>
-<label><input type="radio" name="reason" value="2"><span>The difference between plus and minus fractions</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>What falls to about 0.368 after one lifetime?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.684</samp>. Plus and minus sum to one and differ by the contrast. Solving gives about 0.684 for plus. At a very long delay the contrast approaches zero and the probability approaches ½.</p>
-</details>
-</section>
+<p>Even if Tφ becomes very long, relaxation still contributes half its rate to the loss of coherence. Reversible drift in the phase can also make X small at one delay. Measure Y as well and check whether the length of the Bloch vector’s projection onto the X–Y plane, √(X² + Y²), shrinks or merely turns.</p>
 <h2>Try it yourself</h2>
 <p>The <code>|1⟩</code> survival curve stays high for your chosen delay. The <code>|+⟩</code> X mean falls close to zero. What do the two observations suggest?</p>
 <details><summary>Check your answer</summary><p>Little excited population was lost over that delay, while coherence measured in X fell substantially. Check for predictable rotation before attributing the fall to dephasing.</p></details>

@@ -1,6 +1,8 @@
 # How to teach in the Learning Center
 
-**Quantum Computing, Unit 1 only.** Explain the idea directly and define each term when it first appears. Keep the wording consistent across all seven lessons. Explain the relationships in plain language. Leave scenarios, analogies, worked examples, code and labs for Unit 2 onward.
+**Quantum Computing.** Read the lessons in order. For each new idea, identify what the reader already knows and what they still have to understand. Explain the idea in ordinary language, give it a name when the name becomes useful, then develop the details. Introduce notation when the reader needs to distinguish two things. Address the most likely wrong inference before relying on the distinction.
+
+Use an example only when it makes the idea easier to follow. A short calculation can be enough. When an explanation works on its own, leave it alone. Keep the same preparation, labels, units and bit order across related lessons. State explicitly when any of them changes. In Quantum Computing these directions take precedence over the example-first guidance below.
 
 Before writing an example, finish the sentence “I want you to understand that …” in plain language. Say that point directly when it helps the reader. Make the example show exactly why it’s true. Cut any story or equipment the reader has to puzzle out first.
 
@@ -34,6 +36,8 @@ Use these 18 criteria when writing or reviewing **any subject**. Apply them in t
 18. **Start with the simplest realistic example and build from there.** Give the reader one familiar action, one visible result and one question they can answer immediately. Show one attempt before a batch. Change one thing at a time and let each new question justify the next detail. If the example needs its own lesson before the main idea makes sense, start smaller. Bring back the full problem, its numbers, its constraints and its technical depth once the reader understands the small version.
 
 ## When teaching code and algorithms
+
+In Quantum Computing, include code when it teaches how a quantum circuit, algorithm, simulator or hardware control works. A calculation on paper is enough for arithmetic and basic statistics. Leave out exercises about generic programming syntax. Distinguish building a circuit from executing it, an exact model from sampled output, and simulated results from hardware data. State the software requirement and what the learner should change to test the prediction.
 
 Start with a task the reader can do on paper. Translate the steps into a small runnable example. Explain new syntax where it first appears, including what goes into a function, what changes inside it and what comes back. Label simulated values, measured results and computational costs.
 

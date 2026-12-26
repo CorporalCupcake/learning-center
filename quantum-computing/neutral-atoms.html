@@ -6,8 +6,6 @@
 <title>How far apart should two qubits be? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,28 +14,30 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 59 of 85</p>
 <h1>How far apart should two qubits be?</h1>
-<p class="intro">Move two atoms twice as far apart. Would their effect on each other fall by half? In the model we’ll use for this processor it falls to one sixty-fourth. That’s why the layout matters.</p>
+<p class="intro">For A and C to be compatible, we would like the two end atoms to have little effect on each other. The middle atom B must still interact strongly with both. How much can we achieve just by choosing their positions?</p>
 <div class="reading">
-<p>On graph paper draw two dots five divisions apart. Each division stands for one micrometre, a millionth of a metre. Each dot is a position where we can hold an atom. Moving the second dot to ten divisions can turn a strong interaction into a weak one. We want nearby atoms to make conflicting choices hard to select together.</p>
+<p>The line A—B—C describes two conflicts. On the processor every pair can interact, even A and C. We need to know how the strength of that interaction changes with distance.</p>
 <h2>What connects the atoms?</h2>
-<p>Think of each position as a tiny well that can hold a single neutral rubidium atom. That well is called a trap. Its centre sets the atom’s position. An empty trap is just an available site. Each selected atom carries one physical qubit.</p>
-<p>Pulses couple its ground state to a highly excited <strong>Rydberg state</strong>. Exciting one atom can make a neighbour much harder to excite. This <strong>Rydberg blockade</strong> depends on interaction strength, which in the usual van der Waals model falls as 1/r⁶. Doubling r gives the factor 2⁶ = 64.</p>
+<p>The apparatus holds a rubidium atom at a chosen site called a <strong>trap</strong>. The atom is electrically neutral, meaning its positive and negative charges balance. An occupied trap supplies one physical qubit. Empty sites supply none.</p>
+<p>We use two energy levels of the atom. The lower one is its ground state. The other, a <strong>Rydberg state</strong>, has an electron raised to a much higher energy. A timed control signal, or pulse, can move amplitude between the two levels.</p>
+<p>When one atom is excited, the interaction changes the energy needed to excite a neighbour. A pulse tuned for an isolated atom may then be much less effective. This suppression of simultaneous excitation is called <strong>Rydberg blockade</strong>.</p>
+<p>In the van der Waals model used here, the interaction strength varies as 1/r⁶, where r is the separation. Doubling r divides the strength by 2⁶ = 64. That ratio describes the interaction. The probability of seeing both atoms excited also depends on the pulse.</p>
 <h2>Which distances are allowed?</h2>
-<p>Pasqal lists FRESNEL_SA1 at Aramco in Dhahran as an Orion Gamma quantum processing unit (QPU). Its card shows 140–200 qubits. Gamma’s ceiling is 200, Beta’s 100. Apply three checks separately.</p>
-<ul><li>Any pair of atoms must be at least 5 µm apart. This placement rule is distinct from blockade range. We abbreviate micrometres as µm.</li><li>Measure from the centre to each atom. The radius limit is 70 µm, so the diameter is 140 µm.</li><li>In a layout of 20 traps, occupy at most 9. The <strong>filling fraction</strong> is 9/20 = 0.45.</li></ul>
-<p>With a hypothetical 200-trap layout subject to that same filling rule, 0.45 × 200 gives 90 occupied sites. This calculation applies to that layout. The advertised 200-qubit processor ceiling alone cannot tell us how many sites a particular job may occupy. Check the chosen layout and active calibration with the provider.</p>
+<p>Pasqal lists the Saudi quantum processing unit (QPU), FRESNEL_SA1, as an Orion Gamma device with up to 200 qubits. The Orion Beta ceiling is 100. The generic Gamma specifications also constrain the layout. Distances below are in micrometres (µm), each a millionth of a metre.</p>
+<ul><li>Any pair of atoms must be at least 5 µm apart. This placement rule is distinct from blockade range.</li><li>Measure from the centre to each atom. The radius limit is 70 µm, so the diameter is 140 µm.</li><li>In a layout of 20 traps, occupy at most 9. The <strong>filling fraction</strong> is 9/20 = 0.45.</li></ul>
+<p>The generic table lists up to 200 traps and a maximum filling fraction of 0.45. If both limits apply, even a 200-trap layout allows only 0.45 × 200 = 90 atoms. The device headline counts qubits, whereas this calculation concerns the sites available under specific layout rules. Check the active device configuration and permitted layouts before sizing a job.</p>
 <h2>Check a two-dimensional drawing</h2>
-<p>Put A at (0,0), B at (3,4) and C at (6,0), in micrometres. The distance from A to B is √(3² + 4²) = 5. B to C is also 5. A to C is 6. All three separations pass the spacing rule, and the farthest atom is 6 from the centre. Three occupied sites would need at least seven traps under the stated filling limit, because 3/6 exceeds 0.45 while 3/7 is about 0.429.</p>
+<p>Take the centre as (0,0). Put A at (0,0), B at (3,4) and C at (6,0), in micrometres. The distance from A to B is √(3² + 4²) = 5. B to C is also 5. A to C is 6. All three separations pass the spacing rule, and the farthest atom is 6 from the centre. Three occupied sites would need at least seven traps under the stated filling limit, because 3/6 exceeds 0.45 while 3/7 is about 0.429.</p>
 <figure class="sketch">
 <svg viewBox="0 0 360 171" role="img" aria-label="Triangle with AB and BC five micrometres and AC six. Line with AB and BC five and AC ten. Both drawings use the same scale.">
 <g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M30 106l45-60 45 60M185 106h150"/><path stroke-dasharray="4 3" d="M30 106h90M185 116v16h150v-16"/></g>
 <g fill="var(--accent)"><circle cx="30" cy="106" r="5"/><circle cx="75" cy="46" r="5"/><circle cx="120" cy="106" r="5"/><circle cx="185" cy="106" r="5"/><circle cx="260" cy="106" r="5"/><circle cx="335" cy="106" r="5"/></g>
 <g fill="currentColor" text-anchor="middle" font-size="14"><text x="16" y="109">A</text><text x="75" y="33">B</text><text x="134" y="109">C</text><text x="40" y="72">5</text><text x="110" y="72">5</text><text x="75" y="125">6</text><text x="185" y="90">A</text><text x="260" y="90">B</text><text x="335" y="90">C</text><text x="222" y="98">5</text><text x="297" y="98">5</text><text x="260" y="149">10</text><text x="75" y="149">Bent</text><text x="260" y="33">Straight</text></g></svg>
-<figcaption>Every distance is in micrometres. Cover the bottom edge of the triangle. A–B and B–C measure 5 in both drawings. Compare the remaining A–C gaps before calculating their influence. Use a piece of thread cut to the allowed minimum separation. Check it against every pair, including the pair you left unconnected.</figcaption>
+<figcaption>Both layouts keep A–B and B–C at 5 µm. Straightening the chain increases A–C from 6 to 10 µm. Only the unwanted interaction changes in this model.</figcaption>
 </figure>
 <p>The unwanted A–C interaction is still (5/6)⁶ ≈ 0.335 of the A–B interaction. Move B to (5,0) and C to (10,0). The two short links stay at 5 while the end interaction drops to 1/64. Both layouts describe a chain on paper. Their physical behaviour can differ greatly.</p>
-<h2>What runs on the device?</h2>
-<p>Arrange atoms, steer them with control pulses, then measure a bit string. This <strong>analog</strong> programme uses their physical interactions. A digital programme specifies gates. An analog-digital device combines kinds of physical control. A hybrid workflow shares the calculation between classical and quantum processors. Neither guarantees error correction.</p>
+<h2>How much separation is useful?</h2>
+<p>Increasing <em>every</em> separation would weaken the two interactions we need as well. To decide whether 5 µm is close enough for blockade we must compare the interaction with the strength of the pulse. First we need to see what a pulse does to one atom.</p>
 <p>For the lab, keep the central atom fixed. At 4 µm the interaction grows but the placement fails. At 71 µm the separation passes while the radius fails. Moving two atoms to opposite sides of the centre would change the radius calculation. The lab’s separate filling diagram counts occupied sites and says nothing about the coordinates of a real submitted layout.</p>
 </div>
 <h2>Lab · Move one atom</h2>
@@ -56,33 +56,9 @@
 <output for="distance occupied"></output>
 </div>
 <script src="finance-labs.js"></script>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Compare two atom layouts</h2>
-<p>Use coordinates in micrometres. <code>dist</code> returns the straight-line separation. Scale the interaction to one at five micrometres.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import dist
-def strength(a, b):
-    r = dist(a, b)
-    return (5/r)**6
-
-print(strength((0, 0), (10, 0)))</code></pre>
-<form data-reason="2" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does doubling the separation do in this model?</legend>
-<label><input type="radio" name="reason" value="0"><span>Sets it exactly to zero</span></label>
-<label><input type="radio" name="reason" value="1"><span>Divides it by six</span></label>
-<label><input type="radio" name="reason" value="2"><span>Divides the interaction by 64</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>What does doubling the separation do in this model?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.015625</samp>. The ratio is ½. Raising it to the sixth power gives 1/64. Using (6, 0) instead gives about 0.335. Reject coincident sites and check hardware restrictions separately before calling this calculation.</p>
-</details>
-</section>
 <h2>Try it yourself</h2>
 <p>Positions are −68 µm and +68 µm on one axis through the centre. Do these two atoms pass the distance tests?</p>
-<details><summary>Check your answer</summary><p>Yes. Both are 68 µm from the centre and their separation is 136 µm. Their mutual interaction may be too weak for the intended operation. Geometry alone does not guarantee a useful program.</p></details>
+<details><summary>Check your answer</summary><p>Yes. Both are 68 µm from the centre and their separation is 136 µm. Their mutual interaction may be too weak for the intended operation. Geometry alone does not guarantee a useful programme.</p></details>
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://docs.pasqal.com/pulser/v1.5.7/register/">Pulser · Rydberg interactions and distance</a></li>
 <li><a href="https://docs.pasqal.com/qpu-emulators/qpus/">Pasqal · QPU cards and generation specifications</a></li>

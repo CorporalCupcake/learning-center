@@ -17,22 +17,23 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 62 of 85</p>
 <h1>If 101 has the lowest energy, why would we read 010?</h1>
-<p class="intro">The cheapest choice is A and C, written 101. The machine returns B alone, written 010. How can a correct cost table lead to a worse answer?</p>
+<p class="intro">At 5 µm spacing, 101 has the lowest final energy. Yet a single measurement might give 010, serving only B. What determines the chance of each result?</p>
 <div class="reading">
-<p>Write the starting pattern 000 at the top of the page. Under it write the desired pattern 101. Assigning a low cost to the second line tells us where we want to finish. We still need a physical process that can change the two outside bits.</p>
-<p>Imagine a scoreboard for all eight strings. Changing a score alters which row wins on paper. We also need a way to move probability from the starting row to another row. Separate those jobs before running the lab.</p>
+<p>The atoms begin in 000. To reach 101, amplitude must move out of 000 and into a state with both end atoms excited. The controls we met in the last lesson have different roles in that process.</p>
+
 <figure class="sketch">
-<table><thead><tr><th scope="col">Dial</th><th scope="col">What it changes</th></tr></thead>
+<table><thead><tr><th scope="col">Control</th><th scope="col">What it changes</th></tr></thead>
 <tbody><tr><th scope="row">Reward for excitation</th><td>Which patterns are energetically favoured</td></tr>
 <tr><th scope="row">Mixing drive</th><td>Whether amplitude can move between patterns differing in one bit</td></tr>
 </tbody></table>
-<figcaption>Try the extreme case first. If the second dial stays at zero throughout, what mechanism could ever move the atoms out of their starting pattern? Picture the dial settings as two tracks on one timeline. Stretch the timeline and you change how long the state has to respond at each setting.</figcaption>
+<figcaption>The detuning Δ sets the reward. The drive strength Ω determines the rate of mixing. Both can change during a single run.</figcaption>
 </figure>
 <h2>Start where the atoms actually are</h2>
-<p>Prepare 000. With the drive off, charge three units for each excitation. Excite any one atom and the energy rises from zero to three. At the end we want to <em>reward</em> each excitation by three units, keeping the cost for neighbouring pairs.</p>
+<p>Measure both controls in rad/µs. Start with the drive off and Δ = −3. The term −Δ adds 3 for each excitation, so 000 has the lowest energy. End with the drive off and Δ = +3. Each excitation now lowers the energy by 3 before pair costs are added.</p>
 <p>Here is a tempting shortcut. Leave the drive off and flip the sign of the reward. The winner changes from 000 to 101 on paper. But the physical state stays 000. The energy terms alone can turn phases. They cannot transfer probability between these bit strings.</p>
 <h2>Give the state a way to change</h2>
-<p>Turn the drive up as the reward changes, then ease it back to zero. Why can 010 appear? It takes just one excitation to reach it from 000, while reaching 101 requires both endpoints to change. Amplitudes can build up on intermediate strings and remain there when the pulse ends. The drive connects strings differing by one bit. Amplitude can reach 101 along 000 → 100 → 101 and 000 → 001 → 101. These routes can reinforce or cancel one another. Measuring halfway would change the experiment.</p>
+<p>Turn up the drive as the detuning changes, then ease it back to zero. From 000 a single flip connects directly to 010. Reaching 101 takes at least two flips, for example 000 → 100 → 101 or 000 → 001 → 101. These are contributions to an amplitude. We do not observe a sequence of intermediate strings. Measuring halfway would change the experiment.</p>
+<p>Contributions arriving at a given string can reinforce or cancel. At the end of a finite pulse some amplitude can remain on 010 even though 101 has lower energy.</p>
 <table><thead><tr><th>Time</th><th>Drive Ω</th><th>Detuning Δ</th><th>What that does</th></tr></thead><tbody>
 <tr><td>Start</td><td>0</td><td>−3</td><td>000 is the lowest-energy starting state.</td></tr>
 <tr><td>Halfway</td><td>2</td><td>0</td><td>Different patterns can mix strongly.</td></tr>
@@ -40,10 +41,10 @@
 </tbody></table>
 <p>That gradual change is a <strong>sweep</strong>. The Hamiltonian is the operator that specifies the energy terms and the mixing at each moment. In the ideal slow limit, a system starting in its lowest-energy state can follow that state if it stays separated from higher energies and the change is gentle enough. This is <strong>adiabatic evolution</strong>. A small energy gap can make the required time very long. Finite sweeps can also succeed through interference.</p>
 <h2>Will going slower always help?</h2>
-<p>At 5 µm spacing in this model, two microseconds gives about a 56.3% chance of 101. Three gives about 55.2%. Six gives about 86.1%. The small dip is real in this ideal calculation. On a physical device, a longer run also leaves more time for noise.</p>
+<p>At 5 µm spacing the simulated two-microsecond sweep gives a 56.3% chance of 101 and a 31.6% chance of 010. For 101, extending the sweep to 3 µs gives 55.2% and extending it to 6 µs gives 86.1%. The small dip is real in this ideal calculation. On a physical device, a longer run also leaves more time for noise.</p>
 <p>Now double the spacing to 10 µm. Each adjacent penalty falls from 8 to 0.125. Even the final lowest-energy string changes to 111. A slower sweep can do a better job of solving the wrong problem.</p>
 <details><summary>What exactly does the lab calculate?</summary>
-<p>With s the fraction of the pulse completed, Ω = 2 sin(πs) and Δ = −3 + 6s. We use angular frequencies in rad/µs, zero drive phase and an illustrative neighbour shift V = 8(5/d)⁶. The outer shift is V/64. This deliberately scaled interaction is separate from a real rubidium calibration.</p>
+<p>With d the neighbour spacing in µm and s the fraction of the pulse completed, Ω = 2 sin(πs) and Δ = −3 + 6s. We use angular frequencies in rad/µs, zero drive phase and an illustrative neighbour shift V = 8(5/d)⁶. The outer shift is V/64. This deliberately scaled interaction is separate from a real rubidium calibration.</p>
 <p>For the pattern abc, the diagonal term is −Δ(a + b + c) + V(ab + bc + ac/64). Each single-bit flip has coupling Ω/2. The lab tracks all eight complex amplitudes. Over 800 small steps it applies half the diagonal evolution, the three X rotations, then the other half. This symmetric approximation is how the browser simulates the continuous drive. It does not imply the device executes 800 gates.</p></details>
 </div>
 <h2>Lab · Run a three-atom sweep</h2>
@@ -57,7 +58,7 @@
 <script src="mode-labs.js"></script>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Follow one mixing step</h2>
-<p>Take two strings that differ at one bit. The drive transfers amplitude between them. Save both inputs and use <code>1j</code> for the imaginary unit. The full sweep repeats such pair updates with phases between them.</p>
+<p>Consider just the X rotation of the middle atom in one simulation step. It couples 000 to 010. Give <code>mix</code> their two complex amplitudes and the rotation angle Ω times the step duration. It returns the two new amplitudes. The cosine multiplies the part staying in place. The sine term includes a phase of −i, written <code>-1j</code>, for the part arriving from the other string.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import sin, cos, pi
 def mix(a, b, angle):
     c = cos(angle/2)
@@ -78,7 +79,7 @@ print(round(abs(b)**2, 3))</code></pre>
 </form>
 <noscript><p>Why do both expressions use the old a and b?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.5</samp>. The second entry is −i/√2. Updating a before calculating b would instead give a squared length of ¼ for b and break total probability. A zero angle transfers nothing.</p>
+<p>Python prints <samp>0.5</samp>. A rotation by π/2 sends (1, 0) to (1/√2, −i/√2). The code squares the magnitude of the second amplitude to obtain P(010) for this isolated rotation. Using the new first amplitude in the second calculation would give ¼ there and a total probability of only ¾. A zero angle leaves both amplitudes unchanged.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>

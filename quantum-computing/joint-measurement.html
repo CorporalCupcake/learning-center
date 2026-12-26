@@ -16,20 +16,20 @@
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 26 of 85</p>
 <h1>What changes when you learn one bit of a pair?</h1>
-<p class="intro">A result can only be 00, 01 or 11. You see the last digit is 1. Cross out 00. Which possibilities remain for the first digit?</p>
+<p class="intro">Measuring one qubit can leave the other in a superposition. To find that state, first ask which alternatives the measurement can distinguish.</p>
 <div class="reading">
-<p>Both 01 and 11 fit, so the first digit could still be 0 or 1. Now suppose the three original pairs had equal positive amplitudes. We have measured only the right wire. We need to keep the two surviving amplitudes and adjust their size.</p>
+<p>Take the state (|00⟩ + |01⟩ + |11⟩)/√3. Each term has probability ⅓ in a direct measurement of both wires. Now measure only the right wire. If it reads 1, both 01 and 11 are still possible. Their relative phase matters because the measurement did not distinguish them.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Possible pair</th><th scope="col">Chance before reading</th><th scope="col">Compatible with right 1?</th></tr></thead>
 <tbody><tr><th scope="row">00</th><td>⅓</td><td>No</td></tr>
 <tr><th scope="row">01</th><td>⅓</td><td>Yes</td></tr>
 <tr><th scope="row">11</th><td>⅓</td><td>Yes</td></tr>
 </tbody></table>
-<figcaption>Three equal squares must add to one, so each amplitude is 1/√3. Keeping two rows changes their scale. It preserves the sign between them. Cross out the rejected rows before changing any numbers. The surviving entries keep their proportions.</figcaption>
+<figcaption>A right-hand 1 has probability ⅔. Within those runs, the two surviving terms have equal weight.</figcaption>
 </figure>
 <h2>Rescale the surviving rows</h2>
-<p>A right-hand 1 occurs in 01 and 11. Each carries probability ⅓, so you keep two thirds of runs. Removing the other entry leaves (0,1,0,1)ᵀ/√3. Its squared length is ⅔. Divide by √(⅔) to give the surviving state total probability one.</p>
-<p>Now the left state is (|0⟩ + |1⟩)/√2. A left X test always gives plus. We retained the relative phase between the two surviving alternatives because a right-bit reading cannot distinguish them.</p>
+<p>A right-hand 1 occurs in 01 and 11. Each carries probability ⅓, so you keep two thirds of runs. Removing the other entry leaves (0,1,0,1)ᵀ/√3. Its squared length is ⅔. Divide each surviving amplitude by √(⅔) to give the state total probability one. The square root appears because probabilities are squared magnitudes. Each nonzero amplitude becomes (1/√3)/√(⅔) = 1/√2.</p>
+<p>Now the left state is (|0⟩ + |1⟩)/√2. A left X test always gives plus. Reading both wires and later discarding the left bit would give the same right counts. It would also destroy the coherence between 01 and 11, leaving an even split in the left X test.</p>
 <h2>What if the right detector says 0?</h2>
 <p>Only 00 survives, with probability ⅓. The left state is then |0⟩, so an X test gives plus half the time. If the right station never sends its record, combine the two predictions. The overall chance of plus is (⅔ × 1) + (⅓ × ½) = ⅚.</p>
 <p>Check this without touching the right wire. Apply H on the left to the original column. Its 00 and 01 entries become 1/√6 and 2/√6. Their squared magnitudes sum to 5/6. The left observer cannot tell from those counts whether the other station measured.</p>
@@ -37,7 +37,7 @@
 <p>A diagonal matrix P with entries 0,1,0,1 keeps the right-1 positions. It is a <strong>projector</strong> because applying it twice gives the same selection. For a density matrix, PρP keeps only surviving rows and columns. Its trace is the probability of that outcome. Divide by this trace to condition on it. A zero trace means that branch never occurs, so there is no conditional state to calculate.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Keep a branch without measuring both wires</h2>
-<p>The list is in 00, 01, 10, 11 order. Only two entries survive a right-hand 1. The code uses real amplitudes.</p>
+<p>The input list gives real amplitudes in order 00, 01, 10, 11. Positions 1 and 3 survive a right-hand 1. Their squared lengths give the probability <code>weight</code> of this branch. The final line combines the two amplitudes as H would, then computes the conditional probability of left plus.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import sqrt
 s = [1/sqrt(3), 1/sqrt(3), 0, 1/sqrt(3)]
 a, b = s[1], s[3]

@@ -1,6 +1,8 @@
-"""Run the trusted Python lesson examples and compare them with the published key."""
+"""Check the quantum learning sequence and run the published program predictions."""
 
+import argparse
 from html import unescape
+from importlib.util import find_spec
 from pathlib import Path
 import re
 import subprocess
@@ -10,68 +12,91 @@ COURSE = Path(__file__).resolve().parents[1] / "quantum-computing"
 
 
 def run(*args):
-    return subprocess.run(
-        [sys.executable, "-B", *args], cwd=COURSE, check=True,
-        capture_output=True, text=True, timeout=10
-    ).stdout.strip()
+    result = subprocess.run(
+        [sys.executable, "-B", *args], cwd=COURSE,
+        capture_output=True, text=True, timeout=30
+    )
+    if result.returncode:
+        raise RuntimeError(result.stderr)
+    return result.stdout.strip()
 
 
-FOUNDATIONS = {
-    "system.html": ("physical system", "state", "preparation", "measurement", "outcome"),
-    "probability.html": ("probability", "relative frequency", "conditional probability"),
-    "state.html": ("amplitude", "Born rule", "position wavefunction", "probability density"),
-    "basis.html": ("qubit", "basis", "eigenstate", "expectation value"),
-    "superposition.html": ("superposition", "relative phase", "interference", "mixed state"),
-    "evolution.html": ("Hamiltonian", "Schrödinger equation", "quantum gate"),
-    "repeat.html": ("projective measurement", "postselection"),
-}
+# A label may move to a later lesson when the underlying idea is taught there.
+# Test the reading order without prescribing one example or a quiz per page.
+def check_foundations(lessons):
+    first = "\n".join(lessons[:7])
+    assert '<code class="language-python">' not in first
+    assert "01" in lessons[1] and "10" in lessons[1] and "11" in lessons[1]
+    assert first.index("|0⟩") < first.index("state vector") < first.index("Born rule")
+    terms = {word.casefold() for word in re.findall(r"<strong>(.*?)</strong>", "\n".join(lessons))}
+    for term in (
+        "physical system", "state", "preparation", "measurement", "outcome",
+        "probability", "relative frequency", "conditional probability", "qubit",
+        "ket", "amplitude", "basis", "Born rule", "superposition", "interference",
+        "relative phase", "mixed state", "Hamiltonian", "Schrödinger equation",
+        "quantum gate", "projective measurement", "postselection", "eigenstate",
+        "expectation value", "position wavefunction", "probability density",
+    ):
+        assert term.casefold() in terms, term
 
 
-def check_definition(page, text):
-    """Unit 1 is direct reading. Interactive exercises start in Unit 2."""
-    terms = {word.casefold() for word in re.findall(r"<strong>(.*?)</strong>", text)}
-    for term in FOUNDATIONS[page]:
-        assert term.casefold() in terms, (page, term)
-    article = text.split("<article>", 1)[1].split("</article>", 1)[0]
-    assert not re.search(r"<(?:form|pre|code|script|table|details|button)\b", article), page
-    assert not re.search(r'class="(?:challenge|lab|trace|example|six-runs)"', article), page
-
-
-def check():
+def check(require_qiskit=False):
+    has_sdk = find_spec("qiskit") is not None
+    if require_qiskit and not has_sdk:
+        raise SystemExit("Install Qiskit 2.x to run the SDK exercises. See README.md.")
     outline = (COURSE / "index.html").read_text()
     units = re.findall(r'<section id="unit-\d+">(.*?)</section>', outline, re.S)
     run("quantum_lab.py")
-    count = 0
-    solutions = 0
+    if has_sdk:
+        run("deutsch.py")
+    lessons = []
+    skipped = []
+    checked = solutions = 0
     for number, unit in enumerate(units, 1):
         pages = re.findall(r'<a href="(.*?)"><small>\d+</small>', unit)
         assert pages
-        if number == 1:
-            assert pages == list(FOUNDATIONS)
         for page in pages:
             text = (COURSE / page).read_text()
+            lessons.append(text)
             title = re.search(r"<h1>(.*?)</h1>", text)[1]
             label = title + (' · Lab' if 'class="lab"' in text else '')
             assert f"</small>{label}</a>" in unit, page
-            if number == 1:
-                check_definition(page, text)
+            assert text.count('class="challenge"') == int(number > 1 and page == pages[-1]), page
+            for solution in re.findall(r'aria-label="Python solution"><code>(.*?)</code>', text, re.S):
+                run("-c", unescape(solution))
+                solutions += 1
+            traces = text.count('class="trace"')
+            assert traces <= 1, page
+            for marker in ('assets/trace.css', 'assets/trace.js', 'class="language-python"'):
+                assert text.count(marker) == traces, (page, marker)
+            if not traces:
                 continue
+            assert text.count('name="reason"') == 3, page
+            assert re.search(r'data-reason="[012]"', text), page
             [(sample, expected)] = re.findall(
                 r'<code class="language-python">(.*?)</code>.*?<samp>(.*?)</samp>',
                 text, re.S
             )
-            actual = run("-c", unescape(sample))
+            sample = unescape(sample)
+            compile(sample, page, "exec")
+            sdk = 'data-sdk="qiskit"' in text
+            assert sdk == ("from qiskit" in sample), page
+            if sdk and not has_sdk:
+                skipped.append(page)
+                continue
+            actual = run("-c", sample)
             assert actual == unescape(expected), (page, actual, expected)
-            assert text.count('name="reason"') == 3, page
-            assert re.search(r'data-reason="[012]"', text), page
-            assert text.count('class="challenge"') == int(page == pages[-1]), page
-            for solution in re.findall(r'aria-label="Python solution"><code>(.*?)</code>', text, re.S):
-                run("-c", unescape(solution))
-                solutions += 1
-            count += 1
-    assert len(units) == 12 and count + len(FOUNDATIONS) == 85
-    print(f"Checked {len(FOUNDATIONS)} concept lessons, the simulator, {count} predictions and {solutions} worked programs across {len(units)} units.")
+            checked += 1
+    assert len(units) == 12 and len(lessons) == 85
+    check_foundations(lessons[:21])
+    print(f"Checked {len(lessons)} lessons, {checked} predictions and {solutions} worked programs.")
+    if skipped:
+        print("Qiskit unavailable. Skipped", ", ".join(["deutsch.py", *skipped]))
+    elif has_sdk:
+        print("Verified Qiskit predictions and all four Deutsch oracles.")
 
 
 if __name__ == "__main__":
-    check()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--require-qiskit", action="store_true")
+    check(parser.parse_args().require_qiskit)

@@ -6,8 +6,6 @@
 <title>How can a bank turn similarity counts into a prediction? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,49 +14,25 @@
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 49 of 85</p>
 <h1>How can a bank turn similarity counts into a prediction?</h1>
-<p class="intro">The desk checked its funding when it used its entire cash buffer. It skipped the check when it used none. Today it has used two thirds. Which past day is closer?</p>
+<p class="intro">On a day when a desk used its entire cash buffer, it requested a funding review. On a day when it used none, it skipped review. How could the similarity circuit use those two examples to classify a day with two thirds of the buffer used?</p>
 <div class="reading">
-<p>Draw a line from empty to fully used. Today is one third from the full end and two thirds from the other. We expect the full day to have more influence. Let’s see how to turn that intuition into a prediction.</p>
-<p>Put the two reference days at opposite ends of a half circle. Let u be the fraction used, so today’s point sits two thirds of the way around. Use the chance of returning to zero from the previous experiment as the similarity score.</p>
+<p>Keep the angle mapping x = πu, where u is the fraction used. For each reference day, prepare today’s state, undo the reference preparation and count the fraction of runs that return 0. Use these two similarities to weight the reference labels.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Reference day</th><th scope="col">Angle</th><th scope="col">Vote</th></tr></thead>
 <tbody><tr><th scope="row">0% used</th><td>0</td><td>−1 for no review</td></tr>
 <tr><th scope="row">100% used</th><td>π</td><td>+1 for review</td></tr>
 </tbody></table>
-<figcaption>The votes are labels we chose. The similarities tell us how much of each vote to keep. We chose a positive total as the trigger. A score of ½ by itself says nothing about how often days like this need review. Slide the new day to the midpoint between the two reference days. The similarities match there. Check whether the fitted weights balance too.</figcaption>
+<figcaption>We give the two decisions opposite signs so that a positive weighted sum can serve as the review rule.</figcaption>
 </figure>
 <h2>Turn the new day into a row</h2>
-<p>Use x = πu. Compare x = 2π/3 first with zero and then with π. The zero-return chances are cos²(π/3) = ¼ and cos²(−π/6) = ¾. A similarity-weighted score using the two labels is −¼ + ¾ = ½. A rule that flags positive scores therefore sends this case to review.</p>
+<p>Compare x = 2π/3 first with zero and then with π. The zero-return chances are cos²(π/3) = ¼ and cos²(−π/6) = ¾. In two independent batches of 400 shots, we would expect about 100 and 300 zeros respectively. Divide each observed count by 400 to estimate the corresponding similarity. Using the ideal values, a similarity-weighted score using the two labels is −¼ + ¾ = ½. A rule that flags positive scores therefore sends this case to review.</p>
 <h2>Fit the weights instead of guessing them</h2>
-<p>Suppose we want a score w₁K(x,0) + w₂K(x,π). On the two training days the similarity table is the identity. Each example predicts its own weight. Large weights can make a model very sensitive, so add a penalty λ times the sum of their squares. In this identity example each weight solves a separate problem.</p>
+<p>Suppose we want a score w₁K(x,0) + w₂K(x,π). Each reference day has similarity one to itself and zero to the other, so the training table is the identity matrix. Each example predicts its own weight. Large weights can make a model very sensitive, so add a penalty λ times the sum of their squares. In this identity example each weight solves a separate problem.</p>
 <div class="example"><p>For a label y, minimize (w − y)² + λw². Completing the square gives (1 + λ)[w − y/(1 + λ)]² plus a constant. The best weight is y/(1 + λ).</p></div>
 <p>At λ = 1 the weights become −½ and +½. Our new score becomes ¼. The sign stays positive, but a cutoff of 0.3 now leads to a different decision. The score itself is a signed model output. Estimating an actual probability of review requires calibration against outcomes.</p>
 <h2>Make a fair test</h2>
-<p>For a general kernel ridge fit, solve (K + λI)w = y with a positive penalty and use the test-to-training similarity row to score new cases. Choose λ and any threshold on a validation period. Keep a later period untouched. Compare with the direct cosine formula, a utilization threshold and a conventional model using the same information.</p>
+<p>With more examples the similarities need not vanish between different days. Write K for the training matrix, w for the column of weights and y for the labels. Kernel ridge regression penalises the size of the fitted function, measured by wᵀKw. Only for K = I does this reduce to the sum of squared weights used above. For the general fit, solve (K + λI)w = y with a positive penalty and use the test-to-training similarity row to score new cases. Choose λ and any threshold on a validation period. Keep a later period untouched. Compare with the direct cosine formula, a utilization threshold and a conventional model using the same information.</p>
 <p>Here K(x,π) − K(x,0) = −cos x. The sign is positive exactly above 50% utilization on our chosen interval. A simple threshold duplicates the decision at zero cutoff. Two invented examples establish the arithmetic and give no estimate of performance on future funding days.</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Combine the votes</h2>
-<p>The two training cases are perfectly distinguishable in this example. That makes the fitted weights particularly simple. Use them on the new similarity row.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def score(row, penalty):
-    weights = [-1/(1+penalty), 1/(1+penalty)]
-    return sum(w*k for w, k in zip(weights, row))
-
-print(score([0.25, 0.75], 1))</code></pre>
-<form data-reason="1" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What happens if the penalty becomes zero?</legend>
-<label><input type="radio" name="reason" value="0"><span>The class changes sign.</span></label>
-<label><input type="radio" name="reason" value="1"><span>The score doubles and remains positive.</span></label>
-<label><input type="radio" name="reason" value="2"><span>Every similarity becomes one.</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>What happens if the penalty becomes zero?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.25</samp>. The contributions are −0.125 and 0.375. With zero penalty the original votes give 0.5. Dividing weights independently only works here because the training similarity matrix is the identity.</p>
-</details>
-</section>
 <h2>Try it yourself</h2>
 <p>At one third utilization, what are the two similarities and the score with λ = 1?</p>
 <details><summary>Check your answer</summary><p>They are ¾ and ¼. The score is −(½)(¾) + (½)(¼) = −¼. The zero-cutoff rule leaves this example unflagged.</p></details>

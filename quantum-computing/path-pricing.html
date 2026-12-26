@@ -6,8 +6,6 @@
 <title>Why can two paths ending at the same price pay different amounts? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,50 +14,26 @@
 <article>
 <p class="meta">Unit 11 · Testing a quantum banking claim / Lesson 78 of 85</p>
 <h1>Why can two paths ending at the same price pay different amounts?</h1>
-<p class="intro">A share starts at 100 and finishes at 96. Is that enough to calculate what the contract pays? It depends on whether the contract uses the last price or an average.</p>
+<p class="intro">A share starts at 100 and finishes at 96. The call in the last lesson would pay zero at that final price. What if a two-year contract bases the payment on the average of two prices?</p>
 <div class="reading">
-<p>Compare two records. One goes from 100 to 120 to 96. The other goes from 100 to 80 to 96. Circle the middle price in each. It is the only number that changes.</p>
-<p>The contract records two prices, one at each year-end. It pays the amount by which their average exceeds 100, with zero as the minimum. Today’s 100 is the comparison level and is excluded from the average. Cover the second year and predict which path has a head start.</p>
+<p>Keep the starting price and strike at 100. At each year-end the price is either 20% higher or 20% lower than a year earlier. The contract pays the amount by which the average of the two year-end prices exceeds 100, with a minimum payment of zero. Today’s price is excluded from that average.</p>
+<p>Compare a rise followed by a fall (UD) with a fall followed by a rise (DU). Each path multiplies the original price by 1.2 and 0.8. Their order changes the first observation.</p>
 <figure class="sketch">
 <ol class="route"><li><strong>Up first</strong>100 × 1.2 = 120 at year one.</li><li><strong>Then down</strong>120 × 0.8 = 96 at year two.</li><li><strong>Compare</strong>The average is (120 + 96)/2 = 108.</li></ol>
-<figcaption>The second move uses 120 as its base. A 20% drop after a 20% gain takes away 24 after adding 20. Now reverse the moves. Cover the middle prices with your hand. Both histories now look identical. Uncover them to see why one average clears 100 and the other falls short.</figcaption>
+<figcaption>The 20% gain adds 20, then the 20% drop removes 24 because it applies to 120. The final price is 96 even though the two percentage changes have equal size.</figcaption>
 </figure>
 <h2>Keep the observation dates</h2>
-<p>On the first path the average exceeds 100 by 8. On the reverse path, 100 × 0.8 = 80 and 80 × 1.2 = 96. The average is 88, giving zero. Both finish at 96. A table of terminal prices alone loses information for this <strong>path-dependent</strong> option.</p>
+<p>UD pays 108 − 100 = 8. On DU, the first price is 80 and the second is 80 × 1.2 = 96. The average is 88, so the payoff is zero. The final price alone cannot determine the payment. This is a <strong>path-dependent</strong> option.</p>
+<p>Keep the 5% rate and the other pricing assumptions. At each step the up weight p must satisfy 1.2p + 0.8(1 − p) = 1.05, so p = 5/8 and the down weight is 3/8. Multiply along the path. For example, UD has weight (5/8)(3/8) = 15/64.</p>
 <table><thead><tr><th>Path</th><th>Two observations</th><th>Payoff</th><th>Pricing weight</th></tr></thead><tbody><tr><td>UU</td><td>120, 144</td><td>32</td><td>25/64</td></tr><tr><td>UD</td><td>120, 96</td><td>8</td><td>15/64</td></tr><tr><td>DU</td><td>80, 96</td><td>0</td><td>15/64</td></tr><tr><td>DD</td><td>80, 64</td><td>0</td><td>9/64</td></tr></tbody></table>
-<p>Keep the earlier assumptions and a 5% rate each year. Each conditional up weight is 5/8 because the up and down multipliers stay fixed. Multiply along each route. The weighted payoff is (25 × 32 + 15 × 8)/64 = 14.375. Discount twice to get 14.375/1.05² ≈ 13.04.</p>
+<p>UU has an average of (120 + 144)/2 = 132, giving a payoff of 32. Only UU and UD contribute to the weighted payoff, (25 × 32 + 15 × 8)/64 = 14.375. The payment comes in two years, so discount twice to get 14.375/1.05² ≈ 13.04.</p>
 <h2>Translate the table into a flag</h2>
-<p>Prepare two direction bits with up probability 5/8 each. Compute the running price and the sum on the two observation dates. Divide the payoff by 32. The conditional flag probabilities in table order are 1, ¼, 0 and 0. The total flag probability is 25/64 + 15/256 = 115/256. Multiply by 32 and discount twice to check the same price.</p>
+<p>Prepare two direction qubits, each with up probability 5/8. Start the running sum at zero and update the price <em>before</em> adding it to the sum each year. Compute the payoff from half that sum. Divide by the maximum payoff of 32 to get conditional flag probabilities of 1, ¼, 0 and 0 in table order.</p>
+<p>The flag probability is (25/64) × 1 + (15/64) × ¼ = 115/256. Multiply by 32 and discount twice to recover the same price. Combining UD and DU using their final price before computing the average would lose the contribution from UD.</p>
 <p>A circuit must preserve enough information to reverse its arithmetic. Count work wires and precision for prices, sums and rotations. If the real contract allows payoffs above 32, a device using this scale needs a justified new bound or an explicit estimate of clipping error.</p>
 <h2>Compete with a better simulation</h2>
-<p>In this model the expected terminal asset price under the pricing weights is 100 × 1.05² = 110.25. For each sampled path subtract b times (terminal price − 110.25) from the payoff. That adjustment has zero expected value for fixed b. If the two quantities move together, an appropriate positive b can reduce variance. This is a <strong>control variate</strong>. Choose b on separate pilot draws and compare pricing error at equal elapsed time. For four paths, direct enumeration remains the reference.</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Remember the path as it unfolds</h2>
-<p>Follow two possible sequences. The running sum starts at zero because the initial price is excluded. <code>len</code> counts the observation dates.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def payout(moves):
-    price = 100
-    total = 0
-    for factor in moves:
-        price *= factor
-        total += price
-    return max(total/len(moves) - 100, 0)
-
-print(round(payout([0.8, 1.2]), 2))</code></pre>
-<form data-reason="0" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>Why does <code>total += price</code> follow the price update?</legend>
-<label><input type="radio" name="reason" value="0"><span>Only year-end observations belong in this average.</span></label>
-<label><input type="radio" name="reason" value="1"><span>The starting price should count twice.</span></label>
-<label><input type="radio" name="reason" value="2"><span>The order is irrelevant for this contract.</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>Why does <code>total += price</code> follow the price update?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0</samp>. The observations are 80 and 96. Their average of 88 produces zero. Reverse the moves and the average rises to 108. Saving only the last price would make both paths look identical.</p>
-</details>
-</section>
+<p>A simulated sample with unusually many rising paths can overstate both the option payoff and the average final share price. We know the latter’s exact model expectation, 100 × 1.05² = 110.25. We can use its sampling error to offset some of the error in the payoff.</p>
+<p>For each path subtract b × (final price − 110.25) from the payoff, with b a fixed adjustment factor. The correction averages to zero in expectation. If payoff and final price tend to rise together, a suitable positive b can reduce variance. This method uses a <strong>control variate</strong>. Choose b on separate pilot draws and compare pricing error at equal elapsed time. For four paths, direct enumeration remains the reference.</p>
 <h2>Try it yourself</h2>
 <p>Change the contract to pay max(final price − 100, 0). Which paths pay and what is the model price?</p>
 <details><summary>Check your answer</summary><p>Only UU pays, and it pays 44. Discount (25/64) × 44 by 1.05² to get about 15.59. A terminal-price calculation now suffices.</p></details>

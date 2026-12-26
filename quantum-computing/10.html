@@ -6,8 +6,6 @@
 <title>What information is missing from a 50/50 split? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,24 +14,24 @@
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 25 of 85</p>
 <h1>What information is missing from a 50/50 split?</h1>
-<p class="intro">You saved “half zeros, half ones” and deleted everything else. A colleague asks what would happen with H added before the read. The counts alone can’t tell you. What else should you save?</p>
+<p class="intro">A direct measurement gives 0 and 1 with equal probability. If we insert H before measuring, will we still see an even split?</p>
 <div class="reading">
-<p>In the previous lesson two records matched even though the preparations differed. We can see the same problem with just one qubit.</p>
-<p>Try two ways to fill it. Always send the plus state, or toss a fair coin to choose 0 or 1 each time. Both write the same fractions. With H, the first always gives 0 and the second still splits evenly. That test is called measuring X. We need space in the file for the terms that let the amplitudes combine.</p>
+<p>For |+⟩, H gives |0⟩ every time. For a source that uses a fair coin to choose |0⟩ or |1⟩, H gives |+⟩ or |−⟩. Either gives an even split on readout. To predict both tests we need a description that keeps track of interference and also handles uncertainty about the preparation.</p>
 <h2>Keep the difference in a table</h2>
-<p>For |+⟩, multiply its column by its conjugate row. All four entries are ½. For the coin, make a table for each state and average them. Only the diagonal entries remain ½. The others are zero.</p>
+<p>Write the amplitudes of a pure state as a column (a,b)ᵀ. Multiply the column by its conjugate row (a*,b*), where * reverses the sign of the imaginary part. This <strong>outer product</strong> gives the rows (aa*, ab*) and (ba*, bb*). The diagonal entries are the direct probabilities. The other two entries describe <strong>coherence</strong>, the phase information that can affect interference.</p>
+<p>This table is the <strong>density matrix</strong> ρ. For a pure state we write ρ = |ψ⟩⟨ψ|. For a random mixture, average the tables using the preparation probabilities. For |+⟩ every entry is ½. Each coin choice has one zero amplitude, so both off-diagonal entries vanish even before averaging.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Recipe</th><th scope="col">Top row</th><th scope="col">Bottom row</th></tr></thead>
 <tbody><tr><th scope="row">Always plus</th><td>½, ½</td><td>½, ½</td></tr>
 <tr><th scope="row">Coin toss</th><td>½, 0</td><td>0, ½</td></tr>
 </tbody></table>
-<figcaption>Sketch each pair of rows as a square. The diagonal from upper left to lower right is unchanged. The other two corners account for the different X predictions. Hide the two corners off that diagonal with your fingertips. The saved information now answers only the original counting question.</figcaption>
+<figcaption>The diagonal entries agree. The off-diagonal entries explain why the two X measurements differ.</figcaption>
 </figure>
-<p>The right-hand entries in the top rows are the products of the first amplitude with the conjugate of the second. A definite 0 or 1 has one zero entry, so each such product vanishes for the coin recipe. This <strong>density matrix</strong> ρ has probabilities on the diagonal and coherence off it. For a pure state ρ = |ψ⟩⟨ψ|. Its entries multiply each amplitude by the conjugate of another. Valid matrices have nonnegative eigenvalues and diagonal sum, or <strong>trace</strong>, one. The trace of ρ² measures <strong>purity</strong>, 1 versus ½ here.</p>
 <h2>Recover a prediction from the table</h2>
-<p>For a column (a,b)ᵀ, the top row of the <strong>outer product</strong> is (aa*, ab*) and the bottom row is (ba*, bb*). Reflecting across the diagonal conjugates each entry. This symmetry, trace one and nonnegative eigenvalues are the checks for a physical density matrix.</p>
+<p>H followed by a direct readout measures X. Its 0 result corresponds to plus.</p>
 <p>The plus amplitude is (a+b)/√2. Squaring its magnitude gives (aa* + ab* + ba* + bb*)/2. So the chance of plus is half the sum of all four entries. The all-halves table gives 1 and the diagonal-only table gives ½. This calculation also works for a mixture because averaging the entries and summing commute.</p>
-<p>Multiply the plus table by itself. Each entry is ¼ + ¼ = ½ again. Squaring the coin table gives diagonal entries ¼ each. Adding the diagonal explains the two purity values.</p>
+<p>The sum of diagonal entries is the <strong>trace</strong>. It equals one because the probabilities add to one. To measure how mixed a state is, first square the matrix by ordinary matrix multiplication, then take its trace. This gives the <strong>purity</strong>. Multiply the plus table by itself. Each entry is ¼ + ¼ = ½ again. Squaring the coin table gives diagonal entries ¼ each. The purities are therefore 1 for plus and ½ for the equal mixture.</p>
+<p>A physical density matrix must also equal its conjugate transpose and give nonnegative probabilities in every basis. In the basis that diagonalises it, the diagonal entries are called eigenvalues. Checking that none is negative is enough to ensure nonnegative probabilities in every basis.</p>
 <h2>Lab · Same counts, different states</h2>
 <div class="lab">
 <p>Compare the plus state, the minus state and the equal mixture of 0 and 1. The bars show the probability of reading 0. At 0° you measure Z. At 90° you measure X. Predict which states the new measurement will distinguish.</p>
@@ -58,41 +56,18 @@ function compareStates() {
 angle.addEventListener('input', compareStates);
 compareStates();
 </script>
-<h2>What if Z fires by mistake?</h2>
-<p>A gate maps the column to U|ψ⟩ and the conjugated row to ⟨ψ|U†. Multiplying them gives UρU†. If Z happens with probability p, average the two possibilities to get (1 − p)ρ + pZρZ. At p = ½ the off-diagonal terms of |+⟩ cancel. This noisy update is a <strong>quantum channel</strong>.</p>
+<h2>What if a Z gate occurs at random?</h2>
+<p>Write U† for the transpose of U with every entry conjugated. A gate U maps the column to U|ψ⟩ and the conjugated row to ⟨ψ|U†. Multiplying them gives UρU†. If Z happens with probability p, average the two possibilities to get (1 − p)ρ + pZρZ. At p = ½ the off-diagonal terms of |+⟩ cancel. This noisy update is a <strong>quantum channel</strong>.</p>
 <h2>What if you see only half a Bell pair?</h2>
-<p>Sum entries ρ(ab,a′b) over the unseen bit b. This <strong>partial trace</strong> gives the coin’s matrix for either qubit alone, even though the pair is pure.</p>
+<p>To predict every measurement on the left qubit alone, we need a two-by-two table for that qubit. Add contributions from the two possible values of the unobserved right bit. For each left row a and column a′, add the entries ρ(ab,a′b) with the same right bit b on both sides, first b = 0 and then b = 1. This <strong>partial trace</strong> gives the coin’s matrix for either qubit alone, even though the pair is pure.</p>
 <h2>Trace out the right bit by hand</h2>
 <p>For Φ⁺ the only nonzero entries are at (00,00), (00,11), (11,00) and (11,11), all ½. To get the left 0,0 entry add (00,00) and (01,01). That gives ½. The left 0,1 entry uses (00,10) and (01,11), both zero. The joint coherence (00,11) drops out because the right bits differ. The same rule gives the second row (0,½). Every possible left-only test agrees with that reduced table.</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Read a probability from a density matrix</h2>
-<p>Each inner list is a row. <code>sum(row)</code> totals one row. The outer sum accumulates those totals.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def plus(rho):
-    return sum(sum(row) for row in rho) / 2
-
-coin = [[0.5, 0], [0, 0.5]]
-print(plus(coin))</code></pre>
-<form data-reason="0" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>Why include off-diagonal entries?</legend>
-<label><input type="radio" name="reason" value="0"><span>They contribute to the X measurement.</span></label>
-<label><input type="radio" name="reason" value="1"><span>They count discarded runs.</span></label>
-<label><input type="radio" name="reason" value="2"><span>They store two more direct outcomes.</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>Why include off-diagonal entries?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.5</samp>. The two rows each contribute 0.5 before division by two. Set both off-diagonal entries to 0.5 and the plus probability becomes one. The direct probabilities stay at one half.</p>
-</details>
-</section>
 <h2>Try it yourself</h2>
 <p>A source describes its preparation as a fair lottery between <code>|+⟩</code> and <code>|−⟩</code>. Could you distinguish it from the fair lottery between <code>|0⟩</code> and <code>|1⟩</code> by measuring just the qubit?</p>
 <details><summary>Check your answer</summary><p>Both preparations produce <code>ρ = I/2</code>. For the plus/minus lottery the off-diagonal entries cancel. Every measurement on the qubit gives the same predictions for both lotteries.</p></details>
 </div>
 
-<details><summary>Trace out the second qubit of Φ⁺. What remains?</summary><p>The two diagonal terms contribute 1/2 each. The cross terms have different second indices and disappear. The resulting I/2 is mixed even though the joint state is pure.</p></details>
+<details><summary>Trace out the second qubit of Φ⁺. What remains?</summary><p>The two diagonal terms contribute ½ each. The cross terms have different second indices and disappear. The resulting I/2 is mixed even though the joint state is pure.</p></details>
 <p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/general-formulation-of-quantum-information">IBM Quantum Learning — Quantum channels and measurements</a></p>
 
 <footer><nav aria-label="Lesson navigation">

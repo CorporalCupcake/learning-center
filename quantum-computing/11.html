@@ -16,10 +16,10 @@
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 27 of 85</p>
 <h1>How can two bits tell Bob which correction to make?</h1>
-<p class="intro">Alice needs Bob’s processor to continue a calculation on a qubit at her lab. Reading it and sending the digit would lose the amplitudes. How can Bob recover the state?</p>
+<p class="intro">Alice wants Bob to continue a calculation on an unknown qubit state. Reading the qubit and sending one bit would discard its relative phase. What can she send if they already share a Bell pair?</p>
 <div class="reading">
-<p>They need a shared pair prepared in advance. Alice has the input and one half of the pair. Bob has the other half. Alice will send two ordinary bits. Think of them as a row number and a column number in a list of four possible corrections. Bob already has the qubit he will correct.</p>
-<p>Draw a vertical line for the wall. Put two circles on Alice’s side and one on Bob’s. Join Alice’s second circle to Bob’s to mark their shared preparation. Leave room to draw a separate arrow across the wall for the two digits she will send.</p>
+<p>Bob already holds one qubit of Φ⁺. Alice can use the other half to make Bob’s qubit take on the input state up to a possible bit flip and a possible sign change. Each correction needs just one yes or no decision. Alice’s measurement supplies those two bits.</p>
+<p>The bits say which gates to apply. They reveal nothing about the amplitudes. To see why, follow the three wires in the order input, Alice’s half, Bob’s half.</p>
 <h2>Share a pair first</h2>
 <ol><li>Alice and Bob each take half of a Bell pair. Alice also holds the input.</li><li>Alice applies CNOT from the input to her half, then H to the input. She reads the input bit a and her pair bit b.</li><li>Each message ab has probability ¼. Alice sends both bits. Bob undoes the indicated changes.</li></ol>
 <table><thead><tr><th scope="col">Alice’s bits ab</th><th scope="col">Bob applies in order</th></tr></thead><tbody>
@@ -28,17 +28,19 @@
 <tr><td>10</td><td>Z</td></tr>
 <tr><td>11</td><td>X, then Z</td></tr>
 </tbody></table>
-<p>For example, suppose the input was plus and Bob now holds minus. Z turns minus back to plus. This is the row labelled 10. In general Bob has XᵇZᵃ|ψ⟩ before correction. Zero means skip that gate. Without the message he sees the same mixture for every input. Alice has already measured her original. This transfer is <strong>quantum teleportation</strong>.</p>
+<p>For example, suppose the input was plus and Bob now holds minus. Z turns minus back to plus. Message 10 produces this case.</p>
+<p>In general Bob has XᵇZᵃ|ψ⟩ before correction. Read the product from right to left. A zero exponent skips a gate. To undo the product, apply X first if b = 1, then Z if a = 1.</p>
+<p>Averaging over the messages cancels the off-diagonal entries because of Z and equalises the diagonal entries because of X. Without the message Bob therefore sees I/2 for every input. Alice has already measured her original. This transfer is <strong>quantum teleportation</strong>.</p>
 <h2>Find one message in the three-wire column</h2>
 <p>Write the input as α|0⟩ + β|1⟩. Use wire order input, Alice’s half, Bob’s half. Before Alice acts the terms are α|000⟩, α|011⟩, β|100⟩ and β|111⟩, with a common factor 1/√2. Her CNOT turns the last two labels into 110 and 101. The first two stay fixed.</p>
-<p>Now H splits every first bit. Look only at terms starting 10 afterwards. The 000 term supplies α|100⟩/2. The 101 term supplies −β|101⟩/2 because H puts a minus on 1 going to 1. The probability of message 10 is (|α|² + |β|²)/4 = ¼. After dividing by ½, Bob’s column is (α,−β)ᵀ. Z restores the input without anyone learning α or β.</p>
+<p>Now H splits every first bit. Look only at terms starting 10 afterwards. The 000 term supplies α|100⟩/2. The 101 term supplies −β|101⟩/2 because H puts a minus on 1 going to 1. The probability of message 10 is (|α|² + |β|²)/4 = ¼. After dividing by the square root of ¼, which is ½, Bob’s column is (α,−β)ᵀ. Z restores the input without anyone learning α or β.</p>
 <h2>Can you send two ordinary bits instead?</h2>
 <p>Share a fresh pair. Alice applies I, X, Z or both X and Z, then sends her qubit. Bob decodes the four possible Bell states with CNOT and H. This is <strong>superdense coding</strong>. Count the shared pair as well as the transmitted qubit.</p>
 <h2>Decode one two-bit message</h2>
 <p>Apply X on Alice’s half of Φ⁺. The pair becomes (|10⟩ + |01⟩)/√2. Once Bob holds both wires, CNOT maps that to (|11⟩ + |01⟩)/√2. H on the first wire gives 01. This protocol physically transfers a qubit. In the previous protocol the ordinary message had to arrive before Bob could choose his correction. Neither lets the receiver obtain a message instantly.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Decode the correction message</h2>
-<p>Bob stores two real amplitudes for this simulation. A simultaneous assignment reads both old values before replacing either one. In an <code>if</code>, 1 means true and 0 means false.</p>
+<p>For input amplitudes (0.6, 0.8), message 11 leaves Bob with (−0.8, 0.6). The simulator passes the two bits and these two amplitudes to <code>correct</code>. Each <code>if</code> runs its gate when the corresponding bit is 1. A simultaneous assignment uses both old values. The returned pair is the corrected state.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def correct(a, b, x, y):
     if b:
         x, y = y, x

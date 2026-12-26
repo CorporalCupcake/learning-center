@@ -6,8 +6,6 @@
 <title>How do two bank sites agree on which readings to keep? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,40 +14,21 @@
 <article>
 <p class="meta">Unit 12 · Quantum communication and banking evidence / Lesson 81 of 85</p>
 <h1>How do two bank sites agree on which readings to keep?</h1>
-<p class="intro">Two sites compare the settings they used to send and read a qubit. Both wrote Z. That means they asked the same question. Have they revealed whether the answer was 0 or 1?</p>
+<p class="intro">Two bank sites would like to establish shared secret bits. After sending and measuring a qubit, both announce that they used the Z basis. Have they just revealed whether the bit was 0 or 1?</p>
 <div class="reading">
-<p>No. They can announce which test they used without announcing the result. That lets the sites decide which readings might be useful for establishing shared secret bits.</p>
-<h2>Compare four settings</h2>
-<p>The sender chooses between two measurement bases. In Z the sender prepares |0⟩ or |1⟩ directly. In X the sender adds H, giving plus for 0 and minus for 1. To read in X, the receiver applies H before reading. The sender chooses a setting and a bit at random for each signal. The receiver independently picks a setting for each measurement.</p>
-<figure class="sketch"><table><thead><tr><th>Signal</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody><tr><td>Sent using</td><td>Z</td><td>X</td><td>Z</td><td>X</td></tr><tr><td>Read using</td><td>Z</td><td>Z</td><td>Z</td><td>X</td></tr><tr><td>Keep?</td><td>Yes</td><td>No</td><td>Yes</td><td>Yes</td></tr></tbody></table><figcaption>Cross out column 2. Even a perfectly prepared plus state can give either answer in Z.</figcaption></figure>
-<p>After measuring, the sites compare settings over an authenticated channel. In the ideal model, agreeing on the setting means agreeing on the bit. This step of keeping compatible positions is called <strong>sifting</strong>. In a real link the teams still need to check for errors.</p>
+<p>No. The basis describes the two alternatives the sites used. Either bit can be sent in Z. Comparing bases lets the sites identify positions where the receiver could reliably recover the intended bit in an ideal experiment.</p>
+<h2>Follow four signals</h2>
+<p>For each signal the sender randomly chooses a bit and independently chooses one of two bases. In Z, prepare |0⟩ or |1⟩. In X, apply H to that state, giving |+⟩ for 0 and |−⟩ for 1. The receiver independently chooses to read directly in Z or apply H before reading to measure in X.</p>
+<p>Consider a 1 sent in X. If the receiver chooses X too, the second H undoes the first and gives |1⟩. If the receiver chooses Z, measuring |−⟩ gives either bit with equal probability. Even a coincidentally correct result cannot be relied on in that position.</p>
+<figure class="sketch"><table><thead><tr><th>Signal</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody><tr><td>Sent using</td><td>Z</td><td>X</td><td>Z</td><td>X</td></tr><tr><td>Read using</td><td>Z</td><td>Z</td><td>Z</td><td>X</td></tr><tr><td>Keep?</td><td>Yes</td><td>No</td><td>Yes</td><td>Yes</td></tr></tbody></table><figcaption>Signal 2 used different bases. The sites can discard it by comparing the settings alone, without disclosing its bit.</figcaption></figure>
+<p>After measuring, the sites compare their choices over a channel that lets each verify the origin and integrity of the announcements. This is an <strong>authenticated channel</strong>. In the table the settings agree at positions 1, 3 and 4. Keeping compatible positions is called <strong>sifting</strong>. The three retained positions are candidates for further testing.</p>
 <h2>What can an error tell you?</h2>
-<p>The sites compare a sample of retained results. Suppose two of 100 sampled positions disagree. That gives a 2% observed disagreement rate. Ordinary equipment noise can also produce discrepancies. The sample gives statistical evidence about the link. A single mismatch cannot identify its cause, and no device promises an instant alert for every interception.</p>
-<p>Real <strong>quantum key distribution</strong> (QKD) uses protocol-specific tests with finite-sample allowances. If the tests fail, the sites discard the attempt. Otherwise they reconcile remaining differences, account for information disclosed and compress the result into a shorter secret. The sampled bits are spent on testing. This classroom count is insufficient to establish a secure key length.</p>
+<p>In a larger run, suppose two of 100 sampled positions disagree even though the settings matched. The observed disagreement rate is 2/100 = 2%. Equipment noise can contribute to that rate. A mismatch alone cannot identify a cause, and a small sample leaves uncertainty about the remaining positions.</p>
+<p>The overall process of establishing shared keys using quantum signals is called <strong>quantum key distribution</strong> (QKD). The sites sacrifice the disclosed test bits. They apply the protocol’s statistical tests, allowing for the sample size, and discard the attempt if the tests fail. Otherwise they reconcile remaining differences, account for information disclosed and compress the result into a shorter secret. The classroom count alone cannot determine a secure key length.</p>
 <h2>What would a bank have to install?</h2>
 <p>The endpoints need compatible quantum transmitters and receivers, a suitable path, identity authentication and integration with key management. Ask how much usable key material arrives under realistic loss, what happens during outages and which intermediate sites must be trusted. The file and both endpoints still need protection.</p>
-<p>Danske Bank and DTU demonstrated a transfer on a real network. A field experiment establishes feasibility under its conditions. Assess the operating costs, availability and trust assumptions of a specific link separately from the bank-wide PQC migration. A successful field trial alone creates no universal requirement to deploy QKD.</p>
+<p>Danske Bank and the Technical University of Denmark (DTU) demonstrated a transfer over a network outside the laboratory between two computers simulating data centres. A bank considering a particular link would still need to assess costs, availability and trust assumptions. A successful link trial leaves the wider software migration from lesson 80 to be addressed.</p>
 </div>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>Follow the pair choices above. Count matching settings.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">sent = "ZXZX"
-read = "ZZZX"
-kept = [i for i in range(4) if sent[i] == read[i]]
-print(len(kept))</code></pre>
-<form data-reason="0" data-kind="number" hidden>
-<label>What does it print? <input name="guess" type="text" autocomplete="off" required></label>
-<fieldset><legend>What does the list contain?</legend>
-<label><input type="radio" name="reason" value="0"><span>Positions with compatible settings</span></label>
-<label><input type="radio" name="reason" value="1"><span>Secret bits ready for use</span></label>
-<label><input type="radio" name="reason" value="2"><span>A count of lost signals</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>3</samp>. Python stores indices 0, 2 and 3. These are the first, third and fourth signals. A setting match does not finish the statistical or operational checks.</p></details>
-</section>
 <h2>Try it yourself</h2>
 <p>All 20 test positions agree. Has the bank proved the endpoints are trustworthy?</p>
 <details><summary>Check your answer</summary><p>No. This small sample describes those observations. Identity authentication, endpoint controls, the protocol’s security conditions and device assurance require independent evidence.</p></details>

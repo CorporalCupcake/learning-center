@@ -16,30 +16,31 @@
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 22 of 85</p>
 <h1>Which wire does the 1 belong to?</h1>
-<p class="intro">The only possible outputs in a test are 01 and 11. Cover the first digit in each. Both end in 1. Can you now tell the engineer which physical qubit stayed at 1?</p>
+<p class="intro">If a circuit can return only 01 or 11, the second digit is always 1. Which qubit does that identify? The answer depends on how the program orders its results.</p>
 <div class="reading">
-<p>Only if you know the writing order. We list the left wire first. A wire in a circuit drawing tracks one qubit through the operations. With our convention the right wire stayed at 1. To reproduce the pair of possible readings, prepare plus on the left and 1 on the right.</p>
+<p>Each wire in a circuit tracks one qubit. In this unit’s tables and in the downloadable simulator, we write wire 0 first, on the left of the string, and wire 1 second, on the right. Together they form a two-qubit <strong>register</strong>. We can prepare the two outcomes above with equal probability by putting the left qubit in |+⟩ and the right in |1⟩.</p>
+<p>Read the table across a row to hold the left bit fixed, or down a column to hold the right bit fixed.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Left reading</th><th scope="col">Right 0</th><th scope="col">Right 1</th></tr></thead>
 <tbody><tr><th scope="row">0</th><td>00 has chance 0</td><td>01 has chance ½</td></tr>
 <tr><th scope="row">1</th><td>10 has chance 0</td><td>11 has chance ½</td></tr>
 </tbody></table>
-<figcaption>The right-hand preparation rules out an entire column. The surviving cells share the probability equally. Next we need the amplitudes so that another gate can use their signs. Swap the digit order on every slip. Now the fixed 1 appears first, even though nobody touched either wire.</figcaption>
+<figcaption>Both possible results lie in the right-hand column. Reversing the display order would give 10 and 11 for exactly the same experiment.</figcaption>
 </figure>
 <h2>Write all four amplitudes</h2>
-<p>We list the pair in order 00, 01, 10, 11. Multiply the left amplitude for each string by its right one. Combining (1,1)/√2 with (0,1) gives (0,1,0,1)/√2.</p>
+<p>To predict what a later gate will do, we need amplitudes for all four strings in the order 00, 01, 10, 11. When each qubit is described by its own amplitude column, called a <strong>pure state</strong>, multiply the amplitudes for the two digits. For 01 this gives (1/√2) × 1. For 00 it gives (1/√2) × 0. Combining (1,1)/√2 with (0,1) gives (0,1,0,1)/√2.</p>
 <p>For independent preparations (a,b) and (c,d), the list is (ac,ad,bc,bd). This operation is the <strong>tensor product</strong>. A state built this way is a product state.</p>
-<h2>Is the leftmost bit always first?</h2>
-<p>That’s our convention. In unfamiliar software, start from zeros and flip one known wire. See where the 1 appears. A group of n qubits, a <strong>register</strong>, has 2ⁿ amplitude slots and gives n bits per readout.</p>
-<h2>Change the right preparation</h2>
-<p>Put (3,4)ᵀ/5 on the left and (1,−1)ᵀ/√2 on the right. For each left entry, take a full copy of the right column scaled by that entry. This gives (3,−3,4,−4)ᵀ/(5√2). We write the instruction “combine these columns in this order” with the symbol ⊗.</p>
+<h2>How can you check a program’s bit order?</h2>
+<p>Recall the Qiskit convention from lesson 14. With its default <code>measure_all()</code> on two qubits, wire 0 appears on the right. Starting at |00⟩ and applying X to wire 0 therefore gives 01 in that display and 10 in our simulator. In unfamiliar software, start from zeros and flip one known wire. For instance, flip only wire 0. We write 10. Qiskit’s default two-qubit <code>measure_all()</code> shows 01 because the digit for wire 0 is on the right. The physical result is identical. Each additional wire doubles the number of possible strings. An n-qubit pure state therefore has 2ⁿ amplitudes, although reading the whole register once gives just n bits.</p>
+<h2>How do you predict just one bit?</h2>
+<p>For a second example, put (3,4)ᵀ/5 on the left and (1,−1)ᵀ/√2 on the right. For each left entry, take a full copy of the right column scaled by that entry. This gives (3,−3,4,−4)ᵀ/(5√2). Here ᵀ means we are writing a column horizontally. The symbol ⊗ denotes the tensor product in the specified order. Squaring each magnitude gives the table below.</p>
 <table><thead><tr><th>Left bit</th><th>Right 0 probability</th><th>Right 1 probability</th><th>Row total</th></tr></thead><tbody><tr><td>0</td><td>9/50</td><td>9/50</td><td>9/25</td></tr><tr><td>1</td><td>16/50</td><td>16/50</td><td>16/25</td></tr></tbody></table>
 <p>Reading only the left bit means adding the probabilities across each row. Those totals form its <strong>marginal distribution</strong>. Adding the two amplitudes across the row would give zero and predict no readings at all. The two right-bit values are distinguishable outcomes.</p>
 <h2>Apply a gate to just one wire</h2>
-<p>To apply H on the right, work across each row of amplitudes. The first pair becomes (0,3/5) and the second becomes (0,4/5). In symbols this operation is I ⊗ H. The identity I leaves the left wire alone. Its row totals stay fixed. A right-side gate made a sign visible without changing left-side counts.</p>
+<p>To apply H on the right, work across each row of amplitudes. The first pair becomes (0,3/5) and the second becomes (0,4/5). In symbols this operation is I ⊗ H. The identity I leaves the left wire alone. Its row totals stay fixed. The right bit now always reads 1 because H maps |−⟩ to |1⟩. The left bit still has probability 16/25 of reading 1.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Build a two-wire state</h2>
-<p>A loop inside another loop finishes all right entries before moving to the next left entry. Write the four labels beside the entries as you go.</p>
+<p>Return to |+⟩ ⊗ |1⟩. For each left amplitude the inner loop visits both right amplitudes. <code>append</code> adds each product to the end of the joint column. Python counts from zero. The last line squares the magnitude of one entry and rounds the probability to two decimal places.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import sqrt
 left = [1/sqrt(2), 1/sqrt(2)]
 right = [0, 1]

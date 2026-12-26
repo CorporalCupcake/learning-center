@@ -3,7 +3,7 @@
 [Open the Learning Center](https://corporalcupcake.github.io/learning-center/).
 
 - [AI & Machine Learning](ai-machine-learning/) has 203 lessons in one sequence. Unit 1 teaches data science and statistics by hand. Unit 3 introduces Python and SQL. Unit 8 follows one time series from a handwritten forecast to a walk-forward evaluation and a staffing decision.
-- [Quantum Computing](quantum-computing/) begins with seven lessons of direct explanations and definitions. From Unit 2, worked examples build toward circuit design, analog and digital control on neutral atoms, quantum machine learning, financial simulation and quantum communication in banking. The course has 85 lessons, 21 labs, 78 Python exercises and a [small offline simulator](quantum-computing/quantum_lab.py).
+- [Quantum Computing](quantum-computing/) has 85 lessons and 21 labs. It builds from measurements and probabilities to qubits, circuits, quantum algorithms, hardware, quantum AI and banking applications. Lesson 13 introduces Qiskit. The [offline simulator](quantum-computing/quantum_lab.py) uses the Python standard library. The [Deutsch circuit](quantum-computing/deutsch.py) runs all four one-bit functions in Qiskit.
 - [Blockchain, Cryptocurrency & Stablecoins](blockchain-crypto-stablecoins/) follows a payment through bank records, Bitcoin, Ethereum, markets, token issuance and redemption in 41 lessons with nine labs.
 - [Project Management](project-management/) takes a bank payment tracker from a funding request through planning, delivery, launch and handover in 36 lessons with three labs.
 - [Public Health & Epidemiology](public-health-epidemiology/) has 113 lectures and one diagnostic across nine blocks. Study population health, applied biostatistics, evidence and research design.
@@ -13,7 +13,7 @@
 
 ## Writing a lesson
 
-Use the [18 teaching criteria](TEACHING.md) for every course and review. Quantum Unit 1 uses direct definitions only. For other units, follow the approach below.
+Use the [18 teaching criteria](TEACHING.md) for every course and review. In Quantum Computing, introduce the idea, then the name and notation. Use examples selectively and save code for quantum operations and algorithms. For other courses, follow the guidance below.
 
 Start with the simplest realistic example. Show one action and its result, then build up to the full decision one step at a time. Walk through one example in plain language, then name the idea and show the calculation. Change one detail in the same example and let the reader predict what happens before revealing the answer. Cut repetition while keeping the explanation, assumptions and limits.
 
@@ -31,6 +31,14 @@ python3 textbook/check_courses.py
 python3 textbook/check_decisions.py
 node textbook/check_quantum_modes.mjs
 python3 textbook/check_quantum_examples.py
+```
+
+For the complete quantum check, install Qiskit in a virtual environment and run the checker there. Without it, the standard-library tests still run and the checker reports which SDK exercises it skipped.
+
+```sh
+python3 -m venv /tmp/learning-quantum
+/tmp/learning-quantum/bin/python -m pip install "qiskit>=2.2,<3"
+/tmp/learning-quantum/bin/python textbook/check_quantum_examples.py --require-qiskit
 ```
 
 GitHub Pages publishes the root of `main`. Commit both the source material and its generated pages. Edit the courses using `assets/reading-course.css` as HTML outside the generated regions described below.

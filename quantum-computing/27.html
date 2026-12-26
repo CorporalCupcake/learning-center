@@ -16,50 +16,53 @@
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 46 of 85</p>
 <h1>How do you put neighbours on opposite sides?</h1>
-<p class="intro">Three nearby transmitters sit in a line. Adjacent transmitters interfere if they use the same channel. A and C are far enough apart to share. Can we avoid both conflicts using only two channels?</p>
+<p class="intro">Three transmitters A, B and C lie in a line. Adjacent transmitters interfere if they share a channel. A and C can share. Can we avoid both conflicts with just two channels?</p>
 <div class="reading">
-<p>Give each transmitter a card showing 0 or 1 for its channel. Put the three cards in order, A, B, C. Score one point for each adjacent pair on different channels. There are only two such pairs. Try 010 and then change just C.</p>
+<p>Write each channel as a bit and list the bits in order A, B, C. Give one point for each adjacent pair on different channels. Changing only C in 010 gives 011, so we can see exactly which point is lost.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Channels</th><th scope="col">A–B</th><th scope="col">B–C</th></tr></thead>
 <tbody><tr><th scope="row">010</th><td>Different, +1</td><td>Different, +1</td></tr>
 <tr><th scope="row">011</th><td>Different, +1</td><td>Same, +0</td></tr>
 </tbody></table>
-<figcaption>Swapping the two channel names keeps every agreement and disagreement intact. Keep that symmetry in mind when you check how often a random assignment already solves the problem. The only pairs we score are A–B and B–C.</figcaption>
+<figcaption>Exchanging the two channel names preserves the score. In particular, 101 works just as well as 010.</figcaption>
 </figure>
 <h2>Make an exact comparison first</h2>
 <p>There are eight assignments. The two constant strings score zero. Alternating strings 010 and 101 score two. The other four score one. The average is (2 × 0 + 4 × 1 + 2 × 2)/8 = 1. Uniform sampling already hits an optimum one quarter of the time. Four independent samples hit at least one optimum with chance 1 − (¾)⁴ ≈ 68%.</p>
 <h2>Turn the score into a circuit</h2>
-<p>This division is a <strong>graph cut</strong>. For each edge ZᵢZⱼ gives +1 for matching bits and −1 otherwise. So (I − ZᵢZⱼ)/2 scores one for a split. Sum the edges to get C.</p>
+<p>Represent each transmitter by a point and connect neighbours with an edge. Assigning points to two groups divides the graph. The set of edges that cross between the groups is a <strong>graph cut</strong>. For each edge ZᵢZⱼ gives +1 for matching bits and −1 otherwise. So (I − ZᵢZⱼ)/2 scores one for a split. Sum these two terms to obtain the score operator C. Its diagonal entries in order 000 through 111 are 0, 1, 2, 1, 1, 2, 1, 0.</p>
 <ol><li>Start each wire in |+⟩. All strings are equally likely and the average score is 1.</li><li>Change each string’s phase according to its score with exp(−iγC).</li><li>Mix the amplitudes with Rx(2β) on each wire so the phases affect the counts.</li></ol>
-<p>Repeating these steps and tuning the angles is the <strong>quantum approximate optimisation algorithm</strong> (QAOA).</p>
-<div class="example"><p>Scores 2, 1 and 0 average to 1. Use the average to tune the angles and keep the best valid string as a candidate.</p></div>
+<p>The angle γ sets the phase per point and β controls how much each bit mixes. Preparing the initial state once and then alternating phase and mixing steps with adjustable angles gives the <strong>quantum approximate optimization algorithm</strong> (QAOA).</p>
+<div class="example"><p>If three shots score 2, 1 and 0, their average is 1. Use the average to tune the angles and keep the best valid string as a candidate.</p></div>
 <h2>Watch a phase change a count on one edge</h2>
 <p>Keep just A and B. At γ = π/2, the cost operation gives amplitudes (1,−i,−i,1)/2. All four probabilities remain ¼. Each mixer sends an unchanged bit forward with factor c = cos β and a flipped bit with factor −i s, where s = sin β. To reach 00, add the unchanged contribution, the two one-flip contributions and the double flip.</p>
 <div class="example"><p>Amplitude at 00 = (c² − 2cs − s²)/2 = [cos(2β) − sin(2β)]/2.</p></div>
 <p>At β = π/8 this vanishes. By symmetry 11 vanishes too, so the sample always splits the edge. On the three-point path the middle wire belongs to two edges. The one-edge calculation cannot guarantee both will be cut. Compare the full output histogram with enumeration and include every angle trial in the budget.</p>
 <section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Check a cut by enumeration</h2>
-<p>Each pair holds the indices of two neighbours. Python counts a true comparison as one when summing. <code>product</code> generates all eight assignments.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from itertools import product
-edges = [(0, 1), (1, 2)]
-def cut(bits):
-    return sum(bits[i] != bits[j] for i, j in edges)
+<h2 id="trace-title">Simulate one layer on the full path</h2>
+<p>Use the <a href="quantum_lab.py" download>simulator</a>. The initial eight equal amplitudes represent three plus states. <code>phase_step</code> multiplies each amplitude by exp(−iγ times its score). <code>drive_all</code> applies an X rotation to each of the three wires. The final sum covers both optimal assignments.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import pi, sqrt
+from quantum_lab import phase_step, drive_all, probabilities
 
-rows = product([0, 1], repeat=3)
-print(sum(cut(row) == 2 for row in rows))</code></pre>
-<form data-reason="1" data-kind="number" hidden>
+scores = [0, 1, 2, 1, 1, 2, 1, 0]
+gamma, beta = pi/2, pi/8
+state = [1/sqrt(8)] * 8
+state = phase_step(state, scores, gamma)
+state = drive_all(state, 2*beta)
+p = probabilities(state)
+print(round(p[2] + p[5], 3))</code></pre>
+<form data-reason="0" data-kind="number" hidden>
 <label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What is counted by the outer sum?</legend>
-<label><input type="radio" name="reason" value="0"><span>Shots until the first success</span></label>
-<label><input type="radio" name="reason" value="1"><span>Assignments cutting both edges</span></label>
-<label><input type="radio" name="reason" value="2"><span>Edges in a particular assignment</span></label>
+<fieldset><legend>Why does the mixer receive twice β?</legend>
+<label><input type="radio" name="reason" value="0"><span>An X rotation uses half its angle in the amplitude factors.</span></label>
+<label><input type="radio" name="reason" value="1"><span>There are two optimal assignments.</span></label>
+<label><input type="radio" name="reason" value="2"><span>There are two edges.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<noscript><p>What is counted by the outer sum?</p></noscript>
+<noscript><p>Why does the mixer receive twice β?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>2</samp>. Only 010 and 101 cut both links. Counting winners gives a baseline of 2/8 for a uniform draw. On n vertices this direct check visits 2 raised to n assignments.</p>
+<p>Python prints <samp>0.625</samp>. The strings 010 and 101 each have probability 0.3125. The one-edge angles improve on the uniform success rate of 0.25 but leave some weight on lower scores. Set β to zero and the phase alone leaves the success rate at 0.25.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>

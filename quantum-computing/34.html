@@ -6,8 +6,6 @@
 <title>Which measurement identifies the source? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,50 +14,25 @@
 <article>
 <p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 54 of 85</p>
 <h1>Which measurement identifies the source?</h1>
-<p class="intro">A lab has lost the labels on two batches of qubits. One device always prepares plus. The other always prepares minus. Can you identify the source without training a model?</p>
+<p class="intro">One source prepares |+⟩ and another prepares |−⟩. A direct measurement gives equal probabilities for 0 and 1 from either source. Which measurement could identify the source in a single ideal run?</p>
 <div class="reading">
-<p>Try a direct reading first. Either device gives roughly half zeros. The preparation differs only in the relative sign, so choose a test that can see it.</p>
-<p>Both preparations have arrows of equal length. Their relative signs differ. Put H before readout so matching arrows add at 0 and opposing arrows add at 1. Score the outputs +1 and −1 respectively.</p>
+<p>The states differ in the relative sign of their amplitudes. Apply H before reading. The two amplitudes of |+⟩ add at 0, while those of |−⟩ add at 1. This is an X measurement. Score the two readings +1 and −1 respectively.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Source</th><th scope="col">Direct average (Z)</th><th scope="col">Average after H (X)</th></tr></thead>
 <tbody><tr><th scope="row">Plus</th><td>0</td><td>+1</td></tr>
 <tr><th scope="row">Minus</th><td>0</td><td>−1</td></tr>
 </tbody></table>
-<figcaption>These are ideal averages. A threshold at zero separates the X scores. Estimating every property would cost more copies without helping this particular decision. Label two envelopes A and B. Sort the direct readouts first, then try again using a fresh batch with H before the read.</figcaption>
+<figcaption>These ideal X results are deterministic. On a noisy device we can repeat the measurement on fresh preparations and compare the average with zero.</figcaption>
 </figure>
 <h2>How much data do you need?</h2>
-<p>Here the X average alone is enough as a model input, or <strong>feature</strong>. For a general qubit, estimate X, Y and Z on three fresh batches. Their means x, y, z give the density matrix ρ = (I + xX + yY + zZ)/2.</p>
+<p>Here the X average alone is enough as a model input, or <strong>feature</strong>. To reconstruct an unknown qubit state, we need more information. Estimate X, Y and Z on three fresh batches. The three means x, y, z are the Bloch coordinates. Multiplying each Pauli matrix by its coordinate and adding the identity gives twice the density matrix, so ρ = (I + xX + yY + zZ)/2.</p>
 <h2>Reconstruct one example</h2>
 <p>On 100 fresh copies per axis, suppose 80 give positive X, 50 positive Y and 90 positive Z. Convert each fraction with 2p − 1. The means are 0.6, 0 and 0.8. The diagonal entries of the state table are (1 + z)/2 = 0.9 and (1 − z)/2 = 0.1. The top-right entry is (x − iy)/2 = 0.3 and the lower-left is its conjugate.</p>
-<p>This reconstruction is <strong>state tomography</strong>. Its vector length is √(0.6² + 0.8²) = 1. Had a few more X outcomes come back positive the length could exceed one. That would be an unphysical estimate. Investigate uncertainty and calibration, then fit a physical state under an explicit model before interpreting it.</p>
+<p>This reconstruction is <strong>state tomography</strong>. Its vector length is √(0.6² + 0.8²) = 1. For instance, 81 positive X outcomes would raise x to 0.62. With z unchanged, the length would exceed one. That would be an unphysical estimate. Investigate uncertainty and calibration, then fit a physical state under an explicit model before interpreting it.</p>
 <h2>Would the rule work tomorrow?</h2>
-<p>Shots in one session share calibration and drift. Splitting them randomly can flatter the model. Hold out whole days if you expect new days, or whole devices for new devices. Count all preparations and shots used for each prediction.</p>
+<p>Shots in one session share calibration and drift. Randomly splitting shots can put the same session in the training and test sets, making it too easy to recognise session-specific conditions. Hold out whole days if you expect new days, or whole devices for new devices. Count all preparations and shots used for each prediction.</p>
 <h2>Identify the unit of data</h2>
 <p>The three batches took 300 preparations to form one feature vector. If the source was stable for that whole session, the model received one labelled session. With only the X feature and the same shots per axis it would cost 100 preparations. Compare accuracy and acquisition cost across independent sessions, including times when source settings and calibration differ from training.</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Check which source produced a batch</h2>
-<p>The test reserves a whole session for evaluation. The function expects counts from an X measurement. Here a tie is sent for another measurement.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def identify(plus, minus):
-    if plus == minus:
-        return "repeat"
-    return "A" if plus &gt; minus else "B"
-
-print(identify(48, 52))</code></pre>
-<form data-reason="0" data-kind="text" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What is the effective decision unit?</legend>
-<label><input type="radio" name="reason" value="0"><span>One batch from a source</span></label>
-<label><input type="radio" name="reason" value="1"><span>Each individual shot as a separate day</span></label>
-<label><input type="radio" name="reason" value="2"><span>A single circuit gate</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>What is the effective decision unit?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>B</samp>. The negative score favours B under the stated naming rule. A four-shot margin could be fragile in a noisy implementation. Test other sessions before using the rule on a new day.</p>
-</details>
-</section>
 <h2>Try it yourself</h2>
 <p>Two days produce 1,000 shots each. You intend to predict the source on a new day. What unit belongs in the train/test split?</p>
 <details><summary>Check your answer</summary><p>Split by day, so all shots from a day stay together. With only two days, the ability to estimate performance under future drift is limited even if each day contains many shots.</p></details>

@@ -16,31 +16,31 @@
 <article>
 <p class="meta">Unit 5 · Algorithms and physical simulation / Lesson 34 of 85</p>
 <h1>Can alternating two turns imitate both at once?</h1>
-<p class="intro">Your simulator can perform only one turn at a time. You want to imitate two turns taking place together. Could alternating small steps work better than doing one whole turn and then the other?</p>
+<p class="intro">A qubit can evolve under two influences at once. If a circuit can apply the corresponding rotations only one at a time, how closely can it reproduce the combined motion?</p>
 <div class="reading">
-<p>Put a finger on the north pole of a globe. Spin the globe about its vertical axis. The pole stays put. Tip the globe first and now the spin moves the marked pole. Order matters because each step changes the starting point of the next.</p>
-<p>Set the simulated time to 2. First try the full vertical turn followed by the full sideways turn. Then divide each turn into smaller pieces and alternate. Keep the total angle about each axis fixed.</p>
+<p>Start at |0⟩, the north pole of the Bloch sphere. A rotation about Z leaves that point fixed. Rotate about X first and the point can move away from the pole, so a subsequent Z rotation can move it. Order matters.</p>
+<p>Suppose each influence alone produces a rotation of one radian per unit of time. To model two time units of simultaneous evolution, each axis must contribute two radians. Divide those angles into equal pieces and alternate Z and X.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Rounds</th><th scope="col">One round in time units</th><th scope="col">Total per axis</th></tr></thead>
 <tbody><tr><th scope="row">1</th><td>Z for 2, X for 2</td><td>2</td></tr>
 <tr><th scope="row">2</th><td>Z for 1, X for 1</td><td>2</td></tr>
 <tr><th scope="row">4</th><td>Z for ½, X for ½</td><td>2</td></tr>
 </tbody></table>
-<figcaption>Adding rounds changes the order and size of the steps. The simulated time stays 2. The device time required to run those steps is a separate cost. Draw two staircases across the same square, one with two large steps and one with twenty small ones. Both span the same width. The finer steps stay closer to the diagonal.</figcaption>
+<figcaption>Each round represents one interval of simultaneous evolution. The simulated time stays at 2 even as the number of gates increases.</figcaption>
 </figure>
 <h2>Try shorter turns</h2>
 <p>Try the schedule in the table, then eight rounds with a quarter unit per turn. The exact reference stays fixed. Watch the distance between the two sets of X, Y and Z averages.</p>
-<p>Here A = X/2 and B = Z/2. With r slices of length δ = t/r, apply B then A each time. The approximation [exp(−iAδ) exp(−iBδ)]ʳ is a <strong>product formula</strong>.</p>
+<p>In the units of the last lesson, the combined Hamiltonian is A + B, with A = X/2 and B = Z/2. With r slices of length δ = t/r, apply B then A each time. The rightmost operation acts first, so the approximation [exp(−iAδ) exp(−iBδ)]ʳ is a <strong>product formula</strong>.</p>
 <h2>Calculate one slice</h2>
-<p>At the north pole (0,0,1), the initial Z rotation has no visible effect. An X turn through 2 radians gives (0,−sin 2,cos 2), approximately (0,−0.9093,−0.4161). The simultaneous motion turns around an axis halfway between X and Z at speed √2. Its Z coordinate at t = 2 is (1 + cos(2√2))/2 ≈ 0.0243. A Z measurement alone would already show a difference.</p>
+<p>At the north pole (0,0,1), the initial Z rotation has no visible effect. An X turn through 2 radians gives (0,−sin 2,cos 2), approximately (0,−0.9093,−0.4161). The two perpendicular rotation rates add as vectors. Their sum points halfway between X and Z and has length √(1² + 1²) = √2 radians per time unit. Its Z coordinate at t = 2 is (1 + cos(2√2))/2 ≈ 0.0243. A Z measurement alone would already show a difference.</p>
 <p>For each coordinate subtract the exact value from the sliced value. Square the three differences, add and take the square root. At time 2 the lab gives distances 1.2744, 0.5636, 0.2646 and 0.1285 for 1, 2, 4 and 8 slices. These are distances between predicted mean vectors. They exclude shot noise.</p>
 <h2>Why does slicing help?</h2>
 <p>If order doesn’t matter, AB = BA and the split is exact. Otherwise the leading discrepancy per slice scales with δ²(AB − BA). Over r slices the first-order bound scales as t²/r for fixed bounded operators. A half A step on each side of B cancels that leading local error, at the cost of more operations.</p>
 <h2>See the order effect</h2>
-<p>Apply Z then X to |0⟩. The result is |1⟩. Reverse the order and you get −|1⟩. The products differ, so the operators fail to <strong>commute</strong>. For short rotations the first-order changes from A and B simply add. The first terms that know the order involve one action of each, hence two factors of δ. Multiplying r by four quarters the leading bound while quadrupling the elementary rotations. A real processor may lose the gain through those extra gates.</p>
+<p>Apply Z then X to |0⟩. The result is |1⟩. Reverse the order and you get −|1⟩. The sign is global here and cannot be detected on its own. The different products show that X and Z fail to <strong>commute</strong>, meaning their order changes the matrix. Partial rotations can give observably different results when reversed. For short rotations the first-order changes from A and B simply add. The first terms that depend on the order involve one action of each, hence two factors of δ. Using four times as many slices reduces the leading bound to a quarter of its original size while quadrupling the elementary rotations. A real processor may lose the gain through those extra gates.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Alternate two small rotations</h2>
-<p>Start at the north pole. Each loop rotates about Z then X. Both updates on each line use the old coordinates on that line.</p>
+<p><code>height(t, steps)</code> returns the final Z average. Start at the north pole and compute the cosine and sine of one step. A Z rotation mixes x and y while leaving z fixed. The X rotation uses the updated y and mixes it with z. Each assignment evaluates both expressions before changing either coordinate.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import cos, sin, pi
 def height(t, steps):
     x, y, z = 0, 0, 1

@@ -17,30 +17,30 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 63 of 85</p>
 <h1>How would gates express the same three requests?</h1>
-<p class="intro">A programmer knows that A and C win. She starts at 000, flips the two outside bits and gets 101 every time. What would show whether the program can solve a new case?</p>
+<p class="intro">Starting in 000, an X gate on A and another on C give 101 with certainty. That tests the readout, but we chose the gates by looking up the answer. How can a circuit use the conflict list instead?</p>
 <div class="reading">
-<p>Keep the program fixed and change the input. A solver needs to react when the old winner becomes impossible.</p>
-<p>Change just one rule. Suppose A and C now need the same asset too. The old instructions still print 101 even though that pair is forbidden. Where in the programme should this new rule go?</p>
+
+<p>Suppose a new rule also forbids accepting A and C together. The two X gates still give 101. A circuit built from the rules should change when we add this conflict.</p>
 <figure class="sketch">
 <ol class="route"><li><strong>Original rule</strong>List the pairs A–B and B–C.</li><li><strong>Changed rule</strong>Add A–C to the list.</li><li><strong>Check the result</strong>All pairs now clash, so at most one request can proceed.</li></ol>
-<figcaption>Return to the original two conflicts for the lab. A useful programme should let you change the list without telling it which answer to print. Give each candidate its own clock hand. A cost can turn the hand without changing its length. Watch what happens when the candidates mix.</figcaption>
+<figcaption>Adding one conflict should add a penalty for one pair. We can do that with a gate that acts on the phase of the component where both bits are 1.</figcaption>
 </figure>
-<p>We supplied the answer ourselves when we chose which two qubits to flip. That circuit is a good way to test wiring and readout. A solver needs instructions that come from the <em>rules</em>, so the same recipe can handle a new set of conflicts.</p>
+
 <h2>Start without choosing a winner</h2>
-<p>Apply a Hadamard gate, H, to each qubit. All eight strings now have the same amplitude, 1/√8. Measure immediately and 101 has a 1/8 chance, just like 111. Instead, let’s use the conflicts before we read anything.</p>
-<p>Keep the earlier reward of 3 per request and the cost of 8 per clash. This time we can specify the two clashing pairs separately and assign <em>zero</em> cost to A with C. There is no distance tail in this ideal circuit.</p>
+<p>Start again at 000 and apply a Hadamard gate, H, to each qubit. All eight strings now have the same amplitude, 1/√8. Measure immediately and 101 has a 1/8 chance, just like 111. Instead, let’s use the conflicts before we read anything.</p>
+<p>Return to the original conflicts and keep the earlier reward of 3 per request and the cost of 8 per clash. This time we can specify the two clashing pairs separately and assign <em>zero</em> cost to A with C. There is no distance tail in this ideal circuit.</p>
 <p class="example">For bits a, b, c, use E = −3(a + b + c) + 8(ab + bc). The scores for 100, 110, 101 and 111 are −3, 2, −6 and 7. First check that these scores rank the answers correctly.</p>
 <h2>How can a gate represent a cost?</h2>
-<p>Imagine each amplitude as an arrow. Turn each arrow by an angle −γE. Choose γ = π/8 for illustration. A selected request contributes a turn of +3π/8. An adjacent pair contributes −π, which reverses that arrow. A single-qubit phase gate gives the first turn to the 1 component. A controlled phase gives the second only to the pair’s 11 component.</p>
-<p>For 101, two single turns add to 3π/4. For 110 the same two turns incur one penalty, giving −π/4. The arrows now point in opposite directions. Their lengths are still identical. If you measured here, both answers would still have probability 1/8.</p>
+<p>Convert each cost E to a phase angle −γE. The adjustable number γ specifies radians per unit of cost. Choose γ = π/8. Each reward contributes +3π/8, so apply that phase to the 1 component of each qubit. Each clash contributes −8γ = −π, so apply a controlled phase to the 11 component of A–B and again to that of B–C. Adding the new conflict would require just one more controlled phase on A–C.</p>
+<p>For the original two conflicts, 101 earns two rewards, giving 3π/4. The same rewards for 110 incur one penalty, giving −π/4. The two amplitudes now point in opposite directions in the complex plane. Their magnitudes are still identical. Measuring here would still give each answer with probability 1/8.</p>
 <h2>How do angles turn into a preference?</h2>
-<p>Use an X rotation on each qubit. Now some of each pattern’s amplitude can reach neighbouring patterns. The incoming arrows add or cancel according to their phases. This is the <strong>mixing layer</strong>. Alternating cost and mixing layers and tuning their angles is the idea behind the <strong>quantum approximate optimization algorithm</strong>, or QAOA.</p>
+<p>Use an X rotation on each qubit. Now some of each pattern’s amplitude can reach neighbouring patterns. The incoming amplitudes reinforce or cancel according to their phases. This is the <strong>mixing layer</strong>. Alternating cost and mixing layers and tuning their angles is the idea behind the <strong>quantum approximate optimization algorithm</strong>, or QAOA.</p>
 <p>One illustrative layer uses three single-qubit phases, two controlled phases and three X rotations after the preparation gates. The two controlled phases share B. Hardware may have to schedule them separately or decompose them into more operations. The gate list is the digital programme. The machine still uses physical signals to implement it.</p>
 <h2>Why might the digital version help?</h2>
 <p>Change B’s reward alone from 3 to 7. Replace its phase by +7γ and leave the others alone. Now B alone scores −7, beating the endpoints at −6. A shared global detuning would change all three rewards together. You would need another encoding or extra local controls to make that same edit on the atoms. This is one reason to ask which individual controls are exposed.</p>
 <h2>Which angle should we try?</h2>
-<p>Start with γ = 4π/32, the same π/8 as before. Give every wire an X rotation of angle 2β. At β = 0 the probability of 101 is 12.5%. Raise β to 12π/32 and it becomes about 31.6%. Each of the eight initial arrows now contributes to the final amplitude for 101.</p>
-<p>Raise B’s reward to 7 while keeping those angles. The new optimum is 010, yet 101 remains more likely. The cost formula changed correctly. The angles still need testing. Try γ = 9π/32 and β = 8π/32. The chance of 010 rises to about 65.3%.</p>
+<p>Start with γ = 4π/32, the same π/8 as before. Give every wire an X rotation of angle 2β. At β = 0 the probability of 101 is 12.5%. Raise β to 12π/32 and it becomes about 31.6%. Each of the eight initial amplitudes now contributes to the final amplitude for 101.</p>
+<p>Raise B’s reward to 7 while keeping those angles. The new optimum is 010, yet 101 remains more likely, about 34.0% against 24.8% for 010. The cost formula changed correctly. The angles still need testing. Try γ = 9π/32 and β = 8π/32. The chance of 010 rises to about 65.3%.</p>
 <p>The analog simulation used a residual end-to-end penalty, a different starting state and a different schedule. Comparing these particular percentages cannot tell us which technology is faster. That comparison needs matched tasks, tuning budgets and real timing.</p>
 </div>
 <h2>Lab · Tune a one-layer circuit</h2>
@@ -55,7 +55,8 @@
 <script src="mode-labs.js"></script>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Turn costs into circuit amplitudes</h2>
-<p>Trace a one-layer circuit with three bits. Each source contributes an arrow to a target. The XOR identifies differing bits. <code>bin(...).count(&quot;1&quot;)</code> counts how many must flip.</p>
+<p>The list gives costs in binary order from 000 to 111. To find the final amplitude of 101, use its integer index 5. For each starting string, <code>target ^ source</code> marks the bits that must change, and counting the ones gives the number of flips.</p>
+<p>Each X rotation through 2β contributes cos β for an unchanged bit or −i sin β for a flip. For example, 100 → 101 needs two unchanged bits and one flip. Multiply these three factors by the phase <code>exp(-1j*gamma*energy)</code>. The loop adds all paths and the final division restores their common initial factor 1/√8.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import pi, sin, cos, sqrt
 from cmath import exp
 cost = [0, -3, -3, 2, -3, -6, 2, 7]
@@ -82,12 +83,12 @@ print(round(abs(a)**2, 4))</code></pre>
 </form>
 <noscript><p>Why take the squared length after the loop?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.3157</samp>. Target 5 means 101. All eight weighted contributions combine before squaring. With beta zero, only the identical source survives and the chance is ⅛. Compare these settings with 4 and 12 ticks in the lab.</p>
+<p>Python prints <samp>0.3157</samp> at 4 and 12 ticks in the lab. Squaring each term separately would discard interference, making every cost phase irrelevant. With β = 0 only the unchanged source contributes and the chance returns to ⅛.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>
 <p>Keep the original rewards. Set every mixing angle to zero. Would increasing the neighbour penalty from 8 to 80 make 101 appear more often?</p>
-<details><summary>Check your answer</summary><p>No. These phase operations preserve every arrow’s length. Without a later operation that mixes amplitudes, the ideal readout stays uniform. There is also a periodicity issue. At γ = π/8, a penalty of 80 gives a turn of −10π, equivalent to no turn at all.</p></details>
+<details><summary>Check your answer</summary><p>No. These phase operations preserve every amplitude’s magnitude. Without a later operation that mixes amplitudes, the ideal readout stays uniform. There is also a periodicity issue. At γ = π/8, a penalty of 80 gives a turn of −10π, equivalent to no turn at all.</p></details>
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://arxiv.org/abs/1411.4028">Farhi, Goldstone and Gutmann · Alternating cost and mixing operations</a></li>
 <li><a href="https://www.pasqal.com/technology/analog-and-digital-in-quantum-computing/">Pasqal · Analog and digital computing</a></li>

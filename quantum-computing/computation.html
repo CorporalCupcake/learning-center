@@ -6,8 +6,6 @@
 <title>What comes back from a quantum computer? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,47 +14,23 @@
 <article>
 <p class="meta">Unit 2 · From quantum mechanics to computing / Lesson 14 of 85</p>
 <h1>What comes back from a quantum computer?</h1>
-<p class="intro">One run of a two-qubit program gives 01. The digits disagree. If the next run gives 11, they agree. How do you use a long list of these pairs to estimate how often the outputs disagree?</p>
+<p class="intro">The circuit you just ran returned a count of zeros. Where did that count come from? Each run produced one bit. The software collected those bits and counted them. With two qubits, the same process gives a count for each pair.</p>
 <div class="reading">
-<p>Count one pair per fresh run. In our first two runs, one of the two pairs disagreed. That gives ½ so far. Refreshing the page only shows the same saved results. Add a new row only when you have a new run.</p>
+<p>Suppose you need to know how often two qubits give different results. The first run gives 01. They disagree. The second gives 11. They agree. So far, one of two runs disagreed.</p>
+<p>The pairs in lesson 2 came from two independent runs of one measurement. Here each pair comes from a <em>single</em> run of a two-qubit circuit. The results within a pair can depend on each other.</p>
 <figure class="sketch">
 <ol class="route"><li><strong>Prepare</strong>Reset both qubits to the same starting state.</li><li><strong>Run</strong>Apply the same sequence of gates.</li><li><strong>Record</strong>Write one pair of bits on a new line.</li></ol>
 <figcaption>Circle pairs with exactly one 1. Both 01 and 10 count. Keep the order on the page so you can ask other questions of the same data later.</figcaption>
 </figure>
 <h2>Where are the other answers?</h2>
-<p>A pure state has amplitudes for 00, 01, 10 and 11. Each run gives one string. To reveal a sign difference, change the circuit before reading, as the second Hadamard did.</p>
+<p>The two qubits together have a <strong>joint state</strong>. If it is pure, it has an amplitude for each of 00, 01, 10 and 11. Each run gives one string. To reveal a sign difference, change the circuit before reading, as the second Hadamard did.</p>
 <p>A classical computer can count the results and choose the next circuit setting. That back-and-forth makes a model <strong>hybrid</strong>. Include both computers’ work when comparing speed.</p>
 <h2>Turn the log into one answer</h2>
-<p>Suppose the task is to count how often the two bits disagree. The first bit is the left one throughout this course. In 100 runs you get 44 copies of 00, 9 of 01, 7 of 10 and 40 of 11. Only 01 and 10 count, so the answer is (9 + 7)/100 = 0.16. Counting only the ones on the left would give (7 + 40)/100 = 0.47 and answer a different question.</p>
-<p>One full preparation, execution and readout is a <strong>shot</strong>. Re-reading a stored string 100 times gives you only one shot’s worth of evidence. Decide what statistic you need before paying for the shots.</p>
+<p>Throughout these lessons we write the first qubit on the left. Continue to 100 runs. Suppose you get 44 copies of 00, 9 of 01, 7 of 10 and 40 of 11. Only 01 and 10 count, so the answer is (9 + 7)/100 = 0.16. Counting only the ones on the left would give (7 + 40)/100 = 0.47 and answer a different question.</p>
+<p>When reading software output, check the order. With Qiskit’s default <code>measure_all()</code> on two qubits, the rightmost digit belongs to qubit 0. Reversing the digits leaves agreement unchanged but changes which qubit you call the first. See <a href="https://quantum.cloud.ibm.com/docs/en/guides/bit-ordering">IBM’s bit ordering guide</a>.</p>
 <h2>What if you add one more qubit?</h2>
-<p>A simulator storing every amplitude needs 1,024 numbers for ten qubits. At 16 bytes each that’s 16 KiB. Eleven qubits need 32 KiB, yet one readout gains only one bit. Some states have much shorter descriptions, so this storage cost alone says little about who solves a task faster.</p>
-<h2>Check the storage estimate</h2>
-<p>Every additional wire can end in either 0 or 1 beside each old label. That doubles the list. Ten doublings from one give 2¹⁰ = 1,024. A common simulator stores two eight-byte coordinates per amplitude. Divide 16,384 bytes by 1,024 bytes per kibibyte to get 16 KiB. If every wire is independently prepared in the same known state, storing that one recipe and the wire count can suffice.</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Count disagreements in a saved log</h2>
-<p>Quotes preserve leading zeros. <code>!=</code> means “differs from”. Each loop iteration takes one two-character string. Trace which iterations add to the counter.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">shots = ["01", "11", "10", "11"]
-count = 0
-for pair in shots:
-    if pair[0] != pair[1]:
-        count += 1
-print(count)</code></pre>
-<form data-reason="2" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does <code>count += 1</code> do?</legend>
-<label><input type="radio" name="reason" value="0"><span>Counts every 1 in the log</span></label>
-<label><input type="radio" name="reason" value="1"><span>Adds the right digit to the left</span></label>
-<label><input type="radio" name="reason" value="2"><span>Adds one for this disagreeing pair</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>What does <code>count += 1</code> do?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>2</samp>. Only 01 and 10 pass the test. <code>count += 1</code> is shorthand for replacing count with count plus one. Divide by <code>len(shots)</code> to estimate the disagreement rate.</p>
-</details>
-</section>
+<p>A third qubit allows each existing pair to end in either 0 or 1. That doubles the number of possible strings from four to eight, yet one run still gives a single string. Each additional qubit doubles the list and adds just one bit to the readout.</p>
+<p>A simulator that stores every amplitude for ten qubits needs 2¹⁰ = 1,024 entries. At 16 bytes per complex amplitude that’s 16,384 bytes, or 16 KiB. Eleven qubits need 32 KiB. Some states have shorter descriptions, so this calculation alone can’t establish a speed advantage.</p>
 <h2>Try it yourself</h2>
 <p>A circuit gives 00 or 11 with equal probability. Which statistic would you estimate to test whether the two output bits agree?</p>
 <details><summary>Check your answer</summary><p>Count how many shots give equal bits and divide by the total shots. The ideal value is one. The fraction of 1s on either wire is ½ and would also occur for independent fair bits.</p></details>

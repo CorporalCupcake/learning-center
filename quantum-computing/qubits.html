@@ -16,23 +16,21 @@
 <article>
 <p class="meta">Unit 2 · From quantum mechanics to computing / Lesson 13 of 85</p>
 <h1>Can a second operation undo a 50/50 split?</h1>
-<p class="intro">After one operation, 0 and 1 are equally likely. Did the device pick a random digit, or did it prepare a state we can still undo? Try the second operation before you read.</p>
+<p class="intro">We can now test the prediction from Unit 1 on a simulated qubit. Will a second Hadamard gate restore the starting state? The answer depends on whether we read the qubit between gates.</p>
 <div class="reading">
-<p>Use two energy levels of an atom for 0 and 1. Prepare the lower level and use pulses that implement H. Compare these three programs. Each row starts over. Only the last row reads the atom halfway through.</p>
+<p>A <strong>quantum circuit</strong> specifies which gates and measurements to apply, in what order and to which qubits. Read each row as a separate circuit. Prepare |0⟩ at the start of each run and measure in the Z basis at the end. Only the last row also measures halfway through.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Start</th><th scope="col">What happens before the final reading</th><th scope="col">Chance of 1</th></tr></thead>
-<tbody><tr><th scope="row">0</th><td>One operation</td><td>½</td></tr>
-<tr><th scope="row">0</th><td>Same operation twice</td><td>0</td></tr>
-<tr><th scope="row">0</th><td>Operate, read, operate</td><td>½</td></tr>
+<tbody><tr><th scope="row">0</th><td>H</td><td>½</td></tr>
+<tr><th scope="row">0</th><td>H → H</td><td>0</td></tr>
+<tr><th scope="row">0</th><td>H → measure in Z → H</td><td>½</td></tr>
 </tbody></table>
 <figcaption>This particular operation can undo itself. An even split after one pulse alone wouldn’t guarantee that. The second operation depends on information that the intermediate reading removes.</figcaption>
 </figure>
-<h2>What does the pulse keep?</h2>
-<p>We write the states of the lower and upper levels as |0⟩ and |1⟩. The two levels encode one <strong>qubit</strong>. They form its usual readout or <strong>computational basis</strong>. The two routes of an atom could play the same role. A pure qubit has one amplitude per level. Reading it gives one bit.</p>
-<p>The operation that recombines our two entries is the <strong>Hadamard gate</strong>, H. From 0 it gives (|0⟩ + |1⟩)/√2. From 1 it gives (|0⟩ − |1⟩)/√2. Both give 50/50, but the second H makes the sign determine which output survives.</p>
-<h2>Follow the two contributions</h2>
-<p>Imagine two boxes for the final readings. The second gate sends the first incoming amplitude equally to both boxes. It sends the second equally too, with a minus in box 1. Starting from 0, each contribution has magnitude (1/√2)(1/√2) = ½. Box 0 gets ½ + ½. Box 1 gets ½ − ½. This is the two-path experiment in different hardware.</p>
-<p>Start in 1 instead. The second incoming amplitude is already negative. Box 0 gets ½ − ½, while box 1 gets ½ + ½ because the two minus signs multiply. The two possible inputs stay distinguishable if we choose the right final operation.</p>
+<h2>Follow the amplitudes</h2>
+<p>An atom can encode |0⟩ and |1⟩ using the two levels we selected earlier. Write the two amplitudes in that order. The first H changes (1, 0) to (1/√2, 1/√2).</p>
+<p>The second H adds the entries and divides by √2 for outcome 0. This gives ½ + ½ = 1. It subtracts and divides by √2 for outcome 1. This gives ½ − ½ = 0. The two paths through the calculation interfere just as the two routes did in the atom experiment.</p>
+<p>With a measurement between the gates, the second H gets either |0⟩ or |1⟩. Both give equal chances after H. To see the difference, compare the last two rows of the table.</p>
 <div class="lab" id="first-program">
 <h3>Lab · Compare zero, one and two H gates</h3>
 <div class="program"><button type="button" data-steps="0">Read</button><div><span class="digits">· · · · · · · · · ·</span><span class="totals">Start at 0</span></div></div>
@@ -42,33 +40,39 @@
 <p><small>Each button simulates ten new runs starting at 0. Read the instructions from left to right. Each digit is the final reading of one run.</small></p>
 </div>
 <script src="first-program.js"></script>
-<h2>Change one step between the two gates</h2>
-<p>Start in 0. Flip the sign of the 1 component between gates and you finish in 1. Measure instead and forget the result. The second H now receives either 0 or 1, so the final reading is 50/50.</p>
-<h2>What is physically adjustable?</h2>
-<p>The labels 0 and 1 are choices. Their energy gap and the response to a drive belong to the atom. A pulse or sequence of pulses must implement both the split and the required signs. A control that merely gives equal immediate counts on input 0 could fail the two-gate test. Try both input levels and a preparation with known relative phase when checking a device.</p>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Build a Hadamard gate</h2>
-<p>A function can return two values separated by a comma. Assign both together so neither input gets overwritten while you calculate the other output.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import sqrt
-def h(a, b):
-    return (a+b)/sqrt(2), (a-b)/sqrt(2)
+<h2>How would we check the hardware?</h2>
+<p>A pulse can produce equal chances on the first measurement and still give the wrong relative phase. To test an implementation of H, try two gates in sequence, then repeat the test starting from |1⟩. Also try an input with a known relative phase. Checking only one starting state can miss a device that simply resets to 0.</p>
+<section class="trace" aria-labelledby="trace-title" data-sdk="qiskit">
+<h2 id="trace-title">Write the two-gate circuit in Qiskit</h2>
+<p>Qiskit is a Python library for building and running quantum circuits. Read the middle four lines first. They create a circuit with one qubit, apply H twice to qubit number 0, then request a measurement. The number in <code>h(0)</code> selects the qubit. It says nothing about the result.</p>
+<pre tabindex="0" aria-label="Python with Qiskit"><code class="language-python">from qiskit import QuantumCircuit
+from qiskit.primitives import StatevectorSampler
 
-a, b = h(0, 1)
-a, b = h(a, b)
-print(round(b ** 2, 2))</code></pre>
-<form data-reason="0" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What do the intermediate values represent?</legend>
-<label><input type="radio" name="reason" value="0"><span>Signed amplitudes before any measurement</span></label>
-<label><input type="radio" name="reason" value="1"><span>Counts in the two detectors</span></label>
-<label><input type="radio" name="reason" value="2"><span>Two individual readings</span></label>
+circuit = QuantumCircuit(1)
+circuit.h(0)
+circuit.h(0)
+circuit.measure_all()
+
+sampler = StatevectorSampler()
+job = sampler.run([circuit], shots=100)
+counts = job.result()[0].data.meas.get_counts()
+print(counts.get("0", 0))</code></pre>
+<p>The first two lines load the tools. <code>StatevectorSampler()</code> simulates the circuit on a classical computer. <code>run</code> submits a list containing our one circuit. One fresh preparation, execution and measurement is a <strong>shot</strong>. We request 100.</p>
+<code>result()[0]</code> selects the first circuit’s result. <code>data.meas</code> holds the readings saved by <code>measure_all()</code>. <code>get_counts()</code> groups identical readings. The final line asks how many times we saw the string “0”, returning zero if it never appeared.
+<details><summary>Run the circuit on your computer</summary><p>Use Python 3.12 in a virtual environment. To install Qiskit, run <code>python -m pip install "qiskit&gt;=2.2,&lt;3"</code>. Save the snippet as <code>first_circuit.py</code> and run <code>python first_circuit.py</code>. No hardware account is needed. See the <a href="https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.primitives.StatevectorSampler">IBM sampler guide</a> for the result format.</p></details>
+<form data-reason="1" data-kind="number" hidden>
+<label>What does the program print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What would change if you removed the second <code>h(0)</code>?</legend>
+<label><input type="radio" name="reason" value="0"><span>The first H would also disappear.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Either digit could appear in each run.</span></label>
+<label><input type="radio" name="reason" value="2"><span>The qubit would be measured twice.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<noscript><p>What do the intermediate values represent?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>1.0</samp>. The first pair is about (0.707, −0.707). Taking their difference and dividing by √2 restores 1. Feeding probabilities into the second call would lose the minus sign.</p>
+<noscript><p>What would change if you removed the second <code>h(0)</code>?</p></noscript>
+<details class="walkthrough"><summary>Follow the circuit and check your prediction</summary>
+<p>The program prints <samp>100</samp>. Each fresh run starts in |0⟩. Two H gates restore |0⟩ before the only measurement. Delete the second H and you expect about 50 zeros. The count can vary between batches. This ideal sampler supports final measurements only. Use a simulator that supports intermediate measurements to run the third row of the table.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>
@@ -76,7 +80,7 @@ print(round(b ** 2, 2))</code></pre>
 <details><summary>Check your answer</summary><p>One H creates two amplitudes with opposite signs, each giving probability ½. Two H gates combine the amplitudes so the 0 contribution cancels and 1 is certain.</p></details>
 </div>
 
-<details><summary>Why can’t we determine the sign by measuring the path immediately after the sign flip?</summary><p>The sign leaves the path probabilities unchanged. The final H turns the relative sign into an observable difference. Measuring the path earlier removes the interference needed for that test.</p></details>
+
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="bits.html">← Lesson 12</a>
 <a rel="next" href="computation.html">Lesson 14 →</a>

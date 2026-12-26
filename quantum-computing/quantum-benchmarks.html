@@ -6,8 +6,6 @@
 <title>How can a six-microsecond experiment take half an hour? · Quantum Computing &amp; Quantum AI</title>
 <link rel="stylesheet" href="../assets/reading-course.css">
 <link rel="stylesheet" href="sketches.css">
-<link rel="stylesheet" href="../assets/trace.css">
-<script defer src="../assets/trace.js"></script>
 </head>
 <body>
 <script src="../assets/courses.js" data-course="quantum-computing"></script>
@@ -16,57 +14,37 @@
 <article>
 <p class="meta">Unit 10 · Finance on quantum hardware / Lesson 70 of 85</p>
 <h1>How can a six-microsecond experiment take half an hour?</h1>
-<p class="intro">The pulse lasted six microseconds. The desk waited four seconds for a result. Which time belongs in the business case?</p>
+<p class="intro">Suppose a processor applies a six-microsecond pulse sequence on each shot. A bank requests 500 shots to find a usable allocation. Why might the job still take more than half an hour?</p>
 <div class="reading">
-<p>Time one complete request from submission to usable output. Then time only the pulse inside it. The second interval fits inside the first. Now compare both clocks over 500 attempts.</p>
-<p>Draw a line for each attempt. Mark just the interval when the drive is running. Now extend the line to include the time between completed readouts. Suppose each pulse lasts six microseconds and one result arrives every four seconds.</p>
+<p>A new shot requires fresh preparation and a readout. The apparatus may also have to retry. The duration of the pulse sequence tells us only how long the controls act on the prepared atoms.</p>
+<p>For illustration, assume the system completes one sample every four seconds on average. Compare the total time under control with the elapsed time needed to produce 500 samples.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Clock</th><th scope="col">One event</th><th scope="col">500 events</th></tr></thead>
 <tbody><tr><th scope="row">Drive only</th><td>6 microseconds</td><td>3,000 microseconds = 3 ms</td></tr>
 <tr><th scope="row">Results arriving</th><td>4 seconds each</td><td>2,000 seconds = 33 min 20 s</td></tr>
 </tbody></table>
-<figcaption>The second estimate assumes a steady rate and excludes the initial queue. Neither clock tells us how many results the desk could actually use. Mark the time of the first submission and the arrival of a usable answer. Fit every smaller stopwatch reading inside that interval.</figcaption>
+<figcaption>The 3 milliseconds are already included in the 2,000 seconds. Adding the two would count the pulse time twice. Neither figure includes the initial queue or the bank’s final checks.</figcaption>
 </figure>
 <h2>Which clock did we use?</h2>
-<ul><li>The published Orion generation table caps a pulse sequence at 6,000 nanoseconds, or 6 microseconds.</li><li>Preparing atoms, reading them and retrying take time. Orion Beta’s listed minimum effective rate is 0.25 Hz, one success every four seconds. Ask separately for Gamma’s measured rate.</li><li>The cap is 500 shots per job. For 1,200 you need at least three jobs. Add encoding, queues and checks.</li></ul>
-<h2>Reconcile two kinds of success</h2>
-<p>A hertz is one event per second. Here a successful execution means the machine returned a sample. A usable allocation also has to meet the original desk rules and quality target. If four of 500 executed samples qualify, a sustained 0.25 executions per second would deliver an estimated 0.25 × 4/500 = 0.002 qualifying samples per second. Under a stable independent model that is one every 500 seconds on average. Batch delivery and queueing can make the first result arrive later.</p>
-<p>For 1,200 executions the minimum job split is 500 + 500 + 200. Time the first submission through the last checked output. Keep costs for fitting positions, retries and classical repair separate. Neither Beta’s published rate nor the pulse cap supplies an observed turnaround time for the Saudi Gamma device.</p>
+<ul><li>The published Orion generation table caps a pulse sequence at 6,000 nanoseconds, or 6 microseconds.</li><li>Preparing atoms, reading them and retrying take time. Orion Beta’s listed minimum effective rate is 0.25 Hz, one completed sample every four seconds on average. Ask separately for Gamma’s measured rate.</li><li>The generic cap is 500 shots per job. For 1,200 shots the smallest number of jobs is three, for example 500 + 500 + 200.</li></ul>
+<h2>How many results can the bank use?</h2>
+<p>A hertz (Hz) means one event per second. At 0.25 Hz, four seconds per returned sample is an average. A sample can still break the reserve rule or cost too much. Suppose only four of 500 samples meet both requirements. Multiplying 0.25 samples per second by 4/500 gives an estimated 0.002 qualifying samples per second.</p>
+<p>The reciprocal, 1/0.002 = 500 seconds, is an average interval under stable independent sampling. Four hits give limited evidence about the true rate. If results arrive in a batch, the bank may wait for the entire batch before it can use any hit.</p>
+<p>To measure turnaround, start when the bank begins translating its request and stop when it has checked an answer. Record time spent placing atoms, queueing, retrying and repairing invalid answers on a classical computer. The Beta rate is only an illustration for the Saudi Gamma processor.</p>
 <h2>What counts as success?</h2>
-<p><strong>Fidelity</strong> measures closeness to an intended state or operation. Also measure time to a usable allocation over repeated batches.</p>
-<p>A TQCI presentation found a classical solver about 1,000 times faster on a particular 289-node graph benchmark. The speaker’s proposed 1,000 atoms at 1 kHz means 1,000 repetitions per second. That milestone alone establishes no banking advantage.</p>
+<p>A device may reproduce an intended quantum state very closely. That closeness is its <strong>fidelity</strong>. Even a perfect implementation can faithfully sample a distribution in which few allocations qualify. Measure time to a usable answer over repeated jobs.</p>
+<p>A TQCI presentation found a classical solver about 1,000 times faster on a particular 289-node independent-set benchmark. The speaker’s proposed 1,000 atoms at 1 kHz means 1,000 repetitions per second. That milestone alone establishes no banking advantage.</p>
 <h2>What shrank by 96%?</h2>
-<p>One Crédit Agricole comparison used 50 initial predictors instead of 1,200, a 95.8% reduction. At about 83% of actual downgrades caught (recall), 27.9% versus 28% of alerts were correct (precision).</p>
-<p>Each small predictor is a <strong>weak learner</strong>. QBoost-style selection uses bits to balance errors against model size. The study tested subsampling on up to 60 qubits and separately studied boosting with a classical tensor-network optimiser. Model size alone says nothing about runtime.</p>
+<p>In a Crédit Agricole study the task was to predict credit downgrades, cases where a borrower’s rating worsens. A random forest combines predictions from many decision trees. One comparison used 50 initial predictors against a forest of 1,200 trees. Reducing the count by 1,150/1,200 ≈ 95.8% describes model size.</p>
+<p>How well did the models work? Both detected about 83% of actual downgrades, their <strong>recall</strong>. Among all the alerts they raised, 27.9% and 28% respectively were correct, their <strong>precision</strong>. The denominators differ because some alerts are false and some downgrades go undetected.</p>
+<p>A small predictor that gives a limited signal on its own is called a <strong>weak learner</strong>. QBoost uses bits to choose which learners to combine while penalising model size. The study used a neutral-atom processor to solve binary selection problems with up to 60 variables. It tested a separate boosting procedure with a classical tensor-network optimiser. The two experiments used different methods.</p>
 <h2>How can learner selection become a binary problem?</h2>
 <p>Consider an invented training example with target 1. Two small models contribute 0.6 and 0.3 if selected. Let x and y select them and charge 0.1 per selected model. The score to minimise is (1 − 0.6x − 0.3y)² + 0.1(x + y). Selecting only the first gives 0.16 + 0.1 = 0.26. Selecting both gives 0.01 + 0.2 = 0.21. Raise the charge to 0.2 and the first alone wins at 0.36 against 0.41.</p>
-<p>Expanding the square creates the pair term 0.36xy. Sum losses over the training set, keeping a clearly defined scale for the size penalty. This illustrates how a learning problem can lead to a quadratic binary score. It is a simplified calculation, separate from the published experiment.</p>
+<p>The two cross-products in the square contribute 2 × 0.6 × 0.3xy = 0.36xy. Sum losses over the training set, keeping a clearly defined scale for the size penalty. This illustrates how a learning problem can lead to a quadratic binary score. It is a simplified calculation, separate from the published experiment.</p>
 <h2>Translate the percentages into work</h2>
 <p>For an illustrative 1,000 actual downgrades, 83% recall would find 830. At 27.9% precision that implies about 830/0.279 ≈ 2,975 alerts. At 28% it implies about 2,964. These are reconstructed workloads at equal recall, separate from the paper’s sample counts. Compare false alarms, uncertainty and out-of-period performance before assigning value to the difference.</p>
-<p>A random forest combines predictions from many decision trees. Reducing the initial ensemble from 1,200 to 50 removes 1,150/1,200 ≈ 95.8% of the members. Their individual training and evaluation costs may differ. To isolate any quantum contribution, keep the same learners, time split, preprocessing and tuning budget, then change only the selection method. Record which steps actually ran on hardware.</p>
+<p>Even two trees can have different evaluation costs. To isolate the contribution of the quantum step, keep the learners, training and evaluation dates, preprocessing and tuning budget fixed. Change only the selection method and record where each step ran.</p>
 </div>
-<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Time the usable results</h2>
-<p>A device delivers one result every four seconds in this example. Only four of 500 samples qualify. Track the units of each intermediate result.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">rate = 0.25
-fraction = 4 / 500
-usable_per_second = rate * fraction
-print(1 / usable_per_second)</code></pre>
-<form data-reason="1" data-kind="number" hidden>
-<label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does taking the reciprocal produce?</legend>
-<label><input type="radio" name="reason" value="0"><span>A guaranteed deadline</span></label>
-<label><input type="radio" name="reason" value="1"><span>Mean seconds per qualifying result at a steady rate</span></label>
-<label><input type="radio" name="reason" value="2"><span>The duration of the control pulse</span></label>
-</fieldset>
-<button type="submit">Check both answers</button>
-<span class="feedback" role="status"></span>
-</form>
-<noscript><p>What does taking the reciprocal produce?</p></noscript>
-<details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>500.0</samp>. The estimated usable rate is 0.002 per second. The reciprocal is 500 seconds on average. A small count of successes leaves uncertainty, and the initial queue would add time.</p>
-</details>
-</section>
 <h2>Try it yourself</h2>
 <p>One proposal has fewer predictors. Does that establish that a QPU was necessary?</p>
 <details><summary>Check your answer</summary><p>No. Run the same selection problem with a strong classical optimiser and compare errors, time and cost. Check which part of each published experiment actually ran on hardware.</p></details>

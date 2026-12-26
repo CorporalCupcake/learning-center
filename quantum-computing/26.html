@@ -16,22 +16,21 @@
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 45 of 85</p>
 <h1>Which angle gives the lowest energy?</h1>
-<p class="intro">Your first setting gives scores of −1 and 0. The next gives about −0.7 and −0.7. Which would you keep if you wanted the smallest total?</p>
+<p class="intro">Suppose the energy we want to minimize is the sum of two averages, one measured in Z and one in X. The state that makes the Z average as low as possible gives an X average of zero. Can a different state lower the total?</p>
 <div class="reading">
-<p>The second total is about −1.4. That beats −1 even though the first score got worse. This is the trade we make when a single setting controls two parts of an energy estimate.</p>
-<p>Start each qubit at 0 and use the same turn about Y on two fresh batches. For the Z score read directly. For the X score add a Hadamard before reading. In both batches score 0 as +1 and 1 as −1.</p>
+<p>Prepare |0⟩ and rotate about Y through an angle θ. Use the same angle on two fresh batches. For Z, read directly. For X, apply a Hadamard before reading. In both batches score 0 as +1 and 1 as −1. The table gives the ideal means.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Dial angle</th><th scope="col">Z plus X</th><th scope="col">Total</th></tr></thead>
 <tbody><tr><th scope="row">π</th><td>−1 + 0</td><td>−1</td></tr>
 <tr><th scope="row">5π/4</th><td>−0.707 − 0.707</td><td>About −1.414</td></tr>
 <tr><th scope="row">3π/2</th><td>0 − 1</td><td>−1</td></tr>
 </tbody></table>
-<figcaption>The middle setting lies halfway between the two individual minima. Giving up about 0.293 on Z buys about 0.707 on X. That trade is why we try it. On a clock face mark the two minima at 6 and 9. The compromise sits at 7:30, halfway around the shorter arc.</figcaption>
+<figcaption>Moving from π to 5π/4 raises the Z average by about 0.293 but lowers the X average by about 0.707. The total falls by about 0.414.</figcaption>
 </figure>
 <h2>Try 5π/4</h2>
-<p>At this angle the dot on the globe is as far towards negative X as towards negative Z. Its two equal coordinates have squares that sum to one. Both averages are therefore −1/√2, about −0.707. Together they reach −√2. In general the energy for H = Z + X is cos θ + sin θ = √2 cos(θ − π/4). Its minimum is −√2.</p>
+<p>At this angle the Bloch vector lies halfway between the negative X and negative Z axes. Its two equal coordinates have squares that sum to one. Both averages are therefore −1/√2, about −0.707. Together they reach −√2. In general the energy for H = Z + X is cos θ + sin θ = √2 cos(θ − π/4). Its minimum is −√2.</p>
 <h2>Work out both batches</h2>
-<p>At angle θ the amplitudes are cos(θ/2) and sin(θ/2). The difference of their squares gives Z = cos θ. H turns the entries into a sum and a difference. Subtract the new probabilities and the square terms cancel, leaving twice the product of the old entries. That is X = sin θ.</p>
+<p>At angle θ the amplitudes are cos(θ/2) and sin(θ/2). The difference of their squares gives Z = cos θ. The Hadamard gate turns the entries into a sum and a difference, each divided by √2. Subtract the new probabilities and the square terms cancel, leaving twice the product of the old entries. That is X = sin θ.</p>
 <p>For θ = 5π/4, both coordinates are −1/√2. Each measurement gives its positive outcome with probability (1 − 1/√2)/2 ≈ 0.1464. Two batches of 1,000 might yield 143 and 151 positive scores. Convert them separately to means of −0.714 and −0.698. The sum, −1.412, is close to the ideal value.</p>
 <h2>Why search over angles?</h2>
 <p>Each circuit setting prepares a candidate state. The family of candidates is the <strong>ansatz</strong>. Measure each energy term on fresh copies, add the weighted averages and let a classical program choose the next setting. This method is a <strong>variational quantum eigensolver</strong>.</p>
@@ -39,27 +38,36 @@
 <h2>Check the bound without an optimizer</h2>
 <p>Squaring Z + X as a matrix gives Z² + ZX + XZ + X². The middle products cancel and the squares are I. The energy eigenvalues therefore square to 2. Their sum is zero because the diagonal sum is zero, so they are ±√2. Our family attains the lower one. If the device could only turn about Z from |0⟩, the phase would change but the state would stay at the north pole. Its energy would remain +1 regardless of training.</p>
 <section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Search an energy landscape</h2>
-<p>Try eight evenly spaced dial settings. <code>range(8)</code> gives indices 0 through 7. Each index represents a step of π/4.</p>
-<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import sin, cos, pi
+<h2 id="trace-title">Search over eight trial states</h2>
+<p>Use the <a href="quantum_lab.py" download>simulator</a> to evaluate each angle kπ/4. The matrix <code>ry</code> prepares a trial state. <code>mean_z</code> subtracts the two ideal readout probabilities. Applying H to the trial state before calling it again gives the X mean.</p>
+<pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import cos, sin, pi
+from quantum_lab import zero, gate, H, probabilities
+
+def mean_z(state):
+    p0, p1 = probabilities(state)
+    return p0 - p1
+
 def energy(k):
     theta = k*pi/4
-    return cos(theta) + sin(theta)
+    c, s = cos(theta/2), sin(theta/2)
+    ry = ((c, -s), (s, c))
+    trial = gate(zero(1), 0, ry)
+    return mean_z(trial) + mean_z(gate(trial, 0, H))
 
 print(min(range(8), key=energy))</code></pre>
-<form data-reason="2" data-kind="number" hidden>
+<form data-reason="1" data-kind="number" hidden>
 <label>What does this print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What is guaranteed by this search?</legend>
-<label><input type="radio" name="reason" value="0"><span>The number of shots needed on hardware</span></label>
-<label><input type="radio" name="reason" value="1"><span>An exact minimum for any continuous energy curve</span></label>
-<label><input type="radio" name="reason" value="2"><span>A minimum among the eight tested points</span></label>
+<fieldset><legend>Why evaluate the trial state again with H?</legend>
+<label><input type="radio" name="reason" value="0"><span>To add a second rotation about Y</span></label>
+<label><input type="radio" name="reason" value="1"><span>To obtain the X contribution to the energy</span></label>
+<label><input type="radio" name="reason" value="2"><span>To correct an error in the Z result</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<noscript><p>What is guaranteed by this search?</p></noscript>
+<noscript><p>Why evaluate the trial state again with H?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>5</samp>. At index 5 the two contributions are both about −0.707. This grid happens to contain the exact minimum. Remove the odd indices and the best tested energy rises to −1.</p>
+<p>Python prints <samp>5</samp>. <code>min</code> returns the index with the lowest energy. At k = 5 each mean is approximately −0.707. The grid includes the exact optimum here. On hardware each evaluation would need two sets of shots and the selected index could vary.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>
