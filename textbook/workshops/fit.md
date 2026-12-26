@@ -3,6 +3,8 @@ Implement training, validation and a final test in Python
 
 Two training homes measure one and two thousand square feet. They sell for 300 and 400 in thousands of dollars. Suppose every estimate starts at 200 before paying for space. Which rate per thousand square feet would you learn?
 
+At a rate of 80 the two estimates are 280 and 360, so the average absolute miss is (20 + 40) ÷ 2 = 30. Try 100 and 120 by hand. Which should win? Why should only the first two homes decide the rate?
+
 ## Make the computer try three rates
 
 ```python
@@ -21,7 +23,7 @@ assert miss(chosen, validation) == 15
 assert miss(chosen, test) == 10
 ```
 
-Each pass produces one absolute miss per row. The `key` tells `min` to compare training errors while returning the winning rate. The intercept of 200 was a design choice. We learned only the rate.
+Run this in Python 3 with the standard library. The checks pass silently. At 100 the estimates are 300 and 400, both exact. At 120 they are 320 and 440, putting the average miss back at 30. Each pass through the list in `miss` produces one absolute miss per row. The `key` tells `min` to compare training errors while returning the winning rate. The intercept of 200 was a design choice. We learned only the rate.
 
 ## Does it beat a simpler rule?
 

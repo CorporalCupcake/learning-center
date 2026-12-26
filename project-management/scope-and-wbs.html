@@ -44,11 +44,13 @@
 <p class="meta">Unit 2 · Build a realistic plan / Lesson 07 of 36</p>
 <h1>Does the tracker need a refund button?</h1><!-- decision:map --><ol class="unit-map" aria-label="In this unit"><li><b>1</b> Define the output</li><li><b>2</b> Sequence the work</li><li><b>3</b> Check people and cost</li></ol><!-- /decision:map -->
 
-<p class="intro">A customer sees “pending” and wants a button to reverse the payment. She wants to avoid paying twice. Would a clearer explanation and a way to contact the branch solve that problem without giving the tracker power to move money?</p>
+<p class="intro">The customer who worried about paying twice asks for a “Reverse payment” button. What problem does she need you to solve?</p>
 <div class="reading">
+<p>She wants to know whether to try again. Showing what the bank can confirm and how to get help might solve that problem. Giving the tracker power to move money would change the project.</p>
 <h2>Turn an interview into something you can test</h2>
 <p>Ask the customer to walk through the last time she worried about a duplicate. Watch a clerk find the relevant event. Ask a payments specialist what each event proves. A request for a button is a proposed solution. The underlying need is to know whether to wait or seek help.</p>
-<p>Write down what the tracker must do. “Show Delivered only after trusted confirmation for that payment.” Then add a condition about how well it must work. “When the last feed update is more than 15 minutes old, suppress any unconfirmed success message and show confirmation pending.” These <strong>requirements</strong> describe behaviour and a freshness constraint. Fifteen minutes is a choice for this case. Confirm it against the feed’s normal timing and the consequences of stale information.</p>
+<p>Try one payment before you settle the rule. A fresh update says only “Sent”. Would a recent timestamp let us show “Delivered”? No. It tells us how recently the bank heard from the feed. The event itself tells us what happened. A feed is the stream of updates the tracker receives about each payment.</p>
+<p>Write down what the tracker must do. “Show Delivered only after trusted confirmation for that payment.” Then add a condition about how well it must work. “When the last feed update is more than 15 minutes old, flag the delay and show confirmation pending for a payment still awaiting receipt.” These <strong>requirements</strong> describe behaviour and a freshness constraint. Fifteen minutes is a choice for this case. Confirm it against the feed’s normal timing and the consequences of stale information.</p>
 <div class="example"><p>Agreed boundary — Display status for one corporate payment flow at two branches. Include help, accessible wording and support instructions. Exclude initiating, cancelling and reversing payments, new flows and other branches.</p></div>
 <p>What the product can do is its <strong>product scope</strong>. All work required to deliver that product, including training, controls, project coordination and exit, is the <strong>project scope</strong>. Leaving training out of the estimate does nothing to make it unnecessary.</p>
 <h2>Break the promise into pieces</h2>
@@ -61,32 +63,27 @@
 <p>This hierarchy is a <strong>work breakdown structure (WBS)</strong>. Its lowest managed pieces are <strong>work packages</strong>. Check that children together cover the whole parent exactly once. For example, 1.1 creates the event rules in software and 2.2 independently records whether they passed. Charge the independent test once. The order of the numbers says nothing about when work starts.</p>
 <h2>Give one package an acceptance test</h2>
 <p>Open a record for 1.1. Name the integration lead, the approved event definitions it needs, the connector and mapping table it produces, the excluded screen work, and the reviewer. These details form its <strong>WBS dictionary</strong> entry. Estimate activities such as agreeing the interface, coding the mapping and replaying events against this entry.</p>
-<p>Give the reviewer fixed examples, called a <strong>fixture</strong>. Include accepted by the sending bank, pending, confirmed by the destination, returned and delayed. The agreed <strong>acceptance criterion</strong> is that every case displays its approved meaning, with delayed confirmation shown as pending. One false success fails the package check.</p>
-<p>Write a line that lets someone find proof later. “R1, trusted confirmation only → package 1.1 → cases T1 to T5 → signed results for the tested version → business owner.” This is <strong>traceability</strong>. A new rule now tells you where to look for affected work. Preserve the approved scope statement, breakdown and dictionary together as the <strong>scope baseline</strong>, the reference for judging a proposed change.</p>
+<p>Give the reviewer fixed examples, called a <strong>fixture</strong>. Include accepted by the sending bank, pending, confirmed by the destination, returned and delayed. The agreed <strong>acceptance criterion</strong> is that the connector returns the approved meaning for every event, including pending when confirmation is delayed. Check the visible wording separately on the screen in 1.2. One false success fails the package check.</p>
+<p>Write a line that lets someone find proof later. “R1, trusted confirmation only → packages 1.1 and 1.2 → cases T1 to T5 → signed results for the tested version → business owner.” This is <strong>traceability</strong>. A new rule now tells you where to look for affected work. Preserve the approved scope statement, breakdown and dictionary together as the <strong>scope baseline</strong>, the reference for judging a proposed change.</p>
 <h2>Try it yourself</h2>
 <p>The screens look complete. No one has written recovery instructions. Is this a new request? Give the missing package a test.</p>
 <details><summary>Check your answer</summary><p>Find 3.1. It already promises recovery instructions, so assign the omitted work and update the forecast. For acceptance have the next shift detect a delayed feed, use the fallback and reach support unaided. If the customer wants actual payment reversal, return to the exclusions and start a separate change assessment.</p></details>
 </div>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>The approved tracker shows payment status. A refund button would initiate a new transaction. Is it already in scope?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">scope = {"status", "history"}
-print("refund" in scope)</code></pre>
-<details class="clues"><summary>Help reading <code>"refund" in scope</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>A set keeps each distinct value once. The difference of two sets keeps what appears only in the first.</p></details>
-<form data-reason="1" data-kind="text" hidden>
-<label>True or False? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>Customer demand automatically changes scope.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Assess the new action through change control.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>The approved pilot includes a read-only screen and recovery instructions for both shifts. The screen works. The late shift has no instructions. Should writing those instructions be classified as an expansion of scope?</p>
+<form data-reason="0" data-kind="text" hidden>
+<label>Yes or no? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>The team omitted part of an agreed deliverable.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Anything discovered after the screen works is new scope.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>False</samp>. A customer may mainly need reassurance. Test clearer status wording while evaluating the separate reversal request.</p>
-<p><strong>Assess the new action through change control.</strong></p></details>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>No</samp>. Compare the missing item with the agreement. Both shifts were included, so estimate the outstanding work and give it an owner. Adding payment reversal would change the boundary.</p>
+<p><strong>The team omitted part of an agreed deliverable.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Sources and further reading</summary>
 <p>Use the GAO guide for the relationship between a work breakdown and an estimate. The status rules are examples agreed for this fictional service.</p>
@@ -101,8 +98,8 @@ print("refund" in scope)</code></pre>
 <div class="application" id="applied-141">
 <details><summary>What does “fast” mean?</summary>
 <!-- example-141 -->
-<p>An agent asks for a fast list. One engineer promises instant loading and another proposes a 9 a.m. report. How can we test completion?</p>
-<p>Separate two promises. For example, every eligible listing in a 1,000-record test file must appear exactly once by 9 a.m. Once published, the list must open within two seconds in at least 95 of 100 test requests under agreed load. A quick page can still display yesterday’s file.</p>
+<p>A clerk asks for a fast list of payments. One engineer promises instant loading and another proposes a 9 a.m. report. How can we test completion?</p>
+<p>Separate the two promises. Every eligible payment in a 1,000-record test file must appear exactly once by 9 a.m. Once published, the list must open within two seconds in at least 95 of 100 test requests under agreed load. A quick page can still display yesterday’s file.</p>
 <p>Scope states what the release includes. Acceptance criteria specify observable results, test conditions and who confirms them. The two seconds and 1,000 records are illustrative choices. Use observed workload and the cost of delay to set them. If the branch doubles in size, repeat the test at the new volume.</p>
 <!-- /example-141 -->
 <div class="part" id="app-141-idea">
@@ -287,8 +284,8 @@ print("refund" in scope)</code></pre>
 <div class="application" id="applied-142">
 <details><summary>Why is “build the feed” hard to estimate?</summary>
 <!-- example-142 -->
-<p>Receiving a file, checking units and recovering a failed import involve different people. How could we divide the work?</p>
-<p>Ask one owner to produce a sample import with the expected row count. Ask another to supply a report identifying the wrong unit on Oak. Ask operations to demonstrate that a stopped import restarts without duplicates. Each owner can now estimate a result someone else can inspect.</p>
+<p>Receiving a file, checking payment statuses and recovering a failed import involve different people. How could we divide the work?</p>
+<p>Ask one owner to produce a sample import with the expected row count. Ask another to flag a payment marked “Delivered” without confirmation. Ask operations to demonstrate that a stopped import restarts without duplicates. Each owner can estimate a result someone else can inspect.</p>
 <p>A work breakdown structure divides the whole deliverable into smaller pieces, including testing and handover. It describes what must exist. Scheduling adds the order. A restart demonstration needs a working importer, but the team can prepare its sample failure file while the importer is still being built.</p>
 <!-- /example-142 -->
 <div class="part" id="app-142-idea">

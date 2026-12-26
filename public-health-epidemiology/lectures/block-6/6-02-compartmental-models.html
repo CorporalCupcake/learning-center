@@ -35,15 +35,12 @@
   <p>A public dashboard divides 1,000 residents into three mutually exclusive groups. Today its counts add to 1,010. Before interpreting the curve, ask whether a person who moved groups was counted in both.</p>
   <p>Keeping a running balance helps distinguish people in a group today from people entering it today. It also shows how much a simplified picture leaves out.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>A compartmental model splits the population into boxes (susceptible, exposed, infectious, recovered) and moves people between them at set rates. Four boxes and three rates reproduce the shape of most epidemics: growth, a peak, a long tail and an overshoot. The model is easy to run and hard to fit. Early data fix the growth rate, not the parameters you care about. This lecture shows what the models can and cannot tell you, and how to estimate the reproduction number from case counts without being fooled by reporting delays.</p>
-  </div>
+  <p>Imagine yesterday’s counts were 900, 70 and 30. Ten people moved from the first group into the second. The new counts should be 890, 80 and 30. Updating only the arrivals gives the impossible total of 1,010.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#boxes">Boxes and flows</a></li>
+      <li><a href="#boxes">Where did the extra ten people come from?</a></li>
       <li><a href="#shape">Peak, overshoot and final size</a></li>
       <li><a href="#stochastic">Deterministic vs stochastic</a></li>
       <li><a href="#fitting">Fitting to data: what the data can identify</a></li>
@@ -56,8 +53,9 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="boxes">
-    <h2>1. Boxes and flows</h2>
-    <p class="point">An SEIR model is four boxes and three arrows; each arrow is a rate, and only one of them, infection, depends on how many people are in another box.</p>
+    <h2>1. Where did the extra ten people come from?</h2>
+    <p class="point">A <strong>compartment</strong> counts people in one state at a given moment. A <strong>flow</strong> counts transitions over an interval. With a fixed population, every move must subtract from one compartment and add to another. A fourth compartment lets us distinguish two stages of infection.</p>
+    <p>In a three-group model, read the 890 as still susceptible, the 80 as infectious and the 30 as removed. In the four-group version, people who have been infected but are not yet infectious occupy a separate group. Keep the total at 1,000 when you redraw the boxes.</p>
 
     <div class="facets">
       <p>In a compartmental model, everyone is in one box. <em>S</em> (<strong>susceptible</strong>) can be infected. <em>E</em> (<strong>exposed</strong>) is infected but not yet infectious, the latent period of Lecture 6.1. <em>I</em> is <strong>infectious</strong>. <em>R</em> is <strong>recovered</strong> (or removed: immune, isolated or dead). SIR drops the E box. Each arrow has a rate: \(\beta\) for transmission, \(\sigma\) for leaving E, \(\gamma\) for leaving I.</p>
@@ -176,7 +174,7 @@ plot(out)</code></pre>
   <!-- ===================================================== -->
   <section class="concept" id="fitting">
     <h2>4. Fitting to data: what the data can identify</h2>
-    <p class="point">The early part of an epidemic curve tells you one number well, the growth rate; R0, the infectious period and the share of infections reported can trade off against each other and fit equally well.</p>
+    <p class="point">Twenty reports could represent 40 events with half reported or 100 with a fifth reported. The count alone cannot tell us both how many events occurred and what share became visible.</p>
 
     <div class="facets">
       <p>Fitting means choosing parameters so the model’s predicted reported cases match the observed counts, usually by maximum likelihood or Bayesian inference with a negative binomial observation model (Lecture 3.3). A parameter is <strong>identifiable</strong> if the data pin it down. If different values fit equally well, it is not.</p>

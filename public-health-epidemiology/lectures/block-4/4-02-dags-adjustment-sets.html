@@ -35,15 +35,12 @@
   <p>Older residents are more likely to receive a home visit and more likely to be admitted. Draw an arrow from age to each. Now draw another from a home visit to a follow-up appointment and from the appointment to admission.</p>
   <p>Comparing people of similar ages addresses a shared cause. Comparing only people with the same follow-up can remove part of the very effect you want to measure.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>Lectures 2.6 and 2.7 introduced confounders, colliders and backdoor paths. This lecture turns that into a procedure: read every path between treatment and outcome, decide which are open, and choose a set of covariates that closes the non-causal ones without blocking the causal ones. It also covers the variables that look like sensible adjustments and are not: mediators, colliders, descendants of treatment, M-structures and instruments. The adjustment set you choose here is the input to every estimator in Lectures 4.3–4.5, and to the protocol for Project 5A.</p>
-  </div>
+  <p>Trace the route from visit back to age and forward to admission. It connects visits with admissions even if visits have no effect. Now trace the route through the appointment. An effect of the visit could actually travel along that route.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#dsep">d-separation in practice</a></li>
+      <li><a href="#dsep">Which paths should stay open?</a></li>
       <li><a href="#backdoor">The backdoor criterion and minimal adjustment sets</a></li>
       <li><a href="#downstream">Bad controls after treatment, and the Table 2 fallacy</a></li>
       <li><a href="#upstream">Bad controls before treatment: M-bias and instruments</a></li>
@@ -57,11 +54,11 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="dsep">
-    <h2>1. d-separation in practice</h2>
-    <p class="point">Association flows along any path between two variables, whatever direction the arrows point, unless something on the path blocks it.</p>
+    <h2>1. Which paths should stay open?</h2>
+    <p class="point">Each arrow represents a possible direct cause. A drawing with directed arrows and no route that follows them back to its starting point is a <strong>directed acyclic graph</strong> (DAG). Conditioning on a variable means comparing within its values.</p>
 
     <div class="facets">
-      <p>A <strong>path</strong> is any sequence of edges joining two variables, ignoring arrow direction. Two variables are <strong>d-separated</strong> by a set \(Z\) when every path between them is blocked. A path is blocked if it passes through a non-collider that is in \(Z\), or through a collider that is not in \(Z\) and has no descendant in \(Z\).</p>
+      <p>A <strong>path</strong> is a route between variables, even if you follow some arrows backwards. Let Z denote the variables you condition on. If Z blocks every path between two variables, the graph says they are <strong>d-separated</strong> given Z. To see why conditioning can open a path as well as close one, recall the review desk in Lecture 2.7.</p>
       <p>In practice you walk each path node by node. At a chain (→ M →) or fork (← C →), the path is open unless you condition on the middle node. At a collider (→ K ←), it is closed unless you condition on K or anything K causes.</p>
       <p>This is the bridge from a drawing to the data: if the DAG is right, d-separated variables are independent given \(Z\). That is what makes “adjusting for \(Z\) removes confounding” a checkable claim about the graph rather than a hope. It also explains why “adjust for more” is not a monotone improvement: adding one variable to \(Z\) can close some paths and open others at the same time.</p>
     </div>
@@ -87,7 +84,7 @@
   <!-- ===================================================== -->
   <section class="concept" id="backdoor">
     <h2>2. The backdoor criterion and minimal adjustment sets</h2>
-    <p class="point">A set of covariates is enough to estimate the total effect if it blocks every backdoor path and contains nothing caused by the treatment.</p>
+    <p class="point">The path through age starts with an arrow pointing into the home visit, so it is a <strong>backdoor path</strong>. In this drawing adjusting for age alone closes it and preserves the path through the appointment. That makes age a sufficient adjustment set for the total effect.</p>
 
     <div class="facets">
       <p>A <strong>backdoor path</strong> starts with an arrow <em>into</em> the treatment. The <strong>backdoor criterion</strong> says a set \(Z\) is sufficient for the total effect of A on Y if (1) no member of \(Z\) is a descendant of A, and (2) \(Z\) blocks every backdoor path. A <strong>minimal sufficient set</strong> is a sufficient set from which no variable can be removed.</p>

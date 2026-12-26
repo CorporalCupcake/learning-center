@@ -1,7 +1,9 @@
 Investigate selective labels in a model’s review queue
 # What did the model miss outside the queue?
 
-A listing classifier sends 100 of 10,000 listings for review. Reviewers confirm 20 issues. The team reports “we caught 20% of all issues”. Which part of the sentence can the model support?
+To measure how many issues the system caught, we also need to know how many it missed. A queue records only one side of that comparison.
+
+Suppose a listing classifier sends 100 of 10,000 listings for review. Reviewers confirm 20 issues. The team reports “we caught 20% of all issues”. Which part of the sentence can the model support?
 
 ## Reconstruct the denominator
 
@@ -11,9 +13,9 @@ Draw a simple random sample of 330 from the unflagged listings. Apply the same v
 
 ## Expand only the sample
 
-Each sampled listing represents 9,900 ÷ 330 = 30 listings. Estimate 2 × 30 = 60 missed issues, then add the 20 already confirmed in the full queue. Estimated recall is 20 ÷ 80 = 25%.
+Every unflagged listing has the same chance of appearing in the sample. Each sampled listing represents 9,900 ÷ 330 = 30 listings. Estimate 2 × 30 = 60 missed issues, then add the 20 already confirmed in the full queue. Estimated recall is 20 ÷ 80 = 25%.
 
-This is a ratio estimate. The 60 is an estimate, not a count of verified cases. A sample containing one issue would suggest 30 missed and recall of 40%. Three issues would suggest 90 missed and recall near 18%. Those alternatives show sensitivity, not a statistical confidence interval.
+This is a ratio estimate. We verified only two issues outside the queue. The 60 comes from extending that result to all unflagged listings. A sample containing one issue would suggest 30 missed and recall of 40%. Three issues would suggest 90 missed and recall near 18%. Those alternatives show how much one extra discovery matters. Computing a confidence interval would require accounting for how the sample was drawn.
 
 ## What if investigators chose the sample?
 

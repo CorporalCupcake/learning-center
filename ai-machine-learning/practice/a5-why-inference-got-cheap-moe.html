@@ -37,29 +37,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 172 of 203</p><h1>Why have one model check another model’s draft?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">Where does the saving come from?</a></li>
+<li><a href="#reason">Why stop at the first rejected piece?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>A small model proposes four text pieces. A larger model checks them together, accepts three and corrects the fourth. Where is the saving?</p>
+<p>Checking a proposed sequence can take fewer rounds than writing it one piece at a time. A small model proposes four pieces. A larger one accepts three and corrects the fourth. Where is the saving?</p>
 <p>The larger model can evaluate the proposed positions in one pass. Generating those same pieces on its own would take a sequence of passes. Three accepted pieces repay some drafting cost. If the first proposal usually fails, most of the draft is wasted. Time the two models together.</p>
-<h2 id="reason">Where does the saving come from?</h2>
-<p>Checking several proposed pieces together lets the larger model do useful work in parallel. If the first suggestion is usually rejected, much of that work is wasted and the extra drafting cost remains.</p>
+<h2 id="reason">Why stop at the first rejected piece?</h2>
+<p>Each later suggestion assumed the earlier pieces would stay in place. Once one changes, the rest may no longer fit. Begin the next draft from the corrected sequence so the later probabilities use the right history.</p>
 <p>Speculative decoding uses a verification rule to preserve the intended output distribution while reducing sequential work. Other savings come from different sources. A mixture of experts activates selected parts of a model for each token. Prefix caching reuses work on an identical opening, such as the same lease sent with several different questions.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>Should you choose the draft model with the highest acceptance alone?</p>
 <details><summary>Check your reasoning</summary><p>Compare total time per accepted output at equal quality. A very expensive draft can erase the benefit of accepting more pieces.</p></details></section>
-<details class="application" id="calculation"><summary>Why Inference Got Cheap: MoE, Speculative Decoding and Caching · Worked details</summary>
+<details class="application" id="calculation"><summary>Why Inference Got Cheap: MoE, Speculative Decoding and Caching · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Four ways to waste less per answer</h3>
+      <h3>Which parts of an assistant’s repeated work can be reused?</h3>
       <div class="notes">
-        <ul>
-          <li>A bank assistant answering 200,000 questions a day, every call carrying the same 6,000-word instruction block.</li>
-          <li><b>Method:</b> each step removes one waste.</li>
-        </ul>
+        <p>Suppose an assistant answers 200,000 questions each day. Every request begins with the same 6,000 words of instructions. Which computations can be shared before the part that differs for each customer?</p>
       </div>
     </section>
 
@@ -227,35 +224,26 @@
     </section>
 <!-- course:end -->
 </details>
-<section class="exercise"><h2>Try it yourself</h2><p>A service spends 900 ms loading data and 100 ms predicting. What happens if prediction becomes twice as fast?</p>
-    <details><summary>Check your answer</summary><p>Total time drops from 1,000 to 950 ms. A 50% improvement in one step saved 5% overall.</p></details></section>
+<section class="exercise"><h2>Try it yourself</h2><p>Loading inputs takes 900 milliseconds and scoring takes 100 in sequence. How much does halving scoring time save the customer?</p>
+    <details><summary>Check your answer</summary><p>The original wait is 1,000 milliseconds. The new wait is 900 + 50 = 950. Halving the scoring time saves 50 milliseconds, or 5% of the whole wait.</p></details></section>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>A reviewer accepts the first three draft words but rejects the fourth. Count the accepted prefix.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">accepted = 0
-for ok in [True,True,True,False,True]:
-    if not ok:
-        break
-    accepted += 1
-print(accepted)</code></pre>
-<details class="clues"><summary>How to read these lines</summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>An if checks a condition. Trace what happens when the condition holds, then try a value that makes it fail.</p><p>break immediately leaves the loop. Later items remain unprocessed.</p><p>With true or false inputs, and needs both, or needs at least one and not reverses the result.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>An operator before the equals sign updates the existing value. For example, x += 1 increases x by one.</p></details>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A verifier accepts the first three proposed words and rejects the fourth. The fifth looks plausible. How many consecutive words from the start can it keep?</p>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>Why does the last True never get counted?</legend>
-<label><input type="radio" name="reason" value="0"><span>The loop totals every True and then subtracts one for each False.</span></label>
-<label><input type="radio" name="reason" value="1"><span>break ends the loop as soon as one proposed token fails.</span></label>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>The fifth word can always be kept because it looks plausible.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Only the uninterrupted run before the rejection is safe to reuse.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>3</samp>. Break stops before the final value. Later words depended on the rejected context.</p>
-<p><strong>break ends the loop as soon as one proposed token fails.</strong></p></details>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>3</samp>. The first three words passed. The fifth was proposed using the rejected fourth word as context. It must be checked again after that word changes.</p>
+<p><strong>Only the uninterrupted run before the rejection is safe to reuse.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>
-<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/p3-quantization-pruning-and-distillation.html"><span class="k">Previous</span><span class="t">Can a smaller model preserve the same decisions?</span></a><a class="pn next" rel="next" href="../reference-27.html"><span class="k">Next</span><span class="t">Will a smaller model make the queue shorter?</span></a></nav>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/p3-quantization-pruning-and-distillation.html"><span class="k">Previous</span><span class="t">Can a smaller model preserve the same decisions?</span></a><a class="pn next" rel="next" href="../reference-27.html"><span class="k">Next</span><span class="t">How much faster can a smaller model make a reply?</span></a></nav>
 </article></main>
 <!-- /course:end -->
 

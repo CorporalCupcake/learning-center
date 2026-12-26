@@ -35,15 +35,12 @@
   <p>A search retrieves 100 possible events. Reviewers confirm 80. The team says it found 80% of all events. But it has looked only inside the retrieved pile.</p>
   <p>If a separate review finds 20 missed events, it caught 80 of 100. If it finds 120 missed events, it caught 80 of 200. The original review fits either story.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>Data are never “good” in general. They are good enough, or not, <strong>for one question</strong>. You check them in three layers: generic quality (are the values sound?), fitness for purpose (does this source hold the exposure, outcome and confounders this question needs, recorded reliably?), and the <strong>phenotypes</strong> that turn raw rows into “has new-onset AF at 14:20 on day 2”. Then you measure how wrong each phenotype is, and carry that error into the analysis. Project 5A stands or falls on one phenotype: AF onset defined from the ECG rather than from a discharge code.</p>
-  </div>
+  <p>Of the 100 records returned, 80 were genuine. That fraction is the <strong>positive predictive value</strong> from Lecture 2.11. To measure sensitivity, the denominator must include every genuine case, including the ones the search missed.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#generic">Generic data quality: conformance, completeness, plausibility</a></li>
+      <li><a href="#generic">Which 80% did the reviewers measure?</a></li>
       <li><a href="#fitness">Fitness for purpose: relevance and reliability</a></li>
       <li><a href="#phenotypes">Computable phenotypes</a></li>
       <li><a href="#validation">Validating against chart review</a></li>
@@ -56,11 +53,12 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="generic">
-    <h2>1. Generic data quality: conformance, completeness, plausibility</h2>
-    <p class="point">Before asking whether a database can answer your question, ask whether its values are what they claim to be: in the right format, present when they should be, and believable.</p>
+    <h2>1. Which 80% did the reviewers measure?</h2>
+    <p class="point">Before testing a search rule, inspect the source fields. A date can have the right format, be present in every row and still refer to billing instead of onset. Check format, missingness and clinical plausibility separately.</p>
 
     <div class="facets">
-      <p>Kahn and colleagues (2016) harmonised dozens of data-quality vocabularies into three categories. <strong>Conformance</strong>: values follow the specification (valid codes, units, date formats, foreign keys that point somewhere). <strong>Completeness</strong>: values are present where expected, regardless of what they are. <strong>Plausibility</strong>: values are believable (a heart rate of 900 is not; discharge before admission is not). Each is checked in two contexts: <em>verification</em>, against rules inside the dataset, and <em>validation</em>, against an outside reference such as national rates.</p>
+      <p>Does a date follow the required format? Is it present for each expected encounter? Could discharge really precede admission? These are checks of <strong>conformance</strong>, <strong>completeness</strong> and <strong>plausibility</strong> respectively (Kahn et al., 2016).</p>
+      <p>Checking that discharge follows admission uses an internal rule, or <em>verification</em>. Comparing both dates with a separate hospital log uses an outside reference, or <em>validation</em>. A plausible date can still be wrong.</p>
       <p>Every later step assumes the raw values mean what they say. A unit change in a lab feed, a hospital that stopped recording weight, or an extract that dropped one ICU for a year will bias results silently. These checks are cheap and catch the embarrassing errors first.</p>
       <p>When you read the results, look at trends, not single numbers. A completeness of 60% for weight is fine if it is stable; a drop from 95% to 40% in one year is a pipeline problem. Plausibility failures cluster too: if 2% of heart rates are implausible in one unit only, suspect a device or mapping issue there.</p>
       <p>But passing more checks means fewer gross errors, not a better answer. The OHDSI Data Quality Dashboard runs over 3,300 Kahn-style checks on an OMOP database (Lecture 5.6), and a database can pass almost all of them and still be useless for your question.</p>
@@ -241,7 +239,7 @@ ORDER BY share_implausible DESC;</code></pre>
   <!-- ===================================================== -->
   <section class="concept" id="validation">
     <h2>4. Validating against chart review</h2>
-    <p class="point">A validation study measures how wrong a phenotype is; to correct a relative risk you usually need both PPV and sensitivity, and you need them separately in the treated and the untreated.</p>
+    <p class="point">Review a sample of the records the search excluded as well as those it returned. If the two groups were sampled at different rates, use their sampling weights to estimate how many true cases lie on either side.</p>
 
     <div class="facets">
       <p>Draw a sample, have trained reviewers judge each patient against an agreed reference definition (blinded to exposure), and compare with the phenotype. Lecture 2.11 gave you the accuracy measures. The design decides what you can estimate: sampling only phenotype-positives gives PPV, and nothing about missed cases.</p>

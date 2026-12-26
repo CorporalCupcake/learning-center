@@ -51,6 +51,7 @@
 <article>
 <p class="meta">Unit 9 · Customer identity and financial crime / Lesson 44 of 62</p>
 <h1>Which payment needs a call first?</h1>
+<p class="intro">When only one payment can be reviewed first, consider how much a review could prevent. You need the chance of a loss, its size and the share a timely intervention could avoid.</p>
 <div class="application" id="applied-71">
 <!-- example-71 -->
 <p>Two purchases each have a 1% estimated chance of fraud. One is $10 and one is $2,000. How much loss is at stake on average?</p>
@@ -60,6 +61,7 @@
 <div class="part" id="app-71-idea">
       <div class="part-head"><h2>A score, then a decision, in a second</h2></div>
       <div class="prose">
+        <p>Switch from the dollar comparison to two purchases in UAE dirhams (AED). This time the bank must choose an action while each purchase is waiting. The payment amount, the estimated risk and the cost of interrupting the customer can all differ.</p>
         <ul>
           <li><b>Payment 1:</b> an AED 18 tap at a coffee shop in Dubai Marina.</li>
           <li><b>Payment 2:</b> an AED 2,400 web order at 3 a.m. from abroad.</li>
@@ -144,13 +146,14 @@
         </svg>
       </figure>
       <div class="prose">
-        <p class="lead">Set the cut-offs from money, not habit.</p>
-        <p><b>The rule:</b> act when the chance of fraud exceeds <b>the cost of acting on an honest customer ÷ the loss from a missed fraud</b>.</p>
+        <p class="lead">Suppose a missed fraud costs AED 1,500 on average. At a fraud probability of 2%, approving without a check risks an average of AED 30 per payment. Would paying AED 4 for a check be worthwhile? It depends on how much of that 30 the check prevents.</p>
+        <p>For a rough comparison, treat each action as having a fixed cost per attempt and first assume it prevents the full loss. Divide its cost by 1,500 to find where that action breaks even against approval. Use the resulting numbers as illustrative policy cut-offs.</p>
         <ul>
-          <li><b>Decline:</b> a missed fraud costs AED 1,500 and a wrong decline costs AED 120, so decline above 120 ÷ 1,500 = 8%.</li>
-          <li><b>Step up:</b> asking for proof, such as approving in the bank's app, costs an honest customer a tap, about AED 4, so challenge above about 4 ÷ 1,500 = 0.3%. A fraudster without the phone usually fails it, so this zone is wide.</li>
+          <li><b>Decline:</b> at an assumed cost of AED 120, the break-even probability is 120 ÷ 1,500 = 8%.</li>
+          <li><b>Step up:</b> an in-app check costing AED 4 breaks even at 4 ÷ 1,500, about 0.3%.</li>
         </ul>
         <ul>
+          <li>These comparisons alone cannot tell you when to switch from a check to a decline. If a cheaper check always worked, it would beat a decline at every risk level. Estimate the loss left after a check and how often genuine customers abandon payment. If only a mistaken decline costs 120, its expected cost is 120 times the probability of a genuine payment.</li>
           <li><b>The tap</b> at 0.2% is below 0.3%: approved.</li>
           <li><b>The web order</b> at 40% is above 8%: declined.</li>
           <li><b>A payment at 2%</b> would get a step-up.</li>
@@ -191,7 +194,7 @@
       <ol class="chain">
         <li>A model scores each payment in a fraction of a second, and a policy picks the action.</li>
         <li>Features compare the payment with the cardholder's own habits, computed as of just before.</li>
-        <li>Two cut-offs come from costs: decline above 8%, step up above 0.3%.</li>
+        <li>The example policy uses 0.3% and 8%. Validate both against costs and the effectiveness of each action.</li>
         <li>Judge it by basis points and detection at a fixed false-alarm ratio, never accuracy.</li>
         <li>Online fraud and account takeover need challenges matched to risk.</li>
       </ol>
@@ -273,6 +276,7 @@
         <p><b>A score is not a decision.</b></p>
         <ul>
           <li><b>Policy layer:</b> a separate layer turns the score into an action using costs and review capacity.</li>
+          <li>This separate system design uses a score from 0 to 1. Its cut-offs describe a different policy from the earlier 0.3% and 8% probability example.</li>
           <li><b>Say:</b> below 0.30 approve, 0.30 to 0.85 step up, above 0.85 decline.</li>
           <li><b>Our tap</b> scored <b>0.62</b>, so <b>step up</b>.</li>
           <li><b>Why separate?</b> Cut-offs must move in minutes during an attack; retraining takes weeks.</li>
@@ -415,24 +419,19 @@
     </section>
 </details></div>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>Two payments have the same estimated 1% loss chance. Estimate the difference in expected loss assuming full loss on each event.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">amounts = [10, 2000]
-print(round(0.01*(max(amounts)-min(amounts)), 2))</code></pre>
-<details class="clues"><summary>Help reading <code>round(0.01*(max(amounts)-min(amounts)), 2)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>max selects the largest and min the smallest. A key function supplies the value used for comparing entries.</p><p>round rounds the result. Its optional second argument specifies the number of decimal places.</p></details>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A USD 10 payment and a USD 2,000 payment each have a 1% fraud probability. Fraud loses the full payment. A timely call prevents half the expected loss on either payment. How many more dollars of expected loss can a call prevent on the larger payment?</p>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Amount changes the consequence.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Equal probabilities imply equal losses.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>19.9</samp>. Expected amounts are 0.10 and 20. A decision also needs the cost and likely benefit of intervention.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>9.95</samp>. One percent of 10 dollars is 10 cents, of which a call saves 5 cents. One percent of 2,000 dollars is 20 dollars, of which a call saves 10 dollars. The difference is 9 dollars and 95 cents.</p>
 <p><strong>Amount changes the consequence.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Further examples from banking models</summary>

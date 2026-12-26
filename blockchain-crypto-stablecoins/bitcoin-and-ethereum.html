@@ -15,23 +15,24 @@
 <article>
 <p class="meta">Unit 2 · From a pending payment to a shared history / Lesson 08 of 41</p>
 <h1>Where does the change go when you spend bitcoin?</h1>
-<p class="intro">Your wallet shows 0.0200 BTC. You want to send 0.0120 BTC to the courier. Open the wallet’s record and imagine finding a single earlier payment to you for the entire 0.0200.</p>
+<p class="intro">On Blue we subtracted six from ten and left four in the same account. Bitcoin records each amount you receive separately. To spend part of one amount, you use it up and direct the remainder back to yourself.</p>
 <div class="reading">
-<h2>Spend the receipt once</h2>
-<p>The earlier payment has an identifier, usually called its <strong>transaction ID</strong>. It may have paid several people, so name the exact line you received, for example transaction R, output number 1. That line says how much it is worth and what must be shown to spend it. Your new payment points to R:1 and supplies the required authorisation.</p>
+<h2>What makes up the wallet balance?</h2>
+<p>You’re the importer. Suppose your wallet’s 0.0200 BTC comes from a single earlier payment. The transaction has an identifier, or <strong>transaction ID</strong>, which we’ll shorten to R. It may have paid several people. Its numbered lines, called <strong>outputs</strong>, specify amounts and spending conditions. Numbering starts at zero, so R:1 means its second output.</p>
+<p>Your line is still available. It’s an <strong>unspent transaction output</strong>, or <strong>UTXO</strong>. To pay the courier 0.0120 BTC, your new transaction identifies R:1 as an <strong>input</strong> and supplies the required authorisation. Read the last column in <strong>satoshis</strong>, the smallest units recorded here. One BTC contains 100 million of them.</p>
 <table><thead><tr><th scope="col">What happens</th><th scope="col">BTC</th><th scope="col">Smallest units</th></tr></thead><tbody>
 <tr><td>Use all of R:1</td><td>0.0200</td><td>2,000,000</td></tr>
 <tr><td>New receipt for courier</td><td>0.0120</td><td>1,200,000</td></tr>
 <tr><td>New receipt for you</td><td>0.0078</td><td>780,000</td></tr>
 <tr><td>Difference available as a fee</td><td>0.0002</td><td>20,000</td></tr>
 </tbody></table>
-<p>One BTC contains 100 million <strong>satoshis</strong>. The earlier line was an <strong>unspent transaction output</strong>, or <strong>UTXO</strong>. A transaction’s <strong>input</strong> identifies which output it consumes. After acceptance R:1 is spent in full. Your 780,000 satoshis return as a new <strong>change output</strong>, often to a fresh wallet address. You can spend that receipt later.</p>
+<p>Where did the 2,000,000 satoshis go? Subtract 1,200,000 for the courier and the chosen fee of 20,000. The remaining 780,000 go to a new output you control, often at a fresh address in your wallet. This new line is your <strong>change output</strong>. Once the payment is accepted you can spend that output later. R:1 is spent in full.</p>
 <h2>Who checks the arithmetic?</h2>
 <p>A full node locates each referenced output, checks that it remains unspent, checks its spending conditions and totals the amounts. Bitcoin’s small rule language, <strong>Script</strong>, lets outputs require evidence such as a signature or a threshold of approvals. A valid ordinary payment cannot create more output value than its inputs supply.</p>
 <p>The difference between input and output totals is the <strong>transaction fee</strong>. Omitting the change output in this example leaves 800,000 satoshis as a fee if the transaction is accepted. Nothing automatically returns the excess. This is why a signing review must account for every output including change.</p>
 <h2>Why can two equal payments cost different amounts?</h2>
 <p>A wallet with two receipts of 800,000 and 1,200,000 can combine them to fund the same payment. Additional inputs usually occupy more block space. Suppose a wallet estimates 200 units of fee-weighted size, called virtual bytes. At 10 satoshis per virtual byte the fee is 2,000 satoshis. Change would be 798,000. The original 20,000 was a chosen example. The network has no single fixed price for this payment.</p>
-<div class="example"><h3>Reconstruct the courier’s receipt</h3><p>Call the new transaction T. Suppose T:0 assigns 1,200,000 satoshis to the courier and T:1 assigns change to the importer. A second wallet might list them in reverse order. Verify the spending condition and amount of the actual output. If the courier later spends T:0, the importer’s T:1 remains available. Ownership of one output gives no control over its neighbour.</p></div>
+<div class="example"><h3>Reconstruct the courier’s receipt</h3><p>Return to the original fee of 20,000 and call the payment T. Suppose T:0 assigns 1,200,000 satoshis to the courier and T:1 assigns 780,000 to the importer. A wallet might display the change first. Read the actual output index, amount and spending condition. When the courier spends T:0, the importer can still spend T:1 independently.</p></div>
 <p>Ethereum takes a different approach. It can update an account balance directly. We will run the courier payment through that design after following what happens to the Bitcoin receipt.</p>
 </div>
 <h2>Lab · Balance the inputs and change</h2>
@@ -41,25 +42,19 @@
 <p>You control two receipts of 900,000 and 400,000 satoshis. Pay 1,200,000 with a 5,000 fee. What remains spendable?</p>
 <details><summary>Check your answer</summary><p>Use both receipts. New change is 1,300,000 − 1,200,000 − 5,000 = 95,000 satoshis. Neither original receipt remains available. A second request pointing to either original would conflict.</p></details>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>A wallet spends two receipts worth 12 and 8 thousandths of a bitcoin. Pay 13 and allow one for fees. How many thousandths come back?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">inputs = [12, 8]
-payment, fee = 13, 1
-print(sum(inputs) - payment - fee)</code></pre>
-<details class="clues"><summary>Help reading <code>sum(inputs) - payment - fee</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Match names and values by position on either side of the equals sign.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A wallet spends two Bitcoin outputs worth 12 and 8 thousandths of a bitcoin. It pays the courier 13 thousandths and a fee of 1 thousandth. How many thousandths should the wallet return as change?</p>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>The original receipts shrink in place.</span></label>
 <label><input type="radio" name="reason" value="1"><span>The sender needs a separate change output.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>6</samp>. Twenty goes in. Thirteen to the courier and one in fees leave six in a new output.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>6</samp>. Both outputs are used in full. They supply 12 + 8 = 20 thousandths. Subtract 13 and 1 to leave 6 thousandths for the new output.</p>
 <p><strong>The sender needs a separate change output.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Sources and further reading</summary>

@@ -1,11 +1,13 @@
 Training examples, labels, predictions and generalisation
 # What exactly did the computer learn?
 
-Oak is $60,000 away from nearby sales. Pine is $20,000 away. Yesterday you chose the bigger gap yourself. Suppose you want the computer to decide which listings deserve a call, even on days with more calls available.
+So far someone handed us a finished check and we counted its mistakes. How could past mistakes help us choose the check itself?
+
+Return to the two listings as they appeared at nine, before either sale. Oak’s asking price is $60,000 away from the middle nearby sale. Pine’s is $20,000 away. You chose the bigger gap yourself. Suppose you want the computer to decide which listings deserve a call, even on days with more calls available.
 
 ## Let the old calls vote
 
-Here are four past listings. An agent checked every one.
+Here are four other listings from the past. An agent checked every one. Count one mistake for a needless call and one for a missed error. We’re giving those two consequences equal weight for now.
 
 | Gap in thousands | Was the listing wrong? |
 |---:|:---|

@@ -15,13 +15,14 @@
 <article>
 <p class="meta">Unit 8 · Bank decisions and controls / Lesson 37 of 62</p>
 <h1>How accurate must a new price be to matter?</h1>
-<p class="intro">Treasury must quote on 100,000 calls. Its maximum acceptable calculation error is SAR 5,000 on the position. Divide by the quantity. A price error of more than 0.05 per unit is already too large.</p>
+<p class="intro">A price can look close to the right answer for one call and still cost the desk too much across a large position. Start with the error the bank can tolerate on the whole trade.</p>
 <div class="reading">
+<p>Suppose Treasury will use one quoted price for 100,000 identical calls. A one-riyal error repeats 100,000 times. If the maximum total error is SAR 5,000, divide 5,000 by 100,000 to get SAR 0.05 per call. No averaging across calls will cancel a single shared pricing error.</p>
 <h2>Begin with an answer you can check</h2>
 <p>Use the <a href="option-pricing.html">two-outcome call</a>. It pays 8 or zero with equal pricing weights and no discount. Its exact price is 4. A model reporting 4.08 is off by 8,000 on the position. Reporting 4.03 once is encouraging. It says little about the next run.</p>
 <p>In a harder case, generate many possible price paths under the chosen pricing model. Apply exercise dates and payoffs to each, discount and average. Compare with an analytic formula or tree wherever possible. For risk forecasting, replace pricing weights with the risk team’s scenario probabilities and define the event to count.</p>
 <h2>What would the quantum routine estimate?</h2>
-<p>Scale our two payoffs by 8, giving 1 or zero. The average scaled payoff is 0.5. A quantum circuit could represent the weighted outcomes and set a marker whose probability of being observed is that average. Estimating that probability using repeated, coordinated circuit operations is <strong>quantum amplitude estimation</strong>. Multiply by 8 to recover the price. To meet the 0.05 error target this step alone would need probability error at most 0.00625.</p>
+<p>The quantity we can read from the circuit is a probability between zero and one. The payoff of 8 is outside that range. Divide both payoffs by the largest possible payment, 8, giving 1 or zero. The average scaled payoff is 0.5. A quantum circuit could represent the weighted outcomes and set a marker whose probability of being observed is that average. Estimating that probability using repeated, coordinated circuit operations is <strong>quantum amplitude estimation</strong>. Multiply by 8 to recover the price. To meet the 0.05 error target this step alone would need probability error at most 0.00625. An error of 0.01 would become SAR 0.08 after scaling back, already SAR 8,000 across the position.</p>
 <p>A more complex payoff needs a justified bound for scaling. If a cap truncates large losses, measure the omitted tail before claiming better accuracy. Include errors from representing prices on a finite grid, approximating the payoff and imperfect execution.</p>
 <h2>Where could a speed claim go wrong?</h2>
 <p>For independent classical samples, halving standard error typically takes four times the paths. Ideal amplitude estimation can achieve the same improvement with roughly twice the calls to its underlying circuit under appropriate assumptions. A circuit call must prepare the distribution and evaluate the payoff, sometimes in reverse too. These units have different costs.</p>
@@ -31,25 +32,20 @@
 <p>The estimate is 4.03 with a reported uncertainty interval of 3.96 to 4.10. Does the entire interval meet the tolerance around 4?</p>
 <details><summary>Check your answer</summary><p>No. The acceptable range is 3.95 to 4.05. The upper end misses by 0.05 beyond the limit. Check how often the claimed intervals cover the known value on repeated tests.</p></details>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>A desk allows total pricing error of 5,000 on 100,000 units. Find the per-unit budget.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">limit, units = 5000, 100000
-print(limit/units)</code></pre>
-<details class="clues"><summary>Help reading <code>limit/units</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>The slash divides the first value by the second. The denominator tells you what one unit of the result refers to.</p><p>Match names and values by position on either side of the equals sign.</p></details>
-<form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>A small systematic error can accumulate across units.</span></label>
-<label><input type="radio" name="reason" value="1"><span>The whole budget applies to every unit.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>The exact call price is SAR 4. A routine estimates a probability of 0.504 and multiplies it by 8 to price each call. The same price applies to 100,000 calls. How many riyals is the whole position overpriced by?</p>
+<form data-reason="1" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>The probability error alone is the error in riyals per call.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Scaling the probability back to a price also scales its error.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>0.05</samp>. Five hundredths times 100,000 exhausts the allowance. Reserve part for input rounding if needed.</p>
-<p><strong>A small systematic error can accumulate across units.</strong></p></details>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>3200</samp>. Multiplying 0.504 by 8 gives 4.032. Keep the extra decimal place. An error of 0.032 per call becomes 3,200 across the position.</p>
+<p><strong>Scaling the probability back to a price also scales its error.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://arxiv.org/abs/1905.02666">Stamatopoulos and colleagues · Option Pricing using Quantum Computers</a></li>

@@ -45,24 +45,24 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-11">Unit 11 · AI safety, fairness and model validation</a><p>Lesson 185 of 203</p><h1>Did removing Oak from the file remove its influence?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">Why keep a model trained from scratch for comparison?</a></li>
+<li><a href="#reason">Why repeat training without any deletion too?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>Yesterday’s model was already trained when Oak’s record was deleted. Would deleting the row change those saved weights?</p>
+<p>Deleting a row changes the file immediately. Does it change a model that finished learning from that file yesterday?</p>
 <p>Deleting the original row changes the next training file. Yesterday’s saved weights still produce the same quote. Track the runs, derived tables and cached outputs that used Oak. Train a comparison model without Oak and repeat across random starts so ordinary training variation isn’t mistaken for a removal effect.</p>
-<h2 id="reason">Why keep a model trained from scratch for comparison?</h2>
-<p>Two fresh runs without Oak can already disagree a little. That gives you a reference for ordinary variation. Compare the updated model on Oak, nearby homes and unrelated sales to see whether its differences are unusual.</p>
+<h2 id="reason">Why repeat training without any deletion too?</h2>
+<p>Two ordinary runs can produce slightly different quotes because the starting weights or the order of examples changed. Measure that variation first. Compare runs with and without Oak under matched conditions to see what extra change the deletion made.</p>
 <p>Data attribution estimates how much a training record influenced a result. An influence function can approximate sensitivity to changing a record’s weight under suitable assumptions. Machine unlearning aims to remove that contribution. Compare any shortcut with retraining without the record. Agreement on one quote cannot certify removal across the model or its stored copies.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>What if the new model is clean but yesterday’s quote still appears?</p>
 <details><summary>Check your reasoning</summary><p>Check which version served the request and whether a stored reply bypassed it. Removing a record from training and clearing saved outputs are different operations.</p></details></section>
-<details class="application" id="calculation"><summary>Data Attribution and Unlearning · Worked details</summary>
+<details class="application" id="calculation"><summary>Data Attribution and Unlearning · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Delete a row, retrain, see what changes</h3>
+      <h3>How much did one sale affect a fitted price?</h3>
       <div class="notes">
         <p>Six house sales trained a model to price a 110 m² home. Did size drive the estimate? Would leaving out one sale change it? The first asks which features mattered, the second which training records mattered.</p>
       </div>
@@ -246,26 +246,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>A fitted mean used ten and twenty. Remove twenty from the table without refitting. What does the stored estimate still say?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">rows = [10,20]
-saved = sum(rows)/len(rows)
-rows.pop()
-print(saved)</code></pre>
-<details class="clues"><summary>Help reading <code>saved</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>pop() removes and returns the last entry. A number calculated earlier stays unchanged.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>len counts the entries in a collection.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Every previous estimate changes automatically.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Deleting a row does not recompute a saved value.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>15.0</samp>. The name saved still holds fifteen. Recomputing now gives ten. Track which artefacts were actually updated.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>15</samp>. The average was (10 + 20) ÷ 2 = 15. That number was saved before the deletion. Fitting again on the remaining observation would give 10.</p>
 <p><strong>Deleting a row does not recompute a saved value.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

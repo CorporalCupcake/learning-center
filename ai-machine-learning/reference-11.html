@@ -23,22 +23,21 @@
   </header>
   <main id="main" class="shell reader">
     <div class="lesson-title"><a href="index.html#unit-5">Unit 5 · Testing and explaining predictions</a><p>Lesson 54 of 203</p><h1>Which detail earned the extra $30,000?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Why does the order change the answer?</a></li><li><a href="#change">Where does the remaining money go?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Interpretability and Explainability</a></li></ul></nav></aside>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Why does the order change the answer?</a></li><li><a href="#change">Where does the remaining money go?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Interpretability and Explainability</a></li><li><a href="#section-9">Feature importance and permutation importance</a></li><li><a href="#section-28">Partial dependence and ICE plots</a></li><li><a href="#section-48">Accumulated local effects (ALE)</a></li><li><a href="#section-62">Global surrogate models and feature interaction detection</a></li><li><a href="#section-75">SHAP (SHapley Additive exPlanations) and TreeSHAP</a></li><li><a href="#section-139">LIME (Local Interpretable Model-agnostic Explanations)</a></li><li><a href="#section-152">Counterfactuals, anchors, and example-based explanations</a></li><li><a href="#section-182">Influence functions</a></li><li><a href="#section-195">Saliency maps and gradient-based attribution</a></li><li><a href="#section-213">Layer-wise relevance propagation (LRP)</a></li><li><a href="#section-221">Attention analysis and its limitations</a></li><li><a href="#section-234">Probing classifiers and concept activation vectors (TCAV)</a></li><li><a href="#section-247">Representation similarity (CKA)</a></li><li><a href="#section-256">Mechanistic interpretability and sparse autoencoders</a></li><li><a href="#section-268">Circuit analysis</a></li><li><a href="#section-277">Faithfulness versus plausibility</a></li><li><a href="#section-291">Explanation stability</a></li><li><a href="#section-301">Inherently interpretable models</a></li><li><a href="#section-314">Generalized additive models (GAMs) and explainable boosting machines (EBMs)</a></li><li><a href="#section-327">Scorecards and rule extraction</a></li><li><a href="#section-340">Regulatory adverse-action explanations</a></li><li><a href="#section-352">Explanations for different audiences</a></li><li><a href="#7-23-review-and-deliberate-practice">Review and deliberate practice</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>An empty description gets a $350,000 quote. Add only the station and it rises to $370,000. Add only the neighbourhood and it rises to $375,000. Both together earn $380,000.</p>
+      <p>A model estimates Oak at $350,000 before it gets information about the neighbourhood or station. Tell it about the station alone and it predicts $370,000. The neighbourhood alone gives $375,000. Both together give $380,000. How much of that $30,000 rise should we assign to the station?</p>
         <h2 id="why">Why does the order change the answer?</h2><p>Add the station after the neighbourhood. You move from $375,000 to $380,000. Add it before the neighbourhood and you move from $350,000 to $370,000. The address already tells the model something about transport.</p>
         <p>The station contributes $20,000 when added first and $5,000 when added last. Average the two orders and it gets $12,500. The neighbourhood gets $17,500. These are two-feature Shapley attributions for this particular choice of missing-feature values.</p>
         <h2 id="change">Where does the remaining money go?</h2><p>The neighbourhood adds $25,000 first or $10,000 second. Its average of $17,500 plus the station’s $12,500 accounts for the entire $30,000 change. A different starting description could change both shares.</p>
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>If the station score disappeared from the model, would Oak’s real sale price fall by $12,500?</p>
     <details><summary>Check your answer</summary><p>That number allocates a prediction difference. It says nothing by itself about a real change in transport access, buyer demand or what a refitted model would learn.</p></details></section></div>
         <h2 id="methods">Interpretability and Explainability</h2>
-        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Chapters 3-6: model functions, validation, conditional probability, dependence, and predictive versus causal claims. Neural attribution mechanisms build on gradients and are revisited after Chapter 9.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Model functions, validation, conditional probability, dependence, and predictive versus causal claims. Neural attribution mechanisms build on gradients and appear again when we study neural networks.</p>
 <p><strong>Competence:</strong> Choose explanations that answer a defined question, test their fidelity and stability, distinguish model reliance from causal effect, and communicate decision reasons without inventing certainty.</p>
 <p><strong>Why this matters:</strong> An attractive explanation can be false. Interpretation is a measurement problem: specify what is being explained, which reference population is used, how the method changes inputs, and what evidence supports its claim.</p>
 </details>
         <section class="method" id="section-9"><p class="worked">Mix up station distances among test homes while keeping the prices fixed. A large rise in error suggests the model relies on that column. Check for duplicate location clues too.</p>
-          <details><summary>Feature importance and permutation importance</summary>
+          <h2>Feature importance and permutation importance</h2>
 <p>Training-derived feature importance summarizes a model&#39;s chosen structure, such as impurity reduction accumulated over tree splits.</p>
 <ul>
 <li>It can favor features with many available splits and redistribute credit among correlated features.</li>
@@ -56,9 +55,9 @@
 <li>Alternatively, shuffling creates unrealistic feature combinations and produces a large loss unrelated to valid deployment perturbations.</li>
 <li>Consider joint permutation of a related feature group or a conditional perturbation design, and state which reliance question it answers.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-28"><p class="worked">Change the station distance for each home and plot its predicted price. Two homes may move in opposite directions even when their average line looks flat.</p>
-          <details><summary>Partial dependence and ICE plots</summary>
+          <h2>Partial dependence and ICE plots</h2>
 <p>PDP varies one feature across a grid, evaluates the model on modified records, and averages predictions.</p>
 <ul>
 <li>ICE retains a separate curve for each record.</li>
@@ -77,9 +76,9 @@
 <li>Centered ICE can make these slope differences easier to see.</li>
 <li>Explain whether the plotted output is a score, log odds, probability, or amount; their shapes differ.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-48"><p class="worked">For homes already near transit, vary distance a little within that range. Repeat farther away and add the local changes. This avoids moving every rural home beside a city station.</p>
-          <details><summary>Accumulated local effects (ALE)</summary>
+          <h2>Accumulated local effects (ALE)</h2>
 <p>ALE bins a feature, measures model changes across each bin&#39;s endpoints for records in that local region, averages those changes, and accumulates them.</p>
 <ul>
 <li>Centering produces an interpretable relative curve.</li>
@@ -92,9 +91,9 @@
 <li>Inspect bin populations, repeat with several resolutions, and retain the feature&#39;s support.</li>
 <li>For strong interactions, consider second-order ALE or ICE rather than trusting one main-effect curve.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-62"><p class="worked">Train a small tree to imitate a complicated price model. Compare both on new homes, especially near the station. A readable imitation can still get the important exceptions wrong.</p>
-          <details><summary>Global surrogate models and feature interaction detection</summary>
+          <h2>Global surrogate models and feature interaction detection</h2>
 <p>A global surrogate learns a simpler approximation to a fitted model&#39;s predictions on a chosen reference distribution.</p>
 <ul>
 <li>Its target is the model output, not necessarily the true label.</li>
@@ -106,9 +105,9 @@
 <li>Compare additive and interaction-capable approximations, two-dimensional response plots, and controlled feature perturbations.</li>
 <li>Feature representation changes apparent interaction: a product term added as one feature can move complexity from the model into preprocessing.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-75"><p class="worked">Add the station first and it earns $20,000. Add it last and it earns $5,000. Averaging over the two possible orders gives $12,500 in this two-feature example.</p>
-          <details><summary>SHAP (SHapley Additive exPlanations) and TreeSHAP</summary>
+          <h2>SHAP (SHapley Additive exPlanations) and TreeSHAP</h2>
 <p>Shapley values allocate the difference between a reference value and a particular model output among features.</p>
 <ul>
 <li>Define a coalition value: what prediction is assigned when only a subset of feature information is available? This often requires integrating over a background distribution.</li>
@@ -168,9 +167,9 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <li>Finally test whether the explanation answers the audience&#39;s decision question.</li>
 <li>For a customer correction route, a high contribution from a mutable field can suggest a relevant investigation, but it does not automatically prove an actionable remedy.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-139"><p class="worked">Make plausible variations of Oak and ask the model for each quote. Fit a simple line giving nearby homes more weight. Test how well it imitates the model around Oak.</p>
-          <details><summary>LIME (Local Interpretable Model-agnostic Explanations)</summary>
+          <h2>LIME (Local Interpretable Model-agnostic Explanations)</h2>
 <p>LIME samples perturbed versions of an instance, queries the original model, and fits a simple local model with proximity weights.</p>
 <ul>
 <li>The explanation depends on the interpretable representation, sampling distribution, distance kernel, and regularization.</li>
@@ -182,9 +181,9 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <li>Repeat with different seeds and neighborhoods.</li>
 <li>If equally faithful explanations disagree, report the instability instead of choosing the most attractive one.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-152"><p class="worked">Ask what small change would push Oak below $380,000, then which features hold its quote above that value across many variations. These are different ways to explain one answer.</p>
-          <details><summary>Counterfactuals, anchors, and example-based explanations</summary>
+          <h2>Counterfactuals, anchors, and example-based explanations</h2>
 <p>A counterfactual explanation searches for an alternative input that changes the model&#39;s decision while remaining close under a chosen distance and feasible constraints.</p>
 <ul>
 <li>The objective may combine decision change, cost, and proximity.</li>
@@ -237,9 +236,9 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <td>Model response does not prove real-world benefit</td>
 </tr>
 </tbody></table>
-</details></section>
+</section>
 <section class="method" id="section-182"><p class="worked">Imagine slightly increasing the training weight on one unusual sale. If Oak’s estimate moves sharply, that record deserves inspection. An approximation can screen many records cheaply. Refit selected examples to check its accuracy.</p>
-          <details><summary>Influence functions</summary>
+          <h2>Influence functions</h2>
 <p>Influence functions approximate how a small training-observation reweighting would change fitted parameters or a test loss.</p>
 <ul>
 <li>In a smooth optimized objective, the calculation relates training gradients to an inverse-Hessian action.</li>
@@ -251,9 +250,9 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <li>A highly influential record can be valuable signal rather than a mistake.</li>
 <li>Approximation error and training randomness require caution.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-195"><p class="worked">Change each pixel slightly and watch the attic score. A bright patch on the resulting map means local sensitivity. Covering the entire patch tests a different, larger change.</p>
-          <details><summary>Saliency maps and gradient-based attribution</summary>
+          <h2>Saliency maps and gradient-based attribution</h2>
 <p>A saliency map uses output gradients with respect to inputs to show local sensitivity.</p>
 <ul>
 <li>A large gradient means a small perturbation changes the selected output locally; it does not say which observed value caused a decision.</li>
@@ -270,18 +269,18 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <li>Its resolution and selected layer limit what it can explain.</li>
 <li>Evaluate maps with deletion, insertion, model-randomization, and plausible transformation tests while remembering that deletion itself can create out-of-distribution inputs.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-213"><p class="worked">Trace a score of ten backward through two positive contributions of six and four. A simple redistribution rule gives them 60% and 40% of the credit. Different rules for negative contributions or near-zero sums can change the explanation.</p>
-          <details><summary>Layer-wise relevance propagation (LRP)</summary>
+          <h2>Layer-wise relevance propagation (LRP)</h2>
 <p>Layer-wise relevance propagation redistributes a prediction signal backward according to selected propagation rules, aiming to conserve relevance across layers.</p>
 <ul>
 <li>Different rules handle positive and negative activations, bias, and numerical stability differently.</li>
 <li>The resulting relevance is a decomposition under those rules, not automatically a causal mechanism.</li>
 <li>Test conservation, sensitivity to rule choice, and agreement with controlled behavioral perturbations.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-221"><p class="worked">An assistant gives most attention to “allowed” but outputs “approval required”. Remove or vary the qualification in matched sentences and check the actual prediction. Attention alone cannot tell you which word determined the answer.</p>
-          <details><summary>Attention analysis and its limitations</summary>
+          <h2>Attention analysis and its limitations</h2>
 <p>Attention weights describe how one operation combines value vectors under queries and keys.</p>
 <ul>
 <li>The final effect also depends on the value vectors, projections, residual paths, later layers, and other heads.</li>
@@ -293,9 +292,9 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <li>To claim a head matters to a behavior, test interventions such as targeted ablation or activation replacement with controls.</li>
 <li>Displaying a weight heatmap alone does not establish faithful explanation.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-234"><p class="worked">Label a few photos as urban or rural. Train a small reader on a frozen layer’s numbers. If it succeeds, the layer carries location information. Check separately whether prices depend on it.</p>
-          <details><summary>Probing classifiers and concept activation vectors (TCAV)</summary>
+          <h2>Probing classifiers and concept activation vectors (TCAV)</h2>
 <p>A probe trains a classifier on frozen activations to ask whether a concept is accessible in that representation.</p>
 <ul>
 <li>Success means the chosen probe can decode information, not that the original model uses it for its decision.</li>
@@ -307,9 +306,9 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <li>Correlated concepts can confound interpretation.</li>
 <li>Validate the concept labels and use behavioral interventions when the claim concerns use rather than decodability.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-247"><p class="worked">Two networks may rotate their internal coordinates while keeping the same pairs of photos close. Compare patterns of similarity on the same images instead of lining up neuron one with neuron one.</p>
-          <details><summary>Representation similarity (CKA)</summary>
+          <h2>Representation similarity (CKA)</h2>
 <p>CKA compares centered pairwise similarity structures of representations on the same observations.</p>
 <ul>
 <li>It is useful for studying how layers or training runs organize a shared dataset.</li>
@@ -317,9 +316,9 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <li>Different representations may give the same task predictions, and similar representations can differ on a rare important slice.</li>
 <li>Keep sample identity and preprocessing aligned.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-256"><p class="worked">One internal unit responds to both skylights and white walls. Try reconstructing many activation patterns from a larger dictionary using only a few entries at once. Inspect which examples activate each entry and check reconstruction error.</p>
-          <details><summary>Mechanistic interpretability and sparse autoencoders</summary>
+          <h2>Mechanistic interpretability and sparse autoencoders</h2>
 <p>Mechanistic interpretability forms hypotheses about internal computations and tests them with interventions.</p>
 <ul>
 <li>Sparse autoencoders model activations as a sparse combination of learned dictionary features, often with an overcomplete code.</li>
@@ -330,9 +329,9 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <li>Inspect diverse activating examples and test interventions; a label assigned by a human is only a hypothesis.</li>
 <li>Sparse reconstruction does not guarantee recovery of the model&#39;s true independent concepts.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-268"><p class="worked">Two components jointly recognise that “it” refers to the lease. Vary the sentence and compare the output with each component’s contribution controlled in a toy model. A single correlation cannot establish the sequence of operations.</p>
-          <details><summary>Circuit analysis</summary>
+          <h2>Circuit analysis</h2>
 <p>Circuit analysis identifies a set of internal components hypothesized to implement a behavior, then measures what changes when those components are removed or replaced.</p>
 <ul>
 <li>Activation patching substitutes selected activations from one run into another; path-specific tests can narrow hypotheses.</li>
@@ -340,9 +339,9 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <li>A circuit identified on a small task may fail to explain the same behavior under different prompts or contexts.</li>
 <li>Treat scope and negative results as part of the explanation.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-277"><p class="worked">The assistant credits the station. Remove the station feature and keep the rest of the description fixed. An unchanged answer calls for further testing before trusting the story.</p>
-          <details><summary>Faithfulness versus plausibility</summary>
+          <h2>Faithfulness versus plausibility</h2>
 <p>Faithfulness concerns whether an explanation accurately describes the model behavior or mechanism claimed.</p>
 <ul>
 <li>Plausibility concerns whether humans find it reasonable.</li>
@@ -355,9 +354,9 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <li>Define which question the explanation answers: evidence, score decomposition, decision policy, or internal mechanism.</li>
 <li>Avoid using one as proof of the others.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-291"><p class="worked">Oak and an almost identical listing receive the same score but opposite explanations. Repeat the calculation across small plausible changes and several background samples. Report where credit shifts between correlated features.</p>
-          <details><summary>Explanation stability</summary>
+          <h2>Explanation stability</h2>
 <p>Stability examines changes under repeated runs, sampling, reference populations, and small valid input changes.</p>
 <ul>
 <li>Attribution instability can arise from redundant features even when predictions are stable.</li>
@@ -365,9 +364,9 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <li>Compare prediction stability and explanation stability separately, with tolerances and a meaningful perturbation design.</li>
 </ul>
 <p>Store model, preprocessing, explanation method, background data, and input versions. Reproducing only the model weights can leave an explanation irreproducible. Review whether a method is stable enough for its audience and task rather than assuming instability always proves spurious learning.</p>
-</details></section>
+</section>
 <section class="method" id="section-301"><p class="worked">Show the price as a base amount plus one visible curve for size and another for distance. Anyone can add the contributions. Check where the curves need a joint term.</p>
-          <details><summary>Inherently interpretable models</summary>
+          <h2>Inherently interpretable models</h2>
 <p>An interpretable model makes its behavior directly inspectable under a defined representation, such as a sparse linear score, a compact tree, or a short rule list.</p>
 <ul>
 <li>Interpretability depends on size, feature semantics, interactions, and preprocessing.</li>
@@ -379,9 +378,9 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <li>A transparent equation with invalid data or unfair policy is still an invalid system.</li>
 <li>Inspect the entire decision chain.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-314"><p class="worked">Plot the area contribution to price and the age contribution separately, then add both to a base quote. If the age penalty changes for large houses, a separate interaction term may be needed.</p>
-          <details><summary>Generalized additive models (GAMs) and explainable boosting machines (EBMs)</summary>
+          <h2>Generalized additive models (GAMs) and explainable boosting machines (EBMs)</h2>
 <p>A generalized additive model expresses <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>E</mi><mo stretchy="false">[</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">]</mo><mo stretchy="false">)</mo><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>f</mi><mi>j</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">g(E[y\mid x])=\beta_0+\sum_j f_j(x_j)</annotation></semantics></math></span> with an appropriate link and smooth or learned univariate terms.</p>
 <ul>
 <li>Each curve can be inspected on its own.</li>
@@ -393,9 +392,9 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <li>The complete term list is the inspectable model; a generic boosted tree with a PDP is not an EBM.</li>
 <li>Compare fidelity, calibration, and complexity and record the exact library configuration. <a href="https://interpret.ml/docs/ebm.html">InterpretML EBM documentation</a></li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-327"><p class="worked">A scorecard gives two points for transit and one for a garden. Compare its decisions with the original model near the cutoff, where a single missing point changes the call.</p>
-          <details><summary>Scorecards and rule extraction</summary>
+          <h2>Scorecards and rule extraction</h2>
 <p>A scorecard assigns points to defined feature bins and sums them into a decision score.</p>
 <ul>
 <li>It may be a deliberately designed model or a simplified approximation of another model.</li>
@@ -407,9 +406,9 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <li>Validate the actual deployed rule artifact, not only the source model.</li>
 <li>Keep the reason vocabulary connected to current feature definitions and policy.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-340"><p class="worked">An explanation cites loan balance even though the final decision came from a missing-document rule. Trace which rule actually acted. Have the responsible specialists verify what reasons and review rights must be communicated for that product.</p>
-          <details><summary>Regulatory adverse-action explanations</summary>
+          <h2>Regulatory adverse-action explanations</h2>
 <p>Adverse-action explanations require the decision system to identify the reasons that actually led to the adverse action under the applicable jurisdiction and policy.</p>
 <ul>
 <li>The details are legal and domain-specific; a generic top-K attribution is not automatically compliant.</li>
@@ -418,11 +417,11 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <p>Track eligibility rules, thresholds, model contributions, overrides, and data corrections so the explanation refers to the actual decision.</p>
 <ul>
 <li>An unfavorable distance from an imagined positive region can differ from the factors that caused this system&#39;s decision.</li>
-<li>Chapters 32-33 synthesize governance and regulated use constraints.</li>
+<li>When approving a use, check that the explanation answers the question the reviewer is responsible for deciding.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-352"><p class="worked">A buyer needs to know which record to correct. An engineer needs the feature transformation and model version. A reviewer needs evidence that the stated reason reproduces the decision. Use the same underlying event for all three.</p>
-          <details><summary>Explanations for different audiences</summary>
+          <h2>Explanations for different audiences</h2>
 <p>Practitioners need diagnostics, assumptions, and reproducible mechanisms.</p>
 <ul>
 <li>Reviewers and auditors need documented decision logic, evidence, limits, and controls.</li>
@@ -435,9 +434,9 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <li>A plain-language explanation can preserve truth without disclosing sensitive records or internal security details.</li>
 <li>Test comprehension with intended users and check that the reason remains supported by the actual decision trace.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="7-23-review-and-deliberate-practice"><p class="worked">Explain Oak’s quote in two ways. For each explanation, name a change to the input that would make you doubt it and try that change.</p>
-          <details><summary>Review and deliberate practice</summary>
+          <h2>Review and deliberate practice</h2>
 <h3 id="key-ideas-and-mental-models">Key ideas and mental models</h3>
 <p>Explanation is a defined measurement of a model, decision, or evidence path.</p>
 <ul>
@@ -476,28 +475,23 @@ assert two_feature_shap(lambda x: x[0]*x[1], [3,4], [0,0]) == [6,6]
 <li>For exercise 4, derive reasons from the actual executed policy.</li>
 <li>For exercise 5, simplify vocabulary while preserving the reference, uncertainty, and limitation.</li>
 </ul>
-</details></section>
+</section>
 
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>Oak’s prediction is 380. The reference is 350. One feature gets credit for 18. What remains for the other feature under an additive explanation?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">prediction, reference = 380, 350
-print(prediction-reference-18)</code></pre>
-<details class="clues"><summary>Help reading <code>prediction-reference-18</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Match names and values by position on either side of the equals sign.</p></details>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>The second feature explains the full prediction.</span></label>
 <label><input type="radio" name="reason" value="1"><span>The credits must reconcile with the chosen reference.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>12</samp>. The uplift is thirty. Eighteen plus twelve accounts for it.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>12</samp>. The uplift is thirty. Eighteen plus twelve accounts for it.</p>
 <p><strong>The credits must reconcile with the chosen reference.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

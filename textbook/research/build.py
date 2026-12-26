@@ -101,27 +101,20 @@ def prose(lines):
 
 
 def quiz(key):
-    scene, code, answer, question, right, wrong, why = checks[key]
-    kind = 'text' if answer in ('True', 'False') else 'number'
+    scene, answer, question, right, wrong, why = checks[key]
     idx = sum(map(ord, key)) % 2
     choices = [wrong, right] if idx else [right, wrong]
     options = '\n'.join(f'<label><input type="radio" name="reason" value="{j}"><span>{e(c)}</span></label>'
                         for j, c in enumerate(choices))
-    prompt = 'Your answer in numbers'
-    example = ''
-    if code:
-        prompt = 'True or False?' if kind == 'text' else 'What number does it print?'
-        program = e(code.replace('\\n', '\n'))
-        example = f'<pre tabindex="0" aria-label="Python example"><code class="language-python">{program}</code></pre>'
     return f'''<section class="trace" aria-labelledby="check">
-<h2 id="check">{'Predict the output' if code else 'Work it out by hand'}</h2>
-<p>{e(scene)}</p>{example}
-<form data-reason="{idx}" data-kind="{kind}" hidden>
-<label>{prompt} <input type="text" name="guess" required autocomplete="off"></label>
+<h2 id="check">Check your reasoning</h2>
+<p>{e(scene)}</p>
+<form data-reason="{idx}" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" required autocomplete="off"></label>
 <fieldset><legend>{e(question)}</legend>{options}</fieldset>
 <button type="submit">Check both answers</button><span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check your reasoning</summary><p>{'The program prints' if code else 'The answer is'} <samp>{e(answer)}</samp>. {e(why)}</p>
+<details class="walkthrough"><summary>See the calculation</summary><p>The answer is <samp>{e(answer)}</samp>. {e(why)}</p>
 <p><strong>{e(right)}</strong></p></details></section>'''
 
 
@@ -215,14 +208,14 @@ def home():
     return page('Research & White Papers', f'''
 <p class="meta">{len(units)} units · {len(keys)} lessons · {len(labs)} labs</p>
 <h1>Research &amp; White Papers</h1>
-<p class="intro">A director sends you a headline about AI and asks whether the bank can budget for a 15% saving. Trace the story to its source, try the work yourself and write a paper you can defend when someone challenges the numbers.</p>
-<p class="actions"><a class="start" href="decision.html">Start with the headline →</a> <a href="#materials">Get the practice files</a> <a href="#notebook">View your notebook</a></p>
+<p class="intro">What can a study tell you about a decision at your bank? Trace a reported 15% rise in output to its source, design a comparison for payment enquiries and write a white paper someone else can check.</p>
+<p class="actions"><a class="start" href="decision.html">Start with the decision →</a> <a href="#materials">Get the practice files</a> <a href="#notebook">View your notebook</a></p>
 <div class="guide">
 <div><b>For a weekly update</b><p>Set up <a href="watch.html">a technology watch</a>, check versions and use the <a href="updates.html">update routine</a>.</p></div>
-<div><b>For a paper on your desk</b><p>Start with <a href="anatomy.html">a ten-minute read</a>. Trace the claims, inspect the comparison and write a critique.</p></div>
+<div><b>For a paper on your desk</b><p>Start by <a href="anatomy.html">reading the results table</a>. Trace the claims, inspect the comparison and write a critique.</p></div>
 <div><b>For a publication</b><p>Work through the units in order. Compare your draft with the <a href="model.html">worked white paper</a> and practise responding to review.</p></div>
 </div>
-<p>Published studies are identified in the text. Bank exercises and all practice data are fictional. The short Python examples can be traced on paper. The answer checker compares your predictions locally. It does not execute code.</p>
+<p>Published studies are identified in the text. Bank exercises and all practice data are fictional. Work through the calculations by hand and check your answers in this browser. In <a href="reproduce.html">lesson 20</a>, rebuild the results table with a spreadsheet or the Python script in the kit.</p>
 <h2 id="outline">Course outline</h2>
 <div class="grid">{''.join(blocks)}</div>
 <h2 id="materials">Research kit</h2>

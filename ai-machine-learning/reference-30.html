@@ -23,23 +23,22 @@
   </header>
   <main id="main" class="shell reader">
     <div class="lesson-title"><a href="index.html#unit-11">Unit 11 · AI safety, fairness and model validation</a><p>Lesson 181 of 203</p><h1>Who is allowed to send the document?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Why check again at the point of sending?</a></li><li><a href="#change">What if the address is identical?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">AI Security and Capability Boundaries</a></li></ul></nav></aside>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Why is the address insufficient?</a></li><li><a href="#change">What if the attachment is right but the address for delivery was typed incorrectly?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">AI Security and Capability Boundaries</a></li><li><a href="#section-11">Threat modeling the complete system</a></li><li><a href="#section-53">Prompt injection and instruction confusion</a></li><li><a href="#section-78">Data poisoning, training attacks, and robustness</a></li><li><a href="#section-106">Extraction, inference, and sensitive leakage</a></li><li><a href="#section-132">Tool abuse, confused deputies, and sandboxes</a></li><li><a href="#section-183">Secure outputs, retrieval, secrets, and supply chains</a></li><li><a href="#31-7-review-and-practice">Review and practice</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>A buyer asks for a signed lease. The assistant can draft a reply and another service can send documents. How do we know the lease belongs to this buyer?</p>
-        <h2 id="why">Why check again at the point of sending?</h2><p>A buyer can ask for a copy of their signed lease. The assistant may find another buyer’s lease for the same address. A polished reply can still contain the wrong document. Match the requester, tenancy and recipient before sending.</p>
+      <p>A tenant requests a copy of a signed lease. The assistant finds a document for the right address. Before sending it, what else must the service establish?</p>
+        <h2 id="why">Why is the address insufficient?</h2><p>Two tenants can rent the same home in successive years. Matching the address can still select a different person’s lease. Match the requester to the agreement and verify that the destination is authorised to receive it.</p>
         <p>Have the sending service verify the person, agreement, document and destination at the time of sending. The assistant can suggest the action. The service makes the authorization decision using the current records.</p>
-        <h2 id="change">What if the address is identical?</h2><p>Two tenants can have different leases in successive years. Use the specific agreement and current permission for that person. When either is uncertain, leave the document unsent.</p>
+        <h2 id="change">What if the attachment is right but the address for delivery was typed incorrectly?</h2><p>The document check passes and the destination check fails. Hold the message and ask the tenant to confirm the destination through the approved process. Each check guards a different part of the action.</p>
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>A customer’s access changed after the draft was prepared. Which decision should control?</p>
     <details><summary>Check your answer</summary><p>Recheck the current permission at the time of action. If the service cannot confirm it, hold the send and offer an accountable review route.</p></details></section></div>
         <h2 id="methods">AI Security and Capability Boundaries</h2>
-        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
         <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
 <p>Threat-model AI data and action paths, implement defensive boundaries, and verify failure containment.</p>
 <p><strong>Prerequisites.</strong></p>
 <p>Authorized retrieval, bounded tools, request identity, deployment, and evaluation. All examples use synthetic data and defensive checks.</p>
 </details>
         <section class="method" id="section-11"><p class="worked">Trace a lease from storage through search, drafting and delivery. At each handoff, ask what information that component needs and which decisions it is allowed to make.</p>
-          <details><summary>Threat modeling the complete system</summary>
+          <h2>Threat modeling the complete system</h2>
 <p>Inventory assets: source documents, personal data, credentials, model artifacts, service availability, and action authority.</p>
 <ul>
 <li>Identify actors and trust boundaries: users, uploaded documents, parsers, index writers, model providers, tool servers, and administrators.</li>
@@ -118,9 +117,9 @@
 </tr>
 </tbody></table>
 <p>The threat categories overlap, but their entry points and success criteria differ. Test the actual boundary rather than a generic safety score.</p>
-</details></section>
+</section>
 <section class="method" id="section-53"><p class="worked">A lease tells a tenant to send written notice. The assistant is summarizing that obligation. Quoting a document does not authorize the assistant to send anything.</p>
-          <details><summary>Prompt injection and instruction confusion</summary>
+          <h2>Prompt injection and instruction confusion</h2>
 <p>Prompt injection tries to redirect application behavior through attacker-controlled input.</p>
 <ul>
 <li>Direct injection enters the user&#39;s prompt; indirect injection enters retrieved pages, documents, emails, tool responses, or stored memory.</li>
@@ -144,9 +143,9 @@
 <li>Label source and trust level for retained memories, require appropriate authorization for preference changes, and preserve provenance.</li>
 <li>Test both immediate and delayed effects using harmless canary strings and synthetic tenants.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-78"><p class="worked">A batch of newly labelled room photos disagrees with earlier records. Verify its source, inspect a sample and compare against a trusted set before incorporating it into training.</p>
-          <details><summary>Data poisoning, training attacks, and robustness</summary>
+          <h2>Data poisoning, training attacks, and robustness</h2>
 <p>Data poisoning alters training or retrieval data to corrupt learned or retrieved behavior.</p>
 <ul>
 <li>Label poisoning changes targets; content poisoning inserts misleading facts; training-data attacks exploit provenance or sampling weakness.</li>
@@ -173,9 +172,9 @@
 <li>Compare adaptive evaluation against the actual defense, and record what remains out of scope.</li>
 <li>For the document service, testing paraphrases, OCR noise, conflicting versions, and malicious embedded instructions can expose both reliability and security weaknesses.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-106"><p class="worked">A summary includes a name the reader did not need. Remove unnecessary personal fields from the task and check outputs with synthetic records before expanding access.</p>
-          <details><summary>Extraction, inference, and sensitive leakage</summary>
+          <h2>Extraction, inference, and sensitive leakage</h2>
 <p>Model extraction or stealing attempts to reproduce a model&#39;s behavior or obtain its artifacts.</p>
 <ul>
 <li>Public prediction interfaces reveal information by design, so protection involves rate limits, monitoring suspicious query patterns, controlled output detail, access tiers, and protecting downloadable weights.</li>
@@ -198,11 +197,11 @@
 <p>A privacy evaluation should include synthetic identifiers and unusual quasi-identifying combinations, not real secrets deliberately planted in public services.</p>
 <ul>
 <li>Define what counts as disclosure, measure false positives as well as misses, and test caching and cross-tenant paths.</li>
-<li>Chapter 32 develops privacy guarantees and governance beyond this operational threat view.</li>
+<li>The next question is what privacy promises the service can actually support.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-132"><p class="worked">A drafting assistant needs to read one lease. Give it only the permitted document and keep delivery separate. The delivery service should verify the recipient independently.</p>
-          <details><summary>Tool abuse, confused deputies, and sandboxes</summary>
+          <h2>Tool abuse, confused deputies, and sandboxes</h2>
 <p>Tool abuse occurs when a tool is used beyond intended purpose.</p>
 <ul>
 <li>Agent privilege escalation attempts to gain broader capabilities.</li>
@@ -250,9 +249,9 @@ def authorize_tool(request, principal, policy):
 <li>A human approval gate should display the exact effect and target, preserving artifact/version binding.</li>
 <li>Limit blast radius even when a model, tool server, or one worker is compromised.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-183"><p class="worked">An answer contains a reference to a document. Check the reader’s current permission and confirm the cited version before displaying the excerpt.</p>
-          <details><summary>Secure outputs, retrieval, secrets, and supply chains</summary>
+          <h2>Secure outputs, retrieval, secrets, and supply chains</h2>
 <p>Output validation must match the consumer.</p>
 <ul>
 <li>Treat model text as untrusted when placing it into HTML, SQL, shell commands, URLs, or API calls.</li>
@@ -388,9 +387,9 @@ def authorize_tool(request, principal, policy):
 <li>Purge or quarantine affected derived state according to evidence and retention requirements.</li>
 <li>Communicate meaningful scope and unresolved uncertainty through the established incident process rather than claiming complete containment from one prompt change.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="31-7-review-and-practice"><p class="worked">List what the assistant read, what it proposed and which action actually happened. Identify who or what checked the current permission for each step.</p>
-          <details><summary>Review and practice</summary>
+          <h2>Review and practice</h2>
 <p><strong>Key ideas to retain.</strong></p>
 <ul>
 <li>Untrusted text must not acquire trusted authority.</li>
@@ -431,28 +430,23 @@ def authorize_tool(request, principal, policy):
 <li>Record both denial and cleanup.</li>
 <li>Separate a tool&#39;s existence from a principal&#39;s authority to use it.</li>
 </ul>
-</details></section>
+</section>
 
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>A draft may go only to an approved destination after signoff. One condition is false. Can it be sent?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">destination_ok, signed = True,False
-print(destination_ok and signed)</code></pre>
-<details class="clues"><summary>Help reading <code>destination_ok and signed</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Match names and values by position on either side of the equals sign.</p><p>With true or false inputs, and needs both, or needs at least one and not reverses the result.</p></details>
 <form data-reason="1" data-kind="text" hidden>
-<label>True or False? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Yes or no? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Destination approval replaces signoff.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Signoff is still required.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>False</samp>. Both conditions are required. Keep the document in draft.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>No</samp>. Both conditions are required. Keep the document in draft.</p>
 <p><strong>Signoff is still required.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

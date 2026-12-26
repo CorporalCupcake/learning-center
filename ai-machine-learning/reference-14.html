@@ -23,24 +23,23 @@
   </header>
   <main id="main" class="shell reader">
     <div class="lesson-title"><a href="index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 96 of 203</p><h1>Why did the right quote produce the wrong answer?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Where exactly did the condition disappear?</a></li><li><a href="#change">Should we always send the whole document?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Retrieval and Knowledge Systems</a></li></ul></nav></aside>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Where exactly did the condition disappear?</a></li><li><a href="#change">Should we always send the whole document?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Retrieval and Knowledge Systems</a></li><li><a href="#section-11">Build the evidence pipeline before the prompt</a></li><li><a href="#section-56">Sparse, dense, and hybrid retrieval</a></li><li><a href="#section-106">Indexes, reranking, and vector stores</a></li><li><a href="#section-137">Query transformations and iterative retrieval</a></li><li><a href="#section-175">Knowledge graphs and enterprise permissions</a></li><li><a href="#section-213">Context, citations, and failure attribution</a></li><li><a href="#15-7-review-and-practice">Review and practice</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>A search for Oak’s pet policy finds “Pets are allowed.” The next line says “only with written consent.” A page break separated the two. The assistant saw only the first sentence.</p>
+      <p>Oak’s lease says “Pets are allowed only with written consent.” A page break comes immediately after “allowed”. The search system sends only the first page to the assistant. It replies that a dog is permitted and leaves out the approval requirement.</p>
         <h2 id="why">Where exactly did the condition disappear?</h2><p>Put the source page, the retrieved text and the final answer side by side. The condition appears on the page. It is missing from the retrieved passage. Rewording a question cannot reliably recover a condition the assistant never saw.</p>
         <p>Keep the exception with its rule or fetch the adjacent passage. Then inspect what reached the assistant. This separates a retrieval failure from a failure to use evidence that was already present.</p>
         <h2 id="change">Should we always send the whole document?</h2><p>Try the next paragraph first. If that repairs the answer, compare it with the full lease across several questions. Extra pages can introduce old clauses, similar addresses and longer waits.</p>
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>How would you isolate which step needs fixing?</p>
     <details><summary>Check your answer</summary><p>Pass the complete clause directly to the same answer generator. If the qualification still disappears, fix and retest the answer stage as well as the document split.</p></details></section></div>
         <h2 id="methods">Retrieval and Knowledge Systems</h2>
-        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
         <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
 <p>Design a permission-aware retrieval pipeline, reason about index and representation trade-offs, and isolate retrieval from generation failures.</p>
 <p><strong>Prerequisites.</strong></p>
-<p>Vectors, cosine similarity, data validation, evaluation splits, and Chapter 14&#39;s embeddings and language-model contracts.</p>
+<p>Vectors, cosine similarity, data validation, evaluation splits, and the way language models represent text as vectors.</p>
 </details>
         <section class="method" id="section-11"><p class="worked">Follow the pet clause from its PDF page into the searchable text. If the exception disappeared at a page break, fix the extraction before rewriting the assistant’s instructions.</p>
-          <details><summary>Build the evidence pipeline before the prompt</summary>
-<p>Separate ingestion from querying.</p>
+          <h2>Build the evidence pipeline before the prompt</h2>
+<p>First the system prepares the source material for search. This is ingestion. Later a user asks a question and the system searches what was prepared. A clause lost in the first step is unavailable in the second.</p>
 <ul>
 <li>Ingestion parses documents, extracts text and structure, assigns stable source identifiers, records document versions and access policy, chunks content, computes representations, and publishes an index.</li>
 <li>Querying authenticates the user, determines eligible sources, transforms the query, retrieves candidates, reranks, assembles context, generates, and validates citations.</li>
@@ -81,9 +80,9 @@ principal + question -&gt; authorization filter -&gt; retrieval
 <li>Record deterministic chunk IDs derived from source version and boundaries; changing chunking invalidates old representations and citation mappings.</li>
 <li>Test whether a required qualification survives parsing, chunking, retrieval, and context construction.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-56"><p class="worked">“Clause 7B” benefits from an exact match. “May I keep a dog?” needs a match to “domestic animals”. Try combining the lists and check which questions each recovers.</p>
-          <details><summary>Sparse, dense, and hybrid retrieval</summary>
+          <h2>Sparse, dense, and hybrid retrieval</h2>
 <p>Sparse retrieval represents documents with vocabulary-aligned weights.</p>
 <ul>
 <li>BM25 scores term overlap while accounting for rarity, repeated term saturation, and document length.</li>
@@ -130,9 +129,9 @@ assert rrf([[&quot;policy-7&quot;, &quot;policy-2&quot;],
 <li>This example fuses IDs; production code retains retrieval scores, source versions, authorization decisions, and diagnostic metadata.</li>
 <li>Do not merge IDs from different index generations without understanding their version semantics.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-106"><p class="worked">Find a hundred likely passages quickly, then compare each closely with the question. If the correct clause ranks 101st, the slower comparison never gets a chance.</p>
-          <details><summary>Indexes, reranking, and vector stores</summary>
+          <h2>Indexes, reranking, and vector stores</h2>
 <p>Exact vector search scores every eligible vector, giving a useful correctness baseline.</p>
 <ul>
 <li>Approximate nearest-neighbor search trades some recall for speed or memory.</li>
@@ -162,9 +161,9 @@ assert rrf([[&quot;policy-7&quot;, &quot;policy-2&quot;],
 <li>Storage is larger and specialized indexing is needed.</li>
 <li>Late interaction is not equivalent to a cross-encoder, which jointly contextualizes the pair. <a href="https://arxiv.org/abs/2004.12832">ColBERT paper</a>.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-137"><p class="worked">A buyer asks “Does that apply upstairs too?” Resolve “that” from the previous question before searching. Check that the rewrite keeps the correct lease and property.</p>
-          <details><summary>Query transformations and iterative retrieval</summary>
+          <h2>Query transformations and iterative retrieval</h2>
 <p>Query rewriting converts a conversational query into a self-contained search query.</p>
 <ul>
 <li>&quot;Does that apply to contractors?&quot; requires the previous topic, but it should not invent the policy name.</li>
@@ -199,11 +198,11 @@ assert rrf([[&quot;policy-7&quot;, &quot;policy-2&quot;],
 <li>A deterministic two-hop workflow is preferable when dependencies are known; an adaptive loop can help when questions vary.</li>
 <li>The cost is harder testing and more opportunities for query drift.</li>
 <li>Treat search tools as read-only, scoped operations, not an unrestricted browser or database.</li>
-<li>Chapter 16 develops the state and authorization machinery needed for adaptive retrieval.</li>
+<li>When an assistant can decide to search again, track its progress and verify permission for each request.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-175"><p class="worked">Oak links to a building rule and a private tenancy agreement. A visitor may see only one. Check which documents this reader can use before assembling the answer.</p>
-          <details><summary>Knowledge graphs and enterprise permissions</summary>
+          <h2>Knowledge graphs and enterprise permissions</h2>
 <p>A knowledge graph represents entities and relations, such as <code>(Policy-7, supersedes, Policy-2)</code>.</p>
 <ul>
 <li>Entity linking resolves mentions to canonical identifiers.</li>
@@ -240,9 +239,9 @@ assert rrf([[&quot;policy-7&quot;, &quot;policy-2&quot;],
 <li>For highly sensitive tenants, stronger physical partitioning may be appropriate; for lower-risk corpora, tested metadata constraints may suffice.</li>
 <li>Choose using threat model and isolation guarantees, and include cross-tenant adversarial tests using synthetic documents.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-213"><p class="worked">The assistant cites the correct page but claims unconditional permission. Read the exact sentence sent to the model. If the exception was there, inspect how the answer used it.</p>
-          <details><summary>Context, citations, and failure attribution</summary>
+          <h2>Context, citations, and failure attribution</h2>
 <p>Context construction chooses evidence under a token budget.</p>
 <ul>
 <li>Preserve source headings, effective dates, and exceptions; avoid filling the context with near duplicates.</li>
@@ -507,9 +506,9 @@ assert recall_at_k([&quot;current-rule&quot;, &quot;old-rule&quot;, &quot;unrela
 <li>Citation verification can establish support from an obsolete source while missing current applicability.</li>
 <li>Combine observations with the task&#39;s actual evidence contract.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="15-7-review-and-practice"><p class="worked">Trace five incorrect replies back to their source pages. Count how many clauses were missing, how many were retrieved but ignored and how many were cited incorrectly.</p>
-          <details><summary>Review and practice</summary>
+          <h2>Review and practice</h2>
 <p><strong>Key ideas to retain.</strong></p>
 <ul>
 <li>Retrieval quality begins at parsing and ends at a supported, accessible claim.</li>
@@ -551,29 +550,23 @@ assert recall_at_k([&quot;current-rule&quot;, &quot;old-rule&quot;, &quot;unrela
 <li>Split authorization tests from relevance tests.</li>
 <li>Look for qualifications lost at chunk boundaries before increasing k.</li>
 </ul>
-</details></section>
+</section>
 
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>The answer quotes a valid clause for Pine. The question concerns Oak. Does the citation match the requested listing?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">requested = "Oak"
-cited = "Pine"
-print(requested == cited)</code></pre>
-<details class="clues"><summary>Help reading <code>requested == cited</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-</details>
 <form data-reason="0" data-kind="text" hidden>
-<label>True or False? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Yes or no? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Check the source’s scope.</span></label>
 <label><input type="radio" name="reason" value="1"><span>An exact quotation always answers the question.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>False</samp>. The names differ. A true sentence about another property can still mislead.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>No</samp>. The names differ. A true sentence about another property can still mislead.</p>
 <p><strong>Check the source’s scope.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

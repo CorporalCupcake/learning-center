@@ -117,6 +117,11 @@ const practice = lessons.map(item => ({
   ...item, key: item.file, file: 'practice/' + item.file,
   label: item.question, summary: item.name
 }));
+// Heading edits must preserve section links already stored in reading progress.
+const workshopAnchors = {
+  neighbors: new Map([['Does the same choice work for another home?', 'a-tiny-trial']]),
+  pilot: new Map([['What can the checked homes tell us?', 'what-would-you-report-before-seeing-the-answers']])
+};
 const renderMarkdown = (text, anchors) => {
   const headings = [];
   const markdown = lessonRenderer(headings, anchors);
@@ -146,7 +151,6 @@ async function chapter(id) {
   const {body, headings} = renderMarkdown(markdown, anchors);
   const withExamples = body.replace(/(<h2 id="[^"]+">)(\d+\.\d+) (.*?<\/h2>)/g, (heading, start, section, title) => {
     const example = examples.get(section);
-    if (!example && !transfers[file]) throw new Error('Missing worked example for ' + section);
     if (!example) return heading;
     examples.delete(section);
     return start + section + ' ' + title + '<p class="worked">' + escape(example) + '</p>';
@@ -162,15 +166,18 @@ async function chapter(id) {
   if (!transfers[file]) {
     const [why, reasoning, variation, answer] = conversations[id];
     const methods = content.slice(content.indexOf('<h2'));
+    const sections = [];
     const reading = methods.replace(/<h2 id="([^"]+)">([0-9.]+) (.*?)<\/h2>([\s\S]*?)(?=<h2 |$)/g,
       (_, anchor, number, title, text) => {
         const lead = text.match(/^<p class="worked">.*?<\/p>/)?.[0] || '';
-        // Each topic has its own permanent target for search, bookmarks and print.
+        // Keep the original anchor while exposing the explanation in the reading path.
+        const section = headings.find(h => h.id === anchor);
+        sections.push({id: anchor, label: section.label.replace(/^[0-9.]+ /, '')});
         return `<section class="method" id="${anchor}">${lead}
-          <details><summary>${title}</summary>${text.slice(lead.length)}</details></section>\n`;
+          <h2>${title}</h2>${text.slice(lead.length)}</section>\n`;
       });
     const questions = [{id:'why', label:why}, {id:'change', label:variation},
-      {id:'try', label:'Try it yourself'}, {id:'methods', label:summary}];
+      {id:'try', label:'Try it yourself'}, {id:'methods', label:summary}, ...sections];
     return {file, label, summary, headings:questions,
       searchTerms:headings.map(h=>h.label),
       body:`<p>${escape(example)}</p>
@@ -179,15 +186,17 @@ async function chapter(id) {
         <h2 id="change">${escape(variation)}</h2><p>${escape(answer)}</p>
         <div id="try">${check({exercise, solution})}</div>
         <h2 id="methods">${escape(summary)}</h2>
-        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
         <details class="objectives"><summary>Background and learning goals</summary>${content.slice(0,content.indexOf('<h2'))}</details>
         ${reading}`};
   }
-  // Keep the numbered sections and their public anchors intact.
+  // These chapters have their own place in the receiving course. Keep the
+  // public anchors, but leave the old manuscript numbering out of the reading.
+  const transferred = content.slice(content.indexOf('<h2')).replace(
+    /(<h2 id="[^"]+">)\d+\.\d+ /g, '$1');
   return {file, label, summary, headings,
     body: `<p>${escape(example)}</p><p>${escape(explanation)}</p>
        <details class="objectives"><summary>Background and learning goals</summary>${content.slice(0,content.indexOf('<h2'))}</details>
-       ${content.slice(content.indexOf('<h2'))}`, exercise, solution};
+       ${transferred}`, exercise, solution};
 }
 
 for (const [prefix, title, ...parts] of plan) {
@@ -203,7 +212,7 @@ for (const [prefix, title, ...parts] of plan) {
     else {
       const md = await fromMarkdown('../workshops/' + part + '.md');
       const [summary, ...text] = md.trim().split('\n');
-      item = {...renderMarkdown(text.join('\n').trim()), file: part + '.html', summary};
+      item = {...renderMarkdown(text.join('\n').trim(), workshopAnchors[part]), file: part + '.html', summary};
       if (['learn','base-rates','audit','review','forecast-replay','attention-weights','spread'].includes(part)) {
         const last = item.body.lastIndexOf('<h2', item.body.indexOf('<h2 id="check-your-reasoning"') - 1);
         if (last === -1) throw new Error('Missing experiment location in ' + part);
@@ -325,7 +334,7 @@ async function integrate(item, position) {
 <li><a href="#reason">${escape(why)}</a></li>
 ${furtherQuestion ? `<li><a href="#further">${escape(furtherQuestion)}</a></li>` : ''}
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
 <p>${escape(item.example)}</p>
@@ -336,7 +345,7 @@ ${furtherQuestion ? `<li><a href="#further">${escape(furtherQuestion)}</a></li>`
 ${furtherQuestion ? `<h2 id="further">${escape(furtherQuestion)}</h2><p>${escape(furtherAnswer)}</p>` : ''}
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>${escape(question)}</p>
 <details><summary>Check your reasoning</summary><p>${escape(solution)}</p></details></section>
-<details class="application" id="calculation"><summary>${escape(item.name)} · Worked details</summary>`);
+<details class="application" id="calculation"><summary>${escape(item.name)} · Apply the method</summary>`);
   html = region(html, 'course:end', `</details>
 ${check(item)}${cite(item)}
 <button class="done-btn" type="button" hidden></button>
@@ -420,7 +429,7 @@ function courseHome() {
     </section>
   </div>
   <p class="ds-route">Start with <a href="#unit-1">data science and statistics</a> by hand. Explore <a href="#unit-4">experiments and uncertainty</a> or <a href="#unit-8">time series and forecasting</a>.</p>
-  <p>Work out the first 25 predictions by hand. From Unit 3, trace a short Python example in each lesson and explain what the result means. Each unit ends with a new decision and a worked answer.</p>
+  <p>At the end of each lesson, predict an outcome and explain why. Each unit closes with a new decision and a worked answer.</p>
   <section id="contents">
     <div class="contents-header"><h2>Course outline</h2><span>${sequence.length} lessons <span id="completed"></span></span></div>
     ${contents}

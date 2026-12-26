@@ -1,7 +1,9 @@
 Prediction intervals, quantiles, asymmetric costs and intermittent demand
 # How many places should we actually offer?
 
-The office can offer 22 appointments next Saturday. The forecast also says 22. Are we finished?
+Our replay measured how far a forecast missed. The office now has to choose capacity. A place left empty and a visitor turned away need not cost the same amount.
+
+Suppose a new forecast for next Saturday is 22 visits and the office can offer 22 places. Are we finished?
 
 Imagine five equally likely outcomes for visits, **16, 18, 22, 24 and 30**. These are invented possibilities to keep the arithmetic visible. Their average is 22. Twice in five, however, there will be more visitors than places.
 
@@ -24,7 +26,7 @@ The mean was right. Using it as the staffing decision cost two extra units on av
 
 At 24, one extra place sits empty in four outcomes. That adds one unit four times. In the remaining outcome it saves four units. The effects cancel. Every integer capacity from 24 through 30 has the same average cost here.
 
-Each place is worth adding while the expected saving from fewer shortages outweighs the extra idle time. With constant costs, the balance point is 4 ÷ (4 + 1) = 0.8. At least 80% of these outcomes fit into 24 places. That makes 24 the smallest **80th percentile** capacity.
+Each place is worth adding while the expected saving from fewer shortages outweighs the extra idle time. Imagine five equally likely Saturdays. An extra place can pay for four idle Saturdays if it prevents one shortage. The balance point is therefore four idle outcomes in five, or 4 ÷ (4 + 1) = 0.8. At least 80% of these outcomes fit into 24 places. That makes 24 the smallest **80th percentile** capacity.
 
 This explains why a high **quantile** can be a better planning target than an average. With a different cost ratio, the target changes. If an entire extra shift must be booked at once, price the actual shift options directly.
 

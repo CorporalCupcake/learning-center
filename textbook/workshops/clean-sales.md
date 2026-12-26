@@ -1,7 +1,7 @@
 Data science • Identify observations, variables, missing values and duplicate records
 # Why did four sales turn into five?
 
-Oak sold once. Its price was corrected the next morning. Pine sold but the area is missing. Elm and Ash happen to have the same price. How many homes belong in the average?
+A row can record a change to a sale you already counted. To update the comparison prices for the next buyer, look back a month later. Oak and Pine have both sold. Oak’s sale record was corrected the next morning. Does that give you an extra sale?
 
 | Home | Revision | Area in ft² | Price in thousands |
 |---|---:|---:|---:|
@@ -11,15 +11,17 @@ Oak sold once. Its price was corrected the next morning. Pine sold but the area 
 | Elm | 1 | 1,600 | 360 |
 | Ash | 1 | 1,700 | 360 |
 
+Start with Oak. Its asking price was $410,000. The first sale entry says $350,000. The correction says $380,000. Only the last figure is the final sale price in this example. Pine’s missing area and the matching prices for Elm and Ash pose different questions.
+
 ## Decide what one row should mean
 
 Today’s report needs one row per sale. For this small file each name identifies one sale. Keep Oak’s most recent revision. Keep Elm and Ash separately. Removing duplicate prices would erase a real sale.
 
-The five raw prices average 374. The four current sales average 380. Both answers came from the same file. The question determined which records counted.
+In thousands of dollars the five entries total 1,870, so their average is 374. Remove the superseded 350. Now 1,520 ÷ 4 gives 380. Both answers came from the same file. The question determined which records counted.
 
 ## What do we do with Pine?
 
-Keep Pine in the average price. Leave its area unknown. A zero would claim we measured an area of zero. Dropping the entire record would silently change the average price to about 366.7.
+Keep Pine in the average price. Leave its area unknown. A zero would claim we measured an area of zero. Dropping the entire record would silently change the average price to about 366.7. The mean price would then describe only homes with recorded areas.
 
 These decisions are **data cleaning**. Writing down the meaning of each row, its key, units and allowed missing values gives you a **data dictionary**.
 
@@ -41,4 +43,4 @@ Another file contains two copies of Oak revision 2 with different prices. Would 
 
 ## Check your reasoning
 
-The highest revision no longer gives a unique answer. Keeping the first matching row would make the result depend on arrival order. Flag the conflict and seek the source record before using either value. For yesterday’s report, filter to revisions available by yesterday’s deadline before choosing the latest one. In a real dataset use a sale ID so a home sold twice can contribute two sales.
+The highest revision no longer gives a unique answer. Keeping the first matching row would make the result depend on arrival order. Flag the conflict and seek the source record before using either value. For yesterday’s report, filter to revisions available by yesterday’s deadline before choosing the latest one. In a real dataset use a sale ID so a home sold twice can contribute two sales. Once we know which rows to keep, we still have to check whether the measurements in the same column use the same units.

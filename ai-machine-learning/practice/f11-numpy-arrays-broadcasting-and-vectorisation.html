@@ -45,26 +45,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-3">Unit 3 · How models learn · Python and SQL</a><p>Lesson 31 of 203</p><h1>Why did the right prices land on the wrong homes?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">What should travel together?</a></li>
+<li><a href="#reason">Is a matching row count enough?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>Sort the sizes by area but leave prices in arrival order. Pairing them by position can now give Oak Pine’s price. What survives both sorts?</p>
-<p>Keep a listing ID beside every value. Match prices and areas by that ID, check for unmatched, missing and repeated IDs, then save the row order. For Oak and Pine, dividing [1500, 1700] by 100 should now give [15, 17] in that order.</p>
-<h2 id="reason">What should travel together?</h2>
-<p>Write Oak’s identifier next to its area and price. Sorting the entire row preserves the relationship. Sorting one column alone can keep every average correct while destroying the pattern you wanted to learn.</p>
+<p>A price belongs to a home, even when the order of the rows changes. If you sort floor areas and leave prices in arrival order, the first area can now be paired with the wrong price. How do you restore the pairs?</p>
+<p>Keep an identifier beside each value and match on that identifier. Suppose two new records give areas of 1,500 and 1,700 square feet. Once their order is fixed, dividing [1500, 1700] by 100 gives [15, 17] in the same order.</p>
+<h2 id="reason">Is a matching row count enough?</h2>
+<p>A repeated Oak and a missing Pine could cancel in the count. Compare the identifiers on both sides and check that each occurs exactly once. Only then can you rely on position when you do arithmetic on the whole column.</p>
 <p>A pandas merge with validate=&quot;one_to_one&quot; checks uniqueness, though an inner merge can still drop unmatched homes. A NumPy array keeps positions. Applying one division across the whole array is vectorization. Broadcasting lets the single divisor serve both entries. Fast arithmetic can’t repair a pairing error, so check the IDs before discarding labels.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>How would you test your join?</p>
 <details><summary>Check your reasoning</summary><p>Shuffle one input table and join by identifier again. Expect identical matched pairs. Also check for missing and repeated identifiers before converting the table to arrays.</p></details></section>
-<details class="application" id="calculation"><summary>Python Data Tools: NumPy, pandas, Dates and Plotting · Worked details</summary>
+<details class="application" id="calculation"><summary>Python Data Tools: NumPy, pandas, Dates and Plotting · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Work on the whole column at once</h3>
+      <h3>How do you keep dates aligned while computing daily sales?</h3>
       <div class="notes">
-        <p>A café's daily sales, adding one tool at a time. Each fixes what the last cannot do.</p>
+        <p>A café records daily takings. Keep each amount attached to its day while applying the same calculation across the column. Then check what happens when one table has a day missing.</p>
       </div>
     </section>
 
@@ -214,24 +214,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>A score file lists Pine before Oak. Look up Oak by name.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">prices = {"Pine": 7, "Oak": 9}
-print(prices["Oak"])</code></pre>
-<details class="clues"><summary>Help reading <code>prices["Oak"]</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>A dictionary pairs each key with a value. Use the key in brackets to retrieve that value.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p></details>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>Pine has a score of 7. Oak has a score of 9. If the rows swap places and you look up Oak by its name, what score should you get?</p>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>The first record always belongs to Oak.</span></label>
 <label><input type="radio" name="reason" value="1"><span>The key identifies the house independently of ordering.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>9</samp>. The dictionary connects Oak with nine. Check for duplicate identifiers before constructing it.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>9</samp>. The name travels with the score as rows move. Oak still has 9. Two listings with the same name would require a more specific identifier.</p>
 <p><strong>The key identifies the house independently of ordering.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

@@ -35,15 +35,12 @@
   <p>A clinic sees 90 visits in June and 120 in July. The last three Julys also had about 120 visits. A jump of 30 now looks ordinary for that time of year.</p>
   <p>Compare July with its expected level and inspect what remains. If unexpectedly busy weeks tend to follow busy weeks, treating them as unrelated will overstate how much independent evidence you have.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>A monthly count of admissions is not a set of independent rows. It has a trend, a season, and a memory: this month resembles last month. Ignore the season and you mistake summer for a policy effect. Ignore the memory and your confidence intervals are far too narrow. This lecture gives you the toolkit that interrupted time series (Lecture 4.7) and the heat-trend analysis of Project 6 are built on, with the Gulf’s two calendars as a running complication.</p>
-  </div>
+  <p>If 120 visits were expected, the unexplained part is 120 − 120 = 0. Had there been 135 visits, it would be 15. This difference between the observed and fitted count is a <strong>residual</strong>.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#components">Trend, season and noise</a></li>
+      <li><a href="#components">How unusual was July?</a></li>
       <li><a href="#calendar">Two calendars: summer heat and Ramadan</a></li>
       <li><a href="#autocorr">Autocorrelation and why OLS standard errors are wrong</a></li>
       <li><a href="#acf">Reading the ACF and PACF; stationarity</a></li>
@@ -58,12 +55,12 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="components">
-    <h2>1. Trend, season and noise</h2>
-    <p class="point">Most health series are a slow trend, plus a repeating season, plus a remainder that is not pure noise; separate the three before you interpret anything.</p>
+    <h2>1. How unusual was July?</h2>
+    <p class="point">To work out what to expect, separate slow changes in demand, the <strong>trend</strong>, from recurring calendar patterns, the <strong>seasonality</strong>. Three past Julys are a starting point. A growing clinic might now expect more than 120 visits.</p>
 
     <div class="facets">
       <p>A health time series has three parts. The <em>trend</em> is the long-run level: population growth, ageing, changes in coding. The <em>season</em> is a pattern that repeats with a fixed period: winter flu, summer heat, school terms, weekends. The <em>remainder</em> is what is left, and in health data it usually has memory (autocorrelation).</p>
-      <p>Each component can impersonate an effect. A rising trend makes any “after” period look worse than “before”. A season makes any change that starts in spring look like it worked by summer. A seasonal amplitude of 80 admissions on a base of 500 means summer months run about 30% above winter, so any before–after comparison shorter than a year is mostly measuring the calendar.</p>
+      <p>Suppose the usual seasonal pattern swings 80 visits either side of 500. The low month has 420 visits and the high month 580. A difference of 160 before and after a policy might then be entirely seasonal. This is why Lecture 4.7 projects the earlier pattern beyond the policy date.</p>
       <p>That’s why you plot the raw series first, over several full cycles. Then look at the remainder’s autocorrelation: if it still shows peaks at 12 and 24 months, the season is not fully removed; if it decays slowly, the trend is not.</p>
     </div>
 
@@ -147,7 +144,7 @@
   <!-- ===================================================== -->
   <section class="concept" id="autocorr">
     <h2>3. Autocorrelation and why OLS standard errors are wrong</h2>
-    <p class="point">When each month resembles the last, a series of 60 months carries far less information than 60 independent observations, and ordinary regression does not know that.</p>
+    <p class="point">Place each month’s residual beside the previous month’s. If a positive value often follows another positive value, the series has positive <strong>autocorrelation</strong> at a lag of one month. Check the residuals after accounting for trend and season.</p>
 
     <div class="facets">
       <p><em>Autocorrelation</em> is the correlation of a series with its own past. The simplest model is AR(1): this month’s residual is \(\phi\) times last month’s plus fresh noise. \(\phi = 0\) is independence; \(\phi\) near 1 is a series that wanders and takes a long time to forget a shock.</p>

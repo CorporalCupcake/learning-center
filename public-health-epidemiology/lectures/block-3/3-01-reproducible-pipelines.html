@@ -35,15 +35,12 @@
   <p>The abstract says 412 people and the final table says 408. Four duplicate records were removed from a spreadsheet after the abstract was copied. A reviewer now asks which results used which rows.</p>
   <p>Keep the original file unchanged. Write down the duplicate rule once, apply it to make the analysis file and generate both counts from that file. Running the same steps again should reproduce the same numbers.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>A reproducible analysis is one where anyone with the data can rebuild every number in the paper with one command, and get the same answer. That takes five habits: raw data that are never edited, code under version control with no patient data in it, recorded package versions, a pipeline that knows what is out of date, and a manuscript whose numbers come straight from code. Add a dated analysis plan and a data-access log, and a reviewer can trust your result. You will set all of this up for Project 3 before running a single model.</p>
-  </div>
+  <p>First check that the four records really are copies. Two visits by the same person can be valid observations. A duplicated visit identifier and identical source details are stronger evidence than a repeated patient name.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#structure">One project, one folder, raw data read-only</a></li>
+      <li><a href="#structure">Which count should another analyst get?</a></li>
       <li><a href="#git">Version control, and what never goes in it</a></li>
       <li><a href="#renv">Environments: record the package versions</a></li>
       <li><a href="#pipelines">Pipelines: let the computer track what is stale</a></li>
@@ -58,12 +55,12 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="structure">
-    <h2>1. One project, one folder, raw data read-only</h2>
-    <p class="point">Keep each project in one self-contained folder where raw data go in untouched, and everything else is made by code.</p>
+    <h2>1. Which count should another analyst get?</h2>
+    <p class="point">Keep the 412 source rows. Record which four copies were excluded and why. A colleague with the same inputs should be able to rebuild the 408-row analysis file and both reported counts. That is what <strong>reproducible</strong> means here.</p>
 
     <div class="facets">
       <p>A reproducible project has a fixed layout. Downloaded files sit in <code>data-raw/</code> and are never edited; functions live in <code>R/</code>; derived data and outputs are written only by the pipeline; and a README says how to get the data and rebuild. Paths are relative to the project root, never <code>C:/Users/me/…</code>.</p>
-      <p>The test is simple: can you delete <code>data/</code> and the outputs, run one command, and get them back? If so, you can always answer “where did this number come from?”. A file called <code>final_v3_fixed.csv</code> that nobody can regenerate is the opposite. Once someone has edited a file by hand, that question has no answer.</p>
+      <p>Rebuild the project in a fresh authorised workspace from the unchanged inputs and recorded instructions. Check whether both the table and the abstract now report 408 people. A file called <code>final_v3_fixed.csv</code> leaves the reviewer guessing unless the steps that produced it are recorded.</p>
       <p>That’s why a correction to the data becomes a new raw file plus a line of code, never an edit. The history of what changed then lives in the code.</p>
     </div>
 
@@ -90,7 +87,7 @@
   <!-- ===================================================== -->
   <section class="concept" id="git">
     <h2>2. Version control, and what never goes in it</h2>
-    <p class="point">Git records every change to your code; patient data, credentials and stored results must never enter it.</p>
+    <p class="point">A Git commit records a chosen version of the project. Keep identifying records, credentials and confidential outputs out of the repository.</p>
 
     <div class="facets">
       <p>Git keeps a history of commits, each a snapshot of the code with a message saying why it changed. GitHub hosts a copy and adds review tools. A <code>.gitignore</code> file lists what git must never track.</p>
@@ -140,7 +137,7 @@ renv::restore()    # on a new machine: install exactly the recorded versions</co
   <!-- ===================================================== -->
   <section class="concept" id="pipelines">
     <h2>4. Pipelines: let the computer track what is stale</h2>
-    <p class="point">A pipeline tool knows which outputs depend on which inputs, reruns only what a change invalidates, and refuses to let you report a stale result.</p>
+    <p class="point">Suppose the duplicate rule changes. The analysis file, the table and the abstract all depend on it. A <strong>pipeline</strong> records those dependencies so the computer can rebuild the affected results in order.</p>
 
     <div class="facets">
       <p>In a pipeline you declare each step as a <em>target</em>: an output, the function that makes it, and what it needs. The tool builds a dependency graph (a DAG). The idea comes from Make, which rebuilds a file when its inputs are newer; snakemake does the same for Python. The R package targets goes further and compares hashes of the data and the code, not timestamps.</p>

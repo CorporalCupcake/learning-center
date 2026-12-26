@@ -15,14 +15,15 @@
 <article>
 <p class="meta">Unit 2 · From a pending payment to a shared history / Lesson 09 of 41</p>
 <h1>Who gets to add the next Bitcoin block?</h1>
-<p class="intro">Two proposed pages both follow page 40. One uses your Bitcoin receipt to pay the courier. The other uses that same receipt for a different payment. Each page passes the spending rules on its own. Who gets to pick?</p>
+<p class="intro">Two blocks can each pass every spending check and still disagree. Suppose one includes payment T to the courier and the other spends the same Bitcoin output R:1 elsewhere. A full node can rule out a block containing both. How does it choose between two valid histories?</p>
 <div class="reading">
-<h2>Make a proposal costly and checking cheap</h2>
-<p>Imagine a public draw. Preparing a different candidate header gives another draw. The number calculated from the header must be below a target. A participant might need a great many attempts, consuming equipment time and electricity. Anyone with the finished header can check the result with one calculation.</p>
+<h2>What does a proposed block have to show?</h2>
+<p>Recall that anyone can calculate a block header’s hash. Bitcoin reads that result as a number and sets an upper limit called the <strong>target</strong>. A proposal qualifies if the number is at or below the target. Producing a qualifying header can use considerable equipment time and electricity. A node given the header can check that part of the proposal in one calculation.</p>
 <p>This competition is <strong>mining</strong>. The qualifying result is <strong>proof of work</strong>. Bitcoin adjusts the difficulty periodically, normally every 2,016 blocks, aiming for an average interval of roughly ten minutes. Individual blocks can arrive much sooner or later. A lower target makes qualification harder.</p>
-<h2>A winning draw still needs a valid page</h2>
-<p>Miners select and order transactions within block limits. Every full node checks the header, the link to the parent, the transactions and the permitted reward. A block spending the same receipt twice fails even with qualifying work. Running a checking node requires no mining reward.</p>
-<p>Suppose both alternative pages qualify seconds apart. Some nodes see one first, some the other. This temporary split is a <strong>fork</strong>. Nodes follow the valid branch with the most accumulated work. If the next block builds on the courier branch and gives it a decisive lead, nodes on the other branch switch. That change of accepted history is a <strong>reorganisation</strong>. Unconfirmed candidates can return to waiting if still valid. The conflicting spend can no longer use the courier’s consumed input.</p>
+<h2>What happens when two blocks qualify?</h2>
+<p>Miners select and order transactions within block limits. Every full node checks the header, the link to the parent, the transactions and the permitted reward. A block spending the same receipt twice fails even with qualifying work. You can run a full node without mining or earning a reward.</p>
+<p>Suppose two blocks extending the same parent qualify seconds apart. East sees the courier block first, West the other. This temporary split is a <strong>fork</strong>. Nodes follow the valid branch with the most accumulated work. The work credited to a block depends on its required target. Nobody needs a log of the miner’s actual attempts.</p>
+<p>If the next block gives the courier branch a decisive lead, West switches to it. We call that change a <strong>reorganisation</strong>. Transactions from the displaced block can return to waiting if still valid. The competing payment can’t, because T has now used up R:1.</p>
 <h2>Who pays for the competition?</h2>
 <p>In the block’s special first transaction, the <strong>coinbase transaction</strong>, the miner can claim newly issued bitcoin plus the block’s transaction fees. During an era with a 3.125 BTC subsidy and 0.150 BTC in fees, the maximum is 3.275 BTC. Only 3.125 is new supply. A mining pool combines participants’ work and shares proceeds to smooth unpredictable arrivals. A miner paying 0.25 BTC worth of electricity and operating costs for a share of rewards worth 0.20 BTC loses 0.05 BTC equivalent. Participation can change when equipment costs, prices or rewards move.</p>
 <p>Bitcoin started with a 50 BTC subsidy. It halves every 210,000 blocks, eventually rounding down to zero, limiting issuance to about 21 million BTC under these rules. Fees then carry the reward. Scarce block space makes fees per unit of size matter when demand rises. The schedule sets issuance, while buyers and sellers set the exchange price.</p>
@@ -33,25 +34,19 @@
 <p>Branch A adds three blocks worth two work units each. Branch B adds two worth four each. Assume both difficulty histories are valid. Which leads, and what if B’s last block overclaims fees?</p>
 <details><summary>Check your answer</summary><p>B leads with eight units against six. If its last block is invalid, that block contributes nothing to a valid history. B has four valid units and A leads. The work units here are illustrative.</p></details>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>Two valid competing histories have these incremental work scores. Does the longer list carry more work?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">east = [3, 3, 3]
-west = [5, 5]
-print(sum(east) &gt; sum(west))</code></pre>
-<details class="clues"><summary>Help reading <code>sum(east) &gt; sum(west)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>Two valid branches share a parent. East adds three blocks worth three work units each. West adds two worth five each. Has West added more work?</p>
 <form data-reason="0" data-kind="text" hidden>
-<label>True or False? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Yes or no? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>The shorter valid branch can have more cumulative work.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Three blocks always beat two.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>False</samp>. East totals nine and west ten. The scores are illustrative. A block still has to satisfy the rules before it can count.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>Yes</samp>. East adds 3 × 3 = 9 units. West adds 2 × 5 = 10. Both inherit the same earlier work, so West leads by one in this simplified comparison.</p>
 <p><strong>The shorter valid branch can have more cumulative work.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Sources and further reading</summary>

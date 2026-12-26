@@ -39,31 +39,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-11">Unit 11 · AI safety, fairness and model validation</a><p>Lesson 193 of 203</p><h1>What would let another team check the score?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">How could exclusion change the result?</a></li>
+<li><a href="#reason">How should an unreadable scan appear in the report?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>A report says 92% accurate. A reviewer asks which files were excluded. Could they reproduce the number?</p>
+<p>A report says 92% accurate. Before accepting that number, a reviewer asks which eligible files never received a score. What should the report contain?</p>
 <p>Suppose 92 of 100 scored files were correct, but 20 other eligible files had unreadable scans. Accuracy on scored files is 92%. The system produced a correct automatic result for only 92/120, about 77% of eligible files. Explain who handled the other 20 before claiming that it can replace manual review.</p>
-<h2 id="reason">How could exclusion change the result?</h2>
-<p>Suppose 92 of 100 included files were correct and another twenty were unreadable. The reported 92% describes the readable subset. If the system must answer every file and gets none of the others right, success is 92 out of 120.</p>
+<h2 id="reason">How should an unreadable scan appear in the report?</h2>
+<p>Keep it in the total number received and record the reason it left the automatic process. Track how long the manual decision took and whether it was correct. These outcomes tell us what the combined service delivered.</p>
 <p>Validation documentation should let another person reconstruct the population, exclusions, dates, outcome labels and calculation from versioned inputs. Record both coverage and performance. Include a limitation the reader can act on, such as requiring review for unreadable scans. That makes the reported percentage meaningful for the intended decision.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>What if abstention is allowed?</p>
 <details><summary>Check your reasoning</summary><p>Report coverage of 100/120 and accuracy of 92/100 among answered files. Also measure what happens to the twenty sent elsewhere.</p></details></section>
-<details class="application" id="calculation"><summary>Model Documentation: What a Validator Needs to See · Worked details</summary>
+<details class="application" id="calculation"><summary>Model Documentation: What a Validator Needs to See · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>A hand-over note for someone who was not there</h3>
+      <h3>Which records let another team reconstruct an evaluation?</h3>
       <div class="notes">
-        <ul>
-          <li><b>Why it matters:</b> a validator cannot phone you for every question, so the document is their main evidence.</li>
-          <li>A development document, built section by section, for the in-house card-fraud model.</li>
-          <li><b>The model:</b> scores each transaction 0 to 1. 0.90 or more is blocked, 0.60 to 0.90 goes to an analyst. High materiality.</li>
-          <li><b>When to write:</b> as you build, not in the last week, because reconstruction invents tidy reasons.</li>
-        </ul>
+        <p>Follow an in-house fraud model from development to review. In this example scores of 0.90 or higher block a payment. Scores from 0.60 up to 0.90 go to an analyst, excluding 0.90 itself. Record each design choice and its evidence when it is made so a validator can reconstruct the decisions.</p>
       </div>
     </section>
 
@@ -229,25 +224,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>Reproduction requires data, model and metric versions. Two are recorded. How many are missing?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">needed = {"data","model","metric"}
-saved = {"data","model"}
-print(len(needed-saved))</code></pre>
-<details class="clues"><summary>Help reading <code>len(needed-saved)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>A set keeps each distinct value once. The difference of two sets keeps what appears only in the first.</p><p>len counts the entries in a collection.</p></details>
-<form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>Data and model alone determine every reported number.</span></label>
-<label><input type="radio" name="reason" value="1"><span>A scoring rule must be reproducible too.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>Reproduction requires the versions of the data, the model and the scoring rule. Only the data and model versions were recorded. How many are missing?</p>
+<form data-reason="0" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>A scoring rule must be reproducible too.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Data and model alone determine every reported number.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>1</samp>. The metric version is missing. Changing its denominator can change the headline.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>1</samp>. The metric version is missing. Changing its denominator can change the headline.</p>
 <p><strong>A scoring rule must be reproducible too.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

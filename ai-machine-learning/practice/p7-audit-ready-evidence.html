@@ -25,49 +25,43 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-11">Unit 11 · AI safety, fairness and model validation</a><p>Lesson 198 of 203</p><h1>Could you reconstruct a disputed decision next year?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">What evidence joins a score to a decision?</a></li>
+<li><a href="#reason">Would the model’s recommendation settle the dispute?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>A reviewer can see today’s policy and yesterday’s score. What would connect the two?</p>
+<p>Reconstructing a disputed decision requires the rule in force at the time. A reviewer has yesterday’s score and today’s policy. Which records would connect the score to what actually happened?</p>
 <p>Find the decision ID and time. Use them to retrieve the policy then in force, permitted input snapshot, model and rule versions, score, cutoff, reviewer action and any override reason. If the old cutoff was 0.60 and today’s is 0.50, a score of 0.55 explains why a replay might differ.</p>
-<h2 id="reason">What evidence joins a score to a decision?</h2>
-<p>Use one event identifier to connect the input snapshot, feature values, model version, raw score, policy cutoff and recorded outcome. Record whether a person changed the recommendation and why.</p>
+<h2 id="reason">Would the model’s recommendation settle the dispute?</h2>
+<p>A reviewer may have changed the suggested action after checking the documents. Keep the recommendation and the final action separately, linked to the same decision. Record the reason for an override so a future replay can account for it.</p>
 <p>An audit trail connects the decision to the evidence available when it was made. The written review policy shows how the control was designed. The dated reviewer record shows whether it operated in this case. Retain only the evidence needed under applicable rules, restrict access and test whether a second reviewer can reconstruct the sequence.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>Is today’s threshold enough to explain last year’s outcome?</p>
 <details><summary>Check your reasoning</summary><p>No. Recover the rule in force then. If that version is unavailable, state the gap rather than presenting a modern replay as the original decision.</p></details></section>
-<details class="application" id="calculation"><summary>Reproducing Historical Predictions and Decisions · Worked details</summary>
+<details class="application" id="calculation"><summary>Reproducing Historical Predictions and Decisions · Apply the method</summary>
 <!-- /course:lesson -->
-<section class="calculation" id="idea"><h3>What would the replay show?</h3><p>For a score of 0.55, a threshold of 0.60 produces no flag. Change only the threshold to 0.50 and the same score produces a flag. Comparing scores alone would miss the source of the disagreement.</p></section>
+<section class="calculation" id="idea"><h3>How could one score produce different actions?</h3><p>For a score of 0.55, a threshold of 0.60 produces no flag. Change only the threshold to 0.50 and the same score produces a flag. Comparing scores alone would miss the source of the disagreement.</p></section>
 <section class="calculation" id="step1"><h3>What if the replay produces 0.65?</h3><p>Compare the stored feature values with the reconstructed ones. Check units, missing-value rules and lookup times before changing the model. Stop at the first mismatch and repeat with that step corrected.</p></section>
 <section class="calculation" id="step2"><h3>Can the reviewer reproduce it?</h3><p>Give another analyst the version identifiers and the permitted test inputs. Have them reproduce the features, raw score and final action independently. Record any step that could only be guessed.</p></section>
 <!-- course:end -->
 </details>
-<section class="exercise"><h2>Try it yourself</h2><p>A rollback restores the model but leaves the new unit conversion. Has the old behavior returned?</p>
-    <details><summary>Check your answer</summary><p>Replay known inputs through the full restored process. A different transformation can change results even with identical weights.</p></details></section>
+<section class="exercise"><h2>Try it yourself</h2><p>A rollback restores the model and leaves a new area conversion in place. What evidence would show that the old behaviour returned?</p>
+    <details><summary>Check your answer</summary><p>Replay saved records from before the change. Compare the converted area, model score and final ordering in every active service and scheduled job. The version of the weights alone cannot settle the question.</p></details></section>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>An audit record stores the score but lacks a threshold and version. Count missing decision inputs.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">needed = {"score","threshold","version"}
-saved = {"score"}
-print(len(needed-saved))</code></pre>
-<details class="clues"><summary>Help reading <code>len(needed-saved)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>A set keeps each distinct value once. The difference of two sets keeps what appears only in the first.</p><p>len counts the entries in a collection.</p></details>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>A score alone cannot reconstruct the rule.</span></label>
 <label><input type="radio" name="reason" value="1"><span>The score uniquely identifies the decision.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>2</samp>. Two inputs are missing. Record authorised references and the effective policy for future review.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>2</samp>. Two inputs are missing. Record authorised references and the effective policy for future review.</p>
 <p><strong>A score alone cannot reconstruct the rule.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

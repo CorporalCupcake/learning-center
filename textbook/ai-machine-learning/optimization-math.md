@@ -1,12 +1,14 @@
 # How far should we move the guess?
 
-Two homes sold for $300,000 and $400,000. Give both one guess. Work in thousands and start at 300.
+Choosing among several neighbours gave us a few rules to compare. A price, by contrast, could take any value between two guesses. How can we tell which way to move without trying them all?
+
+Return to the homes that sold for $300,000 and $400,000. For now, ignore area and give both the same estimate. Work in thousands of dollars and start at 300.
 
 ## Why does the first step help?
 
 At 300 the misses are 0 and 100. Their squares total 10,000. At 325 the total falls to 6,250, at 350 to 5,000 and at 375 back to 6,250.
 
-Call the guess p. Divide the total by four to simplify the slope. Scaling changes steepness but keeps the minimum.
+Call the guess p and its cost L(p). Average the two squared misses, then halve that average to simplify the slope. This divides every cost by four. Their order stays the same, so the cheapest guess stays the same.
 
 `L(p) = [(p − 300)² + (p − 400)²] / 4`
 
@@ -29,6 +31,6 @@ Raise the guess by one and the slope rises by one. That rate of change, the **cu
 
 ## What happens when size comes back?
 
-Use `b + w × x` with x in thousands of square feet, b = 300 and w = 0. The larger home has x = 2. Raising w by one moves its prediction by two. Following that effect through the loss is the **chain rule**.
+Give every home a starting amount b, then add a rate w for each thousand square feet x. The estimate becomes `b + w × x`. Start with b = 300 and w = 0 so both quotes are still 300. The larger home has x = 2. Raising w by one moves its prediction by two. Following that effect through the loss is the **chain rule**.
 
 Slopes of −50 for b and −100 for w form the **gradient**. The smaller home alone gives zero update here. Small random batches cost less but give noisier directions.

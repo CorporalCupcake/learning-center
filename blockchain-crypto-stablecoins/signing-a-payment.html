@@ -15,14 +15,16 @@
 <article>
 <p class="meta">Unit 1 · Money, records and control / Lesson 04 of 41</p>
 <h1>How can everyone check permission to spend?</h1>
-<p class="intro">The importer has ten units again. A message arrives saying “pay six to the courier”. Anyone could have typed it. How can each participant check who approved those particular details without learning how to approve another payment?</p>
+<p class="intro">Anyone could type “Pay six to the courier”. Other participants need to check who could have authorised that particular instruction, even when they never meet the sender. What can they verify for themselves?</p>
 <div class="reading">
-<h2>Separate making a mark from checking it</h2>
-<p>Imagine a device that produces a mark for this instruction. It keeps secret material inside. Other participants get matching public information that lets them test the mark against the instruction. Change six to seven while keeping the original mark and the check fails for a signature covering that amount.</p>
-<p>The secret is a <strong>private key</strong>. Its public counterpart is a <strong>public key</strong>. The mark is a <strong>digital signature</strong>. Verification checks that the signed data and the authorising key fit together. The message itself can remain readable. In our example the rules associate the ten units with this key and require one valid signature.</p>
+<h2>How can you check an approval without being able to give it?</h2>
+<p>Return to the first Blue transfer, before the importer spends any of its ten units. Its device uses a secret to produce a mark tied to the payment details. The network needs only the details, the mark and matching public information to check it. If the mark covers the amount, change six to seven and the original mark fails the check.</p>
+<p>We call the secret a <strong>private key</strong>, the public information a <strong>public key</strong> and the mark a <strong>digital signature</strong>. The rules for this account require one signature matching its key. Checking the signature is called <strong>verification</strong>.</p>
+<p>The details can stay readable throughout. And a successful check tells us about the key used to approve the details. It can’t tell us which employee was at the device or whether the courier’s invoice was genuine.</p>
 <h2>What does the courier send the importer?</h2>
 <p>The courier supplies a destination such as an <strong>address</strong>. Think of it as instructions for who will be able to use the six units later. Depending on the network it can identify an account, represent a spending condition or point to a program. An address and a public key can have different formats. Neither is a bank’s verified customer file.</p>
-<div class="example"><h3>Read the approval screen</h3><p>Our fictional record names the network Blue, the importer’s account, the courier destination C, six units and instruction number 8. Assume all are covered by the signature. The importer checks them against an independently approved payment request. The network verifies the signature and checks that 8 is the next number it expects. Once accepted, the next number becomes 9.</p></div>
+<div class="example"><h3>Read the approval screen</h3><p>Write down the network Blue, the importer’s account, destination C for the courier, six units and instruction number 8. Suppose the account has used numbers 1 through 7 already, so 8 is next. All these details are covered by the signature.</p>
+<p>The importer compares them with the approved request before signing. The network checks the signature, the available ten units and the expected number. After applying the payment it records four units left and expects number 9.</p></div>
 <h2>Why also check the number?</h2>
 <p>The original signed message remains a genuine message even if delivered twice. An expected sequence number makes the second copy unusable after the first has been applied. Later you will see a different method in Bitcoin, where an instruction names a particular earlier receipt and uses it up.</p>
 <p>A perfectly signed payment to a wrong destination can pass the network’s checks. The bank must independently establish the intended supplier, its entitlement and the authority of the people who requested and approved the payment.</p>
@@ -31,25 +33,19 @@
 <p>The signer correctly approves instruction 8 for six units. A second authorised instruction numbered 8 asks to pay seven. Can checking signatures alone settle the matter?</p>
 <details><summary>Check your answer</summary><p>Both approvals can be genuine. The record can advance from 8 to 9 only once. Participants still need to agree on which valid update came first. The bank must also investigate why its own payment process approved incompatible requests.</p></details>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>A signed instruction passes its permission check. Can the ledger accept a payment of six from a balance of four?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">permitted = True
-balance = 4
-print(permitted and balance &gt;= 6)</code></pre>
-<details class="clues"><summary>Help reading <code>permitted and balance &gt;= 6</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>With true or false inputs, and needs both, or needs at least one and not reverses the result.</p><p>The equals sign in &lt;= or &gt;= means the boundary is included. For sets, &lt;= checks that all members of the first set occur in the second.</p></details>
-<form data-reason="0" data-kind="text" hidden>
-<label>True or False? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>Permission and available funds answer separate questions.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Permission guarantees sufficient funds.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A ledger requires a valid signature and enough available units to pay in full. A correctly signed request asks to send six units from a balance of four. Does the request pass both checks?</p>
+<form data-reason="1" data-kind="text" hidden>
+<label>Yes or no? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Permission guarantees sufficient funds.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Permission and available funds answer separate questions.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>False</samp>. The second test fails. Increasing the balance to six would satisfy both checks in this simplified rule.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>No</samp>. The signature passes. Subtract four available from six requested and two are missing. With six available and no fee, both tests would pass.</p>
 <p><strong>Permission and available funds answer separate questions.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Sources and further reading</summary>

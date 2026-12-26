@@ -1,6 +1,8 @@
 # Did the recommendation help?
 
-A buyer likes homes near stations, sees Oak and books. Would they have booked anyway?
+A forecast tells us how often buyers might book. To choose what to show them, we also need to know whether showing a home changes that chance.
+
+Return to Oak Street, the listing. A buyer likes homes near stations, sees Oak and books. Would they have booked anyway?
 
 ## Which homes get a chance?
 
@@ -10,13 +12,13 @@ With no history, ask preferences or show popular options. New homes and buyers b
 
 ## How much should one booking count?
 
-Oak got one booking in two appearances. Pine got 40 in 100. To temper Oak’s 50%, give both a starting record of one booking and four passes. Oak becomes 2/7 ≈ 29%. Pine becomes 41/105 ≈ 39%.
+Oak got one booking in two appearances. Pine got 40 in 100. To temper Oak’s 50%, give both a starting record of one booking and four passes. These are imaginary starting counts. Oak gets (1 + 1) bookings in (2 + 5) appearances, or about 29%. Pine gets 41/105 ≈ 39%. The same five starting appearances weigh much more heavily against two observations than against a hundred.
 
 For independent outcomes at a fixed rate, that starting assumption is a Beta(1,4) **prior**. Oak’s updated Beta(2,5) **posterior** describes uncertainty. Its mean predicts the next comparable appearance. Give the same 20% starting rate twenty appearances of weight and Oak drops to 5/22.
 
 ## Did showing Oak change behavior?
 
-Randomly assign each buyer the new or old list across visits. Count everyone assigned, including non-clickers. Bookings of 45/500 versus 35/500 give a two-percentage-point gain. This is an **A/B test**.
+Randomly assign each buyer the new or old list across visits. Count everyone assigned, including non-clickers. If 45 of 500 book on the new list and 35 of 500 on the old, the observed rates are 9% and 7%. The two-percentage-point difference estimates the gain from switching lists. Repeating the experiment could give a different estimate. This is an **A/B test**.
 
 If both groups compete for the last slot, consider assigning whole markets and measuring uncertainty across markets.
 

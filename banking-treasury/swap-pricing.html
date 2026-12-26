@@ -15,13 +15,14 @@
 <article>
 <p class="meta">Unit 4 · Hedges and options / Lesson 15 of 62</p>
 <h1>What fixed rate makes a swap fair today?</h1>
-<p class="intro">The bank will receive a resetting rate and pay a fixed rate each year for two years on SAR 10 million. A dealer offers 5%. How do you check whether either side should pay cash up front?</p>
+<p class="intro">A swap can remove uncertainty and still be expensive. Compare the value today of everything the bank will receive with the value today of everything it will pay. If the two match, neither side needs to pay to enter the deal.</p>
 <div class="reading">
 <h2>Write down each exchange</h2>
+<p>Keep the SAR 10 million amount and the bank’s role as fixed payer. Now consider a two-year offer at 5% fixed, with a floating receipt each year. First try a single payment date to see how cash would move.</p>
 <p>If the first floating rate fixes at 4%, the bank receives 400,000 and owes 500,000 at year end. The net payment is 100,000. The 10 million only sizes the two amounts. There is no principal exchange here.</p>
-<p>Now price a fresh contract before fixing, using the <a href="curves.html">two-year curve</a>. Assume whole years, annual resets at the start of each period, payment at the end and the same curve for projecting rates and discounting. Work per 100 of notional.</p>
+<p>Set aside that illustrative 4% fixing. To value the offer before any rate is fixed, use the prices from the <a href="curves.html">two-year curve</a> in lesson 12. One riyal at the first payment date costs 0.96 and one at the second costs 0.90. Assume whole years, annual resets at the start of each period, payment at the end and the same curve for projecting rates and discounting. Work per 100 of notional. Read across each row. First use the rate implied for that year to get the floating amount. Then multiply by the price today of one riyal at that row’s payment date.</p>
 <table><tr><th scope="col">Year</th><th scope="col">Floating amount from forwards</th><th scope="col">Present value</th></tr><tr><td>1</td><td>100 × (1 ÷ 0.96 − 1)</td><td>4.00</td></tr><tr><td>2</td><td>100 × (0.96 ÷ 0.90 − 1)</td><td>6.00</td></tr></table>
-<p>The first value is 4.1667 × 0.96. The second is 6.6667 × 0.90. Together the floating payments are worth 10 today. Paying 5 fixed costs 5 × (0.96 + 0.90) = 9.30. The bank’s net value is +0.70 per 100, or SAR 70,000. An offsetting upfront payment from the bank would balance this deal.</p>
+<p>The first value is 4.1667 × 0.96. The second is 6.6667 × 0.90. Together the floating payments are worth 10 today. Paying 5 fixed costs 5 × (0.96 + 0.90) = 9.30. The bank’s net value is +0.70 per 100, or SAR 70,000. The bank receives the more valuable stream. There are 100,000 lots of 100 in the contract. An offsetting upfront payment from the bank would balance this deal.</p>
 <h2>What if neither side wants an initial payment?</h2>
 <p>Set the two present values equal. The fixed payment must be 10 ÷ 1.86 ≈ 5.376 per 100. That zero-initial-value rate is the <strong>par swap rate</strong>. Later, keep the contracted rate and revalue the remaining legs using current curves and any already fixed payments. A higher new par rate generally helps a fixed payer.</p>
 <h2>Which assumptions matter?</h2>
@@ -31,26 +32,20 @@
 <p>The dealer raises the fixed coupon to 5.5% with the same floating leg. Who is ahead before upfront payments?</p>
 <details><summary>Check your answer</summary><p>Fixed payments are worth 5.5 × 1.86 = 10.23. The bank paying fixed has value −0.23 per 100, or −23,000 on 10 million.</p></details>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>A two-year floating leg is worth 95. Each unit of annual fixed payment has present value 1.9. Find the balancing annual payment.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">floating = 95
-annuity = 1.9
-print(floating / annuity)</code></pre>
-<details class="clues"><summary>Help reading <code>floating / annuity</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>The slash divides the first value by the second. The denominator tells you what one unit of the result refers to.</p></details>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A bank receives floating payments worth SAR 100,000 today and pays the same fixed amount at each of two year ends. Each riyal at those dates is worth 0.96 and 0.90 today. If it pays SAR 50,000 each year, what is the swap worth to the bank today in SAR before any upfront payment?</p>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>Multiplying the payment back by 1.9 matches the legs.</span></label>
-<label><input type="radio" name="reason" value="1"><span>The annual payment equals the whole floating leg.</span></label>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>A positive value benefits the bank receiving the more valuable payments.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Two future payments of 50,000 must already be worth 100,000 today.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>50.0</samp>. Two discounted payments of the same size have a combined value of 95 when each is 50. Divide by notional for a rate.</p>
-<p><strong>Multiplying the payment back by 1.9 matches the legs.</strong></p></details>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>7000</samp>. The first fixed payment costs 48,000 in today’s money and the second costs 45,000. Subtract their combined 93,000 from the 100,000 received in present value.</p>
+<p><strong>A positive value benefits the bank receiving the more valuable payments.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/pricing-valuation-interest-rate-swaps">CFA Institute · Pricing and valuation of swaps</a></li>

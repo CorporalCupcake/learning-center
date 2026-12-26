@@ -35,15 +35,12 @@
   <p>One person appears in a registry with an event in June. Compare their recent exposure with their own exposure in similar weeks of other months. Many stable differences between people disappear automatically.</p>
   <p>If exposure is common in June and rare in winter, choosing December as the comparison can create a pattern even if exposure has no effect. Calendar choice still matters.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>Self-controlled designs compare each person with themselves at other times, so everything fixed about that person (genes, frailty, deprivation, nationality, health-seeking) cancels without being measured. The price is a new set of assumptions about <em>time</em>. The <strong>case-crossover</strong> design asks "was this person more often exposed just before their event than at other times?". The <strong>self-controlled case series</strong> (SCCS) asks "did this person's events cluster in the period after exposure?". Both use only cases. They are the workhorses of vaccine safety, and the first designs to reach for when confounding by indication looks hopeless.</p>
-  </div>
+  <p>Line up the week before the event and an earlier week for the same person. Their inherited characteristics match automatically. A seasonal illness, a change in work or an evolving condition could still differ between weeks.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#within">Comparing a person with themselves</a></li>
+      <li><a href="#within">What stays fixed when the person is their own comparison?</a></li>
       <li><a href="#cco">Case-crossover in depth</a></li>
       <li><a href="#sccs">The self-controlled case series</a></li>
       <li><a href="#assumptions">SCCS assumptions and their fixes</a></li>
@@ -56,12 +53,12 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="within">
-    <h2>1. Comparing a person with themselves</h2>
-    <p class="point">Within-person comparison removes every confounder that does not change over the study window; it does nothing for those that do.</p>
+    <h2>1. What stays fixed when the person is their own comparison?</h2>
+    <p class="point">A <strong>self-controlled design</strong> draws evidence from changes within a person. Someone exposed throughout both weeks provides no contrast in exposure for that particular comparison.</p>
 
     <div class="facets">
       <p>Each case acts as their own control. The analysis conditions on the person, so the estimate comes only from variation <em>within</em> people over time. Between-person differences drop out of the likelihood, much as fixed effects do in a panel regression.</p>
-      <p>That suits drug and vaccine safety, where studies are dominated by confounders that are hard to measure but stable over months: frailty, chronic disease, socioeconomic position, attitudes to health care. A self-controlled design handles all of them at once.</p>
+      <p>For some safety questions a person’s long-standing conditions and social circumstances are reasonably stable over the weeks being compared. Comparing the person with themselves can account for these features even when the registry measures them poorly. A change in one of them during follow-up needs separate attention.</p>
       <p>What it cannot handle is anything that changes within a person over the window: age, season, acute illness, other drugs, calendar trends. List these for each study, because they are the confounders that remain and must be adjusted for or designed out. Window length is the trade-off. Lengthening it lets more time-varying confounding in (ageing, disease progression); shortening it loses information. Typical windows are months to a year or two.</p>
     </div>
 
@@ -174,7 +171,7 @@ fit_ctc &lt;- clogit(case_win ~ exposed * is_case + strata(id), data = cco_ctc)<
   <!-- ===================================================== -->
   <section class="concept" id="sccs">
     <h2>3. The self-controlled case series</h2>
-    <p class="point">SCCS asks whether a person's events happen more often in a defined risk window after exposure than in the rest of their observation period, after allowing for age.</p>
+    <p class="point">Turn the question around. Instead of starting from the event and looking back for an exposure, mark periods after each exposure and count events per unit of time inside and outside them. This is the <strong>self-controlled case series</strong> (SCCS).</p>
 
     <div class="facets">
       <p>Farrington developed it for vaccine safety. Take only cases. For each, define an observation period, the exposure date(s), and one or more <strong>risk windows</strong> after exposure. All other observed time is <strong>control time</strong>. A conditional Poisson model estimates the <strong>relative incidence</strong> (incidence rate ratio, IRR) in risk vs control time, with age (and often season) as time-varying covariates.</p>

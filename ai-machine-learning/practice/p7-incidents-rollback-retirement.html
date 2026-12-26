@@ -38,30 +38,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-11">Unit 11 · AI safety, fairness and model validation</a><p>Lesson 197 of 203</p><h1>Why is the old model still running?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">What else consumes the model?</a></li>
+<li><a href="#reason">Why look at the next execution record?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>The main service rolled back, but an overnight job still loads the faulty file. How would you find the remaining users?</p>
+<p>Restoring one service can leave another using the faulty version. The main service has rolled back but the overnight job still loads the old file. How would we find the remaining uses?</p>
 <p>Find every service and scheduled job that loaded the faulty version. Pause affected runs, restore the compatible model and input conversions, and inspect the next execution records. Compare known test quotes and list customers whose earlier outputs may need correction. An overnight job that hasn’t run yet still needs verification.</p>
-<h2 id="reason">What else consumes the model?</h2>
-<p>List the web service, overnight job, cached scores and any exported lists. For each, record the version actually used. Replay a known input through every active path before declaring the old behaviour restored.</p>
+<h2 id="reason">Why look at the next execution record?</h2>
+<p>A configuration change describes what should load next. A running worker may still hold a previous copy. Verify the version that actually produced a new result and compare a known example before resuming normal publication.</p>
 <p>Rollback restores a known working release. Retirement removes an old version from active use while retaining required evidence. Check both by observing actual executions and preventing new jobs from selecting the retired version. A successful rollback limits new harm. It does not repair quotes that already went out.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>What happens to yesterday’s wrong outputs?</p>
 <details><summary>Check your reasoning</summary><p>Identify the affected records and recompute or withdraw them as appropriate. Changing the running model does not automatically correct saved results.</p></details></section>
-<details class="application" id="calculation"><summary>Model Incidents, Rollback and Retirement · Worked details</summary>
+<details class="application" id="calculation"><summary>Model Incidents, Rollback and Retirement · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>A fire drill for live models</h3>
+      <h3>Who can stop a sudden rise in blocked payments?</h3>
       <div class="notes">
-        <ul>
-          <li><b>Like a fire drill:</b> exits and authority are settled in advance, so the first minutes go on acting, not arguing.</li>
-          <li><b>Our incident, in six stages:</b> at 01:00 the bank's card-fraud model (high materiality) starts blocking 3.1% of card payments instead of the usual 0.4%.</li>
-          <li><b>The harm:</b> genuine customers abroad and online are being declined.</li>
-        </ul>
+        <p>Consider a separate card service whose usual block rate is 0.4%. At one in the morning the rate rises to 3.1%. Genuine customers abroad and online are being declined. Who can pause the change, restore a working version and identify the decisions needing repair?</p>
       </div>
     </section>
 
@@ -262,24 +258,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>The old job still runs on two machines after retirement. Count active instances.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">versions = ["new","old","old"]
-print(versions.count("old"))</code></pre>
-<details class="clues"><summary>Help reading <code>versions.count("old")</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>count looks through the list and returns how often the requested value appears.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p></details>
-<form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>Check actual traffic and active jobs.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Changing the catalogue retires every instance.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>Three machines report their active versions as new, old and old. How many still run the retired version?</p>
+<form data-reason="1" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Changing the catalogue retires every instance.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Check actual traffic and active jobs.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>2</samp>. Two instances still report the old version. Confirm a safe cutover before decommissioning.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>2</samp>. Two instances still report the old version. Confirm a safe cutover before decommissioning.</p>
 <p><strong>Check actual traffic and active jobs.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

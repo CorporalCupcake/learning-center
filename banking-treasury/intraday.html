@@ -16,8 +16,9 @@
 <p class="meta">Unit 7 · Settlement under pressure / Lesson 31 of 62</p>
 <h1>How can a balanced day run short at 10:00?</h1><!-- decision:map --><ol class="unit-map" aria-label="In this unit"><li><b>1</b> A morning debit</li><li><b>2</b> An afternoon receipt</li><li><b>3</b> A weekend redemption</li></ol><!-- /decision:map -->
 
-<p class="intro">The bank starts with SAR 3 million. It expects 12 million in and 12 million out. The first supplier needs 8 million before any receipts arrive.</p>
+<p class="intro">A bank can finish the day with exactly as much cash as it started with and still miss a morning payment. To size the credit line, find the lowest balance during the day.</p>
 <div class="reading">
+<p>Start with SAR 3 million. The bank expects 12 million in and 12 million out. Read down the last column, adding each receipt and subtracting each payment when due. At 10:00 the first supplier needs 8 and nothing has come in. Write −5 to show how much would be missing if the bank paid on time without new funds.</p>
 <table><thead><tr><th>Time</th><th>Flow (SAR m)</th><th>Running balance</th></tr></thead><tbody>
 <tr><td>09:00</td><td>Opening 3</td><td>3</td></tr>
 <tr><td>10:00</td><td>Pay 8</td><td>−5</td></tr>
@@ -28,7 +29,7 @@
 <h2>What does the lowest balance mean?</h2>
 <p>Without borrowing, payments could queue. The largest cumulative net outflow is 8. Opening cash covers 3, so the bank needs 5 more during the day. That’s its extra <strong>intraday liquidity</strong> requirement.</p>
 <h2>Can the payment wait?</h2>
-<p>Move the 10:00 payment to 12:15. The noon receipt arrives first. The lowest balance becomes −3 at 14:00, saving 2 million of funding. A firm 10:00 promise rules that out.</p>
+<p>Move the 10:00 payment to 12:15. The noon receipt arrives first. The lowest balance becomes −3 at 14:00, saving 2 million of funding. Follow the new order. The balance rises from 3 to 9 at noon, drops to 1 at 12:15 and falls to −3 at 14:00. The last receipt still brings it back to 3. A firm 10:00 promise rules that out.</p>
 <p>Count a token receipt only when the payout currency becomes spendable in the right account. Track currencies separately, including transfer times and credit cutoffs.</p>
 <h2>Check a proposed sequence independently</h2>
 <p>For every timestamp, start with opening spendable cash, add final receipts so far and subtract payments due or released. The largest amount below zero is the extra line needed. If policy requires a minimum of 1 million left, the original line needs to be 6 million. The table shows projected balances before borrowing. It does not assume permission to overdraw.</p>
@@ -41,27 +42,19 @@
 <p>The noon credit arrives after 14:00 and neither payment can move. How much extra liquidity is needed?</p>
 <details><summary>Check your answer</summary><p>Payments total 12 before any receipts. Opening cash covers 3. The gap is 9, which is 4 above the original plan.</p></details>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>Open with three. Pay eight before receiving eight. Find the minimum extra opening cash.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">balance = low = 3
-for flow in [-8, 8]:
-    balance += flow
-    low = min(low, balance)
-print(max(0, -low))</code></pre>
-<details class="clues"><summary>Help reading <code>max(0, -low)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>max selects the largest and min the smallest. A key function supplies the value used for comparing entries.</p><p>An operator before the equals sign updates the existing value. For example, x += 1 increases x by one.</p></details>
-<form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>The lowest intraday balance determines the gap.</span></label>
-<label><input type="radio" name="reason" value="1"><span>An unchanged closing balance rules out a shortage.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A bank opens with SAR 3 million. It must pay 8 million at 10:00 and 4 million at 14:00. Receipts of 6 million each settle at noon and 16:00. What is the smallest credit line in SAR millions that keeps the balance at or above zero all day?</p>
+<form data-reason="1" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>An unchanged closing balance rules out a shortage.</span></label>
+<label><input type="radio" name="reason" value="1"><span>The lowest intraday balance determines the gap.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>5</samp>. The path is three, minus five, three. Reverse the two flows and no additional cash is needed.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>5</samp>. Before borrowing, the balances after the four events are minus 5, plus 1, minus 3 and plus 3 million. The deepest gap is 5. The noon receipt allows the same facility to be used again.</p>
 <p><strong>The lowest intraday balance determines the gap.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">

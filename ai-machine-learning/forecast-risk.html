@@ -25,7 +25,8 @@
     <div class="lesson-title"><a href="index.html#unit-8">Unit 8 · Time series, signals, images and networks</a><p>Lesson 129 of 203</p><h1>How many places should we actually offer?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why-might-an-extra-place-be-worth-keeping">Why might an extra place be worth keeping?</a></li><li><a href="#why-do-24-and-30-tie">Why do 24 and 30 tie?</a></li><li><a href="#what-would-we-ask-the-forecasting-model-to-learn">What would we ask the forecasting model to learn?</a></li><li><a href="#how-is-that-different-from-an-80-range">How is that different from an 80% range?</a></li><li><a href="#what-about-a-service-nobody-uses-most-days">What about a service nobody uses most days?</a></li><li><a href="#change-the-cost-of-turning-someone-away">Change the cost of turning someone away</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>The office can offer 22 appointments next Saturday. The forecast also says 22. Are we finished?</p>
+      <p>Our replay measured how far a forecast missed. The office now has to choose capacity. A place left empty and a visitor turned away need not cost the same amount.</p>
+<p>Suppose a new forecast for next Saturday is 22 visits and the office can offer 22 places. Are we finished?</p>
 <p>Imagine five equally likely outcomes for visits, <strong>16, 18, 22, 24 and 30</strong>. These are invented possibilities to keep the arithmetic visible. Their average is 22. Twice in five, however, there will be more visitors than places.</p>
 <h2 id="why-might-an-extra-place-be-worth-keeping">Why might an extra place be worth keeping?</h2>
 <p>An empty place costs one unit of staff time. Turning a visitor away costs four units in rebooking and disruption. First try 22 places.</p>
@@ -82,7 +83,7 @@
 <p>The mean was right. Using it as the staffing decision cost two extra units on average.</p>
 <h2 id="why-do-24-and-30-tie">Why do 24 and 30 tie?</h2>
 <p>At 24, one extra place sits empty in four outcomes. That adds one unit four times. In the remaining outcome it saves four units. The effects cancel. Every integer capacity from 24 through 30 has the same average cost here.</p>
-<p>Each place is worth adding while the expected saving from fewer shortages outweighs the extra idle time. With constant costs, the balance point is 4 ÷ (4 + 1) = 0.8. At least 80% of these outcomes fit into 24 places. That makes 24 the smallest <strong>80th percentile</strong> capacity.</p>
+<p>Each place is worth adding while the expected saving from fewer shortages outweighs the extra idle time. Imagine five equally likely Saturdays. An extra place can pay for four idle Saturdays if it prevents one shortage. The balance point is therefore four idle outcomes in five, or 4 ÷ (4 + 1) = 0.8. At least 80% of these outcomes fit into 24 places. That makes 24 the smallest <strong>80th percentile</strong> capacity.</p>
 <p>This explains why a high <strong>quantile</strong> can be a better planning target than an average. With a different cost ratio, the target changes. If an entire extra shift must be booked at once, price the actual shift options directly.</p>
 <h2 id="what-would-we-ask-the-forecasting-model-to-learn">What would we ask the forecasting model to learn?</h2>
 <p>Suppose it learns to predict that 80th percentile. Missing by five on the low side gets a penalty of 0.8 × 5 = 4. Missing by five on the high side gets 0.2 × 5 = 1. Minimising this <strong>pinball loss</strong> gives the model the same four-to-one incentive as the office. We divided all costs by five, so the best choice stays the same.</p>
@@ -99,24 +100,19 @@
 </details>
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>Each unserved visit costs four and each empty place costs one. Find the cost of 12 places when demand is 15.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">places, demand = 12,15
-print(4*max(0,demand-places)+max(0,places-demand))</code></pre>
-<details class="clues"><summary>Help reading <code>4*max(0,demand-places)+max(0,places-demand)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Match names and values by position on either side of the equals sign.</p><p>max selects the largest and min the smallest. A key function supplies the value used for comparing entries.</p></details>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Shortages and empty places have different prices.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Equal absolute misses always cost the same.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>12</samp>. Three unserved visitors cost twelve. Three unused places would cost three.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>12</samp>. Three unserved visitors cost twelve. Three unused places would cost three.</p>
 <p><strong>Shortages and empty places have different prices.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

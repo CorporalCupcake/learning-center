@@ -1,6 +1,8 @@
 Debug training by trying to memorise a tiny batch
 # What if a network cannot even learn eight photos?
 
+To investigate a poor result on new houses, first ask whether the training process can even lower the error on images it has already seen.
+
 Pick four clear attic photos and four plain rooms. Set aside the real evaluation set. Let the training program see the same eight photos repeatedly. A flexible network should be able to memorise these distinct, consistently labelled examples.
 
 ## Find the first broken link
@@ -8,7 +10,7 @@ Pick four clear attic photos and four plain rooms. Set aside the real evaluation
 1. Print the image IDs next to the answers. If an ID has opposite answers, no deterministic rule using the image alone can satisfy both.
 2. Turn off random cropping for this check. Look at the actual pixels after preprocessing. A blank crop has lost the evidence.
 3. Record a weight before and after a step. If its gradient is present but the weight never changes, inspect the learning rate and the list of weights the optimiser owns.
-4. Compare a direct loss calculation on one row with the reported batch loss. A mistaken shape can compare each prediction with every label.
+4. Compare a direct loss calculation on one row with the reported batch loss. Eight predictions paired with eight labels should produce eight losses. A mistaken array shape can pair every prediction with every label, producing 8 × 8 = 64 losses instead.
 
 ## Test the test
 

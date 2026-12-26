@@ -44,24 +44,24 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-11">Unit 11 · AI safety, fairness and model validation</a><p>Lesson 178 of 203</p><h1>Why did one supplier skew the estimate?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">Which version first produced the wrong number?</a></li>
+<li><a href="#reason">Why compare one change at a time?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>A new feed introduces many incorrect prices. Is the problem in the fitted model or in today’s input?</p>
+<p>A new supplier sends many incorrect prices. A quote can be affected because the system learned from those prices or because it reads them today. How would we separate the two possibilities?</p>
 <p>Set aside the suspect feed. Run the old and new models on the same verified homes. If only the new model misses, inspect what changed during training. If both succeed there but fail on today’s feed, compare today’s recorded units with verified forms. Preserve the input versions and check their origin.</p>
-<h2 id="reason">Which version first produced the wrong number?</h2>
-<p>Score a fixed set of previously verified homes using the old and new data transformations. Then compare two model versions using identical prepared inputs. This separates changed inputs from changed learned behaviour.</p>
+<h2 id="reason">Why compare one change at a time?</h2>
+<p>A changed model on changed inputs gives us two explanations for a different quote. Hold the prepared inputs fixed while comparing model versions. Then hold the model fixed while comparing the two sets of inputs. Record any failure confined to the combination.</p>
 <p>An accidental data error can resemble a deliberate change. Training-data poisoning refers to intentional corruption of what a model learns. Evasion concerns misleading a deployed model at prediction time. Model extraction concerns unauthorized copying of its behavior. Use separate safeguards for training provenance, input quality and access to the service. An error spike alone establishes no intent.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>Why keep a small independent reference set?</p>
 <details><summary>Check your reasoning</summary><p>If every comparison uses the same incorrect supplier feed, agreement can hide the shared error. Verify the reference examples separately.</p></details></section>
-<details class="application" id="calculation"><summary>Attacks on Models: Poisoning, Evasion and Extraction · Worked details</summary>
+<details class="application" id="calculation"><summary>Attacks on Models: Poisoning, Evasion and Extraction · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Three ways to attack the model itself</h3>
+      <h3>What evidence helps distinguish problems in training from problems at prediction time?</h3>
       <div class="notes">
         <p>A bank trained its fraud model on 100,000 payments. Only 1,000 carry fraud labels. Which checks would help the bank trust the training records and the decisions that follow?</p>
       </div>
@@ -172,24 +172,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>One supplier contributes 90 examples and another ten. Find the smaller supplier’s share in percent.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">counts = [90,10]
-print(100*min(counts)/sum(counts))</code></pre>
-<details class="clues"><summary>Help reading <code>100*min(counts)/sum(counts)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>max selects the largest and min the smallest. A key function supplies the value used for comparing entries.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Source mix can dominate a pooled estimate.</span></label>
 <label><input type="radio" name="reason" value="1"><span>A hundred rows imply equal representation.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>10.0</samp>. The second supplier contributes one tenth. Compare errors separately before changing weights.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>10</samp>. The second supplier contributes one tenth. Compare errors separately before changing weights.</p>
 <p><strong>Source mix can dominate a pooled estimate.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

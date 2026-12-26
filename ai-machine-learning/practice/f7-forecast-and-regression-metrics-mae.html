@@ -41,29 +41,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-5">Unit 5 · Testing and explaining predictions</a><p>Lesson 49 of 203</p><h1>Which pair of mistakes costs more?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">Why does a single big miss matter more after squaring?</a></li>
+<li><a href="#reason">Does taking the square root undo the penalty?</a></li>
 <li><a href="#further">Could both systems be biased in the same direction?</a></li>
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>One model misses by $0 and $40,000. Another misses twice by $20,000. Both average $20,000 in absolute error. How could the second win?</p>
+<p>A price prediction can be wrong by a little or a lot. One model misses by $0 and $40,000. Another misses twice by $20,000. Both average $20,000 in absolute error. When would the second look better?</p>
 <p>In thousands of dollars, squaring turns the first pair into 0 and 1,600, the second into 400 and 400. Average each pair and take the square root to return to dollars. The first now scores about $28,284 and the second $20,000.</p>
-<h2 id="reason">Why does a single big miss matter more after squaring?</h2>
-<p>Work in thousands. The first pair contributes 0 + 1,600. The second contributes 400 + 400. Divide by two and take square roots to get about 28.3 and 20 in the original units.</p>
+<h2 id="reason">Does taking the square root undo the penalty?</h2>
+<p>The misses have already been combined by the time we take the root. Taking the root separately for each squared miss would recover the absolute misses and leave the models tied. The order of operations matters.</p>
 <p>Mean absolute error (MAE) treats each extra dollar of error equally. Root mean squared error (RMSE) gives large misses extra influence. Choose according to the harm. A percentage miss gives the same dollar error more weight on a cheap home and breaks down at zero. If you can call only one home, score the ordering too. Neither average tells you who came first.</p>
 <h2 id="further">Could both systems be biased in the same direction?</h2><p>A miss of 20 can mean an estimate 20 too low or 20 too high. Write actual minus predicted beside every sale. Two misses of +20 and −20 average to zero, while +20 and +20 average to +20. The absolute errors and squared errors tie. The signed errors tell you that one system consistently underquoted these two homes.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>Suppose the cost is exactly one dollar per dollar missed. Who wins?</p>
 <details><summary>Check your reasoning</summary><p>They tie. Each misses by $40,000 in total. The score you choose should reflect how mistakes actually hurt.</p></details></section>
-<details class="application" id="calculation"><summary>Scoring Numbers and Rankings: MAE, RMSE, MAPE and NDCG · Worked details</summary>
+<details class="application" id="calculation"><summary>Scoring Numbers and Rankings: MAE, RMSE, MAPE and NDCG · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>One number for how wrong a model is</h3>
+      <h3>Which forecast errors matter to a café?</h3>
       <div class="notes">
-        <ul>
-          <li><b>Six steps,</b> each fixing a flaw in the one before.</li>
-          <li>A café forecasting daily coffee sales. Step 6 scores ranked lists.</li>
-        </ul>
+        <p>A café forecasts cups sold per day. Compare the same misses under different ways of scoring them. At the end, consider how the question changes if the café wants an ordered list instead of a quantity.</p>
       </div>
     </section>
 
@@ -238,25 +235,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>Two models have the same mean absolute miss. Find the first model’s excess mean squared error.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">def mse(errors):
-    return sum(e**2 for e in errors)/len(errors)
-print(mse([0,40])-mse([20,20]))</code></pre>
-<details class="clues"><summary>How to read these lines</summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>def names a reusable calculation. Values enter through the parameters. return gives the result to the caller.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>len counts the entries in a collection.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p><p>The double star raises a number to a power.</p></details>
-<form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does the expression e**2 change?</legend>
-<label><input type="radio" name="reason" value="0"><span>It only removes the sign of the error.</span></label>
-<label><input type="radio" name="reason" value="1"><span>It gives a large error more weight than several small errors with the same total magnitude.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>Model A misses by 0 and 40. Model B misses by 20 and 20. Both have the same mean absolute error. How much larger is A’s mean squared error than B’s?</p>
+<form data-reason="0" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>What changes when we square each miss?</legend>
+<label><input type="radio" name="reason" value="0"><span>It gives a large error more weight than several small errors with the same total magnitude.</span></label>
+<label><input type="radio" name="reason" value="1"><span>It only removes the sign of the error.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>400.0</samp>. For the first pair, square zero and forty. Add to get 1,600 and divide by two to get 800. For the second, both squares are 400, so their mean is 400. Subtract the two means. Absolute errors would have given a tie.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>400</samp>. For the first pair, square zero and forty. Add to get 1,600 and divide by two to get 800. For the second, both squares are 400, so their mean is 400. Subtract the two means. Absolute errors would have given a tie.</p>
 <p><strong>It gives a large error more weight than several small errors with the same total magnitude.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

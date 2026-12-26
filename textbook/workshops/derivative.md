@@ -1,7 +1,7 @@
 Rates of change, gradients and the chain rule
 # Where did the slope of minus 50 come from?
 
-Our two sales are 300 and 400 in thousands. Guess 300 for both. The loss, defined as one quarter of the two squared misses added together, is 2,500.
+Our two sales are 300 and 400 in thousands. Guess 300 for both. Our loss is (0² + 100²) ÷ 4 = 2,500. A step of one now means raising both quotes by $1,000. To find the slope right here, compare progressively smaller steps.
 
 ## Nudge the guess
 
@@ -11,7 +11,7 @@ As the step shrinks, the rate of change approaches −50. The minus sign records
 
 ## Why does a weight change twice as much?
 
-For the larger house the prediction is `b + 2w`. Start at b = 300 and w = 0. Increasing b by a little moves that prediction by the same amount. Increasing w by a little moves it twice as far. Its loss slope of −50 therefore contributes −100 to the slope for w.
+For the larger house the prediction is `b + 2w`. Start at b = 300 and w = 0. Increasing b by a little moves that prediction by the same amount. Increasing w by a little moves it twice as far. Its contribution to loss is the squared miss divided by four. At a miss of −100 the slope with respect to the prediction is 2 × (−100) ÷ 4 = −50. Multiply by the prediction’s change per unit of w to get −50 × 2 = −100. This multiplication along a sequence of changes is the **chain rule**.
 
 The small house already has zero miss. Its first-order contribution is zero. The two slopes together are (−50, −100). A **partial derivative** varies one knob while the other stays fixed.
 

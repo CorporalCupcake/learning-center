@@ -1,11 +1,13 @@
 Diagnose a live scoring incident from a replay
 # Why did yesterday’s model quote a different price today?
 
+Before changing a model, check whether it still produces the old result from the old input. Then replace one part of the request at a time.
+
 Yesterday Oak’s log said 1,800 square feet and a $380,000 quote. Today the same model reports $216,723. The feed now says 167.23. An engineer suggests retraining immediately.
 
 ## Reconstruct the request
 
-The stored rule adds $100 for each square foot to $200,000. Enter 167.23 and it gives $216,723 exactly. That number is close to the area in square metres. This explains the symptom and gives you a testable hypothesis.
+The stored rule adds $100 for each square foot to $200,000. Enter 167.23 and it gives $216,723 exactly. The new input, 167.23, is close to the number of square metres in 1,800 square feet. This explains the symptom and gives you a testable hypothesis.
 
 | Replay | Input to the model | Expected result |
 |---|---:|---:|
@@ -13,7 +15,7 @@ The stored rule adds $100 for each square foot to $200,000. Enter 167.23 and it 
 | New number, old interpretation | 167.23 | $216,723 |
 | New number converted from m² | about 1,800.05 | about $380,005 |
 
-The conversion divides square metres by 0.09290304. The remaining small difference reflects the input precision. Confirm the source unit with the producer. Never infer it only from the magnitude.
+One square foot covers 0.09290304 square metres. Divide 167.23 by that amount to count how many square feet fit. The remaining small difference reflects the input precision. Confirm the source unit with the producer. Never infer it only from the magnitude.
 
 ## What would you pause?
 

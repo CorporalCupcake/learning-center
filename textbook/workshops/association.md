@@ -1,7 +1,7 @@
 Scatterplots, covariance, Pearson and Spearman correlation, outliers and causation
 # Do larger homes really sell for more?
 
-Pine sold for 420 but its area is missing. Set it aside for a moment. Put the three measured sales in order of area, keeping each price beside its home.
+The spread tells us how much prices vary. Could a difference in floor area explain some of that variation? Return Pine to its recorded sale price of 420. Its area is missing. Set it aside for a moment. Put the three measured sales in order of area, keeping each price beside its home.
 
 | Home | Area in square feet | Price in thousands |
 |---|---:|---:|
@@ -35,11 +35,11 @@ For these three observed homes, the average product is 20 ÷ 3, about 6.67. That
 
 ## How can we remove the units?
 
-Divide that 6.67 by the two standard deviations, about 0.816 for area and 9.43 for price. You get about **0.87**. This is the **Pearson correlation**. We used a divisor of three throughout. Using the sample correction consistently for all three quantities gives the same correlation.
+Changing from hundreds to individual square feet also multiplies the spread of area by 100. Dividing by that spread cancels the change. Do the same for price. The calculation is 6.67 ÷ (0.816 × 9.43), using the standard deviations of area and price. You get about **0.87**. This is the **Pearson correlation**. We used a divisor of three throughout. Using the sample correction consistently for all three quantities gives the same correlation.
 
 A value of +1 means the points lie on a rising straight line. A value of −1 means a falling straight line. Zero means no linear association. A curved pattern can still be strong. If every price is identical, its spread is zero and the correlation is undefined.
 
-If you care about order, replace each measurement with its rank. Give the two tied prices the shared rank 1.5. Correlating the ranks gives **Spearman correlation**. It asks whether higher values generally go with higher values even when the steps are uneven.
+If you care about order, replace each measurement with its rank. Elm and Ash occupy the first two places by price. Give each the average rank (1 + 2) ÷ 2 = 1.5. In order of area, the price ranks are now 1.5, 1.5 and 3. Correlating the ranks gives **Spearman correlation**. It asks whether higher values generally go with higher values even when the steps are uneven.
 
 ## Would adding space to Elm raise its value?
 

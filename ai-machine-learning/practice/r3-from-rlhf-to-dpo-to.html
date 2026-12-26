@@ -44,29 +44,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 115 of 203</p><h1>What can a reviewer teach with one click?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">How could a model learn the wrong lesson from the click?</a></li>
+<li><a href="#reason">What can one choice leave unresolved?</a></li>
 <li><a href="#further">What changes when we learn from the pair directly?</a></li>
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>Two summaries differ only in whether they preserve written approval. A reviewer picks the complete one. How could training use that choice?</p>
+<p>A reviewer can prefer one answer without assigning either a numerical score. Two summaries differ only in whether they retain the written approval requirement. How could training use the choice of the complete reply?</p>
 <p>Record the question, both replies and the reviewer’s choice. Across many pairs, train a scorer to rate complete replies higher and use its scores to improve the assistant. Another route updates the assistant directly to favor the chosen reply relative to a reference model. If the decision is whether $80 + $20 equals $100, a calculator can supply feedback.</p>
-<h2 id="reason">How could a model learn the wrong lesson from the click?</h2>
-<p>Imagine the complete reply is always longer. Adding filler then looks helpful. Offer a short complete reply beside a long incomplete one. A preference for the short reply now points more clearly to keeping the approval condition.</p>
+<h2 id="reason">What can one choice leave unresolved?</h2>
+<p>If the complete reply is also longer, a model might learn to favour length. Include other pairs where the shorter response preserves the condition. Varying the wording helps isolate what the reviewer meant to reward.</p>
 <p>Reinforcement learning from human feedback (RLHF) often uses a learned reward model. Direct preference optimization (DPO) uses comparison pairs without a separate reward-model training step. Verifiable rewards use an external check. The calculator can verify the sum while missing that the lease required approval. Match the check to the behavior you want.</p>
 <h2 id="further">What changes when we learn from the pair directly?</h2><p>Suppose the original assistant gave equal odds to the complete and incomplete replies. After training, it favours the complete one three to one. The relative preference has tripled. If the original already favoured it three to one, the same final odds show no change. Comparing the new preference with a reference model’s preference is central to DPO. Keep separate examples to check whether it learned the condition across different leases.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>Why swap which reply appears first?</p>
 <details><summary>Check your reasoning</summary><p>Some reviewers choose the first option when tired. Randomizing the order lets you check for that tendency separately from what the replies say.</p></details></section>
-<details class="application" id="calculation"><summary>From RLHF to DPO to Verifiable Rewards · Worked details</summary>
+<details class="application" id="calculation"><summary>From RLHF to DPO to Verifiable Rewards · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>One loop, three kinds of scorer</h3>
+      <h3>When can we check an answer directly and when do we need a reviewer?</h3>
       <div class="notes">
-        <ul>
-          <li><b>Five steps,</b> each fixing the last one's problem.</li>
-          <li><b>Our model</b> answers "How do I reset my card PIN?" and "What is 17 × 24?".</li>
-        </ul>
+        <p>Compare “How do I reset my card PIN?” with “What is 17 × 24?” One answer needs the applicable procedure. The other can be checked by arithmetic. Decide what evidence should produce the training score in each case.</p>
       </div>
     </section>
 
@@ -235,24 +232,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>A reviewer prefers A to B on six of eight pairs. Find the preference share.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">choices = "AABAAAAB"
-print(choices.count("A")/len(choices))</code></pre>
-<details class="clues"><summary>Help reading <code>choices.count("A")/len(choices)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>count looks through the list and returns how often the requested value appears.</p><p>len counts the entries in a collection.</p></details>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>The vote certifies factual accuracy.</span></label>
 <label><input type="radio" name="reason" value="1"><span>The vote compares paired outputs.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>0.75</samp>. Six choices favour A. Check whether length or style influenced those choices.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>0.75</samp>. Six choices favour A. Check whether length or style influenced those choices.</p>
 <p><strong>The vote compares paired outputs.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

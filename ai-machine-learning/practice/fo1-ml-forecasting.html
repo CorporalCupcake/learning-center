@@ -44,26 +44,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-8">Unit 8 · Time series, signals, images and networks</a><p>Lesson 125 of 203</p><h1>Can the forecast use Friday’s bookings?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">Can a useful count still be unavailable?</a></li>
+<li><a href="#reason">Could two forecasts for Saturday use different inputs?</a></li>
 <li><a href="#further">How would you build one training row for Monday?</a></li>
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>On Monday you forecast Saturday traffic. Friday’s booking count looks incredibly helpful in historical data. When could it legitimately enter the forecast?</p>
+<p>The date a visit will happen and the date we know about it can differ. When forecasting Saturday on Monday, could we include the number of bookings the office will have by Friday?</p>
 <p>Use Friday’s completed count for a Friday evening update. On Monday you can count Saturday reservations already on file, even though the visits are in the future. Save that snapshot. The final reservation total includes bookings made after Monday.</p>
-<h2 id="reason">Can a useful count still be unavailable?</h2>
-<p>Imagine closing the file at Monday noon. You can count bookings already made for Friday. You cannot count bookings that will be made on Friday. Both columns might be called Friday bookings.</p>
+<h2 id="reason">Could two forecasts for Saturday use different inputs?</h2>
+<p>Yes. Save a Monday version and a Friday evening version. Compare Monday forecasts with other Monday forecasts. A smaller error on Friday may reflect four extra days of information rather than a better rule.</p>
 <p>A lag is a past observation used as an input. For Saturday, a one-day lag means Friday. It’s unavailable at a five-day forecast horizon. A published holiday calendar is available. Build separate historical examples for each horizon so a model judged on Monday’s task never benefits from Friday’s information.</p>
 <h2 id="further">How would you build one training row for Monday?</h2><p>Give the row a forecast date of Monday and a target date of Saturday. Fill in last Saturday’s completed count and the number of bookings already recorded by Monday. Leave Saturday’s final visits in a separate answer column. A model can learn directly from many such Monday rows. Another approach predicts Tuesday first and feeds that guess into Wednesday. By Saturday the second approach may carry several earlier mistakes forward.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>How can you test whether the count is safe to use?</p>
 <details><summary>Check your reasoning</summary><p>Rebuild the feature from time-stamped events available at the cutoff. Compare it against the historical export and investigate any extra rows.</p></details></section>
-<details class="application" id="calculation"><summary>Forecasting with Machine Learning: Lags, Calendars and Holidays · Worked details</summary>
+<details class="application" id="calculation"><summary>Forecasting with Machine Learning: Lags, Calendars and Holidays · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Turn the series into a table, then predict from the clues</h3>
+      <h3>Which clues will be available before the bakery makes its forecast?</h3>
       <div class="notes">
-        <p>Croissants at Shop 3 of a six-shop bakery chain, forecast each evening.</p>
+        <p>The bakery forecasts tomorrow’s croissant sales at shop 3 every evening. For each past forecast, cover everything that arrived after that evening. Can you still calculate every input?</p>
       </div>
     </section>
 
@@ -314,24 +314,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>Forecast on day three. Two booking records arrive on days two and five. Count usable records.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">arrival = [2,5]
-print(sum(day &lt;= 3 for day in arrival))</code></pre>
-<details class="clues"><summary>Help reading <code>sum(day &lt;= 3 for day in arrival)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>The equals sign in &lt;= or &gt;= means the boundary is included. For sets, &lt;= checks that all members of the first set occur in the second.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Availability time governs inclusion.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Both records belong because both concern Saturday.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>1</samp>. Only day two was available. Keep historical snapshots when later revisions overwrite earlier values.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>1</samp>. Only day two was available. Keep historical snapshots when later revisions overwrite earlier values.</p>
 <p><strong>Availability time governs inclusion.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

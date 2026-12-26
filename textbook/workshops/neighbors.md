@@ -1,7 +1,7 @@
 Nearest neighbours, model capacity and validation
 # When would you trust a single nearby sale?
 
-Three nearby homes sold for $300k, $360k and $390k. The closest sold in a hurry. Using only that sale gives $300k. Averaging all three gives $350k.
+Once you choose a way to measure distance, you still have to decide how many sales should influence the price. In order from closest to farthest, three comparable homes sold for $300k, $360k and $390k. The closest sold in a hurry. Using only that sale gives $300k. Averaging all three gives $350k.
 
 ## What are we fitting?
 
@@ -9,7 +9,9 @@ Store the homes and prices. At prediction time, sort by a distance chosen before
 
 At k = 1 an unusual sale has enormous influence. At k equal to the whole town, every buyer gets the same estimate. Choose the distance and k on held-out historical sales.
 
-## A tiny trial
+## Does the same choice work for another home?
+
+Use the three prices above for A. For B, measure the distances again from B. The nearest sale is now a different home.
 
 | Later sale | Actual ($k) | One neighbour | Three neighbours |
 |---|---:|---:|---:|

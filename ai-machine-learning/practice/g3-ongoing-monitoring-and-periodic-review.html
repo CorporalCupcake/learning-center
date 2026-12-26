@@ -42,26 +42,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-11">Unit 11 · AI safety, fairness and model validation</a><p>Lesson 189 of 203</p><h1>Has the supplier’s score changed?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">Can the same interface hide different behaviour?</a></li>
+<li><a href="#reason">How can we separate a supplier change from a local one?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>The endpoint looks identical but last month’s saved applications now receive different values. Where should a review begin?</p>
+<p>The address of a scoring service can stay the same while its results change. Last month’s saved applications now receive different values. Where should we begin?</p>
 <p>Send the same approved test files to the service again and compare the returned scores, input preparation and release identifiers. Ask the supplier for the change history. A shift from 0.49 to 0.51 matters immediately if the review cutoff is 0.50. Count changed decisions as well as average differences.</p>
-<h2 id="reason">Can the same interface hide different behaviour?</h2>
-<p>Resubmit a fixed set of verified inputs. Compare raw outputs before rounding and before applying your own cutoffs. Then run those outputs through the old and new local processing code.</p>
+<h2 id="reason">How can we separate a supplier change from a local one?</h2>
+<p>Save the exact prepared request and the raw reply. If the same request produces a different raw score, investigate the service. If the raw score agrees, replay rounding and the local decision rule separately.</p>
 <p>Periodic validation checks continued suitability. A vendor update can trigger an earlier review even when the interface stays unchanged. If fixed files give stable scores but live averages shift, investigate the customer mix. If the supplier cannot explain a material change, document the uncertainty and escalate before accepting the new version.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>Only the displayed decision changes. What should you inspect?</p>
 <details><summary>Check your reasoning</summary><p>Look at threshold settings, missing-value defaults and postprocessing before attributing the change to the supplier’s model.</p></details></section>
-<details class="application" id="calculation"><summary>Periodic Reviews and Vendor Models · Worked details</summary>
+<details class="application" id="calculation"><summary>Periodic Reviews and Vendor Models · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>An approval lasts only until the next review</h3>
+      <h3>When should a scorecard be reviewed again?</h3>
       <div class="notes">
-        <p>A credit scorecard that predicts which loan customers will default.</p>
+        <p>A scorecard estimates which borrowers will default. An earlier review described a particular version and a particular set of borrowers. What would make that earlier evidence less relevant?</p>
       </div>
     </section>
 
@@ -193,24 +193,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>A supplier updates a model. Three of ten fixed cases change. Find the changed percentage.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">changed, tested = 3,10
-print(100*changed/tested)</code></pre>
-<details class="clues"><summary>Help reading <code>100*changed/tested</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Match names and values by position on either side of the equals sign.</p></details>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Replay frozen cases across versions.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Every score change is automatically an improvement.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>30.0</samp>. Thirty percent differ. Compare with outcomes and document the version before deciding.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>30</samp>. Thirty percent differ. Compare with outcomes and document the version before deciding.</p>
 <p><strong>Replay frozen cases across versions.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

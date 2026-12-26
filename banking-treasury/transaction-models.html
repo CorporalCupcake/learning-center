@@ -35,6 +35,7 @@
 <article>
 <p class="meta">Unit 11 · Payment data, delegated spending and model oversight / Lesson 59 of 62</p>
 <h1>What can a model learn before disputes arrive?</h1>
+<p class="intro">A statement can teach a model which events tend to follow one another. It cannot, by itself, tell the model which of those events a customer will later dispute. Keep those two questions separate when choosing training data.</p>
 <div class="application" id="applied-93">
 <!-- example-93 -->
 <p>Hide the next merchant category in a sequence of purchases and ask the model to predict it. Where do the training answers come from?</p>
@@ -54,7 +55,7 @@
     <div class="part" id="app-93-step1">
       <div class="part-head"><h2>Turn each transaction into tokens</h2></div>
       <div class="prose">
-        <p class="lead">A model reads tokens, not statements, so write each transaction as a few tokens.</p>
+        <p class="lead">Look at a salary credit followed by groceries three days later. For each entry, record the kind of payment, an amount range, the time since the previous entry and the country. The model uses a short label for each value. Here a <b>token</b> is one of these labels. It carries no money or payment authority.</p>
         <p>Two ways to do it:</p>
         <ul>
           <li><b>As text</b> ("AED 212.40, Carrefour, Dubai, 14:05"): about 15 tokens.</li>
@@ -80,10 +81,10 @@
     <div class="part" id="app-93-step2">
       <div class="part-head"><h2>Learn by guessing the next token</h2></div>
       <div class="prose">
-        <p class="lead">The task is free: show the model Layla's history and ask for the next transaction.</p>
+        <p class="lead">First use just the event categories. After “salary”, the next recorded category in the opening sequence is “groceries”. After “salary, groceries”, the target is “fuel”. At each step hide the answer and everything after it until you have the prediction.</p>
         <p><b>Why:</b> the model needs a task, and the history supplies its own answers.</p>
         <ul>
-          <li><b>Example:</b> after two Friday grocery shops, the right guess is a third.</li>
+          <li><b>Example:</b> in the four-token representation, the label after GROCERY in the table is 210. Predicting the next token can mean predicting another field within the same event. To predict the next purchase, put the cutoff after the last field of the previous event.</li>
           <li><b>Self-supervised learning:</b> no fraud label is needed.</li>
           <li><b>To guess well,</b> the model must learn Layla's habits. Attention lets today's purchase link back to a pattern from three months ago.</li>
         </ul>
@@ -116,8 +117,8 @@
       </figure>
       <div class="prose">
         <ul>
-          <li><b>Captures timing and order,</b> because it is learned from the sequence. Hand-built features (average spend, number of transfers) miss these.</li>
-          <li><b>One embedding, many tasks:</b> no fraud label shaped it, so it can serve fraud, credit and offers. A normal fraud model serves only its one task.</li>
+          <li>A summary learned from the sequence can retain timing and order. Compare it with simple totals and with deliberately chosen timing measures to see what it adds.</li>
+          <li>The same representation can be tested for fraud, credit and offers. Each use needs its own evidence and permissions.</li>
         </ul>
       </div>
     </div>
@@ -144,9 +145,9 @@
         <p class="lead">Test the embedding on fraud itself, against your best production model, on a later period than it was trained on.</p>
         <p><b>Why:</b> Step 2 proved only that the model predicts habits.</p>
         <ul>
-          <li><b>AUC:</b> the chance that a random fraud case scores higher than a random genuine one.</li>
+          <li><b>AUC:</b> the chance that a randomly chosen fraud case scores higher than a randomly chosen genuine case, counting ties as half a win.</li>
           <li><b>Reading it:</b> 0.5 is a coin flip, 0.9 is strong.</li>
-          <li><b>Nubank</b> reports a 1.25% relative AUC gain over a strong LightGBM baseline (its own figure): about one AUC point, small but large across 100 million customers.</li>
+          <li><b>Nubank</b> reports a 1.25% relative AUC gain over a strong LightGBM baseline in its study. For scale, a 1.25% relative gain on an illustrative AUC of 0.80 adds 0.01. That result alone cannot tell the bank how many extra frauds its analysts would catch at a fixed review capacity.</li>
         </ul>
       </div>
     </div>
@@ -154,7 +155,7 @@
     <div class="part" id="app-93-step6">
       <div class="part-head"><h2>Sharing the data: the synthetic trap</h2></div>
       <div class="prose">
-        <p class="lead">Synthetic data is not anonymous, because a model that fits well can memorise real people.</p>
+        <p class="lead">A made-up statement can still resemble a real customer’s history closely enough to identify them. Before sharing generated records, assess the risk to people whose unusual transactions may be recognisable.</p>
         <p><b>Why:</b> vendors and test teams want realistic histories, and real ones cannot be handed out.</p>
         <ul>
           <li><b>The tempting fix</b> is <b>synthetic data</b>: made-up rows sampled from a model fitted to real customers.</li>
@@ -183,7 +184,7 @@
         <ul>
           <li><b>Utility and privacy trade off:</b> keeping rare, valuable patterns also keeps the individuals behind them.</li>
           <li><b>Simple filters leak too:</b> dropping rows near a real record leaves a hole where that customer stood.</li>
-          <li><b>Differential privacy</b> is the only formal guarantee, because it bounds what an attacker can learn about one record. The cost is lower fidelity on small groups.</li>
+          <li><b>Differential privacy</b> can formally bound how much the output distribution changes when one protected unit is added or removed. State whether that unit is a transaction or an entire customer history. The cost is lower fidelity on small groups.</li>
           <li><b>Personal data in the Gulf?</b> It depends on whether people can be re-identified. Ask your data protection officer.</li>
         </ul>
       </div>
@@ -227,25 +228,20 @@
 <!-- /solution-93 -->
 </div>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>Five ordered merchant events form consecutive pairs. How many next-event training examples fit?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">events = ["A","B","C","D","E"]
-print(len(list(zip(events, events[1:]))))</code></pre>
-<details class="clues"><summary>How to read these lines</summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>zip pairs entries by position. The first entry in one list goes with the first in the other.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>len counts the entries in a collection.</p></details>
-<form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>Why pair events with events[1:]?</legend>
-<label><input type="radio" name="reason" value="0"><span>It pairs each event with itself.</span></label>
-<label><input type="radio" name="reason" value="1"><span>It pairs each event with the next one.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>One customer has five events in time order, salary, groceries, fuel, rent and groceries. Each training example shows all events so far and asks for the category of the very next event. With at least one event of history, how many examples can you make?</p>
+<form data-reason="0" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>The final event can be a target even though nothing follows it.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Every event supplies both a history and a later target.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>4</samp>. Pair A with B through D with E. These targets describe sequence learning, not confirmed disputes.</p>
-<p><strong>It pairs each event with the next one.</strong></p></details>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>4</samp>. After salary the target is groceries. After the first two events it is fuel, then rent, then groceries. The fifth event has no recorded successor.</p>
+<p><strong>The final event can be a target even though nothing follows it.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Further examples from banking models</summary>
 <details><summary>Likelihood and Entropy: The Maths Behind Training</summary>

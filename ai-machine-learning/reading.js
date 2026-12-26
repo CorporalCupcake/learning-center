@@ -47,7 +47,7 @@ if (lessonButton) {
 function revealTopic() {
   const target = document.getElementById(location.hash.slice(1));
   if (!target) return;
-  const notes = target.matches('.method') ? target.querySelector('details') : target.closest('details');
+  const notes = target.closest('details');
   if (notes) notes.open = true;
   const outer = target.closest('.application');
   if (outer?.tagName === 'DETAILS') outer.open = true;

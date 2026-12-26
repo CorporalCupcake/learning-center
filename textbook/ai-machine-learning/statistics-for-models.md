@@ -1,6 +1,8 @@
 # How much can two sales tell us?
 
-Two homes sold for $300,000 and $400,000. Both sit on the town’s most expensive street. Would you quote $350,000 for the whole town?
+Our two training sales fixed a rate exactly. That certainty came from fitting those particular homes. Would we have got the same rate from a different sample?
+
+Suppose the two homes that sold for $300,000 and $400,000 both sit on the town’s most expensive street. Would you quote $350,000 for the whole town?
 
 ## Which homes did we get to see?
 
@@ -8,7 +10,7 @@ Take more sales from that street. The average may settle down and still be too h
 
 ## Which estimate came closer?
 
-On one home the line misses by $40,000 and the forest by $25,000. Record a $15,000 saving. If the forest does $5,000 worse on the next, record −$5,000. Repeat for 100 later homes. This **paired comparison** gives both models the same easy and difficult sales.
+On one home the line misses by $40,000 and the forest by $25,000. Subtract the forest’s absolute miss from the line’s. Record the $15,000 reduction in error as a saving. No money has changed hands. If the forest does $5,000 worse on the next, record −$5,000. Repeat for 100 later homes. This **paired comparison** gives both models the same easy and difficult sales.
 
 ## Why divide by ten?
 
@@ -16,7 +18,7 @@ Suppose savings average $10,000 with a typical spread, or **standard deviation**
 
 `$30,000 ÷ √100 = $3,000`
 
-That’s the estimated **standard error**. With a reasonable normal approximation, go about two such errors either way. The **95% confidence interval** runs from roughly $4,000 to $16,000. Repeating this procedure covers the true average about 95% of the time under those assumptions. Individual homes can still favour the line.
+That’s the estimated **standard error**. With a reasonable normal approximation, go about two such errors either way. The **95% confidence interval** runs from roughly $4,000 to $16,000. Repeating this procedure covers the true average about 95% of the time under those assumptions. The interval describes uncertainty about the **mean saving**. It gives no range for the next individual sale. An individual home can still favour the line.
 
 ## What if 50 sales came from one building?
 

@@ -1,7 +1,7 @@
 Backpropagation through two paths, shared weights and numerical gradient checks
 # What if the same dial controls two calculations?
 
-A roof photo contains two patches. Imagine a single dial that decides how much to amplify the brightness in **both** patches. We want their combined score to reach 1.
+In the first photo calculation only one patch contributed to the loss. Now let two patches contribute to the same score. Use a single adjustable multiplier for both brightness readings. Turning this one dial changes both parts of the answer. We want their sum to reach 1.
 
 The first patch reads 0.2. The second reads 0.6. Set the dial to 1. The readings add to 0.8, missing our target by −0.2. Squaring that miss gives a loss of 0.04.
 
@@ -26,7 +26,7 @@ Add the contributions. The loss slope for w is **−0.32**. We multiplied the lo
 
 ## What does one training step buy us?
 
-Take a quarter of the slope away from the starting weight. The new weight is 1 − 0.25 × (−0.32) = 1.08. The score becomes 0.864. The loss falls to 0.136² = 0.018496.
+The slope is negative. Increasing the weight a little should lower the loss. Try subtracting a quarter of the slope from the starting weight. The new weight is 1 − 0.25 × (−0.32) = 1.08. The score becomes 0.864. The loss falls to 0.136² = 0.018496.
 
 The quarter is the learning rate we chose. Use 2 instead and the weight becomes 1.64. The score reaches 1.312 and loss jumps to about 0.097. Knowing the downhill direction didn’t tell us how far to travel.
 

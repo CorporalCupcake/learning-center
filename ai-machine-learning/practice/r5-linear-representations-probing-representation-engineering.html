@@ -42,29 +42,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 75 of 203</p><h1>Does detecting an idea mean the model uses it?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">How would we tell whether the quote depends on the neighborhood?</a></li>
+<li><a href="#reason">Why compare against unrelated changes?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>A small program can guess the neighborhood from the numbers inside a pricing model just before it quotes a home. Does that mean the quote depends on that neighborhood information?</p>
+<p>Reading information from a network and showing that it influences the answer require different tests. A small program can recover the neighbourhood from a pricing model’s internal numbers. Does the quote depend on that information?</p>
 <p>A price model could store the neighborhood for a later report but calculate price from area alone. On fresh homes, check which pattern of internal values lets the program recognize the neighborhood. Then nudge the values along that pattern and compare price changes with equally large changes in unrelated directions.</p>
-<h2 id="reason">How would we tell whether the quote depends on the neighborhood?</h2>
-<p>Compare two runs on the same home. In the second, change the internal signal associated with the neighborhood. Watch the price and check what else changed. If the signal also carries floor area, the price movement is hard to interpret.</p>
+<h2 id="reason">Why compare against unrelated changes?</h2>
+<p>Any large change inside the network might disturb its output. If equal changes in many directions move the price just as much, the experiment has told us little about the particular role of neighbourhood.</p>
 <p>A probe measures what information is recoverable. Steering changes internal activations to test or influence behavior. A consistent price shift gives stronger evidence than a successful probe alone. Check unrelated outputs and realistic input changes as well. An artificial change could disrupt multiple features at once, so it cannot by itself establish the real-world effect of location.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>What if the neighborhood is easy to read but the quote never moves?</p>
 <details><summary>Check your reasoning</summary><p>You have evidence that the information is present. The test supplies little evidence that this particular signal drives the price. Other copies might still matter.</p></details></section>
-<details class="application" id="calculation"><summary>Probing and Steering a Model From Inside · Worked details</summary>
+<details class="application" id="calculation"><summary>Probing and Steering a Model From Inside · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Read an idea, then write it</h3>
+      <h3>Does a signal for anger influence how messages are sorted?</h3>
       <div class="notes">
-        <ul>
-          <li>A bank runs an open-weight model to sort customer messages.</li>
-          <li><b>What we care about:</b> "this message is angry".</li>
-        </ul>
+        <p>A bank sorts customer messages using a model whose internal numbers it can inspect. Try reading anger from those numbers. Then ask whether changing the signal changes the destination of the message.</p>
       </div>
     </section>
 
@@ -217,25 +214,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>An internal feature predicts a roof type. Removing it leaves scores unchanged on this test. Find the largest change.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">before = [7,5]
-after = [7,5]
-print(max(abs(a-b) for a,b in zip(before,after)))</code></pre>
-<details class="clues"><summary>Help reading <code>max(abs(a-b) for a,b in zip(before,after))</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>abs gives the distance from zero. Both −3 and 3 have distance 3.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>zip pairs entries by position. The first entry in one list goes with the first in the other.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>max selects the largest and min the smallest. A key function supplies the value used for comparing entries.</p></details>
-<form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>Decoding a feature alone does not show dependence.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Every readable feature must drive the decision.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>Two scores are 7 and 5 before removing a roof feature and 7 and 5 afterwards. What is the largest absolute change?</p>
+<form data-reason="1" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Every readable feature must drive the decision.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Decoding a feature alone does not show dependence.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>0</samp>. Both gaps vanish. Test more examples and alternative pathways before generalising.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>0</samp>. Both gaps vanish. Test more examples and alternative pathways before generalising.</p>
 <p><strong>Decoding a feature alone does not show dependence.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

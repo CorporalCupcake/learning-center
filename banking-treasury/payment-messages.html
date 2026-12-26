@@ -30,6 +30,7 @@
 <p class="meta">Unit 11 · Payment data, delegated spending and model oversight / Lesson 57 of 62</p>
 <h1>What survives a payment format change?</h1><!-- decision:map --><ol class="unit-map" aria-label="In this unit"><li><b>1</b> Authorised use</li><li><b>2</b> Actual decision</li><li><b>3</b> Evidence after the decision</li></ol><!-- /decision:map -->
 
+<p class="intro">The last reconciliation depended on a reference surviving the trip between systems. A conversion can preserve every digit of a payment message and still lose the information needed to decide which digits identify the invoice.</p>
 <div class="application" id="applied-91">
 <!-- example-91 -->
 <p>A transfer has an invoice reference and a separate customer note. An export merges them into one sentence. Why does reconciliation suffer?</p>
@@ -49,9 +50,9 @@
     <div class="part" id="app-91-step1">
       <div class="part-head"><h2>The old message: one block of free text</h2></div>
       <div class="prose">
-        <p class="lead">The old format is free text, so screening must guess.</p>
+        <p class="lead">Imagine the receiving bank sees “412 ask about 413” in one text field. It has the characters but must infer their roles. The same problem arises when a company name and its location arrive on a single line.</p>
         <ul>
-          <li><b>Format:</b> SWIFT MT squeezes a name and address into four 35-character lines, plus free text.</li>
+          <li><b>Format:</b> the older SWIFT MT field in this example gives the sender four lines of 35 characters for a name and address.</li>
           <li><b>Result:</b> screening must <em>guess</em> whether "AL FARSI TRDG LLC, DUBAI" matches a listed entity.</li>
           <li><b>Cost:</b> false alarms, and sometimes a miss.</li>
         </ul>
@@ -88,19 +89,19 @@
     <div class="part" id="app-91-step2">
       <div class="part-head"><h2>The fix: ISO 20022 gives each fact its own field</h2></div>
       <div class="prose">
-        <p class="lead">ISO 20022 replaces MT. Name, town and country become separate fields that screening reads directly.</p>
+        <p class="lead">Put the invoice number in a field labelled for remittance and keep the customer note separate. Give town and country their own fields too. The ISO 20022 message standard lets sending and receiving systems agree on the meaning of those fields.</p>
         <p>Its main messages:</p>
         <ul>
           <li><b>pain.001:</b> a customer tells their bank to pay.</li>
-          <li><b>pacs.008 and pacs.009:</b> the core bank-to-bank record. Cover payments now show the real payer and payee.</li>
-          <li><b>pacs.002 and pacs.004:</b> status reports and returns. Their reasons work as labels and features.</li>
+          <li><b>pacs.008 and pacs.009:</b> a customer credit transfer between financial institutions and a financial institution credit transfer, respectively. For a cover payment, check the underlying customer details in the cover message.</li>
+          <li><b>pacs.002 and pacs.004:</b> a status report and a payment return, respectively. A later return may supply an outcome. It was unavailable when the original transfer was scored.</li>
         </ul>
       </div>
       <div class="prose">
         <p><b>Fields that pay off most:</b></p>
         <ol>
-          <li><b>Structured parties and addresses.</b> Separate town and country give exact country-risk features and better sanctions matching. SWIFT removes the unstructured address option for cross-border traffic in November 2026.</li>
-          <li><b>Identifiers.</b> An LEI (legal entity identifier) names a company, a BIC a bank, and a UETR follows one payment across banks. They link the same entity without fuzzy name matching.</li>
+          <li><b>Structured parties and addresses.</b> For applicable Swift CBPR+ cross-border messages, the <a href="https://www.swift.com/standards/iso-20022/iso-20022-faqs/iso-20022-removal-unstructured-address">change on 14 November 2026</a> removed fully unstructured postal addresses. Check which messages are in scope and how town and country are supplied in structured or hybrid addresses.</li>
+          <li><b>Identifiers.</b> An LEI (legal entity identifier) names a company, a BIC a bank, and a UETR follows one payment across banks. Use a UETR to trace a transfer. Two payments from the same company should have different transaction references.</li>
           <li><b>Ultimate debtor and creditor.</b> The real parties behind an intermediary. For anti-money-laundering (AML) work, often the most useful addition.</li>
           <li><b>Purpose codes.</b> A coded reason in place of free text.</li>
         </ol>
@@ -120,7 +121,7 @@
         <ul>
           <li><b>Worked example, sanctions screening:</b> a fuzzy match on "Mohammed Al Farsi" fires on dozens of listed people.</li>
           <li><b>The help:</b> an extra field, like a different country or an LEI resolving to another company, can clear some false hits automatically.</li>
-          <li><b>The sum:</b> say the fields could clear 55 of 100 false hits if every payment carried them. Only 60% do, so the saving is 55 &times; 0.6 = <b>33</b>, about a third, not a half.</li>
+          <li><b>The sum:</b> say the fields could clear 55 of 100 false hits if every payment carried them. If 60% of those 55 cases have usable data, the saving is 55 &times; 0.6 = <b>33</b>. A 60% fill rate across the entire file would not establish this. Missing fields could be concentrated in exactly the difficult cases.</li>
         </ul>
         <details class="reveal"><summary>Show the formula</summary><div class="ans">
           <p><b>Realised saving ≈ fill rate × clearing rate.</b> A field helps only on payments that carry it, so a headline figure measured on complete data overstates the gain while fill rate is low, as in the first months after migration.</p>
@@ -147,7 +148,7 @@
         </ul>
         <p>Step 3's third question sets its value:</p>
         <ul>
-          <li><b>Established salaried customer:</b> may lift a credit model's accuracy (AUC) by only 0.3 points, because your own data shows most of it.</li>
+          <li><b>Established salaried customer:</b> in an illustrative test, extra data might improve the model’s ability to rank risk, measured by area under the ROC curve (AUC), by only 0.3 percentage points, because your own data shows most of it.</li>
           <li><b>New-to-bank customer:</b> may add several points, because there is little else.</li>
           <li><b>So value</b> is the gain in your weakest segment, times the reach.</li>
         </ul>
@@ -172,7 +173,7 @@
       <div class="part-head"><h2>The whole chain in four lines</h2></div>
       <ol class="chain">
         <li>Free-text messages force screening to guess.</li>
-        <li>ISO 20022 gives each fact its own field, so entities link and match exactly.</li>
+        <li>Separate fields can simplify matching. Test that the receiver gets the right values.</li>
         <li>A field helps only where filled: saving is roughly fill rate times clearing rate.</li>
         <li>Open finance adds outside data, but only for consenters and one purpose.</li>
       </ol>
@@ -201,43 +202,27 @@
 <!-- /solution-91 -->
 </div>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>An export requires amount, invoice and currency. It retains amount and currency. How many fields are missing?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">required = {"amount","invoice","currency"}
-kept = {"amount","currency"}
-print(len(required-kept))</code></pre>
-<details class="clues"><summary>Help reading <code>len(required-kept)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>A set keeps each distinct value once. The difference of two sets keeps what appears only in the first.</p><p>len counts the entries in a collection.</p></details>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A bank checks 100 mistaken name alerts. A correct country field could resolve 55 of them. Exactly 60% of those 55 have a usable country field. If the field resolves each of those cases, how many alerts still need review?</p>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>The invoice reference needs reconciliation.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Matching the total proves the export is complete.</span></label>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Coverage within the useful cases determines how much work disappears.</span></label>
+<label><input type="radio" name="reason" value="1"><span>A 60% fill rate clears 60 of the 100 alerts.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>1</samp>. The set difference contains invoice. A free-text copy may be unusable as a structured reference.</p>
-<p><strong>The invoice reference needs reconciliation.</strong></p></details>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>67</samp>. Of the 55 that could benefit, 33 have the field. Subtract those 33 from all 100 alerts. The rest include 22 missing the field and 45 it could never resolve.</p>
+<p><strong>Coverage within the useful cases determines how much work disappears.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Further examples from banking models</summary>
-<details><summary>SQL Thinking: Joins, Windows and Aggregation</summary>
-<ul>
-          <li><b>A doubled join</b> can inflate exposure or income. Compare row counts and totals before and after each join.</li>
-        </ul>
+<details><summary>How did one payment appear twice?</summary>
+<p>A transfer of SAR 500 has two notes. Matching each note to the payment creates two rows for SAR 500. Adding the rows would report SAR 1,000. Compare the payment count and total before and after combining files. Keep the notes together under the payment reference.</p>
 </details>
-<details><summary>Python Data Tools: NumPy, pandas, Dates and Plotting</summary>
-<ul>
-          <li><b>Joins:</b> check row counts and totals after every one.</li>
-          <li><b>Days:</b> keep day boundaries in local time.</li>
-        </ul>
-</details>
-<details><summary>Reading, Testing and Structuring Code</summary>
-<ul>
-          <li><b>An auditor can ask you to rebuild any reported number,</b> so record code version, data snapshot, library versions, seeds and settings.</li>
-        </ul>
+<details><summary>Could you rebuild yesterday’s total?</summary>
+<p>Keep the original data snapshot, the local time zone and cutoff, the calculation and software versions, and any settings or random seeds used. A transfer near midnight can belong to a different reporting day if the time zone changes.</p>
 </details>
 <details><summary>Warehouses, Lakes, Batch and Streaming</summary>
 <ul>

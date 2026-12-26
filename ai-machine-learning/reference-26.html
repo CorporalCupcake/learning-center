@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>What did the rollback leave behind? · AI and machine learning</title>
+  <title>Why is the original model giving different prices? · AI and machine learning</title>
   <link rel="stylesheet" href="reader.css">
   <script src="../assets/catalog.js"></script>
   <script defer src="reading.js"></script>
@@ -22,18 +22,17 @@
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 170 of 203</p><h1>What did the rollback leave behind?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">How big could that mistake be?</a></li><li><a href="#change">How would we test both versions?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">MLOps and LLMOps</a></li></ul></nav></aside>
+    <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 170 of 203</p><h1>Why is the original model giving different prices?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">How big could that mistake be?</a></li><li><a href="#change">How would we test both versions?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">MLOps and LLMOps</a></li><li><a href="#section-11">Reproducibility is an artifact graph</a></li><li><a href="#section-49">Packaging, contracts, and CI/CD</a></li><li><a href="#section-86">Serving: match the runtime to the workload</a></li><li><a href="#section-133">Rollouts distinguish quality from operational safety</a></li><li><a href="#section-179">Monitoring: observability before interpretation</a></li><li><a href="#section-252">Retraining is a governed change, not an automatic repair</a></li><li><a href="#section-278">LLMOps: prompts, traces, evaluation, and cost</a></li><li><a href="#section-319">Incident response and learning</a></li><li><a href="#21-9-review-and-practice">Review and practice</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>Oak was measured in square feet yesterday. A new feed supplies square metres today. Restoring yesterday’s model while keeping today’s feed makes the house appear much smaller.</p>
+      <p>Yesterday Oak’s floor area arrived in square feet. Today the feed switched to square metres. You restore yesterday’s model after a failed release, but the price is still far too low. Which part of the calculation changed?</p>
         <h2 id="why">How big could that mistake be?</h2><p>A 100-square-metre home is about 1,076 square feet. At $200 per square foot, the expected estimate is about $215,200. Reading the incoming 100 as square feet gives $20,000. Every field can still be a valid number.</p>
         <p>Version the input contract, transformation, model and decision threshold together. Replay a known home through the restored system. A matching model file alone says little about the resulting decision.</p>
         <h2 id="change">How would we test both versions?</h2><p>Build two records for the same home in the two units. Run each through its matching conversion and compare model inputs before prices. Use a small tolerance for rounding and reject records with missing units.</p>
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>Which check could catch this before customers see it?</p>
     <details><summary>Check your answer</summary><p>Send one known property through both versions. Verify the units, transformed value, estimate and final review decision. Block promotion if an unexplained change crosses the agreed tolerance.</p></details></section></div>
         <h2 id="methods">MLOps and LLMOps</h2>
-        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Evaluation, data engineering, request and state boundaries, and infrastructure from Chapters 6, 17-20. <strong>Competence.</strong> Package a reproducible model or AI application, promote it using evidence, monitor delayed and immediate outcomes, and recover from a release or dependency failure.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Evaluation, data engineering, request and state boundaries, and infrastructure. <strong>Competence.</strong> Package a reproducible model or AI application, promote it using evidence, monitor delayed and immediate outcomes, and recover from a release or dependency failure.</p>
 <p>A model artifact is one component of a decision system.</p>
 <ul>
 <li>The deployed behavior also depends on feature definitions, data timing, tokenization, prompts, retrieval indexes, thresholds, tools, libraries, and runtime resources.</li>
@@ -42,8 +41,8 @@
 </ul>
 </details>
         <section class="method" id="section-11"><p class="worked">Save a quote together with the code, model, inputs and unit conversion that produced it. Changing only the conversion can alter the answer even when the model file matches.</p>
-          <details><summary>Reproducibility is an artifact graph</summary>
-<p>An experiment run should connect code, configuration, environment, input data, split policy, feature recipe, label definition, model artifact, and evaluation results.</p>
+          <h2>Reproducibility is an artifact graph</h2>
+<p>Which pieces would someone need to reproduce Oak’s estimate? Start with the quoted number. Trace it back to the model, the converted area and the original record. A saved model file cannot tell you which conversion ran. A map of these dependencies is an artifact graph. Record the data split, label definition, feature recipe, code, settings, software environment and evaluation results with the run.</p>
 <ul>
 <li>Seeds do not restore overwritten data or guarantee identical GPU behavior.</li>
 <li>Record enough information to reconstruct the computation and investigate meaningful differences.</li>
@@ -77,11 +76,11 @@
 <ul>
 <li>For a language-model application, record prompt, model configuration, retrieval index generation, schema, and tool-policy versions.</li>
 <li>A fine-tuned weight file alone is not enough to recreate an answer.</li>
-<li>A feature store can centralize definitions and retrieval, but Chapter 18&#39;s event and availability clocks remain necessary for historical correctness.</li>
+<li>A feature store can centralize definitions and retrieval, but separate records of event time and availability time remain necessary for historical correctness.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-49"><p class="worked">A new release expects area in metres. Feed it a known example in feet during testing. Require an explicit conversion or a clear rejection before the release can proceed.</p>
-          <details><summary>Packaging, contracts, and CI/CD</summary>
+          <h2>Packaging, contracts, and CI/CD</h2>
 <p>Model packaging turns experimental components into a loadable, testable unit with declared inputs and outputs.</p>
 <ul>
 <li>Specify feature names, types, ordering, shape, units, missing-value policy, preprocessing, output interpretation, and supported runtime.</li>
@@ -104,7 +103,7 @@
 <ul>
 <li>A release pipeline can run a pinned regression dataset, compute critical slices, compare latency and memory, and enforce invariants.</li>
 <li>Conventional unit tests establish specified software behavior; they do not establish general model quality.</li>
-<li>The evaluation gate needs representative tasks and uncertainty, as Chapter 17 explains.</li>
+<li>The evaluation gate needs representative tasks and uncertainty.</li>
 </ul>
 <p>Continuous delivery builds an immutable release, associates it with evidence, and deploys it through controlled stages.</p>
 <ul>
@@ -117,9 +116,9 @@
 <li>Record who or what approved the release, which criteria passed, and which assumptions remain.</li>
 <li>Deployment automation that makes an unreviewed threshold change quickly is not the same as a reliable release process.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-86"><p class="worked">A buyer wants one quote now. A research team wants every listing rescored overnight. The same model can use a live request for one and scheduled batches for the other.</p>
-          <details><summary>Serving: match the runtime to the workload</summary>
+          <h2>Serving: match the runtime to the workload</h2>
 <p>Model serving translates external requests into preprocessing, inference, postprocessing, and response.</p>
 <ul>
 <li>Begin with the workload: batch versus interactive, CPU versus GPU, input shapes, statefulness, expected concurrency, latency budget, model size, and startup cost.</li>
@@ -170,9 +169,9 @@
 <li><p>Record cold-start behavior, maximum input size, and memory peaks.</p>
 </li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-133"><p class="worked">Send a copy of live requests to a new model without showing its answers. Compare response time immediately. Wait for actual sale outcomes before declaring its price estimates better.</p>
-          <details><summary>Rollouts distinguish quality from operational safety</summary>
+          <h2>Rollouts distinguish quality from operational safety</h2>
 <p>Blue-green deployment prepares a separate release environment and switches routing from the old one to the new one.</p>
 <ul>
 <li>It offers a clear traffic switch but can double resources temporarily and still share stateful dependencies.</li>
@@ -239,9 +238,9 @@
 <td>Requires comparable populations and constraints</td>
 </tr>
 </tbody></table>
-</details></section>
+</section>
 <section class="method" id="section-179"><p class="worked">The average input area halves overnight. Check units and missing values first. A sudden feed change can move predictions long before final prices reveal an accuracy problem.</p>
-          <details><summary>Monitoring: observability before interpretation</summary>
+          <h2>Monitoring: observability before interpretation</h2>
 <p>System monitoring measures requests, errors, saturation, queue depth, dependency latency, and resource use.</p>
 <ul>
 <li>Model monitoring adds feature distributions, prediction distributions, label availability, calibrated performance, and decision outcomes.</li>
@@ -329,9 +328,9 @@ assert psi([0.5, 0.5], [0.8, 0.2]) &gt; 0
 <li>Do not alert on every tiny statistical difference when large sample sizes make inconsequential changes significant.</li>
 <li>Define severity by contractual failure, operational impact, and credible performance change, then specify an owner and response.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-252"><p class="worked">An alert shows more errors. Refit a candidate on corrected inputs and compare it with the current model on later homes. An alert alone cannot tell you which version will win.</p>
-          <details><summary>Retraining is a governed change, not an automatic repair</summary>
+          <h2>Retraining is a governed change, not an automatic repair</h2>
 <p>Retraining can respond to scheduled cadence, accumulating mature labels, a known population change, or degraded validated performance.</p>
 <ul>
 <li><p>A drift alert alone is insufficient: if a source feed changed units, training a new model on corrupted features institutionalizes the error.</p>
@@ -354,15 +353,15 @@ assert psi([0.5, 0.5], [0.8, 0.2]) &gt; 0
 <ul>
 <li>A recommender influences which products users see; a fraud rule influences which transactions investigators label; an agent changes which documents users consult.</li>
 <li>Retraining on the resulting observations can amplify earlier policy bias.</li>
-<li>Log the behavior policy and consider appropriate exploration or causal methods when estimating effects; Chapters 28–30 develop these issues.</li>
+<li>Log the behavior policy and consider appropriate exploration or causal methods when estimating effects. Account for which choices were actually shown to users.</li>
 </ul>
 <p>Define a retraining contract: minimum mature data, allowed sources, label quality, baseline comparisons, resource budget, maximum degradation on critical slices, approval requirements, and rollback readiness.</p>
 <ul>
 <li>Stable data and a simple reliable model may justify a slower cadence; rapidly changing tasks may require a different product design rather than only weight updates.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-278"><p class="worked">The answer about pets changes even though the model stays fixed. Compare the prompt, search index and lease versions. Any of those can change the evidence or how it is used.</p>
-          <details><summary>LLMOps: prompts, traces, evaluation, and cost</summary>
+          <h2>LLMOps: prompts, traces, evaluation, and cost</h2>
 <p>Prompt versioning should identify the template, system instructions, output schema, demonstration examples, and rendering logic.</p>
 <ul>
 <li>Log the resolved version and relevant configuration.</li>
@@ -402,9 +401,9 @@ assert psi([0.5, 0.5], [0.8, 0.2]) &gt; 0
 <li>A cached answer from a revoked document should not remain accessible simply because the model is never called again.</li>
 <li>Trace cache hits as a distinct execution path and evaluate that path explicitly.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-319"><p class="worked">A feed change made quotes too small. Restore the compatible inputs, find affected quotes, correct them and save the example as a test against the same mistake.</p>
-          <details><summary>Incident response and learning</summary>
+          <h2>Incident response and learning</h2>
 <p>On-call preparation requires service ownership, severity definitions, dashboards, actionable alerts, and runbooks that can be used under pressure.</p>
 <ul>
 <li>A runbook should name the first measurements and safe mitigations, not require improvising architectural understanding during an outage.</li>
@@ -431,9 +430,9 @@ assert psi([0.5, 0.5], [0.8, 0.2]) &gt; 0
 <li>A useful outcome is a regression that would have caught the failure and an operational signal that would have shortened detection.</li>
 <li>Avoid adding a page to a checklist when a deterministic control can prevent the unsafe state.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="21-9-review-and-practice"><p class="worked">Ask a second analyst to reproduce one old price and then replay it through the new release. Identify the first intermediate number that differs.</p>
-          <details><summary>Review and practice</summary>
+          <h2>Review and practice</h2>
 <p><strong>Key ideas to retain.</strong> A release is a graph of code, data, model, configuration, and policy versions.</p>
 <ul>
 <li>Serving performance is end to end.</li>
@@ -469,29 +468,23 @@ assert psi([0.5, 0.5], [0.8, 0.2]) &gt; 0
 <li>Shadow execution must suppress effects in the executor, not merely instruct the model to avoid them.</li>
 <li>A rollback rehearsal should test state and schema compatibility as well as traffic routing.</li>
 </ul>
-</details></section>
+</section>
 
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>The model was restored but the index is still new. Is the old pair restored?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">expected = ("v1","index1")
-active = ("v1","index2")
-print(active == expected)</code></pre>
-<details class="clues"><summary>Help reading <code>active == expected</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-</details>
 <form data-reason="0" data-kind="text" hidden>
-<label>True or False? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Yes or no? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Rollback must cover compatible dependencies.</span></label>
 <label><input type="radio" name="reason" value="1"><span>The model label proves complete restoration.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>False</samp>. Only the first element matches. Recheck cached results too.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>No</samp>. Only the first element matches. Recheck cached results too.</p>
 <p><strong>Rollback must cover compatible dependencies.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

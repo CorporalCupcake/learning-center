@@ -1,7 +1,7 @@
 Time series in Python • Walk-forward validation, forecast horizons and a held-out test
 # Which rule would you have trusted on Friday?
 
-Open the Saturday log one row at a time. We’re going to compare three ways to set next Saturday’s appointment count. The exercise is to make each guess **before** reading the answer.
+A rule that handles one surprise well can still perform poorly over several weeks. Return to the Oak office and open the Saturday log one row at a time. We’re going to compare three ways to set next Saturday’s appointment count. The exercise is to make each guess **before** reading the answer.
 
 | Week | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -31,6 +31,8 @@ The growth rule wins twice in a row. Then the direction changes and it misses by
 Repeating the forecast, reveal and update cycle at successive dates is **walk-forward validation**. The halfway rule wins by less than a tenth of a visit on four dates. That is thin evidence. Keep the other forecasts for comparison.
 
 ## Can we make the order explicit in Python?
+
+Use Python 3 with its standard library. Predict the first row the program will hand back. What would happen if we updated the running estimate before saving that row?
 
 The loop stops the historical slice just before the date being predicted. Only after building the three guesses does it read the new count. The positions start at zero, so the third Saturday has position two. Each pass hands back the week number, all three guesses and the actual count for scoring. The first update happens after week two, even though scoring starts in week three.
 
@@ -64,6 +66,8 @@ scores = errors(trial)
 assert scores == {"repeat": 2.75, "change": 3.25, "halfway": 2.65625}
 chosen = min(scores, key=scores.get)
 ```
+
+The first `yield` hands back week 3, the three guesses 20, 22 and 19, and the observed 22. Moving the update before the guesses would give 20.5 instead of 19. That looks closer because the answer has already entered the forecast. The checks run silently when the arithmetic agrees.
 
 ## Now open the last two Saturdays
 

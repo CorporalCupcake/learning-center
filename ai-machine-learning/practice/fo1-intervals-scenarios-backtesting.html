@@ -45,29 +45,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-8">Unit 8 · Time series, signals, images and networks</a><p>Lesson 128 of 203</p><h1>How often should the range miss?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">Could a useless range pass the coverage test?</a></li>
+<li><a href="#reason">Which forecasts should we compare first?</a></li>
 <li><a href="#further">How do we compare two ranges with the same hit rate?</a></li>
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>You promise an 80% range for weekly viewings. Over 50 comparable forecasts only 30 land inside. Would widening every range settle the question?</p>
+<p>A range is useful only if we know how often it contains the outcome and how wide it is. Of 50 weekly forecasts, only 30 counts land inside their advertised 80% ranges. Would widening every range solve the problem?</p>
 <p>The range caught 30/50 = 60%. At 80% you’d expect about 40 hits, or ten misses. Separate the misses above the upper end from those below the lower end. Repeated overshoots on paydays suggest a missing demand pattern. A range of zero to a thousand would cover almost anything and give little staffing guidance.</p>
-<h2 id="reason">Could a useless range pass the coverage test?</h2>
-<p>A range from zero to a million visits could contain every outcome and be useless for scheduling. Compare the fraction inside and the typical width. Also check whether misses cluster on the busiest days.</p>
+<h2 id="reason">Which forecasts should we compare first?</h2>
+<p>Group predictions by how far ahead they were made. A range set a month earlier may need to be wider than one set the previous evening. Combining the two could hide a problem confined to one deadline.</p>
 <p>Recreating past forecasts with the information available then is backtesting. Measure interval coverage alongside width at each forecast horizon. A scenario such as “what if the branch next door closes?” tests a specific assumption. A scenario needs its own probability assessment before you can treat it as a likely upper limit.</p>
 <h2 id="further">How do we compare two ranges with the same hit rate?</h2><p>One range always spans ten visits and another spans thirty. If they cover equally often in comparable conditions, the narrower one gives the scheduler more useful information. But also count how far each miss fell outside the range. Exceeding the upper end by twenty can be much worse than exceeding it by one. A scoring rule that charges for both width and misses can capture that trade-off.</p>
-<section class="exercise" id="try"><h2>Try it yourself</h2><p>How many of fifty should fall inside an 80% range on average?</p>
-<details><summary>Check your reasoning</summary><p>Forty under the intended conditions. Thirty is a warning. Investigate the time periods and dependence between weeks before deciding how much to widen the range.</p></details></section>
-<details class="application" id="calculation"><summary>Forecast Ranges, Scenarios and Backtesting · Worked details</summary>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>A forecast range misses ten of fifty weeks, all on holidays. There were ten holiday weeks. How did it perform on each kind of week?</p>
+<details><summary>Check your reasoning</summary><p>All forty ordinary weeks landed inside, and none of the ten holiday weeks did. The overall 80% coverage conceals a complete failure on holidays. Check the calendar before widening every forecast.</p></details></section>
+<details class="application" id="calculation"><summary>Forecast Ranges, Scenarios and Backtesting · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Say how far the real number may land</h3>
+      <h3>How wide should tomorrow’s range of croissant sales be?</h3>
       <div class="notes">
-        <ul>
-          <li>Tonight the bakery kitchen must decide how many croissants to bake for shop 3 on Thursday.</li>
-          <li><b>Plan:</b> build a range, test it, score it, then handle changes history cannot show.</li>
-        </ul>
+        <p>The kitchen needs a range for Thursday’s croissant sales at shop 3. Keep the deadline fixed at the previous evening and compare the range with actual sales. Look separately at unusually busy days.</p>
       </div>
     </section>
 
@@ -289,24 +286,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>The interval is 10 through 20 inclusive. Count misses among five observations.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">values = [9,10,15,20,22]
-print(sum(not 10 &lt;= x &lt;= 20 for x in values))</code></pre>
-<details class="clues"><summary>Help reading <code>sum(not 10 &lt;= x &lt;= 20 for x in values)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>With true or false inputs, and needs both, or needs at least one and not reverses the result.</p><p>The equals sign in &lt;= or &gt;= means the boundary is included. For sets, &lt;= checks that all members of the first set occur in the second.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
-<form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>Both endpoints count as covered.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Only the middle observation is covered.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A forecast interval includes 10 through 20, including both endpoints. How many observations fall outside it among 9, 10, 15, 20 and 22?</p>
+<form data-reason="1" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Only the middle observation is covered.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Both endpoints count as covered.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>2</samp>. Nine and twenty-two fall outside. A five-day check cannot establish long-run coverage.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>2</samp>. Nine and twenty-two fall outside. A five-day check cannot establish long-run coverage.</p>
 <p><strong>Both endpoints count as covered.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

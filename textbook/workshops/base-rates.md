@@ -23,7 +23,7 @@ Could the flag and the error be independent? Knowing the flag raised the error c
 
 ## How does the formula keep track of the two routes?
 
-Start with the chance of a real error, 0.01. Multiply by the chance it gets flagged, 0.90. Divide by the total chance of a flag.
+Every flag arrives by one of two routes. An error occurs in 0.01 of listings and 0.90 of those get flagged. A correct listing occurs in 0.99 and 0.10 of those get flagged. Multiply along each route, then add the two results to get the chance of any flag. What share came by the first route?
 
 `0.01 × 0.90 ÷ (0.01 × 0.90 + 0.99 × 0.10) = 0.0833…`
 

@@ -35,15 +35,12 @@
   <p>A hospital updates a software display. In a second release, the software changes which records trigger an alert. The same version number convention covers two changes with very different possible consequences.</p>
   <p>Compare the intended use, evidence and affected decisions across releases. Check what changes the applicable authorisation actually covers before assuming the original review still applies.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>An AI model that diagnoses, predicts or monitors disease is a medical device, and its <strong>intended use</strong> decides how hard regulators look. In the US almost all AI devices reach the market through the 510(k) route, which asks for similarity to an existing device, not proof of patient benefit. Learning models create a new problem: every retrain is a change to a cleared device. The FDA’s answer is the <strong>predetermined change control plan</strong> (PCCP). The EU’s answer is still being phased in, and the SFDA has its own AI guidance. Project 5B uses the FDA’s public list of AI devices to measure how much of this rests on evidence of impact rather than retrospective accuracy.</p>
-  </div>
+  <p>Follow one record through both releases. Would the same person see the same alert at the same time? A display change can affect how a warning is read. Changing the trigger can also change which patients receive attention.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#samd">When software is a medical device</a></li>
+      <li><a href="#samd">Which clinical decision could this release change?</a></li>
       <li><a href="#fda">FDA pathways: 510(k), De Novo, PMA</a></li>
       <li><a href="#list">The FDA AI-enabled device list as a dataset</a></li>
       <li><a href="#pccp">Locked versus adaptive models, and the PCCP</a></li>
@@ -58,12 +55,12 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="samd">
-    <h2>1. When software is a medical device</h2>
-    <p class="point">Software is a medical device when its intended purpose is medical, and its risk class depends on how serious the condition is and how much the clinician relies on the output.</p>
+    <h2>1. Which clinical decision could this release change?</h2>
+    <p class="point">Describe who uses the software, what information it analyses and which decision its output supports. These details help establish the <strong>intended use</strong>. Device status and review requirements depend on the function and jurisdiction.</p>
 
     <div class="facets">
       <p>The International Medical Device Regulators Forum (IMDRF) defines <strong>software as a medical device</strong> (SaMD) as software intended for one or more medical purposes that performs them without being part of a hardware device. An AI-ECG running in the cloud is SaMD; the same algorithm inside an ECG cart is software <em>in</em> a device. IMDRF’s 2014 framework grades risk on two axes: the state of the condition, and the significance of the information to the decision.</p>
-      <p>What makes software a device is its intended use, and that is set by the manufacturer’s claims and labelling, not by what the code could do. So the same model labelled “for research” or “wellness” and labelled “to detect low ejection fraction” are different regulatory objects. Once the intended use is fixed, the grid applies: in the table below, category IV is the highest risk, and most diagnostic AI sits in categories II–III.</p>
+      <p>Read the manufacturer’s claims, instructions and description of the clinical workflow together. A research label alone cannot settle how a function should be classified. In the IMDRF framework below, follow the row for the condition across to the column for the decision. Category IV represents the highest risk. Local legal classifications can differ.</p>
     </div>
 
     <div class="table-wrap">
@@ -79,7 +76,7 @@
 
     <div class="callout trap">
       <div class="callout-title">Trap</div>
-      <p>“It only supports the clinician, so it isn’t a device.” In the US, some clinical decision support escapes device regulation, and the FDA revised that guidance in January 2026. But one of the statutory conditions is that the software does not analyse a medical image or a physiological signal. An AI that reads ECG waveforms is a device however it is framed.</p>
+      <p>The US exclusion for certain clinical decision support functions has several conditions. A function analysing an ECG waveform for a diagnosis fails the condition concerning signal analysis. Simply calling its output “support” cannot bring it within this exclusion.</p>
     </div>
 
     <div class="callout analogy">
@@ -90,7 +87,7 @@
   <!-- ===================================================== -->
   <section class="concept" id="fda">
     <h2>2. FDA pathways: 510(k), De Novo, PMA</h2>
-    <p class="point">Nearly all FDA-authorised AI devices were cleared because they resemble an earlier device, not because a trial showed they help patients.</p>
+    <p class="point">For a US submission, first ask whether the manufacturer can demonstrate substantial equivalence to a legally marketed comparison device. That device is called a <strong>predicate</strong>. The answer helps determine which review pathway is available.</p>
 
     <div class="table-wrap">
       <table>
@@ -104,7 +101,7 @@
     </div>
 
     <div class="facets">
-      <p>The 510(k) route dominates, and it asks for little clinical evidence. A 510(k) usually rests on bench and retrospective performance testing. Predicates also chain: a 2026 device may be equivalent to a 2021 device that was equivalent to a non-AI device from 2015.</p>
+      <p>The evidence needed to establish substantial equivalence varies with the device and the proposed changes. A 510(k) usually rests on bench and retrospective performance testing. Predicates also chain: a 2026 device may be equivalent to a 2021 device that was equivalent to a non-AI device from 2015.</p>
       <p>You can tell the route from the submission number: K for 510(k), DEN for De Novo, P for PMA. The public decision summary states the predicate, the intended use and the performance testing.</p>
       <p>This is why a single De Novo grant matters so much. A grant for a new type of AI device opens the cheaper 510(k) route to every competitor that follows.</p>
     </div>
@@ -163,13 +160,13 @@ count(cv, year = year(decided), pathway)</code></pre>
   <!-- ===================================================== -->
   <section class="concept" id="pccp">
     <h2>4. Locked versus adaptive models, and the PCCP</h2>
-    <p class="point">A PCCP lets a manufacturer get a set of future model changes authorised in advance, with the testing rules written down, so each retrain does not need a new submission.</p>
+    <p class="point">Suppose the developer plans to retrain the alert on newer records. A <strong>predetermined change control plan</strong> (PCCP) can specify which changes are covered, how to test them and how to assess their impact. Its scope matters for each release.</p>
 
     <div class="facets">
-      <p>A <strong>locked</strong> algorithm gives the same output for the same input every time; an <strong>adaptive</strong> one changes with new data. Nearly all authorised AI devices are locked. Section 515C of the US Food, Drug, and Cosmetic Act, added in 2022, lets the FDA authorise a PCCP. The FDA’s final guidance for AI-enabled devices was issued in December 2024 and reissued in August 2025. A PCCP has three parts: a <strong>description of modifications</strong>, a <strong>modification protocol</strong> (data, retraining, testing methods and pre-set acceptance criteria) and an <strong>impact assessment</strong> of benefits and risks.</p>
+      <p>A <strong>locked</strong> model keeps its learned parameters fixed during use. An <strong>adaptive</strong> one can update them in response to new data. A fixed model can still produce variable outputs if its prediction procedure involves random sampling. Nearly all authorised AI devices are locked. Section 515C of the US Food, Drug, and Cosmetic Act, added in 2022, lets the FDA authorise a PCCP. The FDA’s final guidance for AI-enabled devices was issued in December 2024 and reissued in August 2025. A PCCP has three parts: a <strong>description of modifications</strong>, a <strong>modification protocol</strong> (data, retraining, testing methods and pre-set acceptance criteria) and an <strong>impact assessment</strong> of benefits and risks.</p>
       <p>The point is to avoid a new submission for every update. Without a PCCP, a change that could significantly affect safety or effectiveness needs a new 510(k) or a PMA supplement. With one, changes specified in the plan and carried out by its protocol can ship without a new submission.</p>
       <p>The guidance names three kinds of acceptable change: performance changes from retraining on new data within the intended-use population; changes to inputs, such as new sources of the same signal type; and limited changes to use, such as a specific subpopulation within the original indication. Changes must keep the device within its intended use. The plan must say whether updates are automatic or manual, and global or local to a site.</p>
-      <p>The plan’s protection is narrow. A change outside the plan, or a planned change that fails or departs from its protocol, falls back on the usual rules, which usually means a new submission. Labelling must say the device uses machine learning and has an authorised PCCP.</p>
+      <p>For a change outside the authorised plan, or one that departs from its protocol, apply the usual modification rules to decide whether a new submission is needed. Check the applicable labelling requirements and describe the covered changes clearly.</p>
     </div>
 
     <figure class="diagram">

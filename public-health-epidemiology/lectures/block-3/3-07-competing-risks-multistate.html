@@ -35,15 +35,12 @@
   <p>Ten people enter follow-up. Two die from other causes before the first heart-related death. By the end one person has died from a heart condition. With complete follow-up the observed chance is one in ten.</p>
   <p>Dividing one by the eight who were still alive answers a later, conditional question. A person who has already died cannot subsequently have the outcome we are counting.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>When people can die of something else first, the probability of the event you care about is not 1 − Kaplan-Meier. You need the <strong>cumulative incidence function</strong> for risk, and you must decide whether your question is about <strong>causes</strong> (use cause-specific hazards) or about <strong>who will actually have the event</strong> (use cumulative incidence, perhaps via a Fine-Gray model). Project 3 studies cardiovascular death in adults who often die of other causes, and its novelty rests partly on doing this properly. Multistate models are the general frame that holds survival, competing risks and the Markov models of Lecture 1.11 together.</p>
-  </div>
+  <p>In Lecture 3.6 the person who moved might still experience the event later. Here we know that neither of the two people who died can die a second time. A death from another cause is a <strong>competing event</strong>.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#competing">Competing events and the 1 − KM trap</a></li>
+      <li><a href="#competing">Why is a death different from moving away?</a></li>
       <li><a href="#cif">The cumulative incidence function</a></li>
       <li><a href="#hazards">Two kinds of hazard</a></li>
       <li><a href="#which">Which question each answers, and reporting both</a></li>
@@ -56,14 +53,14 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="competing">
-    <h2>1. Competing events and the 1 − KM trap</h2>
-    <p class="point">A competing event is one that makes the event of interest impossible; treating it as censoring answers a question about a world where nobody dies of anything else.</p>
+    <h2>1. Why is a death different from moving away?</h2>
+    <p class="point">Treat those deaths as ordinary losses to follow-up and the next cardiac death gives a risk estimate of 1 ÷ 8 = 12.5%. That overstates the 10% we observed from entry. We need to account for the chance of reaching that day alive.</p>
 
     <div class="facets">
       <p>In a study of cardiovascular (CVD) death, a death from cancer is a <strong>competing event</strong>: after it, a CVD death can never happen. Censoring is different: a censored person could still have the event, we just stop watching.</p>
-      <p>Kaplan-Meier treats censored people as if they carry on with the same risk as those still followed. A person who died of cancer does not carry on; their risk of CVD death is zero. So 1 − KM for CVD death is too high. It estimates the risk in a hypothetical world where the competing causes were abolished (and even that needs the causes to be independent, which cannot be checked).</p>
+      <p>The Kaplan–Meier calculation after a loss uses the later experience of those still observed. A person who died from cancer cannot subsequently die from cardiovascular disease. Counting that death as ordinary censoring and reading 1 − KM as real-world cardiovascular risk can therefore overstate risk. Interpreting the estimate as risk if cancer deaths could be eliminated would require additional causal assumptions.</p>
       <p>The bias is small when competing events are rare, and large when they are common: older people, long follow-up, or sick populations. The gap grows with the cumulative incidence of the competing event, so check how many competing deaths there are before deciding it does not matter.</p>
-      <p>This also explains a result that looks odd at first. Doubling the competing death rate does not change the cause-specific rate of CVD death at all, but it lowers the share of people who will ever die of CVD, because more of them die of something else first.</p>
+      <p>This also explains a result that looks odd at first. In a model that holds the cause-specific rate of CVD death fixed, doubling the competing death rate lowers the share of people who will ever die of CVD, because more of them die of something else first.</p>
     </div>
 
     <figure class="diagram">
@@ -105,7 +102,7 @@
   <!-- ===================================================== -->
   <section class="concept" id="cif">
     <h2>2. The cumulative incidence function</h2>
-    <p class="point">The cumulative incidence function (CIF) gives the real probability of having the event by time \(t\), allowing for the fact that some people leave by another door first.</p>
+    <p class="point">Eight out of ten reach the day alive and one of those eight dies from the cause of interest. Multiplying 8/10 × 1/8 gives 1/10. Adding contributions like this up to each date gives the <strong>cumulative incidence function</strong> (CIF).</p>
 
     <div class="facets">
       <p>The <strong>Aalen-Johansen estimator</strong> builds the CIF step by step. At each CVD death, add the share of people at risk who died of CVD, multiplied by the probability of still being alive (from any cause) just before. That multiplication is what 1 − KM leaves out.</p>

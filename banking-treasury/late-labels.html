@@ -35,6 +35,7 @@
 <article>
 <p class="meta">Unit 9 · Customer identity and financial crime / Lesson 48 of 62</p>
 <h1>Why does this week look unusually safe?</h1>
+<p class="intro">A recent payment has had less time to attract a dispute than an older one. Even when the bank makes identical decisions every week, the latest week can look safer simply because some outcomes have yet to arrive.</p>
 <div class="application" id="applied-72">
 <!-- example-72 -->
 <p>A dispute often arrives three weeks after a purchase. Yesterday’s payments have almost no recorded fraud. Is the model improving?</p>
@@ -44,6 +45,7 @@
 <div class="part" id="app-72-idea">
       <div class="part-head"><h2>A model that learns from outcomes it shaped</h2></div>
       <div class="prose">
+        <p>To see the effect on recall, switch to a larger simulated week. We know the eventual outcome of every payment in this exercise. Imagine covering up outcomes that were still unknown at each reporting date. The bank at that date could see only the uncovered rows.</p>
         <ul>
           <li>One week of 10,000 card payments, 100 real frauds.</li>
           <li><b>Recall:</b> the model catches 80, so true recall is 80%.</li>
@@ -91,7 +93,7 @@
     <div class="part" id="app-72-step2">
       <div class="part-head"><h2>The problem: young data flatters the model</h2></div>
       <div class="prose">
-        <p class="lead">Young data flatters the model, because missed frauds are not labelled yet.</p>
+        <p class="lead">Suppose all 80 detected frauds are known immediately, but only three missed frauds have surfaced by day seven. The report can count just 83 known frauds. Divide 80 by 83 and recall appears to be 96%. Watch the denominator grow as more misses come to light.</p>
         <ul>
           <li><b>Maturity curve:</b> the share of eventual fraud that already has a label at a given age.</li>
           <li><b>Our case:</b> missed frauds take 40 days on average to be labelled.</li>
@@ -107,11 +109,11 @@
       <div class="prose" style="margin-top:16px">
         <p><b>Reading it:</b> the model never changed; true recall is 80%. The reported number falls from 96% only because missed frauds are not on paper yet. That is maturity, not decay.</p>
         <details class="reveal"><summary>Show where the labelled shares come from</summary><div class="ans">
-          <p>With an average delay of 40 days, the share labelled by age t is 1 − e<sup>−t/40</sup>. At 14 days that is 1 − e<sup>−0.35</sup> = 30%, so 6 of the 20 missed frauds are labelled.</p>
+          <p>Assume an exponential delay with mean 40 days. The mean alone would not specify the shape. The predicted share labelled by age t in days is 1 − e<sup>−t/40</sup>. At 14 days that is 1 − e<sup>−0.35</sup> = 30%, so 6 of the 20 missed frauds are labelled.</p>
         </div></details>
         <p><b>The fix is to compare at equal label age:</b></p>
         <ul>
-          <li><b>Report recall "as of 30 days" and "as of 90 days"</b> side by side. A drop at 30 days that is absent at 90 is maturity.</li>
+          <li><b>Report recall "as of 30 days" and "as of 90 days"</b> side by side. If an early difference disappears by 90 days, check whether reporting speed changed.</li>
           <li><b>"No label yet" means "not yet known",</b> never "genuine". Counting it as genuine hides fraud still on its way.</li>
           <li><b>Embargo:</b> train only on payments old enough that, say, 90% of eventual fraud is labelled. Labels are cleaner, but new attacks are learned late.</li>
         </ul>
@@ -155,10 +157,10 @@
     <div class="part" id="app-72-step4">
       <div class="part-head"><h2>The fix: buy some outcomes on purpose</h2></div>
       <div class="prose">
-        <p class="lead">Let a little blocked traffic through: it is the only way to learn what it does.</p>
+        <p class="lead">A block prevents you from observing what would have happened after approval. Independent customer checks can still provide evidence about intent. To study selection, consider the following simulated comparison. Any live trial would need prior authorisation, customer safeguards and exclusions for mandatory blocks.</p>
         <p><b>Each fix pays something for information:</b></p>
         <ul>
-          <li><b>Random holdout:</b> approve a small, capped random 10% of would-be blocks: 20 of the 200. If 15 prove to be fraud, precision is 15 ÷ 20 = 75%, the truth that dropping or stamping hid. <b>Cost:</b> those 15 frauds get through.</li>
+          <li><b>Random holdout:</b> in the simulation, reveal the outcomes for 20 randomly selected cases out of 200. If 15 prove to be fraud, estimated precision is 15 ÷ 20 = 75%. This sample happens to match the full group. A second sample could differ. In live traffic approving those payments would expose customers to loss.</li>
           <li><b>Step-up probe:</b> ask for proof, such as a passcode: a pass or fail without a loss. <b>Cost:</b> a tap for honest customers.</li>
           <li><b>Log every decision:</b> score, policy version and the chance of each action. A holdout row was picked with chance 10%, so in training it counts for 10 rows (1 ÷ 0.1). Without the logged chance, that correction is impossible.</li>
         </ul>
@@ -210,25 +212,20 @@
 <!-- /solution-72 -->
 </div>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>A dispute window lasts 21 days. How many of these payment ages have reached it?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">ages = [2, 10, 21, 30]
-print(sum(age &gt;= 21 for age in ages))</code></pre>
-<details class="clues"><summary>Help reading <code>sum(age &gt;= 21 for age in ages)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>The equals sign in &lt;= or &gt;= means the boundary is included. For sets, &lt;= checks that all members of the first set occur in the second.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A model identified 80 frauds immediately. Another 20 missed frauds were eventually confirmed, but only 3 of those were known on day seven. Using only frauds known on day seven, what recall percentage would the bank report, rounded to the nearest whole percent?</p>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>No dispute yet means a confirmed clean outcome.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Only two cohorts have the full observation window.</span></label>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>A fall in reported recall always means the model has deteriorated.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Late reports change the denominator even when the model is unchanged.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>2</samp>. The 21- and 30-day cases qualify. Treating younger cases as clean would distort the comparison.</p>
-<p><strong>Only two cohorts have the full observation window.</strong></p></details>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>96</samp>. On day seven the bank knows about 83 frauds and caught 80. Divide 80 by 83 and round the percentage. Once all 100 are known, recall is 80%.</p>
+<p><strong>Late reports change the denominator even when the model is unchanged.</strong></p></details>
 </section>
 <div class="unit-test">
 <h2>Unit 9 challenge</h2>

@@ -1,7 +1,7 @@
 Data science • Explore, visualise, model and validate the same sales
 # Does a better chart lead to a better prediction?
 
-Take the four cleaned sales. Oak, Elm and Ash each have a known area. Pine cost $420,000 and has no area. Would you use the three complete records to forecast the price of another home?
+Return to the original four cleaned sales. Pine’s area of 1,400 was a hypothetical value in the earlier exercise. Oak, Elm and Ash each have a known area. Pine cost $420,000 and has no area. Would you use the three complete records to forecast the price of another home?
 
 ## Look at the points before fitting anything
 
@@ -21,7 +21,9 @@ We can see that moving 100 square feet to the right adds nothing for the first p
 
 The three complete homes average about 366.7. Use that as the simple prediction. A fitted straight line through the same sample rises 10 per 100 square feet. At 1,700 it passes through the average. At 1,900 it predicts about 386.7.
 
-Why 10? Measure area in hundreds relative to 1,700. The values are −1, 0, 1. Multiply each by its price and add to get −360 + 0 + 380 = 20. Divide by the sum of the squared area offsets, 2. That gives the least-squares slope.
+You can check the rise from the endpoints. Oak sold for 20 more than Elm across two steps of 100 square feet. Ash sits at the middle area, so changing the slope around that centre cannot change its prediction. The slope that balances the two outside errors rises by 20 ÷ 2 = 10.
+
+How does that connect with the products in our correlation calculation? Measure area in hundreds relative to 1,700. The values are −1, 0, 1. Multiply each by its price and add to get −360 + 0 + 380 = 20. Divide by the sum of the squared area offsets, 2. That gives the least-squares slope.
 
 ## Now open the next two sales
 
@@ -34,6 +36,6 @@ The line looks much better on Fir. Which rule wins across both homes? What if th
 
 ## Check your reasoning
 
-Both miss by about 13.3 on average in absolute terms. Each has one small and one large miss. A convincing chart did not settle the choice. Both new homes are outside the original area range.
+The mean misses by 23.3 and 3.3. The line misses by 3.3 and 23.3. Adding either pair and dividing by two gives about 13.3 thousand dollars. Each has one small and one large miss. A convincing chart did not settle the choice. Both new homes are outside the original area range.
 
 Record the share of homes you could score, the date split, the baseline and each error. For homes like Pine, evaluate a separate fallback using information available at prediction time. Compare the entire procedure on more later sales before choosing it.

@@ -1,6 +1,8 @@
 # Which listing would you check first?
 
-It’s nine o’clock. You have ten minutes before a buyer arrives and can call just one listing agent. Which home might have a mistake in its description?
+A high asking price alone tells you very little. A large home might be expensive even if every detail in its listing is right. You need something to compare it with.
+
+Suppose you can call one agent at nine to check a listing before a buyer arrives. For each home, find three similar homes nearby that have already sold. In this invented set of listings, $340k means $340,000. Read across each row to see how far the seller’s request sits above the middle sale.
 
 | Listing | Asking price | Comparable sales | Gap from the middle sale |
 | --- | ---: | --- | ---: |
@@ -17,7 +19,7 @@ If Oak asked $290,000, it would still be $60,000 away in the opposite direction.
 
 ## Why take the middle sale?
 
-Replace Oak’s $360,000 sale with $600,000. The middle price stays $350,000. That’s the **median**. Add all three and divide by three. The **mean** jumps to $430,000.
+Replace Oak’s $360,000 sale with $600,000. The middle price stays $350,000. That’s the **median**. Add all three and divide by three. The **mean** jumps from $350,000 to ($340,000 + $350,000 + $600,000) ÷ 3 = $430,000. Oak now looks $20,000 cheaper than the average. Only one comparison changed.
 
 Check the homes are comparable. Use the median as a **baseline**, the simple estimate any new method must beat.
 
@@ -29,7 +31,7 @@ If you want to predict what Oak will sell for, save the eventual sale price sepa
 
 ## What exactly do we have evidence for?
 
-Six nearby sales tell us how Oak and Pine compare with a few neighbours. They tell us nothing yet about how often a large gap signals a mistake. For that, keep the gap measured at nine and the result of an independent check for each listing.
+The six nearby sales tell us how Oak and Pine compare with a few neighbours. They tell us nothing yet about how often a large gap signals a mistake. For that, keep the gap measured at nine and the result of an independent check for each listing.
 
 Suppose you call only Oak. If you find a mistake, can you report that half the listings were wrong? You know one was wrong. Pine remains unchecked, so the true count could be one or two. Mark that unanswered question explicitly. It will matter every time we calculate a rate.
 

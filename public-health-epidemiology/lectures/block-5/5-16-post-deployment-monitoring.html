@@ -35,15 +35,12 @@
   <p>After staff begin calling people the model flags, fewer flagged people miss their appointments. The dashboard says the model now overpredicts. The calls may have prevented exactly the events the tool anticipated.</p>
   <p>Record who received a call and when. A change in case mix, a broken data feed and a successful intervention can leave similar traces in a performance chart.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>A validated model is validated for the patients, practice and coding of the past. Once deployed, all three keep changing, and the model itself changes the care it was trained on. Monitoring is pharmacovigilance for algorithms (Lecture 5.12): watch the right signals, use control charts that tell real change from noise, know which kind of drift you are seeing, and have a named person who acts. The hardest case is the feedback loop, where the model’s success makes it look broken.</p>
-  </div>
+  <p>Keep the same scheduled visits and replay the scores using the old data feed. A change in scores for identical visits suggests a technical change. If the scores agree, check who now attends the clinic and what happens after an alert.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#drift">Why deployed models decay: three kinds of drift</a></li>
+      <li><a href="#drift">Has the prediction changed, or has care changed?</a></li>
       <li><a href="#labels">Monitoring with and without labels</a></li>
       <li><a href="#recal">Calibration drift and recalibration</a></li>
       <li><a href="#spc">Telling change from noise: control charts</a></li>
@@ -57,8 +54,8 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="drift">
-    <h2>1. Why deployed models decay: three kinds of drift</h2>
-    <p class="point">A model learns a joint distribution of patients and outcomes; drift is any change in that distribution, and which part changes decides what breaks.</p>
+    <h2>1. Has the prediction changed, or has care changed?</h2>
+    <p class="point">A change over time in the distribution of inputs or outcomes is called <strong>drift</strong>. To diagnose it, distinguish changes in who arrives, how data are recorded and how outcomes relate to the recorded features.</p>
 
     <div class="table-wrap">
       <table>
@@ -72,7 +69,8 @@
     </div>
 
     <div class="facets">
-      <p>The three types are worth telling apart because each needs a different response. Prior shift is often fixed by updating the intercept; concept drift needs new coefficients or a new model; covariate shift may need nothing, or a model that was never validated on these patients.</p>
+      <p>In the appointment example, X stands for the recorded patient characteristics and Y for the missed appointment. P(X) describes the patient mix, P(Y) the frequency of absences and P(Y | X) the chance of absence for a given set of characteristics.</p>
+      <p>A lower absence frequency could reflect fewer patients with travel difficulties or new help arranging transport. Under a pure label shift, the predictor distribution within each outcome group stays the same. If that assumption fails, updating the intercept alone may leave important errors.</p>
       <p>So when performance moves, ask three questions: did the inputs change, did the outcome rate change, or did the link between them change? Data errors (a broken feed, a renamed lab code) mimic all three, so rule them out first.</p>
       <p>Take an observed-to-expected ratio moving from 1.0 to 1.3: there are 30% more events than the model predicts. If discrimination is unchanged, suspect prior shift or a coding change before concept drift.</p>
     </div>
@@ -252,7 +250,7 @@ m$month[which(m$cusum &gt; h)[1]]     # first alarm (NA if none)</code></pre>
   <!-- ===================================================== -->
   <section class="concept" id="feedback">
     <h2>5. Feedback loops: when the model changes what it predicts</h2>
-    <p class="point">If flagged patients are treated and their events prevented, the data now say those patients were low risk; the model’s success hides its own signal.</p>
+    <p class="point">Suppose twenty absences were expected and ten occurred after calls began. We cannot count the gap as ten prevented absences without a credible comparison. The model helps decide who gets a call, which can change the outcome used to evaluate that very model.</p>
 
     <div class="facets">
       <p>Sometimes a prediction changes the outcome it predicts. In ML this is <strong>performative prediction</strong>. Lenert and colleagues put it bluntly: prognostic models will be victims of their own success.</p>

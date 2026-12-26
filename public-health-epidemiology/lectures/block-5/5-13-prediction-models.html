@@ -32,18 +32,15 @@
     <span>Block 5 · Pharmacoepidemiology, real-world evidence, regulatory science and AI evaluation</span>
   </div>
 
-  <p>A tool assigns 100 people a 20% chance of readmission. Only ten return. It might still have put the highest-risk people at the top of the list, but its numbers are too high for this group.</p>
+  <p>Within a larger clinic list, 100 people receive a predicted 20% chance of readmission. Only ten return. The tool may still rank patients well across the full list. Within this group everyone is tied, and the observed frequency is below the prediction.</p>
   <p>A clinic using the numbers to book beds has a different problem from one calling only the first ten people on a list. Check both uses against fresh data.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>Lecture 2.15 gave you the vocabulary: development, validation, discrimination versus calibration, PROGRESS and TRIPOD+AI. This lecture is the working method. Size the data before you fit. Keep continuous predictors continuous. Correct for optimism. Validate across sites, not just across a random split. Judge calibration properly, and judge <strong>clinical usefulness</strong> with decision curves. Most published models fail on one of these, which is why most are never used. The same checklist is how you will grade the evidence behind FDA-cleared cardiovascular AI in Project 5B.</p>
-  </div>
+  <p>This group contributed ten readmissions. If we split those ten events across many combinations of predictors, some combinations will contain only one event or none. A model that fits these small groups closely can reproduce accidents of the sample.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#samplesize">How much data you need before fitting</a></li>
+      <li><a href="#samplesize">How many events can the data teach us about?</a></li>
       <li><a href="#continuous">Continuous predictors: never cut them</a></li>
       <li><a href="#optimism">Overfitting, shrinkage and optimism correction</a></li>
       <li><a href="#validation">Validation that means something</a></li>
@@ -58,12 +55,12 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="samplesize">
-    <h2>1. How much data you need before fitting</h2>
-    <p class="point">The sample size for a prediction model is set by how many parameters you want to estimate and how much signal there is, not by a rule of ten events per variable.</p>
+    <h2>1. How many events can the data teach us about?</h2>
+    <p class="point">Count the quantities the model must estimate, its <strong>parameters</strong>. A five-category predictor needs four comparisons against a reference category. Planning also depends on the event frequency and how strongly the predictors relate to the outcome.</p>
 
     <div class="facets">
       <p>Riley and colleagues (2019–2020) replaced “10 events per variable” with a calculation. For a binary outcome it finds the smallest sample that meets three criteria: <strong>(1)</strong> little overfitting, defined as an expected shrinkage factor of at least 0.9 (predictor effects would need shrinking by 10% or less); <strong>(2)</strong> a gap of at most 0.05 between apparent and optimism-adjusted Nagelkerke R²; and <strong>(3)</strong> the overall outcome risk estimated within ±0.05. The answer is the largest of the three.</p>
-      <p>Getting this wrong is costly. Too small a sample gives a model whose predictions are too extreme in new patients. That error is invisible in the development data, and no later trick fully repairs it.</p>
+      <p>Suppose only one person in a predictor category is readmitted. Their outcome can have a large influence on the fitted risk for everyone in that category. This is one route to <strong>overfitting</strong>. It also explains why the PROGRESS distinction between development and validation in Lecture 2.15 matters.</p>
       <p>Count <em>parameters</em>, not variables: a spline with four knots costs three, a five-level category costs four, and every candidate you screened counts, even those you dropped. Input the expected C-statistic or R² from earlier work, and be pessimistic.</p>
       <p>That is why no fixed ratio works. The required events per parameter rise as the expected signal falls and the outcome gets rarer. A weak model of a rare outcome may need far more than 10 events per parameter; a strong model of a common outcome may need fewer.</p>
     </div>
@@ -117,7 +114,7 @@ plot(Predict(fit, pr_ms))       # the fitted shape of the PR-interval effect</co
   <!-- ===================================================== -->
   <section class="concept" id="optimism">
     <h2>3. Overfitting, shrinkage and optimism correction</h2>
-    <p class="point">A model always looks better on the data that built it; the bootstrap estimates by how much, and shrinkage pulls the predictions back towards reality.</p>
+    <p class="point">Performance measured on the data used to fit a model tends to be optimistic. The <strong>bootstrap</strong> estimates the size of that optimism by repeating development on resampled data. <strong>Shrinkage</strong> moderates predictions that would otherwise be too extreme.</p>
 
     <div class="facets">
       <p><strong>Optimism</strong> is the gap between apparent performance and performance in new patients from the same population. Harrell’s bootstrap estimates it: refit the whole modelling process in each bootstrap sample, test each refit on the original data, and average the drop. <strong>Shrinkage</strong> (a uniform shrinkage factor, ridge, lasso or elastic net) makes coefficients smaller so predictions are less extreme.</p>
@@ -221,7 +218,7 @@ plot(calibrate(fit, B = 500))     # optimism-corrected calibration curve</code><
   <!-- ===================================================== -->
   <section class="concept" id="calibration">
     <h2>5. Calibration in detail</h2>
-    <p class="point">Calibration has levels, from “the average is right” to “every risk is right”; aim for the level that makes decisions safe, and check it with a flexible curve, not a table of deciles.</p>
+    <p class="point">For the group assigned 20%, the expected count was 100 × 0.20 = 20 and the observed count was ten. Repeat the comparison across the prediction range to check <strong>calibration</strong>. Ten events alone give a noisy estimate.</p>
 
     <div class="facets">
       <p><strong>Calibration-in-the-large</strong> asks whether the mean predicted risk equals the observed event rate. The <strong>calibration slope</strong> asks whether predictions are too extreme (below 1) or too timid (above 1). A <strong>flexible calibration curve</strong> (loess or splines of the outcome on the predicted risk) shows where along the risk range the model is off.</p>

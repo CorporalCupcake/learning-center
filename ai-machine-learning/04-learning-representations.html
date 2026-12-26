@@ -26,14 +26,15 @@
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#start-with-three-patches-of-light">Start with three patches of light</a></li><li><a href="#what-happens-at-the-other-edge">What happens at the other edge?</a></li><li><a href="#who-chooses-the-weights">Who chooses the weights?</a></li><li><a href="#how-do-we-know-what-it-learned">How do we know what it learned?</a></li></ul></nav></aside>
     <article class="prose reference"><!-- decision:map --><ol class="unit-map" aria-label="In this unit"><li><b>1</b> Find a feature</li><li><b>2</b> Combine signals</li><li><b>3</b> Test what the model used</li></ol><!-- /decision:map -->
 
-      <p>Oak’s skylight has a bright edge. Could a computer find it even if the photographer moves?</p>
+      <p>So far we have given the model measurements such as area. A photograph gives us brightness at many positions. How could a model turn those readings into a useful clue about Oak’s attic?</p>
+<p>Look for the edge of the skylight. Glass can be brighter than the roof beside it. A change from dark to light matters more here than the brightness of either surface alone.</p>
 <h2 id="start-with-three-patches-of-light">Start with three patches of light</h2>
-<p>Read three brightnesses across the glass, <code>[0.1, 0.2, 0.9]</code>. Subtract left from right. You get 0.8. A plain wall scores zero. Sliding the same weights <code>[−1, 0, 1]</code> across the photo finds the edge wherever it moves. That’s a <strong>convolutional layer</strong>.</p>
+<p>Let 0 mean black and 1 mean white. Read three neighbouring pixels across the edge, <code>[0.1, 0.2, 0.9]</code>. Subtract left from right. You get 0.8. On a uniform wall the two outer readings are equal, so subtraction gives zero. Sliding the same weights <code>[−1, 0, 1]</code> across the photo finds the edge wherever it moves. That’s a <strong>convolutional layer</strong>.</p>
 <h2 id="what-happens-at-the-other-edge">What happens at the other edge?</h2>
 <p>Reverse the patch. The score becomes −0.8. Keep positives and replace negatives with zero. This rule is <strong>ReLU</strong>. An opposite filter catches the reverse edge.</p>
 <p>The bend at zero lets layers combine active edges into shapes. Without a nonlinear step, stacked linear layers collapse to one. The patterns passed on are the network’s <strong>representation</strong>.</p>
 <h2 id="who-chooses-the-weights">Who chooses the weights?</h2>
-<p>We want the first patch to score 1. Would increasing the last weight help? Ask PyTorch to trace the squared miss backwards to each weight.</p>
+<p>We want the first patch to score 1. Would increasing the last weight help? Use Python 3 with PyTorch installed. Each row in <code>patches</code> contains the three brightness readings for one patch. The <code>@</code> operation multiplies each row by the matching weights and adds. Predict all three scores after negative values are removed. Which row will influence the update if the loss uses only <code>scores[0]</code>?</p>
 <pre><code class="language-python">import torch
 
 patches = torch.tensor([[0.1, 0.2, 0.9],
@@ -45,31 +46,27 @@ loss = (scores[0] - 1).square()
 loss.backward()
 print(scores.detach(), weights.grad)
 </code></pre>
-<p>The scores are about 0.8, 0 and 0. Why is the last weight’s gradient −0.36? The first patch misses by −0.2. Squaring gives the loss a slope of 2 × (−0.2) = −0.4 with respect to the score. A change in the last weight is multiplied by that pixel’s brightness, 0.9. Multiply the two effects to get −0.36. Increasing the weight slightly helps. Only the first patch appears in the loss, so this step teaches the network nothing about the other two targets. Computing these gradients backwards is <strong>backpropagation</strong>. An optimiser uses them to update weights.</p>
+<p>The first printed list contains about 0.8, 0 and 0. The second contains the loss slopes for the three weights, about −0.04, −0.08 and −0.36. The flag <code>requires_grad=True</code> lets PyTorch track how the weights enter the calculation. The call to <code>backward()</code> computes the slopes but leaves the weights unchanged.</p>
+<p>Why is the last weight’s gradient −0.36? The first patch misses by −0.2. Squaring gives the loss a slope of 2 × (−0.2) = −0.4 with respect to the score. A change in the last weight is multiplied by that pixel’s brightness, 0.9. Multiply the two effects to get −0.36. Increasing the weight slightly helps. Only the first patch appears in the loss, so this step teaches the network nothing about the other two targets. Computing these gradients backwards is <strong>backpropagation</strong>. An optimiser uses them to update weights.</p>
 <h2 id="how-do-we-know-what-it-learned">How do we know what it learned?</h2>
 <p>Try fitting eight verified photos. If that fails, check labels and updates. Test on unseen houses. Cover any photographer logo shared by attic photos. Does the score fall?</p>
 <p>Hide patches and predict the original pixels. They supply their own labels, hence <strong>self-supervised learning</strong>. Then train on labelled attics and compare against training directly on those labels.</p>
 
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>A roof detector adds two clues and subtracts a threshold. How much signal survives?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">clues = [3, 2]
-print(max(0, sum(clues)-4))</code></pre>
-<details class="clues"><summary>Help reading <code>max(0, sum(clues)-4)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>max selects the largest and min the smallest. A key function supplies the value used for comparing entries.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
-<form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>Only positive excess survives.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Both clues always pass unchanged.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A roof detector adds signals of 3 and 2, subtracts 4 and replaces a negative result with zero. What value gets through?</p>
+<form data-reason="1" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Both clues always pass unchanged.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Only positive excess survives.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>1</samp>. Five minus four leaves one. Removing the weaker clue makes the result zero.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>1</samp>. Five minus four leaves one. Removing the weaker clue makes the result zero.</p>
 <p><strong>Only positive excess survives.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

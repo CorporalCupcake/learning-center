@@ -25,10 +25,10 @@
     <div class="lesson-title"><a href="index.html#unit-8">Unit 8 · Time series, signals, images and networks</a><p>Lesson 124 of 203</p><h1>When does a bad Saturday change next week’s forecast?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#what-if-visits-return-towards-a-usual-level">What if visits return towards a usual level?</a></li><li><a href="#what-if-we-care-about-the-last-surprise">What if we care about the last surprise?</a></li><li><a href="#why-did-the-opening-say-we-missed-by-six">Why did the opening say we missed by six?</a></li><li><a href="#what-if-the-level-itself-keeps-moving">What if the level itself keeps moving?</a></li><li><a href="#where-did-the-rest-of-the-week-go">Where did the rest of the week go?</a></li><li><a href="#what-if-the-counter-itself-is-unreliable">What if the counter itself is unreliable?</a></li><li><a href="#what-would-you-investigate-before-adding-more-terms">What would you investigate before adding more terms?</a></li><li><a href="#swap-the-two-uncertainties">Swap the two uncertainties</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>Oak’s first four Saturdays brought 18, 20, 22 and 24 visits. We predicted 26 for week five. Only 20 people came. Should we keep predicting growth, lower the whole forecast, or treat the shortfall as temporary?</p>
+      <p>Oak’s first four Saturdays brought 18, 20, 22 and 24 visits. Our growth rule predicted 26 for week five. Repeating the last Saturday gave 24. Only 20 people came. Should we keep predicting growth, lower the whole forecast, or treat the shortfall as temporary?</p>
 <p>We’ll test a few explanations. The numbers below describe different possible models for the same office. I chose simple weights so we can see what they do. Five weekends would be far too little evidence to estimate all of them reliably.</p>
 <h2 id="what-if-visits-return-towards-a-usual-level">What if visits return towards a usual level?</h2>
-<p>Suppose a longer record tells us 22 is typical. Yesterday’s 20 sits two below that. Imagine half the gap usually survives to the next Saturday. Half of −2 is −1. Add it to 22 and you get <strong>21</strong>.</p>
+<p>Suppose a longer record tells us 22 is typical. The latest Saturday’s 20 sits two below that. Imagine half the gap usually survives to the next Saturday. Half of −2 is −1. Add it to 22 and you get <strong>21</strong>.</p>
 <p>This is a one-lag <strong>autoregression</strong>, or AR(1). It uses a past observation to predict a future one.</p>
 <p><code>next estimate = 22 + 0.5 × (latest count − 22)</code></p>
 <p>If the weight were zero, the answer would be 22. With a weight of one, it would be 20. At one half, a second week without fresh news takes the prediction from 21 to 21.5. The old surprise gradually wears off.</p>
@@ -37,7 +37,7 @@
 <p>Now look two weeks ahead before seeing another result. Next week’s surprise has an expected value of zero. By then the week-five surprise is too old to count. The two-week prediction is back to <strong>22</strong>, while our first rule predicted 21.5.</p>
 <p>This is a <strong>moving-average error model</strong>, MA(1). It uses the last unexpected error. A rolling average of the last two actual counts would give (24 + 20) ÷ 2 = 22. Despite their similar names, the calculations use different inputs.</p>
 <h2 id="why-did-the-opening-say-we-missed-by-six">Why did the opening say we missed by six?</h2>
-<p>We had three separate books of predictions. The growth rule expected 26. The second forecaster expected 22. Each compares the same observed 20 with its own earlier forecast. That difference is its <strong>forecast error</strong>. Taking the error from one model and updating another would mix two stories.</p>
+<p>Each rule keeps its own history of predictions. The growth rule expected 26. The second forecaster expected 22. Each compares the same observed 20 with its own earlier forecast. That difference is its <strong>forecast error</strong>. Taking the error from one model and updating another would mix two stories.</p>
 <h2 id="what-if-the-level-itself-keeps-moving">What if the level itself keeps moving?</h2>
 <p>The changes across the five Saturdays are +2, +2, +2 and −4. Try predicting the next change as half the latest change. That gives −2. To get back to visits, add −2 to the last observed 20. The next forecast is <strong>18</strong>.</p>
 <p>This toy model uses one past change, takes differences once and uses no past surprise term. Those three counts give <strong>ARIMA(1, 1, 0)</strong> with no constant. The letters stand for autoregressive integrated moving average. The integration step here is the addition that turned the predicted change back into a level.</p>
@@ -47,7 +47,7 @@
 <p>If a promotion is already scheduled, include a calendar indicator alongside those terms. That is an example of <strong>SARIMAX</strong> with an external predictor. Use the plan that actually existed when you made the forecast.</p>
 <h2 id="what-if-the-counter-itself-is-unreliable">What if the counter itself is unreliable?</h2>
 <p>Suppose the underlying flow of visitors changes slowly. We expect 24. A doorway counter reports 20, but sometimes misses a group. We need to estimate the real level before projecting it forward.</p>
-<p>Imagine the predicted level has uncertainty measured by a variance of 4, while independent measurement noise has variance 12. The observation gets weight 4 ÷ (4 + 12) = 0.25. Move one quarter of the way from 24 to 20. Our revised estimate is <strong>23</strong>.</p>
+<p>Imagine the predicted level has uncertainty measured by a variance of 4, while independent measurement noise has variance 12. A more uncertain starting prediction should give the observation more influence. More measurement noise should give it less. Here the observation gets the prediction’s share of the combined variance, 4 ÷ (4 + 12) = 0.25. Move one quarter of the way from 24 to 20. Our revised estimate is <strong>23</strong>.</p>
 <p>That is a scalar <strong>Kalman filter</strong> measurement update. The weight is called the gain. A full filter also updates its uncertainty and accounts for how much the underlying level could move before the next reading. Unlike a fixed smoothing weight, the gain can change as the quality of the evidence changes.</p>
 <h2 id="what-would-you-investigate-before-adding-more-terms">What would you investigate before adding more terms?</h2>
 <p>Save each forecast before revealing the outcome. If the errors alternate predictably, or repeat every seven days, there is still structure to explain. If they all jump after the booking website changes, investigate what changed in the process. A more complicated model can easily learn a broken count.</p>
@@ -58,24 +58,19 @@
 </details>
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>Saturday’s prediction was 30 and actual visits 18. Carry half the error into a baseline of 28.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">error = 18-30
-print(28+0.5*error)</code></pre>
-<details class="clues"><summary>Help reading <code>28+0.5*error</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-</details>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>The negative surprise reduces the next forecast.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Use the size of the error without its sign.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>22.0</samp>. Half of minus twelve pulls 28 down by six. A one-off closure may deserve a different treatment.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>22</samp>. Half of minus twelve pulls 28 down by six. A one-off closure may deserve a different treatment.</p>
 <p><strong>The negative surprise reduces the next forecast.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

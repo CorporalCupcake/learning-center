@@ -15,11 +15,13 @@
 <article>
 <p class="meta">Unit 3 · Ethereum accounts, programs and other networks / Lesson 15 of 41</p>
 <h1>How can a receipt arrive before you can withdraw?</h1>
-<p class="intro">A service records the courier’s six units in two seconds. It groups 999 other payments with this one and sends a batch to Ethereum later. The courier’s bank accepts withdrawals only on Ethereum itself.</p>
+<p class="intro">A service can credit the courier’s six Blue units in two seconds while the courier’s bank still can’t accept them. The service records the payment locally first. The bank requires a withdrawal to Ethereum itself. What has to happen in between?</p>
 <div class="reading">
 <h2>Why group the payments?</h2>
-<p>Suppose publishing and checking the batch costs the equivalent of $40 plus $0.01 per transaction in local processing. At 1,000 payments the average is $0.05. With only 100 it rises to $0.41. Batching spreads fixed costs but adds time to collect the batch. These figures are teaching assumptions.</p>
-<p>The underlying network is <strong>layer 1</strong>. A system that processes payments above it and uses it for settlement and security is a <strong>layer 2</strong>. A <strong>rollup</strong> executes transactions together and posts the data needed to reconstruct updates and commitments to the result on the base layer. Verify where data actually live. A separate chain with its own validators can offer a similar-looking receipt with different guarantees.</p>
+<p>Suppose the service groups this payment with 999 others. It spends $40 to publish and check the whole group, plus $0.01 to process each payment. Spread $40 over 1,000 payments and each bears four cents of shared cost. Add one cent for processing and the average is $0.05.</p>
+<p>With only 100 payments, each bears forty cents plus one, or $0.41. Waiting to fill a larger batch could save money and delay the courier. These costs are illustrative.</p>
+<p>Here Ethereum is the underlying network, or <strong>layer 1</strong>. A service that processes payments above it and relies on it for security and settlement operates at <strong>layer 2</strong>.</p>
+<p>In a <strong>rollup</strong>, the service processes a batch and posts a summary identifying the proposed result, along with data needed to reconstruct the updates, on the base layer. Check where the data actually live. A separate chain with its own validators can issue a similar receipt while relying on different guarantees.</p>
 <h2>Whose receipt is it?</h2>
 <p>A service that selects and orders transactions is called a <strong>sequencer</strong>. Its early acknowledgement can come before publication. Track the payment through the batch identifier, base-layer inclusion, acceptance of the result and ability to complete withdrawal. If the sequencer stops, find out whether there is another way to submit or exit and how long that takes.</p>
 <h2>Two ways to accept the result</h2>
@@ -30,24 +32,19 @@
 <p>A partner offers cash today against a seven-day exit for a 0.4% charge on $100,000. What changed?</p>
 <details><summary>Check your answer</summary><p>The partner advances funds and charges $400, leaving $99,600 before other costs if deducted. The underlying wait remains. Confirm capacity, who bears exit failure, the partner’s claim on the proceeds and whether somebody must top up the invoice.</p></details>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>A batch costs 900 fee units plus 2 per transfer. Find the average across 100 transfers.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">n = 100
-print((900 + 2*n) / n)</code></pre>
-<details class="clues"><summary>Help reading <code>(900 + 2*n) / n</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-</details>
-<form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>More transfers spread the fixed charge.</span></label>
-<label><input type="radio" name="reason" value="1"><span>A lower unit price guarantees faster withdrawal.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A batch of 100 transfers costs a fixed 900 fee units plus two fee units per transfer. What is the average cost per transfer in fee units?</p>
+<form data-reason="1" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Doubling the batch would halve every part of the cost.</span></label>
+<label><input type="radio" name="reason" value="1"><span>More transfers spread the fixed charge.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>11.0</samp>. The batch costs 1,100. Doubling volume halves only the fixed share per transfer.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>11</samp>. The variable charge is 100 × 2 = 200. Add 900 and divide 1,100 by 100. Each transfer bears nine fixed units and two variable units.</p>
 <p><strong>More transfers spread the fixed charge.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Sources and further reading</summary>

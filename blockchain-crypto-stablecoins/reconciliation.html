@@ -15,10 +15,11 @@
 <article>
 <p class="meta">Unit 7 · Operating the Saudi-to-UAE payment / Lesson 33 of 41</p>
 <h1>What if the tokens arrive but the supplier sees no AED?</h1>
-<p class="intro">PAY-024 requires AED 100,000. The token transfer is final. The partner reports “received”, then the connection times out. A colleague suggests sending a new payment. What might already have happened?</p>
+<p class="intro">A missing reply can mean the partner is still reviewing a payment. It can also mean the partner paid and the reply was lost. Sending again before you distinguish those outcomes could pay the supplier twice.</p>
 <div class="reading">
 <h2>Match independent records</h2>
-<p>The partner could have credited the supplier and lost the acknowledgement. It could also be holding the payment for review. Match the separate sources before making a new commitment. This comparison and explanation of differences is <strong>reconciliation</strong>.</p>
+<p>Return to PAY-024 and suppose the earlier identity checks have been resolved. We’ll replay the payment with a different ending. The token transfer is final, the partner says “received” and the connection times out before the supplier’s bank reports a credit.</p>
+<p>Start with the approved obligation and compare it with each party’s record. Finding matches and explaining differences is <strong>reconciliation</strong>. Use the original quote of $1 per Harbor and AED 3.67 per dollar. Read the rows down to the first event you cannot support.</p>
 <table><thead><tr><th scope="col">Evidence for PAY-024</th><th scope="col">Expected result</th></tr></thead><tbody>
 <tr><td>Bank instruction and approved quote</td><td>Correct importer, beneficiary, SAR debit and AED 100,000 due</td></tr>
 <tr><td>Partner conversion ticket</td><td>27,247.96 Harbor at the case’s par price, agreed rounding and fees</td></tr>
@@ -27,7 +28,8 @@
 </tbody></table>
 <p>Use the quote to reconcile amounts in different currencies. Here 27,247.96 × 3.67 gives AED 100,000.0132. The agreed rounding entry accounts for the fraction above the invoice. Check time zones and decimal units. One transaction can emit several events. Store the event index with its network, contract, transaction identifier and accepted block.</p>
 <h2>Make a repeated message harmless</h2>
-<p>Suppose two notifications have different delivery IDs but both refer to transaction T9, event 3 on the same chain and contract. Count one movement. For a payout request, agree with the partner that repeating the same business key and payload returns the existing result without paying again. This property is <strong>idempotency</strong>. Confirm its scope and retention period before relying on it.</p>
+<p>Suppose two notifications have different delivery IDs but both refer to transaction T9, event 3 on the same chain and contract. Count one token movement. That still leaves the bank payout open.</p>
+<p>For the payout, agree that resubmitting the same request with the same business reference and details returns the existing result without paying again. This property of having the same effect even when repeated is called <strong>idempotency</strong>. Check where that protection applies and how long the partner retains the reference. A new reference could look like a second order.</p>
 <h2>Work the exception</h2>
 <p>Query PAY-024 with the partner and receiving bank. If the bank shows AED 99,950, record AED 50 unresolved. Trace the fee agreement, booked rate and bank statement. Have the responsible party authorise any correction. If status is unknown, keep the record pending with an owner, deadline and customer update. A missing reply is insufficient evidence to start again.</p>
 <p>Close when funding, tokens, conversion and usable credit match, or record an authorised recovery with its own supporting entries. Finance and Operations must be able to reconstruct the decision after the partner’s dashboard disappears.</p>
@@ -39,24 +41,19 @@
 <p>Two notifications share transaction T9 but carry event indices 3 and 4. Can the second safely be discarded?</p>
 <details><summary>Check your answer</summary><p>No. Inspect each event’s type, asset, destination and amount. One may be the payment and the other a fee or another customer’s transfer. Link the correct event to PAY-024 and investigate any extra movement independently.</p></details>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>The partner received the token. The supplier has no confirmed credit. Can the tracker say complete?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">events = ["sent", "received"]
-print("credited" in events)</code></pre>
-<details class="clues"><summary>Help reading <code>"credited" in events</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p></details>
-<form data-reason="0" data-kind="text" hidden>
-<label>True or False? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>Payout evidence is still missing.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Receipt at the partner proves supplier credit.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A tracker requires both a final token transfer to the partner and confirmed usable credit of AED 100,000 at the supplier’s bank. Only the first is confirmed. Can the tracker mark the payment complete?</p>
+<form data-reason="1" data-kind="text" hidden>
+<label>Yes or no? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Receipt at the partner proves supplier credit.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Payout evidence is still missing.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>False</samp>. The list stops at the partner. Reconcile the payout reference before making another transfer.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>No</samp>. The partner’s receipt closes the token transfer. The supplier’s credit is still unconfirmed. Query the receiving bank using the same payment reference before deciding on any further action.</p>
 <p><strong>Payout evidence is still missing.</strong></p></details>
 </section>
 <div class="unit-test">

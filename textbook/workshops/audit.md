@@ -1,7 +1,9 @@
 An independent evaluation with a fixed review budget
 # Could a worse average score be a better call list?
 
-Each morning you can call two agents. Both models score the same six listings. A later independent review verifies every outcome.
+A score can put the right records first even if its numerical value is a poor estimate of the chance of an error. Test these two uses separately.
+
+Each morning you can call two agents. Read down each score column and pick its two highest entries before looking at the last column. Both models score the same six listings. A later independent review verifies every outcome.
 
 | Listing | Score A | Score B | Error? |
 |---|---:|---:|---|
@@ -14,13 +16,13 @@ Each morning you can call two agents. Both models score the same six listings. A
 
 ## Freeze the decision before scoring the results
 
-A selects Oak and Pine. B selects Oak and Elm. Under a two-call budget B catches both errors. If calls cost 5 and each correction saves 40, the net values are 30 and 70. These are illustrative values, assuming corrections actually follow each successful call.
+A selects Oak and Pine. B selects Oak and Elm. Under a two-call budget B catches both errors. If calls cost $5 and each correction saves $40, both lists cost $10. A returns $40 − $10 = $30 and B returns $80 − $10 = $70. These are illustrative values, assuming corrections actually follow each successful call.
 
 ## What if we need reliable probabilities too?
 
 Record 1 for an error and 0 otherwise. Square each difference between a score and that result and average the six squares. This is the **Brier score**. Lower is better.
 
-For A the sum is 0.0025 + 0.7225 + 0.04 + 0.0025 + 0.0004 + 0.0001 = 0.7681. For B it is 0.1521 + 0.01 + 0.16 + 0.3481 + 0.3364 + 0.3249 = 1.3315. A wins on average squared probability error. B wins where the two calls happen.
+For A the sum is 0.0025 + 0.7225 + 0.04 + 0.0025 + 0.0004 + 0.0001 = 0.7680. For B it is 0.1521 + 0.01 + 0.16 + 0.3481 + 0.3364 + 0.3249 = 1.3315. Divide both totals by six. The scores are about 0.128 and 0.222. A wins on average squared probability error. B wins where the two calls happen.
 
 ## Change the policy
 

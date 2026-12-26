@@ -1,7 +1,7 @@
 Population, sampling frames, representativeness, sampling error, bias and weighted averages
 # Can 100 careful checks give the wrong answer?
 
-The office has 1,000 listings. Of these, 800 are apartments and 200 are houses. You want to know what fraction have incorrect floor areas. You can afford to remeasure 100.
+Leaving out Pine changed which homes the calculation described. The same problem arises when we decide in advance which homes to check. Suppose the office has 1,000 listings. Of these, 800 are apartments and 200 are houses. You want to know what fraction have incorrect floor areas. You can afford to remeasure 100.
 
 The team draws 50 apartments and 50 houses at random within each group. Two apartments and ten houses have errors. Should you tell the office that 12% of its listings are wrong?
 
@@ -20,7 +20,7 @@ Each of the 50 checked apartments represents 800 ÷ 50 = 16 apartments. Each che
 | Apartments | 2 | 16 | 32 |
 | Houses | 10 | 4 | 40 |
 
-That gives 72 likely errors in 1,000 listings, or **7.2%**. These are estimated counts. Another draw might produce different numbers.
+The two rows represent 32 + 40 = 72 estimated errors in 1,000 listings, or **7.2%**. These are estimated counts. Another draw might produce different numbers.
 
 We divided the population into groups, then sampled inside each. This is **stratified sampling**. The numbers 16 and 4 are **sampling weights**. Each is the reciprocal of a listing’s chance of selection. An apartment had a 50 in 800 chance, or one in sixteen.
 

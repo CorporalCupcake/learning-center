@@ -1,7 +1,7 @@
 Descriptive statistics • Mean, median, mode, percentiles, IQR, variance and standard deviation
 # Would you quote the same price on both streets?
 
-The four cleaned sales are 360, 360, 380 and 420 in thousands of dollars. On a second street every home sells for 380. Someone reports that the average is 380 on both streets. Do you feel equally confident using 380 for the next home?
+Return to the four sales. We can compare all four prices even though Pine’s area is missing. They are 360, 360, 380 and 420 in thousands of dollars. On a second street every home sells for 380. Someone reports that the average is 380 on both streets. Do you feel equally confident using 380 for the next home?
 
 On the second street, every recorded sale matched that guess. On the first you would have missed by 20, 20, 0 and 40. A single average lost something you care about. Let’s put it back.
 
@@ -23,7 +23,7 @@ A **percentile** marks a position in the ordered data. The quartiles above estim
 
 Subtract the mean from each sale. You get −20, −20, 0 and +40. Add them and the answer is zero. That would make the street look as uniform as the second one.
 
-We could ignore signs and average the distances. That gives 20. Another choice gives larger misses more influence.
+We could ignore signs and average the distances. That gives 20. If a miss of 40 should count more than twice as much as a miss of 20, square each difference first. The last row now counts as much as four misses of 20.
 
 | Price | Difference from 380 | Squared difference |
 |---:|---:|---:|

@@ -15,42 +15,39 @@
 <article>
 <p class="meta">Unit 3 · Pricing future payments / Lesson 12 of 62</p>
 <h1>Why use two rates for the same bond?</h1>
-<p class="intro">A claim to SAR 1 in one year costs 0.96 today. A two-year bond pays 5 in year one and 105 in year two. Its market price is 99.30. How much of that price buys the last payment?</p>
+<p class="intro">A bond costs SAR 99.30. It pays SAR 5 in one year and SAR 105 in two years. How much of today’s price buys the second payment?</p>
 <div class="reading">
+<p>The last lesson used one 8% return for both years and got SAR 94.65. Keep the payment dates and amounts, but switch to a market where the quoted price is 99.30 and waiting a second year may earn a different rate.</p>
+<p>Imagine buying the first payment separately. In this market each riyal promised in a year costs SAR 0.96 today. Price those five riyals first, then see what is left.</p>
 <h2>Peel off the first payment</h2>
 <p>The first 5 costs 5 × 0.96 = 4.80. The remaining 94.50 must buy 105 in year two, so each riyal then costs 94.50 ÷ 105 = 0.90. Today’s price of one future unit is its <strong>discount factor</strong>. Solving one maturity at a time from traded prices is <strong>bootstrapping</strong>. Assume consistent dates, credit quality and collateral throughout.</p>
+<p>Check the split by adding the two pieces back together. You get 5 × 0.96 + 105 × 0.90 = 99.30. To turn each price into an annual rate, ask how fast it must grow to reach one riyal. For year two, two equal annual growth factors must multiply to 1 ÷ 0.90. Taking the square root finds one of them.</p>
 <table><tr><th scope="col">Payment date</th><th scope="col">Price of SAR 1</th><th scope="col">Annual growth rate to that date</th></tr><tr><td>Year 1</td><td>0.96</td><td>1 ÷ 0.96 − 1 = 4.17%</td></tr><tr><td>Year 2</td><td>0.90</td><td>√(1 ÷ 0.90) − 1 = 5.41%</td></tr></table>
-<p>Each rate earns exactly one payment at its date. These are <strong>spot rates</strong>, or zero-coupon yields. Arrange them by maturity for a <strong>zero curve</strong>. The two-year rate compounds twice because it covers both years.</p>
+<p>Each rate describes investing today for a single payment at the stated date. These are <strong>spot rates</strong>, or zero-coupon yields. Arrange them by maturity for a <strong>zero curve</strong>. The two-year rate compounds twice because it covers both years.</p>
 <h2>What price of waiting is built into year two?</h2>
 <p>Spend 0.96 today. It buys 1 next year or 0.96 ÷ 0.90 = 1.0667 in two years. Exchanging 1 at year one for 1.0667 at year two locks a 6.67% second-year rate. This <strong>forward rate</strong> makes the two routes agree today. The actual rate next year may differ.</p>
 <h2>Which coupon would sell for 100?</h2>
-<p>The final 100 alone is worth 90. The two coupons must contribute 10. A coupon of 10 ÷ (0.96 + 0.90) ≈ 5.376 each year does it. The <strong>par yield</strong> is about 5.376%. The original 5-coupon bond has a single yield to maturity near 5.38%, while its cash flows used two spot rates. Never substitute the two-year spot rate for both.</p>
+<p>The final 100 alone is worth 90. The two coupons must contribute 10. Each riyal paid on both dates contributes 0.96 + 0.90 = 1.86 today. A coupon of 10 ÷ (0.96 + 0.90) ≈ 5.376 each year does it. The <strong>par yield</strong> is about 5.376%. The original 5-coupon bond has a single yield to maturity near 5.38%, while its cash flows used two spot rates. Never substitute the two-year spot rate for both.</p>
 <p>Before using a curve, reprice the input instruments. Where payment dates fall between quotes, document how you interpolate. Change that choice and check which hedge moves.</p>
 </div>
 <h2>Try it yourself</h2>
 <p>Only the second discount factor changes, from 0.90 to 0.89. How much does the original bond lose?</p>
 <details><summary>Check your answer</summary><p>105 × 0.01 = SAR 1.05. Its new value is 4.80 + 93.45 = 98.25. A change at a single maturity leaves the first payment untouched.</p></details>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>One riyal due next year costs 0.96 today. One due later costs 0.90. Price payments of 5 then 105.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">payments = [5, 105]
-factors = [0.96, 0.90]
-print(sum(x*d for x,d in zip(payments, factors)))</code></pre>
-<details class="clues"><summary>How to read these lines</summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>zip pairs entries by position. The first entry in one list goes with the first in the other.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
-<form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What is zip doing with the two lists?</legend>
-<label><input type="radio" name="reason" value="0"><span>Each payment gets multiplied by every available factor.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Each payment is paired with the discount factor for its date.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>SAR 1 due in a year costs 0.96 today. SAR 1 due in two years costs 0.90. A bond pays SAR 5 in year one and SAR 105 in year two. If the year-one price alone falls to 0.94, by how many riyals does the bond price fall?</p>
+<form data-reason="0" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Only the payment at the changed date loses value.</span></label>
+<label><input type="radio" name="reason" value="1"><span>The change applies to both payments because both lie in the future.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>99.3</samp>. The two present values are 4.8 and 94.5. The pairs must be in chronological order.</p>
-<p><strong>Each payment is paired with the discount factor for its date.</strong></p></details>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>0.1</samp>. Each of the first five riyals loses 0.02 of present value, a total of 0.10. The final 105 still contributes 94.50.</p>
+<p><strong>Only the payment at the changed date loses value.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/the-term-structure-of-interest-rates-spot-par-and-forward-curves">CFA Institute · Spot, par and forward curves</a></li>

@@ -39,29 +39,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 165 of 203</p><h1>Could you recreate last Friday’s estimate?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">What belongs beside the weights?</a></li>
+<li><a href="#reason">Where should two replays first agree?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>You saved the model but the area conversion changed over the weekend. Can loading the old weights reproduce the quote?</p>
+<p>The weights are only part of the calculation. The conversion of area changed over the weekend. Can loading the old weights reproduce Friday’s quote?</p>
 <p>Friday’s estimator expected 15 hundreds of square feet. Send it 1,500 instead and the space contribution grows a hundredfold even with identical weights. Recover Friday’s raw input, conversion code, data snapshot and fitted model. Compare both the intermediate value and final quote with the saved run.</p>
-<h2 id="reason">What belongs beside the weights?</h2>
-<p>Save one example of the original input and the exact numbers that reached the model. Recreate that pair using the old conversion. If the inputs still differ, checking the model alone cannot reproduce Friday.</p>
+<h2 id="reason">Where should two replays first agree?</h2>
+<p>Start with the same source revision. Compare the converted area before comparing the model outputs. If both runs see 15 and the quotes still differ, investigate the model version and the calculations after it.</p>
 <p>A model registry can assign a fixed version to the trained artifact and link it to the rest of the release. A label such as “current” can move, so save the actual version used. Keep the evaluation set, result and approval with it. Recreating a number and explaining why that release was chosen require different evidence.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>The scores now match but the displayed order differs. Where next?</p>
 <details><summary>Check your reasoning</summary><p>Check tie-breaking, eligibility filters and the final ordering rule. The displayed list contains decisions made after scoring.</p></details></section>
-<details class="application" id="calculation"><summary>The Model Lifecycle and Versioning · Worked details</summary>
+<details class="application" id="calculation"><summary>The Model Lifecycle and Versioning · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Every model gets a life story and an exact identity</h3>
+      <h3>Which records identify a particular fraud model?</h3>
       <div class="notes">
-        <ul>
-          <li>One card-fraud model.</li>
-          <li><b>The bank must always say:</b> how it was made, who allowed it, what it is, and how to undo it.</li>
-        </ul>
+        <p>A bank needs to reproduce a particular card decision. Start from the version that ran at that moment. Which training records, approvals and transformations belong to it, and which earlier version could replace it?</p>
       </div>
     </section>
 
@@ -202,25 +199,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>Replaying Friday requires three pinned components. One is missing. Count missing items.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">required = {"model","data","rules"}
-saved = {"model","rules"}
-print(len(required-saved))</code></pre>
-<details class="clues"><summary>Help reading <code>len(required-saved)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>A set keeps each distinct value once. The difference of two sets keeps what appears only in the first.</p><p>len counts the entries in a collection.</p></details>
-<form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>A saved model reproduces every old result alone.</span></label>
-<label><input type="radio" name="reason" value="1"><span>The original data snapshot is missing.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>To replay Friday we need the same input data, cleaning rules and model. We saved the rules and model. How many required components are missing?</p>
+<form data-reason="0" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>The original data snapshot is missing.</span></label>
+<label><input type="radio" name="reason" value="1"><span>A saved model reproduces every old result alone.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>1</samp>. The input set changed or disappeared. Preserve the appropriate version and authorised references.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>1</samp>. The input set changed or disappeared. Preserve the appropriate version and authorised references.</p>
 <p><strong>The original data snapshot is missing.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

@@ -25,7 +25,7 @@
     <div class="lesson-title"><a href="index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 61 of 203</p><h1>What if the same dial controls two calculations?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#which-patch-gets-to-change-the-dial">Which patch gets to change the dial?</a></li><li><a href="#can-we-predict-the-effect-without-trying-every-dial">Can we predict the effect without trying every dial?</a></li><li><a href="#what-does-one-training-step-buy-us">What does one training step buy us?</a></li><li><a href="#can-we-check-the-arithmetic-independently">Can we check the arithmetic independently?</a></li><li><a href="#what-if-the-second-path-subtracts-instead">What if the second path subtracts instead?</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>A roof photo contains two patches. Imagine a single dial that decides how much to amplify the brightness in <strong>both</strong> patches. We want their combined score to reach 1.</p>
+      <p>In the first photo calculation only one patch contributed to the loss. Now let two patches contribute to the same score. Use a single adjustable multiplier for both brightness readings. Turning this one dial changes both parts of the answer. We want their sum to reach 1.</p>
 <p>The first patch reads 0.2. The second reads 0.6. Set the dial to 1. The readings add to 0.8, missing our target by −0.2. Squaring that miss gives a loss of 0.04.</p>
 <h2 id="which-patch-gets-to-change-the-dial">Which patch gets to change the dial?</h2>
 <p>Turn it from 1 to 1.01. The first patch goes from 0.2 to 0.202. The second goes from 0.6 to 0.606. Together the score rises by 0.008.</p>
@@ -54,7 +54,7 @@
 </tbody></table>
 <p>Add the contributions. The loss slope for w is <strong>−0.32</strong>. We multiplied the local slopes along each path, then added the paths meeting at the same weight. That’s the part of <strong>backpropagation</strong> that a single chain of operations can leave mysterious.</p>
 <h2 id="what-does-one-training-step-buy-us">What does one training step buy us?</h2>
-<p>Take a quarter of the slope away from the starting weight. The new weight is 1 − 0.25 × (−0.32) = 1.08. The score becomes 0.864. The loss falls to 0.136² = 0.018496.</p>
+<p>The slope is negative. Increasing the weight a little should lower the loss. Try subtracting a quarter of the slope from the starting weight. The new weight is 1 − 0.25 × (−0.32) = 1.08. The score becomes 0.864. The loss falls to 0.136² = 0.018496.</p>
 <p>The quarter is the learning rate we chose. Use 2 instead and the weight becomes 1.64. The score reaches 1.312 and loss jumps to about 0.097. Knowing the downhill direction didn’t tell us how far to travel.</p>
 <h2 id="can-we-check-the-arithmetic-independently">Can we check the arithmetic independently?</h2>
 <p>Turn the dial a hundredth in each direction. At 1.01, the loss is 0.192² = 0.036864. At 0.99, it is 0.208² = 0.043264. Divide their difference by the total movement of 0.02 and you get −0.32 again.</p>
@@ -66,24 +66,19 @@
 </details>
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>Two paths share one weight. Their contributions to its gradient are three and minus two. Find the net gradient.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">paths = [3,-2]
-print(sum(paths))</code></pre>
-<details class="clues"><summary>Help reading <code>sum(paths)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>The last path overwrites the first.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Shared parameters receive both contributions.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>1</samp>. Three and minus two partially cancel. Updating each path independently would change the shared parameter twice.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>1</samp>. Three and minus two partially cancel. Updating each path independently would change the shared parameter twice.</p>
 <p><strong>Shared parameters receive both contributions.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

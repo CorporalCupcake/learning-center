@@ -25,8 +25,10 @@
     <div class="lesson-title"><a href="index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 88 of 203</p><h1>Can four sentences teach a computer to finish a fifth?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#turn-counts-into-predictions">Turn counts into predictions</a></li><li><a href="#why-add-one">Why add one?</a></li><li><a href="#which-predictor-wins">Which predictor wins?</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>Start with “pets allowed” three times and “pets prohibited” once. Lowercase the text and split on spaces. For this exercise every word is one token. Count which token follows “pets”.</p>
+      <p>To see what predicting text teaches, strip the task down to one choice after the word “pets”. Start with “pets allowed” three times and “pets prohibited” once. Lowercase the text and split on spaces. For this exercise every word is one token. Count which token follows “pets”.</p>
 <h2 id="turn-counts-into-predictions">Turn counts into predictions</h2>
+<p>Three of four endings are “allowed”, so use 3/4 for its probability. What probability does that leave for “welcome”, which never appeared? What should the denominator become if we credit each of three possible endings with one extra occurrence?</p>
+<p>Run the example with Python 3 and the standard library. Each line splits into two words. Position <code>[1]</code> supplies the second word to <code>Counter</code>, which tallies its occurrences. The two checks pass silently if both predictions match.</p>
 <pre><code class="language-python">from collections import Counter
 
 pairs = [&quot;pets allowed&quot;] * 3 + [&quot;pets prohibited&quot;]
@@ -51,24 +53,19 @@ assert probability(&quot;welcome&quot;, 1) == 1 / 7
 </details>
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>Three training phrases end in garden and one ends in garage after the same prefix. Estimate the observed fraction for garden.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">next_words = ["garden","garage","garden","garden"]
-print(next_words.count("garden")/len(next_words))</code></pre>
-<details class="clues"><summary>Help reading <code>next_words.count("garden")/len(next_words)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>count looks through the list and returns how often the requested value appears.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>len counts the entries in a collection.</p></details>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>The counts describe this small sample.</span></label>
 <label><input type="radio" name="reason" value="1"><span>The next word is certain.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>0.75</samp>. Three of four continuations match. An unseen prefix would need a fallback.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>0.75</samp>. Three of four continuations match. An unseen prefix would need a fallback.</p>
 <p><strong>The counts describe this small sample.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

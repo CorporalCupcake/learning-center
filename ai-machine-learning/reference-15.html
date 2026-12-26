@@ -23,20 +23,19 @@
   </header>
   <main id="main" class="shell reader">
     <div class="lesson-title"><a href="index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 102 of 203</p><h1>Did the booking go through?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Why can’t the assistant just try again?</a></li><li><a href="#change">What if the request is still running?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Bounded Agentic Workflows</a></li></ul></nav></aside>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Why can’t the assistant just try again?</a></li><li><a href="#change">What if the request is still running?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">Bounded Agentic Workflows</a></li><li><a href="#section-18">Tool contracts and structured interaction</a></li><li><a href="#section-90">Retries, error recovery, and effect ownership</a></li><li><a href="#section-125">Orchestration patterns and planning</a></li><li><a href="#section-176">Durable state machines and checkpoints</a></li><li><a href="#section-223">Memory and inter-agent communication</a></li><li><a href="#section-254">Frameworks, MCP, and integration boundaries</a></li><li><a href="#section-270">Guardrails, approval, and evaluation</a></li><li><a href="#16-8-review-and-practice">Review and practice</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>A viewing request times out after the calendar accepts it. Sending a second independent request may reserve another slot. Give the original request a stable identifier and look up its recorded outcome.</p>
-        <h2 id="why">Why can’t the assistant just try again?</h2><p>The calendar has already written a reservation. Only the reply was lost. Compare that with the request failing before it reached the calendar. Both look like silence to the assistant, yet one has already used the slot.</p>
+      <p>You ask an assistant to book a viewing. It sends the request to the calendar and waits. The reply never arrives. Before trying again, what does the assistant actually know?</p>
+        <h2 id="why">Why can’t the assistant just try again?</h2><p>The request might have failed on the way out. Or the calendar might have booked the slot and lost the reply. Both look like silence. Give each booking request an identifier so the service can look up what happened when the assistant uses that identifier again.</p>
         <p>A repeat can return the first result without creating another booking if the service enforces that rule. This is idempotency. A language model’s memory alone cannot guarantee it.</p>
         <h2 id="change">What if the request is still running?</h2><p>Look up the same request and report that confirmation is pending. Two workers may ask at once. The service must record one outcome for that request even when the workers overlap.</p>
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>What if the buyer deliberately wants a second viewing?</p>
     <details><summary>Check your answer</summary><p>Confirm the new intention and use a new identifier. A retry keeps the original identifier. A changed request under an old identifier should trigger a conflict check.</p></details></section></div>
         <h2 id="methods">Bounded Agentic Workflows</h2>
-        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
         <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
 <p>Implement a tool-using system with explicit contracts, finite budgets, durable state, authorization, and observable failure handling.</p>
 <p><strong>Prerequisites.</strong></p>
-<p>Python interfaces, async execution, output schemas, retrieval, and generative inference. Chapter 19 later formalizes transactions and distributed delivery.</p>
+<p>Python interfaces, async execution, output schemas, retrieval, and generative inference. The section on AI service design explains transactions and delivery across machines.</p>
 <p>An agent is a system in which a model influences which action happens next, usually by interpreting observations and proposing tool calls.</p>
 <ul>
 <li>A deterministic workflow chooses actions in code.</li>
@@ -46,13 +45,13 @@
 </ul>
 </details>
         <section class="method" id="section-18"><p class="worked">“Friday afternoon” cannot identify a unique calendar slot. Require the property, date, local time and time zone before asking a calendar to reserve anything.</p>
-          <details><summary>Tool contracts and structured interaction</summary>
-<p>Function calling and tool calling are structured model-to-software interactions.</p>
+          <h2>Tool contracts and structured interaction</h2>
+<p>The model proposes an operation by name and supplies values for its inputs. An application checks the proposal and decides whether to run it. This handoff is called tool calling.</p>
 <ul>
 <li>The model proposes a tool name and arguments; application code decides whether and how to execute.</li>
 <li>A JSON object does not itself perform a side effect.</li>
 <li>This separation lets software validate input, identity, scope, budgets, and approvals before execution.</li>
-<li>It is the same interface/dependency-inversion principle introduced in Chapter 2, now applied to a nondeterministic proposer.</li>
+<li>The interface stays fixed even when the model proposes different actions on repeated requests.</li>
 </ul>
 <p>A tool contract needs name, purpose, input schema, output schema, side effects, authorization requirements, timeout, retry policy, and idempotency semantics.</p>
 <ul>
@@ -115,9 +114,9 @@ async def search_tool(args, principal, repository):
 <li>Return typed error categories and provenance with results.</li>
 <li>An ambiguous empty string gives the model little basis for recovery and can be mistaken for success.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-90"><p class="worked">A booking reply is lost. Ask the calendar about the original request before retrying. Only the service recording the reservation can settle whether a slot was taken.</p>
-          <details><summary>Retries, error recovery, and effect ownership</summary>
+          <h2>Retries, error recovery, and effect ownership</h2>
 <p>A retry is another attempt, not a reversal of the first.</p>
 <ul>
 <li>Distinguish validation errors, authorization denial, transient availability failures, rate limits, and unknown outcomes.</li>
@@ -151,9 +150,9 @@ async def search_tool(args, principal, repository):
 <li>Compensation, such as withdrawing a draft, is a new action with its own authorization and failure modes.</li>
 <li>For irreversible actions, require approval and reconciliation rather than claiming automatic rollback.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-125"><p class="worked">Checking two calendars can happen together. Choosing a common slot must wait for both replies. Drawing these dependencies tells you which actions can safely overlap.</p>
-          <details><summary>Orchestration patterns and planning</summary>
+          <h2>Orchestration patterns and planning</h2>
 <p>ReAct interleaves action selection and observations.</p>
 <ul>
 <li>Its benefit is adaptation: a failed search can change the next query.</li>
@@ -173,7 +172,7 @@ async def search_tool(args, principal, repository):
 <ul>
 <li>A DAG workflow has no cycles and can schedule independent nodes concurrently.</li>
 <li>Graph-based orchestration is broader: it can include loops, conditionals, and interrupts.</li>
-<li>Do not confuse every graph with a DAG or with a causal graph from Chapter 28.</li>
+<li>A workflow graph can contain a loop. A directed acyclic graph (DAG) cannot. Interpreting edges as causes requires additional assumptions.</li>
 <li>A workflow graph specifies execution order; it does not establish causal effects.</li>
 </ul>
 <p>Dynamic replanning updates a plan when evidence invalidates an assumption.</p>
@@ -203,9 +202,9 @@ async def search_tool(args, principal, repository):
 <li>An arbiter should apply a rubric and source checks, preserve unresolved disagreement, and avoid majority vote on questions where one correct source outranks several guesses.</li>
 <li>Multiple agents can increase latency and correlated error without improving quality.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-176"><p class="worked">A booking service restarts after reserving Oak but before sending confirmation. Save the reservation ID and current stage so the next worker resumes with confirmation.</p>
-          <details><summary>Durable state machines and checkpoints</summary>
+          <h2>Durable state machines and checkpoints</h2>
 <p>A state machine defines allowable states and transitions.</p>
 <ul>
 <li>For our assistant, use RECEIVED, RETRIEVING, DRAFTING, VALIDATING, WAITING_APPROVAL, COMPLETED, FAILED, and CANCELLED.</li>
@@ -228,7 +227,7 @@ async def search_tool(args, principal, repository):
 <ul>
 <li>Checkpointing stores enough to resume without assuming missing local variables remain alive.</li>
 <li>Save after a durable transition; use compare-and-swap or a transaction so two workers cannot both advance the same state version.</li>
-<li>Persistence mechanisms are developed in Chapter 19.</li>
+<li>The service design lesson explains how stored state survives a restart.</li>
 </ul>
 <p>Interrupt and resume are controlled suspension, often for human review or unavailable evidence.</p>
 <ul>
@@ -249,9 +248,9 @@ async def search_tool(args, principal, repository):
 <li>Cancellation should propagate to child tasks; release permits and clients in <code>finally</code> or context managers.</li>
 <li>Some remote writes cannot be cancelled once sent, so local cancellation must trigger outcome reconciliation rather than assuming no effect occurred.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-223"><p class="worked">The buyer changes Friday to Saturday. Pass the current date and the time it was confirmed to the scheduling assistant. An old conversation summary could otherwise restore Friday.</p>
-          <details><summary>Memory and inter-agent communication</summary>
+          <h2>Memory and inter-agent communication</h2>
 <p>Short-term memory is the active state needed for the current run.</p>
 <ul>
 <li>Long-term memory persists across runs.</li>
@@ -281,9 +280,9 @@ async def search_tool(args, principal, repository):
 <li>Isolated memory reduces unintended exposure while making synchronization more explicit.</li>
 <li>Give one owner authority to merge results and resolve conflicts.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-254"><p class="worked">Two calendar providers call the same field “start” and “begins_at”. Give the assistant one description of a booking and translate at the boundary. Test time zones on both providers.</p>
-          <details><summary>Frameworks, MCP, and integration boundaries</summary>
+          <h2>Frameworks, MCP, and integration boundaries</h2>
 <p>LangGraph represents orchestration with state, graph transitions, and persistence/interrupt facilities.</p>
 <ul>
 <li>The OpenAI Agents SDK provides agent/tool composition, handoffs, guardrails, and tracing facilities.</li>
@@ -298,9 +297,9 @@ async def search_tool(args, principal, repository):
 <li>Tool metadata is input from another component and can be malicious or misleading.</li>
 <li>Do not pass an unrelated service&#39;s bearer token through to an MCP server. <a href="https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices">MCP security guidance</a>.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-270"><p class="worked">The assistant finds a free slot. That proves availability. Before booking, show the buyer the actual date and property and check that the approved details still match.</p>
-          <details><summary>Guardrails, approval, and evaluation</summary>
+          <h2>Guardrails, approval, and evaluation</h2>
 <p>Guardrails are layered checks around inputs, actions, outputs, and workflow states.</p>
 <ul>
 <li>Some are deterministic, such as allowed tool lists and amount ceilings; others are model-based classifiers with measurable error.</li>
@@ -538,9 +537,9 @@ class FakeDraftLedger:
 <li>Tool failures should become typed observations, while unexpected implementation bugs should be surfaced for diagnosis rather than normalized into harmless-looking model text.</li>
 <li>Preserve stack/error details only in appropriately restricted logs.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="16-8-review-and-practice"><p class="worked">Replay a timeout, a cancellation and a changed date. For each, count actual reservations in the calendar as well as reading the assistant’s reply.</p>
-          <details><summary>Review and practice</summary>
+          <h2>Review and practice</h2>
 <p><strong>Key ideas to retain.</strong></p>
 <ul>
 <li>The model proposes; software validates, authorizes, executes, and records.</li>
@@ -584,28 +583,23 @@ class FakeDraftLedger:
 <li>Use a fake tool ledger in tests.</li>
 <li>Trace permission context from request to repository, and enforce it there too.</li>
 </ul>
-</details></section>
+</section>
 
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>A booking request timed out. The calendar now contains its reference. How many new bookings are needed?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">calendar = {"B7"}
-print(int("B7" not in calendar))</code></pre>
-<details class="clues"><summary>Help reading <code>int("B7" not in calendar)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>With true or false inputs, and needs both, or needs at least one and not reverses the result.</p><p>int converts True to 1 and False to 0.</p><p>A set keeps each distinct value once. The difference of two sets keeps what appears only in the first.</p></details>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Reconcile before retrying.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Timeout proves the calendar is empty.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>0</samp>. The reference exists. The membership test is false and converting it to an integer gives zero.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>0</samp>. The calendar already shows the reference for this request. Check that its details match before reporting success. Sending the request again could create a duplicate.</p>
 <p><strong>Reconcile before retrying.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

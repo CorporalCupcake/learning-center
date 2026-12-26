@@ -43,30 +43,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 60 of 203</p><h1>How much does a small adjustment change the final score?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">What happens if you nudge the first score?</a></li>
+<li><a href="#reason">Why multiply the two rates?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>A photo check gives a skylight a score of 0.4. A second calculation multiplies that score by three when estimating whether the home has an attic. Suppose turning one dial up by 0.01 raises the skylight score by 0.02. How far does that change travel?</p>
-<p>The skylight contribution starts at 3 × 0.4 = 1.20. After the turn, it becomes 3 × 0.42 = 1.26. The 0.01 adjustment has changed the final score by 0.06. If the score was already too high, that turn made things worse. To choose a direction we also need to know how the score affects the penalty.</p>
-<h2 id="reason">What happens if you nudge the first score?</h2>
-<p>Move 0.4 to 0.41. Multiplication by three turns 1.20 into 1.23. A tiny change upstream became three times as large downstream. Now trace how that final change affects the error you care about.</p>
-<p>The first calculation multiplies a small change by two and the next by three. Multiplying those rates of change, 2 × 3 = 6, is the chain rule. Backpropagation starts at the loss, works backward through the layers and adds contributions when a dial feeds several paths. It tells us how sensitive the loss is to each weight. An optimizer then decides how far to move the weights.</p>
+<p>A small change can grow as it passes through several calculations. Suppose adjusting a weight by 0.01 raises a skylight score from 0.40 to 0.42. The attic check multiplies that score by three. How far does the change travel?</p>
+<p>The skylight contribution starts at 3 × 0.4 = 1.20. After the adjustment, it becomes 3 × 0.42 = 1.26. The 0.01 adjustment has changed the final score by 0.06. If the score was already too high, that adjustment made things worse. To choose a direction we also need to know how the score affects the penalty.</p>
+<h2 id="reason">Why multiply the two rates?</h2>
+<p>A change of 0.01 became 0.02 at the first stage. Each of those two hundredths then contributes three hundredths to the final score. That gives six hundredths in total. Adding the rates would miss the fact that the second stage acts on the output of the first.</p>
+<p>The first calculation multiplies a small change by two and the next by three. Multiplying those rates of change, 2 × 3 = 6, is the chain rule. Backpropagation starts at the loss, works backward through the layers and adds contributions when a weight feeds several paths. It tells us how sensitive the loss is to each weight. An optimizer then decides how far to move the weights.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>A later stage halves the result. What is the combined effect of the same nudge?</p>
-<details><summary>Check your reasoning</summary><p>Three times 0.01, then half, gives 0.015. Multiply the rates along the path. If two paths feed the output, add their contributions.</p></details></section>
-<details class="application" id="calculation"><summary>Neural Networks and Backpropagation · Worked details</summary>
+<details><summary>Check your reasoning</summary><p>The initial weight change of 0.01 raises the skylight score by 0.02. Tripling gives 0.06, then halving gives 0.03. The combined rate is 2 × 3 × 0.5 = 3 per unit of weight.</p></details></section>
+<details class="application" id="calculation"><summary>Neural Networks and Backpropagation · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Small weighted votes, stacked and self-tuned</h3>
+      <h3>How do two weather readings combine in a network?</h3>
       <div class="notes">
-        <ul>
-          <li>Is today a good day for the park?</li>
-          <li><b>Inputs:</b> <b>sunny</b> and <b>windy</b>, each 1 or 0.</li>
-          <li><b>Plan:</b> we build the network.</li>
-        </ul>
+        <p>To follow every calculation in a small network, use two inputs. Record sunshine and wind as 1 when present and 0 otherwise. Combine them to predict whether the day is suitable for a park visit.</p>
       </div>
     </section>
 
@@ -248,24 +244,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>A small change passes through a doubling and then a tripling. Find the final increase.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">change = 0.5
-print(change*2*3)</code></pre>
-<details class="clues"><summary>Help reading <code>change*2*3</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-</details>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>The sensitivities add.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Sequential sensitivities multiply.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>3.0</samp>. Half becomes one and then three. Trace the same factors backwards for the local derivative.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>3</samp>. Half becomes one and then three. Trace the same factors backwards for the local derivative.</p>
 <p><strong>Sequential sensitivities multiply.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

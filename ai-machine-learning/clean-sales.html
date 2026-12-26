@@ -25,7 +25,7 @@
     <div class="lesson-title"><a href="index.html#unit-1">Unit 1 · Data science and statistics</a><p>Lesson 2 of 203</p><h1>Why did four sales turn into five?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#decide-what-one-row-should-mean">Decide what one row should mean</a></li><li><a href="#what-do-we-do-with-pine">What do we do with Pine?</a></li><li><a href="#which-values-can-we-average">Which values can we average?</a></li><li><a href="#can-we-repeat-the-cleaning-tomorrow">Can we repeat the cleaning tomorrow?</a></li><li><a href="#what-would-break-this-rule">What would break this rule?</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>Oak sold once. Its price was corrected the next morning. Pine sold but the area is missing. Elm and Ash happen to have the same price. How many homes belong in the average?</p>
+      <p>A row can record a change to a sale you already counted. To update the comparison prices for the next buyer, look back a month later. Oak and Pine have both sold. Oak’s sale record was corrected the next morning. Does that give you an extra sale?</p>
 <table>
 <thead>
 <tr>
@@ -66,11 +66,12 @@
 <td align="right">360</td>
 </tr>
 </tbody></table>
+<p>Start with Oak. Its asking price was $410,000. The first sale entry says $350,000. The correction says $380,000. Only the last figure is the final sale price in this example. Pine’s missing area and the matching prices for Elm and Ash pose different questions.</p>
 <h2 id="decide-what-one-row-should-mean">Decide what one row should mean</h2>
 <p>Today’s report needs one row per sale. For this small file each name identifies one sale. Keep Oak’s most recent revision. Keep Elm and Ash separately. Removing duplicate prices would erase a real sale.</p>
-<p>The five raw prices average 374. The four current sales average 380. Both answers came from the same file. The question determined which records counted.</p>
+<p>In thousands of dollars the five entries total 1,870, so their average is 374. Remove the superseded 350. Now 1,520 ÷ 4 gives 380. Both answers came from the same file. The question determined which records counted.</p>
 <h2 id="what-do-we-do-with-pine">What do we do with Pine?</h2>
-<p>Keep Pine in the average price. Leave its area unknown. A zero would claim we measured an area of zero. Dropping the entire record would silently change the average price to about 366.7.</p>
+<p>Keep Pine in the average price. Leave its area unknown. A zero would claim we measured an area of zero. Dropping the entire record would silently change the average price to about 366.7. The mean price would then describe only homes with recorded areas.</p>
 <p>These decisions are <strong>data cleaning</strong>. Writing down the meaning of each row, its key, units and allowed missing values gives you a <strong>data dictionary</strong>.</p>
 <h2 id="which-values-can-we-average">Which values can we average?</h2>
 <p>Look at Oak’s second entry. The name identifies a home. The revision tells you which entry came later. Area measures space and price records money. Those columns are <strong>variables</strong>. Each revised record is an <strong>observation</strong> of the sale at a particular point in time.</p>
@@ -81,24 +82,23 @@
 <h2 id="what-would-break-this-rule">What would break this rule?</h2>
 <p>Another file contains two copies of Oak revision 2 with different prices. Would reversing the order still give the same result? What if we wanted yesterday’s report?</p>
 <details class="exercise" id="check-your-reasoning"><summary>Check your reasoning</summary>
-<p>The highest revision no longer gives a unique answer. Keeping the first matching row would make the result depend on arrival order. Flag the conflict and seek the source record before using either value. For yesterday’s report, filter to revisions available by yesterday’s deadline before choosing the latest one. In a real dataset use a sale ID so a home sold twice can contribute two sales.</p>
+<p>The highest revision no longer gives a unique answer. Keeping the first matching row would make the result depend on arrival order. Flag the conflict and seek the source record before using either value. For yesterday’s report, filter to revisions available by yesterday’s deadline before choosing the latest one. In a real dataset use a sale ID so a home sold twice can contribute two sales. Once we know which rows to keep, we still have to check whether the measurements in the same column use the same units.</p>
 </details>
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Work it out by hand</h2>
-<p>Three homes sold. One has two photographs and the others have one each. How many rows does a sale-per-photo join produce?</p>
-
+<h2 id="trace-title">Check your reasoning</h2>
+<p>Oak, Pine and Elm each sold once. Oak has two photos and the others have one each. If we keep one row per sale and matching photo, how many rows do we get?</p>
 <form data-reason="0" data-kind="number" hidden>
 <label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>Which interpretation fits?</legend>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>A row now represents a photo of a sale.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Four rows prove four different sales.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The answer is <samp>4</samp>. Write A twice, B once and C once. Count distinct sale identifiers before calculating a typical price.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>4</samp>. Oak appears twice, Pine once and Elm once. That gives four rows but only three sales. Check what a row represents before counting it.</p>
 <p><strong>A row now represents a photo of a sale.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

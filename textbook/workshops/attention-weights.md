@@ -1,7 +1,9 @@
 Attention by hand • Queries, keys, values, softmax, masking and multiple heads
 # How does a word choose what to carry forward?
 
-“The attic has a window. It opens outward.” Imagine you are reading the last word and want a clue about what opens. Two earlier words are competing for your attention, “attic” and “window”.
+A model can use one set of numbers to decide how much to take from each word and another set to carry the information itself. Keeping the two jobs separate makes the calculation easier to follow.
+
+Read “The attic has a window. It opens outward.” At the last word, we have clues about what opens. To isolate one calculation, let just two earlier words supply information, “attic” and “window”.
 
 Give “window” three votes and “attic” one. That means we take three quarters of our information from the window and one quarter from the attic. What exactly are we taking three quarters of?
 
@@ -26,7 +28,7 @@ Use a one-number query of 1. Give the attic a key of 0 and the window a key of a
 
 Divide those positive numbers by their sum to get the shares 0.25 and 0.75. This conversion is **softmax**. It works for negative scores too. Adding the same amount to both scores multiplies both vote counts by the same factor, leaving the shares unchanged.
 
-With several coordinates, multiply matching entries and add them. In **scaled dot-product attention**, divide that score by the square root of the key length before applying softmax. This helps keep larger vectors from producing extreme differences just because more terms were added. Our example used length one, so that divisor was one.
+With several coordinates, multiply matching entries and add them. In **scaled dot-product attention**, divide that score by the square root of the number of coordinates in each key before applying softmax. This helps keep larger vectors from producing extreme differences just because more terms were added. Our example used one coordinate, so that divisor was one.
 
 ## Could the word “it” see “outward”?
 

@@ -25,9 +25,10 @@
     <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 174 of 203</p><h1>Why did yesterday’s model quote a different price today?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#reconstruct-the-request">Reconstruct the request</a></li><li><a href="#what-would-you-pause">What would you pause?</a></li><li><a href="#could-a-single-threshold-prevent-this">Could a single threshold prevent this?</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>Yesterday Oak’s log said 1,800 square feet and a $380,000 quote. Today the same model reports $216,723. The feed now says 167.23. An engineer suggests retraining immediately.</p>
+      <p>Before changing a model, check whether it still produces the old result from the old input. Then replace one part of the request at a time.</p>
+<p>Yesterday Oak’s log said 1,800 square feet and a $380,000 quote. Today the same model reports $216,723. The feed now says 167.23. An engineer suggests retraining immediately.</p>
 <h2 id="reconstruct-the-request">Reconstruct the request</h2>
-<p>The stored rule adds $100 for each square foot to $200,000. Enter 167.23 and it gives $216,723 exactly. That number is close to the area in square metres. This explains the symptom and gives you a testable hypothesis.</p>
+<p>The stored rule adds $100 for each square foot to $200,000. Enter 167.23 and it gives $216,723 exactly. The new input, 167.23, is close to the number of square metres in 1,800 square feet. This explains the symptom and gives you a testable hypothesis.</p>
 <table>
 <thead>
 <tr>
@@ -52,7 +53,7 @@
 <td align="right">about $380,005</td>
 </tr>
 </tbody></table>
-<p>The conversion divides square metres by 0.09290304. The remaining small difference reflects the input precision. Confirm the source unit with the producer. Never infer it only from the magnitude.</p>
+<p>One square foot covers 0.09290304 square metres. Divide 167.23 by that amount to count how many square feet fit. The remaining small difference reflects the input precision. Confirm the source unit with the producer. Never infer it only from the magnitude.</p>
 <h2 id="what-would-you-pause">What would you pause?</h2>
 <p>Route affected records for review. Preserve the raw event, unit, transformation version, model version and request time. Find the earliest affected record and identify decisions needing correction. Test a fix on both old and new formats.</p>
 <h2 id="could-a-single-threshold-prevent-this">Could a single threshold prevent this?</h2>
@@ -62,29 +63,23 @@
 </details>
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>Yesterday’s model and input match, but the reference index differs. Count matching fields.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">a = ["v2","Oak","old"]
-b = ["v2","Oak","new"]
-print(sum(x==y for x,y in zip(a,b)))</code></pre>
-<details class="clues"><summary>Help reading <code>sum(x==y for x,y in zip(a,b))</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>zip pairs entries by position. The first entry in one list goes with the first in the other.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>The same model may receive different context.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Matching two fields proves a repeatable result.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>2</samp>. The third field changed. Restore the old reference data to isolate its effect.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>2</samp>. The third field changed. Restore the old reference data to isolate its effect.</p>
 <p><strong>The same model may receive different context.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>
-      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="reference-27.html"><span class="k">Previous</span><span class="t">Will a smaller model make the queue shorter?</span></a><a class="pn next" rel="next" href="practice/r13-spotting-and-auditing-data-science.html"><span class="k">Next</span><span class="t">Would you accept an assistant’s perfect analysis?</span></a></nav>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="reference-27.html"><span class="k">Previous</span><span class="t">How much faster can a smaller model make a reply?</span></a><a class="pn next" rel="next" href="practice/r13-spotting-and-auditing-data-science.html"><span class="k">Next</span><span class="t">Would you accept an assistant’s perfect analysis?</span></a></nav>
     </article></main>
 </body>
 </html>

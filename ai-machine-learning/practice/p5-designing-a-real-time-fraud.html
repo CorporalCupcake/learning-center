@@ -25,23 +25,23 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 158 of 203</p><h1>Why can’t both services wait two seconds?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">Where does the time go?</a></li>
+<li><a href="#reason">How much time remains for scoring?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>You want to see suggested homes as you type. You also want a summary of the lease once you choose a home. Would a two-second delay feel the same in both places?</p>
+<p>How long a user can wait depends on when the answer stops being useful. Would two seconds feel the same for suggestions while typing and for a summary of a lease?</p>
 <p>Type “Oak” and wait two seconds for suggestions for “O”. The result is already stale. A simple list of matching names returned immediately may be more useful. For the lease, you might gladly wait those two seconds to get the correct clause.</p>
-<h2 id="reason">Where does the time go?</h2>
-<p>A live ranking service might have 100 milliseconds to respond. If fetching features uses 70 and assembling the result uses 20, only ten remain for scoring. Set a time budget for the complete request.</p>
+<h2 id="reason">How much time remains for scoring?</h2>
+<p>Suppose suggestions must appear in 100 milliseconds. Reading the inputs takes 70 and assembling the result takes 20. If those steps run in sequence, the model gets 100 − 70 − 20 = 10 milliseconds. A fast model cannot recover time already spent elsewhere.</p>
 <p>This split is a latency budget. Measure the slow requests too. If one in a hundred searches takes two seconds, an excellent average can hide a daily frustration. Track how often the quick substitute appears and whether people still find the right home.</p>
 
-<section class="exercise" id="try"><h2>Try it yourself</h2><p>Would you handle a late lease summary the same way?</p>
-<details><summary>Check your reasoning</summary><p>A summary can often finish later with its sources intact. A live recommendation may need an immediate, simpler fallback. Test each fallback under realistic delays.</p></details></section>
-<details class="application" id="calculation"><summary>Real-Time Ranking and Retrieval Services · Worked details</summary>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>Suppose scoring falls from ten milliseconds to five. Can we now fit an extra 15-millisecond lookup inside the 100-millisecond limit?</p>
+<details><summary>Check your reasoning</summary><p>The sequential request takes 70 + 5 + 15 + 20 = 110 milliseconds. We still need to save ten milliseconds or overlap independent steps. Check whether the second lookup needs the first one’s result.</p></details></section>
+<details class="application" id="calculation"><summary>Real-Time Ranking and Retrieval Services · Apply the method</summary>
 <!-- /course:lesson -->
-<section class="calculation" id="idea"><h3>What fits in 100 milliseconds?</h3><p>A search takes 70 milliseconds to read features, ten to score and twenty to display. The stages use the entire budget. A second lookup taking 15 more milliseconds would push a sequential request to 115.</p></section>
+<section class="calculation" id="idea"><h3>Will an additional lookup fit the search deadline?</h3><p>A search takes 70 milliseconds to read features, ten to score and twenty to display. The stages use the entire budget. A second lookup taking 15 more milliseconds would push a sequential request to 115.</p></section>
 <section class="calculation" id="step1"><h3>Which work can happen together?</h3><p>Suppose those two lookups are independent. Start them together and the slower one takes 70 milliseconds. Scoring and display still bring the total to 100. If the second lookup needs the first answer, that saving disappears.</p></section>
 <section class="calculation" id="step2"><h3>What should a late request do?</h3><p>Label every search with the text that produced it. Drop results for “O” once “Oak” arrives. If ranking misses its deadline, show simple prefix matches and count how often that happens.</p></section>
 <section class="calculation" id="step3"><h3>Why treat a lease differently?</h3><p>Search for the pet clause, collect the neighbouring conditions, then generate the answer. Inspect whether the complete clause reached the model. If it is missing, say what is unknown. A fast guess could mislead the buyer.</p></section>
@@ -49,24 +49,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>Two sequential services each reserve two seconds. The caller allows three in total. Find the overrun in seconds.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">waits = [2,2]
-print(sum(waits)-3)</code></pre>
-<details class="clues"><summary>Help reading <code>sum(waits)-3</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Both individual waits guarantee the total.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Pass a remaining deadline downstream.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>1</samp>. The waits add to four. Parallel work would require a different calculation.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>1</samp>. The waits add to four. Parallel work would require a different calculation.</p>
 <p><strong>Pass a remaining deadline downstream.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

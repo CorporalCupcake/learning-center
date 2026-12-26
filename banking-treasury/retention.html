@@ -45,6 +45,7 @@
 <article>
 <p class="meta">Unit 10 · Lending, customer relationships and operations / Lesson 52 of 62</p>
 <h1>Who actually benefits from the call?</h1>
+<p class="intro">In collections, the useful call was the one that changed whether a customer paid. For retention, the outcome changes to whether the customer stays. How can the bank estimate what would have happened without a call?</p>
 <div class="application" id="applied-84">
 <!-- example-84 -->
 <p>One customer stays with 90% probability either way. Another rises from 40% to 60% when called. Which call changes more?</p>
@@ -54,6 +55,7 @@
 <div class="part" id="app-84-idea">
       <div class="part-head"><h2>Likely to leave is not the same as worth calling</h2></div>
       <div class="prose">
+        <p>Keep the comparison between calling and leaving someone alone. Now use a larger fictional portfolio, different response rates and values in AED. The bank cannot observe both outcomes for any one customer, so we’ll estimate differences between comparable groups.</p>
         <ul>
           <li><b>Our case,</b> built in five steps: a bank has <b>1,000 customers</b> and staff time for <b>100 retention calls</b>.</li>
           <li><b>Our question:</b> who gets the calls?</li>
@@ -99,7 +101,7 @@
     <div class="part" id="app-84-step2">
       <div class="part-head"><h2>Score everyone: the churn model</h2></div>
       <div class="prose">
-        <p class="lead">A <b>churn score</b> is each customer's chance of leaving if we do nothing.</p>
+        <p class="lead">Suppose we want the chance that a customer will leave within 90 days without a call. This probability is the <b>churn score</b> used here. A history that includes calls mixes the natural departure rate with the effect of those calls. Use comparable uncalled customers to estimate the baseline.</p>
         <ul>
           <li><b>How:</b> a model learns which changes came before leaving.</li>
           <li><b>Propensity model:</b> the same machinery for any outcome, such as buying a savings product.</li>
@@ -120,9 +122,9 @@
     </div>
 
     <div class="part" id="app-84-step3">
-      <div class="part-head"><h2>The fix: measure the change a call makes. That is uplift</h2></div>
+      <div class="part-head"><h2>Which calls change the outcome?</h2></div>
       <div class="prose">
-        <p class="lead">Suppose we could see both futures for every customer. The bands are four kinds.</p>
+        <p class="lead">Keep the bands, but compare the share who leave without calls with the share who leave after calls. If departures fall from 40 to 24 per hundred, stays rise from 60 to 76. Both differences describe the same 16 extra relationships per hundred calls. That gain is <b>uplift</b>.</p>
         <ul>
           <li><b>Lost causes</b> have signed elsewhere.</li>
           <li><b>Persuadables</b> are undecided, so a call tips them.</li>
@@ -161,11 +163,11 @@
     <div class="part" id="app-84-step4">
       <div class="part-head"><h2>Estimate uplift with a randomised test</h2></div>
       <div class="prose">
-        <p class="lead"><b>Call a random half and hold back the rest,</b> then compare the two groups.</p>
+        <p class="lead">How can we estimate those two rates? Randomly assign half the eligible customers in a band to calls and leave the others as a comparison group. Use the same 90-day outcome window for both groups and compare them as assigned.</p>
         <p><b>Why:</b> a coin toss makes them alike in everything except the call, so any gap in leaving is caused by the call.</p>
         <ul>
           <li><b>Example:</b> 60 band-2 customers were called and 60 held back.</li>
-          <li><b>Result:</b> of those called, 14 left (23%). Of those held back, 24 left (40%).</li>
+          <li><b>Result:</b> of those called, 14 left (23%). Of those held back, 24 left (40%). That means 46 stayed in the first group and 36 in the second. Ten extra stays out of 60 give an estimate of 16.7 percentage points. Another random sample could differ.</li>
           <li><b>Uplift</b> is about <b>17 points</b>, close to the table's 16.</li>
         </ul>
         <ul>
@@ -401,25 +403,20 @@
     </section>
 </details></div>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>A customer’s estimated retention rises from 40% to 60% with a call. Find the change in percentage points.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">with_call, without = 60, 40
-print(with_call-without)</code></pre>
-<details class="clues"><summary>Help reading <code>with_call-without</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Subtract the second value from the first. Swapping them reverses the sign of the difference.</p><p>Match names and values by position on either side of the equals sign.</p></details>
-<form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>The full 60 points are caused by the call.</span></label>
-<label><input type="radio" name="reason" value="1"><span>The decision needs the incremental effect.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>Of 60 customers randomly assigned to receive a call, 14 leave within 90 days. Of 60 assigned to no call, 24 leave. How many more customers stayed in the group assigned a call?</p>
+<form data-reason="0" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Random assignment lets the difference estimate an average effect.</span></label>
+<label><input type="radio" name="reason" value="1"><span>All customers who stayed in the call group stayed because they were called.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>20</samp>. The difference is twenty points under these assumptions. Estimating it credibly requires a comparison group.</p>
-<p><strong>The decision needs the incremental effect.</strong></p></details>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>10</samp>. Subtract 14 from 60 to get 46 who stayed after assignment to calls. In the comparison group 36 stayed. The observed difference is ten.</p>
+<p><strong>Random assignment lets the difference estimate an average effect.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Further examples from banking models</summary>
 <details><summary>Hypothesis Tests, P-values and Power</summary>

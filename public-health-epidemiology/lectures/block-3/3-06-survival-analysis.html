@@ -35,15 +35,12 @@
   <p>Five people start follow-up. One has an event on Monday. One moves away on Tuesday. Another has an event on Wednesday. Only three people were still being observed and event-free just before Wednesday.</p>
   <p>We know the person who moved stayed free of the event through Tuesday. Keep that time without pretending to know what happened afterwards.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>Survival analysis is regression for <strong>time until an event</strong> when some people’s times are only partly seen. You already know the likelihood. What decides whether a survival paper is right is everything around it: when the clock starts, what it counts (years on study or years of age), who is still being watched, and whether one hazard ratio can honestly summarise the whole follow-up. Project 3 is a survival analysis of NHANES participants linked to death records, so every choice here becomes a sentence in its methods section.</p>
-  </div>
+  <p>The Monday event tells us when one person’s event-free time ended. Tuesday’s move supplies a lower bound for a different person. Their event-free time lasted at least until Tuesday. This partial observation is <strong>right censoring</strong>.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#censoring">Censoring and the assumption behind it</a></li>
+      <li><a href="#censoring">What do we know when someone moves away?</a></li>
       <li><a href="#timescale">Choosing the clock: study time, age and delayed entry</a></li>
       <li><a href="#km">Kaplan-Meier curves and the log-rank test</a></li>
       <li><a href="#hazard">What a hazard ratio does and does not mean</a></li>
@@ -57,12 +54,12 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="censoring">
-    <h2>1. Censoring and the assumption behind it</h2>
-    <p class="point">A censored person tells you “no event up to here”; survival methods use that partial information, but only give the right answer if being censored has nothing to do with the risk of the event.</p>
+    <h2>1. What do we know when someone moves away?</h2>
+    <p class="point">To estimate survival after Tuesday, we use the experience of people still under observation. This requires that, after accounting for relevant predictors, those who leave have comparable future event risk to those who remain.</p>
 
     <div class="facets">
       <p><strong>Right censoring</strong> means follow-up stops before the event, because the study ended (<em>administrative</em> censoring) or the person was lost. <strong>Interval censoring</strong> means the event happened between two visits, time unknown (e.g. diabetes found at a 3-yearly check). <strong>Left truncation</strong> (delayed entry) is different: people only enter the data if they survived to some point, covered in section 2.</p>
-      <p>Every survival method assumes <strong>non-informative censoring</strong>: at any time, people who are censored have the same future risk as those still followed who look like them on the covariates. If the sickest drop out, the survivors look healthier than the cohort really is, and the curves are too optimistic.</p>
+      <p>The ordinary Kaplan–Meier calculation relies on <strong>non-informative censoring</strong> within the group being analysed. If the sickest patients leave first, the remaining patients may make survival look too favourable. When censoring depends on measured predictors, an analysis may need to stratify, model or weight by those predictors.</p>
       <p>So ask why each kind of censoring happens. Administrative censoring at a fixed date is usually harmless. Drop-out because of illness, moving into care, or withdrawing after a side effect is the worrying kind. The assumption cannot be tested from the data; it is argued from how the study works.</p>
       <p>The amount matters less than the reason. Censoring that rises from 5% to 30% does not by itself bias anything, but it widens intervals and makes any informative part more damaging. Report how many were censored, when, and why.</p>
     </div>
@@ -187,7 +184,7 @@
   <!-- ===================================================== -->
   <section class="concept" id="km">
     <h2>3. Kaplan-Meier curves and the log-rank test</h2>
-    <p class="point">A Kaplan-Meier curve is a chain of conditional survival probabilities, recalculated at each death among those still being watched; read it together with the numbers at risk beneath it.</p>
+    <p class="point">On Monday four of five remain event-free. Tuesday’s move reduces the group we can observe but causes no drop in survival. On Wednesday two of three remain event-free. Multiply 4/5 × 2/3 = 8/15, about 53%. That sequence of conditional fractions gives the <strong>Kaplan–Meier estimate</strong>.</p>
 
     <div class="facets">
       <p>The Kaplan-Meier curve drops at each death by the share of the people still at risk who died. Censored people leave the risk set quietly, without a drop. The survival probability at any time is the product of all the “survived this step” fractions so far. The <strong>log-rank test</strong> compares observed with expected deaths in each group at every death time, pooled over follow-up.</p>
@@ -237,7 +234,8 @@ svykm(Surv(years, died) ~ nak_group, design = des)</code></pre>
 
     <div class="callout example">
       <div class="callout-title">Example · The built-in selection bias of hazard ratios</div>
-      <p>Hernán (2010), “The hazards of hazard ratios”, points out that a period-specific HR compares the people who are still alive in each group, and after the first deaths those survivors are no longer comparable, even in a randomised trial. If treatment kills the most susceptible early, the treated survivors are a hardier group, and later HRs look protective even when the treatment does no good to anyone. He used the Women’s Health Initiative trial of oestrogen plus progestin, where the HR for coronary heart disease was highest in the first year and fell over follow-up. His advice: report survival curves and risks at fixed times, which keep the randomised comparison intact.</p>
+      <p>Hernán (2010), “The hazards of hazard ratios”, points out that a period-specific HR compares the people who are still alive in each group, and after the first deaths those survivors are no longer comparable, even in a randomised trial. If treatment kills the most susceptible early, the treated survivors are a hardier group, and later HRs look protective even when the treatment does no good to anyone.</p>
+  <p>He used the Women’s Health Initiative trial of oestrogen plus progestin, where the HR for coronary heart disease was highest in the first year and fell over follow-up. His advice: report survival curves and risks at fixed times, which keep the randomised comparison intact.</p>
     </div>
 
   </section>

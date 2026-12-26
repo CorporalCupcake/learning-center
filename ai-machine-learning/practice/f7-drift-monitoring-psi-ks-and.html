@@ -35,30 +35,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 167 of 203</p><h1>Why did sizes suddenly shrink?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">Why start with one home?</a></li>
+<li><a href="#reason">Would a stable average rule out a problem?</a></li>
 <li><a href="#further">How do we separate a change in inputs from a change in outcomes?</a></li>
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>Typical area falls from 1,500 to 140 overnight. Before fitting another model, what can one original listing tell us?</p>
+<p>The second peak near 140 in Unit 1 has become the typical area across the service. Yesterday it was 1,500. What should we inspect before treating this as a change in the housing market?</p>
 <p>Read a form from the affected supplier. If it says 140 square metres, convert it to about 1,507 square feet and replot the distribution. If it says 140 square feet, check whether the supplier now sends individual rooms. The two explanations call for different repairs.</p>
-<h2 id="reason">Why start with one home?</h2>
-<p>Find the same home before and after the shift. A recorded size of 1,500 square feet corresponds to about 139 square metres. That makes conversion a plausible explanation. Confirm the source units before changing the pipeline.</p>
+<h2 id="reason">Would a stable average rule out a problem?</h2>
+<p>One supplier could switch to smaller units while another adds larger houses. Their effects on the overall average might cancel. Compare the distribution within each supplier and check known homes in both feeds.</p>
 <p>A shift in the input distribution is data drift. A unit error can imitate a real shift. Concept drift means the outcome relationship changes, for example when similar homes begin selling for less at the same recorded size and location. Compare later sale errors within similar groups. A rise in average error alone could reflect a harder mix of homes.</p>
 <h2 id="further">How do we separate a change in inputs from a change in outcomes?</h2><p>Keep a fixed set of known homes and score them through yesterday’s and today’s systems. A difference on those identical records suggests a change in processing or model version. Then compare new homes within area bands. If similar homes now sell for less, you may need to revise the relationship itself. That second check has to wait for sales to close.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>The units are correct but a new town supplies many smaller homes. What now?</p>
 <details><summary>Check your reasoning</summary><p>Compare performance and feature distributions within each town. A changing mix of homes requires a different response from a broken conversion.</p></details></section>
-<details class="application" id="calculation"><summary>Drift and Monitoring: Knowing When a Model Stops Working · Worked details</summary>
+<details class="application" id="calculation"><summary>Drift and Monitoring: Knowing When a Model Stops Working · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>A model is a bet that tomorrow looks like yesterday</h3>
+      <h3>Which change in a loan portfolio warrants investigation?</h3>
       <div class="notes">
-        <ul>
-          <li>A model that predicts whether a loan customer will miss a payment.</li>
-          <li><b>Like a satnav</b> with last year's map, it assumes the world has not changed.</li>
-          <li><b>Each step</b> asks a question the previous one could not answer.</li>
-        </ul>
+        <p>A bank estimates whether a borrower will miss a payment. New applications arrive today but the outcome comes later. Which changes could we detect immediately, and which ones require waiting for actual repayments?</p>
       </div>
     </section>
 
@@ -206,27 +202,22 @@
     </section>
 <!-- course:end -->
 </details>
-<section class="exercise"><h2>Try it yourself</h2><p>A corrected price dated Monday arrives on Wednesday. Should it appear in Tuesday’s replay?</p>
-    <details><summary>Check your answer</summary><p>Use the earlier version available on Tuesday. Record effective time and arrival time separately.</p></details></section>
+<section class="exercise"><h2>Try it yourself</h2><p>A price correction applies from Monday but arrived on Wednesday. Should it appear in Tuesday’s original morning list or in a corrected history prepared on Friday?</p>
+    <details><summary>Check your answer</summary><p>Keep Tuesday’s list as it appeared then. Friday’s corrected history may include the revision effective Monday. Saving both the effective date and the arrival time lets us answer both questions.</p></details></section>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>A feed changes from square feet to square metres. Find the approximate numerical ratio using 1,000 and 93.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">old, new = 1000,93
-print(new/old)</code></pre>
-<details class="clues"><summary>Help reading <code>new/old</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>The slash divides the first value by the second. The denominator tells you what one unit of the result refers to.</p><p>Match names and values by position on either side of the equals sign.</p></details>
-<form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>A unit change can resemble distribution drift.</span></label>
-<label><input type="radio" name="reason" value="1"><span>The typical house actually shrank by 91%.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A feed now reports the same floor area as 93 square metres instead of 1,000 square feet. What is the new number divided by the old one?</p>
+<form data-reason="1" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>The typical house actually shrank by 91%.</span></label>
+<label><input type="radio" name="reason" value="1"><span>A unit change can resemble distribution drift.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>0.093</samp>. The new value is roughly a tenth. Verify units before retraining.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>0.093</samp>. The new value is roughly a tenth. Verify units before retraining.</p>
 <p><strong>A unit change can resemble distribution drift.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

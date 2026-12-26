@@ -10,80 +10,28 @@ const units = await data('units');
 const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const topics = {ai:'ai-machine-learning', bank:'banking-treasury', pm:'project-management', crypto:'blockchain-crypto-stablecoins'};
 
-const help = [
-  [/print\([a-zA-Z_]+ *- *[a-zA-Z_]+\)/, 'Subtract the second value from the first. Swapping them reverses the sign of the difference.'],
-  [/print\([a-zA-Z_]+ *\/ *[a-zA-Z_]+\)/, 'The slash divides the first value by the second. The denominator tells you what one unit of the result refers to.'],
-  [/print\([a-zA-Z_]+ *\* *[a-zA-Z_]+\)/, 'The star multiplies the two values. Check whether a percentage has already been written as a fraction.'],
-  [/^\w+\s*,.*=/m, 'Match names and values by position on either side of the equals sign.'],
-  [/\.count\(/,'count looks through the list and returns how often the requested value appears.'],
-  [/\.index\(/,'index returns the position of the first match, counting from zero.'],
-  [/\.pop\(/,'pop() removes and returns the last entry. A number calculated earlier stays unchanged.'],
-  [/\.split\(/,'split() separates words at spaces and other whitespace.'],
-  [/\{[^}]+:[^}]+\}/,'A dictionary pairs each key with a value. Use the key in brackets to retrieve that value.'],
-  [/\.values\(/,'values() reads the values stored under the dictionary keys.'],
-  [/\bin\b/,'Outside a loop, in checks membership. Adding not reverses the test.'],
-  [/\bif\b/,'An if checks a condition. Trace what happens when the condition holds, then try a value that makes it fail.'],
-  [/\bbreak\b/,'break immediately leaves the loop. Later items remain unprocessed.'],
-  [/\b(?:or|and|not)\b/,'With true or false inputs, and needs both, or needs at least one and not reverses the result.'],
-  [/!=/,'!= asks whether the two values differ.'],
-  [/<=|>=/,'The equals sign in <= or >= means the boundary is included. For sets, <= checks that all members of the first set occur in the second.'],
-  [/\babs\(/,'abs gives the distance from zero. Both −3 and 3 have distance 3.'],
-  [/\brange\(/,'range(n) begins at zero and ends at n minus one.'],
-  [/\bint\(/,'int converts True to 1 and False to 0.'],
-  [/\bproduct\(/,'product with repeat=2 builds every ordered pair, including pairs with the same choice twice.'],
-  [/\bceil\(/,'ceil rounds up to the next whole number if a fraction remains.'],
-  [/\bmean\(/,'mean adds the observations and divides by their count.'],
-  [/\bsqrt\(/,'sqrt returns the nonnegative number whose square gives the input.'],
-  [/\bexp\(/,'exp(x) raises the constant e, about 2.718, to the power x.'],
-  [/\blog\(/,'log(x) gives the power to which you raise e, about 2.718, to get x.'],
-  [/\blambda\b/,'lambda i defines a short function. Try each possible i in the expression after the colon.'],
-  [/\[::\-1\]/,'A step of −1 walks the list backwards.'],
-  [/ & /,'Between sets, & keeps only entries that both contain.'],
-  [/\bdef /,'def names a reusable calculation. Values enter through the parameters. return gives the result to the caller.'],
-  [/\bfor /,'A for loop takes one item at a time. Inside sum, it contributes one value for each item.'],
-  [/\bzip\(/,'zip pairs entries by position. The first entry in one list goes with the first in the other.'],
-  [/\bset\(|\{[^:]+\}/,'A set keeps each distinct value once. The difference of two sets keeps what appears only in the first.'],
-  [/\[.*?\]/,'Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.'],
-  [/\ball\(/,'all requires every condition in the group to be true.'],
-  [/\bmax\(|\bmin\(/,'max selects the largest and min the smallest. A key function supplies the value used for comparing entries.'],
-  [/\blen\(/,'len counts the entries in a collection.'],
-  [/\bsum\(/,'sum adds the values. When counting conditions, True contributes one and False contributes zero.'],
-  [/\bround\(/,'round rounds the result. Its optional second argument specifies the number of decimal places.'],
-  [/\*\*/,'The double star raises a number to a power.'],
-  [/\/\//,'The double slash rounds the quotient down to a whole number.'],
-  [/\+=|-=|\*=/,'An operator before the equals sign updates the existing value. For example, x += 1 increases x by one.'],
-  [/\bkey=/,'The key function ranks candidates. The winning candidate itself is returned.']
-];
-
 function exercise(item) {
-  const {scene, code, result, interpretation, misconception, reason} = item;
+  const {scene, result, interpretation, misconception, reason} = item;
+  assert.ok(!item.code, 'Prediction questions must be self-contained');
   assert.ok(scene && result && interpretation && misconception && reason && interpretation !== misconception);
   const answer = [...scene].reduce((n,c) => n + c.codePointAt(0), 0) % 2;
   const choices = answer ? [misconception, interpretation] : [interpretation, misconception];
   const boolean = ['True','False'].includes(result);
   const numeric = Number.isFinite(Number(result));
-  const hints = help.filter(([condition]) => condition.test(code)).map(([,hint]) => '<p>'+escape(hint)+'</p>').join('');
-  const step = code.split('\n').at(-1);
-  const prompt = code && !item.question && step.startsWith('print(')
-    ? 'Help reading <code>'+escape(step.slice(6,-1))+'</code>' : 'How to read these lines';
-  const sample = code ? `<pre tabindex="0" aria-label="Python example"><code class="language-python">${escape(code)}</code></pre>
-<details class="clues"><summary>${prompt}</summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-${hints}</details>` : '';
+  const answerText = boolean ? (result === 'True' ? 'Yes' : 'No') : result;
   return `<section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">${code ? 'Predict the result' : 'Work it out by hand'}</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>${escape(scene)}</p>
-${sample}
 <form data-reason="${answer}" data-kind="${numeric ? 'number' : 'text'}" hidden>
-<label>${boolean ? 'True or False?' : !code ? 'Your answer in numbers' : numeric ? 'What number does it print?' : 'What name does it print?'} <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>${escape(item.question || (code ? 'What does this calculation tell you?' : 'Which interpretation fits?'))}</legend>
+<label>${boolean ? 'Yes or no?' : numeric ? 'Your answer in numbers' : 'Your answer'} <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>${escape(item.question || 'Which explanation fits?')}</legend>
 ${choices.map((choice,i) => `<label><input type="radio" name="reason" value="${i}"><span>${escape(choice)}</span></label>`).join('\n')}
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>${code ? 'The code prints' : 'The answer is'} <samp>${escape(result)}</samp>. ${escape(reason)}</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>${escape(answerText)}</samp>. ${escape(reason)}</p>
 <p><strong>${escape(interpretation)}</strong></p></details>
 </section>`;
 }

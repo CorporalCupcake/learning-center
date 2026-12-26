@@ -1,13 +1,13 @@
 How AR, MA, ARIMA, seasonal models and Kalman updates handle a surprise
 # When does a bad Saturday change next week’s forecast?
 
-Oak’s first four Saturdays brought 18, 20, 22 and 24 visits. We predicted 26 for week five. Only 20 people came. Should we keep predicting growth, lower the whole forecast, or treat the shortfall as temporary?
+Oak’s first four Saturdays brought 18, 20, 22 and 24 visits. Our growth rule predicted 26 for week five. Repeating the last Saturday gave 24. Only 20 people came. Should we keep predicting growth, lower the whole forecast, or treat the shortfall as temporary?
 
 We’ll test a few explanations. The numbers below describe different possible models for the same office. I chose simple weights so we can see what they do. Five weekends would be far too little evidence to estimate all of them reliably.
 
 ## What if visits return towards a usual level?
 
-Suppose a longer record tells us 22 is typical. Yesterday’s 20 sits two below that. Imagine half the gap usually survives to the next Saturday. Half of −2 is −1. Add it to 22 and you get **21**.
+Suppose a longer record tells us 22 is typical. The latest Saturday’s 20 sits two below that. Imagine half the gap usually survives to the next Saturday. Half of −2 is −1. Add it to 22 and you get **21**.
 
 This is a one-lag **autoregression**, or AR(1). It uses a past observation to predict a future one.
 
@@ -25,7 +25,7 @@ This is a **moving-average error model**, MA(1). It uses the last unexpected err
 
 ## Why did the opening say we missed by six?
 
-We had three separate books of predictions. The growth rule expected 26. The second forecaster expected 22. Each compares the same observed 20 with its own earlier forecast. That difference is its **forecast error**. Taking the error from one model and updating another would mix two stories.
+Each rule keeps its own history of predictions. The growth rule expected 26. The second forecaster expected 22. Each compares the same observed 20 with its own earlier forecast. That difference is its **forecast error**. Taking the error from one model and updating another would mix two stories.
 
 ## What if the level itself keeps moving?
 
@@ -45,7 +45,7 @@ If a promotion is already scheduled, include a calendar indicator alongside thos
 
 Suppose the underlying flow of visitors changes slowly. We expect 24. A doorway counter reports 20, but sometimes misses a group. We need to estimate the real level before projecting it forward.
 
-Imagine the predicted level has uncertainty measured by a variance of 4, while independent measurement noise has variance 12. The observation gets weight 4 ÷ (4 + 12) = 0.25. Move one quarter of the way from 24 to 20. Our revised estimate is **23**.
+Imagine the predicted level has uncertainty measured by a variance of 4, while independent measurement noise has variance 12. A more uncertain starting prediction should give the observation more influence. More measurement noise should give it less. Here the observation gets the prediction’s share of the combined variance, 4 ÷ (4 + 12) = 0.25. Move one quarter of the way from 24 to 20. Our revised estimate is **23**.
 
 That is a scalar **Kalman filter** measurement update. The weight is called the gain. A full filter also updates its uncertainty and accounts for how much the underlying level could move before the next reading. Unlike a fixed smoothing weight, the gain can change as the quality of the evidence changes.
 

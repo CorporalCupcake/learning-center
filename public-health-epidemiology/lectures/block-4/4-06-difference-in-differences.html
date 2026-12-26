@@ -33,17 +33,14 @@
   </div>
 
   <p>After a levy, weekly sales fall from 100 to 80 crates in one town. Nearby sales fall from 90 to 80 without a levy. If the first town would also have lost ten crates, its expected sales were 90. The remaining decline is ten.</p>
-  <p>Both towns ending at 80 hides that difference. What matters is whether their changes would have been comparable without the levy.</p>
+  <p>The shared final value of 80 hides that difference. What matters is whether their changes would have been comparable without the levy.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>Difference-in-differences (DiD) estimates a policy’s effect by asking how much more the treated group changed than a comparison group did. It needs no randomisation and no measured confounders, but it trades them for one strong, untestable assumption: without the policy, the two groups would have moved in parallel. When units adopt the policy at different times, the familiar regression with unit and year fixed effects can give the wrong answer, even the wrong sign, and newer estimators fix that. Project 4 (GCC sugary-drink taxes, five adopters at three dates, one never-taxed neighbour, annual data) is a staggered DiD with very few units, so every section here becomes a choice in its protocol.</p>
-  </div>
+  <p>Weekly sales changed by 80 − 100 = −20 crates in the taxed town and 80 − 90 = −10 in its neighbour. Subtract the shared decline. The <strong>difference-in-differences</strong> (DiD) estimate is −20 − (−10) = −10 crates per week.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#twobytwo">The 2×2 design and parallel trends</a></li>
+      <li><a href="#twobytwo">Why subtract a negative number?</a></li>
       <li><a href="#comparison">Choosing the comparison group</a></li>
       <li><a href="#twfe">Two-way fixed effects and staggered adoption</a></li>
       <li><a href="#modern">Heterogeneity-robust estimators</a></li>
@@ -57,14 +54,14 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="twobytwo">
-    <h2>1. The 2×2 design and parallel trends</h2>
-    <p class="point">DiD subtracts the comparison group’s change from the treated group’s change; it is right only if the treated group would otherwise have changed by the same amount.</p>
+    <h2>1. Why subtract a negative number?</h2>
+    <p class="point">In the expression below, a bar over Y means average sales. T marks the taxed group and C the comparison group. Read each bracket from after the levy (post) back to before it (pre). The hat marks an estimate.</p>
 
     \[ \widehat{\text{DiD}} = (\bar Y_{\text{T,post}} - \bar Y_{\text{T,pre}}) - (\bar Y_{\text{C,post}} - \bar Y_{\text{C,pre}}) \]
 
     <div class="facets">
-      <p>Difference-in-differences needs two groups and two periods. The first difference (before vs after) removes anything fixed about each group, such as one country always having a higher sugar supply than the other. The second difference (treated vs comparison) removes anything that hits both groups in the same year, such as a regional price shock or COVID-19. What is left is the effect, <em>if</em> nothing else changed differently in the treated group at the same time.</p>
-      <p>That “if” is the identifying assumption, <strong>parallel trends</strong>: the treated group’s untreated potential outcome (Lecture 4.1) would have changed by the same amount as the comparison group’s. Levels can differ; changes cannot. The target is the <strong>ATT</strong>, the average effect on the treated units, not on everyone.</p>
+      <p>Difference-in-differences needs two groups and two periods. The first difference (before vs after) removes anything fixed about each group, such as one country always having a higher sugar supply than the other. The second difference (treated vs comparison) removes a shock shared equally on the chosen scale. Even a regional price shock can affect the two towns differently. What is left is the effect, <em>if</em> nothing else changed differently in the treated group at the same time.</p>
+      <p>The assumption that the untreated change would have been the same is called <strong>parallel trends</strong>. Here it gives the taxed town a predicted 90 crates without the levy. The difference from its actual 80 estimates the average effect on treated units (ATT). Project 4 changes the units from weekly crates to annual supply per person.</p>
       <p>So a DiD of −4 kg per person per year means the taxed country’s supply fell 4 kg more than the comparison’s did over the same years. Ask first: what is the counterfactual line, and why should I believe it? The estimate is only as good as the answer. Small differences in trend become large biases over long follow-up. If the treated group was already drifting down 0.5 kg a year faster before the tax, a DiD averaging six post years against seven pre years absorbs about 0.5 × 6.5 ≈ 3 kg of that drift into the “effect”.</p>
     </div>
 
@@ -75,7 +72,7 @@
 
     <div class="callout trap">
       <div class="callout-title">Trap</div>
-      <p>“The pre-trends are parallel, so the assumption holds.” Parallel trends is about the post-period counterfactual, which is never observed. Parallel pre-trends are <em>evidence</em> that the groups move together, not proof that they kept doing so after the policy date, when a co-intervention or a shock to one group can break it. Also, parallel trends depends on the scale: if it holds in levels it cannot also hold in logs when the groups start at different levels. Choose the scale (kg or log kg) on substantive grounds before you look.</p>
+      <p>“The pre-trends are parallel, so the assumption holds.” Parallel trends is about the post-period counterfactual, which is never observed. Parallel pre-trends are <em>evidence</em> that the groups move together, not proof that they kept doing so after the policy date, when a co-intervention or a shock to one group can break it. Also, parallel trends depends on the scale: equal absolute changes from different starting values generally imply different percentage changes. Choose the scale (kg or log kg) on substantive grounds before you look.</p>
     </div>
 
     <div class="callout example">
@@ -113,7 +110,7 @@
   <!-- ===================================================== -->
   <section class="concept" id="twfe">
     <h2>3. Two-way fixed effects and staggered adoption</h2>
-    <p class="point">With staggered adoption and effects that change over time, the standard regression with unit and year fixed effects uses already-treated units as controls and can badly misstate the average effect.</p>
+    <p class="point">Project 4 has five adopters at three dates and one never-taxed neighbour. A late adopter can provide a comparison before it adopts. If a regression later uses an early adopter as a control, the early levy’s changing effect can distort the estimate or even reverse its sign.</p>
 
     <div class="facets">
       <p><strong>Two-way fixed effects</strong> (TWFE) regresses the outcome on a treated-now indicator plus a dummy for each unit and each year. In a 2×2 it equals DiD exactly. But with staggered timing, Goodman-Bacon (2021) showed it is a weighted average of every possible 2×2 in the data, including <strong>forbidden comparisons</strong>: late adopters treated as “treated” and early adopters, already taxed, used as “controls”.</p>

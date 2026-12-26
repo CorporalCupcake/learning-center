@@ -1,6 +1,6 @@
 # Learning Center
 
-[Open the Learning Center](https://corporalcupcake.github.io/learning-center/).
+[Open the Learning Center](https://corporalcupcake.github.io/).
 
 - [AI & Machine Learning](ai-machine-learning/) has 203 lessons in one sequence. Unit 1 teaches data science and statistics by hand. Unit 3 introduces Python and SQL. Unit 8 follows one time series from a handwritten forecast to a walk-forward evaluation and a staffing decision.
 - [Quantum Computing](quantum-computing/) has 85 lessons and 21 labs. It builds from measurements and probabilities to qubits, circuits, quantum algorithms, hardware, quantum AI and banking applications. Lesson 13 introduces Qiskit. The [offline simulator](quantum-computing/quantum_lab.py) uses the Python standard library. The [Deutsch circuit](quantum-computing/deutsch.py) runs all four one-bit functions in Qiskit.
@@ -13,9 +13,7 @@
 
 ## Writing a lesson
 
-Use the [18 teaching criteria](TEACHING.md) for every course and review. In Quantum Computing, introduce the idea, then the name and notation. Use examples selectively and save code for quantum operations and algorithms. For other courses, follow the guidance below.
-
-Start with the simplest realistic example. Show one action and its result, then build up to the full decision one step at a time. Walk through one example in plain language, then name the idea and show the calculation. Change one detail in the same example and let the reader predict what happens before revealing the answer. Cut repetition while keeping the explanation, assumptions and limits.
+Use the [18 teaching criteria](TEACHING.md) for every course and review. Start with what the reader already knows. Explain the idea, name it when the distinction matters and then introduce the formal details. Use a worked example only when it clarifies the reasoning. Carry the same assumptions through related lessons and address likely misunderstandings before relying on the new concept.
 
 ## Building and checking the site
 
@@ -59,7 +57,7 @@ Edit the [practice files](research/kit/) directly. If the synthetic inputs chang
 
 The AI build also runs [the exercise builder](textbook/build_decisions.mjs). Edit the [cases and unit challenges](textbook/decisions/) for AI, Banking, Project Management and Blockchain there. The builder reads the course outlines, matches each case by filename and replaces the marked `decision:` regions. Each unit opens with three steps and ends with a problem you can solve before opening its answer.
 
-The first 25 AI exercises use arithmetic by hand. The other 317 examples use Python 3 and the standard library. The [shared answer checker](assets/trace.js) compares the prediction and explanation locally. It never runs learner input. The two Python checks above execute the repository’s example code and compare its output with the published answers.
+All 342 prediction exercises in these four courses can be answered directly from the question. Ask for a prediction and a reason, then show how to reach the answer. The [shared answer checker](assets/trace.js) compares them locally and never runs learner input. The Quantum course uses the same checker for its circuit and algorithm exercises.
 
 ## Maintaining the AI course
 
@@ -67,7 +65,7 @@ The [reading order](textbook/course-plan.mjs) places the [12 unit openings](text
 
 - Edit the [opening examples](textbook/cases.json), [follow-up questions and worked answers](textbook/dialogues.json) and [group exercises](textbook/collections.json) in the textbook directory. The filenames in [the catalogue](assets/catalog.js) identify lessons and saved progress. The [stable lesson IDs](textbook/lesson-ids.json) fix the original order for all 186 examples.
 - Edit the diagrams, text and interactive scripts in [the lesson HTML](ai-machine-learning/practice/) outside the marked `course:` regions. The build replaces those regions with the opening example, exercise and course navigation.
-- The [chapter manuscripts](textbook/chapters/) supply the full explanations. [Chapter openings](textbook/chapter-openings.json) add the opening question, example, explanation, exercise and solution. [Chapter conversations](textbook/chapter-dialogues.json) develop the same example and vary one assumption. [Section examples](textbook/section-examples.json) use the numbered headings as keys. Every AI section needs an example before the technical notes. If manuscript headings move, update the [source map](textbook/ai-machine-learning/topic-index.csv) before building.
+- The [chapter manuscripts](textbook/chapters/) supply the full explanations. [Chapter openings](textbook/chapter-openings.json) add the opening question, example, explanation, exercise and solution. [Chapter conversations](textbook/chapter-dialogues.json) develop the same example and vary one assumption. [Section examples](textbook/section-examples.json) use the numbered headings as keys. Use an explanation or worked calculation as the lead where it helps the reader. If manuscript headings move, update the [source map](textbook/ai-machine-learning/topic-index.csv) before building.
 - [Transfers](textbook/transfers.json) place 53 examples and five chapters in Banking and Project Management. The builder updates the marked example, solution and chapter regions on those pages, and leaves forwarding pages for old bookmarks. The AI search covers 1,093 topics. The other 149 have destinations in those two courses.
 - The coverage check follows the reading order, checks all original examples appear inside their lessons, resolves all 1,242 topic destinations and tests local links. It verifies structure. A subject review must still check the reasoning and the examples.
 

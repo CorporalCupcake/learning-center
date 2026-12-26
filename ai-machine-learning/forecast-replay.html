@@ -25,7 +25,7 @@
     <div class="lesson-title"><a href="index.html#unit-8">Unit 8 · Time series, signals, images and networks</a><p>Lesson 126 of 203</p><h1>Which rule would you have trusted on Friday?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#write-down-three-guesses-for-week-three">Write down three guesses for week three</a></li><li><a href="#reveal-one-answer-and-advance">Reveal one answer and advance</a></li><li><a href="#can-we-make-the-order-explicit-in-python">Can we make the order explicit in Python?</a></li><li><a href="#now-open-the-last-two-saturdays">Now open the last two Saturdays</a></li><li><a href="#what-if-we-change-the-weight">What if we change the weight?</a></li><li><a href="#what-if-both-weeks-had-to-be-booked-at-once">What if both weeks had to be booked at once?</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>Open the Saturday log one row at a time. We’re going to compare three ways to set next Saturday’s appointment count. The exercise is to make each guess <strong>before</strong> reading the answer.</p>
+      <p>A rule that handles one surprise well can still perform poorly over several weeks. Return to the Oak office and open the Saturday log one row at a time. We’re going to compare three ways to set next Saturday’s appointment count. The exercise is to make each guess <strong>before</strong> reading the answer.</p>
 <table>
 <thead>
 <tr>
@@ -100,6 +100,7 @@
 <p>The growth rule wins twice in a row. Then the direction changes and it misses by six and seven. Averaging the absolute misses gives 3.25 for that rule, 2.75 for repeating and about <strong>2.66</strong> for halfway.</p>
 <p>Repeating the forecast, reveal and update cycle at successive dates is <strong>walk-forward validation</strong>. The halfway rule wins by less than a tenth of a visit on four dates. That is thin evidence. Keep the other forecasts for comparison.</p>
 <h2 id="can-we-make-the-order-explicit-in-python">Can we make the order explicit in Python?</h2>
+<p>Use Python 3 with its standard library. Predict the first row the program will hand back. What would happen if we updated the running estimate before saving that row?</p>
 <p>The loop stops the historical slice just before the date being predicted. Only after building the three guesses does it read the new count. The positions start at zero, so the third Saturday has position two. Each pass hands back the week number, all three guesses and the actual count for scoring. The first update happens after week two, even though scoring starts in week three.</p>
 <pre><code class="language-python">from statistics import mean
 
@@ -130,6 +131,7 @@ scores = errors(trial)
 assert scores == {&quot;repeat&quot;: 2.75, &quot;change&quot;: 3.25, &quot;halfway&quot;: 2.65625}
 chosen = min(scores, key=scores.get)
 </code></pre>
+<p>The first <code>yield</code> hands back week 3, the three guesses 20, 22 and 19, and the observed 22. Moving the update before the guesses would give 20.5 instead of 19. That looks closer because the answer has already entered the forecast. The checks run silently when the arithmetic agrees.</p>
 <h2 id="now-open-the-last-two-saturdays">Now open the last two Saturdays</h2>
 <p>Week seven brings 30 visits and week eight brings 22. Our halfway rule predicted about 22.06 for week seven. It can use the observed 30 <strong>after</strong> that Saturday, giving about 26.03 for week eight.</p>
 <pre><code class="language-python">rows = list(replay(visits + [30, 22]))
@@ -149,24 +151,19 @@ assert test[&quot;change&quot;] == 9.5
 </details>
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>Replay a last-value forecast on three ordered days. Calculate total absolute error across days two and three.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">y = [10,14,11]
-print(sum(abs(y[i]-y[i-1]) for i in range(1,len(y))))</code></pre>
-<details class="clues"><summary>Help reading <code>sum(abs(y[i]-y[i-1]) for i in range(1,len(y)))</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>abs gives the distance from zero. Both −3 and 3 have distance 3.</p><p>range(n) begins at zero and ends at n minus one.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>len counts the entries in a collection.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>Visits on three consecutive days were 10, 14 and 11. Predict each day from the previous day. What is the sum of the absolute errors for days two and three?</p>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Each prediction uses only its past.</span></label>
 <label><input type="radio" name="reason" value="1"><span>The forecast uses the whole series average.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>7</samp>. Four and three sum to seven. Compare rival rules at the same forecast dates.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>7</samp>. Four and three sum to seven. Compare rival rules at the same forecast dates.</p>
 <p><strong>Each prediction uses only its past.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

@@ -15,14 +15,17 @@
 <article>
 <p class="meta">Unit 3 · Ethereum accounts, programs and other networks / Lesson 14 of 41</p>
 <h1>Who keeps the token balance and who may change it?</h1>
-<p class="intro">Recreate the ten-unit example on Ethereum. The importer holds ten units in a program called Blue. The courier holds zero. The importer signs a request to Blue to move six to the courier. The ETH value field says zero. Open Blue’s own records.</p>
+<p class="intro">A transfer of six tokens can show zero ETH sent. One field tells you how much ether went to the program. The instructions sent along with it tell the program whose token balances to change.</p>
 <div class="reading">
+<p>Let’s rebuild Blue as a program on Ethereum. We’ll use the original ten units again. Unlike the failed call with only five available, the importer now has all ten and the courier has zero. The importer sends zero ETH to the Blue contract and puts the courier’s address C and the amount six in the transfer request.</p>
 <h2>Follow the program’s instructions</h2>
 <p>Blue reads the caller, checks that ten covers six, reduces the importer’s entry to four and increases the courier’s to six. It emits a structured record of that movement, a <strong>Transfer event</strong>. Total supply stays at ten. ETH paid for execution moves under separate rules.</p>
 <p>If any unit can settle the same obligation as any other unit of Blue, the units are <strong>fungible</strong>. A unique warehouse receipt with its own serial number needs different handling. Even a perfectly recorded transfer of its digital identifier needs legal terms linking it to the physical goods.</p>
-<p>Many Ethereum programs offer the same basic operations. Read a balance with <code>balanceOf</code>, send with <code>transfer</code> or check supply with <code>totalSupply</code>. This common interface is <strong>ERC-20</strong>. If a token uses six decimal places, the integer 6,000,000 displays as six. Verify the network, contract address and scale before matching a symbol to a bank record.</p>
+<p>If every token program used different instructions, a wallet would have to learn each one. Many follow a shared set of operations called <strong>ERC-20</strong>. A wallet can read a balance with <code>balanceOf</code>, request a payment with <code>transfer</code> or check supply with <code>totalSupply</code>.</p>
+<p>Suppose Blue uses six decimal places. Divide the recorded integer 6,000,000 by 1,000,000 to display six. Another program can use the same symbol and a different scale. Check the network, contract address and scale before posting the amount.</p>
 <h2>Give permission without paying yet</h2>
-<p>Restart at ten. The importer authorises a trade program to draw up to six using <code>approve</code>. Balances stay ten and zero. The unused permission is an <strong>allowance</strong>. The trade program later uses <code>transferFrom</code> to send four to the courier. In this standard finite example the importer retains six, the courier has four and two of permission remain.</p>
+<p>Restart with ten and zero. This time the importer uses <code>approve</code> to let a trading program draw up to six. No tokens have moved. The amount the program still has permission to spend is the <strong>allowance</strong>.</p>
+<p>Suppose the program now uses <code>transferFrom</code> to send four to C. The importer has 10 − 4 = 6 left, the courier has four and the remaining permission is 6 − 4 = 2. A second request for three could fail even though the importer still has six. Check both the permission and the balance.</p>
 <h2>Can a program know a shipment arrived?</h2>
 <p>A program cannot inspect a warehouse. A designated service supplies a delivery message for the invoice. Such a source is an <strong>oracle</strong>. If “arrived at port” triggers payment even though the contract requires warehouse acceptance, correct execution still pays too early. Define source, freshness, dispute period and who can halt a release.</p>
 <p>Separately inspect who can create units, retire them, freeze addresses, pause transfers or change program code. These powers depend on the implementation. Record authorised versions and require a new review after a material change.</p>
@@ -31,24 +34,19 @@
 <p>A receipt says success. It contains an Approval event for six and no transfer. A second token with the same ticker also appears in the wallet. What should Operations book?</p>
 <details><summary>Check your answer</summary><p>Record the permission against the correct program and monitor the outstanding allowance. No payment is evidenced. Check the approved chain and contract, balances, issuer and redemption rights before recognising either asset as the one owed.</p></details>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>The owner has ten tokens but authorised a service to use only four. How many can the service take at most?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">balance, allowance = 10, 4
-print(min(balance, allowance))</code></pre>
-<details class="clues"><summary>Help reading <code>min(balance, allowance)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Match names and values by position on either side of the equals sign.</p><p>max selects the largest and min the smallest. A key function supplies the value used for comparing entries.</p></details>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>An owner has ten tokens. A service can transfer up to the owner’s balance and has a remaining allowance of four tokens. With no other restrictions, how many can it transfer at most?</p>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>A service always controls the entire balance.</span></label>
 <label><input type="radio" name="reason" value="1"><span>The smaller limit binds.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>4</samp>. Both limits must hold. If the balance fell to three, three would bind instead.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>4</samp>. Four satisfies both limits. Five would fit the balance but exceed the permission. If the balance fell to three, only three could move.</p>
 <p><strong>The smaller limit binds.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Sources and further reading</summary>

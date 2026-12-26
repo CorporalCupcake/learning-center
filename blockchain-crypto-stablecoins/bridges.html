@@ -15,13 +15,15 @@
 <article>
 <p class="meta">Unit 3 · Ethereum accounts, programs and other networks / Lesson 16 of 41</p>
 <h1>Why can the right token arrive on the wrong network?</h1>
-<p class="intro">The payout desk accepts Blue on network A. Its partner sends 100 units marked Blue on network B. The balance is visible, but the desk cannot use it to fund a payout. What would turn it back into an accepted asset?</p>
+<p class="intro">A balance on one network doesn’t automatically give you a spendable balance on another. If the payout desk accepts Blue only on network A, what does a partner actually deliver by sending Blue on network B?</p>
 <div class="reading">
 <h2>Follow one round trip</h2>
-<p>Imagine 1,000 original units on A. A program there immobilises 100, leaving 900 freely movable. A service observes that event, waits for its required confirmation and passes evidence to a program on B. That program creates 100 transferable receipts representing the locked units.</p>
-<p>This connection is a <strong>bridge</strong>. The receipts are <strong>wrapped tokens</strong>. A still records 1,000 units including the locked 100. To return, a holder gives up the B receipts. Once the system verifies their destruction, it releases 100 on A. The holder depends on whoever controls the lock, validates messages and authorises release.</p>
+<p>Use a larger Blue issue for this comparison. Start with 1,000 original units on A and none on B. A program locks 100 on A, leaving 900 freely movable. A service waits for the required confirmation and passes evidence of the lock to a program on B. It creates 100 transferable receipts on B.</p>
+<p>This connection is a <strong>bridge</strong>. The receipts are <strong>wrapped tokens</strong>. Add the displayed balances and you get 1,100. But the 100 receipts represent the very same 100 locked on A. Only 900 originals and 100 receipts are available to move.</p>
+<p>To pay the desk, a holder returns the B receipts for destruction. Once the system verifies that step, it releases 100 on A. Until then the desk depends on whoever controls the lock, validates messages and authorises release.</p>
 <h2>Change the issuer’s role</h2>
-<p>Suppose the original issuer supports both networks. It can retire 100 original units on A and issue 100 original units on B after verifying the instruction. Now A has 900 and B has 100 native issuer units. This is <strong>burn and mint</strong>. A delay between steps leaves a pending obligation. Check whether the issuer actually redeems the specific B contract and whether the partner accepts it.</p>
+<p>Restart with all 1,000 on A. Suppose the original issuer retires 100 units there, then verifies the instruction and issues 100 on B. Now A shows 900 in total and B shows 100 issued directly by the same issuer. This method is called <strong>burn and mint</strong>. The burn removes units from supply and the mint creates replacements.</p>
+<p>Between the two steps only 900 show on the networks. Track the other 100 as pending. Check whether the issuer redeems the specific B contract and whether the desk will accept it.</p>
 <p>A third service might pay from its own inventory on B and rebalance later. That shortcut depends on inventory and credit limits. A matching ticker cannot distinguish the three arrangements.</p>
 <h2>Document the exit before accepting a deposit</h2>
 <p>For each leg record the network, approved contract, amount, decimals, message reference, required finality, responsible operator and expected completion time. Locate the party who can pause processing or change the contract. Require independent evidence of locked assets and receipts where relevant. A finalised source transfer can coexist with an unavailable destination.</p>
@@ -30,25 +32,19 @@
 <p>Of 100 units locked on A, only 90 receipts appear on B by cutoff. What goes in the exception report?</p>
 <details><summary>Check your answer</summary><p>Show 100 locked, 90 issued and ten pending or unexplained. Match message identifiers, units, documented charges and status. Investigate the ten before requesting another issue. A fresh issue without checking the first could duplicate the obligation.</p></details>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>Two tokens display the same symbol. Does the receiving desk accept this network and contract pair?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">accepted = ("A", "17")
-incoming = ("B", "17")
-print(incoming == accepted)</code></pre>
-<details class="clues"><summary>Help reading <code>incoming == accepted</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-</details>
-<form data-reason="0" data-kind="text" hidden>
-<label>True or False? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>Network identity is part of the comparison.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Matching the second field is enough.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A payout desk accepts Blue only from contract 17 on network A. The partner delivers Blue from contract 17 on network B. Does this delivery fall outside the desk’s rule?</p>
+<form data-reason="1" data-kind="text" hidden>
+<label>Yes or no? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Matching the contract label is enough.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Network identity is part of the comparison.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>False</samp>. The first fields differ. Confirm support for the precise asset before counting it towards payout.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>Yes</samp>. The contract label matches but the network differs. The desk needs the approved combination before it can count the delivery towards payout.</p>
 <p><strong>Network identity is part of the comparison.</strong></p></details>
 </section>
 <div class="unit-test">

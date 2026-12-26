@@ -42,24 +42,24 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 64 of 203</p><h1>What stays useful when the camera moves?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">What should stay the same and what should move?</a></li>
+<li><a href="#reason">Why treat a tour differently from a photo?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>A skylight moves from left to right across photos. A viewing progresses from entrance to stairs to attic. What information should survive each move?</p>
+<p>Moving a skylight across a photo changes its position. Reversing the frames of a tour changes the order in which we see rooms. Which parts of each pattern should a model preserve?</p>
 <p>Slide a small check for a dark-to-bright boundary across the image. The same check now responds wherever the skylight appears. For the tour, update a running summary after each frame. Seeing stairs just before a low ceiling may help identify the attic.</p>
-<h2 id="reason">What should stay the same and what should move?</h2>
-<p>Slide a tiny brightness detector across the roof. The same edge should trigger it wherever it lands, but the position of that response should move with the window. A list of events has another requirement. Which event came first can change the meaning.</p>
+<h2 id="reason">Why treat a tour differently from a photo?</h2>
+<p>A skylight at the right is still a skylight. A staircase followed by a low ceiling suggests a different route from a low ceiling followed by stairs. Keeping only the strongest match would lose the order of the tour.</p>
 <p>A convolution reuses one set of filter weights across positions. When the skylight moves, the response can move too. A recurrent network passes a changing hidden state from one time step to the next. Reverse the tour and each image still has the same edges, but the summary arriving at the low ceiling now contains a different history.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>Would taking the maximum response over the whole photo locate the skylight?</p>
 <details><summary>Check your reasoning</summary><p>It can tell you a strong match occurred. You have to retain the position or a spatial map to say where it occurred.</p></details></section>
-<details class="application" id="calculation"><summary>CNNs and RNNs: Patterns in Images and Sequences · Worked details</summary>
+<details class="application" id="calculation"><summary>CNNs and RNNs: Patterns in Images and Sequences · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>One shortcut for grids, another for sequences</h3>
+      <h3>What changes when we move from a grid of pixels to daily sales?</h3>
       <div class="notes">
         <p>Find a pattern in a tiny image. Then look for one in a café’s daily sales. In the first case nearby pixels matter. In the second, yesterday’s sales might help you predict today’s.</p>
       </div>
@@ -228,25 +228,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>A bright patch moves one position. Does the strongest response change?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">a = [0,4,1]
-b = [0,1,4]
-print(max(a) == max(b))</code></pre>
-<details class="clues"><summary>Help reading <code>max(a) == max(b)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>max selects the largest and min the smallest. A key function supplies the value used for comparing entries.</p></details>
-<form data-reason="1" data-kind="text" hidden>
-<label>True or False? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>The input images are identical.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Pooling can hide location.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>Responses at three positions change from (0, 4, 1) to (0, 1, 4). Is the strongest response the same in both cases?</p>
+<form data-reason="0" data-kind="text" hidden>
+<label>Yes or no? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Pooling can hide location.</span></label>
+<label><input type="radio" name="reason" value="1"><span>The input images are identical.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>True</samp>. Both maxima are four. An exact location task would need more information.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>Yes</samp>. Both maxima are four. An exact location task would need more information.</p>
 <p><strong>Pooling can hide location.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

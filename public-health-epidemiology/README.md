@@ -24,17 +24,17 @@ assets/
 
 Open `index.html` in a browser. Each lecture has collapsible exercise answers, and **Print → Save as PDF** gives a clean copy with all answers expanded.
 
-The Learning Center edition starts with the key points, examples, and exercises. Expand the reasoning or analogy for more detail. The lectures were incorporated from the [Public Health & Epidemiology repository](https://github.com/CorporalCupcake/public-health/tree/58aa7be).
+Start with the bakery in Lecture 1.1. Follow the same question from a recipe change to a population estimate and, eventually, a research proposal. The examples use fictional figures unless a source is identified. The lectures were incorporated from the [Public Health & Epidemiology repository](https://github.com/CorporalCupcake/public-health/tree/58aa7be).
 
 **Mark as done:** each lecture has a button at the bottom, and the index has a tick circle per lecture. Progress is saved in the browser (`localStorage`), so it is per device and per browser, and clearing site data resets it.
 
 ## Lecture style
 
-- **Intuition first.** For each idea: what it is, why it matters, how to read a value (good, bad, typical), and what a change means. Write these as two to four connected paragraphs of natural prose in `<div class="facets">`, with no labels. Lecture 1.4 is the model.
-- **Every idea gets its trap**, one concrete example, and an everyday analogy where it helps.
-- **No derivations or proofs.** Each formula becomes one or two plain sentences. Keep at most one or two short formulas per lecture, and only ones used day to day.
-- **Lead with the point.** Short sentences and plain words. Define jargon on first use. Use bullets or small tables for parallel items, and keep lists to the top 3.
-- **Check-yourself questions** test meaning and judgement, not arithmetic. Calculation practice happens in the projects.
+- Explain what the reader can observe or decide. Give the idea a name once its meaning is clear. Use the [teaching guide](../TEACHING.md) and Lectures 1.4 and 7.5 as examples.
+- Keep the population, period, outcome and units consistent. When the question changes, explain which of these changes with it.
+- Use a short calculation when it explains the method. Say where the numbers come from, why the denominator fits and what the answer means. Distinguish observations from model assumptions.
+- Address the likely misreading in the main text. Explain what would change the conclusion and what the evidence leaves unresolved.
+- Ask the reader to apply the idea to a slightly different situation. Give a worked answer and explain how to check it.
 
 ## Adding a lecture
 

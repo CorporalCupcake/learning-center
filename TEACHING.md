@@ -1,8 +1,8 @@
 # How to teach in the Learning Center
 
-**Quantum Computing.** Read the lessons in order. For each new idea, identify what the reader already knows and what they still have to understand. Explain the idea in ordinary language, give it a name when the name becomes useful, then develop the details. Introduce notation when the reader needs to distinguish two things. Address the most likely wrong inference before relying on the distinction.
+**All subjects.** Read the lessons in order. For each new idea, identify what the reader already knows and what they still have to understand. Explain the idea in ordinary language, give it a name when the name becomes useful, then develop the details. Introduce notation when the reader needs to distinguish two things. Address the most likely wrong inference before relying on the distinction.
 
-Use an example only when it makes the idea easier to follow. A short calculation can be enough. When an explanation works on its own, leave it alone. Keep the same preparation, labels, units and bit order across related lessons. State explicitly when any of them changes. In Quantum Computing these directions take precedence over the example-first guidance below.
+Use an example only when it makes the idea easier to follow. A short calculation can be enough. When an explanation works on its own, leave it alone. Keep the same assumptions, labels and units across related lessons. State explicitly when any of them changes. The guidance below on choosing and developing an example applies only where an example helps.
 
 Before writing an example, finish the sentence “I want you to understand that …” in plain language. Say that point directly when it helps the reader. Make the example show exactly why it’s true. Cut any story or equipment the reader has to puzzle out first.
 
@@ -10,7 +10,7 @@ Use these 18 criteria when writing or reviewing **any subject**. Apply them in t
 
 ## Make the idea visible
 
-1. **Show the idea before you name it.** Begin with something the reader can do or observe. Once the pattern makes sense, give its name and say exactly which part of the example it describes.
+1. **Explain the idea before you name it.** Start with the question or distinction the reader needs to understand. When it makes sense in plain language, give it a name and say exactly what that name refers to.
 2. **Make the setup easy to picture.** Say what question the experiment answers. Place each part, explain its job, follow one attempt from start to finish and identify what gets recorded. Establish a baseline. Change one thing, hold the rest fixed, predict the result and explain what an observation would establish. Label invented data and simulations.
 3. **Make every idea easy to picture in your head.** Give the reader a clear viewpoint, familiar objects and a reason to watch. Describe one action and the visible change it causes before adding a label or a formula. For an abstract idea, give the reader something they can draw, move or count. Explain what each part stands for and where the picture stops being literal. Keep positions and labels consistent. Cover the diagram and read the words alone. Could a beginner replay the example, sketch it and explain what it shows? If they cannot, simplify the example itself.
 4. **Start from first principles.** Identify what a first-time reader needs. Teach the missing prerequisite at the point of use. If you rely on an earlier lesson, briefly recall the result that matters.
@@ -37,12 +37,14 @@ Use these 18 criteria when writing or reviewing **any subject**. Apply them in t
 
 ## When teaching code and algorithms
 
+Reserve code prediction quizzes for Quantum Computing. In other courses ask the reader to make a prediction or explain a decision in the subject itself. Include programming where the topic is programming, or a reproducible analysis genuinely requires it. Explain the logic in words and make the necessary inputs visible.
+
 In Quantum Computing, include code when it teaches how a quantum circuit, algorithm, simulator or hardware control works. A calculation on paper is enough for arithmetic and basic statistics. Leave out exercises about generic programming syntax. Distinguish building a circuit from executing it, an exact model from sampled output, and simulated results from hardware data. State the software requirement and what the learner should change to test the prediction.
 
-Start with a task the reader can do on paper. Translate the steps into a small runnable example. Explain new syntax where it first appears, including what goes into a function, what changes inside it and what comes back. Label simulated values, measured results and computational costs.
+For those quantum exercises, start with a task the reader can do on paper. Translate the steps into a small runnable example. Explain new syntax where it first appears, including what goes into a function, what changes inside it and what comes back. Label simulated values, measured results and computational costs.
 
 Ask for two predictions before revealing the answer. What will the code print? What does a particular line or function accomplish, and why does the algorithm need it? Walk through the intermediate values. Vary one assumption, try an edge case and show how to recognise a plausible but incorrect result. Build towards implementing, testing and critiquing complete algorithms independently.
 
 ## Final read-through
 
-Can a beginner understand the opening example without first learning another subject? Would someone in this situation actually do this, with these tools, for this reason? Could they see this result and act on it? Cover the answer. Can a new reader sketch the setup, say what one run means, predict what will change and justify the prediction? Can they tell a measured result from a model, and explain where the model stops working? If a reader needs to guess, repair the first missing step and read forward again.
+Can a beginner understand the opening without first learning another subject? Would someone in this situation actually do this, with these tools, for this reason? Could they see this result and act on it? Cover the answer. Can a new reader sketch the setup, say what one run means, predict what will change and justify the prediction? Can they tell a measured result from a model, and explain where the model stops working? If a reader needs to guess, repair the first missing step and read forward again.

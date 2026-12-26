@@ -42,24 +42,24 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-2">Unit 2 · From a table to a prediction</a><p>Lesson 20 of 203</p><h1>What exactly are we predicting?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">How do we turn a score into a probability?</a></li>
+<li><a href="#reason">How can an unrestricted score give a probability?</a></li>
 <li><a href="#further">Where does a score of zero come from?</a></li>
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>Oak could sell for $395,000, have a 60% chance of selling or expect three viewings. Could −3 be a probability or a viewing count?</p>
+<p>Before choosing a prediction rule, ask what values an answer could take. Oak could sell for $395,000, have a 60% chance of selling this month or receive three viewings this week. Which answers can exceed one?</p>
 <p>A sale chance must lie between zero and one. A viewing count must be a whole number at least zero. Yet two similar listings with two and three visits average 2.5, so a prediction of 2.5 expected visits makes sense.</p>
-<h2 id="reason">How do we turn a score into a probability?</h2>
-<p>Suppose our score represents a home with three chances of selling for every one chance it stays listed. There are four chances in total, so its selling probability is 3 ÷ 4, or 75%. Increase those odds to six to one and the probability becomes 6 ÷ 7, about 86%. Even very large odds give a probability below one.</p>
+<h2 id="reason">How can an unrestricted score give a probability?</h2>
+<p>First turn the score into positive odds. Odds of three to one mean three sales for every one unsold home among many similar listings. The probability is 3 ÷ (3 + 1) = 75%. To turn any score into positive odds, raise the number e, about 2.718, to that score. The reverse operation is called taking the natural logarithm.</p>
 <p>A regression model can start with the same weighted sum of area and bedrooms in all three cases. Linear regression can use that sum directly for price. Logistic regression bends it into a probability. Poisson regression with a log link exponentiates it to get a positive mean count. These last two are generalized linear models. Check whether the observed spread fits the chosen count model.</p>
 <h2 id="further">Where does a score of zero come from?</h2><p>Give a 1,500-square-foot home a starting score of zero. Add about 0.693 for every extra hundred square feet. The 1,600-square-foot home now has a score of 0.693. Raising e to that power gives odds of roughly two to one, or a probability of two thirds. At 1,700 the odds double again to four to one, or 80%. Equal changes in the score multiply the odds. The probability gains shrink as you approach certainty.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>What would a score of zero mean if it represented the logarithm of the odds?</p>
 <details><summary>Check your reasoning</summary><p>Undo the logarithm. Raising e to zero gives odds of one to one. One of the two equally likely outcomes is a sale, so the probability is 50%. With a log link for counts, the same zero gives one expected visit.</p></details></section>
-<details class="application" id="calculation"><summary>Regression: Linear, Logistic and GLMs · Worked details</summary>
+<details class="application" id="calculation"><summary>Regression: Linear, Logistic and GLMs · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>One recipe, three kinds of answer</h3>
+      <h3>Which predictions can you use directly?</h3>
       <div class="notes">
         <p>For a house on sale you might want a price, a chance of selling or a count of viewings. Which answers can be negative? Which can exceed one?</p>
       </div>
@@ -273,19 +273,18 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Work it out by hand</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>A home lists for 120, is valued at 110 and sells for 105. If the target is sale price, what label goes in the training row?</p>
-
 <form data-reason="0" data-kind="number" hidden>
 <label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>Which interpretation fits?</legend>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Define the outcome before training.</span></label>
 <label><input type="radio" name="reason" value="1"><span>The asking price is automatically the target.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
+<details class="walkthrough"><summary>See the worked answer</summary>
 <p>The answer is <samp>105</samp>. The final transaction supplies the label. The earlier prices answer different questions.</p>
 <p><strong>Define the outcome before training.</strong></p></details>
 </section><!-- /decision:case -->

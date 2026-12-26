@@ -45,30 +45,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-9">Unit 9 · Decisions under uncertainty</a><p>Lesson 150 of 203</p><h1>What if every booking showed up?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">Which outcomes leave someone standing?</a></li>
+<li><a href="#reason">Why draw a separate number for every buyer?</a></li>
 <li><a href="#further">How many simulated sessions are enough?</a></li>
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>Ten buyers independently attend with probability 0.8. Eight seats cover average demand. How often would someone stand?</p>
+<p>Average attendance and the chance of running out of seats answer different questions. Ten buyers independently attend with probability 0.8 each. Eight seats cover the mean. How often would someone stand?</p>
 <p>In each pretend session draw ten numbers uniformly and independently between zero and one. Count a buyer as attending when their number is below 0.8. Mark the session if nine or ten attend. The share marked over many sessions should approach 37.6%.</p>
-<h2 id="reason">Which outcomes leave someone standing?</h2>
-<p>With eight seats, only nine or ten arrivals overflow. There are ten ways for exactly one buyer to stay home. Add those chances to the chance that all ten come. This gives 10 × 0.8⁹ × 0.2 + 0.8¹⁰, about 37.6%.</p>
+<h2 id="reason">Why draw a separate number for every buyer?</h2>
+<p>Each independent draw gives that buyer an 80% chance of attending. Reusing one draw would make all ten turn up together or all ten stay home. The average would still be eight but the risk of overflow would change.</p>
 <p>This is Monte Carlo simulation. Check it by adding the chance all ten attend, 0.8¹⁰, to the chance exactly one stays home, 10 × 0.2 × 0.8⁹. The ten counts the possible absentees. For a shared weather effect, draw one weather condition per session first and vary everyone’s attendance chances together.</p>
 <h2 id="further">How many simulated sessions are enough?</h2><p>If the true chance is near 0.38, the standard error of the simulated fraction is about √(0.38 × 0.62 ÷ number of runs). With 100 independent runs that is about 4.9 percentage points. With 10,000 it is about 0.49 points. That shrinks simulation noise. It cannot repair a mistaken assumption about how buyers travel.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>What if all ten travel together and either everyone comes or nobody does?</p>
 <details><summary>Check your reasoning</summary><p>At the same individual attendance rate, the room now overflows 80% of the time. The independence assumption drives the difference.</p></details></section>
-<details class="application" id="calculation"><summary>Simulation and Monte Carlo: Planning When the Future Is Uncertain · Worked details</summary>
+<details class="application" id="calculation"><summary>Simulation and Monte Carlo: Planning When the Future Is Uncertain · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Test a plan on thousands of made-up futures</h3>
+      <h3>How can simulated Fridays help a shop choose how much to bake?</h3>
       <div class="notes">
-        <ul>
-          <li>A bakery shop on a Friday. A pastry costs SAR 2 to bake and sells for SAR 6, and unsold pastries are thrown away.</li>
-          <li><b>Demand</b> averages 200 but swings: a typical Friday is within 40 either side, so 150 or 260 would not be a surprise.</li>
-          <li><b>The question:</b> how many should the shop bake?</li>
-        </ul>
+        <p>A pastry costs SAR 2 to bake and sells for SAR 6. Leftovers cannot be sold the following day. Friday demand averages 200 pastries with a typical spread of 40. Try the same possible Fridays against several batch sizes so a lucky draw cannot favour one choice.</p>
       </div>
     </section>
 
@@ -272,24 +268,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>Twelve bookings compete for ten seats. Find overflow if everybody attends.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">booked, capacity = 12,10
-print(max(0,booked-capacity))</code></pre>
-<details class="clues"><summary>Help reading <code>max(0,booked-capacity)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Match names and values by position on either side of the equals sign.</p><p>max selects the largest and min the smallest. A key function supplies the value used for comparing entries.</p></details>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>The stress case assumes full attendance.</span></label>
 <label><input type="radio" name="reason" value="1"><span>An average absence guarantees no overflow.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>2</samp>. Two people cannot be seated. Compare this cost with the benefit of filling empty places.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>2</samp>. Two people cannot be seated. Compare this cost with the benefit of filling empty places.</p>
 <p><strong>The stress case assumes full attendance.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

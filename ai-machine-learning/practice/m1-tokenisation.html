@@ -41,29 +41,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 79 of 203</p><h1>Why does “bank” change meaning?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">What exactly changes inside the model?</a></li>
+<li><a href="#reason">Can a later clue rewrite an earlier position?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>Compare “river bank” with “bank loan”. The same piece of text starts with the same lookup value. How does the model tell the meanings apart?</p>
+<p>A piece of text can begin with the same numerical description in two sentences and acquire different meanings as more words become available. Compare “river bank” and “bank loan”. When is the first useful clue available?</p>
 <p>Suppose “bank” is a single piece in both phrases. Its starting lookup can be identical. In “river bank” the reader at “bank” can already use “river.” In “bank loan” a left-to-right reader needs to reach “loan” before it can combine the two clues.</p>
-<h2 id="reason">What exactly changes inside the model?</h2>
-<p>Picture a row of numbered word pieces. Each starts with a list of numbers. At the second position in “river bank”, a model can mix information from “river” into the current list. The original dictionary entry for “bank” stays the same.</p>
+<h2 id="reason">Can a later clue rewrite an earlier position?</h2>
+<p>In a left-to-right model the state at “bank” cannot depend on “loan” if that word comes later. The representation at “loan” can combine both. A model allowed to read in both directions can use “loan” when updating “bank” itself.</p>
 <p>Tokenization splits text into pieces called tokens. A transformer updates their numerical representations using attention. A decoder’s causal mask limits each position to itself and earlier tokens so it can learn to predict the next one without seeing it. A bidirectional encoder can use the whole phrase to update “bank” itself.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>What changes if the clue comes only at the end of the sentence?</p>
 <details><summary>Check your reasoning</summary><p>A left-to-right reader can use it at that later position to predict what follows. Earlier positions cannot read ahead. A reader that considers both directions can revisit the earlier meaning.</p></details></section>
-<details class="application" id="calculation"><summary>Tokens and the Transformer: How an LLM Reads and Writes · Worked details</summary>
+<details class="application" id="calculation"><summary>Tokens and the Transformer: How an LLM Reads and Writes · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Cut, read, predict, repeat</h3>
+      <h3>Which words help complete “The bank froze the account”?</h3>
       <div class="notes">
-        <ul>
-          <li><b>Like autocomplete,</b> only vastly bigger.</li>
-          <li>One prompt, <b>"The bank froze the account"</b>.</li>
-        </ul>
+        <p>Follow the prompt “The bank froze the account”. Track what the model knows at each word and which piece it could predict next.</p>
       </div>
     </section>
 
@@ -243,24 +240,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>In a tiny vocabulary the word bank has nearby words river, boat and loan. Count water clues.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">nearby = ["river","boat","loan"]
-print(sum(w in {"river","boat"} for w in nearby))</code></pre>
-<details class="clues"><summary>Help reading <code>sum(w in {"river","boat"} for w in nearby)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>A set keeps each distinct value once. The difference of two sets keeps what appears only in the first.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Context changes the likely sense.</span></label>
 <label><input type="radio" name="reason" value="1"><span>A fixed spelling guarantees one meaning.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>2</samp>. Two nearby words support the river sense. Counting clues is a baseline for contextual representations.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>2</samp>. Two nearby words support the river sense. Counting clues is a baseline for contextual representations.</p>
 <p><strong>Context changes the likely sense.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

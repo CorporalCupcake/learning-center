@@ -18,33 +18,34 @@
 <article>
 <p class="meta">Unit 5 · Working with data / Lesson 20 of 40</p>
 <h1>Could a colleague rebuild your table?</h1>
-<p class="intro">You send a screenshot of the totals. A colleague gets 102 assisted minutes because she treated R10’s missing value as zero. Which file would have prevented that?</p>
+<p class="intro">A second analyst should be able to start from the original records and get the same table without asking which cells you edited. That requires the rules for turning the records into results as well as the records themselves.</p>
 <p class="materials"><a href="index.html#materials">Practice files and templates</a> · <a href="research-kit.zip" download>Download the full kit</a></p>
 <div class="reading">
-<h2>Hand over the recipe</h2>
-<p>Give her the unchanged raw export, correction register, field dictionary and analysis script together. The script sorts out the duplicate, checks that every case has a matching correction record and verifies known values before summing. A mismatch should stop the run with a useful message.</p>
-<blockquote>Extract the research kit. In the extracted directory run python3 analyse.py with Python 3.9 or later. Compare the written results.csv with the worked paper. No installation of additional libraries or customer data is required.</blockquote>
-<h3>Try a deliberate mistake on a copy</h3>
-<p>Change R10’s identifier in the correction register. The run should stop before writing a new table. Remove the test copy afterwards. A surviving results file from yesterday can mislead someone, so use a fresh output directory or check the run record.</p>
+<h2>Rebuild Table 1 from the kit</h2>
+<p>Extract a fresh copy of the kit. Set aside the supplied results.csv so you can tell whether a new table was written. Keep raw.csv, corrections.csv and analyse.py together. README.md describes the fields and delivery log.</p>
+<p>Before running the analysis, predict the assisted total if you ignore R10’s blank. You’d get 90 + 12 = 102 minutes. The final register supplies another 20. The script should match on case ID, remove only the documented R04 repeat, check agreement with known values and produce 122.</p>
+<blockquote>With Python 3.9 or later, open a terminal in the extracted folder and run python3 analyse.py. The script uses the standard library. For a spreadsheet rerun, follow the matching and addition steps in README.md.</blockquote>
+<p>Check the terminal for a first-review mean of 2.5 minutes and standard deviation of 1. Open the newly written results.csv. Each row now represents a workflow across twelve cases. Compare initial effort, repairs, total effort and first-review errors with Table 1 in the model paper. Matching totals alone could hide two mistakes that cancelled out.</p>
+<h2>Test what happens when a match fails</h2>
+<p>In a separate copy without results.csv, change R10 to R99 only in corrections.csv. The file still has twelve rows. Can the analysis safely proceed?</p>
+<p>Run the same command. You should see “Unmatched IDs” and no new table. R10 has lost its correction and R99 has no enquiry. A failed run can leave an old results.csv in place, which is why we started with no output file. Discard the altered copy.</p>
 <h2>What did repeating it establish?</h2>
 <p>Reaching 120 and 122 again with the same files checks <strong>computational reproducibility</strong>. Testing new cases with another team asks about <strong>replication</strong>. Neither establishes that a stop rule reflects the bank’s actual appetite for risk.</p>
 <p>For real projects, record the code revision, inputs, dependencies, random seeds, model and prompt versions, exact run instructions, access limits and expected outputs. A controlled access process can let authorised reviewers check restricted data. A public synthetic demonstration should be labelled separately.</p>
 </div>
 
 <section class="trace" aria-labelledby="check">
-<h2 id="check">Predict the output</h2>
-<p>Two analysts report identical totals, but one used a different set of cases.</p><pre tabindex="0" aria-label="Python example"><code class="language-python">a = {&quot;A&quot;, &quot;B&quot;, &quot;C&quot;}
-b = {&quot;B&quot;, &quot;C&quot;, &quot;D&quot;}
-print(a == b)</code></pre>
-<form data-reason="1" data-kind="text" hidden>
-<label>True or False? <input type="text" name="guess" required autocomplete="off"></label>
-<fieldset><legend>What did the equality comparison test?</legend><label><input type="radio" name="reason" value="0"><span>Whether the analysts got equal totals.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Whether both sets contain exactly the same IDs.</span></label></fieldset>
+<h2 id="check">Check your reasoning</h2>
+<p>A rerun gives 101 assisted minutes at first review and 32 for repairs. How many minutes above the expected assisted total is this?</p>
+<form data-reason="1" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" required autocomplete="off"></label>
+<fieldset><legend>Which part should you inspect first?</legend><label><input type="radio" name="reason" value="0"><span>The repair register alone.</span></label>
+<label><input type="radio" name="reason" value="1"><span>The initial times, case IDs and duplicate handling.</span></label></fieldset>
 <button type="submit">Check both answers</button><span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check your reasoning</summary><p>The program prints <samp>False</samp>. A appears only on the left and D only on the right. Even matching IDs would still require comparing source values and analysis rules.</p>
-<p><strong>Whether both sets contain exactly the same IDs.</strong></p></details></section>
-<h2>Change one detail</h2><p>Everything reproduces, but the code measures minutes to first draft instead of final review. Is the analysis ready?</p>
+<details class="walkthrough"><summary>See the calculation</summary><p>The answer is <samp>11</samp>. The new total is 133. The entire eleven-minute excess over 122 appears before repairs. A matching repair total cannot establish that the correct cases were used.</p>
+<p><strong>The initial times, case IDs and duplicate handling.</strong></p></details></section>
+<h2>Change one detail</h2><p>Everything reproduces, but the code stops timing when the first draft appears, before the author reviews it. Is the analysis ready?</p>
 <details><summary>Compare your answer</summary><p>The team reproduced the wrong measure. Trace the start and finish events against the protocol, correct the calculation and rerun all dependent tables and claims.</p></details>
 <section class="note" data-key="reproduce">
 <h2>Build your paper</h2>

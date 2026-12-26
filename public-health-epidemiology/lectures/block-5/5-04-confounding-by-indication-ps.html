@@ -35,15 +35,12 @@
   <p>The sickest patients are usually offered option A. They are also more likely to return to hospital. A raw comparison might blame A for risk already visible before treatment.</p>
   <p>Group patients by how likely they were to receive A given their recorded histories. Where nearly everyone gets A there is little evidence about B, however sophisticated the grouping.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>Doctors treat for reasons, and in drug studies those reasons are the main confounders. A <strong>propensity score</strong> (PS) squeezes every measured reason into one number, so you can compare treated and untreated patients who looked alike at the moment of decision. The method you choose to use the PS (matching, weighting, overlap weights) quietly decides <em>which patients</em> your answer is about. Balance diagnostics tell you whether the PS worked. <strong>Negative controls</strong> warn you about the reasons you never measured. Lecture 4.3 gave you the theory of weighting; this lecture is about using it well in Project 5A.</p>
-  </div>
+  <p>Imagine two people with the same diagnosis. One had three admissions last month and the other had none. Matching the diagnosis leaves that difference intact. If recent admissions influenced prescribing and predict future admissions, we still have confounding.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#indication">Indication, severity and channelling</a></li>
+      <li><a href="#indication">Why was this medicine chosen?</a></li>
       <li><a href="#ps-methods">Four ways to use a propensity score</a></li>
       <li><a href="#balance">Balance diagnostics and the love plot</a></li>
       <li><a href="#extreme">Extreme weights, trimming and overlap weights</a></li>
@@ -57,12 +54,12 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="indication">
-    <h2>1. Indication, severity and channelling</h2>
-    <p class="point">The diagnosis is usually measured; the severity, frailty and prognosis that actually drive the prescription usually are not, and that gap is where drug studies fail.</p>
+    <h2>1. Why was this medicine chosen?</h2>
+    <p class="point">The clinical reason for treatment is its <strong>indication</strong>. When that reason also predicts the outcome, we face <strong>confounding by indication</strong>. A propensity score summarises measured reasons for treatment. Missing severity information remains missing.</p>
 
     <div class="facets">
       <p>Lecture 2.16 introduced <em>confounding by indication</em>. In practice it comes in three forms. <strong>Severity</strong>: sicker patients with the same diagnosis get more (or different) treatment. <strong>Contraindication and frailty</strong>: patients judged too fragile, too close to death or at high bleeding risk are not treated. <strong>Channelling</strong>: a new drug is steered towards a particular kind of patient, often those who did badly on older drugs.</p>
-      <p>No statistical method adjusts for a reason that is not in the data, and a propensity score balances only what you put into it. That is why design does more work than analysis: an active comparator (Lecture 5.2) removes most of the indication before any model runs.</p>
+      <p>Suppose the records include diagnosis and age but omit whether the patient could manage independently. A score built from those records can balance diagnosis and age and still leave major differences in frailty. Check which treatment decisions the recorded variables can actually explain.</p>
       <p>So for each study, write down why a clinician would choose treatment A over B in this patient, then check that each reason has a measured proxy before time zero. If the most important reason has no proxy, expect bias in a predictable direction.</p>
       <p>Watch which way each adjustment step moves the estimate, because the direction is informative. If adding a crude severity proxy (say, vasopressor use) moves the hazard ratio from 0.70 to 0.85, the finer severity you could not measure would probably move it further.</p>
     </div>
@@ -130,7 +127,7 @@ bal.tab(m_att, thresholds = c(m = 0.1))</code></pre>
   <!-- ===================================================== -->
   <section class="concept" id="balance">
     <h2>3. Balance diagnostics and the love plot</h2>
-    <p class="point">Judge a propensity score by whether it balanced the covariates, not by how well it predicted treatment.</p>
+    <p class="point">After matching or weighting, compare prior admissions again. Their distributions should now look similar if the method balanced this feature. A <strong>love plot</strong> shows the before and after differences for many features at once.</p>
 
     <div class="facets">
       <p>The <strong>standardised mean difference</strong> (SMD) is the difference in a covariate's mean between groups, divided by the pooled standard deviation. It does not depend on sample size, unlike a p-value. A <strong>love plot</strong> shows every covariate's SMD before and after adjustment on one chart.</p>
@@ -290,7 +287,7 @@ bal.tab(m_att, thresholds = c(m = 0.1))</code></pre>
   <!-- ===================================================== -->
   <section class="concept" id="negctrl">
     <h2>7. Negative controls: detecting what you could not adjust for</h2>
-    <p class="point">Run your exact analysis on an outcome the drug cannot affect; if you still find an "effect", your design has residual confounding.</p>
+    <p class="point">An apparent effect on an outcome the drug cannot plausibly cause is a warning. Check for residual confounding, selection, measurement problems and chance before attributing that finding to any one source.</p>
 
     <div class="facets">
       <p>A <strong>negative control outcome</strong> shares the confounders of your real outcome but cannot be caused by the treatment. A <strong>negative control exposure</strong> shares the confounders of your real exposure but cannot cause the outcome (Lipsitch, Tchetgen Tchetgen and Cohen).</p>

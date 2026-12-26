@@ -15,16 +15,18 @@
 <article>
 <p class="meta">Unit 6 · Inside a stablecoin issuer / Lesson 27 of 41</p>
 <h1>Who gets paid during a three-day run?</h1>
-<p class="intro">Friday opens with $20 million cash, $80 million face value of bills and 100 million dollar tokens. Holders request $15 million Friday, $10 million Saturday and $20 million Monday. Assume each request is due immediately and older requests are paid first.</p>
+<p class="intro">When a redemption goes unpaid on Saturday, it still needs cash on Monday. To find the worst shortage, carry both the unused cash and the unpaid requests from one day to the next.</p>
 <div class="reading">
 <h2>Carry yesterday’s unpaid claims into today</h2>
-<p>On Friday sell $30 million face value of bills at a 1% discount. The sale creates $29.7 million of proceeds that arrive Monday before payouts. Until then leave that amount out of spendable cash. In this exercise tokens are retired only as requests are paid.</p>
+<p>Change the starting mix to $20 million of cash and $80 million face value of bills backing 100 million dollar tokens. Holders request $15 million Friday, $10 million Saturday and $20 million Monday. Each amount is due immediately. Allow partial payments, pay older requests first and retire tokens only as paid.</p>
+<p>On Friday sell $30 million face value of bills at a 1% discount. Subtract $0.3 million to get $29.7 million. The proceeds arrive before Monday’s payouts. In the last column read the first number as available cash and the second as requests still waiting.</p>
 <table><thead><tr><th scope="col">Day</th><th scope="col">New demand, $m</th><th scope="col">Cash paid, $m</th><th scope="col">End cash / unpaid, $m</th></tr></thead><tbody>
 <tr><td>Friday</td><td>15</td><td>15</td><td>5 / 0</td></tr>
 <tr><td>Saturday</td><td>10</td><td>5</td><td>0 / 5</td></tr>
 <tr><td>Monday</td><td>20</td><td>25</td><td>4.7 / 0</td></tr>
 </tbody></table>
-<p>This dated schedule is a <strong>cash ladder</strong>. On Monday the earlier five comes out first, followed by the new twenty. A different contractual queue could change which customer waits. The aggregate gap on Saturday would still be five.</p>
+<p>Friday leaves 20 − 15 = $5 million. Saturday’s request uses all five and leaves five unpaid. On Monday, subtract that older five from 29.7 before paying the new twenty. The result is $4.7 million left and nothing overdue.</p>
+<p>This dated schedule is a <strong>cash ladder</strong>. Looking only at Monday’s closing cash hides the missed Saturday deadline. A different priority rule could change which customer waited while leaving the total Saturday shortage unchanged.</p>
 <h2>Did the sale solve both problems?</h2>
 <p>The remaining bills have face value $50 million. Add $4.7 million of cash to get $54.7 million against 55 million remaining units. Even valuing the unsold bills at face leaves a $300,000 realised loss. A line of credit may cover a weekend wait, but principal and interest still have to be repaid. Closing a permanent deficit requires loss absorption or additional resources.</p>
 <h2>Freeze part of the cash</h2>
@@ -38,31 +40,20 @@
 <p>Restore all opening cash and the 1% sale discount. What is unpaid at Monday close if proceeds arrive Tuesday? Does the sale loss change?</p>
 <details><summary>Check your answer</summary><p>Demand totals $45 million and available opening cash met $20 million. The backlog is $25 million. The $300,000 sale loss is unchanged. A new settlement date changed the timing of access to cash.</p></details>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>The cashier has 20. Three claims of 8 arrive in sequence. Count complete claims paid in order without splitting one.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">cash = 20
-paid = 0
-for claim in [8,8,8]:
-    if claim &gt; cash:
-        break
-    cash -= claim
-    paid += 1
-print(paid)</code></pre>
-<details class="clues"><summary>How to read these lines</summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>An if checks a condition. Trace what happens when the condition holds, then try a value that makes it fail.</p><p>break immediately leaves the loop. Later items remain unprocessed.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>An operator before the equals sign updates the existing value. For example, x += 1 increases x by one.</p></details>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A cashier has $20 million. Three requests for $8 million each arrive in order. Pay each request in full, stopping at the first one the cashier cannot cover. How many requests can be paid?</p>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does break do when a claim is too large?</legend>
-<label><input type="radio" name="reason" value="0"><span>It skips this claimant and tries every later claim.</span></label>
-<label><input type="radio" name="reason" value="1"><span>It stops the queue at the first claim that cannot be paid in full.</span></label>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>The cashier can use the remaining cash to count the third request as paid.</span></label>
+<label><input type="radio" name="reason" value="1"><span>A partial payment cannot satisfy the third request.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>2</samp>. Eight twice leaves four. The break ends the loop at the first unmet claim. A different priority rule changes who waits.</p>
-<p><strong>It stops the queue at the first claim that cannot be paid in full.</strong></p></details>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>2</samp>. After the first payment, $12 million remains. The second leaves $4 million, too little for the third. That request waits in full.</p>
+<p><strong>A partial payment cannot satisfy the third request.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Sources and further reading</summary>
 <ul class="sources">

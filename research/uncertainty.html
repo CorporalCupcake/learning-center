@@ -18,30 +18,36 @@
 <article>
 <p class="meta">Unit 5 · Working with data / Lesson 19 of 40</p>
 <h1>How certain is a 2½-minute gain?</h1>
-<p class="intro">Lay out twelve slips of paper. On each write the template time minus assisted time before repairs. You see gains from one to four minutes. Their total is thirty. How much would the average move with different cases?</p>
+<p class="intro">For these twelve cases we know exactly how much first-review time was saved. The uncertainty arises when we ask what a different set of cases might show. Start by measuring how much the savings vary within this set.</p>
 
 <div class="reading">
 <h2>Keep each pair together</h2>
-<p>Dividing thirty by twelve gives 2.5 minutes. Measure how far each gain lies from 2.5. Square those distances so opposite signs do not cancel. The squares sum to 11. Divide by 11, one less than the sample size because the mean was fitted, then take the square root. The sample <strong>standard deviation</strong> is one minute.</p>
+<p>Take template minutes minus assisted minutes before repairs. Both R01 and R05 save three minutes by this definition, even though R05 later needs a repair. The twelve differences total 30, so the mean is 30 ÷ 12 = 2.5 minutes per enquiry.</p>
+<p>How far is a typical difference from 2.5? A gain of one is 1.5 below it. A gain of four is 1.5 above it. Squaring those distances makes both contribute 2.25 instead of cancelling out. Group the twelve gains by distance from the mean.</p>
+<table><thead><tr><th scope="col">Minutes saved</th><th scope="col">Number of pairs</th><th scope="col">Contribution to sum of squares</th></tr></thead><tbody>
+<tr><td>1 or 4</td><td>2 + 2 = 4</td><td>4 × 1.5² = 9</td></tr>
+<tr><td>2 or 3</td><td>4 + 4 = 8</td><td>8 × 0.5² = 2</td></tr>
+</tbody></table>
+<p>The squares add to 11. Once we use the sample mean, the signed deviations must sum to zero. Once you know eleven of the deviations, the last one must cancel their sum. That leaves eleven <strong>degrees of freedom</strong>. Divide by eleven for the sample variance, then take the square root to get back to minutes. The sample <strong>standard deviation</strong> is √(11 ÷ 11) = 1 minute.</p>
 <h2>What would repeated samples tell us?</h2>
-<p>Imagine instead that these were independent, representative pairs with approximately normal differences. The estimated spread of sample means, the <strong>standard error</strong>, would be 1 divided by the square root of 12, about 0.29 minutes. A conventional 95% paired t interval uses a multiplier near 2.20 for eleven degrees of freedom. The endpoints are about 1.86 and 3.14 minutes.</p>
-<p>This procedure would cover the true mean about 95% of the time over repeated suitable samples. Our cases were constructed. The interval illustrates arithmetic and carries no population guarantee for a bank. Repeated analysts or clustered shifts also require a design that respects that dependence.</p>
+<p>Imagine, just for this calculation, independent pairs sampled representatively with approximately normal differences. The estimated spread of their means is the <strong>standard error</strong> we met in Table II. Here it’s 1 ÷ √12 ≈ 0.29 minutes. The one minute describes individual differences. The 0.29 describes how their average would vary across samples of twelve.</p>
+<p>In lesson 14 we used 1.96 for large-sample planning. Here we’ve estimated the spread from just twelve pairs. To allow for that extra uncertainty, use the 95% two-sided multiplier from a <strong>t distribution</strong> with eleven degrees of freedom, about 2.20. The margin is 2.20 × 0.29 ≈ 0.64 minutes. Subtract it from 2.5 and add it to 2.5 to get a <strong>confidence interval</strong> of about 1.86 to 3.14 minutes.</p>
+<p>Under those assumptions, about 95% of intervals built this way over repeated samples would cover the population mean. Our cases were deliberately constructed. The calculation can’t tell us the mean at a bank. Repeated analysts or shared shifts would also call for an analysis that accounts for related observations.</p>
 <h2>Would a small p-value settle the decision?</h2>
-<p>A p-value measures how unusual a result at least this extreme would be under a specified null model. It cannot price errors or give the probability that the assistant works. Testing many subgroups makes a striking result easier to find. Report the planned comparisons and flag new ones for confirmation.</p>
+<p>Start with a model in which the true average gain is zero. Measure how far our mean lies from zero in standard errors. For a two-sided test we count departures in either direction. If we drew fresh samples under that model, how often would we see a departure at least this large? That probability is a <strong>p-value</strong>. It cannot price errors or give the probability that the assistant works. Testing many subgroups makes a striking result easier to find. Report the planned comparisons and flag new ones for confirmation.</p>
 </div>
 
 <section class="trace" aria-labelledby="check">
-<h2 id="check">Predict the output</h2>
-<p>Hold variation fixed and increase the number of independent pairs from 12 to 48.</p><pre tabindex="0" aria-label="Python example"><code class="language-python">from math import sqrt
-print(sqrt(48 / 12))</code></pre>
+<h2 id="check">Check your reasoning</h2>
+<p>Take a separate sample with a standard deviation of four minutes. With 16 independent pairs, what is the estimated standard error of the mean in minutes?</p>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" required autocomplete="off"></label>
-<fieldset><legend>How does the standard error change?</legend><label><input type="radio" name="reason" value="0"><span>It halves because the denominator doubles.</span></label>
-<label><input type="radio" name="reason" value="1"><span>It falls to a quarter because the count quadruples.</span></label></fieldset>
+<label>Your answer in numbers <input type="text" name="guess" required autocomplete="off"></label>
+<fieldset><legend>What if the number of independent pairs rises to 64 with the same spread?</legend><label><input type="radio" name="reason" value="0"><span>The standard error halves.</span></label>
+<label><input type="radio" name="reason" value="1"><span>The standard error falls to a quarter.</span></label></fieldset>
 <button type="submit">Check both answers</button><span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check your reasoning</summary><p>The program prints <samp>2.0</samp>. The slash divides 48 by 12. sqrt takes the square root of four. The ratio of denominators is two. Dependence between pairs can invalidate this calculation.</p>
-<p><strong>It halves because the denominator doubles.</strong></p></details></section>
+<details class="walkthrough"><summary>See the calculation</summary><p>The answer is <samp>1</samp>. Divide four minutes by the square root of sixteen, which is four. With 64 pairs the divisor becomes eight, giving 0.5 minute. Shared analysts could undermine the independence assumption.</p>
+<p><strong>The standard error halves.</strong></p></details></section>
 <h2>Change one detail</h2><p>If your minimum useful gain is three minutes, does this interval establish it even under the imagined assumptions?</p>
 <details><summary>Compare your answer</summary><p>No. The lower endpoint is below three. A positive effect and a large enough effect are different claims. The timing result also leaves the safety decision open.</p></details>
 <section class="note" data-key="uncertainty">

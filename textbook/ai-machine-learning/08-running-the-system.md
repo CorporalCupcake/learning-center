@@ -1,10 +1,12 @@
 # Why did Oak appear twice?
 
-The server saved Oak’s listing but the receipt went missing. The agency resent it. Now Oak appears twice.
+A missing reply leaves two possibilities. The request might never have arrived, or the work might have finished and only the reply went missing. How should a service behave when it sees the request again?
+
+Suppose the server saved Oak’s listing but the receipt went missing. The agency resent the listing and the server added a second copy.
 
 ## Which number identifies a repeat?
 
-The first message says “Oak, revision 7”. The second says exactly the same thing. Keep one copy. Tomorrow’s correction says “Oak, revision 8”. Keep that too. This is why we need both numbers. Allow only one row per `(listing ID, revision)`. A database uniqueness constraint enforces this even with simultaneous writes. Repeating a delivery now leaves the same result. That’s **idempotence**. Corrections get new revisions. Old retries must leave newer ones current.
+The first message says “Oak, revision 7”. The second says exactly the same thing. Compare the contents. If the same revision carries conflicting prices, pause for a check. Here the contents match, so keep one copy. Tomorrow’s correction says “Oak, revision 8”. Keep that too. The listing identifier tells us which home changed. The revision number tells us which version we received. Allow only one row per `(listing ID, revision)`. A database uniqueness constraint enforces this even with simultaneous writes. Repeating a delivery now leaves the same result. That’s **idempotence**. Corrections get new revisions. Old retries must leave newer ones current.
 
 ## Which size belonged in the morning report?
 
@@ -12,7 +14,7 @@ The attic existed at nine. The correction arrived at 9:15. At 9:00 the system co
 
 ## Why are agents still waiting?
 
-Of 100 requests, 95 take 0.2 seconds and five take ten. The mean is 0.69 seconds. Sort them. The 99th value is ten seconds, the nearest-rank **99th percentile**.
+Of 100 requests, 95 take 0.2 seconds and five take ten. The total wait is 95 × 0.2 + 5 × 10 = 69 seconds. Divide by 100 and the mean is 0.69 seconds. A person waiting ten seconds experiences a very different service. Sort them. The 99th value is ten seconds, the nearest-rank **99th percentile**.
 
 If fetching sales takes nine seconds and predicting takes one, halving prediction saves just half a second. Cache comparable sales and expire them when data change.
 

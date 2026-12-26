@@ -28,6 +28,7 @@
 <article>
 <p class="meta">Unit 9 · Customer identity and financial crime / Lesson 46 of 62</p>
 <h1>What should an unusual transfer trigger?</h1>
+<p class="intro">A rule can tell you which payments meet a condition. To decide which alert deserves attention, compare what happened with the activity you would reasonably expect for that customer at that time.</p>
 <div class="application" id="applied-76">
 <!-- example-76 -->
 <p>A shop’s inflows triple during festival week. A fixed rule flags it. What would help the reviewer decide whether to investigate?</p>
@@ -44,7 +45,7 @@
     <div class="part" id="app-76-step1">
       <div class="part-head"><h2>The job: a funnel that throws most things away</h2></div>
       <div class="prose">
-        <p class="lead">The system never decides who is a launderer. It decides who gets reviewed.</p>
+        <p class="lead">Follow one deposit through the review. The rule may flag it, an analyst may ask for more evidence and a reviewer may decide to submit a report. Each step records a decision. The report itself leaves the underlying facts open to investigation.</p>
       </div>
       <figure class="figure">
         <div class="fig-head"><span class="fig-title">From transaction to report: each step throws most of them away</span></div>
@@ -56,7 +57,7 @@
           <rect class="bx" x="328" y="40" width="130" height="64" rx="8"/><text class="big" x="342" y="68">3 Investigate</text><text class="graphic-label" x="342" y="90">build the case</text>
           <path class="ink" d="M458,72H488"/>
           <rect class="bw" x="488" y="40" width="124" height="64" rx="8"/><text class="big" x="512" y="68">4 Report</text><text class="graphic-label" x="498" y="90">to the FIU</text>
-          <text class="graphic-label" x="8" y="134">20,000 alerts a month (example) → about 300 reports. Roughly 98.5% are false alarms.</text>
+          <text class="graphic-label" x="8" y="134">20,000 alerts a month (example) → about 300 reports. 98.5% yield no report.</text>
         </svg>
       </figure>
       <div class="prose">
@@ -109,7 +110,7 @@
         <p class="lead">More rules patch the hole, but rules are static, so each patch has its own gap.</p>
         <ul>
           <li><b>Velocity rule:</b> alert when total value or count in a rolling window passes a limit. A 7-day total over AED 150,000 catches the 245,000.</li>
-          <li><b>Its cost:</b> the shopkeeper deposits AED 30,000 a day, 210,000 a week, so he alerts weekly, as do all cash businesses.</li>
+          <li><b>Its cost:</b> the shopkeeper deposits AED 30,000 a day, 210,000 a week, so he alerts weekly, as might other businesses with similar cash takings.</li>
           <li><b>Profile deviation:</b> alert when activity is far above what the customer declared. The shopkeeper declared a cash business, so his 210,000 is normal. The "teacher" declared a salary of about AED 20,000 a month, so his 245,000 stands out.</li>
           <li><b>Criminals adapt:</b> against a 7-day rule he deposits every 8 days.</li>
         </ul>
@@ -126,7 +127,8 @@
       <div class="part-head"><h2>Too many alerts: machine learning sets the order</h2></div>
       <div class="prose">
         <p class="lead">ML does not replace the rules. It does four jobs on top of them.</p>
-        <p><b>Why:</b> patched rules still flood analysts. Say 20,000 alerts a month yield 300 reports: 98.5% are false alarms, and at 45 minutes a review that needs about 107 analysts.</p>
+        <p><b>Why:</b> patched rules still flood analysts. Suppose 300 of 20,000 alerts each lead to a report. The remaining 19,700, or 98.5%, do not. Some may lack sufficient evidence. Counting them all as proven false alarms would teach the next model to copy gaps in earlier reviews.</p>
+        <p>At 45 minutes per alert, reviews consume 15,000 hours a month. With 140 review hours per person that is just over 107 full workloads.</p>
         <ul>
           <li><b>Alert prioritisation.</b> A model trained on past alert outcomes scores new alerts, so analysts work the likely ones first, like an emergency-room triage nurse. Rules decide what alerts; the model decides the order. Most common use.</li>
           <li><b>Anomaly detection</b> flags customers unlike their peers, finding what no rule describes. But a wedding is unusual too, so unusual is not suspicious.</li>
@@ -164,14 +166,14 @@
       <div class="prose" style="margin-top:20px">
         <h3 class="sub" id="app-76-judge">How to judge a system</h3>
         <ul>
-          <li><b>Accuracy means little</b> when almost nothing is suspicious: flagging nothing looks 98.5% accurate. Measure what the business can act on.</li>
+          <li><b>Accuracy means little</b> when almost nothing is suspicious: predicting “no report” for every alert would match 98.5% of recorded decisions while identifying none of the reports. Measure what the business can act on.</li>
           <li><b>Escalation rate:</b> the share of reviewed alerts that become cases, here 300 ÷ 20,000 = 1.5%.</li>
           <li><b>Efficiency versus effectiveness.</b> Raising thresholds means fewer wasted reviews but can quietly miss real cases, leaving no trace.</li>
           <li><b>Vendor claims:</b> one claiming half the false alerts should show real cases found at the same capacity stayed the same.</li>
           <li><b>Below-the-line sampling:</b> check transactions just under each threshold. It is the only direct measure of what the system does not see.</li>
         </ul>
         <details class="reveal"><summary>Show the arithmetic</summary><div class="ans">
-          <p>20,000 alerts × 45 minutes = 15,000 hours a month. At about 140 productive hours per analyst, that is about 107 analysts. Halving false alerts saves about 53. All figures are illustrative.</p>
+          <p>20,000 alerts × 45 minutes = 15,000 hours a month. At about 140 productive hours per analyst, that is about 107 analysts. Removing half of the 19,700 alerts without reports would save about 53 workloads if it were safe to do so. All figures are illustrative.</p>
         </div></details>
         <p><b>Treat it as a model:</b> a monitoring system, including a vendor one, needs validation and drift monitoring.</p>
       </div>
@@ -190,24 +192,19 @@
 <!-- /solution-76 -->
 </div>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>A shop normally takes 100. Last festival it took 300. This festival it takes 315. Find growth against the comparable event in percent.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">prior, current = 300, 315
-print(100*(current-prior)/prior)</code></pre>
-<details class="clues"><summary>Help reading <code>100*(current-prior)/prior</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Match names and values by position on either side of the equals sign.</p></details>
-<form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>The seasonal comparison proves every transfer is legitimate.</span></label>
-<label><input type="radio" name="reason" value="1"><span>The comparison period changes the interpretation.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A shop usually takes AED 10,000 per week. Last festival week it took 30,000. This festival week it takes 31,500. What percentage growth do you measure against the previous festival week?</p>
+<form data-reason="0" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>The comparison period changes the interpretation.</span></label>
+<label><input type="radio" name="reason" value="1"><span>The seasonal comparison proves every transfer is legitimate.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>5.0</samp>. Fifteen over 300 is five percent. The different baseline explains why the original alert needs context.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>5</samp>. The increase over the comparable week is 1,500. Divide by last festival’s 30,000 and multiply by 100. A comparison with an ordinary week would mix seasonal growth with the additional change.</p>
 <p><strong>The comparison period changes the interpretation.</strong></p></details>
 </section><!-- /decision:case -->
 <footer><nav aria-label="Lesson navigation">

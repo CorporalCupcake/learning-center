@@ -35,15 +35,12 @@
   <p>A model predicts 20 visits for 100 similar residents if everyone gets an offer. In a random half who actually receive it, the model predicts ten visits and we see twelve. Those two extra visits in half the group suggest a correction of four across all 100.</p>
   <p>This gives 24 as a corrected estimate. In an observational study the chance of receiving an offer may vary, so each observed discrepancy needs the right weight. Two unreliable models can still leave a misleading answer.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>The g-formula bets everything on the outcome model; IPW bets everything on the propensity-score model. <strong>Doubly robust</strong> estimators use both and stay unbiased if <em>either</em> is right. That property is what lets you hand the two models to machine learning, provided you <strong>cross-fit</strong> so that overfitting does not leak into the estimate. None of this touches identification: unmeasured confounding and poor overlap are exactly as damaging as before. In Project 5A, AIPW or TMLE with a SuperLearner is a natural main analysis for the anticoagulation effect, with the g-formula and IPW as sensitivity checks.</p>
-  </div>
+  <p>Each observed recipient had a one-half chance of receiving the offer. So each contributes twice their prediction error to the correction. Add 2 × (12 − 10) to the original 20. The estimate of 24 visits is for all 100 residents under an offer.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#two-models">Two models, two ways to fail</a></li>
+      <li><a href="#two-models">Why double the two unexpected visits?</a></li>
       <li><a href="#aipw">AIPW: two chances to be right</a></li>
       <li><a href="#tmle">TMLE: a targeted update</a></li>
       <li><a href="#sl">Machine learning for the nuisance models</a></li>
@@ -58,13 +55,13 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="two-models">
-    <h2>1. Two models, two ways to fail</h2>
-    <p class="point">Once you have an adjustment set, every estimator needs a model of something; the question is which model you are willing to bet on.</p>
+    <h2>1. Why double the two unexpected visits?</h2>
+    <p class="point">One model predicts outcomes. The other estimates the chance of treatment. If the outcome predictions are right, the average correction should approach zero. If the treatment probabilities are right, weighting the errors can repair a systematic prediction error. This is <strong>double robustness</strong>. It still requires the causal assumptions from Lecture 4.1.</p>
 
     <div class="facets">
       <p>The <strong>outcome model</strong> \(\mu_a(X) = E[Y \mid A=a, X]\) predicts the outcome from treatment and confounders; the g-formula (Lecture 4.3) averages its predictions with everyone set to treated, then to untreated. The <strong>propensity-score model</strong> \(e(X) = P(A=1 \mid X)\) predicts treatment; IPW reweights people by its inverse. Both are called <strong>nuisance models</strong>: you need them, but you do not care about their coefficients.</p>
       <p>The weakness is that each estimator is only as good as its one model. If the outcome model misses a curve or an interaction, the g-formula is biased. If the PS model misses one, the weights fail to balance the confounders and IPW is biased. Adding more people does not shrink these biases.</p>
-      <p>So a paper that reports one estimator from one parametric model has made a bet it rarely states. When the g-formula and IPW agree, you have mild reassurance that neither model is badly wrong. When they disagree, at least one is, and you do not know which. Watch for sensitivity too: an estimate that moves from HR 0.80 to 0.95 when you add a spline for age in the PS model is telling you the linear-age model was not balancing age. Treat that sensitivity as a finding, not noise.</p>
+      <p>The two estimates can disagree through chance, unstable weights or a poorly specified model. If adding a flexible age curve changes an estimated hazard ratio from 0.80 to 0.95, check age balance and the largest weights. Agreement also has limits. Both models can omit the same important cause.</p>
     </div>
 
     <div class="callout trap">
@@ -227,7 +224,7 @@ aipw$plot.p_score()                   # overlap of propensity scores by group</c
   <!-- ===================================================== -->
   <section class="concept" id="positivity">
     <h2>6. Positivity still matters</h2>
-    <p class="point">No estimator can learn the effect of treatment in people who never get it; flexible models just hide the gap by extrapolating confidently.</p>
+    <p class="point">Suppose no night worker ever received the offer. We have no observed errors with which to correct predictions for night workers. A second model cannot manufacture the missing comparison. This is a failure of <strong>positivity</strong>.</p>
 
     <div class="facets">
       <p>Positivity (Lecture 4.1): at every confounder pattern, both treatments must be possible. In practice the threat is <strong>near-violation</strong>: groups with propensities like 0.01 or 0.99, where a few people get enormous weights.</p>

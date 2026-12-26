@@ -1,5 +1,7 @@
 # Can you reproduce Friday’s result?
 
+Reproducing a decision means accounting for the whole path from the original record to the action. The first place where two runs disagree tells us which part to investigate.
+
 On Friday the model flagged Oak before Pine. On Monday a colleague reruns the code and gets Pine first. Both runs report the same model version. Where would you look?
 
 ## Replay one number
@@ -10,7 +12,7 @@ On Monday the table says 1,800. The new estimate is $380,000. That still leaves 
 
 ## Compare intermediate results
 
-Monday’s program also adds $30,000 for station access. The quote becomes $410,000. Now Oak’s gap is zero and Pine wins.
+Look at the amount just after the model runs and again before sorting. Monday’s program adds $30,000 for station access after the model has produced $380,000. That extra rule can change while the model version stays the same. The quote becomes $410,000. Now Oak’s gap is zero and Pine wins.
 
 Save the source revision, transformed inputs, exact model, output and sorting rule together. A colleague should be able to rebuild the ordering from that record. This is **reproducibility**.
 

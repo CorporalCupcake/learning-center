@@ -29,6 +29,7 @@
 <article>
 <p class="meta">Unit 9 · Customer identity and financial crime / Lesson 47 of 62</p>
 <h1>Can two spellings name the same person?</h1>
+<p class="intro">Searching a list and deciding someone’s identity are separate tasks. A search should bring plausible spellings to a reviewer. The reviewer then needs evidence that distinguishes people who have similar names.</p>
 <div class="application" id="applied-77">
 <!-- example-77 -->
 <p>One record says Yusuf and another Youssef. Matching letters alone misses a possible match. Would accepting every similar name solve it?</p>
@@ -47,8 +48,8 @@
       <div class="prose">
         <p class="lead">An exact lookup misses real hits, because a name has no single spelling.</p>
         <ul>
-          <li><b>Example:</b> a customer applies as <b>Mohamed Hashemi</b>. Exact lookup finds nothing, so he passes, yet he may be the listed man.</li>
-          <li><b>Why:</b> Arabic leaves out short vowels, so محمد becomes Mohammed, Muhammad or Mohamed in Latin letters, depending on who guesses.</li>
+          <li><b>Example:</b> a customer applies as <b>Mohamed Hashemi</b>. An exact lookup alone returns no match. The applicant could still be the listed person.</li>
+          <li><b>Why:</b> Arabic leaves out short vowels, so محمد becomes Mohammed, Muhammad or Mohamed in Latin letters, depending on the transliteration convention.</li>
         </ul>
         <p class="next">We need a measure of <b>how close</b> two names are.</p>
       </div>
@@ -72,7 +73,7 @@
     <div class="part" id="app-77-step3">
       <div class="part-head"><h2>Score closeness by counting letter changes</h2></div>
       <div class="prose">
-        <p class="lead">Edit distance counts the single-letter changes that turn one word into another.</p>
+        <p class="lead">Compare Hashimi with Hashemi. Change the first i to e and the words match. One substitution is enough. Count the fewest single-letter insertions, deletions and substitutions needed to turn one spelling into the other. That count is the <strong>edit distance</strong>.</p>
         <ul>
           <li><b>Score</b> each name part out of 100, then average.</li>
           <li><b><i>mohamed</i> to <i>muhammad</i>:</b> 3 changes over 8 letters, so 62.5.</li>
@@ -89,7 +90,7 @@
     <div class="part" id="app-77-step4">
       <div class="part-head"><h2>The fix: compare consonants, and see its price</h2></div>
       <div class="prose">
-        <p class="lead">Drop the vowels and compare consonants: the idea behind <b>sound codes</b>.</p>
+        <p class="lead">Would ignoring vowels recover more spellings of the same name? Try it on a known match and then on someone known to be different. Reducing names to a common representation is the idea behind <b>sound codes</b>.</p>
         <p><i>muhammad</i> becomes <i>mhmmd</i> and <i>mohamed</i> becomes <i>mhmd</i>: 1 change over 5 letters.</p>
       </div>
       <div class="table-wrap"><table class="data">
@@ -103,7 +104,7 @@
       <div class="prose" style="margin-top:16px">
         <ul>
           <li><b>Gain:</b> the real variants rise to 100 and 90.</li>
-          <li><b>Price:</b> <i>mahmoud</i> also becomes <i>mhmd</i>, so the lookalike rises to 90 too. No spelling-based scorer can split them.</li>
+          <li><b>Price:</b> <i>mahmoud</i> also becomes <i>mhmd</i>, so the lookalike rises to 90 too. This consonant score cannot separate them. A verified identifier could.</li>
           <li><b>Common words</b> like "Mohamed" are weak evidence, so they are weighted down.</li>
           <li><b>A learned model</b> trained on labelled name pairs copes better across scripts, but needs those pairs and is hard to explain to a regulator.</li>
         </ul>
@@ -113,7 +114,7 @@
     <div class="part" id="app-77-step5">
       <div class="part-head"><h2>Pick the threshold: a smoke-alarm setting</h2></div>
       <div class="prose">
-        <p class="lead">Names at or above the threshold become alerts for an analyst. The rest are cleared.</p>
+        <p class="lead">Suppose an analyst reviews every name at or above the chosen score. In the chart, move the cut-off past the two scores of 90. You lose a correct match at exactly the same time as a false alarm. No cut-off can split a tie.</p>
         <p><b>Like a smoke alarm:</b> twitchy, it flags toast; sluggish, it misses fire.</p>
       </div>
       <figure class="figure">
@@ -178,26 +179,20 @@
 <!-- /solution-77 -->
 </div>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>Two names sound similar. Their verified records are still unresolved. Does the example permit an automatic merge?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">similar = True
-verified_same = False
-print(similar and verified_same)</code></pre>
-<details class="clues"><summary>Help reading <code>similar and verified_same</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>With true or false inputs, and needs both, or needs at least one and not reverses the result.</p></details>
-<form data-reason="1" data-kind="text" hidden>
-<label>True or False? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>Similarity settles legal identity.</span></label>
-<label><input type="radio" name="reason" value="1"><span>A possible match requires further review.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A bank reviews names scoring at least 85. Five candidates score 100, 90, 90, 60 and 40. The two at 90 include one verified match and one different person. If the threshold rises to 95, how many verified matches in the tied pair drop out of review?</p>
+<form data-reason="0" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Moving the cut-off removes a true match along with a false alarm.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Raising the cut-off removes only false alarms.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>False</samp>. The second condition is unmet. A spelling variant may suggest a candidate without proving the link.</p>
-<p><strong>A possible match requires further review.</strong></p></details>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>1</samp>. Both scores of 90 passed the old threshold and both fall below the new one. Exactly one of the two was a verified match.</p>
+<p><strong>Moving the cut-off removes a true match along with a false alarm.</strong></p></details>
 </section><!-- /decision:case -->
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="monitoring.html">← Lesson 46</a>

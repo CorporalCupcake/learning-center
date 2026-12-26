@@ -45,29 +45,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-8">Unit 8 · Time series, signals, images and networks</a><p>Lesson 130 of 203</p><h1>How much stock should we have at opening?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">Why does the hour of arrival matter?</a></li>
+<li><a href="#reason">Why keep a running balance?</a></li>
 <li><a href="#further">What if the shop only recorded sales?</a></li>
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>A shop expects to sell 90 boxes today and receive 60 more. Will 30 boxes on the shelf cover today’s orders?</p>
+<p>A daily total loses the order of events inside the day. Move from appointment capacity to stock. A shop expects to sell 90 boxes and receive 60 more today. Will 30 boxes at opening cover the orders?</p>
 <p>Suppose all 90 orders arrive at nine and the delivery arrives at noon. You turn away 60 orders. Now move the delivery to eight. The same 30 boxes plus 60 new ones cover all 90 orders.</p>
-<h2 id="reason">Why does the hour of arrival matter?</h2>
-<p>Track the amount available after each event. A delivery after the morning rush improves the closing total but cannot meet a request at opening. The largest cumulative shortfall determines the starting amount needed.</p>
+<h2 id="reason">Why keep a running balance?</h2>
+<p>Start with the stock on the shelf. At each time add usable deliveries and subtract requests. A negative value means demand has exceeded available supply by that point. The largest shortfall tells us how many extra boxes would have prevented all of those missed orders.</p>
 <p>A forecast for the whole day can be exactly right and still leave the shop empty at nine. To forecast the peak inventory requirement, add up orders so far at each hour, subtract usable deliveries so far and take the largest gap. Allow extra stock if the delivery time is uncertain.</p>
 <h2 id="further">What if the shop only recorded sales?</h2><p>Starting with 30 boxes and turning away 60 orders produces just 30 recorded sales. A model trained on completed sales alone might predict demand of 30 again, causing another shortage. Record when the stock ran out and any unfilled requests. Where those requests are unknown, the sales give a lower bound on demand.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>What if all replenishment arrives before the first request?</p>
 <details><summary>Check your reasoning</summary><p>It can help meet that request. Rebuild the running balance under both sequences and compare the largest shortfalls.</p></details></section>
-<details class="application" id="calculation"><summary>Forecasting Demand Throughout the Day · Worked details</summary>
+<details class="application" id="calculation"><summary>Forecasting Demand Throughout the Day · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>A forecast is only useful if someone acts on it</h3>
+      <h3>When must the bakery place its order?</h3>
       <div class="notes">
-        <ul>
-          <li>A city bakery with six shops and one kitchen. At 6 pm each evening the baker decides how many croissants to bake for Shop 3 tomorrow.</li>
-          <li><b>The plan:</b> six steps. Each fixes something that would otherwise make a good model useless.</li>
-        </ul>
+        <p>At six each evening the central kitchen decides how many croissants to bake for shop 3 the next day. Which sales can it observe by that deadline, and how much would an empty shelf hide?</p>
       </div>
     </section>
 
@@ -293,27 +290,22 @@
     </section>
 <!-- course:end -->
 </details>
-<section class="exercise"><h2>Try it yourself</h2><p>You forecast 20 viewings and observe 12. With a smoothing weight of 0.25, what comes next?</p>
-    <details><summary>Check your answer</summary><p>The surprise is −8. Carry a quarter of it forward and forecast 18.</p></details></section>
+<section class="exercise"><h2>Try it yourself</h2><p>The forecast was 20 visits and the actual count was 12. If the next estimate absorbs a quarter of the surprise, does it become 18 or 14?</p>
+    <details><summary>Check your answer</summary><p>The surprise is 12 − 20 = −8. Add a quarter of −8 to the old estimate of 20 to get 18. A forecast of 14 would put three quarters of the weight on the latest observation.</p></details></section>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>Target opening stock is 50. Have 18 in hand and ten confirmed before opening. How many more are needed?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">target = 50
-print(max(0,target-18-10))</code></pre>
-<details class="clues"><summary>Help reading <code>max(0,target-18-10)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>max selects the largest and min the smallest. A key function supplies the value used for comparing entries.</p></details>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>All future orders cover current needs.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Only arrivals before opening count.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>22</samp>. Twenty-eight will be available. If ten arrive after opening the shortfall rises to 32.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>22</samp>. Twenty-eight will be available. If ten arrive after opening the shortfall rises to 32.</p>
 <p><strong>Only arrivals before opening count.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

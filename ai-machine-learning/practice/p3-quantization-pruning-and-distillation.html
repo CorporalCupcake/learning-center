@@ -45,30 +45,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 171 of 203</p><h1>Can a smaller model preserve the same decisions?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">What can rounding change?</a></li>
+<li><a href="#reason">Would a tiny average score change make the switch safe?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>A million weights use four bytes each. Store each in one byte. How much space do the raw weights save?</p>
+<p>Storing a weight in fewer bytes saves space but allows fewer distinct values. A model has one million weights. What changes if each uses one byte instead of four?</p>
 <p>Raw storage falls from 4,000,000 to 1,000,000 bytes, a 75% saving before bookkeeping. Now imagine a review cutoff of 0.50. Rounding the weights might move one score from 0.499 to 0.501. That tiny shift changes the action. Compare decisions on both sides of the cutoff.</p>
-<h2 id="reason">What can rounding change?</h2>
-<p>Two listings score 0.499 and 0.501. Both round to 0.50 at two decimals. A rule that accepts scores of at least 0.50 now treats them alike. A small numerical difference can therefore matter a great deal.</p>
+<h2 id="reason">Would a tiny average score change make the switch safe?</h2>
+<p>A difference of 0.002 rarely matters far from the cutoff. Near 0.50 it can reverse the decision. Count which records cross the boundary and inspect their consequences alongside the average change.</p>
 <p>Quantization uses fewer bits and a scale to approximate values. Pruning removes selected weights or structures. Distillation trains a smaller model to imitate a larger one. Measure memory, speed and errors separately on the intended hardware. A smaller file still needs working memory, and a device may lack fast operations for its new format.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>How would you check the smaller model?</p>
 <details><summary>Check your reasoning</summary><p>Replay the same records and compare scores, decisions near the cutoff, peak memory and time on the intended device. Include the extra space for conversion and scaling.</p></details></section>
-<details class="application" id="calculation"><summary>Making Models Smaller and Faster: Quantization, Pruning and Distillation · Worked details</summary>
+<details class="application" id="calculation"><summary>Making Models Smaller and Faster: Quantization, Pruning and Distillation · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Three ways to shrink a trained model</h3>
+      <h3>How large is a model with eight billion weights?</h3>
       <div class="notes">
-        <ul>
-          <li>A language model with 8 billion numbers (its <b>weights</b>), stored as 16-bit numbers: 16 GB.</li>
-          <li><b>Why size matters:</b> to produce each word the GPU must read all 16 GB, and it calculates faster than it fetches. So fewer bytes means faster answers, more users per GPU, and a model that fits hardware you own.</li>
-          <li><b>The plan:</b> five steps, each fixing what the last leaves.</li>
-        </ul>
+        <p>Eight billion weights at two bytes each occupy 16 billion bytes, or 16 GB. If moving these weights through memory takes most of the time, a smaller representation could reduce the delay. Check speed on the intended hardware and compare the resulting answers.</p>
       </div>
     </section>
 
@@ -281,29 +277,23 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>The smaller model agrees on four of five examples. Find agreement in percent.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">large = [1,0,1,1,0]
-small = [1,0,0,1,0]
-print(100*sum(a==b for a,b in zip(large,small))/len(large))</code></pre>
-<details class="clues"><summary>Help reading <code>100*sum(a==b for a,b in zip(large,small))/len(large)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>zip pairs entries by position. The first entry in one list goes with the first in the other.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>len counts the entries in a collection.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Agreement establishes correctness.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Inspect the disagreeing case separately.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>80.0</samp>. One decision differs. Both models could agree on a mistake.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>80</samp>. One decision differs. Both models could agree on a mistake.</p>
 <p><strong>Inspect the disagreeing case separately.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>
-<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../reference-26.html"><span class="k">Previous</span><span class="t">What did the rollback leave behind?</span></a><a class="pn next" rel="next" href="../practice/a5-why-inference-got-cheap-moe.html"><span class="k">Next</span><span class="t">Why have one model check another model’s draft?</span></a></nav>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../reference-26.html"><span class="k">Previous</span><span class="t">Why is the original model giving different prices?</span></a><a class="pn next" rel="next" href="../practice/a5-why-inference-got-cheap-moe.html"><span class="k">Next</span><span class="t">Why have one model check another model’s draft?</span></a></nav>
 </article></main>
 <!-- /course:end -->
 <script src="../../assets/lesson.js"></script>

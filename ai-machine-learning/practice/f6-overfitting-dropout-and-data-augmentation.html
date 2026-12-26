@@ -45,26 +45,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 63 of 203</p><h1>Is the logo doing all the work?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">How can you separate the logo from the room?</a></li>
+<li><a href="#reason">Could covering any corner hurt accuracy?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>Every attic photo carries one photographer’s logo. Cover it and accuracy collapses. How could we discourage dependence on a single clue?</p>
+<p>An easy clue can work throughout training and disappear on new photos. Every attic photo carries one photographer’s logo. Cover it and accuracy collapses. How could we discourage dependence on the logo?</p>
 <p>Include photos with and without the logo in both groups. Cover the corner on some training images if the attic remains visible. Hold out entire homes from another photographer. A horizontal flip alone could leave the logo easy to recognize.</p>
-<h2 id="reason">How can you separate the logo from the room?</h2>
-<p>Cover a patch of wall the same size as the logo and compare the drop. If any patch causes trouble, the problem may be the covering process itself. Then repeat on photos from another photographer.</p>
+<h2 id="reason">Could covering any corner hurt accuracy?</h2>
+<p>Try covering a similarly sized blank corner on the same photos. If both changes hurt, the cover itself may be disrupting the model. A larger drop at the logo gives more specific evidence. Check that the cover leaves the skylight visible.</p>
 <p>Changing examples while keeping their labels valid is data augmentation. Another technique, dropout, randomly silences some internal activations during training so other paths have to help. If training loss keeps falling while held-out loss rises, suspect overfitting. An improved score on new photographers gives better evidence than repeated crops of the original rooms.</p>
 
-<section class="exercise" id="try"><h2>Try it yourself</h2><p>Would adding the logo to every attic photo help?</p>
-<details><summary>Check your reasoning</summary><p>It would strengthen the shortcut. Vary logo presence across both labels and test on homes and photographers that were never used for training.</p></details></section>
-<details class="application" id="calculation"><summary>Regularising Neural Networks: Dropout, Augmentation and Loss Curves · Worked details</summary>
+<section class="exercise" id="try"><h2>Try it yourself</h2><p>Suppose every attic photo already carries the logo. Would adding it to every plain room help us test the shortcut?</p>
+<details><summary>Check your reasoning</summary><p>That would remove its power to distinguish the two groups in this sample. We would still need a test with and without the logo across both groups to see whether the trained model depends on it.</p></details></section>
+<details class="application" id="calculation"><summary>Regularising Neural Networks: Dropout, Augmentation and Loss Curves · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Make memorising harder, so it learns the pattern</h3>
+      <h3>How can we tell whether a network memorised individual students?</h3>
       <div class="notes">
-        <p>A network that predicts exam scores from study habits, trained on 500 students.</p>
+        <p>A network predicts exam scores from the study habits of 500 students. Keep the evaluation students separate. If training scores improve while their predictions deteriorate, what is the network learning?</p>
       </div>
     </section>
 
@@ -234,24 +234,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>Cover a logo on the same ten images. Nine correct answers fall to five. Count lost successes overall.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">before, after = 9,5
-print(before-after)</code></pre>
-<details class="clues"><summary>Help reading <code>before-after</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Subtract the second value from the first. Swapping them reverses the sign of the difference.</p><p>Match names and values by position on either side of the equals sign.</p></details>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>The result warrants a shortcut check.</span></label>
 <label><input type="radio" name="reason" value="1"><span>The logo is proven to be the only signal.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>4</samp>. Four fewer are correct. Compare with masking an equally sized unrelated patch.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>4</samp>. Four fewer are correct. Compare with masking an equally sized unrelated patch.</p>
 <p><strong>The result warrants a shortcut check.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

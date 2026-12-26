@@ -25,7 +25,8 @@
     <div class="lesson-title"><a href="index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 66 of 203</p><h1>How does a word choose what to carry forward?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#separate-matching-from-the-message">Separate matching from the message</a></li><li><a href="#where-did-the-three-votes-come-from">Where did the three votes come from?</a></li><li><a href="#could-the-word-it-see-outward">Could the word “it” see “outward”?</a></li><li><a href="#why-have-more-than-one-set-of-weights">Why have more than one set of weights?</a></li><li><a href="#change-the-strength-of-the-match">Change the strength of the match</a></li><li><a href="#what-if-the-message-changes-instead">What if the message changes instead?</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>“The attic has a window. It opens outward.” Imagine you are reading the last word and want a clue about what opens. Two earlier words are competing for your attention, “attic” and “window”.</p>
+      <p>A model can use one set of numbers to decide how much to take from each word and another set to carry the information itself. Keeping the two jobs separate makes the calculation easier to follow.</p>
+<p>Read “The attic has a window. It opens outward.” At the last word, we have clues about what opens. To isolate one calculation, let just two earlier words supply information, “attic” and “window”.</p>
 <p>Give “window” three votes and “attic” one. That means we take three quarters of our information from the window and one quarter from the attic. What exactly are we taking three quarters of?</p>
 <h2 id="separate-matching-from-the-message">Separate matching from the message</h2>
 <p>Imagine each word has two numbers to pass on. In this toy example, the first represents a clue about a room and the second a clue about something that opens.</p>
@@ -57,7 +58,7 @@
 <p>The word being processed produces a numerical request, its <strong>query</strong>. Each earlier word supplies a description to match against, its <strong>key</strong>. The model learns how to make queries, keys and values from the words’ current representations.</p>
 <p>Use a one-number query of 1. Give the attic a key of 0 and the window a key of about 1.099. Multiplying the query by each key gives scores of 0 and 1.099. Why choose that peculiar number? Raising e to 1.099 gives about three. Raising e to zero gives one.</p>
 <p>Divide those positive numbers by their sum to get the shares 0.25 and 0.75. This conversion is <strong>softmax</strong>. It works for negative scores too. Adding the same amount to both scores multiplies both vote counts by the same factor, leaving the shares unchanged.</p>
-<p>With several coordinates, multiply matching entries and add them. In <strong>scaled dot-product attention</strong>, divide that score by the square root of the key length before applying softmax. This helps keep larger vectors from producing extreme differences just because more terms were added. Our example used length one, so that divisor was one.</p>
+<p>With several coordinates, multiply matching entries and add them. In <strong>scaled dot-product attention</strong>, divide that score by the square root of the number of coordinates in each key before applying softmax. This helps keep larger vectors from producing extreme differences just because more terms were added. Our example used one coordinate, so that divisor was one.</p>
 <h2 id="could-the-word-it-see-outward">Could the word “it” see “outward”?</h2>
 <p>In a model trained to predict the next word from the prefix, the position at “it” can see the earlier attic and window. It cannot know the ending yet. A <strong>causal mask</strong> excludes later positions before computing the shares. The position at “outward” has a longer history and can use the new evidence.</p>
 <p>A reader processing the entire sentence at once can instead draw on both sides. The allowed information depends on the task.</p>
@@ -72,29 +73,23 @@
 </details>
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>A query gives two words scores of zero and zero. Convert to normalised exponential weights.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">from math import exp
-scores = [0,0]
-print(exp(scores[0])/sum(exp(x) for x in scores))</code></pre>
-<details class="clues"><summary>Help reading <code>exp(scores[0])/sum(exp(x) for x in scores)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>exp(x) raises the constant e, about 2.718, to the power x.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
-<form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>A zero score always gives a zero weight.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Equal scores split the weight.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>Two words both receive a score of zero. Convert the scores to weights by exponentiating each score and dividing by the sum. What weight does the first word get?</p>
+<form data-reason="0" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Equal scores split the weight.</span></label>
+<label><input type="radio" name="reason" value="1"><span>A zero score always gives a zero weight.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>0.5</samp>. Each exponential is one. Divide by two. Adding the same constant to both scores preserves the split.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>0.5</samp>. Each exponential is one. Divide by two. Adding the same constant to both scores preserves the split.</p>
 <p><strong>Equal scores split the weight.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>
-      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/f5-attention.html"><span class="k">Previous</span><span class="t">Which word should “it” point to?</span></a><a class="pn next" rel="next" href="reference-05.html"><span class="k">Next</span><span class="t">What can two layers see that one misses?</span></a></nav>
+      <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/f5-attention.html"><span class="k">Previous</span><span class="t">Which word should “it” point to?</span></a><a class="pn next" rel="next" href="reference-05.html"><span class="k">Next</span><span class="t">How does a model find an edge in either direction?</span></a></nav>
     </article></main>
 </body>
 </html>

@@ -47,13 +47,14 @@
 <tr><td>T4 · Later valid return</td><td>Returned, contact support</td><td>Matches</td></tr>
 <tr><td>T5 · Confirmation delayed beyond 15 minutes</td><td>Confirmation pending, stale warning and alert</td><td>Delivered. Fail.</td></tr>
 </tbody></table>
-<p>This fixed set of inputs is a fixture. In the test record add the requirement ID, event sequence, timestamps, version, tester, evidence location and result. Link R1 to the mapping package, cases, defect and final sign-off. Another tester should be able to replay the same sequence using synthetic events.</p>
+<p>Replay T5 slowly. At 10:00 the bank records an instruction. No further update arrives. At 10:15 exactly we still lack confirmation, so “Delivered” would already be wrong. The rule for warning about an old feed says <em>more than</em> 15 minutes. At 10:16 we need the warning and an alert as well as the pending message. Waiting an extra minute changes how old the information is. It supplies no evidence of receipt.</p>
+<p>This fixed set of inputs is a fixture. In the test record add the requirement ID, event sequence, timestamps, version, tester, evidence location and result. Link R1 to packages 1.1 and 1.2, cases, defect and final sign-off. Another tester should be able to replay the same sequence using synthetic events.</p>
 <h2>What kind of evidence is missing?</h2>
 <p>Comparing actual output with the agreed rule is <strong>verification</strong>. Even a perfect comparison leaves another question. Does a customer know what to do? Ask staff and representative users to interpret the status, choose a next action and find help without coaching. That checks fitness for use, or <strong>validation</strong>.</p>
 <p>Have the branch run realistic tasks against agreed criteria and record any exceptions. This is <strong>user acceptance testing (UAT)</strong>. The named business owner reviews those results and decides whether to <strong>accept</strong> the deliverable. Someone who likes the wording can approve that part while the status rule remains failed. Live use also needs the separate operational and control evidence.</p>
 <h2>Prevent the next mistake</h2>
 <p>Reviewing the event definitions with an independent colleague before coding improves the process. That is <strong>quality assurance</strong>. Running the fixture against a particular build and recording mismatches is <strong>quality control</strong>. Budget for prevention and checking, then compare their cost with rework before launch and the larger burden of correcting customer misinformation afterwards.</p>
-<div class="example"><p>Defect F5 — Version 3, R1, T5. A delayed callback is interpreted as delivery. Customer could rely on an unconfirmed payment. Block release. Integration lead to correct by Tuesday. Test lead to attach replay and regression evidence. Business owner to review again.</p></div>
+<div class="example"><p>Defect F5 — Version 3, R1, T5. A delayed callback is interpreted as delivery. Customer could rely on an unconfirmed payment. Block release. Integration lead to estimate the fix by Monday noon. Review progress on Tuesday. Test lead to attach replay and regression evidence. Business owner to review again.</p></div>
 <p>Severity describes the possible effect. Priority sets the order of work. One false success can block release even with four of five cases passing. Ask how the fault escaped. If the original examples had no delayed path, add that path to the review checklist as well as fixing the code.</p>
 <h2>How would you know the repair worked?</h2>
 <p>Retest T5 on the corrected version. Then rerun T1–T4 to see whether the fix broke previously working behaviour. These are <strong>regression tests</strong>. Add duplicate, out-of-order and mismatched events, and try the boundary at exactly 15 minutes and just beyond. Here the agreed trigger is more than 15 minutes. Record both results. Check that the warning reaches the right shift and that users understand it.</p>
@@ -62,25 +63,20 @@
 <details><summary>Check your answer</summary><p>Keep the release blocked. Record the regression, preserve both versions’ evidence, fix and replay the affected cases, then seek acceptance on the corrected version. Prior wording approval is useful evidence for that wording alone.</p></details>
 </div>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>Five callers interpret “Delivered” as money received. Only two payments actually arrived. How many callers got the wrong impression?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">believed, arrived = 5, 2
-print(believed-arrived)</code></pre>
-<details class="clues"><summary>Help reading <code>believed-arrived</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Subtract the second value from the first. Swapping them reverses the sign of the difference.</p><p>Match names and values by position on either side of the equals sign.</p></details>
-<form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>Passing a spelling check proves the label is safe.</span></label>
-<label><input type="radio" name="reason" value="1"><span>The acceptance test must include customer understanding.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A payment has no receipt confirmation. The screen must always show pending until receipt is confirmed. It must also warn about stale data only when more than 15 minutes have elapsed since the last update. At exactly 15 minutes it shows pending without a warning. Does it pass both checks at that instant?</p>
+<form data-reason="1" data-kind="text" hidden>
+<label>Yes or no? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>The warning must appear as soon as the clock reaches 15 minutes.</span></label>
+<label><input type="radio" name="reason" value="1"><span>The status and the age warning follow separate conditions.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>3</samp>. Three callers could act on the wrong status. Ask a new group what they would tell the supplier after changing the label.</p>
-<p><strong>The acceptance test must include customer understanding.</strong></p></details>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>Yes</samp>. Pending correctly reflects the missing confirmation. Exactly 15 minutes does not exceed the limit. Check again just beyond it, when the warning must appear too.</p>
+<p><strong>The status and the age warning follow separate conditions.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Sources and further reading</summary>
 <p>The quality guides distinguish planned methods, checks and acceptance. The exact event precedence and thresholds must be agreed for each product.</p>
@@ -94,8 +90,8 @@ print(believed-arrived)</code></pre>
 <div class="application" id="applied-150">
 <details><summary>Who decides whether the queue works?</summary>
 <!-- example-150 -->
-<p>All code tests pass. Agents still see Oak twice when two feeds describe it. Which test was missing?</p>
-<p>Feed the same fictional Oak listing through both sources and ask an agent to make the morning call. Require one actionable item with both source references. Then send two distinct units at the same address and require two items. That second example catches a fix that merges too aggressively.</p>
+<p>All code tests pass. The clerk still sees the breakfast payment twice when two feeds describe it. Which test was missing?</p>
+<p>Send the same fictional payment through both sources. Ask the clerk to find it and explain its status. Require one payment with both source references. Then send two distinct payments for the same amount to the same supplier. The clerk should see two. This catches a fix that merges too aggressively.</p>
 <p>User acceptance testing checks the delivered workflow against agreed business outcomes. Component tests can confirm that each feed loads correctly while missing a failure when the feeds meet. Keep both examples as repeatable tests and record the branch’s acceptance against the actual release.</p>
 <!-- /example-150 -->
 <div class="part" id="app-150-idea">

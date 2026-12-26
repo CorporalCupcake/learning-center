@@ -15,19 +15,21 @@
 <article>
 <p class="meta">Unit 2 · From a pending payment to a shared history / Lesson 07 of 41</p>
 <h1>How can a late arrival check yesterday’s record?</h1>
-<p class="intro">East sends a new participant a page of transfers. West sends a page with the same page number but a different first payment. The new participant needs to identify the exact page that later entries relied on.</p>
+<p class="intro">Two valid blocks can occupy the same position. A node catching up needs to tell exactly which one the next block followed. A number like “block 41” alone won’t do.</p>
 <div class="reading">
+<p>Picture a block as a page of entries. East and West agree on page 40, where the importer has ten blue units. East’s page 41 pays the courier six. West’s page 41 pays the warehouse seven. If you receive page 42, how can you tell which version it extends?</p>
 <h2>Give each page a reproducible label</h2>
 <p>Imagine a public calculation that reads a file and returns a short fixed-length label. The same bytes always give the same result. Even a tiny edit will ordinarily give a very different result. Anyone can repeat the calculation. This is a <strong>hash</strong>. We will use invented labels like H40 in place of real outputs.</p>
 <p>A label helps identify exact content. It cannot tell you that the courier really delivered the parcel. It also cannot hide information that was published in the file.</p>
-<h2>Put the previous label inside the next page</h2>
+<h2>Which version does page 42 refer to?</h2>
 <table><thead><tr><th scope="col">Page</th><th scope="col">Previous label inside page</th><th scope="col">Ordered contents</th><th scope="col">Page label</th></tr></thead><tbody>
 <tr><td>40</td><td>H39</td><td>Opening record</td><td>H40</td></tr>
 <tr><td>41</td><td>H40</td><td>Courier gets 6</td><td>H41</td></tr>
 <tr><td>42</td><td>H41</td><td>Courier returns 2</td><td>H42</td></tr>
 </tbody></table>
-<p>Each ordered batch and its identifying information form a <strong>block</strong>. Its compact summary, the <strong>header</strong>, includes a reference to the preceding block. In Bitcoin the header also includes a summary of the ordered transactions. This linked record is a <strong>blockchain</strong>. A distributed ledger can organise records in other ways.</p>
-<p>Replace the courier payment on 41 with a warehouse payment. The new summary changes the header and its label, say to J41. Page 42 still points to H41. It belongs to the other history. A node can detect the mismatch and can also check whether the courier actually had two to return.</p>
+<p>Start at the bottom left. Page 42 names H41, so look for H41 in the last column. That row pays the courier six. Follow H40 back one more row to find the opening record.</p>
+<p>In a <strong>block</strong> this link sits in a short section called the <strong>header</strong>. Bitcoin’s header also contains a summary of the ordered transactions. When each new block refers back to its parent this way, the result is a <strong>blockchain</strong>. Distributed ledgers can also organise records in other ways.</p>
+<p>West’s page 41 has a different transaction summary, so give its header a different label, J41. It doesn’t match the H41 inside page 42. And if the courier started with nothing, West’s history gives the courier nothing from which to return two. Checking the link and checking the spend answer different questions.</p>
 <h2>How can a short header cover many entries?</h2>
 <p>Take four receipts A, B, C and D. Give each a hash. Combine the first two labels in order and hash that pair. Do the same for the last two. Finally hash the two pair labels together. The result is a <strong>Merkle root</strong>. To check C against that root you can use C, D’s label and the first pair’s label, with their positions.</p>
 <p>That check connects C to a particular summary. A full node still checks spending rules. And if East and West both produce internally consistent pages extending 40, the labels distinguish them without telling us which one to follow.</p>
@@ -36,27 +38,21 @@
 </div>
 <h2>Try it yourself</h2>
 <p>One page lists the same four receipts in reverse order. The ending balances happen to match. Should its header have the same transaction summary?</p>
-<details><summary>Check your answer</summary><p>Expect a different root because the pairs and positions changed. Ordering matters whenever one payment depends on an earlier receipt. The next question is how participants choose among valid competing histories.</p></details>
+<details><summary>Check your answer</summary><p>Expect a different root because the pairs and positions changed. Ordering matters whenever one payment depends on an earlier receipt. Next, we’ll look at exactly what a Bitcoin payment uses up before comparing competing histories.</p></details>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>A new reader checks three pages. Each later page should name its immediate predecessor. Do these references line up?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">pages = ["A","B","C"]
-parents = ["A","A"]
-print(pages[:-1] == parents)</code></pre>
-<details class="clues"><summary>Help reading <code>pages[:-1] == parents</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p></details>
-<form data-reason="1" data-kind="text" hidden>
-<label>True or False? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>The last page must be authentic.</span></label>
-<label><input type="radio" name="reason" value="1"><span>At least one link needs investigation.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>Blocks appear in order A, B, C. B names A as its parent and C also names A. Does every block after A name its immediate predecessor in this list?</p>
+<form data-reason="0" data-kind="text" hidden>
+<label>Yes or no? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>At least one link needs investigation.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Both links are correct because A is the first block.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>False</samp>. Dropping the final label gives A,B. The last reference points to A instead of B. Even a consistent chain still needs validation.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>No</samp>. B follows A and correctly names A. C follows B in the list but names A. The two blocks could be alternatives extending A.</p>
 <p><strong>At least one link needs investigation.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Sources and further reading</summary>

@@ -42,29 +42,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 111 of 203</p><h1>Must a sentence be filled in from the left?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">Why hide a word you’ve just predicted?</a></li>
+<li><a href="#reason">Why run another pass over a filled sentence?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>Hide both the property name and the fee in a lease summary. Could we revise both blanks together?</p>
+<p>A sentence can be revised in several places at once. Hide both the property name and fee in a lease summary. What could go wrong if the two blanks are filled independently?</p>
 <p>Suppose Oak charges $30 and Pine charges $50. A first attempt fills the blanks with “Oak” and “$50.” Keep the stronger property clue, hide the uncertain fee and predict it again using the updated sentence. The pair can now become “Oak, $30.” Verify it against the lease, since consistency alone cannot establish the fee.</p>
-<h2 id="reason">Why hide a word you’ve just predicted?</h2>
-<p>An early guess about the property changes which fee makes sense. Leaving every guess in place makes it hard to fix that mismatch. Reopening the least certain blank gives the model a chance to use its new evidence.</p>
+<h2 id="reason">Why run another pass over a filled sentence?</h2>
+<p>Once the property is filled in, it provides evidence for the amount. Keeping one choice and reconsidering the other lets the model use a dependency that was missing when both positions were blank. Check the pair against the original lease.</p>
 <p>A masked diffusion language model learns to recover hidden tokens and can refine many positions over repeated passes. Multi-token prediction instead trains several outputs from a shared prefix to anticipate different future positions. Predicting several pieces together can save time only if the effort of checking or revising them stays small.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>What if it confidently picked the wrong property?</p>
 <details><summary>Check your reasoning</summary><p>Revising the fee alone could leave a perfectly consistent answer for Pine. Check the property against the request and both entries against the lease.</p></details></section>
-<details class="application" id="calculation"><summary>Diffusion Language Models and Multi-Token Prediction · Worked details</summary>
+<details class="application" id="calculation"><summary>Diffusion Language Models and Multi-Token Prediction · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Writing several tokens per pass</h3>
+      <h3>Which words can be revised in the same pass?</h3>
       <div class="notes">
-        <ul>
-          <li>One sentence, "Please send the money today", and one question: how can a chat model answer faster?</li>
-          <li><b>Method:</b> each step fixes the last one's problem. A token is a word piece.</li>
-        </ul>
+        <p>Consider the sentence “Please send the money today”. Treat each word as one token for this calculation. Which positions could be proposed together and which ones would you want to reconsider?</p>
       </div>
     </section>
 
@@ -217,24 +214,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>A draft has five slots. Three are filled in one parallel round. How many remain?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">slots = [None,"a","b",None,"c"]
-print(slots.count(None))</code></pre>
-<details class="clues"><summary>Help reading <code>slots.count(None)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>count looks through the list and returns how often the requested value appears.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p></details>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>All generation must append one word at a time.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Updates can target several positions together.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>2</samp>. Two slots remain empty. Later rounds may also revise earlier choices.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>2</samp>. Two slots remain empty. Later rounds may also revise earlier choices.</p>
 <p><strong>Updates can target several positions together.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

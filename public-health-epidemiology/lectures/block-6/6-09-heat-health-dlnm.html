@@ -35,15 +35,12 @@
   <p>A city has three unusually hot days, then a rise in hospital visits on day four. A chart matching visits only to that morning’s weather could miss the association with earlier heat.</p>
   <p>One visit may follow several hot days. Decide how to distribute their possible contributions over time without counting a single visit three times.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>Temperature affects deaths along two axes at once: <em>how hot or cold</em> a day is and <em>how many days ago</em> it was. Heat kills fast, and some of those deaths are only brought forward a few days; cold kills slowly over two or three weeks. Distributed lag non-linear models (DLNMs) estimate this whole surface from daily time series, with season and trend removed, and turn it into the number of deaths attributable to non-optimal temperature. For Project 6 this is the optional extension: carrying published exposure–response curves over to Gulf outdoor workers, which needs more caveats than code.</p>
-  </div>
+  <p>Keep day four as the date of the visit. Put day four’s temperature alongside it, then day three’s and day two’s. Those temperatures are at lags of zero, one and two days. Day one is three days earlier, so its lag is three.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#design">The design: daily counts, or each case against itself</a></li>
+      <li><a href="#design">Which day belongs to the visit?</a></li>
       <li><a href="#jcurve">The J-shaped curve and the minimum-mortality temperature</a></li>
       <li><a href="#lags">Lags and harvesting: heat is fast, cold is slow</a></li>
       <li><a href="#dlnm">The DLNM: one model for the whole surface</a></li>
@@ -57,12 +54,12 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="design">
-    <h2>1. The design: daily counts, or each case against itself</h2>
-    <p class="point">Heat–health studies compare a city with itself on hotter and cooler days, so everything that changes slowly (age structure, smoking, health care) cancels out; what must be removed is season, long-term trend and day of the week.</p>
+    <h2>1. Which day belongs to the visit?</h2>
+    <p class="point">A daily analysis keeps one count per date and uses recent temperature history to explain it. Compare days in the same city, accounting for seasons, weekdays and long-term changes that could otherwise explain the difference.</p>
 
     <div class="facets">
       <p>A <strong>time-series regression</strong> (Lecture 3.9) takes daily death counts in one city over many years and models them with quasi-Poisson regression (Lecture 3.3, which allows for overdispersion) on temperature, a smooth function of time for season and trend, and day of week. The <strong>time-stratified case-crossover</strong> (Lectures 2.4 and 5.5) compares each death's temperature on the day it happened with the same weekdays in the same month.</p>
-      <p>The two designs give the same answer. A conditional Poisson model with one stratum per year–month–weekday is mathematically equivalent to the conditional logistic case-crossover (Lu and Zeger 2007; Armstrong, Gasparrini and Tobias 2014), so choose whichever is easier to explain.</p>
+      <p>A case-crossover analysis could compare day four with other days of the same weekday in the same month and year. A conditional Poisson model using the same time strata and exposure specification can give the same estimate (Lu and Zeger 2007, Armstrong, Gasparrini and Tobias 2014). Changing the comparison days or the terms in the model can change the answer.</p>
       <p>The setting that needs care is the season-and-trend spline, which usually has about 7 or 8 degrees of freedom per year. Too few and summer itself is confounded with heat. Too many and the spline starts absorbing the heatwaves you want to study. If the heat effect halves when you raise the time spline from 4 to 8 df per year, seasonal confounding was driving part of it. Show that sensitivity analysis.</p>
     </div>
 
@@ -200,7 +197,7 @@
   <!-- ===================================================== -->
   <section class="concept" id="dlnm">
     <h2>4. The DLNM: one model for the whole surface</h2>
-    <p class="point">A DLNM describes the risk surface over temperature and lag with a flexible basis in each direction, crossed, and estimates it as ordinary regression coefficients.</p>
+    <p class="point">Ask how the association changes as temperature rises and how it changes as days pass. A <strong>distributed lag non-linear model</strong> (DLNM) estimates those two patterns together. Similar temperatures on successive days can make the contribution of one particular lag hard to isolate.</p>
 
     <div class="facets">
       <p>A <strong>cross-basis</strong> (Gasparrini, Armstrong and Kenward 2010) combines a spline in temperature (the exposure–response shape) with a spline in lag (the lag–response shape). The model has a few dozen coefficients but describes a smooth surface over every temperature and every lag up to the maximum.</p>
@@ -306,7 +303,8 @@ plot(pred, "slices", var = 36)                       # lag-response at 36 °C</c
 
     <div class="callout gulf">
       <div class="callout-title">In the Gulf</div>
-      <p>In a DLNM study of deaths in Kuwait from 2010 to 2016, the cumulative relative risk at the 99th percentile of temperature, against the minimum-mortality temperature, was 2.90 (95% CI 1.42–5.93) among non-Kuwaiti men and 2.59 among non-Kuwaitis of working age (15–64). For Kuwaitis the clearer signal was cold, especially for those aged 65 and over (Alahmad and colleagues 2020). Non-Kuwaiti men are the majority of outdoor workers. Air conditioning protects most residents indoors; the people the curve is steep for are those who work outside. The wider ceiling is climatic: wet-bulb temperatures of 35 °C, around the theoretical limit of human heat tolerance, have already been briefly recorded at stations on the Persian Gulf coast (Raymond, Matthews and Horton 2020).</p>
+      <p>In a DLNM study of deaths in Kuwait from 2010 to 2016, the cumulative relative risk at the 99th percentile of temperature, against the minimum-mortality temperature, was 2.90 (95% CI 1.42–5.93) among non-Kuwaiti men and 2.59 among non-Kuwaitis of working age (15–64). For Kuwaitis the clearer signal was cold, especially for those aged 65 and over (Alahmad and colleagues 2020). Non-Kuwaiti men are the majority of outdoor workers.</p>
+  <p>Air conditioning protects most residents indoors; the people the curve is steep for are those who work outside. The wider ceiling is climatic: wet-bulb temperatures of 35 °C, around the theoretical limit of human heat tolerance, have already been briefly recorded at stations on the Persian Gulf coast (Raymond, Matthews and Horton 2020).</p>
     </div>
 
     <div class="callout trap">

@@ -35,15 +35,12 @@
   <p>A survey interviews 50 people from each of two districts. One district has 500 residents and the other has 5,000. Under simple random selection within each district, a person in the first represents ten residents and a person in the second represents 100.</p>
   <p>Giving the districts equal voice answers a different question from giving residents equal voice. For uncertainty, we must also know which respondents were sampled together.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>National health surveys such as NHANES, WHO STEPS and the Saudi Health Interview Survey are not simple random samples. <strong>Weights</strong> fix who was over- or under-sampled, so ignoring them biases estimates. <strong>Clusters</strong> and <strong>strata</strong> change how precise the estimates are, so ignoring them gives wrong standard errors, usually too small. Project 3 is a survey-weighted cohort: every number in it, from Table 1 to the hazard ratios, must come from a design object, with the right weight, subsetted the right way.</p>
-  </div>
+  <p>Suppose ten respondents in the smaller district and five in the larger report a condition. Counting interviews gives 15 ÷ 100 = 15%. Counting the residents they represent gives (10 × 10 + 5 × 100) ÷ 5,500 ≈ 10.9%.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#why">Why a survey is not a simple random sample</a></li>
+      <li><a href="#why">How much does one answer count?</a></li>
       <li><a href="#weights">Sampling weights</a></li>
       <li><a href="#deff">Clusters, strata and the design effect</a></li>
       <li><a href="#variance">Variance estimation: linearisation and replicate weights</a></li>
@@ -57,12 +54,12 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="why">
-    <h2>1. Why a survey is not a simple random sample</h2>
-    <p class="point">Three design features each break a different part of a naive analysis: weights affect the estimate, clusters and strata affect its standard error.</p>
+    <h2>1. How much does one answer count?</h2>
+    <p class="point">Each respondent’s contribution is their <strong>survey weight</strong>. Weights reconstruct the population mix. To judge precision, we also need the sampling plan. Fifty people from one neighbourhood may tell us less about a district than fifty drawn across it.</p>
 
     <div class="facets">
       <p>Most national surveys use a <strong>multistage</strong> design. They divide the country into <strong>strata</strong> (regions, urban/rural), pick a few <strong>primary sampling units</strong> (PSUs, such as counties or census blocks) in each, then households within PSUs, then people within households. Some groups are deliberately sampled more (oversampling) so they can be studied on their own.</p>
-      <p>The design is a trade. Visiting a few areas is far cheaper than scattering interviews across the country, and oversampling buys precision for small groups. The price is that people are no longer equally likely to be chosen, nor independent of each other.</p>
+      <p>Visiting households close together reduces travel costs. That convenience can reduce precision when neighbours share exposures. Oversampling a small group can improve precision for that group while changing how strongly each interview should count in the national estimate.</p>
       <p>So in a survey paper’s methods, look for the words “weighted”, “accounting for strata and clusters” and the software (R survey, Stata <code>svy</code>, SAS <code>PROC SURVEY</code>). Missing any of the three is a reviewer comment.</p>
     </div>
 
@@ -165,7 +162,7 @@
   <!-- ===================================================== -->
   <section class="concept" id="weights">
     <h2>2. Sampling weights</h2>
-    <p class="point">A person’s weight is the number of people in the population they stand for; it undoes unequal selection and non-response.</p>
+    <p class="point">In the smaller district each resident has a 50 ÷ 500 = 1 in 10 chance of selection. Inverting that probability gives a starting weight of 10. Actual survey weights may also account for nonresponse and known population totals.</p>
 
     <div class="facets">
       <p>A survey weight is three layers multiplied together. The <strong>design weight</strong> is 1 / probability of selection. The <strong>non-response adjustment</strong> inflates the weights of respondents who resemble the non-respondents. <strong>Post-stratification</strong> (or calibration) scales weights so totals by age, sex and ethnicity match the census.</p>

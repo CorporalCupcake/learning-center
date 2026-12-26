@@ -41,24 +41,24 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-3">Unit 3 · How models learn · Python and SQL</a><p>Lesson 32 of 203</p><h1>Where did the extra $410,000 come from?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">Why is counting distinct prices unsafe?</a></li>
+<li><a href="#reason">Does a missing photo count always mean zero?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>Oak asks $410,000 and has two photos. Match its listing to both and the prices sum to $820,000. How do you keep just one price?</p>
+<p>Matching by identifier protects the pairing. It can still repeat a perfectly good price. Oak asks $410,000 and has two photos. Match its listing to both and the prices sum to $820,000. How do you keep just one price?</p>
 <p>Count photos per listing first, so Oak has one row with a count of two. Attach that row to the price. You now have $410,000 and two photos. If Pine has no photos, keep Pine and replace its missing count with zero.</p>
-<h2 id="reason">Why is counting distinct prices unsafe?</h2>
-<p>Imagine two different homes both listed at $410,000. Removing repeated prices now erases a real listing. Give each home a stable identifier and decide how many rows should survive for that identifier.</p>
+<h2 id="reason">Does a missing photo count always mean zero?</h2>
+<p>If the photo file is complete, no match means no photos. If the upload failed this morning, the count is unknown. Verify that the file arrived before using zero. A missing record and a measured zero mean different things.</p>
 <p>A join pairs matching rows. GROUP BY lets you reduce the photo table to one row per listing. A LEFT JOIN keeps every listing even without a match. A window function can rank both photos while retaining both rows, so summing prices still doubles Oak. Summing distinct prices would also fail if two real homes each cost $410,000.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>One listing has two photos and three offers. How many rows will a direct join produce?</p>
 <details><summary>Check your reasoning</summary><p>Each photo pairs with each offer, giving six. Count photos and offers separately by listing before attaching the two counts.</p></details></section>
-<details class="application" id="calculation"><summary>SQL Thinking: Joins, Windows and Aggregation · Worked details</summary>
+<details class="application" id="calculation"><summary>SQL Thinking: Joins, Windows and Aggregation · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Know what one row stands for</h3>
+      <h3>Which rows should contribute to a customer’s total balance?</h3>
       <div class="notes">
         <p>Three customers have several accounts each. Can you sum their balances without counting anyone twice?</p>
       </div>
@@ -226,31 +226,26 @@ LEFT JOIN (SELECT customer_id, SUM(balance) AS total
     </section>
 <!-- course:end -->
 </details>
-<section class="exercise"><h2>Try it yourself</h2><p>Oak has two photos and three viewing records. Join both tables directly to the listing. How many rows appear?</p>
-    <details><summary>Check your answer</summary><p>Six. Each photo pairs with each viewing. Aggregate each child table separately before joining if you need one row per listing.</p></details></section>
+<section class="exercise"><h2>Try it yourself</h2><p>You have four sales and five records because one sale was corrected. How many prices and areas can you use if a different sale lacks its area?</p>
+    <details><summary>Check your answer</summary><p>Keep the corrected version of the first sale. All four prices count for the mean price. Only three sales have both measurements for the area versus price plot. Check whether the missing area could change the pattern.</p></details></section>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>One sale worth 410 has two photos. Summing the joined rows counts 820. Find the overstatement.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">joined = [410,410]
-print(sum(joined)-410)</code></pre>
-<details class="clues"><summary>Help reading <code>sum(joined)-410</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
-<form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>A second photo doubled the sale value.</span></label>
-<label><input type="radio" name="reason" value="1"><span>The join repeated a transaction.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A sale of $410,000 has two photos. Joining each photo to the sale gives two rows that each show $410,000. In thousands of dollars, by how much does adding both prices overstate the total?</p>
+<form data-reason="0" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>The join repeated a transaction.</span></label>
+<label><input type="radio" name="reason" value="1"><span>A second photo doubled the sale value.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>410</samp>. The duplicate contributes 410. Group by sale identifier before adding prices. Equal prices alone do not identify duplicates.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>410</samp>. The duplicate contributes 410. Group by sale identifier before adding prices. Equal prices alone do not identify duplicates.</p>
 <p><strong>The join repeated a transaction.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>
-<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f11-numpy-arrays-broadcasting-and-vectorisation.html"><span class="k">Previous</span><span class="t">Why did the right prices land on the wrong homes?</span></a><a class="pn next" rel="next" href="../reference-01.html"><span class="k">Next</span><span class="t">Why did editing a copy change the original?</span></a></nav>
+<nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f11-numpy-arrays-broadcasting-and-vectorisation.html"><span class="k">Previous</span><span class="t">Why did the right prices land on the wrong homes?</span></a><a class="pn next" rel="next" href="../reference-01.html"><span class="k">Next</span><span class="t">Why did editing one record change another?</span></a></nav>
 </article></main>
 <!-- /course:end -->
 

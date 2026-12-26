@@ -1,7 +1,7 @@
 Time series from scratch • Read trend, seasonality, lags, gaps and autocorrelation
 # What disappears when you shuffle the dates?
 
-Oak has a viewing office. You need to decide how many appointments to offer this Saturday. Someone hands you four counts of past Saturday visits, all from different weeks.
+Return to the Oak office before week five. Compare the first four Saturdays from the opening lesson with a second possible ordering of those same visits. Read both rows from oldest to newest.
 
 | Record | First Saturday | Second | Third | Fourth |
 |---|---:|---:|---:|---:|
@@ -53,7 +53,7 @@ An empty record might mean the office closed, the counter failed or the file arr
 
 ## Make a forecast before looking ahead
 
-It’s Friday evening in week five. Today’s count is 12. Last Saturday had 24 visits. What would you guess using yesterday, the same weekday last week and the weekly increase? Write down all three.
+It’s Friday evening in week five. Today’s count is 12. Hold the Saturday result aside until you’ve made all three predictions. Last Saturday had 24 visits. What would you guess using yesterday, the same weekday last week and the weekly increase? Write down all three.
 
 ## Check your reasoning
 

@@ -35,15 +35,12 @@
   <p>A hospital chart contains a diagnosis, a billing file shows two charges and a registry lists one confirmed event. Putting the files together creates four entries for what may be a single episode.</p>
   <p>Trace why each entry was made and how dates and people were linked. Giving columns the same name cannot settle whether they describe the same event.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>Every real-world database is a by-product of something else: paying bills, running a hospital, keeping a national register. What it records, and what it misses, follows from that original purpose. Before designing a study, ask who generated each row and why. Linkage fills some gaps and adds its own errors. A <strong>common data model</strong> such as OMOP puts many databases into the same tables and the same vocabularies, so one analysis can run unchanged at many sites. It standardises the format. It does not standardise the meaning.</p>
-  </div>
+  <p>A clinician documents the encounter. Two services generate separate charges. A registry reviewer later confirms that the episode meets a case definition. All four entries could be accurate even though counting them as four events would be wrong.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#datasources">What each source sees and misses</a></li>
+      <li><a href="#datasources">Why are there four entries for one episode?</a></li>
       <li><a href="#linkage">Linking records across sources</a></li>
       <li><a href="#systems">The major systems</a></li>
       <li><a href="#omop">The OMOP common data model</a></li>
@@ -57,8 +54,9 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="datasources">
-    <h2>1. What each source sees and misses</h2>
-    <p class="point">Claims record what was paid for, EHRs record what one organisation did, registries record what the law requires, and none of them records the patient's whole life.</p>
+    <h2>1. Why are there four entries for one episode?</h2>
+    <p class="point">A claim describes a transaction, an electronic health record (EHR) documents care and a registry tracks events or people meeting defined criteria. Ask which encounters each source would miss, including care elsewhere.</p>
+    <p>Consider a patient transferred to a second hospital on the same day. Both hospitals may record an admission. For a study of bed use there are two stays. For a study of first disease onset the two stays may belong to one episode.</p>
 
     <div class="facets">
       <p><strong>Claims</strong> are bills sent to an insurer: diagnoses, procedures and pharmacy dispensings, with dates, but almost no clinical values. <strong>EHRs</strong> hold what clinicians saw and did inside one health system: vital signs, labs, orders, notes. <strong>Registries</strong> record a defined set of events for a whole population (births, deaths, cancers, prescriptions dispensed). <strong>ICU databases</strong> such as MIMIC-IV are EHR extracts of extreme depth for a short stretch of time.</p>
@@ -82,7 +80,7 @@
   <!-- ===================================================== -->
   <section class="concept" id="linkage">
     <h2>2. Linking records across sources</h2>
-    <p class="point">Linkage turns several partial views into one, but every missed or false link is a measurement error that can bias results.</p>
+    <p class="point">First decide whether two rows belong to the same person. Then decide whether they refer to the same episode. A perfect person identifier solves only the first of these two <strong>linkage</strong> problems.</p>
 
     <div class="facets">
       <p><strong>Deterministic</strong> linkage joins records that agree exactly on an identifier, such as a national ID number, or on a fixed set of fields. <strong>Probabilistic</strong> linkage weighs agreement on several imperfect fields (name, birth date, sex, postcode) and links pairs whose total weight passes a threshold. Fellegi and Sunter (1969) gave the theory: each field gets a weight from how often it agrees among true matches versus non-matches.</p>
@@ -128,7 +126,8 @@
 
     <div class="callout gulf">
       <div class="callout-title">In the Gulf</div>
-      <p><strong>NPHIES</strong>, the national health information exchange launched in October 2023, is led by the Council of Health Insurance with the National Health Information Center. It carries eligibility checks, prior authorisations, claims and payment reconciliation between providers and insurers using the FHIR standard. Claims are coded in ICD-10-AM, mandated by the Council since 2011, with the 10th edition required from January 2020, and procedures follow the Saudi Billing System, which is based on ACHI. For research, this is a claims-like source with claims-like gaps. In 2026 the SFDA finalised a framework on using real-world data and evidence for marketing authorisation of medicines. It asks for fit-for-purpose data and clearly stated estimands, and it recommends target trial emulation, which is the approach of Block 4.</p>
+      <p><strong>NPHIES</strong>, the national health information exchange launched in October 2023, is led by the Council of Health Insurance with the National Health Information Center. It carries eligibility checks, prior authorisations, claims and payment reconciliation between providers and insurers using the FHIR standard. Claims are coded in ICD-10-AM, mandated by the Council since 2011, with the 10th edition required from January 2020, and procedures follow the Saudi Billing System, which is based on ACHI. For research, this is a claims-like source with claims-like gaps.</p>
+  <p>In 2026 the SFDA finalised a framework on using real-world data and evidence for marketing authorisation of medicines. It asks for fit-for-purpose data and clearly stated estimands, and it recommends target trial emulation, which is the approach of Block 4.</p>
     </div>
 
     <div class="callout trap">

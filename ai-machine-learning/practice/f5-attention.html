@@ -38,26 +38,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 65 of 203</p><h1>Which word should “it” point to?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">Which clue changes the reading?</a></li>
+<li><a href="#reason">When can the model use the ending?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>“The attic has a window. It opens outward.” Replace “opens outward” with “needs insulation.” What earlier detail helps interpret each ending?</p>
+<p>A word’s interpretation can depend on words far away from it. Read “The attic has a window. It opens outward.” Now replace “opens outward” with “needs insulation.” Which earlier word helps interpret each ending?</p>
 <p>The window is a good fit for “opens outward.” The attic is a stronger candidate for “needs insulation.” Imagine a reader at the end of the first sentence pair giving the window a weight of 0.8 and the attic 0.2 when combining clues. Those illustrative weights can change with the ending.</p>
-<h2 id="reason">Which clue changes the reading?</h2>
-<p>Keep every word through “it” fixed. A reader that can see only earlier words has exactly the same evidence at that position in both versions. A reader allowed to look ahead can use the different endings.</p>
+<h2 id="reason">When can the model use the ending?</h2>
+<p>A reader that has seen the whole sentence can use “opens” to interpret “it”. A model predicting the next word at “it” has yet to see “opens”. Its information at that point is identical for the two sentences.</p>
 <p>An embedding is a numerical representation of a piece of text. In attention, a query describes what information is sought, keys help determine the match weights and values carry the information blended together. A left-to-right reader can use the ending only once it reaches it. The weights alone don’t prove which noun the model chose.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>Could one highly weighted word prove why the model answered as it did?</p>
 <details><summary>Check your reasoning</summary><p>No. Change the clue in otherwise matched sentences and test the resulting outputs. Other words and processing stages can carry the same information.</p></details></section>
-<details class="application" id="calculation"><summary>Embeddings and Attention · Worked details</summary>
+<details class="application" id="calculation"><summary>Embeddings and Attention · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Numbers for meaning, then meaning from context</h3>
+      <h3>Which part of the sentence tells us what “bank” means?</h3>
       <div class="notes">
-        <p>Four steps, one question: what does "bank" mean in "The bank approved the loan"?</p>
+        <p>Read “The bank approved the loan”. Mark where the clue about the meaning of “bank” first appears. Which positions could use it if we read only from left to right?</p>
       </div>
     </section>
 
@@ -204,25 +204,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>Two possible nouns receive weights 0.8 and 0.2. Their carried values are ten and zero. Find the combined value.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">weights = [0.8,0.2]
-values = [10,0]
-print(sum(w*v for w,v in zip(weights,values)))</code></pre>
-<details class="clues"><summary>Help reading <code>sum(w*v for w,v in zip(weights,values))</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>zip pairs entries by position. The first entry in one list goes with the first in the other.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>The largest weight simply copies its noun.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Both weights participate.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>8.0</samp>. Ten contributes eight and zero contributes nothing. A high weight alone does not establish linguistic understanding.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>8</samp>. Ten contributes eight and zero contributes nothing. A high weight alone does not establish linguistic understanding.</p>
 <p><strong>Both weights participate.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

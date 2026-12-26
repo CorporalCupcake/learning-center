@@ -1,8 +1,6 @@
-"""Check published prediction exercises. Only run on trusted course source."""
+"""Check published prediction exercises."""
 import json
 import re
-import subprocess
-import sys
 from html import unescape
 from pathlib import Path
 
@@ -20,7 +18,7 @@ def read(name):
     return json.loads((DATA / (name + ".json")).read_text(encoding="utf-8"))
 
 
-def check_case(path, page, item, on_paper):
+def check_case(path, page, item):
     [panel] = re.findall(r'<!-- decision:case -->(.*?)</section>', page, re.S)
     [answer] = re.findall(r'data-reason="([01])"', panel)
     choices = re.findall(r'name="reason" value="[01]"><span>(.*?)</span>', panel)
@@ -29,22 +27,21 @@ def check_case(path, page, item, on_paper):
     assert unescape(choices[1 - int(answer)]) == item["misconception"], path
     assert item["reason"] in unescape(panel) and item["scene"] in unescape(panel), path
     [expected] = re.findall(r"<samp>(.*?)</samp>", panel)
-    assert unescape(expected) == item["result"], path
-    samples = re.findall(r'<code class="language-python">(.*?)</code>', panel, re.S)
-    if on_paper:
-        assert not samples and not item["code"], path
-        float(item["result"])
-        return
-    assert [unescape(s) for s in samples] == [item["code"]], path
-    actual = subprocess.run(
-        [sys.executable, "-I", "-S", "-c", item["code"]],
-        check=True, capture_output=True, timeout=5, text=True
-    ).stdout.strip()
-    assert actual == item["result"], (path, actual, item["result"])
+    assert unescape(expected) == {"True": "Yes", "False": "No"}.get(item["result"], item["result"]), path
+    assert "<pre" not in panel and not item.get("code"), path
+    assert item["result"].strip() and item["result"] == item["result"].strip(), path
+    assert item["interpretation"] != item["misconception"], path
+    numeric = re.fullmatch(r"[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:e[+-]?[0-9]+)?", item["result"], re.I)
+    kind = "number" if numeric else "text"
+    assert f'data-kind="{kind}"' in panel, path
+    if item["result"].lower() in {"true", "false"}:
+        assert "Yes or no?" in panel, path
+    if item.get("question"):
+        assert item["question"] in unescape(panel), path
 
 
 def check():
-    manual = snippets = challenges = 0
+    manual = challenges = 0
     units = read("units")
     for course, (folder, count) in COURSES.items():
         cards = read(course)
@@ -70,12 +67,10 @@ def check():
                 if name == files[-1]:
                     assert unit["challenge"] in unescape(page) and unit["answer"] in unescape(page), path
                     challenges += 1
-                on_paper = course == "ai" and number <= 2
-                check_case(path, page, cards.pop(name), on_paper)
-                manual += on_paper
-                snippets += not on_paper
+                check_case(path, page, cards.pop(name))
+                manual += 1
         assert not cards, list(cards)
-    print(f"Verified {snippets} Python outputs, {manual} hand-exercise placements and {challenges} unit challenges.")
+    print(f"Verified {manual} prediction questions with explanations and {challenges} unit challenges.")
 
 
 if __name__ == "__main__":

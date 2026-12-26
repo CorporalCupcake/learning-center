@@ -35,15 +35,12 @@
   <p>A record shows a prescription on Monday and a pharmacy collection on Friday. An event appears on Wednesday. Starting the clock on Monday places that event after prescribing. Starting on Friday places it before collection.</p>
   <p>Neither record proves a dose was taken. State which action the data actually capture before classifying the event.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>In a drug study, “exposed” is not a column in the data. You build it from records: orders, dispensings, administrations. The rules you choose (which record, how long a supply lasts, how big a gap counts as stopping, which time window matters) can move the answer as much as confounding does. This lecture shows how to count drug use, how to turn records into exposure, and how to make those rules explicit. In Project 5A you will build anticoagulant exposure, hour by hour, from MIMIC-IV administration records.</p>
-  </div>
+  <p>If the question concerns a prescribing decision, Monday is informative. If it concerns possession of the medicine, Friday is the first evidence we have. Treating Wednesday’s event as a consequence of Friday’s supply would reverse the order of events.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#dur">Drug utilisation: who uses what, how much</a></li>
+      <li><a href="#dur">What does the pharmacy count?</a></li>
       <li><a href="#ladder">Prescribed, dispensed, administered, taken</a></li>
       <li><a href="#adherence">Persistence and adherence: PDC and MPR</a></li>
       <li><a href="#episodes">Building exposure episodes</a></li>
@@ -56,12 +53,12 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="dur">
-    <h2>1. Drug utilisation: who uses what, how much</h2>
-    <p class="point">Before asking whether a drug helps or harms, count who uses it, at what dose and for how long; those counts are the denominator of every safety question and often a finding in themselves.</p>
+    <h2>1. What does the pharmacy count?</h2>
+    <p class="point">Start by describing who received prescriptions, how much was supplied and over what period. This study of <strong>drug utilisation</strong> also tells you what denominator the records can support for a safety analysis.</p>
 
     <div class="facets">
       <p><strong>Drug utilisation research</strong> describes prescribing and use in a population. Two WHO tools make counts comparable. The <strong>ATC</strong> (Anatomical Therapeutic Chemical) code classifies a drug in five levels: apixaban is B01AF02 (B blood, B01 antithrombotic agents, B01AF direct factor Xa inhibitors). The <strong>DDD</strong> (defined daily dose) is the assumed average maintenance dose per day for the drug’s main indication in adults: 10 mg for apixaban, 7.5 mg for warfarin.</p>
-      <p>Together they let you report population use as DDDs per 1,000 inhabitants per day. A value of 10 means that, on an average day, about 1% of the population takes one standard dose, as long as real doses match the DDD.</p>
+      <p>Suppose a town of 1,000 residents received 300 defined daily doses (DDDs) in 30 days. That averages ten DDDs per 1,000 inhabitants per day. Ten people using one DDD daily and twenty people using half a DDD daily would produce the same total. You need person-level records to distinguish them.</p>
       <p>These numbers do more work than they seem to. They give the denominator for pharmacovigilance (Lecture 5.12), show channelling (who gets which drug, Lecture 5.2), and decide feasibility. Be clear which kind of use you mean. Prevalence of use (the share using in a period) and <strong>incidence of use</strong> (the share starting) answer different questions, and safety studies of early harms need starters.</p>
       <p>The measures also explain each other’s movements. If DDDs rise while the number of users is flat, people are on higher doses or staying on longer; there are not more patients. If incidence of use falls while prevalence rises, people stay on the drug longer, or the users are ageing in place.</p>
     </div>
@@ -201,7 +198,7 @@ WHERE e.medication ILIKE ANY (ARRAY['%heparin%','%enoxaparin%','%apixaban%','%wa
   <!-- ===================================================== -->
   <section class="concept" id="episodes">
     <h2>4. Building exposure episodes</h2>
-    <p class="point">Dispensing data give you dots; exposure is the line you draw between them, and the grace period and stockpiling rules decide where that line breaks.</p>
+    <p class="point">Suppose Friday’s supply covers seven days starting that day. It covers Friday through Thursday. If the next collection is Saturday, Friday is a gap unless some earlier supply remains. The rule you choose for such gaps defines an <strong>exposure episode</strong>.</p>
 
     <div class="facets">
       <p>Each fill covers a <strong>days’ supply</strong> (quantity divided by daily dose). Consecutive fills join into a <strong>treatment episode</strong> unless the gap between them exceeds the <strong>grace period</strong> (a permissible gap, in days or as a percentage of the last supply). <strong>Stockpiling</strong> (carry-over) moves leftover supply from an early refill to the end of the current supply. The episode usually ends at the last day of supply plus the grace period.</p>

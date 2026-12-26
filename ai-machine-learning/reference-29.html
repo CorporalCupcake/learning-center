@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Where did the missing second go? · AI and machine learning</title>
+  <title>Why does a score that takes 0.2 seconds arrive after 1.2 seconds? · AI and machine learning</title>
   <link rel="stylesheet" href="reader.css">
   <script src="../assets/catalog.js"></script>
   <script defer src="reading.js"></script>
@@ -22,22 +22,18 @@
     </div>
   </header>
   <main id="main" class="shell reader">
-    <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 160 of 203</p><h1>Where did the missing second go?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">Where would you look first?</a></li><li><a href="#change">What changes during the lunch rush?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">System Design for AI Services</a></li></ul></nav></aside>
+    <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 160 of 203</p><h1>Why does a score that takes 0.2 seconds arrive after 1.2 seconds?</h1></div>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why">How much time could each change save?</a></li><li><a href="#change">What changes during the lunch rush?</a></li><li><a href="#try">Try it yourself</a></li><li><a href="#methods">System Design for AI Services</a></li><li><a href="#section-14">Trace the request lifecycle</a></li><li><a href="#section-63">Transactions, isolation, and idempotency</a></li><li><a href="#section-124">Architecture and asynchronous work</a></li><li><a href="#section-161">Bounded concurrency, deadlines, and cancellation</a></li><li><a href="#section-227">Resilience, caching, and load distribution</a></li><li><a href="#section-269">Observation, SLOs, and capacity economics</a></li><li><a href="#19-7-review-and-practice">Review and practice</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>A price request takes 1.2 seconds. Model scoring takes only 0.2. The request waits 0.7 for a worker and 0.3 for property data. A faster model can only remove part of the delay.</p>
-        <h2 id="why">Where would you look first?</h2><p>Remove half of the scoring time and you save a tenth of a second. Remove half of the queue and you save 0.35 seconds. Compare when each request arrived with when a worker began processing it.</p>
+      <p>A request reaches a busy service. It waits 0.7 seconds for a worker, takes 0.3 seconds to fetch property data and spends 0.2 seconds scoring it. The person waiting experiences all three delays.</p>
+        <h2 id="why">How much time could each change save?</h2><p>Remove half of the scoring time and you save a tenth of a second. Remove half of the queue and you save 0.35 seconds. Compare when each request arrived with when a worker began processing it.</p>
         <p>Give the request one identifier and time each stage. The resulting trace shows where the wait occurred. Check a slow request individually before adding up averages from different customers.</p>
         <h2 id="change">What changes during the lunch rush?</h2><p>If the worker remains equally fast but requests arrive together, the wait can grow sharply. Group requests by arrival time and compare queue time and scoring time separately.</p>
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>Two independent lookups each take 0.3 seconds. Must they add 0.6 seconds to the request?</p>
     <details><summary>Check your answer</summary><p>Only if they run sequentially. If they start together and both results are needed, the slower one determines when work can continue, plus coordination overhead.</p></details></section></div>
         <h2 id="methods">System Design for AI Services</h2>
-        <p class="method-note">Read each example first. Open the topic below it for the method, its assumptions and further detail.</p>
         <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
 <p>Trace a request across identity, application code, persistence, queues, model inference, and observation; design bounded failure behavior.</p>
-<ul>
-<li></li>
-</ul>
 <p><strong>Prerequisites.</strong></p>
 <p>Python resource ownership and async execution, data contracts, retrieval, tools, and evaluation.</p>
 <ul>
@@ -45,11 +41,10 @@
 </ul>
 </details>
         <section class="method" id="section-14"><p class="worked">Follow one quote from the browser to the queue, property records, model and response. Mark when each stage starts and ends so two overlapping waits are counted correctly.</p>
-          <details><summary>Trace the request lifecycle</summary>
+          <h2>Trace the request lifecycle</h2>
+<p>Follow one quote. The browser sends the address and the user’s request to a service. Before calculating the price, the service has to get the request to an available worker, establish who is asking, check the input and fetch the record.</p>
 <ul>
-<li>An interactive document question travels from a client through network routing, TLS termination, a reverse proxy or load balancer, application middleware, route matching, identity resolution, input validation, service logic, repositories or external clients, response validation, serialization, and back to the client.</li>
-<li>Frameworks package some of these steps together.</li>
-<li>A server response body does not exist independently of its status, headers, content type, and transport lifetime.</li>
+<li>A reverse proxy or load balancer directs traffic to a worker. TLS termination is where a service endpoint handles the protected connection. Middleware handles shared checks, and routing selects the operation that will process the request. A framework may combine several steps. Read the returned body together with its status, headers and content type, and check that the connection lasted through delivery.</li>
 </ul>
 <pre><code class="language-text">client -&gt; TLS/proxy -&gt; route -&gt; principal -&gt; input contract
  -&gt; service -&gt; authorized repository -&gt; evidence
@@ -101,9 +96,9 @@
 <li>Use an async implementation or isolate blocking work in a bounded executor.</li>
 <li>CPU-heavy parsing may require a separate process or worker depending on the workload.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-63"><p class="worked">Two buyers request the last viewing slot together. Each can see it free before either writes. Make the check and reservation one protected change so only one succeeds.</p>
-          <details><summary>Transactions, isolation, and idempotency</summary>
+          <h2>Transactions, isolation, and idempotency</h2>
 <p>A database transaction groups operations that should commit or abort together.</p>
 <ul>
 <li>Atomicity protects against partial local commits; isolation determines how concurrent transactions observe one another; durability concerns committed data surviving supported failures.</li>
@@ -161,9 +156,9 @@ COMMIT;
 <li>Eventual convergence without conflicts or retained history assumptions is also not automatic.</li>
 <li>Record the exact version of evidence and model used even when replicas run different deployment versions during a canary.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-124"><p class="worked">Show the quote immediately and prepare a downloadable report later. Return a way to check progress so the buyer can distinguish unfinished work from a lost request.</p>
-          <details><summary>Architecture and asynchronous work</summary>
+          <h2>Architecture and asynchronous work</h2>
 <p>A modular monolith separates business modules within one deployment.</p>
 <ul>
 <li>Microservices separate deployable services and network boundaries.</li>
@@ -199,9 +194,9 @@ COMMIT;
 <li>Name which kind you mean in architecture reviews.</li>
 <li>Queueing can support any of these patterns; it is not itself a model inference algorithm.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-161"><p class="worked">A search result expires when the next letter arrives. Limit simultaneous searches and cancel obsolete ones so stale work cannot crowd out the current query.</p>
-          <details><summary>Bounded concurrency, deadlines, and cancellation</summary>
+          <h2>Bounded concurrency, deadlines, and cancellation</h2>
 <p>Concurrency allows independent work to overlap.</p>
 <ul>
 <li>Parallelism executes work simultaneously on separate compute resources.</li>
@@ -264,9 +259,9 @@ async def run_batch(items, operation, *, workers=4, queue_size=8):
 <li>For writes, reconcile outcome; for paid inference, attempt cancellation but account for consumption already incurred.</li>
 <li>Timeouts are an uncertainty boundary, not proof that nothing happened.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-227"><p class="worked">Everyone opens Oak at noon. Reuse the same current public listing data across requests, but refresh it when the price changes. Measure how many requests still reach the source.</p>
-          <details><summary>Resilience, caching, and load distribution</summary>
+          <h2>Resilience, caching, and load distribution</h2>
 <p>Retries should target classified transient failures within a budget, with exponential backoff and jitter.</p>
 <ul>
 <li>Rate-limit responses may provide server guidance, but retry timing still must respect the caller&#39;s deadline.</li>
@@ -307,9 +302,9 @@ async def run_batch(items, operation, *, workers=4, queue_size=8):
 <li>Write-through and write-back have their own ordering and failure semantics; they do not provide automatic atomicity with a separate database.</li>
 <li>Measure hit benefit against invalidation complexity and security constraints.</li>
 </ul>
-</details></section>
+</section>
 <section class="method" id="section-269"><p class="worked">A target allows one slow response in a hundred. Count slow replies during the busiest hour as well as the full day before deciding how many workers to run.</p>
-          <details><summary>Observation, SLOs, and capacity economics</summary>
+          <h2>Observation, SLOs, and capacity economics</h2>
 <p>Structured logs record discrete events with fields such as request ID, stage, model version, status, and duration.</p>
 <ul>
 <li>Metrics aggregate behavior: admitted requests, error counts, queue depth, latency histograms, and tokens.</li>
@@ -504,9 +499,9 @@ async def run_batch(items, operation, *, workers=4, queue_size=8):
 <td>Authorization or factual correctness</td>
 </tr>
 </tbody></table>
-</details></section>
+</section>
 <section class="method" id="19-7-review-and-practice"><p class="worked">Take a slow quote and repeat it with a warm cache, an empty cache and a busy queue. Compare which part of the timeline changes.</p>
-          <details><summary>Review and practice</summary>
+          <h2>Review and practice</h2>
 <p><strong>Key ideas to retain.</strong></p>
 <ul>
 <li>Distributed work has uncertain outcomes.</li>
@@ -549,28 +544,23 @@ async def run_batch(items, operation, *, workers=4, queue_size=8):
 <li>Model latency alone excludes queue residence.</li>
 <li>Verify cleanup with a fake client that records open resources.</li>
 </ul>
-</details></section>
+</section>
 
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>A request takes 1,000 ms. Model work takes 400 and queueing 350. Find the unassigned time.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">total = 1000
-print(total-400-350)</code></pre>
-<details class="clues"><summary>Help reading <code>total-400-350</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-</details>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>The whole second is model computation.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Trace remaining serial steps.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>250</samp>. Two hundred and fifty milliseconds remain for other stages. Avoid adding overlapping spans.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>250</samp>. Two hundred and fifty milliseconds remain for other stages. Avoid adding overlapping spans.</p>
 <p><strong>Trace remaining serial steps.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

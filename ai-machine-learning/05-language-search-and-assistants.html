@@ -26,39 +26,34 @@
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#how-did-we-find-the-wrong-answer">How did we find the wrong answer?</a></li><li><a href="#how-does-the-assistant-read-the-sentence">How does the assistant read the sentence?</a></li><li><a href="#where-should-the-answer-come-from">Where should the answer come from?</a></li><li><a href="#what-if-the-buyer-says-yes">What if the buyer says yes?</a></li></ul></nav></aside>
     <article class="prose reference"><!-- decision:map --><ol class="unit-map" aria-label="In this unit"><li><b>1</b> Find the right passage</li><li><b>2</b> Answer from the evidence</li><li><b>3</b> Verify any action</li></ol><!-- /decision:map -->
 
-      <p>Oak’s brochure says “Pets welcome.” The current lease requires written approval for dogs. Which passage should the assistant quote?</p>
+      <p>Answering a question about a particular home takes two steps. Find the text that applies to that home, then work out what the text lets you say. A fluent sentence can go wrong at either step.</p>
+<p>Suppose Oak’s brochure says “Pets welcome.” The current lease requires written approval for dogs. The answer should preserve that condition. The brochure alone gives a buyer no reason to seek approval.</p>
 <h2 id="how-did-we-find-the-wrong-answer">How did we find the wrong answer?</h2>
 <p>Filter by building and lease version. Match names and unit numbers exactly. For varied wording, represent passages as number lists that put similar meanings close together. These <strong>embeddings</strong> can put “Dogs welcome” near “Dogs prohibited”. Check the actual rule.</p>
 <h2 id="how-does-the-assistant-read-the-sentence">How does the assistant read the sentence?</h2>
 <p>“Dogs require written approval. It must come from the owner.” What does “it” mean? The model splits text into pieces called <strong>tokens</strong>. At “it”, the model can weight earlier pieces such as “approval” and mix their information. That’s <strong>attention</strong>.</p>
-<p>Suppose two possible next pieces score 1,001 and 1,000. Only their difference matters. Subtract 1,001 from both so we can work with 0 and −1. Raising the number e (about 2.718) to these powers gives 1 and roughly 0.368. Dividing each by their total gives 73% and 27%. This is <strong>softmax</strong>. Equal scores would give 50% each. A 73% chance of selecting a word tells us nothing by itself about whether the lease allows dogs.</p>
+<p>Attention mixes information from the words already available. When it comes time to write, a different calculation assigns a score to each possible next piece. Suppose there are only two possible next pieces, with scores of 1,001 and 1,000. Only their difference matters. Subtract 1,001 from both so we can work with 0 and −1. Raising the number e (about 2.718) to these powers gives 1 and roughly 0.368. Dividing each by their total gives 73% and 27%. This is <strong>softmax</strong>. Equal scores would give 50% each. A 73% chance of selecting a word tells us nothing by itself about whether the lease allows dogs.</p>
 <h2 id="where-should-the-answer-come-from">Where should the answer come from?</h2>
 <p>Fetch section 4 before drafting. Quote the written-approval condition and cite the lease. Looking up evidence first is <strong>retrieval-augmented generation</strong>. If the clause stops mid-page, fetch the rest or explain what remains uncertain.</p>
 <p>Test search and writing separately. Did search find section 4? Given section 4 directly, did the answer keep the condition?</p>
 <h2 id="what-if-the-buyer-says-yes">What if the buyer says yes?</h2>
-<p>Before booking a viewing, confirm the request, property and time. The calendar checks access and availability. Reuse the booking reference on a double tap so it returns the existing reservation.</p>
+<p>A “yes” to the pet condition tells us nothing about whether the buyer wants a viewing. Before booking, confirm the request, property and time. The calendar checks access and availability. Reuse the booking reference on a double tap so it returns the existing reservation.</p>
 
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>The lease says pets require permission. No permission is recorded. Does the evidence establish permission for this dog?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">requires = True
-approved = False
-print(not requires or approved)</code></pre>
-<details class="clues"><summary>Help reading <code>not requires or approved</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>With true or false inputs, and needs both, or needs at least one and not reverses the result.</p></details>
 <form data-reason="0" data-kind="text" hidden>
-<label>True or False? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Yes or no? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>The answer needs the missing approval.</span></label>
 <label><input type="radio" name="reason" value="1"><span>The word pets alone permits the dog.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>False</samp>. The exception depends on evidence. Explain the condition and ask for confirmation.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>No</samp>. The exception depends on evidence. Explain the condition and ask for confirmation.</p>
 <p><strong>The answer needs the missing approval.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

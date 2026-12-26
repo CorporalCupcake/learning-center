@@ -32,18 +32,15 @@
     <span>Block 4 · Causal inference and policy evaluation</span>
   </div>
 
-  <p>A town is half younger and half older residents. Among those offered a service, only one quarter are older. Suppose the two age groups have 4% and 12% risk under the service. Their observed mix gives 6%, while equal shares give 8%.</p>
+  <p>A town is half younger and half older residents. Among those offered a service, only one quarter are older. Suppose the risk of an event over a year with the offer is 4% for younger residents and 12% for older residents. Among those offered the service the average is ¾ × 4% + ¼ × 12% = 6%. The town’s equal shares give 8%.</p>
   <p>We can average the two risks using the town’s shares or give each older observation twice its original weight and each younger one two thirds. Both reconstruct the same mix.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>Once an effect is identified (Lecture 4.1) and you have an adjustment set (Lecture 4.2), there are two classic ways to estimate it. <strong>Inverse probability weighting</strong> (IPW) models who gets treated and reweights people until treatment no longer depends on the confounders. The <strong>g-formula</strong> models the outcome and predicts what would happen to everyone under each strategy. Both give marginal effects, both extend to treatments that change over time, where ordinary regression fails, and they fail in different ways. Project 5A will use one or both, so the diagnostics here become its methods section.</p>
-  </div>
+  <p>Take 100 people offered the service. The 25 older people represent 25 × 2 = 50 and the 75 younger people represent 75 × ⅔ = 50. Expected cases become 50 × 0.12 + 50 × 0.04 = 8. No individual’s outcome changed.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#pseudo">IPW: building a pseudo-population</a></li>
+      <li><a href="#pseudo">How can a quarter become a half?</a></li>
       <li><a href="#psmodel">The propensity score model</a></li>
       <li><a href="#diagnostics">Stabilised weights and weight diagnostics</a></li>
       <li><a href="#gformula">The g-formula: simulate each world</a></li>
@@ -56,15 +53,15 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="pseudo">
-    <h2>1. IPW: building a pseudo-population</h2>
-    <p class="point">Weighting each person by the inverse of the probability of the treatment they actually got creates a pseudo-population in which treatment is independent of the measured confounders, as if it had been randomised.</p>
+    <h2>1. How can a quarter become a half?</h2>
+    <p class="point">These weights restore the town’s proportions. For <strong>inverse probability weighting</strong> (IPW), first calculate the chance that person <em>i</em> received their observed treatment <em>Aᵢ</em> given their characteristics <em>Lᵢ</em>. The reciprocal gives their weight <em>Wᵢ</em>. Rescaling all weights in one arm by the same factor leaves its weighted mean unchanged.</p>
 
     \[ W_i = \frac{1}{\Pr[A = A_i \mid L_i]} \]
 
     <div class="facets">
-      <p>A treated person whose covariates made treatment unlikely (probability 0.2) gets weight 5: they stand in for themselves and four similar people who went untreated in the real data. An untreated person with the same covariates gets weight 1/0.8 = 1.25. In the weighted data, every stratum of \(L\) contributes its full size to both arms, so a simple weighted comparison of outcomes estimates the ATE.</p>
+      <p>Among 100 similar people with a 0.2 chance of treatment, expect 20 treated and 80 untreated. Weight the 20 by 1 ÷ 0.2 = 5 and the 80 by 1 ÷ 0.8 = 1.25. Each weighted group now represents 100 people. In real samples these are estimated probabilities, so check how well the weighted groups balance.</p>
       <p>The appeal is that it separates the two modelling jobs: you model treatment (the propensity score) and then compare outcomes with almost no outcome model. It extends naturally to treatments that change over time (section 6), and it is the logic behind censoring weights for informative drop-out.</p>
-      <p>The weights themselves tell you how much to trust it. Weights near 1–3 are comfortable. A handful of weights of 50 or more means a few people are carrying a large share of the analysis: the positivity warning from Lecture 4.1, in numbers. As treatment probabilities in a stratum move towards 0 or 1, the weights for the rare people in that stratum explode and the estimate becomes noisier, even though it stays unbiased in large samples.</p>
+      <p>The weights themselves tell you how much to trust it. Compare the largest weights with the rest and check how many observations carry most of the total. Concentration in a few people is the positivity warning from Lecture 4.1, in numbers. As treatment probabilities in a stratum move towards 0 or 1, the weights for the rare people in that stratum explode and the estimate becomes noisier, even if the probability model is correct.</p>
     </div>
 
     <div class="widget" data-widget="ipw-pseudo">
@@ -137,7 +134,7 @@ avg_comparisons(fit, variables = "anticoag")      # marginal risk difference, ro
   <!-- ===================================================== -->
   <section class="concept" id="gformula">
     <h2>4. The g-formula: simulate each world</h2>
-    <p class="point">The g-formula models the outcome, predicts every person’s outcome under “everyone treated” and again under “no one treated”, and compares the two averages.</p>
+    <p class="point">We can also leave the rows alone. Predict each resident’s risk under the offer and average those predictions over the town. Repeat under no offer. This <strong>g-formula</strong> approach still needs comparable groups and observations under both options for each kind of resident.</p>
 
     <div class="facets">
       <p>The <strong>g-formula</strong> is also called standardisation or g-computation. Fit an outcome model given treatment and confounders; set treatment to 1 for everyone and predict; set it to 0 and predict; average each set of predictions over the sample. This is the standardisation formula from Lecture 4.1, with a model filling in strata too small to estimate directly.</p>

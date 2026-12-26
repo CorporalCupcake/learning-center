@@ -39,26 +39,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-4">Unit 4 · Statistical inference and uncertainty</a><p>Lesson 36 of 203</p><h1>Which estimate makes the sale less surprising?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">How expensive is misplaced certainty?</a></li>
+<li><a href="#reason">Why multiply rather than average the two probabilities?</a></li>
 
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>Two models put Oak’s chance of selling this week at 90% and 60%. It sells. The first gave that outcome 1.5 times the probability. What if it hadn’t sold?</p>
-<p>If Oak stays unsold, the models assigned that outcome 10% and 40%. The second wins by a factor of four. Now give each model two independent homes at its quoted rate. One sells and one doesn’t. The first gives this particular sequence 0.9 × 0.1 = 0.09. The second gives it 0.6 × 0.4 = 0.24.</p>
-<h2 id="reason">How expensive is misplaced certainty?</h2>
-<p>Now Oak stays unsold. The two rules allowed chances of 0.10 and 0.40 for that outcome. The second assigned four times as much probability to what actually happened. One success cannot tell us which rule to keep.</p>
-<p>Hold the observations fixed and compare how much probability each model gave them. That’s likelihood. Taking logs turns those products into sums. Average the negative log probabilities to get the empirical cross-entropy loss. Confident mistakes cost heavily. The average surprise you’d get using the true probabilities themselves is entropy.</p>
+<p>We can compare forecasts by asking how much probability each gave to what happened. Two models put Oak’s chance of selling this week at 90% and 60%. It sells. The first gave that outcome 0.9 ÷ 0.6 = 1.5 times the probability. What if it hadn’t sold?</p>
+<p>If Oak stays unsold, the models assigned that outcome 10% and 40%. The second wins by a factor of four. A forecast that stands out on one result can look poor on the next. We need to score a collection of outcomes together.</p>
+<h2 id="reason">Why multiply rather than average the two probabilities?</h2>
+<p>To predict the whole sequence a model has to allow for both outcomes. A model certain of a sale gives the unsold home probability zero. The product correctly gives the pair zero. An average would hide that impossible prediction behind a score of one half.</p>
+<p>Keep the observations fixed and compare how much probability each model gave them. That is likelihood. Multiplying many small probabilities can produce numbers too small for a computer to store accurately. A logarithm turns the product into a sum while preserving the order. Changing the sign makes the largest likelihood the smallest penalty. Averaging the negative log probabilities gives empirical cross-entropy loss. The expected surprise under the true probabilities themselves is entropy.</p>
 
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>Suppose two independent homes share these estimates. One sells and the other does not. Which rule better explains that pair?</p>
 <details><summary>Check your reasoning</summary><p>The first gives 0.9 × 0.1 = 0.09 and the second gives 0.6 × 0.4 = 0.24. Adding logarithms gives the same ordering without multiplying tiny numbers.</p></details></section>
-<details class="application" id="calculation"><summary>Likelihood and Entropy: The Maths Behind Training · Worked details</summary>
+<details class="application" id="calculation"><summary>Likelihood and Entropy: The Maths Behind Training · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Training is hunting for the least surprising setting</h3>
+      <h3>Which chance of heads best accounts for eight heads in ten tosses?</h3>
       <div class="notes">
-        <p>A coin tossed 10 times that lands heads 8 times.</p>
+        <p>Suppose eight of ten tosses land heads. Keep that observation fixed. As you change the assumed chance of heads, which setting gives the observed results the most probability?</p>
       </div>
     </section>
 
@@ -210,27 +210,22 @@
     </section>
 <!-- course:end -->
 </details>
-<section class="exercise"><h2>Try it yourself</h2><p>Pine has 1,700 square feet and two bedrooms. Allow $20,000 per hundred square feet and $5,000 per bedroom. What should the model quote?</p>
-    <details><summary>Check your answer</summary><p>17 × $20,000 plus 2 × $5,000 gives $350,000. Using 1,700 with the old size weight would inflate that contribution a hundredfold.</p></details></section>
+<section class="exercise"><h2>Try it yourself</h2><p>For Pine, compare [17, 2] with [1700, 2]. What area rate must go with each if the first quote uses $20,000 per hundred square feet and both use $5,000 per bedroom?</p>
+    <details><summary>Check your answer</summary><p>With 17 hundreds use $20,000. With 1,700 single square feet use $200. Both give $340,000 for area plus $10,000 for bedrooms, or $350,000.</p></details></section>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>Oak does not sell. One model predicted a 90% sale chance. What probability did it give the observed outcome?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">sale = 0.90
-print(round(1-sale, 2))</code></pre>
-<details class="clues"><summary>Help reading <code>round(1-sale, 2)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>round rounds the result. Its optional second argument specifies the number of decimal places.</p></details>
-<form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>Evaluate the probability of the event that happened.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Use the higher sale probability regardless of outcome.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>The model gave Oak a 90% chance of selling by Friday. It did not sell. What probability did the model give that outcome? Use a decimal between 0 and 1.</p>
+<form data-reason="1" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Use the higher sale probability regardless of outcome.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Evaluate the probability of the event that happened.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>0.1</samp>. The two outcomes exhaust the possibilities. Ten percent remains for no sale.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>0.1</samp>. The two outcomes exhaust the possibilities. Ten percent remains for no sale.</p>
 <p><strong>Evaluate the probability of the event that happened.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

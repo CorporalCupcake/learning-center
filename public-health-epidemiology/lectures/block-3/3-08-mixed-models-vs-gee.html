@@ -35,15 +35,12 @@
   <p>One clinic measures ten people once. Another measures one person ten times. Both send ten rows. Only the first tells us how much ten different people vary.</p>
   <p>Repeated observations still help us see change within one person. Decide whether you need a population average or a prediction for a particular person before choosing how to use that dependence.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>Health data come in clumps: visits within patients, patients within clinics, clinics within regions. Observations in a clump resemble each other, so treating them as independent gives you false precision. Mixed models and GEE both fix this, but they answer <strong>different questions</strong>. A mixed model describes what happens to an individual (or a hospital); GEE describes what happens to the population on average. For a logistic model those two numbers differ, and both are correct. This lecture is about choosing between them before you fit anything.</p>
-  </div>
+  <p>Suppose the ten readings on one patient are identical. You know the recorded value for that patient very well. You still have only one person from whom to learn about differences between patients.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#clustering">Why clustering matters</a></li>
+      <li><a href="#clustering">How much new information does another visit give?</a></li>
       <li><a href="#random">Random intercepts and random slopes</a></li>
       <li><a href="#pooling">Partial pooling: borrowing strength</a></li>
       <li><a href="#marginal">Subject-specific vs population-averaged effects</a></li>
@@ -57,13 +54,13 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="clustering">
-    <h2>1. Why clustering matters</h2>
-    <p class="point">Twenty measurements from one patient are not twenty patients’ worth of information; ignore that and your standard errors shrink for no reason.</p>
+    <h2>1. How much new information does another visit give?</h2>
+    <p class="point">Observations that share a patient or a clinic form a <strong>cluster</strong>. If their errors tend to move together, treating them as independent can make an estimate look more precise than it is.</p>
 
     <div class="facets">
       <p>Data are <em>clustered</em> when observations share a unit that makes them alike: repeated visits of one person (longitudinal data), patients of one clinic, residents of one district. The <em>intraclass correlation</em> (ICC) measures how alike: the share of total variance that lies between clusters. ICC 0 means the cluster tells you nothing; ICC 1 means everyone in a cluster is identical.</p>
       <p>Typical values depend on the cluster. For patients within the same practice, ICCs are usually small: across 31 primary care studies the median was 0.01 (Adams et al. 2004). For repeated measurements within the same person they are usually large, because people differ far more from each other than from themselves next month.</p>
-      <p>This matters because standard regression assumes every row is independent. With clustering, each extra row adds less than one row of information. For anything that varies <em>between</em> clusters (a clinic’s treatment arm, a region’s policy), ignoring clustering makes standard errors too small and p-values too optimistic. Even small ICCs matter when clusters are big, because the penalty grows with cluster size as well as ICC. That is the design effect you met in Lecture 3.4.</p>
+      <p>Suppose each clinic contributes <em>m</em> patients with a common within-clinic correlation ρ. Each patient shares some information with <em>m</em> − 1 others. For a simple mean in this equal-size setting, the variance relative to independent observations is the <strong>design effect</strong> (DEFF) from Lecture 3.4.</p>
     </div>
 
     \[ \text{DEFF} = 1 + (m-1)\,\rho \]
@@ -120,7 +117,7 @@
   <!-- ===================================================== -->
   <section class="concept" id="random">
     <h2>2. Random intercepts and random slopes</h2>
-    <p class="point">A mixed model gives every cluster its own starting level (random intercept) and, if needed, its own rate of change (random slope), drawn from a common distribution.</p>
+    <p class="point">Draw a line for each patient with time along the bottom. Give each line its own starting height to allow different baselines. Give it its own tilt to allow different rates of change. These are the ideas behind <strong>random intercepts</strong> and <strong>random slopes</strong>.</p>
 
     <div class="facets">
       <p>“Mixed” means fixed effects plus random effects. Fixed effects are the average intercept and slopes you report. Random effects are each patient’s or clinic’s deviation from them, assumed to come from a normal distribution whose variance the model estimates. A random intercept lets levels differ; a random slope lets trajectories differ.</p>
@@ -219,7 +216,7 @@ performance::icc(m1)                 # share of variance between clusters</code>
   <!-- ===================================================== -->
   <section class="concept" id="marginal">
     <h2>4. Subject-specific vs population-averaged effects</h2>
-    <p class="point">For a logistic model, the odds ratio for one person and the odds ratio for the population are different numbers, and the population one is always closer to 1.</p>
+    <p class="point">A logistic mixed model compares odds at a given value of the random effect. Averaging probabilities across people before forming the odds gives a population comparison. Under a simple random-intercept model the latter odds ratio is typically closer to one.</p>
 
     <div class="facets">
       <p>A mixed model’s coefficient is <em>conditional</em> (subject-specific): the change in odds for a given person, holding their random effect fixed. A GEE coefficient is <em>marginal</em> (population-averaged): the change in the odds of the population’s average risk. Averaging S-shaped curves that sit at different heights gives a flatter S, so the marginal effect is smaller.</p>

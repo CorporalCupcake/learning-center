@@ -47,31 +47,26 @@
 <main id="main" class="shell reader">
 <div class="lesson-title"><a href="../index.html#unit-8">Unit 8 · Time series, signals, images and networks</a><p>Lesson 123 of 203</p><h1>How quickly should a busy week fade?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
-<li><a href="#reason">What does a weight of 0.3 mean?</a></li>
+<li><a href="#reason">Why does the second update add less?</a></li>
 <li><a href="#further">Why is it called exponential?</a></li>
 <li><a href="#try">Try it yourself</a></li>
-<li><a href="#calculation">Worked details</a></li>
+<li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
 <article class="prose">
-<p>Expect 20 visits and observe 30. Give the surprise a weight of 0.3 and the next estimate becomes 23. What happens after another 30?</p>
+<p>A forecast can absorb only part of a surprise. To isolate that effect, try two hypothetical busy Saturdays. Starting at 20 visits, observe 30 and add 30% of the ten extra visits to get 23. What if the second count is also 30?</p>
 <p>The remaining surprise is 30 − 23 = 7. Add 0.3 × 7 = 2.1 for a forecast of 25.1. If visits had dropped back to 20 instead, subtract 0.9 and forecast 22.1. The first busy week still affects the forecast, but less each week.</p>
-<h2 id="reason">What does a weight of 0.3 mean?</h2>
-<p>The estimate shifts by 30% of the ten-visit surprise. If the following observation returns to 20, the next estimate is 23 + 0.3 × (20 − 23) = 22.1. The effect fades instead of disappearing.</p>
+<h2 id="reason">Why does the second update add less?</h2>
+<p>The rule moves a fixed fraction of the remaining gap. After the first update only seven visits separate the estimate from 30. Without another change in demand, each update leaves 70% of the previous gap.</p>
 <p>This is exponential smoothing. Each new observation leaves 70% of the old estimate’s weight in place. A weight nearer one follows a lasting change faster and also reacts more to a fluke. If increases tend to follow other increases, an ARIMA model can use earlier changes and earlier forecast errors to predict the next change.</p>
 <h2 id="further">Why is it called exponential?</h2><p>After the first 30, its contribution to the estimate has weight 0.3. One update later that same observation has weight 0.3 × 0.7 = 0.21. After two it has weight 0.147. Each new week multiplies every old weight by the same fraction. That repeated multiplication gives the exponential decay. A three-week rolling average would give each of the latest three weeks equal weight and then drop the oldest one all at once.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>What would a weight of one do?</p>
 <details><summary>Check your reasoning</summary><p>It copies the latest count. That reacts immediately to a lasting shift and follows every temporary spike as well.</p></details></section>
-<details class="application" id="calculation"><summary>Exponential Smoothing and ARIMA · Worked details</summary>
+<details class="application" id="calculation"><summary>Exponential Smoothing and ARIMA · Apply the method</summary>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
-      <h3>Two ways to forecast from one series' own past</h3>
+      <h3>How quickly should a bakery adjust to a change in sales?</h3>
       <div class="notes">
-        <ul>
-          <li>A city bakery's central kitchen decides each morning how many loaves to bake per shop.</li>
-          <li><b>Method:</b> start with the simplest forecast and fix its weaknesses one at a time.</li>
-          <li><b>Data:</b> Shop 3's Tuesday croissants over six weeks: 120, 130, 124, 138, 132, 142.</li>
-          <li><b>Bar to beat:</b> each method must beat the seasonal naive baseline (<a href="fo1-forecasting-baselines-seasonality.html">FO1.1</a>).</li>
-        </ul>
+        <p>Switch from loaves to Tuesday croissants at shop 3. Sales over six weeks were 120, 130, 124, 138, 132 and 142. Compare each new forecast with the <a href="fo1-forecasting-baselines-seasonality.html">same-weekday rule</a> before using it to set the next batch.</p>
       </div>
     </section>
 
@@ -305,24 +300,19 @@
 </details>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>The baseline is 20 visits and a busy week brings 32. Give the new observation one quarter weight.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">old, actual = 20,32
-print(old + 0.25*(actual-old))</code></pre>
-<details class="clues"><summary>Help reading <code>old + 0.25*(actual-old)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Match names and values by position on either side of the equals sign.</p></details>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>The forecast jumps straight to 32.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Only part of the surprise is retained.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>23.0</samp>. The surprise is twelve. Add three to the prior estimate.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>23</samp>. The surprise is twelve. Add three to the prior estimate.</p>
 <p><strong>Only part of the surprise is retained.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

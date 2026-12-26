@@ -25,7 +25,8 @@
     <div class="lesson-title"><a href="index.html#unit-5">Unit 5 · Testing and explaining predictions</a><p>Lesson 50 of 203</p><h1>Could a worse average score be a better call list?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#freeze-the-decision-before-scoring-the-results">Freeze the decision before scoring the results</a></li><li><a href="#what-if-we-need-reliable-probabilities-too">What if we need reliable probabilities too?</a></li><li><a href="#change-the-policy">Change the policy</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>Each morning you can call two agents. Both models score the same six listings. A later independent review verifies every outcome.</p>
+      <p>A score can put the right records first even if its numerical value is a poor estimate of the chance of an error. Test these two uses separately.</p>
+<p>Each morning you can call two agents. Read down each score column and pick its two highest entries before looking at the last column. Both models score the same six listings. A later independent review verifies every outcome.</p>
 <table>
 <thead>
 <tr>
@@ -73,10 +74,10 @@
 </tr>
 </tbody></table>
 <h2 id="freeze-the-decision-before-scoring-the-results">Freeze the decision before scoring the results</h2>
-<p>A selects Oak and Pine. B selects Oak and Elm. Under a two-call budget B catches both errors. If calls cost 5 and each correction saves 40, the net values are 30 and 70. These are illustrative values, assuming corrections actually follow each successful call.</p>
+<p>A selects Oak and Pine. B selects Oak and Elm. Under a two-call budget B catches both errors. If calls cost $5 and each correction saves $40, both lists cost $10. A returns $40 − $10 = $30 and B returns $80 − $10 = $70. These are illustrative values, assuming corrections actually follow each successful call.</p>
 <h2 id="what-if-we-need-reliable-probabilities-too">What if we need reliable probabilities too?</h2>
 <p>Record 1 for an error and 0 otherwise. Square each difference between a score and that result and average the six squares. This is the <strong>Brier score</strong>. Lower is better.</p>
-<p>For A the sum is 0.0025 + 0.7225 + 0.04 + 0.0025 + 0.0004 + 0.0001 = 0.7681. For B it is 0.1521 + 0.01 + 0.16 + 0.3481 + 0.3364 + 0.3249 = 1.3315. A wins on average squared probability error. B wins where the two calls happen.</p>
+<p>For A the sum is 0.0025 + 0.7225 + 0.04 + 0.0025 + 0.0004 + 0.0001 = 0.7680. For B it is 0.1521 + 0.01 + 0.16 + 0.3481 + 0.3364 + 0.3249 = 1.3315. Divide both totals by six. The scores are about 0.128 and 0.222. A wins on average squared probability error. B wins where the two calls happen.</p>
 <div hidden class="experiment" data-experiment="audit"></div><h2 id="change-the-policy">Change the policy</h2>
 <p>Call everyone scoring at least .55. Which model fits two slots? What should the evaluation report?</p>
 <details class="exercise" id="check-your-reasoning"><summary>Check your reasoning</summary>
@@ -84,25 +85,20 @@
 </details>
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>You can call only the two highest-ranked listings. Count errors reached in this ordered list.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">errors = [1,1,0,0,0]
-print(sum(errors[:2]))</code></pre>
-<details class="clues"><summary>Help reading <code>sum(errors[:2])</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>sum adds the values. When counting conditions, True contributes one and False contributes zero.</p></details>
-<form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>The slice includes the third entry.</span></label>
-<label><input type="radio" name="reason" value="1"><span>The slice measures the usable top of the ranking.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>You can call only the first two listings. The ordered results are error, error, correct, correct, correct. How many errors will you reach?</p>
+<form data-reason="0" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Only the first two ranks count under this budget.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Every listing in the ranking contributes to this score.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>2</samp>. The stop index is excluded. Both first entries are errors. Lower-ranked changes leave this score untouched.</p>
-<p><strong>The slice measures the usable top of the ranking.</strong></p></details>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>2</samp>. The first two both contain errors. Changes below second place have no effect on the calls you can make.</p>
+<p><strong>Only the first two ranks count under this budget.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/f7-forecast-and-regression-metrics-mae.html"><span class="k">Previous</span><span class="t">Which pair of mistakes costs more?</span></a><a class="pn next" rel="next" href="reference-10.html"><span class="k">Next</span><span class="t">Would you accept a model that gets 99% right?</span></a></nav>

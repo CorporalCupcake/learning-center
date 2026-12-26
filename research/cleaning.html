@@ -18,12 +18,16 @@
 <article>
 <p class="meta">Unit 5 · Working with data / Lesson 17 of 40</p>
 <h1>Why are there thirteen rows for twelve cases?</h1>
-<p class="intro">Open the raw practice file. Each row should describe one invented enquiry tried both ways. You expected twelve. There are thirteen lines of data, and one correction field is empty. Should you delete the last line and fill the blank with zero?</p>
+<p class="intro">Before adding any minutes, make sure each enquiry contributes exactly one pair of times. A second copy gives that case twice the influence. A missing correction can hide work someone had to do.</p>
 <p class="materials"><a href="index.html#materials">Practice files and templates</a> · <a href="research-kit.zip" download>Download the full kit</a></p>
 <div class="reading">
-<h2>Find the unit before touching the numbers</h2>
-<p>Sort by case_id. R04 appears twice with identical values. The export log in the kit confirms a repeated delivery. Keep one and document why. If the values differed, compare source records or flag a conflict. Two real attempts on one enquiry might require separate attempt IDs.</p>
-<p>R10 has a blank correction time. Read the separate corrections file. The reviewer recorded twenty minutes for R10. Check that the key is unique on both sides before attaching the value. A blank means unknown. Zero means the measurement established that no correction time was used.</p>
+<h2>What should one row contain?</h2>
+<p>Extract the kit and open a copy of raw.csv. Read across R01. The same credited enquiry took eight staff minutes with the template and five with assistance. Each error flag is zero and the repair time is zero. That’s a complete pair. The two methods occupy different columns.</p>
+<p>Count the data rows, leaving out the header. There are thirteen for twelve planned cases. Sort the whole table by case_id. R04 occurs twice with identical values. Even identical times could come from two real attempts, so look for evidence about delivery. The export log in README.md confirms a repeat. Keep one R04 in the working table and record the decision in changes.csv. Deleting the last row would lose R12.</p>
+<h2>What does an empty cell mean?</h2>
+<p>For R10 the assisted reply has an error flag of one but repair_min is blank. The export was made before the time was entered. Zero would mean that no repair time was spent.</p>
+<p>Open corrections.csv. Match the rows by case_id, the value that identifies the same case in both tables. This operation is a <strong>join</strong>. Check that each ID occurs exactly once on each side first. Two matches could turn one case into two rows again.</p>
+<p>The final register supplies 20 minutes for R10. Compare the other eleven entries with their recorded values. Investigate any conflict before using the totals.</p>
 <table><thead><tr><th scope="col">Checkpoint</th><th scope="col">Expected</th><th scope="col">Stop if</th></tr></thead><tbody>
 <tr><td>After confirmed duplicate removal</td><td>12 unique IDs</td><td>Keys still repeat</td></tr>
 <tr><td>After attaching corrections</td><td>12 matched pairs</td><td>An ID is missing or new</td></tr>
@@ -34,17 +38,16 @@
 </div>
 
 <section class="trace" aria-labelledby="check">
-<h2 id="check">Predict the output</h2>
-<p>What happens if two IDs match?</p><pre tabindex="0" aria-label="Python example"><code class="language-python">ids = [&quot;R01&quot;, &quot;R02&quot;, &quot;R02&quot;]
-print(len(ids) == len(set(ids)))</code></pre>
-<form data-reason="1" data-kind="text" hidden>
-<label>True or False? <input type="text" name="guess" required autocomplete="off"></label>
-<fieldset><legend>What does this test detect?</legend><label><input type="radio" name="reason" value="0"><span>Which of the records should be deleted.</span></label>
-<label><input type="radio" name="reason" value="1"><span>At least one repeated ID in this list.</span></label></fieldset>
+<h2 id="check">Check your reasoning</h2>
+<p>Imagine attaching the twelve unique register entries before removing the documented R04 repeat. Every export row matches one register entry. How many rows will the joined table have?</p>
+<form data-reason="1" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" required autocomplete="off"></label>
+<fieldset><legend>Why can the repair total still look right?</legend><label><input type="radio" name="reason" value="0"><span>Matching automatically drops duplicate export rows.</span></label>
+<label><input type="radio" name="reason" value="1"><span>The repeated R04 contributes zero repair minutes each time.</span></label></fieldset>
 <button type="submit">Check both answers</button><span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check your reasoning</summary><p>The program prints <samp>False</samp>. The list has three entries and the set has two. The equality check fails. A second legitimate attempt could explain the repeated ID.</p>
-<p><strong>At least one repeated ID in this list.</strong></p></details></section>
+<details class="walkthrough"><summary>See the calculation</summary><p>The answer is <samp>13</samp>. Each of the thirteen export rows finds a match. The two copies of R04 add no repairs but would count its eleven template minutes and nine assisted minutes twice.</p>
+<p><strong>The repeated R04 contributes zero repair minutes each time.</strong></p></details></section>
 <h2>Change one detail</h2><p>You cannot locate the correction log. How should the white paper handle R10?</p>
 <details><summary>Compare your answer</summary><p>Keep its known first-review time. Mark correction time unresolved and show the value at which the decision reverses. Withhold any claim that depends on knowing the missing measurement.</p></details>
 <section class="note" data-key="cleaning">

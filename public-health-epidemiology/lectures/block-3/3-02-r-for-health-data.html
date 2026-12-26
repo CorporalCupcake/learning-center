@@ -35,15 +35,12 @@
   <p>Noor appears once in a survey file and three times in a clinic file. Joining by person gives three rows with Noor’s survey weight. Sum those weights and you have quietly counted her three times.</p>
   <p>Decide whether each row should represent a visit or a person. If it is a person, first reduce the visits according to a stated rule and check that the join preserves the person count.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>If you are fluent in Python, R is quick to write and easy to get subtly wrong. Three defaults decide what your results mean: how factors are ordered, how missing values spread, and how a model formula turns categories into columns. This lecture maps your pandas habits onto R, flags the traps that change estimates without an error message, and gives you the map of health packages you will use from Lecture 3.3 to Project 3 and beyond.</p>
-  </div>
+  <p>Suppose the question is whether Noor visited at least once in the past year. The three visits contribute one “yes”. For a question about waiting times, each visit may have its own answer. The question determines which rows belong together.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#model">R’s data model for a Python user</a></li>
+      <li><a href="#model">What does a row represent in R?</a></li>
       <li><a href="#factors">Factors and their traps</a></li>
       <li><a href="#na">Missing values: NA spreads, and survey codes hide</a></li>
       <li><a href="#wrangling">Tidyverse, base and data.table</a></li>
@@ -58,12 +55,12 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="model">
-    <h2>1. R’s data model for a Python user</h2>
-    <p class="point">In R everything is a vector, indexing starts at 1, and functions never change their arguments in place.</p>
+    <h2>1. What does a row represent in R?</h2>
+    <p class="point">R stores a rectangular table as a <strong>data frame</strong>. Read down the person identifier column and you have an ordered sequence of values, a <strong>vector</strong>. A repeated identifier tells you to check what the rows mean before combining tables.</p>
 
     <div class="facets">
-      <p>R has no scalars: <code>5</code> is a numeric vector of length one, and operations are vectorised by default. A data frame is a list of equal-length column vectors; a tibble is a stricter data frame that prints better.</p>
-      <p>Most R surprises for Python users come from three places: 1-based indexing with negative indices meaning “drop”, silent recycling of short vectors, and copy-on-modify semantics (a function that edits a data frame returns a new one; the original is untouched). The recycling and indexing ones are the dangerous pair. Code that works only because of recycling or a lucky index will break quietly on the next dataset, so prefer explicit joins and named columns over positions.</p>
+      <p>Read across Noor’s row for her characteristics and down a column to compare people. In R even <code>5</code> is a numeric vector of length one. Many operations apply to a whole vector at once. The columns of a data frame have the same number of rows. A tibble is a data frame with stricter rules for operations such as extracting columns.</p>
+      <p>Most R surprises for Python users come from three places: 1-based indexing with negative indices meaning “drop”, silent recycling of short vectors, and copy-on-modify behaviour (ordinary data frame edits produce a changed copy, though tools such as <code>data.table</code> can modify by reference). The recycling and indexing ones are the dangerous pair. Code that works only because of recycling or a lucky index will break quietly on the next dataset, so prefer explicit joins and named columns over positions.</p>
     </div>
 
     <div class="table-wrap">
@@ -125,7 +122,7 @@ d$smoke &lt;- forcats::fct_relevel(d$smoke, "Never")                      # or m
   <!-- ===================================================== -->
   <section class="concept" id="na">
     <h2>3. Missing values: NA spreads, and survey codes hide</h2>
-    <p class="point">R’s NA means “unknown”, so anything computed from it is unknown too; survey files add a second problem, missing values disguised as numbers.</p>
+    <p class="point">A person with no matching visit could have had no visits, or their records could be unavailable. Reserve zero for confirmed absence. R uses <code>NA</code> for an unknown value.</p>
 
     <div class="facets">
       <p>Missing values spread. <code>NA + 1</code> is NA, <code>mean(x)</code> is NA if any value is, and <code>NA == NA</code> is NA, so test with <code>is.na()</code>. <code>na.rm = TRUE</code> drops missing values from a summary. <code>NULL</code> is “nothing at all”, and <code>NaN</code> is an undefined number such as 0/0.</p>

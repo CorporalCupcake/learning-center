@@ -16,21 +16,24 @@
 <p class="meta">Unit 2 · From a pending payment to a shared history / Lesson 06 of 41</p>
 <h1>What if two payments need the same money?</h1><!-- decision:map --><ol class="unit-map" aria-label="In this unit"><li><b>1</b> One receipt</li><li><b>2</b> Two attempted spends</li><li><b>3</b> One accepted history</li></ol><!-- /decision:map -->
 
-<p class="intro">The importer has ten blue units. A branch sends six to the courier. Another branch sends seven to a warehouse before it sees the first payment. Each instruction carries a valid approval. Paying both would require thirteen.</p>
+<p class="intro">A payment can pass every check when you first see it and fail after another payment goes through. The checks depend on what’s still available at the point where you apply the payment.</p>
 <div class="reading">
+<p>Start again with the importer’s ten blue units. One branch approves six for the courier and another approves seven for a warehouse. Both approvals are genuine. Together they require thirteen units. Trying to use the same funds twice is the <strong>double-spending</strong> problem.</p>
 <h2>Watch two computers receive the news</h2>
-<p>For this exercise each instruction has a distinct reference and the only spending limit is the available balance. Ignore fees. Computer East sees the courier instruction first. West sees the warehouse instruction first. Each checks the format, network, signature, duplicate reference and available funds against its own record.</p>
+<p>To isolate the effect of the balance, replace Blue’s sequence numbers with distinct payment references for this exercise. Ignore fees. East sees the courier request first. West sees the warehouse request first. Each computer checks the format, network, signature, reference and available units. Read each row as a possible order for the whole network.</p>
 <table><thead><tr><th scope="col">First accepted</th><th scope="col">Importer left</th><th scope="col">Next request</th><th scope="col">Result</th></tr></thead><tbody>
 <tr><td>Courier gets 6</td><td>4</td><td>Warehouse asks for 7</td><td>3 short</td></tr>
 <tr><td>Warehouse gets 7</td><td>3</td><td>Courier asks for 6</td><td>3 short</td></tr>
 </tbody></table>
-<p>The shortfall stays three because the total requested is thirteen in either order. What changes is who gets paid. Each computer running the network software is a <strong>node</strong>. A <strong>full node</strong> independently applies the relevant rules to transactions and blocks. A node can pass messages to neighbours, who pass them on to others. This is a <strong>peer-to-peer network</strong>. Delays explain how two honest participants can have different views.</p>
+<p>If six goes first, only four remain for a request of seven. If seven goes first, only three remain for a request of six. The same shortfall leaves a different recipient waiting.</p>
+<p>Each computer running the network software is a <strong>node</strong>. Nodes pass messages to neighbours who pass them on in turn. These connections form a <strong>peer-to-peer network</strong>. Different delivery times explain why East and West can see different requests first.</p>
 <h2>Where does a payment wait?</h2>
 <p>A node may keep candidates for future inclusion in a local waiting area, the <strong>mempool</strong>. Its policy might decline a low fee or an instruction conflicting with a candidate it already has. Other nodes can make different choices. Neither branch should release goods based only on seeing a waiting payment.</p>
-<p>A participant will propose a particular order. Each full node checks the proposals again, updating available balances after each accepted entry. A proposal containing both of our payments overdraws the account and fails the rules in this model. Testing a proposed change against the current record is <strong>validation</strong>. This is the <strong>double-spending</strong> problem. A single spendable balance must serve only one of these competing uses.</p>
+<p>Now someone proposes a batch of payments in a particular order. Such a batch, together with information about it, forms a <strong>block</strong>. A <strong>full node</strong> independently checks the block against the rules. This checking is called <strong>validation</strong>.</p>
+<p>To check a block starting with the courier payment, both East and West must subtract six before testing the warehouse payment. A block containing both fails as a whole in our model. A block with just the courier payment could pass on both computers, even though West heard about the warehouse first.</p>
 <h2>What is the bank actually observing?</h2>
 <p>A wallet may read from a service that runs a node. A public search page, or <strong>block explorer</strong>, can format that service’s view. Record the network, source, observation time and last block checked. Two dashboards relying on the same provider can repeat the same stale answer. An independent node can check history, while identity and payout facts still need separate evidence.</p>
-<div class="example"><h3>Change just one number</h3><p>If the warehouse asks for four, ten covers both requests in either order. Compare this with the previous lesson’s numbered instructions. If both used the same required sequence number, sufficient funds alone would still leave a conflict.</p></div>
+<div class="example"><h3>Change just one number</h3><p>If the warehouse asks for four, ten covers both requests in either order. Now restore the numbering rule from the signing lesson. If both used number 8, applying one would make 9 the next expected number. The other would still fail. In the lab you’re choosing which requests to include, so you can keep the first and leave out any that fail.</p></div>
 </div>
 <h2>Lab · Try both payment orders</h2>
 <div class="lab" data-lab="conflict"><noscript>Enable JavaScript to change the inputs. The worked example above uses the same rules.</noscript></div>
@@ -39,27 +42,19 @@
 <p>The payment vanishes from one provider’s waiting list. Is it safe to send a replacement?</p>
 <details><summary>Check your answer</summary><p>The provider may have dropped it locally, fallen behind or already seen it included. Check the agreed history, independent observations and original reference. Keep the business payment open until its status and any replacement are controlled.</p></details>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>Two bills arrive for six and seven. Only ten units are available. How much remains if the six arrives first?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">cash = 10
-for bill in [6, 7]:
-    if bill &lt;= cash:
-        cash -= bill
-print(cash)</code></pre>
-<details class="clues"><summary>Help reading <code>cash</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Outside a loop, in checks membership. Adding not reverses the test.</p><p>An if checks a condition. Trace what happens when the condition holds, then try a value that makes it fail.</p><p>The equals sign in &lt;= or &gt;= means the boundary is included. For sets, &lt;= checks that all members of the first set occur in the second.</p><p>A for loop takes one item at a time. Inside sum, it contributes one value for each item.</p><p>Square brackets can hold a list or select an entry. List position 0 is first and −1 is last. A slice stops before its ending index.</p><p>An operator before the equals sign updates the existing value. For example, x += 1 increases x by one.</p></details>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>An account holds ten units. Process a payment of six, then a payment of seven. Pay each in full if covered, otherwise skip it. There are no fees. How many units remain?</p>
 <form data-reason="0" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Order matters when the bills cannot both clear.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Both fit because each is below ten.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>4</samp>. Ten falls to four. The seven fails. Reverse the order and three remain.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>4</samp>. The first payment leaves 10 − 6 = 4. Seven exceeds four, so the second payment changes nothing. Reversing the order would leave three.</p>
 <p><strong>Order matters when the bills cannot both clear.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Sources and further reading</summary>

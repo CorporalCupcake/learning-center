@@ -32,6 +32,7 @@
 <article>
 <p class="meta">Unit 10 · Lending, customer relationships and operations / Lesson 54 of 62</p>
 <h1>Did the caller say fifteen or fifty?</h1>
+<p class="intro">Reading a number correctly and deciding that it satisfies a contract are separate checks. A perfectly legible date can show that a shipment was late. A doubtful date needs another look at the original before anyone draws that conclusion.</p>
 <div class="application" id="applied-87">
 <!-- example-87 -->
 <p>A transcript says fifty and the uploaded invoice says fifteen. Should the summary quietly choose one?</p>
@@ -51,10 +52,10 @@
     <div class="part" id="app-87-step1">
       <div class="part-head"><h2>Turn the page into named fields</h2></div>
       <div class="prose">
-        <p class="lead">Turn each page into named fields, each with a confidence score.</p>
+        <p class="lead">Read the shipping document and copy the date beside the words that tell you what happened that day. An invoice date and a shipment date can both be correct and still answer different questions. Keep the page and location with every extracted field.</p>
         <ul>
           <li><b>Capture and classify:</b> a 40-page bundle arrives. Clean the image, split it, label each page (invoice, bill of lading).</li>
-          <li><b>Read:</b> with OCR, or a <b>vision-language model (VLM)</b> that reads from a prompt (flexible, slower).</li>
+          <li><b>Read:</b> with optical character recognition (OCR), which turns an image into text, or a <b>vision-language model (VLM)</b> that reads from a prompt (flexible, slower).</li>
           <li><b>Extract:</b> text is not a record yet. It pulls named fields, each with a confidence and the page box it came from, so a person can check.</li>
           <li><b>Unlike plain OCR,</b> it knows "250,000" is an amount. <b>Unlike a chatbot,</b> its output feeds a system.</li>
         </ul>
@@ -78,7 +79,7 @@
     <div class="part" id="app-87-step2">
       <div class="part-head"><h2>Check against the LC: code for exact, a model for fuzzy</h2></div>
       <div class="prose">
-        <p class="lead">Use code for exact checks, a model for fuzzy ones, and a person for disputed ones.</p>
+        <p class="lead">Compare the extracted shipment date of 16 March with the latest permitted date of 15 March. If both are correct, the shipment is one day late. Because the reading is uncertain, flag a possible discrepancy and show the original date to the reviewer.</p>
         <p><b>The LC asks for:</b> USD 250,000, "reinforcing steel bars, grade 500B", shipment by 15 March, and buyer "Al Noor Trading LLC".</p>
       </div>
       <div class="table-wrap"><table class="data">
@@ -100,7 +101,7 @@
     <div class="part" id="app-87-step3">
       <div class="part-head"><h2>Route: confident fields through, doubtful ones to a person</h2></div>
       <div class="prose">
-        <p class="lead">Confident fields go straight through; doubtful ones go to a person.</p>
+        <p class="lead">Two questions decide the next step. How reliable is the reading? And even if it is right, does the document comply? A high score can let a field pass the first check while the second still needs review.</p>
         <ul>
           <li><b>Cut-off:</b> one per field, say 95%. Amount and goods pass. The date (88%) and buyer (91%) go to a person with the problem highlighted.</li>
           <li><b>Straight-through processing (STP):</b> documents with no human touch. Raising it saves money but lets errors through.</li>
@@ -117,9 +118,10 @@
         <ul>
           <li><b>Example:</b> a customer rings in Gulf Arabic, slipping into English for "transfer".</li>
           <li><b>ASR:</b> automatic speech recognition turns audio into text.</li>
-          <li><b>WER:</b> <b>word error rate</b>, the share of words substituted, dropped or invented. At 20%, one word in five is wrong.</li>
+          <li><b>WER:</b> <b>word error rate</b>, the total number of substitutions, deletions and insertions divided by the reference word count. A rate of 20% means 20 edits per 100 reference words.</li>
           <li><b>Then:</b> a language model writes the summary and picks the queue.</li>
         </ul>
+        <p>To read the chart, assume each word or separately spoken digit is correct independently with probability 0.8. Three correct words together then have probability 0.8 × 0.8 × 0.8, about 51%. The topic figure is illustrative. A measured word error rate alone cannot predict any of these field-level results.</p>
         <p><b>The problem:</b> one WER says nothing about names or numbers.</p>
       </div>
       <figure class="figure">
@@ -128,7 +130,7 @@
           <text class="graphic-label" x="10" y="47">Call topic</text><rect class="bar" x="150" y="30" width="317" height="26" rx="4"/><text class="big" x="475" y="49">99%</text>
           <text class="graphic-label" x="10" y="87">3-word name</text><rect class="barw" x="150" y="70" width="164" height="26" rx="4"/><text class="big" x="322" y="89">51%</text>
           <text class="graphic-label" x="10" y="127">12-digit number</text><rect class="barb" x="150" y="110" width="22" height="26" rx="4"/><text class="big" x="180" y="129">7%</text>
-          <text class="sm" x="150" y="18">Chance it is captured fully right when 1 word in 5 is wrong (20% WER)</text>
+          <text class="sm" x="150" y="18">Illustrative exact field accuracy with 80% accuracy per spoken item</text>
           <path class="thin" d="M150,26V146"/>
         </svg>
       </figure>
@@ -136,7 +138,7 @@
         <ul>
           <li><b>A topic</b> needs one cue word out of a few ("card", "stolen"), so it usually survives.</li>
           <li><b>A name</b> needs every word right.</li>
-          <li><b>A 12-digit number</b> needs every digit right. One wrong digit is a wrong account: use keypad entry, a look-up or read-back.</li>
+          <li><b>A 12-digit number</b> needs every digit right. One wrong digit can invalidate the account number. To check it, use keypad entry, a look-up or read-back.</li>
           <li><b>Vendor figures mislead:</b> 8% WER on clean studio Modern Standard Arabic can be 30% on your Gulf calls, as dialect, mixed English and phone compression add error.</li>
         </ul>
         <details class="reveal"><summary>Show the arithmetic</summary><div class="ans">
@@ -209,25 +211,20 @@
 <!-- /solution-87 -->
 </div>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>The transcript says 50 and the invoice says 15. Find the absolute discrepancy.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">voice, invoice = 50, 15
-print(abs(voice-invoice))</code></pre>
-<details class="clues"><summary>Help reading <code>abs(voice-invoice)</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Match names and values by position on either side of the equals sign.</p><p>abs gives the distance from zero. Both −3 and 3 have distance 3.</p></details>
-<form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>The larger amount is authoritative.</span></label>
-<label><input type="radio" name="reason" value="1"><span>The discrepancy needs verification.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>A letter of credit requires shipment by 15 March inclusive. A scan appears to say 16 March, but the date has 88% confidence and bank policy sends readings below 95% for human verification. May the bank treat the shipment date as verified without checking the original?</p>
+<form data-reason="0" data-kind="text" hidden>
+<label>Yes or no? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>Reading confidence and compliance with the date requirement need separate checks.</span></label>
+<label><input type="radio" name="reason" value="1"><span>An apparent late date is sufficient evidence even when the reading is uncertain.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>35</samp>. Thirty-five measures disagreement. It does not choose the right source.</p>
-<p><strong>The discrepancy needs verification.</strong></p></details>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>No</samp>. The reading falls below the review threshold. If confirmed, 16 March is one day late. Check the source before recording that discrepancy as established.</p>
+<p><strong>Reading confidence and compliance with the date requirement need separate checks.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Further examples from banking models</summary>
 <details><summary>CNNs and RNNs: Patterns in Images and Sequences</summary>

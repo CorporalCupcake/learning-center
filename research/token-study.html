@@ -18,35 +18,35 @@
 <article>
 <p class="meta">Unit 6 · Deciding what the result is worth / Lesson 24 of 40</p>
 <h1>When does a two-minute payment end?</h1>
-<p class="intro">A sales slide promises settlement in two minutes. A supplier submits a payment request at 09:00, sees a token transfer at 09:02 and receives spendable local currency at 10:30. Both clocks are accurate. What should your review measure?</p>
+<p class="intro">For a payment, “finished” depends on what the recipient must be able to do. Seeing a digital token move on a network and being able to spend local currency are two different events. Use the same finish event for every route you compare.</p>
 
 <div class="reading">
-<h2>Reconstruct the customer journey</h2>
+<h2>When can the supplier use the money?</h2>
+<p>Suppose a buyer pays through a service that transfers a token and then arranges local payout to the supplier. All four times below are on the same day in the same time zone. Follow the payment from the buyer’s accepted instruction.</p>
 <table><thead><tr><th scope="col">Fictional timestamp</th><th scope="col">Observable event</th><th scope="col">Remaining question</th></tr></thead><tbody>
 <tr><td>09:00</td><td>Instruction accepted</td><td>Can it still fail?</td></tr>
 <tr><td>09:02</td><td>Transfer observed</td><td>Has the required finality threshold been met?</td></tr>
 <tr><td>09:20</td><td>Payout accepted</td><td>Are funds available to the supplier?</td></tr>
 <tr><td>10:30</td><td>Usable credit</td><td>What was received after fees?</td></tr>
 </tbody></table>
-<p>If the supplier needs local currency, elapsed time is ninety minutes. If the contract instead requires a token balance, choose a defensible finality and availability event and explain why. A network timestamp alone cannot settle that choice.</p>
+<p>The token transfer was visible after two minutes. The supplier waited another 88 minutes for usable local currency, so the full delivery took 90 minutes. Comparing the first two minutes with another service’s full delivery would repeat the draft-versus-checked-reply mistake.</p>
+<p>If the contract calls for tokens, ask when the transfer can be treated as irreversible under the relevant rules. That’s the question of <strong>finality</strong>. Also check when the supplier can use the balance. A timestamp showing the transfer was first observed may establish neither.</p>
 <h2>Read policy evidence differently</h2>
 <p>The CPMI report on stablecoin arrangements discusses considerations for cross-border use. Extract the conditions it discusses and separate those from measured operating results. A policy analysis can identify risks to investigate. It cannot supply this corridor’s typical delivery time or permission for a particular product.</p>
 <p>Compare matched amounts, currency pairs, dates, weekends, customer checks, exchange rates and failed or refunded transfers. Track recipient value, fees and locked working capital. Seek current local review before making any claim about permitted activity.</p>
 </div>
 
 <section class="trace" aria-labelledby="check">
-<h2 id="check">Predict the output</h2>
-<p>Measure elapsed minutes from 09:00 to 10:30.</p><pre tabindex="0" aria-label="Python example"><code class="language-python">def minutes(h, m):
-    return 60 * h + m
-print(minutes(10, 30) - minutes(9, 0))</code></pre>
+<h2 id="check">Check your reasoning</h2>
+<p>A second service accepts the same instruction at 09:00 and delivers usable local currency at 10:10 on the same day in the same time zone. How many minutes earlier does the supplier have usable funds than on the original route?</p>
 <form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" required autocomplete="off"></label>
-<fieldset><legend>Why convert both timestamps first?</legend><label><input type="radio" name="reason" value="0"><span>Clock readings can always be subtracted across zones.</span></label>
-<label><input type="radio" name="reason" value="1"><span>They become comparable minutes from the same midnight.</span></label></fieldset>
+<label>Your answer in numbers <input type="text" name="guess" required autocomplete="off"></label>
+<fieldset><legend>Which events should be compared?</legend><label><input type="radio" name="reason" value="0"><span>Token observation on one route and usable credit on the other.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Usable credit on each route.</span></label></fieldset>
 <button type="submit">Check both answers</button><span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check your reasoning</summary><p>The program prints <samp>90</samp>. The function sends back 630 and 540. This example assumes one day and time zone. Use complete timestamps for a real route.</p>
-<p><strong>They become comparable minutes from the same midnight.</strong></p></details></section>
+<details class="walkthrough"><summary>See the calculation</summary><p>The answer is <samp>20</samp>. The original route took 90 minutes and the second took 70. The 09:02 token observation says nothing about when the supplier could use local currency.</p>
+<p><strong>Usable credit on each route.</strong></p></details></section>
 <h2>Change one detail</h2><p>If you use only completed transfers, what happens to a transfer still pending after two days?</p>
 <details><summary>Compare your answer</summary><p>It disappears and can make delivery look faster. Report pending and failed counts at a stated cutoff and follow unresolved transfers. Their eventual delivery time is still unknown.</p></details>
 <section class="note" data-key="token-study">

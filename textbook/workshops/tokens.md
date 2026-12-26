@@ -1,9 +1,13 @@
 Build a tiny language model and evaluate it
 # Can four sentences teach a computer to finish a fifth?
 
-Start with “pets allowed” three times and “pets prohibited” once. Lowercase the text and split on spaces. For this exercise every word is one token. Count which token follows “pets”.
+To see what predicting text teaches, strip the task down to one choice after the word “pets”. Start with “pets allowed” three times and “pets prohibited” once. Lowercase the text and split on spaces. For this exercise every word is one token. Count which token follows “pets”.
 
 ## Turn counts into predictions
+
+Three of four endings are “allowed”, so use 3/4 for its probability. What probability does that leave for “welcome”, which never appeared? What should the denominator become if we credit each of three possible endings with one extra occurrence?
+
+Run the example with Python 3 and the standard library. Each line splits into two words. Position `[1]` supplies the second word to `Counter`, which tallies its occurrences. The two checks pass silently if both predictions match.
 
 ```python
 from collections import Counter

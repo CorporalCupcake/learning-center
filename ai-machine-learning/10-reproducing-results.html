@@ -26,12 +26,13 @@
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#replay-one-number">Replay one number</a></li><li><a href="#compare-intermediate-results">Compare intermediate results</a></li><li><a href="#is-mondays-version-better">Is Monday’s version better?</a></li><li><a href="#try-a-boundary-case">Try a boundary case</a></li></ul></nav></aside>
     <article class="prose reference"><!-- decision:map --><ol class="unit-map" aria-label="In this unit"><li><b>1</b> Freeze the comparison</li><li><b>2</b> Reproduce both results</li><li><b>3</b> Make a recommendation</li></ol><!-- /decision:map -->
 
-      <p>On Friday the model flagged Oak before Pine. On Monday a colleague reruns the code and gets Pine first. Both runs report the same model version. Where would you look?</p>
+      <p>Reproducing a decision means accounting for the whole path from the original record to the action. The first place where two runs disagree tells us which part to investigate.</p>
+<p>On Friday the model flagged Oak before Pine. On Monday a colleague reruns the code and gets Pine first. Both runs report the same model version. Where would you look?</p>
 <h2 id="replay-one-number">Replay one number</h2>
 <p>On Friday the listing said 1,500 square feet. The saved rule added $100 per square foot to $200,000. Its estimate was $350,000, leaving a $60,000 gap from the asking price.</p>
 <p>On Monday the table says 1,800. The new estimate is $380,000. That still leaves a $30,000 gap, larger than Pine’s $20,000. The correction explains part of the difference. It cannot explain the reversal by itself.</p>
 <h2 id="compare-intermediate-results">Compare intermediate results</h2>
-<p>Monday’s program also adds $30,000 for station access. The quote becomes $410,000. Now Oak’s gap is zero and Pine wins.</p>
+<p>Look at the amount just after the model runs and again before sorting. Monday’s program adds $30,000 for station access after the model has produced $380,000. That extra rule can change while the model version stays the same. The quote becomes $410,000. Now Oak’s gap is zero and Pine wins.</p>
 <p>Save the source revision, transformed inputs, exact model, output and sorting rule together. A colleague should be able to rebuild the ordering from that record. This is <strong>reproducibility</strong>.</p>
 <h2 id="is-mondays-version-better">Is Monday’s version better?</h2>
 <p>Use later sales that neither version saw during development. Reconstruct the same morning for both versions using only the facts then available. Record each home’s error under each rule. Subtract the two errors on that home before averaging across homes.</p>
@@ -42,25 +43,19 @@
 
 
       <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
+<h2 id="trace-title">Check your reasoning</h2>
 <p>Two runs use the same data and settings but different split identifiers. Are their manifests identical?</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">a = ("data2",7,"splitA")
-b = ("data2",7,"splitB")
-print(a == b)</code></pre>
-<details class="clues"><summary>Help reading <code>a == b</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-</details>
 <form data-reason="0" data-kind="text" hidden>
-<label>True or False? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
+<label>Yes or no? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
 <label><input type="radio" name="reason" value="0"><span>Compare the exact evaluation split.</span></label>
 <label><input type="radio" name="reason" value="1"><span>Matching one seed guarantees reproducibility.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>False</samp>. The third entry differs. Freeze case membership as well as code and settings.</p>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>No</samp>. The split identifier differs. Preserve the exact set of cases assigned to each split so you can check whether the same predictions were evaluated.</p>
 <p><strong>Compare the exact evaluation split.</strong></p></details>
 </section><!-- /decision:case -->
 <button class="done-btn" type="button" hidden></button>

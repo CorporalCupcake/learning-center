@@ -35,15 +35,12 @@
   <p>A tool identifies nine of ten patients who would otherwise miss an appointment. The list arrives after the last reminder calls go out. Even perfect predictions at that hour would struggle to help.</p>
   <p>Compare clinics given a timely list and a way to act with clinics using their usual system. Count missed appointments across everyone eligible, including those the tool overlooked.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>An AI tool is an intervention, not a test result. Its value is the causal effect of <strong>care with the tool versus care without it</strong>, and that effect passes through people: someone must see the output, change a decision, and the changed decision must change the outcome. Accuracy is only the first link. This lecture shows why strong accuracy often buys little impact, how to rank the evidence, and which designs measure impact honestly: cluster trials, stepped-wedge trials, and difference-in-differences on staggered rollouts. Project 5B asks how many FDA-cleared cardiovascular AI devices ever climbed past the first rung.</p>
-  </div>
+  <p>Move delivery to the morning. A staff member still has to see the list, reach the patient and offer something useful, such as a different appointment time. Record each step to find out why an accurate list might change few outcomes.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#chain">Accuracy is not impact</a></li>
+      <li><a href="#chain">What would have to happen for a visit to be kept?</a></li>
       <li><a href="#fails">Why a good model can change nothing</a></li>
       <li><a href="#ladder">The evidence ladder for AI</a></li>
       <li><a href="#cluster">Randomising AI: clusters and contamination</a></li>
@@ -56,17 +53,18 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="chain">
-    <h2>1. Accuracy is not impact</h2>
-    <p class="point">Patients benefit only if every link holds: the model is accurate, a clinician takes up the output, a decision changes, and the new decision improves the outcome.</p>
+    <h2>1. What would have to happen for a visit to be kept?</h2>
+    <p class="point">Finding nine of ten future absences describes prediction under usual care. To estimate the <strong>impact</strong> of deployment, compare attendance under the new workflow with attendance under usual care. Include the work the calls displace.</p>
 
     <div class="facets">
       <p><strong>Accuracy</strong> (discrimination and calibration, Lectures 2.15 and 5.13) compares the model’s output with the truth. <strong>Impact</strong> is a causal contrast (Lecture 4.1): outcomes when clinicians have the tool versus when they do not. Different estimand, different study.</p>
-      <p>The gap between them comes from the fact that the links multiply. A model with an AUC of 0.90 that clinicians act on 20% of the time can prevent fewer events than a model with an AUC of 0.75 that slots into a pathway clinicians trust. That also tells you where the gains are: doubling adherence from 30% to 60% doubles events prevented, while raising sensitivity from 85% to 90% adds about 6%.</p>
+      <p>For the exercise below, switch from appointments to detecting a condition that raises the risk of a later adverse event. Count patients with the condition first. Among those the model detects, retain only the ones clinicians would otherwise miss. Then count how many alerts lead to action.</p>
       <p>So for any AI paper, ask which link its primary outcome measures: AUC (link 1), alerts opened (uptake), tests ordered or drugs started (decision change), or deaths and admissions (outcome). Most papers stop at link 1.</p>
     </div>
 
     \[ \text{events prevented} \approx \text{cases} \times \text{sensitivity} \times \text{share new to clinicians} \times \text{adherence} \times \text{baseline risk} \times \text{RRR} \]
-    <p>Read it as a funnel: each term is the share that survives to the next link. RRR is the relative risk reduction from acting on a true alert.</p>
+    <p>With the widget’s starting values, 80 of 1,000 patients have the condition. The model finds 80 × 0.85 = 68. Of these, 60% are new to clinicians and staff act on 60% of those. That leaves 68 × 0.60 × 0.60 = 24.48 expected additional actions.</p>
+      <p>Untreated risk is 30% and the assumed relative risk reduction (RRR) is 30%, so each action reduces absolute risk by 0.30 × 0.30 = 0.09. The model projects 24.48 × 0.09 ≈ 2.2 events prevented per 1,000. That calculation assumes action has the stated effect and omits harms from false alarms.</p>
 
     <div class="widget" data-widget="ai-impact-chain">
       <div class="widget-title">The accuracy-to-impact chain</div>
@@ -196,7 +194,7 @@
   <!-- ===================================================== -->
   <section class="concept" id="cluster">
     <h2>4. Randomising AI: clusters and contamination</h2>
-    <p class="point">AI tools act on clinicians, and clinicians learn, so randomising individual patients leaks the intervention into the control arm; randomise the clinic, team or ward instead.</p>
+    <p class="point">A staff member who learns to offer new times may do so for everyone. This spillover between study arms is <strong>contamination</strong>. Assign whole teams or clinics when individual assignment would mix workflows, and account for clustering in the analysis.</p>
 
     <div class="facets">
       <p>A <strong>cluster randomised trial</strong> assigns whole groups (care teams, wards, hospitals) to have the tool or not. Every patient in a cluster gets the same condition.</p>

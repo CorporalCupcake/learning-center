@@ -1,10 +1,12 @@
 # Did we check the right house?
 
-Five calls uncover three mistakes. An independent check of all 50 listings finds six. Were the calls useful? How much did we miss?
+Two questions about a call list sound almost the same. How often did a call help? How many of the mistakes did we find? To answer the second question we have to look beyond the calls we made.
+
+Suppose five calls uncover three mistakes. An independent check of all 50 listings finds six in total, including those three.
 
 ## Three out of which five?
 
-Three of five calls helped. That’s **precision**. We caught three of six mistakes. That’s **recall**. Try a second daily slot over the same five days.
+Three of five calls helped. That’s **precision**. We caught three of six mistakes. That’s **recall**. We used one call a day for five days. Replay those same days with a second daily slot. The additional calls uncover one more of the six mistakes.
 
 | Daily review slots | Precision | Recall |
 | --- | ---: | ---: |
@@ -25,6 +27,6 @@ Suppose “70%” is meant to tell us the chance that the record is wrong. Acros
 
 ## Why did Oak move down?
 
-Change only Oak’s area from 1,500 to 1,800. The $30,000 jump shows how the model uses area. It can’t tell us what building an attic would earn.
+Change only Oak’s area from 1,500 to 1,800. At the earlier rate of $100 per square foot, the $30,000 jump shows how the model uses area. It can’t tell us what building an attic would earn.
 
 Retrain without area and compare on the same later sales. That’s an **ablation**. If little changes, room count may carry similar information.

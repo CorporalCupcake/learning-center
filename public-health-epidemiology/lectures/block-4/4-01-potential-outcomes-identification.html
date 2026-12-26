@@ -35,15 +35,12 @@
   <p>A district installs shaded walkways. The following summer it records 80 heat-related visits. To find how many the walkways prevented we need the count that same summer in the same district without them.</p>
   <p>Last summer’s 100 visits are observable, but the summers may differ in temperature. Using that 100 as the missing number is a claim about comparability that needs defending.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>Lecture 2.10 defined potential outcomes. This lecture is about the step most papers skip: going from a causal question to a number you can compute from data. That step is called <strong>identification</strong>. It needs a precise estimand and three conditions you have to argue for, not test: consistency, exchangeability and positivity. Every method in Block 4, from inverse probability weighting to synthetic control, is a way of estimating something that has already been identified. Project 5A (anticoagulation for new-onset AF) and Project 4 (GCC sugary-drink taxes) both stand or fall on the arguments in this lecture.</p>
-  </div>
+  <p>Suppose this summer would have brought 85 visits without shade. The walkways would have prevented five visits. If the missing number were 75 instead, the same observed 80 would mean five extra visits. Even the direction of the effect depends on the comparison.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#question">The causal question comes before the method</a></li>
+      <li><a href="#question">What would we count in the other summer?</a></li>
       <li><a href="#estimands">Causal estimands: ATE, ATT, ATU and their scale</a></li>
       <li><a href="#identification">Identification versus estimation</a></li>
       <li><a href="#consistency">Consistency, well-defined interventions and no interference</a></li>
@@ -57,12 +54,13 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="question">
-    <h2>1. The causal question comes before the method</h2>
-    <p class="point">Write down the question, the estimand that answers it and the assumptions that link it to data before you pick a method. Most errors in causal papers are made before the first model is fitted.</p>
+    <h2>1. What would we count in the other summer?</h2>
+    <p class="point">Specify the residents, the two versions of the walkway policy, the summer and which visits count. The exact quantity we want, here the difference in visits under the two policies, is the <strong>estimand</strong>.</p>
 
     <div class="facets">
-      <p>The <strong>identification ladder</strong> is a chain of five steps: causal question → causal estimand → identifying assumptions → statistical estimand → estimator. The first three steps are causal, so you argue for them from subject knowledge. The last two are statistical, and that is where data and modelling choices help.</p>
-      <p>Skipping the top rungs is costly, because a method estimates whatever its estimand is, whether or not that matches your question. If you never said which estimand you wanted, nobody can tell whether IPW with trimming answered your question or a nearby one. Confounders, too, are only defined relative to a causal question, so without one, “adjusted for” has no standard to meet.</p>
+      <p>We want the difference between visits with and without shade in the same summer. We can actually calculate the difference between this summer and last. To equate those quantities we have to defend a claim about what would have happened without shade.</p>
+      <p>This sequence is the <strong>identification ladder</strong>. The causal question sets the target, the causal estimand. Assumptions connect it to a quantity defined by observable data, the statistical estimand. A rule for calculating that quantity from a sample is an <strong>estimator</strong>.</p>
+      <p>Suppose the analyst discards districts with no comparable neighbours. The result may describe the remaining districts well while answering a narrower question. First identify the population, then judge its comparison group.</p>
       <p>You can see the ladder, or its absence, in a methods section. A good one names the intervention, the population, the comparison, the outcome, the time horizon and the scale (difference or ratio). A paper that says “associated with” throughout, then recommends a treatment in the discussion, is making a causal claim without defending it.</p>
       <p>The rungs are also linked, so changing one step changes every step below it. Moving from “all eligible patients” to “patients like those who were treated” turns the ATE into the ATT, which changes the positivity requirement and the weights.</p>
     </div>
@@ -155,7 +153,7 @@
   <!-- ===================================================== -->
   <section class="concept" id="identification">
     <h2>3. Identification versus estimation</h2>
-    <p class="point">Identification asks whether the estimand could be computed from the observed data if you had infinite data; estimation asks how to compute it well from the sample you actually have.</p>
+    <p class="point">If every record from both summers were available, could we recover the missing count? More records alone cannot tell us how temperature would have changed attendance. <strong>Identification</strong> asks which assumptions would let us make that comparison. <strong>Estimation</strong> uses the records we have.</p>
 
     <div class="facets">
       <p>Potential outcomes are partly unobserved, so a causal estimand is not directly a feature of the data. Under consistency, conditional exchangeability given covariates \(L\), and positivity, the counterfactual risk equals an <strong>observed</strong> quantity: the outcome risk among people who got treatment \(a\), averaged over the covariate distribution of the target population. That observed-data expression is the <strong>statistical estimand</strong>.</p>

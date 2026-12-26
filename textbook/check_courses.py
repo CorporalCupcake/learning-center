@@ -74,6 +74,8 @@ def check_ai():
         assert not re.search(r'\b(python|sql|numpy|pandas)\b|<pre>', read(AI / filename).html, re.I), filename
     for name in ("time-series", "forecast-models", "forecast-replay", "forecast-risk"):
         assert AI / (name + ".html") in lessons, name
+    for workshop, anchor in (("neighbors", "a-tiny-trial"), ("pilot", "what-would-you-report-before-seeing-the-answers")):
+        assert anchor in read(AI / f"{workshop}.html").ids, workshop
     cases = json.loads((ROOT / "textbook/cases.json").read_text())
     assert len(cases) == 186
     transfers = json.loads((ROOT / "textbook/transfers.json").read_text())
@@ -94,6 +96,7 @@ def check_ai():
         f"reference-{key}.html" for key in chapters
     }
     methods = 0
+    leads = json.loads((ROOT / "textbook/section-examples.json").read_text())
     path = lessons[0]
     previous = home
     for i, expected in enumerate(lessons, 1):
@@ -116,11 +119,20 @@ def check_ai():
             for paragraph in chapters[path.stem[-2:]]:
                 assert paragraph in opening, path
             count = page.html.count('<section class="method"')
-            assert count > 0 and count == page.html.count('><p class="worked">'), path
+            source = (ROOT / "textbook/chapters" / (path.stem[-2:] + ".md")).read_text()
+            sections = re.findall(r"^## (\d+\.\d+) ", source, re.M)
+            assert count > 0 and count == len(sections), path
+            anchors = re.findall(r'<section class="method" id="([^"]+)">', page.html)
+            assert len(set(anchors)) == count, path
+            for anchor, number in zip(anchors, sections):
+                assert f'href="#{anchor}"' in page.html, (path, anchor)
+                if number in leads:
+                    assert leads[number] in unescape(page.html), (path, number)
+            assert page.html.count('<p class="worked">') == sum(n in leads for n in sections), path
             methods += count
         previous, path = path, (path.parent / urlsplit(page.relations["next"]).path).resolve()
     assert path == home
-    print(f"Verified {len(dialogues)} lesson dialogues, {len(chapters)} chapters and {methods} section examples")
+    print(f"Verified {len(dialogues)} lesson dialogues, {len(chapters)} chapters and {methods} indexed sections")
     with (AI / "topic-index.csv").open(newline="", encoding="utf-8") as f:
         topics = list(csv.DictReader(f))
     with (ROOT / "textbook/ai-machine-learning/topic-index.csv").open(newline="", encoding="utf-8") as f:

@@ -35,15 +35,12 @@
   <p>One town sold 100 crates a week before a levy. No comparison town matches it. One sold 80 and another 120. Half of each gives 100, but matching a single week could be luck.</p>
   <p>Try those same shares over several earlier years and reserve some pre-levy weeks to test them. If they miss every holiday peak, reconsider the comparison before examining later sales.</p>
 
-  <div class="callout key">
-    <div class="callout-title">The point</div>
-    <p>When one country adopts a policy and no single other country is a good comparison, synthetic control builds one: a weighted average of untreated “donor” countries chosen to track the treated country before the policy. After the policy, the gap between the real and the synthetic country is the estimated effect. Inference comes from asking whether that gap is unusual compared with fake “effects” for donors that were never treated. It suits Project 4 well (a single large adopter, Saudi Arabia, and many untaxed countries), and its failure modes, short pre-periods and units outside the donors’ range, are exactly Project 4’s risks.</p>
-  </div>
+  <p>Keep the half-and-half weights fixed after the levy. If the comparison towns then sell 70 and 110 crates, their average is 90. If the taxed town sells 80, the estimated gap is −10 crates per week.</p>
 
   <nav class="toc">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#idea">A weighted donor pool as the counterfactual</a></li>
+      <li><a href="#idea">Can two towns stand in for one?</a></li>
       <li><a href="#convex">Convex weights: interpolation, not extrapolation</a></li>
       <li><a href="#fit">Pre-period fit, and overfitting it</a></li>
       <li><a href="#placebo">Inference by placebos</a></li>
@@ -57,11 +54,11 @@
 
   <!-- ===================================================== -->
   <section class="concept" id="idea">
-    <h2>1. A weighted donor pool as the counterfactual</h2>
-    <p class="point">Synthetic control replaces “find a comparison country” with “build one”: weights on donor countries that make the weighted average follow the treated country’s path before the policy.</p>
+    <h2>1. Can two towns stand in for one?</h2>
+    <p class="point">The weighted combination of untreated places is a <strong>synthetic control</strong>. The comparison places are its donors. A gap has a causal interpretation only if those donors continue to represent the town without the levy and remain unaffected by it.</p>
 
     <div class="facets">
-      <p>The ingredients are a treated unit, a <strong>donor pool</strong> of untreated units, and weights (non-negative, summing to one) chosen so the weighted donors match the treated unit’s pre-period outcomes and key predictors. The weighted donors are the <strong>synthetic control</strong>. The effect in each post year is the treated value minus the synthetic value.</p>
+      <p>List all the places you might use to describe the untreated trend. This is the <strong>donor pool</strong>. Each weight tells you how much one donor contributes to the prediction. A zero leaves that donor out. Learn the weights from observations before the levy and keep them fixed when computing later gaps.</p>
       <p>DiD (Lecture 4.6) needs a comparison whose trend runs parallel; synthetic control searches for one that matches level and trend, and makes the choice data-driven and visible. Matching a long pre-period path also matches, roughly, the unobserved factors that drive it, which is the method’s core argument.</p>
       <p>So look at three things: the weights (which donors, how much), the pre-period fit (do the lines overlap?), and the post-period gap. A credible study shows close pre-period tracking over many years, then a gap that opens at the policy date and not before. A gap that opens there and widens is the signature of a growing effect. A gap that was already opening a year or two before points to anticipation or poor fit, not to the policy.</p>
     </div>
@@ -79,7 +76,7 @@
   <!-- ===================================================== -->
   <section class="concept" id="convex">
     <h2>2. Convex weights: interpolation, not extrapolation</h2>
-    <p class="point">Because the weights are non-negative and sum to one, the synthetic unit always lies inside the range of the donors; that keeps the method honest, and it is also why it fails for extreme units.</p>
+    <p class="point">With nonnegative weights adding to one, any blend of 80 and 120 must lie between 80 and 120. A town selling 130 cannot be matched by these two donors alone. That boundary is what the convexity restriction means.</p>
 
     <div class="facets">
       <p>A <strong>convex combination</strong> is a weighted average with weights between 0 and 1 that sum to 1. The set of all such combinations of the donors is their <strong>convex hull</strong>: picture the shape formed by stretching a rubber band around the donors’ points.</p>

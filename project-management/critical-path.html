@@ -37,7 +37,7 @@
 <p class="intro">Two engineers start together. The payment feed takes four working days and the screens take three. Testing needs both. A screen engineer asks for one extra day. Do you have to move the test booking?</p>
 <div class="reading">
 <h2>Start at the first handoff</h2>
-<p>Give both engineers two days of agreed requirements first. If work starts on day 1, requirements finish at the end of day 2. The builders can start on day 3. The feed finishes at the end of day 6. The screens finish at the end of day 5. Even with that extra screen day, testing can start on day 7.</p>
+<p>Start with the two pieces of the working tracker from lesson 7. One engineer connects the feed and the other builds the screen. They can work separately once they agree which events mean what. Allow two working days to agree those requirements. If work starts on day 1, requirements finish at the end of day 2. The builders can start on day 3. The feed finishes at the end of day 6. The screens finish at the end of day 5. Even with that extra screen day, testing can start on day 7.</p>
 <p>Each wait for another result is a <strong>dependency</strong>. Write the immediate predecessors of each activity. Ask what evidence lets the next person start. Here every link requires the earlier activity to finish before the next starts, a <strong>finish-to-start</strong> link.</p>
 <table><thead><tr><th scope="col">Activity</th><th scope="col">Days</th><th scope="col">Waits for</th><th scope="col">Earliest working days</th></tr></thead><tbody>
 <tr><td>A · Agree requirements</td><td>2</td><td>Start</td><td>1–2</td></tr>
@@ -49,7 +49,7 @@
 <p>The review uses a day. The instant the review is complete is a <strong>milestone</strong>, a zero-duration marker. This small network assumes access, staff and approvals are available when needed. In the full plan add training, external bookings and other work that could hold up release.</p>
 <h2>Calculate in both directions</h2>
 <p>Use elapsed time to avoid counting a day twice. Start at time 0. An activity that starts at 0 and takes two days finishes at time 2. Its successor can start at time 2, the start of working day 3.</p>
-<p>Move forwards. Add duration to each start to get the finish. At a join take the latest incoming finish. D starts at max(6, 5) = 6, finishes at 8, and E finishes at 9. This <strong>forward pass</strong> finds the earliest possible finish.</p>
+<p>Move forwards. Add duration to each start to get the finish. At a join take the latest incoming finish. Imagine the tester sitting down at time 5. The screen is ready, but the feed still needs a day. Waiting until time 6 covers both builds. Adding their durations would count the three days they shared twice. D starts at max(6, 5) = 6, finishes at 8, and E finishes at 9. This <strong>forward pass</strong> finds the earliest possible finish.</p>
 <p>Now hold that finish at 9 and walk backwards. E must start by 8. D must start by 6. B and C must both finish by 6, so their latest starts are 2 and 3. A must finish by the earlier of those two starts, time 2. This <strong>backward pass</strong> finds how late each step can run.</p>
 <table><thead><tr><th scope="col">Step</th><th scope="col">Early start / finish</th><th scope="col">Late start / finish</th><th scope="col">Time to spare</th></tr></thead><tbody>
 <tr><td>A</td><td>0 / 2</td><td>0 / 2</td><td>0</td></tr>
@@ -69,31 +69,27 @@
 <div class="lab" data-lab="schedule"></div>
 <script src="labs.js"></script>
 <div class="reading">
+<p>Leave the feed at four days. Move screens from three days to four and watch the finish stay at day 9. Now move them to five. The extra day after the feed is ready moves the finish to day 10. Reset screens to three before selecting the single engineer.</p>
 <p>With one engineer the two builds compete for the same time. Even without a technical dependency the agreed feed-first order now takes 2 + 4 + 3 + 2 + 1 = 12 days. Confirm calendars before offering a date.</p>
 <h2>Try it yourself</h2>
 <p>Let screens take five days and the feed four with separate engineers. Then bring the review deadline forward to day 9. What should you report?</p>
 <details><summary>Check your answer</summary><p>Testing starts on working day 8. The screen route sets day 10 and the feed has one day of float against that finish. The imposed day 9 deadline gives the controlling route negative one day of float. Report the one-day gap and investigate a feasible recovery. A deadline alone cannot shorten the work.</p></details>
 </div>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
-<h2 id="trace-title">Predict the result</h2>
-<p>The feed takes four days and screen work takes six in parallel. Testing takes two after both. Find elapsed days.</p>
-<pre tabindex="0" aria-label="Python example"><code class="language-python">feed, screen = 4, 6
-print(max(feed, screen)+2)</code></pre>
-<details class="clues"><summary>Help reading <code>max(feed, screen)+2</code></summary>
-<p>Start at the top. A single = assigns a value. Two equals signs test for equality. The last line prints the result.</p>
-<p>Match names and values by position on either side of the equals sign.</p><p>max selects the largest and min the smallest. A key function supplies the value used for comparing entries.</p></details>
-<form data-reason="1" data-kind="number" hidden>
-<label>What number does it print? <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
-<fieldset><legend>What does this calculation tell you?</legend>
-<label><input type="radio" name="reason" value="0"><span>Add all tasks even when they overlap.</span></label>
-<label><input type="radio" name="reason" value="1"><span>Testing waits for the slower predecessor.</span></label>
+<h2 id="trace-title">Check your reasoning</h2>
+<p>The feed takes four working days and the screens take six. Separate engineers start together. Testing takes two more days after both builds finish. If the feed now takes five days, how many working days elapse from the start through testing?</p>
+<form data-reason="0" data-kind="number" hidden>
+<label>Your answer in numbers <input type="text" name="guess" autocomplete="off" spellcheck="false" required></label>
+<fieldset><legend>Which explanation fits?</legend>
+<label><input type="radio" name="reason" value="0"><span>The screen still determines when testing can begin.</span></label>
+<label><input type="radio" name="reason" value="1"><span>Every additional feed day moves testing back by a day.</span></label>
 </fieldset>
 <button type="submit">Check both answers</button>
 <span class="feedback" role="status"></span>
 </form>
-<details class="walkthrough"><summary>Check the reasoning</summary>
-<p>The code prints <samp>8</samp>. Testing starts after day six. Adding one feed day consumes slack without moving launch.</p>
-<p><strong>Testing waits for the slower predecessor.</strong></p></details>
+<details class="walkthrough"><summary>See the worked answer</summary>
+<p>The answer is <samp>8</samp>. Both builds run during the first five days. The screens need day 6 as well. Tests run on days 7 and 8. The extra feed day uses one of its original two spare days.</p>
+<p><strong>The screen still determines when testing can begin.</strong></p></details>
 </section><!-- /decision:case -->
 <details class="source-notes"><summary>Sources and further reading</summary>
 <p>The five activities model the route to an evidence review. The schedule guide also covers resource checks, calendars, risk and tracking actual progress.</p>
