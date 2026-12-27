@@ -14,9 +14,10 @@
 <article>
 <p class="meta">Unit 3 · Mathematics of a qubit / Lesson 20 of 85</p>
 <h1>Which sign changes the answer?</h1>
-<p class="intro">The plus and minus states gave identical Z probabilities but different results after H. Now we can ask a more precise question. How much of a turn can we detect, and can we tell which way it went?</p>
+<p class="intro">A qubit could have its second amplitude pointing straight up or straight down. Reading in Z gives equal chances either way. Even applying H first gives equal chances. How could we tell which way the arrow points?</p>
 <div class="reading">
-<p>Start in |+⟩. Each amplitude has length 1/√2. In the second row, reverse only the second amplitude. In the third row, reverse both of the original amplitudes. Each row still gives equal probabilities in Z.</p>
+<h2>What can H already tell us?</h2>
+<p>Start in \(|+\rangle\) with both arrows pointing right. To see what H detects, compare turning one arrow halfway around with turning both. Remember that H uses the sum for 0 and the difference for 1.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Arrows</th><th scope="col">At the sum output</th><th scope="col">At the difference output</th></tr></thead>
 <tbody><tr><th scope="row">→ and →</th><td>Reinforce</td><td>Cancel</td></tr>
@@ -25,22 +26,37 @@
 </tbody></table>
 <figcaption>After H the sum determines the amplitude for 0 and the difference determines the amplitude for 1. Compare the first and third rows. Reversing both signs leaves the same output certain.</figcaption>
 </figure>
-<h2>Turn just one amplitude</h2>
-<p>Keep the first amplitude fixed. Turn the second through an angle φ, pronounced “phi”, before applying H. With no turn the contributions at 0 add. A quarter turn gives probability ½. Half a turn produces |−⟩ and the contributions cancel.</p>
-<p>That difference in angle is <strong>relative phase</strong>. A turn φ multiplies the second amplitude by exp(iφ) = cos φ + i sin φ. After H the amplitude at 0 is [1 + exp(iφ)]/2, giving P(0) = (1 + cos φ)/2.</p>
-<h2>Recover the cosine from the arrows</h2>
-<p>The amplitude at 0 has horizontal part (1 + cos φ)/2 and vertical part (sin φ)/2, where we divide the sine value by two. Its squared length is [(1 + cos φ)² + sin² φ]/4. Expand the square and use cos² φ + sin² φ = 1. What remains is (2 + 2 cos φ)/4. Output 1 uses a minus in the sum, giving the complementary probability.</p>
-<p>At φ = π/3, the cosine is ½. In 800 shots expect 600 zeros and 200 ones. A turn of −π/3 gives the same expected counts because cosine is the same for opposite angles. To learn the direction, apply S† before H. The new angle is φ − π/2 and its cosine is sin φ. For π/3 this predicts about 93% zeros. For −π/3 it predicts about 7%. The extra gate lets us tell the two directions apart.</p>
-<h2>Turn both together</h2>
-<p>Every output arrow turns equally. Lengths stay fixed, so this <strong>global phase</strong> changes no probabilities. If you measure 0/1 before H and discard the result, even the relative phase stops affecting the final counts.</p>
-<h2>Why can no final gate reveal a common turn?</h2>
-<p>For any linear gate U, applying it to c|ψ⟩ gives cU|ψ⟩. If c has length one, it rotates every final amplitude equally, even after many gates. But turning only one branch of a larger experiment creates a relative angle between that branch and the others. Always check which amplitudes share the factor.</p>
+<h2>What if one arrow points up or down?</h2>
+<p>Leave the first arrow pointing right. Turn the second by a quarter turn. Whether it points up or down, the diagonal we get by adding the arrows has the same length. H followed by a Z readout gives 0 half the time in either case.</p>
+<p>We already know a gate that can help. Apply \(S^\dagger\) before H. That rotates just the second arrow clockwise by a quarter turn.</p>
+<ul>
+<li>The upward arrow now points right, alongside the first. H gives ket zero.</li>
+<li>The downward arrow now points left, opposite the first. H gives ket one.</li>
+</ul>
+<p>That extra gate lets the same readout distinguish the two preparations perfectly.</p>
+<h2>Can we predict the counts for any turn?</h2>
+<p>Let \(\phi\), pronounced “phi”, be the angle of the second arrow relative to the first. This <strong>relative phase</strong> multiplies the second amplitude by \(e^{i\phi}\). For now leave out the extra gate. Apply H directly to the two equal-length amplitudes.</p>
+<p>\[ a_{\text{out}}=\frac{1+e^{i\phi}}{2} \]</p>
+<p>One factor of \(1/\sqrt2\) came from preparing plus, the other from H. The horizontal part is \((1+\cos\phi)/2\) and the vertical part is \(\frac{\sin\phi}{2}\), meaning half the sine value. Square the two parts and add.</p>
+<p>\[ P(0)=\frac{(1+\cos\phi)^2+\sin^2\phi}{4} \]</p>
+<p>Expanding the square gives \(1+2\cos\phi+\cos^2\phi\). Since \(\cos^2\phi+\sin^2\phi=1\), the numerator becomes \(2+2\cos\phi\).</p>
+<p>\[ P(0)=\frac{1+\cos\phi}{2} \qquad P(1)=\frac{1-\cos\phi}{2} \]</p>
+<h2>What does the extra gate buy us?</h2>
+<p>At \(\phi=\pi/3\), the cosine is ½. Expect 600 zeros and 200 ones in 800 shots. The opposite turn \(-\pi/3\) gives exactly the same prediction. Cosine tells us the horizontal component and misses which side of the horizontal axis the arrow sits on.</p>
+<p>The extra \(S^\dagger\) subtracts \(\pi/2\) from the angle. Since \(\cos(\phi-\pi/2)=\sin\phi\), we’re now testing the vertical component.</p>
+<p>\[ P(0\text{ after }S^\dagger\text{ then }H)=\frac{1+\sin\phi}{2} \]</p>
+<p>The two predictions for a zero are now about 93% and 7%. For the original up and down arrows they become 100% and 0%.</p>
+<h2>Why can’t we detect a turn shared by both arrows?</h2>
+<p>A common turn multiplies the whole state by one number \(c\) of magnitude one. Any linear gate \(U\) carries that factor through unchanged.</p>
+<p>\[ U(c|\psi\rangle)=c\,U|\psi\rangle \]</p>
+<p>Every output arrow turns equally. All lengths stay fixed, so this <strong>global phase</strong> changes no probabilities. A turn applied to only one branch of a larger state can still be relative to other branches.</p>
+<p>One more condition matters. These tests require the two contributions to remain coherent. Insert a Z measurement before H and ignore the record, and the final counts become insensitive to the original relative phase.</p>
 <h2>Try it yourself</h2>
-<p>Start in <code>|+⟩</code>. First multiply the whole state by <code>−1</code>, then apply H and read out. Which bit appears?</p>
-<details><summary>Check your answer</summary><p>The state is <code>−|+⟩</code> before H and <code>−|0⟩</code> afterward, so 0 is certain. Both components changed sign together and their relative sign stayed positive.</p></details>
+<p>Start in \(|+\rangle\). First multiply the whole state by \(-1\), then apply H and read out. Which bit appears?</p>
+<details><summary>Check your answer</summary><p>The state is \(-|+\rangle\) before H and \(-|0\rangle\) afterward, so 0 is certain. Both components changed sign together and their relative sign stayed positive.</p></details>
 </div>
 
-<details><summary>Compare HZH and HH on |0⟩.</summary><p>HZH maps |0⟩ through |+⟩ and |−⟩ to |1⟩. HH returns |0⟩. The middle Z reverses the interference pattern.</p></details>
+<details><summary>Compare HZH and HH on \(|0\rangle\).</summary><p>HZH maps \(|0\rangle\) through \(|+\rangle\) and \(|-\rangle\) to \(|1\rangle\). HH returns \(|0\rangle\). The middle Z reverses the interference pattern.</p></details>
 
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="04.html">← Lesson 19</a>

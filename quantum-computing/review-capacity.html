@@ -14,10 +14,9 @@
 <article>
 <p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 57 of 85</p>
 <h1>What if catching more cases overloads the review team?</h1>
-<p class="intro">A review team can complete 60 checks today. A model that flags 80 payments may find more cases in its full list, but how many will the team reach before the deadline?</p>
+<p class="intro">A payment is correctly flagged at position 75 in today’s review queue. The team can finish 60 reviews. The model found the case. Could the bank act on it in time?</p>
 <div class="reading">
-<p>Compare three rules on the same 1,000 fictional payments. Later investigations establish that 20 needed intervention. Each alert takes one review slot, even when it turns out to be a false alarm.</p>
-<p>The table counts all requested reviews. For a rule that exceeds capacity, we also need the order of the alerts to determine which cases can be caught in time.</p>
+<p>A queue position alone settled that case. What if we have only totals? Compare three rules on the same 1,000 fictional payments. Later investigations establish that 20 needed intervention. Each alert takes one review slot, including false alarms. Count the full lists first. Then ask which alerts staff can reach.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Rule</th><th scope="col">Reviews requested</th><th scope="col">Confirmed cases flagged</th></tr></thead>
 <tbody><tr><th scope="row">Current</th><td>30</td><td>12 of 20</td></tr>
@@ -26,17 +25,25 @@
 </tbody></table>
 <figcaption>The candidate adds 20 reviews and flags four more confirmed cases than the current rule. Both fit within capacity. The more sensitive setting leaves 20 alerts for later.</figcaption>
 </figure>
-<h2>Reconstruct the four counts</h2>
-<p>The candidate has 16 useful flags and 50 − 16 = 34 false alarms. It misses 20 − 16 = 4. Of the 980 ordinary payments, 980 − 34 = 946 pass correctly. Its accuracy is (16 + 946)/1,000 = 96.2%. Flagging nothing gives 98% accuracy and misses every case.</p>
-<p>Of all flagged payments, 16/50 = 32% needed attention. This is <strong>precision</strong>. Of all cases requiring attention, 16/20 = 80% were caught. This is <strong>recall</strong>. The current rule has precision 12/30 = 40% and recall 12/20 = 60%.</p>
-<h2>Put the decision in operational units</h2>
-<p>Use fictional costs of 10 per review and 300 per missed case. Assume a review resolves a flagged case. The candidate costs 50 × 10 + 4 × 300 = 1,700. The incumbent costs 30 × 10 + 8 × 300 = 2,700. Under these assumptions the candidate saves 1,000 before compute and operational costs. If each miss costs only 40, the totals become 660 and 620. The ordering reverses.</p>
-<h2>Respect the deadline</h2>
-<p>The more sensitive setting flags 80, including 19 confirmed cases and 61 false alarms. That leaves 980 − 61 = 919 correct clearances, giving (19 + 919)/1,000 = 93.8% accuracy for the full list. That requires 20 reviews beyond capacity. All 19 useful flags could appear in the first 60 or all could fall in the 20 delayed places. The totals alone cannot tell us. Freeze a ranking rule and replay the arrival times and review durations. Measure useful flags completed before cutoff, delayed ordinary payments and unreviewed cases.</p>
-<p>Choose thresholds and any policy for near-ties using earlier days. Freeze the model, then repeat across later high- and low-volume days. Compare paired daily costs against the incumbent, a simple rule, a conventional fitted model and the exact formula if available. Repeated shots on one day quantify sampling variability. Comparing days reveals changes in the workload. Report both the number flagged and the number of confirmed cases reviewed before the deadline.</p>
+<h2>Start with one rule and count every payment</h2>
+<p>The candidate sends 50 payments for review. Of those, 16 needed intervention. That leaves \(50-16=34\) false alarms. Among the 20 confirmed cases, \(20-16=4\) were missed. Of the \(1{,}000-20=980\) ordinary payments, \(980-34=946\) correctly cleared.</p>
+<p>There are two useful ways to interpret the same 16 cases. A reviewer opening an alert starts with the 50 flags. A manager asking how many cases escaped starts with all 20 confirmed cases.</p>
+<ul><li><strong>Precision</strong> asks what fraction of alerts were useful. The candidate gives \(16/50=32\%\), compared with \(12/30=40\%\) today.</li><li><strong>Recall</strong> asks what fraction of confirmed cases were flagged. The candidate gives \(16/20=80\%\), compared with \(12/20=60\%\) today.</li></ul>
+<p>Counting all correct decisions gives accuracy \((16+946)/1{,}000=96.2\%\). Automatically clearing every payment would achieve \(98\%\) accuracy and miss every case. Most payments are ordinary, so success on those dominates the percentage.</p>
+<h2>How much are the four extra cases worth?</h2>
+<p>Use fictional costs of 10 per review and 300 per missed case. Assume a completed review resolves a flagged case. Multiply the review count by its cost and add the cost of the misses.</p>
+<p>\[\begin{aligned}
+\text{Candidate}&amp;=50\times10+4\times300=1{,}700,\\
+\text{Current rule}&amp;=30\times10+8\times300=2{,}700.
+\end{aligned}\]</p>
+<p>The candidate saves 1,000 before computing and operating costs. Change only the cost per miss to 40. The totals become 660 and 620. Now the four extra catches save \(4\times40=160\), less than the 200 spent on extra reviews.</p>
+<h2>Why can’t we price the third rule the same way?</h2>
+<p>The full list contains 19 confirmed cases and \(80-19=61\) false alarms. It correctly clears \(980-61=919\) payments, giving \((19+919)/1{,}000=93.8\%\) accuracy. But 20 alerts wait until later. All 19 useful alerts could be in the first 60 or all could be in the delayed 20. Those two queues give identical totals and very different results by the deadline.</p>
+<p>Set a ranking rule, threshold and treatment of near-ties on earlier days. Freeze them. Replay arrival times and review durations on later high- and low-volume days. Count confirmed cases reviewed before cutoff, missed cases, unreviewed alerts and delayed ordinary payments.</p>
+<p>Compare costs on the same days against the current rule, a simple threshold, a conventional fitted model and the exact formula if available. Repeated shots on one day measure sampling variability. Different days test changing demand. The bank needs both comparisons.</p>
 <h2>Try it yourself</h2>
-<p>At what cost per missed case do the first two rules break even before compute costs?</p>
-<details><summary>Check your answer</summary><p>The candidate adds 20 reviews costing 200 and avoids four misses. The break-even cost is 200/4 = 50 per miss. A compute premium of 120 would move the break-even point to (200 + 120)/4 = 80.</p></details>
+<p>At what cost per miss do the first two rules break even before computing costs?</p>
+<details><summary>Check your answer</summary><p>The candidate adds 20 reviews costing 200 and avoids four misses. Break-even is \(200/4=50\) per miss. A computing premium of 120 raises it to \((200+120)/4=80\).</p></details>
 </div>
 <div class="challenge">
 <h2>Separate a model error from a queue failure</h2>

@@ -14,33 +14,43 @@
 <article>
 <p class="meta">Unit 3 · Mathematics of a qubit / Lesson 16 of 85</p>
 <h1>How do two numbers become a valid qubit state?</h1>
-<p class="intro">We want a qubit with equal chances of 0 and 1 and a quarter turn between the amplitudes. The numbers 1 and i have the right directions. What’s wrong with using them as they are?</p>
+<p class="intro">Suppose we want equal chances of 0 and 1, with the second amplitude a quarter turn ahead of the first. The arrows 1 and i point in the right directions. What goes wrong if we use them exactly as they are?</p>
 <div class="reading">
-<p>Both numbers have magnitude one. Squaring gives probabilities of 1 and 1, totalling 2. We have twice the allowed probability. We need to shrink both amplitudes by the same factor so their relative phase and proportions survive.</p>
+<h2>How long should each arrow be?</h2>
+<p>Each has length one. Squaring gives a probability of one for 0 and one for 1. The total is two, even though only one reading can occur. We have to shrink both arrows while keeping their relative angle and equal lengths.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Arrow length</th><th scope="col">Chance for each</th><th scope="col">Total</th></tr></thead>
 <tbody><tr><th scope="row">1</th><td>1</td><td>2</td></tr>
 <tr><th scope="row">½</th><td>¼</td><td>½</td></tr>
-<tr><th scope="row">1/√2</th><td>½</td><td>1</td></tr>
+<tr><th scope="row">\(1/\sqrt2\)</th><td>½</td><td>1</td></tr>
 </tbody></table>
 <figcaption>Halving each length goes too far. To halve the squares, divide the lengths by the square root of two. The direction of each arrow stays the same. Only its length changes.</figcaption>
 </figure>
-<h2>Keep the proportions</h2>
-<p>Divide both by √2. Now each probability is ½. Rescaling to total probability one is <strong>normalisation</strong>. You’ll often see the two amplitudes <em>a</em> and <em>b</em> written α and β, pronounced alpha and beta. For any nonzero pair (α, β), divide each entry by the same length √(|α|² + |β|²).</p>
-<p>List the amplitudes in order as a column, the <strong>state vector</strong>. We write ours as (1,i)ᵀ/√2. The superscript T means transpose. Here it turns the row into a column.</p>
-<h2>Translate between columns and kets</h2>
-<p>Start with columns (1,0)ᵀ and (0,1)ᵀ. Call them |0⟩ and |1⟩. Multiply the first by α and the second by β. Add entries in the same position to get (α,β)ᵀ. The expression α|0⟩ + β|1⟩ records these same instructions.</p>
-<p>For the pair (1,i), dividing by √2 preserves the quarter turn between the two entries. Dividing each entry by its own length would leave both lengths at one and repeat the original error. The pair (0,0) fails for a different reason. No rescaling can give it any probability at all.</p>
-<h2>How closely do two states match?</h2>
-<p>Suppose we want to know the chance that a test for a state |u⟩ will succeed when we prepare |v⟩. First check the easiest case, where we prepare exactly what we test for. The answer has to be 1.</p>
-<p>Write |u⟩ as a column. Turn it into a row and conjugate its entries. For our state that gives (1,−i)/√2. Multiply matching entries by those of the original and add. You get [1 + (−i)i]/2 = 1, a perfect match.</p>
-<p>The conjugated row is called a <strong>bra</strong> ⟨u|. The sum is the <strong>inner product</strong> ⟨u|v⟩. Its squared magnitude gives the chance of outcome u when measuring v in a basis containing u. Zero means the states are orthogonal.</p>
-<h2>Construct the other outcome</h2>
-<p>Keep u = (1,i)ᵀ/√2 and try v = (1,−i)ᵀ/√2. The inner product ⟨u|v⟩ is [1 + (−i)(−i)]/2 = 0. Both columns have length one. Together they give two perfectly distinguishable outcomes, even though a direct 0/1 test predicts the same probabilities for either state.</p>
-<p>Measure |0⟩ in this new pair. Both conjugated rows pick out 1/√2 from the input. Their squared magnitudes add to 1, a quick check that we included the full basis.</p>
+<h2>How do we fix the total without changing the proportions?</h2>
+<p>Divide both arrows by \(\sqrt2\). Their squared lengths are now ½ each. Making the total probability equal one this way is called <strong>normalisation</strong>. Call the resulting state \(|u\rangle\).</p>
+<p>\[ |u\rangle=\frac{1}{\sqrt2}\begin{pmatrix}1\\i\end{pmatrix}=\begin{pmatrix}1/\sqrt2\\i/\sqrt2\end{pmatrix} \]</p>
+<p>These two columns are identical. The factor in front of the first column multiplies <em>every</em> entry. You may also see \((1,i)^{\mathsf T}/\sqrt2\). The superscript T means transpose, which turns the row into a column here.</p>
+<p>For any trial pair \(\alpha,\beta\), pronounced “alpha, beta”, first find the length \(L\) of the whole column. Then divide <em>both</em> entries by that same number.</p>
+<p>\[ L=\sqrt{|\alpha|^2+|\beta|^2} \]</p>
+<p>Dividing each arrow by its own length would give us two unit arrows again. The pair \((0,0)\) can’t be normalised at all because it has length zero.</p>
+<h2>How does a column relate to a ket?</h2>
+<p>In the usual order, the first entry multiplies ket zero and the second multiplies ket one. Adding the two columns entry by entry gives</p>
+<p>\[ \alpha\begin{pmatrix}1\\0\end{pmatrix}+\beta\begin{pmatrix}0\\1\end{pmatrix}=\begin{pmatrix}\alpha\\\beta\end{pmatrix} \]</p>
+<p>This is exactly what \(\alpha|0\rangle+\beta|1\rangle\) means. Our normalised example is \((|0\rangle+i|1\rangle)/\sqrt2\).</p>
+<h2>Can we test for this particular state?</h2>
+<p>Suppose we prepare \(u\) and use a measurement designed to recognise \(u\). It should succeed with certainty. To check, turn the column for the state we’re looking for into a row and conjugate each entry. The \(i\) becomes \(-i\).</p>
+<p>\[ |u\rangle=\frac1{\sqrt2}\begin{pmatrix}1\\i\end{pmatrix}\qquad \langle u|=\frac1{\sqrt2}\begin{pmatrix}1&amp;-i\end{pmatrix} \]</p>
+<p>The row is a <strong>bra</strong>. Multiply matching entries of the row and the prepared column, then add.</p>
+<p>\[ \langle u|u\rangle=\frac{1+(-i)i}{2}=1 \]</p>
+<p>If we had skipped the conjugation we’d have obtained zero for a perfect match. In general, this calculation with test state \(u\) and prepared state \(v\) is the <strong>inner product</strong> \(\langle u|v\rangle\). Its squared magnitude gives the probability of outcome \(u\) in a basis containing \(u\).</p>
+<h2>Which state would always fail that test?</h2>
+<p>Reverse only the second arrow. Now \(v\) has entries \(1,-i\), both divided by \(\sqrt2\). The test row stays the same because we’re still looking for \(u\).</p>
+<p>\[ \langle u|v\rangle=\frac{1+(-i)(-i)}2=0 \]</p>
+<p>States with zero overlap are <strong>orthogonal</strong>. These two unit vectors form a basis we can use to tell them apart perfectly, even though both give 50/50 in Z.</p>
+<p>What happens if we use that basis to measure \(|0\rangle\)? Each row picks out \(1/\sqrt2\) from the first entry. Squaring gives ½ for each outcome, adding to one as required.</p>
 <h2>Try it yourself</h2>
-<p>Find the chance of measuring <code>|+⟩ = (|0⟩ + |1⟩)/√2</code> when the input is <code>(1,i)ᵀ/√2</code>.</p>
-<details><summary>Check your answer</summary><p>The bra for plus is the row <code>(1,1)/√2</code>. Its inner product with the input is <code>(1+i)/2</code>, so the outcome probability is ½.</p></details>
+<p>Find the chance of measuring \(|+\rangle=\frac{|0\rangle+|1\rangle}{\sqrt2}\) when the input is \((1,i)^{\mathsf T}/\sqrt2\).</p>
+<details><summary>Check your answer</summary><p>The bra for plus is the row \((1,1)/\sqrt2\). Its inner product with the input is \((1+i)/2\), so the outcome probability is ½.</p></details>
 </div>
 
 <details><summary>Normalize (3,4). Find a perpendicular unit vector and the probability of outcome 1 in the computational basis.</summary><p>The state is (3,4)/5. One orthogonal unit vector is (4,−3)/5 because 12 − 12 = 0. The amplitude for 1 is 4/5, so its probability is 16/25.</p></details>

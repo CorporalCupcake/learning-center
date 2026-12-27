@@ -14,9 +14,9 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 58 of 85</p>
 <h1>What can we send to the machine in Dhahran?</h1>
-<p class="intro">A bank can promise an asset as security for a transaction. Once it does, the asset is tied up for the day in our example. Which requests can the bank accept without promising the same asset twice?</p>
+<p class="intro">A bank has two assets it can pledge today. Once it promises an asset to secure one transaction, that asset is unavailable for the other requests until tomorrow. The bank wants to complete as many requests as it can. Which ones can go ahead together?</p>
 <div class="reading">
-<p>The bank has two assets. Request A needs the first, C needs the second and B needs both. Accepting B alone serves one request. Accepting A and C serves two. Since each completed request counts equally, we already know the best answer. Now we can test whether a quantum programme represents the rules correctly.</p>
+<p>In this simplified case A needs the first asset, C needs the second and B needs both. Start by accepting B. There’s nothing left for A or C. Start again and accept A. The second asset is still free, so C can go ahead too. Every completed request counts equally. Two beat one, and we can use that known answer to test a programme.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Pair</th><th scope="col">Shared asset</th><th scope="col">Can both proceed?</th></tr></thead>
 <tbody><tr><th scope="row">A and B</th><td>First</td><td>No</td></tr>
@@ -25,25 +25,26 @@
 </tbody></table>
 <figcaption>Join two requests when they compete for an asset. The result is a <strong>conflict graph</strong>, A—B—C. A line means the two requests cannot both proceed. There is no line between A and C.</figcaption>
 </figure>
-<p>Write one bit for each request, in the order A, B, C. A 1 means accept and a 0 means decline. The best answer is <strong>101</strong>. Another allowed answer, 010, completes only B. The string 110 breaks the rule because A and B both need the first asset.</p>
-<h2>What instructions would we give it?</h2>
-<p>One team draws three dots in a line. The middle dot is close to both ends. They ask the machine to put an atom at each dot and apply the same control pulse to all three. Each atom carries a qubit. The team wants the interaction between close neighbours to make two adjacent 1s unlikely, just as the rules require.</p>
-<p>Another team assigns each request a qubit, drawn as a wire in a circuit. They write a sequence of operations that attach a penalty to A and B being selected together, then to B and C. Other operations make those penalties affect the chances of reading each answer.</p>
-<p>The first programme specifies an arrangement and how to drive a physical system over time. That is <strong>analog quantum computing</strong>. The second specifies an ordered circuit of quantum gates. That is <strong>digital quantum computing</strong>. Both can end in exactly the same three-bit readout. “Analog” describes how we control the computation. It says nothing about whether the final report contains bits.</p>
+<p>Give each request one position, in the order A, B, C. Write \(1\) for accept and \(0\) for decline. The best plan is \(101\). The plan \(010\) is allowed but completes only B. The plan \(110\) would promise the first asset twice.</p>
+<p>You may recognise the drawing from the three transmitters. There, splitting a pair across two channels earned a point, so \(010\) and \(101\) tied. Here we count selected requests, and an edge rules out selecting both ends. Reusing the transmitter score would quietly change the question.</p>
+<h2>How do we turn that rule into instructions?</h2>
+<p>Assign each request to a qubit. One run ends with three measured bits. The bank’s software puts them in request order, checks each shared asset and counts the accepted requests in a legal plan. A reading of \(101\) proposes a plan. It does nothing to the bank’s records.</p>
+<p>One approach places three atoms in a line, with B close to each end. Apply a shared control signal that varies over time. We want nearby atoms to interact strongly enough to discourage two adjacent ones, while still allowing both ends to read one. Specifying the layout and how to drive it is <strong>analog quantum computing</strong>.</p>
+<p>Another approach specifies a sequence of gates on three circuit wires. Some gates change the phases of answers according to their rewards and conflicts. Others mix the amplitudes so these phase differences can change what we measure. Programming the ordered gates is <strong>digital quantum computing</strong>. Both methods can return the same three bits.</p>
 <h2>Could we run either file in Dhahran?</h2>
-<p>Aramco reported a November 2025 deployment and inaugurated the 200-qubit neutral-atom processor and its cloud service in Dhahran on 18 May 2026. Pasqal’s device catalogue, updated 7 December 2026, lists the Saudi processor as <strong>FRESNEL_SA1</strong>, an Orion Gamma device in analog mode. Its published controls include a way to drive all the atoms together, called a global Rydberg channel. The layout and pulse are therefore the first instructions to check. The listing alone gives us no reason to assume that the second team can submit its gate circuit directly.</p>
-<p>Aramco’s May 2024 announcement described an intended upgrade to hybrid analog-digital operation. An announced upgrade and an enabled control on a particular cloud device are different pieces of evidence. The worked examples here treat mixed gate-and-pulse execution as a prospective capability. Check the live device description before planning a run.</p>
+<p>Aramco reports initial deployment in November 2025 and inaugurated its 200-qubit neutral-atom processor and cloud service on 18 May 2026. Pasqal’s catalogue dated 7 December 2026 lists the Saudi processor <strong>FRESNEL_SA1</strong> as an Orion Gamma in analog mode. Its global Rydberg channel lets a pulse drive the atoms together. That makes the layout and pulse the first programme to check against the device limits.</p>
+<p>Aramco’s May 2024 announcement described a planned hybrid analog-digital upgrade. To submit a gate circuit we would need the live device description to confirm support for those operations. We’ll treat mixed gate-and-pulse execution as a prospective capability.</p>
 <h2>Why might two people both say “hybrid”?</h2>
 <table><thead><tr><th>What happened?</th><th>What was combined?</th></tr></thead><tbody>
 <tr><td>A laptop picks a pulse, the atoms produce samples, the laptop scores them and picks another pulse.</td><td>Classical and quantum processors. The quantum part can be entirely analog.</td></tr>
 <tr><td>Apply selected gates, let the atoms interact together, then apply more gates before reading them.</td><td>Digital and analog quantum operations within one coherent run, while relative phases can still affect the answer.</td></tr>
 </tbody></table>
-<p>One experiment could use both. Ask what happens between preparation and measurement, then ask what happens between separate runs. Those two questions will guide the rest of this unit.</p>
+<p>One experiment can use both. To tell which kind of hybrid a team means, ask when the next instruction is chosen. A laptop that waits for measured counts can only change a later run. A gate before readout can still change how amplitudes combine in this run.</p>
 </div>
 
 <h2>Try it yourself</h2>
-<p>A supplier sends a histogram with 310 copies of 101 in 500 runs and a picture of the machine. What can you infer about the programming mode?</p>
-<details><summary>Check your answer</summary><p>The observed success fraction is 62%. The strings alone cannot distinguish an analog programme, a digital circuit or a simulator. Ask for the name of the device or simulator, executed instructions, measurement convention and job record.</p></details>
+<p>A supplier shows a photograph of a processor and a histogram with \(310\) copies of \(101\) in \(500\) runs. Assume the order is A, B, C. What can you infer about the programming mode?</p>
+<details><summary>Check your answer</summary><p>The observed success fraction is \(310/500=62\%\). An analog programme, a digital circuit or a simulator could produce those counts. Ask for the device or simulator name, executed instructions, measurement convention and job record.</p></details>
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://docs.pasqal.com/qpu-emulators/qpus/">Pasqal · FRESNEL_SA1 device card and Orion specifications</a></li>
 <li><a href="https://www.aramco.com/en/news-media/news/2026/aramco-and-pasqal-launch-commercial-quantum-computing-as-a-service-platform">Aramco · Dhahran inauguration and cloud service, 18 May 2026</a></li>

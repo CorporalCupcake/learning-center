@@ -17,39 +17,43 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 62 of 85</p>
 <h1>If 101 has the lowest energy, why would we read 010?</h1>
-<p class="intro">At 5 µm spacing, 101 has the lowest final energy. Yet a single measurement might give 010, serving only B. What determines the chance of each result?</p>
+<p class="intro">At a spacing of \(5\,\mu\mathrm{m}\), the final energy is lowest for \(101\), accepting A and C. Yet a measurement can give \(010\), accepting B alone. The missing step is how the atoms get from their prepared state to the state we measure.</p>
 <div class="reading">
-<p>The atoms begin in 000. To reach 101, amplitude must move out of 000 and into a state with both end atoms excited. The controls we met in the last lesson have different roles in that process.</p>
+<p>Prepare all three atoms in their ground states, \(\lvert000\rangle\). Try changing the reward until \(101\) is the lowest-energy pattern, leaving the mixing drive off. Measure. Even in a perfect experiment, every reading is still \(000\). What stopped the change?</p>
 
 <figure class="sketch">
 <table><thead><tr><th scope="col">Control</th><th scope="col">What it changes</th></tr></thead>
 <tbody><tr><th scope="row">Reward for excitation</th><td>Which patterns are energetically favoured</td></tr>
 <tr><th scope="row">Mixing drive</th><td>Whether amplitude can move between patterns differing in one bit</td></tr>
 </tbody></table>
-<figcaption>The detuning Δ sets the reward. The drive strength Ω determines the rate of mixing. Both can change during a single run.</figcaption>
+<figcaption>The detuning \(\Delta\) sets the reward. The drive strength \(\Omega\) sets the coupling between patterns. Both controls can change within a run.</figcaption>
 </figure>
-<h2>Start where the atoms actually are</h2>
-<p>Measure both controls in rad/µs. Start with the drive off and Δ = −3. The term −Δ adds 3 for each excitation, so 000 has the lowest energy. End with the drive off and Δ = +3. Each excitation now lowers the energy by 3 before pair costs are added.</p>
-<p>Here is a tempting shortcut. Leave the drive off and flip the sign of the reward. The winner changes from 000 to 101 on paper. But the physical state stays 000. The energy terms alone can turn phases. They cannot transfer probability between these bit strings.</p>
+<h2>Changing the ranking leaves the starting state in place</h2>
+<p>Measure both controls in \(\mathrm{rad}/\mu\mathrm{s}\). Start at \(\Delta=-3\). Each excitation costs \(-\Delta=+3\), so the prepared pattern \(000\) is already best. Finish at \(\Delta=+3\). Each excitation now lowers the energy by three before pair costs. We have recovered the table that favours \(101\).</p>
+<p>With the drive off, these energy terms multiply each amplitude by a phase factor of magnitude one. An amplitude that starts at zero stays zero. Changing the ranking this way puts no amplitude on \(101\).</p>
 <h2>Give the state a way to change</h2>
-<p>Turn up the drive as the detuning changes, then ease it back to zero. From 000 a single flip connects directly to 010. Reaching 101 takes at least two flips, for example 000 → 100 → 101 or 000 → 001 → 101. These are contributions to an amplitude. We do not observe a sequence of intermediate strings. Measuring halfway would change the experiment.</p>
-<p>Contributions arriving at a given string can reinforce or cancel. At the end of a finite pulse some amplitude can remain on 010 even though 101 has lower energy.</p>
-<table><thead><tr><th>Time</th><th>Drive Ω</th><th>Detuning Δ</th><th>What that does</th></tr></thead><tbody>
-<tr><td>Start</td><td>0</td><td>−3</td><td>000 is the lowest-energy starting state.</td></tr>
-<tr><td>Halfway</td><td>2</td><td>0</td><td>Different patterns can mix strongly.</td></tr>
-<tr><td>End</td><td>0</td><td>+3</td><td>Read the final pattern and check the rules.</td></tr>
+<p>Now repeat with a drive that rises and falls as the detuning changes. This gradual programme is a <strong>sweep</strong>. The table shows three moments in the same run.</p>
+<table><thead><tr><th>Time</th><th>Drive \(\Omega\)</th><th>Detuning \(\Delta\)</th><th>What that does</th></tr></thead><tbody>
+<tr><td>Start</td><td>\(0\)</td><td>\(-3\)</td><td>\(000\) is the lowest-energy starting pattern.</td></tr>
+<tr><td>Halfway</td><td>\(2\)</td><td>\(0\)</td><td>Patterns can exchange amplitude.</td></tr>
+<tr><td>End</td><td>\(0\)</td><td>\(+3\)</td><td>Measure once and check the plan.</td></tr>
 </tbody></table>
-<p>That gradual change is a <strong>sweep</strong>. The Hamiltonian is the operator that specifies the energy terms and the mixing at each moment. In the ideal slow limit, a system starting in its lowest-energy state can follow that state if it stays separated from higher energies and the change is gentle enough. This is <strong>adiabatic evolution</strong>. A small energy gap can make the required time very long. Finite sweeps can also succeed through interference.</p>
+<p>The drive connects patterns differing at one site. From \(000\), a flip at B connects directly to \(010\). Reaching \(101\) requires at least two flips. Two contributions come through \(000\to100\to101\) and \(000\to001\to101\).</p>
+<p>These paths describe contributions to a complex amplitude. We never read an intermediate string. Contributions can reinforce or cancel, and some amplitude can remain on \(010\) when the drive ends. Its squared magnitude is the probability of reading B alone.</p>
 <h2>Will going slower always help?</h2>
-<p>At 5 µm spacing the simulated two-microsecond sweep gives a 56.3% chance of 101 and a 31.6% chance of 010. For 101, extending the sweep to 3 µs gives 55.2% and extending it to 6 µs gives 86.1%. The small dip is real in this ideal calculation. On a physical device, a longer run also leaves more time for noise.</p>
-<p>Now double the spacing to 10 µm. Each adjacent penalty falls from 8 to 0.125. Even the final lowest-energy string changes to 111. A slower sweep can do a better job of solving the wrong problem.</p>
+<p>The Hamiltonian specifies the energy terms and mixing at each moment. In an isolated system starting in the lowest-energy state, sufficiently gentle change can keep the state close to the changing lowest-energy state, provided a gap separates it from higher energies. This is <strong>adiabatic evolution</strong>. With the drive on, that lowest-energy state can itself be a superposition. A small gap can require a very long sweep.</p>
+<p>For finite sweeps, interference still matters. At \(5\,\mu\mathrm{m}\), the ideal simulation gives \(P(101)=56.3\%\) and \(P(010)=31.6\%\) after \(2\,\mu\mathrm{s}\). Stretch the same sweep to \(3\,\mu\mathrm{s}\) and \(P(101)\) dips to \(55.2\%\). At \(6\,\mu\mathrm{s}\) it reaches \(86.1\%\). On hardware, longer exposure to noise can change the comparison again.</p>
+<p>Now double the spacing to \(10\,\mu\mathrm{m}\). The neighbour cost falls from \(8\) to \(0.125\), and \(111\) has the lowest final energy. A slower sweep could favour a plan that promises both assets twice.</p>
 <details><summary>What exactly does the lab calculate?</summary>
-<p>With d the neighbour spacing in µm and s the fraction of the pulse completed, Ω = 2 sin(πs) and Δ = −3 + 6s. We use angular frequencies in rad/µs, zero drive phase and an illustrative neighbour shift V = 8(5/d)⁶. The outer shift is V/64. This deliberately scaled interaction is separate from a real rubidium calibration.</p>
-<p>For the pattern abc, the diagonal term is −Δ(a + b + c) + V(ab + bc + ac/64). Each single-bit flip has coupling Ω/2. The lab tracks all eight complex amplitudes. Over 800 small steps it applies half the diagonal evolution, the three X rotations, then the other half. This symmetric approximation is how the browser simulates the continuous drive. It does not imply the device executes 800 gates.</p></details>
+<p>Let \(s\) be the fraction of the pulse completed, from zero to one. Let \(d\) be the neighbour spacing in micrometres. The lab uses zero drive phase and the following angular frequencies in \(\mathrm{rad}/\mu\mathrm{s}\).</p>
+<p>\[\Omega=2\sin(\pi s),\qquad\Delta=-3+6s,\qquad V=8(5/d)^6.\]</p>
+<p>The illustrative shift \(V\) replaces a hardware calibration. The end shift is \(V/64\). For bits \(a,b,c\) in A, B, C order, the diagonal term supplies the reward and all three pair costs.</p>
+<p>\[\frac{E_{abc}}{\hbar}=-\Delta(a+b+c)+V\left(ab+bc+\frac{ac}{64}\right).\]</p>
+<p>Each single-bit flip has coupling \(\Omega/2\). The browser tracks eight complex amplitudes through 800 short time steps. At each midpoint it evaluates the controls and applies half the phase change, the three \(X\) rotations, then the other half of the phase change. The 800 steps approximate continuous motion numerically. They specify neither a gate count nor a number of measurements.</p></details>
 </div>
 <h2>Lab · Run a three-atom sweep</h2>
 <div class="lab" id="sweep">
-<p>Start at zero duration. Increase the time at a fixed distance, then compare 5 and 10 µm at six microseconds. The bars show ideal probabilities, with no sampling noise or device calibration.</p>
+<p>Start at zero duration. Which bar must contain all the probability? Increase time at fixed spacing, then compare \(5\) and \(10\,\mu\mathrm{m}\) at six microseconds. The bars show ideal probabilities without sampling noise or device calibration.</p>
 <label>Neighbour spacing (µm)<input type="range" id="spacing" min="5" max="10" step=".25" value="5"></label>
 <label>Duration (µs)<input type="range" id="time" min="0" max="6" step=".1" value="2"></label>
 <div class="mode-bars" aria-label="Probabilities for A, B and C in order"></div>
@@ -58,7 +62,7 @@
 <script src="mode-labs.js"></script>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Follow one mixing step</h2>
-<p>Consider just the X rotation of the middle atom in one simulation step. It couples 000 to 010. Give <code>mix</code> their two complex amplitudes and the rotation angle Ω times the step duration. It returns the two new amplitudes. The cosine multiplies the part staying in place. The sine term includes a phase of −i, written <code>-1j</code>, for the part arriving from the other string.</p>
+<p>Isolate the \(X\) rotation on B. In the code, <code>a</code> and <code>b</code> now hold the complex amplitudes of \(000\) and \(010\). Supply the angle \(\Omega\) times the step duration to <code>mix</code>. The cosine weights what stays at each string. The sine term weights the contribution from the other string, including a phase factor \(-i\), written <code>-1j</code>.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import sin, cos, pi
 def mix(a, b, angle):
     c = cos(angle/2)
@@ -79,12 +83,13 @@ print(round(abs(b)**2, 3))</code></pre>
 </form>
 <noscript><p>Why do both expressions use the old a and b?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.5</samp>. A rotation by π/2 sends (1, 0) to (1/√2, −i/√2). The code squares the magnitude of the second amplitude to obtain P(010) for this isolated rotation. Using the new first amplitude in the second calculation would give ¼ there and a total probability of only ¾. A zero angle leaves both amplitudes unchanged.</p>
+<p>Python prints <samp>0.5</samp>. A rotation by \(\pi/2\) sends \((1,0)\) to \((1/\sqrt2,-i/\sqrt2)\). The code squares the second magnitude to obtain \(P(010)\) for this isolated rotation. Using the new first amplitude in the second calculation would give \(1/4\) there and a total probability of only \(3/4\). A zero angle leaves both amplitudes unchanged.</p>
 </details>
 </section>
+<p>At the original spacing, sorting the energy table identifies \(101\) every time. Counting \(101\) readings across fresh runs estimates how often the chosen sweep actually finds it.</p>
 <h2>Try it yourself</h2>
-<p>At 10 µm, calculate the final score of 111 and compare it with 101. Why must the bank still reject 111?</p>
-<details><summary>Check your answer</summary><p>For 111 the score is −9 + 0.25 + 0.125/64 ≈ −8.748. For 101 it is −6 + 0.125/64 ≈ −5.998. The first wins by 2.75 in this model, yet it double-uses both assets. The desk’s constraints are the final check.</p></details>
+<p>At \(10\,\mu\mathrm{m}\), calculate the final score of \(111\) and compare it with \(101\). Why must the bank still reject \(111\)?</p>
+<details><summary>Check your answer</summary><p>For \(111\) the score is \(-9+0.25+0.125/64\approx-8.748\). For \(101\) it is \(-6+0.125/64\approx-5.998\). The first wins by \(2.75\) in this model, yet it double-uses both assets. The bank’s constraints are the final check.</p></details>
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://docs.pasqal.com/pulser/v1.8.0/programming/">Pulser · Driving and interaction Hamiltonians</a></li>
 <li><a href="https://docs.pasqal.com/pulser/v1.5.7/register/">Pulser · Registers and blockade radius</a></li>

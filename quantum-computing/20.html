@@ -16,9 +16,10 @@
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 37 of 85</p>
 <h1>Why can one gate become seven?</h1>
-<p class="intro">Suppose a processor allows gates between A and B and between B and C. How can a circuit use A to control a flip on C while preserving the information stored at B?</p>
+<p class="intro">Three physical sites sit in a line, A, B and C. The machine can couple neighbours. Your circuit asks A to control a flip on C. How can those two qubits interact if there’s no direct connection and B is already holding information you need?</p>
 <div class="reading">
-<p>Exchange the states at A and B. The original control is now at B, where it can interact with C. The physical locations stay fixed throughout. In the table, the columns always refer to those locations, even when the states have moved.</p>
+<h2>Move the state and keep its address</h2>
+<p>Suppose the starting bits in physical order A, B, C are 100. An ideal direct CNOT from A to C would produce 101. To get that result using only neighbours, exchange the states at A and B. Now the original control is at B, right beside C. The information previously at B is safe at A.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Action</th><th scope="col">A B C</th><th scope="col">Where is the original control?</th></tr></thead>
 <tbody><tr><th scope="row">Start</th><td>1 0 0</td><td>A</td></tr>
@@ -28,16 +29,19 @@
 </tbody></table>
 <figcaption>The last exchange restores the original locations. If measurement comes next, reading the result in order B, A, C after the third row gives the same logical answer.</figcaption>
 </figure>
-<h2>Move the control</h2>
-<p>Exchange the states at A and B. This exchange, called <strong>SWAP</strong>, takes three CNOTs if both directions work. Control from A, then B, then A again. Now one CNOT from B to C finishes the job.</p>
-<div class="example"><p>This route uses four CNOT gates. Restoring the original positions with another swap brings the count to seven. This counts one particular route, not a minimum over all possible circuits. If you only need the readout, relabel the results instead.</p></div>
-<h2>Verify the exchange</h2>
-<p>Label the first two values a and b. After the first CNOT the pair is (a, b ⊕ a). Control from the right and the left becomes a ⊕ b ⊕ a = b. Control from the left once more and the right becomes b ⊕ a ⊕ b = a. The net result is (b,a). As all basis strings move without acquiring a phase, the same exchange works for superpositions.</p>
-<p>Try physical input 100. The swap gives 010, then the B-to-C flip gives 011. Reporting the three bits in their original logical order B,A,C gives 101. A reader expecting A,B,C would think the wrong control had changed.</p>
-<h2>Who keeps track?</h2>
-<p>The diagram of available connections, here the line A–B–C, is the device’s <strong>coupling graph</strong>. A <strong>compiler</strong> uses it to place wires, translate operations into available gates and schedule them. Starting the control at B could save both swaps, reducing time and opportunities for error.</p>
-<h2>Count the risk as well as the gates</h2>
-<p>For illustration, let each independent two-wire gate have a 0.99 chance of no fault. The one-, four- and seven-gate routes have no-fault probabilities 0.99, 0.99⁴ ≈ 0.961 and 0.99⁷ ≈ 0.932. A faulty execution can still yield the desired bit string, so these numbers describe exposure to faults. To choose a layout, compare measured success on the full circuit, including direction restrictions, delays and the quality of each connection. A shorter route through a poor pair can lose.</p>
+<p>Stop after the third row. The machine reads 011 in physical order. To recover the original logical order, take the result from B first, then A, then C. That gives 101, as required. Relabelling a readout costs no quantum gates.</p>
+<p>If the circuit continues, the next operation on the original B must now run at physical A. We can track the new locations or exchange the states back. The physical sites themselves stay fixed.</p>
+<h2>What does the exchange cost?</h2>
+<p>This operation is called <strong>SWAP</strong>. If CNOT works in both directions on the link, three CNOTs implement it. Use A as control, then B, then A. To see why, follow arbitrary starting digits \(a,b\). The symbol \(\oplus\) means addition modulo two.</p>
+<p>\[\begin{aligned}(a,b)&amp;\longrightarrow(a,b\oplus a)\\&amp;\longrightarrow(b,b\oplus a)\\&amp;\longrightarrow(b,a).\end{aligned}\]</p>
+<p>On the second line, \(a\oplus(b\oplus a)=b\), since the two copies of \(a\) cancel. On the last line, \(b\oplus a\oplus b=a\). Every label moves without gaining a phase, so the exchange carries the amplitudes of a superposition correctly too.</p>
+<div class="example"><p>Exchange once, then perform the B-to-C flip. That costs \(3+1=4\) CNOTs. Restore the original locations as well and it costs \(3+1+3=7\). Seven is the cost of this route with restoration. Other layouts and gate sequences can cost less.</p></div>
+<h2>Who decides where to start?</h2>
+<p>The pattern of available connections is the processor’s <strong>coupling graph</strong>. A compiler assigns logical wires to physical sites, translates the circuit into supported operations and schedules them. If it knows the first interaction in advance, it might place the control at B and its target at C before preparation. That uses just one CNOT here. Later interactions may favour a different placement.</p>
+<h2>How much does a shorter route help?</h2>
+<p>Assume each two-wire gate independently avoids a fault with probability \(0.99\). To have no faults, every gate must succeed. Multiply the chances along the route.</p>
+<table><thead><tr><th scope="col">Placement</th><th scope="col">CNOTs</th><th scope="col">Chance of no gate fault</th></tr></thead><tbody><tr><th scope="row">Adjacent at the start</th><td>1</td><td>\(0.99\)</td></tr><tr><th scope="row">Keep new locations</th><td>4</td><td>\(0.99^4\approx0.961\)</td></tr><tr><th scope="row">Exchange back</th><td>7</td><td>\(0.99^7\approx0.932\)</td></tr></tbody></table>
+<p>A fault can still leave the expected bits on the screen. For instance, a wrong relative sign can leave the direct counts unchanged and spoil a later interference step. Test the whole circuit and account for direction restrictions, delays and the measured quality of each connection. A short route through a poor link can lose.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Check the route on a superposition</h2>
 <p>Save the <a href="quantum_lab.py" download>simulator</a> beside the script. Number A, B, C as 0, 1, 2. Each call to <code>cx</code> takes a state, a control and a target, then returns the updated state. Starting with H on A tests the route on both 000 and 100 at once.</p>

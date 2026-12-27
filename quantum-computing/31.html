@@ -16,28 +16,36 @@
 <article>
 <p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 51 of 85</p>
 <h1>Which way should the angle move?</h1>
-<p class="intro">The classifier gives a score of ¼ for an example labelled 0. We want the score to fall. Should we increase the adjustable angle or decrease it?</p>
+<p class="intro">The classifier gives a record labelled 0 a score of \(1/4\). We want that score to fall. Should we increase the adjustable angle or decrease it? The same score occurs on both sides of a peak, so the score alone can’t tell us.</p>
 <div class="reading">
-<p>Keep the input x fixed and call the combined angle θ = x + w. Moving w by a small amount moves θ by exactly the same amount. At θ = π/3 the probability of reading 1 is p = sin²(π/6) = ¼.</p>
-<p>To learn how quickly p changes near this setting, evaluate two circuits. Shift the angle a quarter turn forward in one and a quarter turn back in the other. Half their difference gives the local slope for this particular rotation.</p>
+<h2>What would a small turn do?</h2>
+<p>Hold the input \(x\) fixed. Write \(\theta=x+w\) for the total angle. Adding a small amount to \(w\) adds exactly that amount to \(\theta\). The chance of reading 1 is</p>
+<p>\[p(\theta)=\sin^2(\theta/2)=\frac{1-\cos\theta}{2}.\]</p>
+<p>Both \(\pi/3\) and \(-\pi/3\) give \(1/4\). At the positive angle, turning a little further increases the score. At the negative angle the same movement decreases it. The local change per radian is the slope, or <strong>derivative</strong>, written \(p'(\theta)\).</p>
+<h2>Estimate the slope using two circuits</h2>
+<p>Work at \(\theta=\pi/3\). Run two fresh batches, one with a quarter turn added and one with a quarter turn subtracted. Within each batch count the fraction of ones. Applying both shifts successively to one qubit would just cancel them.</p>
 <figure class="sketch">
-<ol class="route"><li><strong>Back probe</strong>Start at π/3 and subtract π/2.</li><li><strong>Centre</strong>Keep π/3 as the setting we’ll update.</li><li><strong>Forward probe</strong>Start at π/3 and add π/2.</li></ol>
-<figcaption>Both trials start from π/3. The shifts measure the slope. The later training update can be much smaller.</figcaption>
+<ol class="route"><li><strong>Backward</strong>\(\pi/3-\pi/2=-\pi/6\)</li><li><strong>Setting to update</strong>\(\pi/3\)</li><li><strong>Forward</strong>\(\pi/3+\pi/2=5\pi/6\)</li></ol>
+<figcaption>Both probes start from the centre setting. The optimizer’s eventual step can be much smaller.</figcaption>
 </figure>
-<h2>Compare two quarter turns</h2>
-<p>Write p for the chance of reading 1. Shift θ forward by π/2. The new angle is 5π/6. Using sin²(u/2) = (1 − cos u)/2 and cos(5π/6) = −√3/2, the score becomes (2 + √3)/4. The backward setting is π/3 − π/2 = −π/6, giving (2 − √3)/4. Half their difference is √3/4 ≈ 0.433 per radian. This is the slope of p at the original setting. The positive slope means increasing θ makes this prediction worse.</p>
-<p>If f is the measured average and f′ denotes its slope, this <strong>parameter-shift rule</strong> gives f′(θ) = [f(θ + π/2) − f(θ − π/2)]/2. It’s exact for expectations of the form a + b cos θ + c sin θ, as when θ occurs once in exp(−iθP/2) with P² = I and P Hermitian. A single Y rotation has P = Y. Its probability p also fits the formula with a = ½, b = −½ and c = 0.</p>
-<h2>Read the slope as a prediction</h2>
-<p>A change of +0.01 radians should raise the probability by roughly 0.01 × 0.433 = 0.00433 near this point. That local change per radian is the <strong>derivative</strong>. For several weights, collect one such slope per weight into a gradient. Holding the other weights still tells you which movement caused each change.</p>
-<p>Why choose π/2? A quarter turn turns cos θ into −sin θ in the forward direction and +sin θ in the backward direction. Sine becomes +cos θ and −cos θ. Subtracting the shifted readings removes the constant and doubles −b sin θ + c cos θ. Dividing by two leaves exactly the derivative.</p>
-<h2>What about the loss?</h2>
-<p>For L = (p − y)² the chain rule gives L′ = 2(p − y)p′. The first factor tells us how the loss changes with the score. The second tells us how the score changes with the angle. For y = 0 we get 2 × ¼ × √3/4 = √3/8. With finite shots both readings carry uncertainty. If several gates share θ, vary one occurrence at a time and add the derivatives.</p>
-<h2>Take one training step</h2>
-<p>The loss slope is about 0.2165. Choose a step multiplier of 0.1 for illustration and subtract 0.1 × 0.2165 from θ. The new angle is about 1.0255 radians and the probability falls to roughly 0.241. Its square is about 0.058, down from 0.0625. The multiplier is a tuning choice. Larger jumps can miss a minimum.</p>
-<p>For a label of one the same score derivative would multiply a negative miss. That reverses the direction of the update. Applying the two-shift rule directly to the squared loss can fail because squaring introduces extra frequencies.</p>
+<p>The cosines of the forward and backward angles are \(-\sqrt3/2\) and \(+\sqrt3/2\). Substitute into the score. For this rotation, half the difference of the two ideal scores gives the exact slope at the centre.</p>
+<p>\[\begin{aligned}
+p_+&amp;=\tfrac{2+\sqrt3}{4}, &amp;p_-&amp;=\tfrac{2-\sqrt3}{4},\\
+p'(\pi/3)&amp;=\tfrac{p_+-p_-}{2}=\tfrac{\sqrt3}{4}\approx0.433.
+\end{aligned}\]</p>
+<p>Near this setting, an increase of \(0.01\) radians should raise the probability by roughly \(0.01\times0.433=0.00433\). For a target of zero we should go the other way.</p>
+<h2>Why do quarter turns work?</h2>
+<p>The <strong>parameter-shift rule</strong> uses the shape of the response. When \(f(\theta)=a+b\cos\theta+c\sin\theta\), a forward quarter turn gives \(a-b\sin\theta+c\cos\theta\). A backward one gives \(a+b\sin\theta-c\cos\theta\). Subtraction cancels the constant and doubles the derivative.</p>
+<p>\[f'(\theta)=\frac{f(\theta+\pi/2)-f(\theta-\pi/2)}{2}.\]</p>
+<p>Our score has \(a=1/2,\ b=-1/2,\ c=0\). More generally this form holds for an expectation when the parameter occurs once in \(e^{-i\theta P/2}\), with \(P\) Hermitian and \(P^2=I\). Here \(P=Y\). If several gates share the parameter, vary one occurrence at a time and add its contributions. For several weights, collect their individual slopes into the <strong>gradient</strong>.</p>
+<h2>How does the label change the update?</h2>
+<p>The optimizer minimizes squared error \(L=(p-y)^2\). The loss changes with the score, and the score changes with the angle. The chain rule multiplies those two rates. With label \(y=0\),</p>
+<p>\[\frac{dL}{dw}=2(p-y)p'=2\left(\frac14-0\right)\frac{\sqrt3}{4}=\frac{\sqrt3}{8}.\]</p>
+<p>The slope is about \(0.2165\). Subtracting \(0.1\) times this slope from \(w\) brings the combined angle down to \(1.0255\) radians. The probability drops to about \(0.241\) and the loss falls from \(0.0625\) to about \(0.058\). The multiplier \(0.1\) is a tuning choice. Large steps can overshoot.</p>
+<p>Changing only the label to 1 would reverse the sign of \(p-y\) and the direction of the step. Estimate the unshifted score as well as both shifted scores. All three carry uncertainty with finite shots.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Evaluate two shifted circuits</h2>
-<p>Use the <a href="quantum_lab.py" download>simulator</a>. Each call to <code>score</code> prepares |0⟩, rotates by the supplied angle and returns the ideal probability of 1. The two calls differ only in the shift. The assertion checks the slope against the known derivative of this one-gate circuit.</p>
+<p>Use the <a href="quantum_lab.py" download>simulator</a>. Each call to <code>score</code> prepares \(\lvert0\rangle\), rotates by the supplied angle and returns the ideal probability of 1. The assertion compares the shifted result with the derivative of the original probability formula.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import cos, sin, pi, isclose
 from quantum_lab import zero, gate, probabilities
 
@@ -64,7 +72,7 @@ print(round(slope, 3))</code></pre>
 </form>
 <noscript><p>Why shift the probability before computing the loss derivative?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.433</samp>. The probabilities are about 0.933 and 0.067. Half their difference is the probability slope. To obtain the squared-loss slope, multiply by twice the original miss. At θ = 0 the shifted probabilities agree and the slope vanishes.</p>
+<p>Python prints <samp>0.433</samp>. The probabilities are about \(0.933\) and \(0.067\). Half their difference gives the probability slope. Multiply by twice the original miss to get the squared-loss slope. At \(\theta=0\) the shifted probabilities agree, so the slope vanishes.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>
@@ -72,7 +80,7 @@ print(round(slope, 3))</code></pre>
 <details><summary>Check your answer</summary><p>There are six shifted settings, two for each occurrence. While shifting one, keep the other occurrences fixed. Any forward evaluation or shot repetition is additional.</p></details>
 </div>
 
-<details><summary>Why avoid applying the same shift directly to the squared loss?</summary><p>Squaring introduces higher frequencies. At θ = π/3 and y = 0 the true loss derivative is √3/8. Shifting p² directly gives √3/4, twice the correct value.</p></details>
+<details><summary>Why avoid applying the same shift directly to the squared loss?</summary><p>Squaring the cosine introduces a term in \(\cos(2\theta)\), outside the form used in the derivation. At \(\theta=\pi/3\) and \(y=0\), shifting \(p^2\) directly gives \((p_+^2-p_-^2)/2=\sqrt3/4\), twice the correct \(\sqrt3/8\).</p></details>
 
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="30.html">← Lesson 50</a>

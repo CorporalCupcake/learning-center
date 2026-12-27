@@ -14,30 +14,34 @@
 <article>
 <p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 55 of 85</p>
 <h1>How did one training run need 13 million shots?</h1>
-<p class="intro">A training estimate lists 13 million shots for just 20 examples. To see where they come from, distinguish a choice of circuit angles from the repeated measurements needed at that choice.</p>
+<p class="intro">A training plan uses just 20 examples. The estimate says 13 million shots. Start with a single example at a single training step. How often must we prepare the state before we can decide which way to move six angles?</p>
 <div class="reading">
-<p>Suppose the circuit has six adjustable angles, each appearing in one gate that obeys the two-shift rule. For one example, first estimate the unshifted score. It supplies the prediction error used in every component of the squared-loss gradient.</p>
-<p>For each angle, estimate the score at the forward and backward shifts while keeping the other five angles fixed. Restore the original angle before shifting the next one.</p>
+<h2>What does one example cost?</h2>
+<p>Suppose each angle appears in one gate that obeys the two-shift rule. First estimate the current score \(p\). For squared loss, every slope uses the same factor \(2(p-y)\), where \(y\) is the label. We can reuse that one unshifted estimate for all six angles.</p>
+<p>Now shift the first angle forward, then backward from its original value. Keep the other five fixed. Those two scores estimate how \(p\) changes with the first angle. Restore it before probing the next angle.</p>
 <figure class="sketch">
-<ol class="route"><li><strong>One angle</strong>2 shifted settings</li><li><strong>Six angles</strong>6 × 2 = 12 shifted settings</li><li><strong>One example</strong>12 shifts plus 1 original score</li></ol>
-<figcaption>One example needs 13 settings per update. This count assumes a single measurement basis and a separate pair of shifts for each angle.</figcaption>
+<ol class="route"><li><strong>One angle</strong>2 shifted settings</li><li><strong>Six angles</strong>\(6\times2=12\) shifts</li><li><strong>One example</strong>\(12+1=13\) settings</li></ol>
+<figcaption>A setting specifies the circuit to evaluate. A shot is one fresh preparation and readout at that setting. We assume one measurement basis.</figcaption>
 </figure>
 <h2>Count the repetitions</h2>
-<p>Using all 20 examples at every one of 50 updates gives 13 × 20 × 50 = 13,000 evaluations. At 1,000 shots each, you need 13 million shots. Grouping circuits into one job can reduce queue visits while leaving this count unchanged.</p>
-<h2>Translate the shot count into elapsed time</h2>
-<p>At a hypothetical sustained 2,000 shots per second, 13 million shots take 6,500 seconds, or 1 hour 48 minutes 20 seconds. Suppose the service can submit 100 evaluations per job, giving 130 jobs if all evaluations can be packed freely. If each update must finish before the next starts, only 260 evaluations are ready per update. Two full jobs and one job of 60 evaluations are needed for each update, or 150 jobs in total.</p>
-<p>If every job adds five seconds of serial overhead, add 750 seconds. The total becomes 7,250 seconds before preprocessing and model selection. If execution overlaps with submission, use observed timestamps so the overlap is counted only once.</p>
-<h2>What belongs on the clock?</h2>
-<p>Include input preparation, tuning, queueing, execution and processing the output. Repeat to measure variability. Simulator timing measures the classical simulation itself.</p>
-<p>Use the same inputs, held-out cases, quality targets and comparable tuning budgets. Compare against a simple rule and a strong classical method. If a formula gives the same predictions, time it too.</p>
-<h2>Separate training from daily use</h2>
-<p>A fixed model may need just one forward evaluation per new payment. At 1,000 shots and 2,000 shots per second that is half a second per payment before overhead. A batch of 10,000 would occupy 5,000 seconds at that throughput. A five-minute window allows 300 seconds for 10 million shots. That would require at least 33,334 whole shots per second or a different design. Compare this limit with the direct formula and report retraining separately from prediction.</p>
+<p>Each update uses all 20 examples, so it needs \(13\times20=260\) evaluations. At 50 updates that’s \(260\times50=13{,}000\) evaluations. Taking 1,000 shots per evaluation gives</p>
+<p>\[13{,}000\times1{,}000=13{,}000{,}000\text{ shots}.\]</p>
+<p>Doubling the shots per evaluation doubles the total without changing the number of settings. Adding a seventh angle instead raises the count to \(1+2\times7=15\) evaluations per example. Grouping evaluations into jobs can save queue visits while leaving the shot count unchanged.</p>
+<h2>Why can’t we pack every job to capacity?</h2>
+<p>At a hypothetical sustained 2,000 shots per second, execution takes \(13{,}000{,}000/2{,}000=6{,}500\) seconds, or 1 hour 48 minutes 20 seconds. Suppose a job holds 100 evaluations. Dividing the total by 100 suggests 130 jobs.</p>
+<p>But the next angles depend on this update’s results. Only 260 evaluations are ready together. Two jobs take 100 each, and a third takes 60. The last 40 slots cannot be filled from the next step yet. So 50 updates need \(3\times50=150\) jobs.</p>
+<p>At five seconds of serial overhead per job, add \(150\times5=750\) seconds. The total is 7,250 seconds before preprocessing and model selection. If submission and execution overlap, use timestamps to count that time once.</p>
+<h2>Can the trained model meet a deadline?</h2>
+<p>A fixed model may need just one unshifted evaluation per new payment. At 1,000 shots each, that takes half a second before overhead. For 10,000 payments it takes 5,000 seconds. A five-minute window allows 300 seconds. Even ignoring overhead, the required rate is</p>
+<p>\[\frac{10{,}000\times1{,}000}{300}\approx33{,}333.33\text{ shots per second}.\]</p>
+<p>Rounding up gives at least 33,334 whole shots per second. Report training separately from daily prediction. Time input preparation, tuning, queues, execution and output processing and repeat to measure variability. Timing a simulator tells us how long that classical simulation took.</p>
+<p>Compare a simple rule, a strong classical model and the direct formula when it matches the circuit. Use the same inputs, held-out cases, quality targets and comparable tuning budgets.</p>
 <h2>Try it yourself</h2>
-<p>A vendor reports that the circuit itself ran in 2 ms. What other times and quality measures would you need to compare against an existing risk model?</p>
+<p>A vendor reports that the circuit ran in \(2\,\mathrm{ms}\). What other times and quality measures would you need to compare with an existing risk model?</p>
 <details><summary>Check your answer</summary><p>Ask for end-to-end runtime including data preparation, all shots, post-processing, and any queue delay relevant to deployment. Use the same held-out inputs and tolerances. For a risk-model pilot, agree on decision-quality measures and errors by relevant customer or transaction groups.</p></details>
 </div>
 
-<details><summary>Estimate the cost of a symmetric kernel matrix for 100 examples with known unit diagonal.</summary><p>There are 100 × 99 / 2 = 4,950 pairs. At 1,000 shots each, that requires 4.95 million shots. Test-to-training entries and any repeats cost extra.</p></details>
+<details><summary>Estimate the cost of a symmetric kernel matrix for 100 examples with known unit diagonal.</summary><p>There are \(100\times99/2=4{,}950\) distinct pairs. At 1,000 shots each that requires 4.95 million shots. Predictions on new inputs and any repeats cost extra.</p></details>
 
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="34.html">← Lesson 54</a>

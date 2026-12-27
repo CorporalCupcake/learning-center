@@ -14,9 +14,9 @@
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 38 of 85</p>
 <h1>What does a qubit lose while it waits?</h1>
-<p class="intro">If a stored |1⟩ still reads 1 after a delay, have we learned whether a superposition would survive the same wait?</p>
+<p class="intro">A device waits 100 microseconds between preparation and readout. Two tests report almost the same number, 0.37. One means about 37 successes in 100 runs. The other means about 68. How can both be right?</p>
 <div class="reading">
-<p>A direct measurement can reveal lost excitation, but changing the phase of an amplitude leaves its squared magnitude unchanged. To test phase coherence we need a second preparation and a different measurement. Compare two batches with the same 100-microsecond wait. In the first, suppose 37 of 100 prepared ones survive. In the second, prepare plus and test how often the amplitudes still cancel at the minus output.</p>
+<p>First ask what each test counts. In one, we prepare \(\lvert 1\rangle\) and check whether the energy is still there. In the other, we prepare \(\lvert +\rangle\) and check how well the two amplitudes can still interfere. Use fresh preparations for every run.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">What you want to learn</th><th scope="col">Prepare</th><th scope="col">Count after waiting</th></tr></thead>
 <tbody><tr><th scope="row">Does energy remain?</th><td>1</td><td>Ones in direct readout</td></tr>
@@ -24,23 +24,32 @@
 </tbody></table>
 <figcaption>The X test uses H before readout. A predictable rotation can also change the plus count, so account for that rotation before estimating coherence loss.</figcaption>
 </figure>
-<h2>Measure energy loss</h2>
-<p>Let t be the delay. Imagine losing the same fraction of the remaining excitations during each equal interval. In that simple model the chance of remaining excited falls as exp(−t/T₁). At t = T₁ it reaches 36.8%. Our <strong>relaxation time</strong> T₁ is about 100 microseconds.</p>
-<h2>Try a different input</h2>
-<p>Prepare |+⟩ and measure X on fresh copies at different delays. Account for predictable rotation. The difference between the two outcome probabilities, called the contrast, can decay as exp(−t/T₂). T₂ measures how long this contrast lasts.</p>
-<p>Random phase changes can reduce contrast even with unchanged 0/1 populations. That contribution is <strong>pure dephasing</strong>. Write Tφ for the time over which this mechanism alone reduces contrast to 1/e of its initial value. When the two processes act independently at constant rates, 1/T₂ = 1/(2T₁) + 1/Tφ.</p>
-<div class="example"><p>With T₁ = 100 and Tφ = 200 microseconds, each term contributes 0.005 per microsecond. Their sum gives T₂ = 100 microseconds.</p></div>
-<h2>Read the vertical scale correctly</h2>
-<p>If X contrast is 0.368, the plus and minus probabilities differ by 0.368 and sum to one. Solving gives P(+) = 0.684 and P(−) = 0.316. In 1,000 shots expect about 684 plus. In contrast, the 0.368 from the first experiment was already the probability of reading the bit 1. The two plots can have the same vertical number and imply different counts.</p>
-<h2>Fit a time and test the model</h2>
-<p>To undo exp, ask which exponent produced the observed fraction. This inverse is the natural logarithm, written ln. For example ln(0.368) is close to −1. With negligible thermal excitation and calibrated readout, a survival fraction s gives ln s = −t/T₁. Thus T₁ = −t/ln s. At 100 microseconds with s = 0.37 you obtain about 100.6 microseconds. Doubling the wait should square the survival fraction, giving about 0.137. Check several delays before trusting a single fitted time.</p>
-<p>Even if Tφ becomes very long, relaxation still contributes half its rate to the loss of coherence. Reversible drift in the phase can also make X small at one delay. Measure Y as well and check whether the length of the Bloch vector’s projection onto the X–Y plane, √(X² + Y²), shrinks or merely turns.</p>
+<h2>Test one counts surviving excitations</h2>
+<p>Suppose 37 of 100 prepared ones still read 1 after the wait. The observed survival fraction is \(37/100=0.37\). With just one occupied energy level initially, there’s no second amplitude for a phase comparison.</p>
+<p>Assume negligible thermal excitation and calibrated readout. If the same fraction of <em>remaining</em> excitations is lost in each equal time interval, survival decays exponentially. We define the <strong>relaxation time</strong> \(T_1\) by</p>
+<p>\[P(1\mid\text{prepared }1)=e^{-t/T_1}.\]</p>
+<p>At delay \(t=T_1\) the survival probability is \(1/e\approx0.368\). That puts \(T_1\) near 100 microseconds in our example. It’s a characteristic time for a collection of runs. Individual qubits needn’t all lose energy at that moment.</p>
+<h2>Test two compares two counts</h2>
+<p>Prepare plus, wait, apply \(H\) and read out. Count 0 as plus and 1 as minus. With no wait the minus contributions cancel. As coherence is lost, more minus outcomes appear.</p>
+<p>The difference \(C=P(+)-P(-)\) is the <strong>contrast</strong>. If it is \(0.368\), we know two things.</p>
+<p>\[P(+)-P(-)=0.368,\qquad P(+)+P(-)=1.\]</p>
+<p>Add those equations. Twice the plus probability is \(1.368\), so \(P(+)=0.684\) and \(P(-)=0.316\). Expect about 684 plus results in 1,000 shots. That explains why the same vertical number on two plots can imply different counts.</p>
+<h2>Did the phase become uncertain or just turn?</h2>
+<p>A predictable quarter turn also makes the \(X\) contrast zero. Measure \(Y\) on a fresh batch at the same delay. If the \(X\) and \(Y\) mean scores are \(x,y\), their combined length \(\sqrt{x^2+y^2}\) stays fixed under a simple rotation about \(Z\). Losing that length is evidence of lost coherence.</p>
+<p>After accounting for predictable rotation, the contrast can decay as \(e^{-t/T_2}\). The time \(T_2\) describes loss of coherence. Random changes in relative phase can reduce contrast without moving population between levels. This contribution is <strong>pure dephasing</strong>. Its time \(T_\phi\) is the delay that would reduce contrast to \(1/e\) by this mechanism alone.</p>
+<h2>Why does energy loss affect the second test too?</h2>
+<p>If survival probability falls by a factor \(s\), the surviving excited amplitude carries a factor \(\sqrt s\). The interference term contains that amplitude. In this model \(\sqrt{e^{-t/T_1}}=e^{-t/(2T_1)}\). Independent dephasing multiplies that factor by \(e^{-t/T_\phi}\). Multiplying exponentials adds their exponents, so the constant rates obey</p>
+<p>\[\frac1{T_2}=\frac1{2T_1}+\frac1{T_\phi}.\]</p>
+<p>For \(T_1=100\) and \(T_\phi=200\) microseconds, each term contributes \(0.005\) per microsecond. The sum is \(0.01\) per microsecond, giving \(T_2=100\) microseconds. Their equal values here were a choice of numbers.</p>
+<h2>Does the decay model fit?</h2>
+<p>To recover the exponent from a survival fraction \(s\), use the natural logarithm, \(\ln\). From \(\ln s=-t/T_1\) we get \(T_1=-t/\ln s\). With \(s=0.37\) after 100 microseconds, that’s about \(100.6\) microseconds.</p>
+<p>At twice the wait the model predicts \(0.37^2\approx0.137\). Checking several delays is more informative than reporting a time fitted to one count.</p>
 <h2>Try it yourself</h2>
-<p>The <code>|1⟩</code> survival curve stays high for your chosen delay. The <code>|+⟩</code> X mean falls close to zero. What do the two observations suggest?</p>
+<p>The \(\lvert 1\rangle\) survival curve stays high for your chosen delay. The \(\lvert +\rangle\) X mean falls close to zero. What do the two observations suggest?</p>
 <details><summary>Check your answer</summary><p>Little excited population was lost over that delay, while coherence measured in X fell substantially. Check for predictable rotation before attributing the fall to dephasing.</p></details>
 </div>
 
-<details><summary>What limit follows if pure dephasing disappears?</summary><p>As Tφ tends to infinity its rate vanishes. T₂ approaches 2T₁ in this model. Relaxation still reduces coherence.</p></details>
+<details><summary>What limit follows if pure dephasing disappears?</summary><p>As \(T_\phi\) tends to infinity its rate vanishes. \(T_2\) approaches \(2T_1\) in this model. Relaxation still reduces coherence.</p></details>
 
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="20.html">← Lesson 37</a>

@@ -14,22 +14,32 @@
 <article>
 <p class="meta">Unit 3 · Mathematics of a qubit / Lesson 17 of 85</p>
 <h1>How do four entries describe a change to a qubit?</h1>
-<p class="intro">If you know what a gate does to |0⟩ and to |1⟩, you can work out what it does to any combination of them. How do you organise those two answers so you can use them again?</p>
+<p class="intro">Suppose we know exactly what a gate does to ket zero and ket one. Is that enough to predict what it does to any other input? Yes. The key is to keep the two known outputs side by side.</p>
 <div class="reading">
-<p>Start with a gate that sends |0⟩ to the amplitude pair (3/5, 4/5). We use 3, 4 and 5 because 3² + 4² = 5². That makes the total probability one. Suppose the gate sends |1⟩ to (−4/5, 3/5).</p>
-<table><thead><tr><th scope="col">Output amplitude</th><th scope="col">Input |0⟩</th><th scope="col">Input |1⟩</th></tr></thead><tbody><tr><th scope="row">For 0</th><td>3/5</td><td>−4/5</td></tr><tr><th scope="row">For 1</th><td>4/5</td><td>3/5</td></tr></tbody></table>
-<p>Read down a column to see the result of a single input. The four numbers form a <strong>matrix</strong>. Now apply this gate twice, starting in |0⟩. The first column gives us the input to the second pass.</p>
-<h2>Use the two known outputs</h2>
-<p>The input uses 3/5 of the first basis column and 4/5 of the second. Give those same weights to the known outputs, then add. This rule is called <strong>linearity</strong>. It applies to the amplitudes, including their signs.</p>
-<div class="example"><p>Top entry = (3/5)(3/5) + (−4/5)(4/5) = −7/25.<br>Bottom entry = (4/5)(3/5) + (3/5)(4/5) = 24/25.</p></div>
-<p>Squaring 24/25 gives 24²/25², so the probability of reading 1 is 576/625. The other probability is 49/625. Their sum is one. Squaring each contribution too early would miss the cancellation in the top entry.</p>
-<h2>Which gate acts first?</h2>
-<p>To apply a second gate B after gate A, feed each column of A through B. Store the results as two new columns. That is the matrix product BA. The rightmost letter acts on the input first. A circuit diagram usually runs from left to right, so first check whether you’re reading a diagram or a product.</p>
-<h2>Build the reverse device</h2>
-<p>The original columns both have length one and their inner product is (−12 + 12)/25 = 0. Use each as a conjugated row to ask how much of its direction you received. On our output the first row gives (−21 + 96)/125 = 3/5. The second gives (28 + 72)/125 = 4/5. We recovered the input. With complex entries remember to reflect every arrow when forming those rows.</p>
+<h2>Which number belongs where?</h2>
+<p>Choose a gate that sends \(|0\rangle\) to the pair \((3/5,4/5)\) and \(|1\rangle\) to \((-4/5,3/5)\). We picked 3, 4 and 5 because \(3^2+4^2=5^2\). Both output columns have length one. The minus sign makes them orthogonal.</p>
+<table><thead><tr><th scope="col">Output amplitude</th><th scope="col">Input \(|0\rangle\)</th><th scope="col">Input \(|1\rangle\)</th></tr></thead><tbody><tr><th scope="row">For 0</th><td>3/5</td><td>−4/5</td></tr><tr><th scope="row">For 1</th><td>4/5</td><td>3/5</td></tr></tbody></table>
+<p>Read down a column for the answer to “what comes out for this input?” Read across a row for “which two numbers contribute to this output?” With the headings removed, this table is the <strong>matrix</strong> of the gate. Let’s call it \(U\).</p>
+<p>\[ U=\begin{pmatrix}3/5&amp;-4/5\\4/5&amp;3/5\end{pmatrix} \]</p>
+<h2>Apply the gate twice</h2>
+<p>Start in \(|0\rangle\). After the first pass the state is the first column. That gives the input for the second pass. Its amplitudes tell us to use \(3/5\) of the first column and \(4/5\) of the second. This is <strong>linearity</strong> in action.</p>
+<p>\[ U\begin{pmatrix}3/5\\4/5\end{pmatrix}=\frac35\begin{pmatrix}3/5\\4/5\end{pmatrix}+\frac45\begin{pmatrix}-4/5\\3/5\end{pmatrix} \]</p>
+<p>Take the top entries first. The second column contributes a negative term, so the two contributions partly cancel.</p>
+<p>\[ a'=\frac{9}{25}-\frac{16}{25}=-\frac{7}{25} \]</p>
+<p>The bottom entries have the same sign and reinforce each other.</p>
+<p>\[ b'=\frac{12}{25}+\frac{12}{25}=\frac{24}{25} \]</p>
+<p>The prime mark just means “after the second pass”. Now square the magnitudes. The chances of 0 and 1 are \(49/625\) and \(576/625\). They add to one. Squaring the individual contributions too early would have lost the cancellation in the top row.</p>
+<h2>What if the gates are different?</h2>
+<p>Apply \(A\) first and \(B\) second. The output of \(A\) becomes the input to \(B\), so we write</p>
+<p>\[ B\big(A|\psi\rangle\big)=(BA)|\psi\rangle \]</p>
+<p>To build the combined matrix \(BA\), feed each column of \(A\) through \(B\) and place the answers side by side. The gate nearest the input acts first. A circuit diagram usually shows time running from left to right, so look at which kind of notation you’re reading.</p>
+<h2>Can we run the calculation backwards?</h2>
+<p>The columns have unit length and their inner product is \((-12+12)/25=0\). To recover the weight of each column, use its conjugated row as a test. All our entries are real, so transposing is enough here.</p>
+<p>\[ \begin{pmatrix}3/5&amp;4/5\\-4/5&amp;3/5\end{pmatrix}\begin{pmatrix}-7/25\\24/25\end{pmatrix}=\begin{pmatrix}3/5\\4/5\end{pmatrix} \]</p>
+<p>The first row gives \((-21+96)/125=3/5\). The second gives \((28+72)/125=4/5\). We’ve recovered the input to the second pass. For complex entries we’d also have to conjugate the numbers, as we did when forming a bra.</p>
 <h2>Try it yourself</h2>
 <p>What would fail if both calibration columns were (3,4)ᵀ/5?</p>
-<details><summary>Check your answer</summary><p>The two inputs would become indistinguishable. Their equal difference (|0⟩ − |1⟩)/√2 would even map to the zero column. Testing each column’s length alone misses that failure.</p></details>
+<details><summary>Check your answer</summary><p>The two inputs would become indistinguishable. Their superposition \((|0\rangle-|1\rangle)/\sqrt2\) would even map to the zero column. Testing each column’s length alone misses that failure.</p></details>
 </div>
 <p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information">IBM Quantum Learning · Basics of quantum information</a></p>
 <footer><nav aria-label="Lesson navigation">

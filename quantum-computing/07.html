@@ -16,31 +16,42 @@
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 22 of 85</p>
 <h1>Which wire does the 1 belong to?</h1>
-<p class="intro">If a circuit can return only 01 or 11, the second digit is always 1. Which qubit does that identify? The answer depends on how the program orders its results.</p>
+<p class="intro">You run a circuit once and get 01. Did one qubit give 0 and then 1? That was how we recorded two runs in lesson 2. Here we read <em>two qubits in one run</em>. Before interpreting either digit, we need to know which qubit it belongs to.</p>
 <div class="reading">
-<p>Each wire in a circuit tracks one qubit. In this unit’s tables and in the downloadable simulator, we write wire 0 first, on the left of the string, and wire 1 second, on the right. Together they form a two-qubit <strong>register</strong>. We can prepare the two outcomes above with equal probability by putting the left qubit in |+⟩ and the right in |1⟩.</p>
-<p>Read the table across a row to hold the left bit fixed, or down a column to hold the right bit fixed.</p>
+<p>Each line, or wire, in the circuit tracks a qubit. Together the two qubits form a <strong>register</strong>. In our tables and the downloadable simulator, wire 0 gives the left digit. Wire 1 gives the right digit.</p>
+<p>Prepare wire 0 in \(\lvert +\rangle\) and wire 1 in \(\lvert 1\rangle\). Read both in the usual 0/1 basis, then prepare them again for each new run. The left bit can go either way. The right bit is fixed.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Left reading</th><th scope="col">Right 0</th><th scope="col">Right 1</th></tr></thead>
-<tbody><tr><th scope="row">0</th><td>00 has chance 0</td><td>01 has chance ½</td></tr>
-<tr><th scope="row">1</th><td>10 has chance 0</td><td>11 has chance ½</td></tr>
+<tbody><tr><th scope="row">0</th><td>00 has chance 0</td><td>01 has chance \(1/2\)</td></tr>
+<tr><th scope="row">1</th><td>10 has chance 0</td><td>11 has chance \(1/2\)</td></tr>
 </tbody></table>
 <figcaption>Both possible results lie in the right-hand column. Reversing the display order would give 10 and 11 for exactly the same experiment.</figcaption>
 </figure>
-<h2>Write all four amplitudes</h2>
-<p>To predict what a later gate will do, we need amplitudes for all four strings in the order 00, 01, 10, 11. When each qubit is described by its own amplitude column, called a <strong>pure state</strong>, multiply the amplitudes for the two digits. For 01 this gives (1/√2) × 1. For 00 it gives (1/√2) × 0. Combining (1,1)/√2 with (0,1) gives (0,1,0,1)/√2.</p>
-<p>For independent preparations (a,b) and (c,d), the list is (ac,ad,bc,bd). This operation is the <strong>tensor product</strong>. A state built this way is a product state.</p>
-<h2>How can you check a program’s bit order?</h2>
-<p>Recall the Qiskit convention from lesson 14. With its default <code>measure_all()</code> on two qubits, wire 0 appears on the right. Starting at |00⟩ and applying X to wire 0 therefore gives 01 in that display and 10 in our simulator. In unfamiliar software, start from zeros and flip one known wire. For instance, flip only wire 0. We write 10. Qiskit’s default two-qubit <code>measure_all()</code> shows 01 because the digit for wire 0 is on the right. The physical result is identical. Each additional wire doubles the number of possible strings. An n-qubit pure state therefore has 2ⁿ amplitudes, although reading the whole register once gives just n bits.</p>
-<h2>How do you predict just one bit?</h2>
-<p>For a second example, put (3,4)ᵀ/5 on the left and (1,−1)ᵀ/√2 on the right. For each left entry, take a full copy of the right column scaled by that entry. This gives (3,−3,4,−4)ᵀ/(5√2). Here ᵀ means we are writing a column horizontally. The symbol ⊗ denotes the tensor product in the specified order. Squaring each magnitude gives the table below.</p>
-<table><thead><tr><th>Left bit</th><th>Right 0 probability</th><th>Right 1 probability</th><th>Row total</th></tr></thead><tbody><tr><td>0</td><td>9/50</td><td>9/50</td><td>9/25</td></tr><tr><td>1</td><td>16/50</td><td>16/50</td><td>16/25</td></tr></tbody></table>
-<p>Reading only the left bit means adding the probabilities across each row. Those totals form its <strong>marginal distribution</strong>. Adding the two amplitudes across the row would give zero and predict no readings at all. The two right-bit values are distinguishable outcomes.</p>
-<h2>Apply a gate to just one wire</h2>
-<p>To apply H on the right, work across each row of amplitudes. The first pair becomes (0,3/5) and the second becomes (0,4/5). In symbols this operation is I ⊗ H. The identity I leaves the left wire alone. Its row totals stay fixed. The right bit now always reads 1 because H maps |−⟩ to |1⟩. The left bit still has probability 16/25 of reading 1.</p>
+<p>A quick way to check unfamiliar software is to prepare two zeros and flip only wire 0. Our simulator reports 10. Qiskit’s default two-qubit <code>measure_all()</code> shows 01 because it displays wire 0 on the right. The experiment is identical.</p>
+<h2>Why are there four entries?</h2>
+<p>The two digits tell us which outcome occurred. A prediction has to cover <em>every</em> possible outcome. Two choices for each bit give four labels. We’ll always list them in the order \(00,01,10,11\). A pure state assigns each one an amplitude.</p>
+<p>For example, \(\lvert 00\rangle\) means a state that gives 00 with certainty. Its column is \((1,0,0,0)^{\mathsf T}\). The two zeros inside the ket label the reading. The first entry of the column is the amplitude <em>for</em> that reading. The superscript \(\mathsf T\) turns a row into a column.</p>
+<p>How do we fill the column for our two separately prepared qubits? For 01, take the left amplitude for 0 and multiply by the right amplitude for 1. That gives \((1/\sqrt2)\cdot1\). For 00 the right factor is zero. All four products fit into one calculation.</p>
+<p>\[\frac1{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}\otimes\begin{pmatrix}0\\1\end{pmatrix}=\frac1{\sqrt2}\begin{pmatrix}0\\1\\0\\1\end{pmatrix}.\]</p>
+<p>The symbol \(\otimes\) means <strong>tensor product</strong>. For columns \((a,b)^{\mathsf T}\) and \((c,d)^{\mathsf T}\) it gives \((ac,ad,bc,bd)^{\mathsf T}\). The first two entries use \(a\), the next two use \(b\). A state that splits this way is a <strong>product state</strong>. Some pairs require a joint description that cannot be split.</p>
+<p>Squaring the magnitudes gives the first table. A single 01 is compatible with this superposition as well as with \(\lvert 01\rangle\). More generally, \(n\) wires have \(2^n\) possible labels, but one complete measurement returns just \(n\) bits.</p>
+<h2>Which entries move when a gate acts?</h2>
+<p>Call the four amplitudes \(A,B,C,D\). A left flip, \(X\otimes I\), changes \(A\lvert 00\rangle\) into \(A\lvert 10\rangle\). Follow all four labels through the gate, then put the terms back into our usual order.</p>
+<p>\[\begin{aligned}&amp;A\lvert 10\rangle+B\lvert 11\rangle+C\lvert 00\rangle+D\lvert 01\rangle\\&amp;=C\lvert 00\rangle+D\lvert 01\rangle+A\lvert 10\rangle+B\lvert 11\rangle.\end{aligned}\]</p>
+<p>The gate changed the labels. Sorting the terms made the new column \((C,D,A,B)^{\mathsf T}\) easy to read. It took no further gate. \(I\) is the identity, which leaves its wire alone.</p>
+<h2>When do I add probabilities, and when do I add amplitudes?</h2>
+<p>Change the left preparation to \((3,4)^{\mathsf T}/5\) and the right to \((1,-1)^{\mathsf T}/\sqrt2\). The product rule gives \((3,-3,4,-4)^{\mathsf T}/(5\sqrt2)\). Suppose we read both wires but keep only the left bit.</p>
+<table><thead><tr><th scope="col">Left bit</th><th scope="col">Right 0</th><th scope="col">Right 1</th><th scope="col">Row total</th></tr></thead><tbody><tr><th scope="row">0</th><td>\(9/50\)</td><td>\(9/50\)</td><td>\(9/25\)</td></tr><tr><th scope="row">1</th><td>\(16/50\)</td><td>\(16/50\)</td><td>\(16/25\)</td></tr></tbody></table>
+<p>The event “left 1” includes the distinct readings 10 and 11. Add their <em>probabilities</em>. The row totals give the <strong>marginal distribution</strong> for the left bit. Adding \(4\) and \(-4\) first would wrongly predict no left ones.</p>
+<p>Now start again and apply a Hadamard <em>before</em> reading. It combines two amplitudes into a sum and a difference. Which two? Keep the untouched wire fixed.</p>
+<table><thead><tr><th scope="col">Hadamard on</th><th scope="col">Other bit 0</th><th scope="col">Other bit 1</th></tr></thead><tbody><tr><th scope="row">Left</th><td>00 and 10 use \(A,C\)</td><td>01 and 11 use \(B,D\)</td></tr><tr><th scope="row">Right</th><td>00 and 01 use \(A,B\)</td><td>10 and 11 use \(C,D\)</td></tr></tbody></table>
+<p>A left Hadamard sends contributions from 00 to 00 and 10. Reaching 01 would have changed the right bit. The new column is</p>
+<p>\[\frac1{\sqrt2}(A+C,B+D,A-C,B-D)^{\mathsf T}.\]</p>
+<p>For \(\lvert 00\rangle\) this gives \((1,0,1,0)^{\mathsf T}/\sqrt2\). Only 00 and 10 can occur.</p>
+<p>Try a <em>right</em> Hadamard, \(I\otimes H\), on the signed column above. The first pair becomes \((3-3,3+3)/(5\cdot2)=(0,3/5)\). The second becomes \((0,4/5)\). The output is \((0,3/5,0,4/5)^{\mathsf T}\). Now the right bit is always 1. The left bit still reads 1 with probability \(16/25\). We calculated two pairs of entries to describe one gate.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Build a two-wire state</h2>
-<p>Return to |+⟩ ⊗ |1⟩. For each left amplitude the inner loop visits both right amplitudes. <code>append</code> adds each product to the end of the joint column. Python counts from zero. The last line squares the magnitude of one entry and rounds the probability to two decimal places.</p>
+<p>Return to \(\lvert +\rangle\otimes \lvert 1\rangle\). For each left amplitude the inner loop visits both right amplitudes. <code>append</code> adds each product to the end of the joint column. Python counts from zero. The last line squares the magnitude of one entry and rounds the probability to two decimal places.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import sqrt
 left = [1/sqrt(2), 1/sqrt(2)]
 right = [0, 1]
@@ -65,11 +76,11 @@ print(round(abs(state[1])**2, 2))</code></pre>
 </details>
 </section>
 <h2>Try it yourself</h2>
-<p>Two independent wires each have state <code>(1,1)/√2</code>. Find the probability that the first bit is 1.</p>
-<details><summary>Check your answer</summary><p>Their joint column is <code>(½,½,½,½)</code>. Adding the probabilities for 10 and 11 gives <code>¼ + ¼ = ½</code>. This is a marginal probability because you ignore the other bit.</p></details>
+<p>Two independent wires each have state \((1,1)^{\mathsf T}/\sqrt2\). Find the probability that the first bit is 1.</p>
+<details><summary>Check your answer</summary><p>Their joint column is \((1/2,1/2,1/2,1/2)^{\mathsf T}\). Adding the probabilities for 10 and 11 gives \(1/4 + 1/4 = 1/2\). This is a marginal probability because you ignore the other bit.</p></details>
 </div>
 
-<details><summary>Reverse the two preparations. Which strings now appear?</summary><p>|1⟩⊗|+⟩ gives 10 and 11 with equal probability. Only the first bit is fixed.</p></details>
+<details><summary>Reverse the two preparations. Which strings now appear?</summary><p>\(\lvert 1\rangle\otimes \lvert +\rangle\) gives 10 and 11 with equal probability. Only the first bit is fixed.</p></details>
 
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="06.html">← Lesson 21</a>

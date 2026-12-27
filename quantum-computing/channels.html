@@ -14,12 +14,15 @@
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 40 of 85</p>
 <h1>How can two kinds of noise look identical in one test?</h1>
-<p class="intro">Two devices each return plus with probability ¾ when given |+⟩. Can that one test tell us what either device does to |0⟩?</p>
+<p class="intro">You send \(\lvert +\rangle\) through each of two devices. After a Hadamard and readout, both report 0 about three times in four. Both therefore pass the plus test 75% of the time. Would they be equally good at storing \(\lvert 0\rangle\)?</p>
 <div class="reading">
-<p>Device A applies Z in a quarter of runs. This turns plus into minus, so a final H followed by readout gives 0 in the other three quarters. For |0⟩ there is no |1⟩ amplitude to change sign, so a direct reading always gives 0.</p>
-<p>Device B replaces the qubit with the equal mixture I/2 in half the runs. This mixture gives equal probabilities for either result in every measurement basis.</p>
-<h2>Predict the second device</h2>
-<p>Half the time the plus state survives, contributing ½ × 1. The other half contributes ½ × ½. The sum is ¾, just like the first device where only the unflipped runs give plus. Try |0⟩ and read Z instead. A sign flip leaves |0⟩ intact. The replacement device gives 0 only three quarters of the time.</p>
+<h2>Two ways to lose a quarter of the plus results</h2>
+<p><strong>Device A</strong> applies \(Z\) at random in a quarter of runs. A sign change sends plus to minus. All those runs fail the test. The other three quarters give plus with certainty.</p>
+<p><strong>Device B</strong> keeps the state half the time. The other half it replaces the qubit with the equal mixture \(I/2\). That mixture gives an even split in any measurement basis. How often will we see plus?</p>
+<p>\[P(+)=\underbrace{\tfrac12\cdot1}_{\text{kept}}+\underbrace{\tfrac12\cdot\tfrac12}_{\text{replaced}}=\tfrac34.\]</p>
+<p>Even a replacement can pass the test. That’s why one device can act on twice as many runs as the other and still get the same score.</p>
+<h2>Choose a test where the predictions differ</h2>
+<p>Prepare \(\lvert 0\rangle\) and measure \(Z\) directly. Device A leaves zero alone because there’s no 1 amplitude to change sign. On B, only a replacement can give 1. Half of half is a quarter.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Input and test</th><th scope="col">A succeeds</th><th scope="col">B succeeds</th></tr></thead>
 <tbody><tr><th scope="row">Plus, check plus</th><td>75%</td><td>75%</td></tr>
@@ -27,15 +30,24 @@
 </tbody></table>
 <figcaption>The second preparation distinguishes the two rules. A physical rule for how an input state becomes an output state is called a quantum channel.</figcaption>
 </figure>
-<p>For example, on X the first device keeps the sign three quarters of the time and reverses it one quarter of the time, leaving ¾ − ¼ = ½ of the old mean. The first channel halves the X and Y coordinates while preserving Z. The second pulls every direction halfway towards the centre. This uniform mixing is an example of a <strong>depolarizing channel</strong>. Always state which mixing probability you use when comparing parameters.</p>
-<h2>Describe a third failure</h2>
-<p>Suppose an excited qubit can release energy with probability γ while the ground state stays put. For input (a,b)ᵀ, split the calculation into two possible environmental records. No emission leaves an unnormalised column (a,√(1−γ)b)ᵀ. Emission leaves (√γ b,0)ᵀ. The square roots ensure that the squared magnitudes give the correct probabilities for survival and emission. Their squared lengths add to |a|² + (1−γ)|b|² + γ|b|² = 1.</p>
-<p>If we do not observe the environment, we add the two branches’ density matrices. At γ = 0.36 on |+⟩ the excited population falls from 0.50 to 0.32. The off-diagonal entry falls from 0.50 to 0.40 because √0.64 = 0.8. The new plus chance is ½ + 0.40 = 0.90. This model is called <strong>amplitude damping</strong>.</p>
-<h2>Keep the environment out of the output</h2>
-<p>Write each branch as a matrix K acting on the input. In this example the first matrix has diagonal entries 1 and √(1−γ) and zeros elsewhere. The second has only one nonzero entry, √γ in the top right, which sends the excited component to |0⟩. Form each branch’s outer product and add, giving Σ KρK†. These are <strong>Kraus operators</strong>. The condition Σ K†K = I preserves total probability for every input. Adding branch amplitudes directly would assume the environmental records can interfere in the measured system.</p>
+<p>On the Bloch sphere, a \(Z\) gate reverses the \(X\) and \(Y\) coordinates and leaves \(Z\) alone. Averaging over A’s two possibilities multiplies the first two coordinates by \(3/4-1/4=1/2\). Device B pulls all three coordinates halfway towards the centre. That uniform mixing is a <strong>depolarizing channel</strong>. Here the parameter \(1/2\) means the chance of replacement by \(I/2\).</p>
+<h2>What if the qubit gives energy to its surroundings?</h2>
+<p>Consider a third process. The ground state stays put. An excited qubit releases its energy with probability \(\gamma\) and ends in the ground state. This is <strong>amplitude damping</strong>. For input \(a\lvert 0\rangle+b\lvert 1\rangle\), keep separate accounts for the two possible records in the environment.</p>
+<table><thead><tr><th scope="col">Record</th><th scope="col">Unnormalised output</th><th scope="col">Probability</th></tr></thead><tbody><tr><th scope="row">No emission</th><td>\(\begin{pmatrix}a\\\sqrt{1-\gamma}\,b\end{pmatrix}\)</td><td>\(|a|^2+(1-\gamma)|b|^2\)</td></tr><tr><th scope="row">Emission</th><td>\(\begin{pmatrix}\sqrt\gamma\,b\\0\end{pmatrix}\)</td><td>\(\gamma|b|^2\)</td></tr></tbody></table>
+<p>Why the square roots? The squared length of each column is the chance of that record. The two lengths squared add to \(|a|^2+|b|^2=1\). When the environment distinguishes the two records, we can’t combine their amplitudes as though they could interfere. Instead, form an outer product for each unnormalised column and add the resulting tables. Each already includes the probability of its branch.</p>
+<h2>What happens to coherence?</h2>
+<p>Take \(\lvert +\rangle\) and \(\gamma=0.36\). Initially the excited population is \(0.50\). The probability of emission is \(0.36\cdot0.50=0.18\). That leaves \(0.32\) excited and \(0.68\) in the ground state. Only the no-emission branch has both amplitudes, so its off-diagonal entry scales by \(\sqrt{0.64}=0.8\).</p>
+<p>\[\rho'=\begin{pmatrix}0.68&amp;0.40\\0.40&amp;0.32\end{pmatrix}.\]</p>
+<p>Half the sum of the four entries gives \(P(+)=0.90\). This also explains the half rate in the coherence calculation of lesson 38. Population takes the full survival factor while coherence takes its square root.</p>
+<h2>Write one matrix per record</h2>
+<p>Read the two columns above as transformations of the input. The first keeps \(a\) and reduces \(b\). The second routes the excited component into the ground state.</p>
+<p>\[K_0=\begin{pmatrix}1&amp;0\\0&amp;\sqrt{1-\gamma}\end{pmatrix},\qquad K_1=\begin{pmatrix}0&amp;\sqrt\gamma\\0&amp;0\end{pmatrix}.\]</p>
+<p>These are <strong>Kraus operators</strong>. With the environmental record unseen, sum the two updated density matrices. The dagger takes the conjugate transpose.</p>
+<p>\[\rho'=\sum_j K_j\rho K_j^\dagger,\qquad \sum_j K_j^\dagger K_j=I.\]</p>
+<p>The second equation checks total probability for every input. Here the two diagonal contributions are \((1,1-\gamma)\) and \((0,\gamma)\), which add to \((1,1)\).</p>
 <h2>Try it yourself</h2>
-<p>A source always emits |1⟩. What Z probability of 1 do the sign-flip, replacement and damping examples predict?</p>
-<details><summary>Check your answer</summary><p>Respectively 1, ¾ and 0.64. The first leaves populations untouched, the second replaces half the runs with fair bits, and the third removes 36% of the excitations.</p></details>
+<p>A source always emits \(\lvert 1\rangle\). What Z probability of 1 do the sign-flip, replacement and damping examples predict?</p>
+<details><summary>Check your answer</summary><p>Respectively 1, \(\tfrac34\) and 0.64. The first leaves populations untouched, the second replaces half the runs with fair bits, and the third removes 36% of the excitations.</p></details>
 </div>
 <p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/general-formulation-of-quantum-information">IBM Quantum Learning · General formulation of quantum information</a></p>
 <footer><nav aria-label="Lesson navigation">

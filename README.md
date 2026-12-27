@@ -15,6 +15,8 @@
 
 Use the [18 teaching criteria](TEACHING.md) for every course and review. Start with what the reader already knows. Explain the idea, name it when the distinction matters and then introduce the formal details. Use a worked example only when it clarifies the reasoning. Carry the same assumptions through related lessons and address likely misunderstandings before relying on the new concept.
 
+For hand-written lessons that load `assets/courses.js`, put inline LaTeX inside `\( … \)` and displayed equations inside `\[ … \]`. Explain each quantity before relying on a formula. Keep each expression in one HTML text node, escape `&` as `&amp;` and `<` as `&lt;`. The local KaTeX renderer leaves code and currency amounts alone.
+
 ## Building and checking the site
 
 ```sh
@@ -28,6 +30,7 @@ python3 -B textbook/presentations/check.py
 python3 textbook/check_courses.py
 python3 textbook/check_decisions.py
 node textbook/check_quantum_modes.mjs
+node textbook/check_quantum_math.mjs
 python3 textbook/check_quantum_examples.py
 ```
 

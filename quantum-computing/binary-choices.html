@@ -14,40 +14,45 @@
 <article>
 <p class="meta">Unit 10 · Finance on quantum hardware / Lesson 68 of 85</p>
 <h1>How do you turn an investment rule into bits?</h1>
-<p class="intro">Suppose two investments compete for the same funds. We may buy A, buy B or keep the cash. In a simplified comparison A earns 3 units, B earns 2 and cash earns zero. How can a solver that minimises a score choose the most profitable allowed investment?</p>
+<p class="intro">You can buy investment A, buy B or keep your cash. In this simplified model A earns 3 units and B earns 2. Your budget permits at most one purchase. You already know which choice wins. Can you make a computer reach the same answer if all it can do is look for the lowest number?</p>
 <div class="reading">
-<p>Give each purchase a bit, x for A and y for B. A 1 means buy. The four possible strings include 11, a purchase the budget rules out. A solver free to choose the bits independently needs a reason to avoid that string.</p>
-<p>Taking the negative of the earnings makes a larger profit correspond to a lower score. It also makes the forbidden purchase look best of all. We can correct just that row because the product xy equals 1 only for 11.</p>
+<p>Give A the first bit, \(x\), and B the second, \(y\). A bit of \(1\) means buy. Read \(10\) as “buy A, skip B”. The register can also produce \(11\). Both bits are legitimate on their own, yet together they describe a purchase you cannot make.</p>
+<h2>Which row needs to change?</h2>
+<p>Turn earnings into a score by changing the sign. A earns more than B, so it gets the lower score. But buying both now scores \(-5\), lower still. We need a charge that applies to precisely that row. Try multiplying the two bits.</p>
 <figure class="sketch">
-<ol class="route"><li><strong>Neither</strong>0 stays 0.</li><li><strong>Choose A</strong>3 becomes −3.</li><li><strong>Choose both</strong>−5 needs a charge for breaking the rule.</li></ol>
-<figcaption>Adding a penalty times xy leaves every allowed score unchanged. The penalty is part of the calculation, with no money changing hands.</figcaption>
+<table><thead><tr><th>Bits</th><th>Purchase</th><th>Product \(xy\)</th><th>Score with a charge of 6</th></tr></thead><tbody>
+<tr><td>\(00\)</td><td>Neither</td><td>\(0\)</td><td>\(0\)</td></tr>
+<tr><td>\(10\)</td><td>A</td><td>\(0\)</td><td>\(-3\)</td></tr>
+<tr><td>\(01\)</td><td>B</td><td>\(0\)</td><td>\(-2\)</td></tr>
+<tr><td>\(11\)</td><td>Both, over budget</td><td>\(1\)</td><td>\(-5+6=1\)</td></tr>
+</tbody></table>
+<figcaption>Only the last row has two ones. Adding \(6xy\) changes exactly one score. The charge is part of the calculation. No money changes hands.</figcaption>
 </figure>
-<h2>Score the four choices</h2>
-<p>Try a penalty of 6 units. We will work out how large it actually needs to be.</p>
-<table><thead><tr><th>Bits</th><th>Purchase</th><th>Energy</th></tr></thead><tbody>
-<tr><td>00</td><td>Neither</td><td>0</td></tr>
-<tr><td>10</td><td>A</td><td>−3</td></tr>
-<tr><td>01</td><td>B</td><td>−2</td></tr>
-<tr><td>11</td><td>Both, invalid</td><td>−5 + 6 = 1</td></tr></tbody></table>
-<p>The score is <strong>−3x − 2y + 6xy</strong>. Each variable is binary, and the highest degree is two because the only product is xy. The solver can search every string because the restriction is included in the score. This form is called <strong>quadratic unconstrained binary optimisation</strong> (QUBO). The bank must still reject an invalid sample.</p>
-<p>Notice the unequal rewards. The shared pulse in the three-atom lab gave every isolated selection the same energy. These scores need a way to distinguish A from B. Check that the hardware can express the coefficients before assuming this formula runs directly.</p>
-<h2>Find a penalty that changes the winner</h2>
-<p>Replace 6 by a variable P. The invalid pair scores −5 + P. For A alone at −3 to win outright, require −5 + P &gt; −3. Thus P must exceed 2. At exactly 2 the invalid pair ties A. At P = 3 it loses by one. Multiplying all scores by a positive constant leaves their order unchanged, but a device with limited control precision may blur small differences after rescaling a very large penalty.</p>
-<p><strong>How can gates use the same score?</strong> The Z operator has eigenvalues +1 for |0⟩ and −1 for |1⟩. Subtracting these from 1 and dividing by 2 recovers the bit values 0 and 1. With I the identity, replace x by (I − Z₁)/2 and y by (I − Z₂)/2.</p>
-<p>The pair term becomes 1.5(I − Z₁ − Z₂ + Z₁Z₂). Adding the two reward terms cancels the lone Z₁ and leaves −I − ½ Z₂ + 1.5 Z₁Z₂. For 10 this gives −1 − ½ − 1.5 = −3. In the cost layer from lesson 63, the constant −I contributes the same phase to every string, so it can be omitted without changing the probabilities.</p>
-<h2>How many bits will a real limit take?</h2>
-<p>A bundle that must be bought whole is a <strong>lot</strong>. A limit of three lots allows zero, one, two or three. Penalising (lots − 3)² would wrongly penalise buying just one. We need a way to count the unused capacity, called <strong>slack</strong>. Two extra bits can represent every possible amount, s = a + 2b. Now penalise (lots + s − 3)². For amounts that vary continuously, choose a unit and check the effect of rounding first.</p>
-
-<h2>Check the extra bits</h2>
-<p>With one lot, choose a = 0 and b = 1. Slack is two, so the penalty is (1 + 2 − 3)² = 0. With four lots even zero slack gives (4 − 3)² = 1. Multiply by a coefficient large enough to outweigh any gain from that breach. When expanding a square, replace x² by x for each bit because 0² = 0 and 1² = 1. Cross-products of distinct bits remain. A single business limit can therefore connect many pairs.</p>
-<h2>Can an ordinary computer do better?</h2>
-<p>If every restriction is a pairwise conflict, join conflicting purchases with lines as in lesson 58. A largest selection with no line between its members is a <strong>maximum independent set</strong>. Unequal rewards give a weighted version. Dense connections and particular signs or weights may require groups of helper atoms called <strong>gadgets</strong>, an approximation or a different method.</p>
-<p>A mixed-integer programming (MIP) solver can instead maximise 3x + 2y with x + y ≤ 1 directly. Use it as a comparison alongside classical searches, including those on graphics processing units (GPUs).</p>
-<p><strong>Simulated annealing</strong> accepts some worse moves early and becomes pickier. <strong>Tensor networks</strong> connect small arrays to represent larger calculations. Cost depends on the connections and information retained. A classical method borrowing quantum ideas is <strong>quantum-inspired</strong>. Its gains can come entirely from software.</p>
+<p>Call the score \(E\), for energy. Each reward depends on one bit and the charge depends on a pair.</p>
+<p>\[ E(x,y)=-3x-2y+6xy. \]</p>
+<p>This is <strong>quadratic unconstrained binary optimisation</strong> (QUBO). The variables are binary. Products involve at most two bits, hence “quadratic”. The solver can try every string because the rule is inside the score, hence “unconstrained”. A quantum device still returns a sampled string. Check its eligibility before using it.</p>
+<h2>Why charge six?</h2>
+<p>Six is convenient. Call the charge \(P\). We need the invalid pair to score higher than the best permitted purchase, A.</p>
+<p>\[-5+P&gt;-3\quad\Longrightarrow\quad P&gt;2.\]</p>
+<p>At \(P=2\) the pair ties A, so a perfect minimiser could still choose both. At \(P=3\) it loses by one. A very large penalty can create another problem. Multiplying all scores by the same positive factor preserves their order on paper, but shrinking them to fit a device’s range can make the difference between A and B too small to implement reliably.</p>
+<h2>How can a circuit use that score?</h2>
+<p>The gate \(Z\) assigns the eigenvalue \(+1\) to \(\lvert0\rangle\) and \(-1\) to \(\lvert1\rangle\). We need \(0\) and \(1\). Subtract each eigenvalue from one and halve the result. With \(I\) the identity and the subscript identifying the qubit, the substitutions are</p>
+<p>\[x\longmapsto \frac{I-Z_1}{2},\qquad y\longmapsto \frac{I-Z_2}{2}.\]</p>
+<p>For the original penalty of six, the product gives \(\tfrac32(I-Z_1-Z_2+Z_1Z_2)\). The reward for A adds \(+\tfrac32 Z_1\), cancelling the single \(Z_1\) term. After adding both rewards, the cost operator is</p>
+<p>\[H_{\rm cost}=-I-\tfrac12Z_2+\tfrac32Z_1Z_2.\]</p>
+<p>Check \(\lvert10\rangle\). The two eigenvalues are \(-1\) and \(+1\), so the energy is \(-1-\tfrac12-\tfrac32=-3\). In the cost layer from lesson 63, the constant \(-I\) adds the same phase to every string. You may drop it for sampling and restore the offset when reporting energies.</p>
+<h2>How do we allow a purchase below a limit?</h2>
+<p>A bundle bought whole is a <strong>lot</strong>. Suppose the limit is three lots and \(L\) counts lots bought. A penalty \((L-3)^2\) would punish a perfectly legal purchase of one. Count the unused places too. Two extra bits \(a,b\) represent any unused capacity from zero to three. This is called <strong>slack</strong>.</p>
+<p>\[s=a+2b,\qquad \text{penalty}=P(L+s-3)^2.\]</p>
+<p>For one lot choose \(a=0,b=1\). Then \(1+2-3=0\). Four lots would require negative slack. Even \(s=0\) leaves a penalty of \(P\). Choose it to outweigh the gain from breaking this rule. If amounts vary continuously, choose a unit and check the rounding error first.</p>
+<p>When \(L\) is a sum of bits, expanding the square leaves each bit’s square equal to itself because \(0^2=0\) and \(1^2=1\). Products of different bits remain. One limit can therefore connect many pairs.</p>
+<h2>Which machine can represent the problem?</h2>
+<p>For pairwise conflicts, draw a line between incompatible purchases as in lesson 58. The largest selection with no internal line is a <strong>maximum independent set</strong>. Unequal rewards require its weighted version. The three-atom lab’s shared pulse gave equal energy to isolated selections. Distinguishing A from B needs additional control. Dense graphs or particular signs and weights may require helper atoms called <strong>gadgets</strong>, approximations or a different method.</p>
+<p>Compare this with a mixed-integer programming (MIP) solver. It can maximise \(3x+2y\) subject to \(x+y\le1\) directly. Also compare classical searches, including those on graphics processing units (GPUs). <strong>Simulated annealing</strong> sometimes accepts worse choices early and grows more selective. <strong>Tensor networks</strong> represent larger calculations by connecting smaller arrays. Their cost depends on the connections and information retained. A <strong>quantum-inspired</strong> method can deliver its entire improvement in classical software.</p>
 </div>
 <h2>Try it yourself</h2>
-<p>Replace 6xy with xy. Which answer now has the lowest energy?</p>
-<details><summary>Check your answer</summary><p>11 scores −4 and beats the valid answer 10 at −3. The weak penalty rewards breaking the rule. Tune penalties on small cases with known answers and check feasibility independently.</p></details>
+<p>Replace \(6xy\) with \(xy\). Which answer now has the lowest energy?</p>
+<details><summary>Check your answer</summary><p>The string \(11\) scores \(-5+1=-4\) and beats the valid answer \(10\) at \(-3\). The weak penalty rewards breaking the rule. Tune penalties on small cases with known answers and check feasibility independently.</p></details>
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://teratec.eu/media/wp-content/uploads/2025/06/7_Dalyac_TQCI_2025.pdf">Dalyac · TQCI 2025, slides 7 and 11</a></li>
 <li><a href="https://arxiv.org/abs/2212.03223">Financial Risk Management on a Neutral Atom Quantum Processor · Figures 7–8 and conclusions</a></li>

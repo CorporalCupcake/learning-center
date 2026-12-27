@@ -14,32 +14,35 @@
 <article>
 <p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 52 of 85</p>
 <h1>Is the slope small or are the readings noisy?</h1>
-<p class="intro">Two shifted circuits give 502 ones and 498 ones in 1,000 shots each. Can a difference of four counts tell us which way to move the angle?</p>
+<p class="intro">In another training run, the forward circuit gives 502 ones and the backward circuit 498. Each batch has 1,000 shots. The forward setting leads by four readings. Would another pair of batches point in the same direction?</p>
 <div class="reading">
-<p>The forward and backward estimates are 0.502 and 0.498. Half their difference suggests a slope of 0.002. Before using the sign, ask how much each fraction would change if we repeated the batches. For independent shots near probability ½ the standard error of each fraction is √(0.5 × 0.5/1,000) ≈ 0.0158.</p>
+<p>Use the same two shifted settings as often as needed, with fresh independent shots. Their fractions estimate two probabilities. Subtract the backward fraction from the forward fraction and halve the result to estimate the slope.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Batch</th><th scope="col">Forward minus back</th><th scope="col">Half the gap</th></tr></thead>
-<tbody><tr><th scope="row">Original</th><td>0.502 − 0.498</td><td>+0.002</td></tr>
-<tr><th scope="row">Forward falls by 0.01</th><td>0.492 − 0.498</td><td>−0.003</td></tr>
+<tbody><tr><th scope="row">Observed</th><td>\(0.502-0.498\)</td><td>\(+0.002\)</td></tr>
+<tr><th scope="row">Ten fewer forward ones</th><td>\(0.492-0.498\)</td><td>\(-0.003\)</td></tr>
 </tbody></table>
-<figcaption>The second row changes the forward estimate by ten counts, less than one standard error. Even that change reverses the estimated direction.</figcaption>
+<figcaption>The second row is a thought experiment. We changed just one count total and reversed the estimated slope.</figcaption>
 </figure>
-<h2>Compare signal and noise</h2>
-<p>Add the two independent variances, then take the square root and halve it. For equal standard errors s, that gives √(s² + s²)/2 = s/√2 ≈ 0.0112. That is more than five times the estimated slope. Cutting the error tenfold takes about 100 times as many independent shots.</p>
-<h2>Check the calculation first</h2>
-<p>On a small exact simulator, first approximate the slope by taking two nearby settings and dividing the score difference by their angular separation. Compare the parameter-shift result with [f(θ + h) − f(θ − h)]/(2h) for several angles and step sizes h. This checks the implementation without spending shots.</p>
-<h2>Test a case with a known answer</h2>
-<p>Use p(θ) = (1 − cos θ)/2 at θ = π/2. Its exact derivative is ½. The two nearby evaluations in the central difference give sin h/(2h). At h = 0.1 this is about 0.49917, and at 0.01 about 0.499992. If the result approaches 0.25, inspect the half-angle and division factors. Extremely small h can also lose precision when subtracting nearly equal numbers.</p>
-<h2>Separate poor resolution from a flat objective</h2>
-<p>For the opening example, reducing the standard error to 0.002 needs about (0.0112/0.002)² ≈ 31 times as many shots, and even that leaves uncertainty comparable to the signal. With a fixed budget, test a small circuit exactly and compare several initial angles before committing to more shots.</p>
-<p>If gradients cluster ever closer to zero across random starts as the circuit grows, check how quickly their spread falls. Compare multiple sizes and starts. Try a shallower circuit, a more local score or structured initial settings.</p>
-<p>A slope near zero at a fitted minimum can be desirable. A <strong>barren plateau</strong> is a region where gradients become extremely small across many initial settings, often with variance falling exponentially as circuit size grows. Plot or tabulate the variance across starts at each size separately from the variation across repeated shots at a fixed start. Those are different sources of variation.</p>
+<h2>Are ten readings a big change?</h2>
+<p>Near probability \(1/2\), the standard error of each fraction is \(s\approx\sqrt{0.5\times0.5/1{,}000}=0.0158\). In 1,000 shots that corresponds to about 16 counts. A change of ten is quite plausible.</p>
+<p>Both batches contribute uncertainty. Add the independent variances for the difference. Then halve the standard error because the slope estimate is half the difference.</p>
+<p>\[\operatorname{SE}(\widehat{p'})=\frac{\sqrt{s^2+s^2}}{2}=\frac{s}{\sqrt2}\approx0.0112.\]</p>
+<p>That is over five times the estimated slope. If the true slope were \(0.002\), even matching its size with the standard error would take roughly \((0.0112/0.002)^2\approx31\) times as many shots. A tenfold reduction in error costs a hundredfold increase in shots.</p>
+<h2>Check the calculation before buying more shots</h2>
+<p>Use a small exact simulator. Move a tiny amount \(h\) either side of an angle and divide the score change by the distance between the two settings. This <strong>central difference</strong> approximates the derivative.</p>
+<p>\[\frac{f(\theta+h)-f(\theta-h)}{2h}.\]</p>
+<p>Here the denominator is the angular separation. The previous lesson divided by two because of a trigonometric identity. The two methods should agree as \(h\) gets small, until rounding errors matter.</p>
+<p>For \(p(\theta)=(1-\cos\theta)/2\) at \(\theta=\pi/2\), the true slope is \(1/2\). The nearby scores are \((1\pm\sin h)/2\). Their difference is \(\sin h\), so the estimate is \(\sin h/(2h)\). It gives \(0.49917\) at \(h=0.1\) and \(0.499992\) at \(h=0.01\). A result tending to \(0.25\) suggests checking the half-angle and division factors. Test several angles.</p>
+<h2>Is the underlying landscape flat?</h2>
+<p>First hold the circuit and starting angle fixed. Repeat the batches to measure sampling variation. Then compare exact slopes across many initial angles. Repeat that second test at several circuit sizes. Keep the variation across starts separate from the noise at any one start.</p>
+<p>A small slope at a fitted minimum can be welcome. If gradients become extremely small across many random starts as the circuit grows, their variance may fall exponentially. This training problem is called a <strong>barren plateau</strong>. One noisy pair of batches cannot diagnose it. Compare shallower circuits, a score involving fewer wires or structured starting settings, changing one thing at a time.</p>
 <h2>Try it yourself</h2>
-<p>Suppose the exact gradient is 0.002 and the sampled standard error is 0.0112. Would quadrupling the shots typically make the sign clear?</p>
-<details><summary>Check your answer</summary><p>Four times the shots halves the standard error to about 0.0056, still bigger than the signal. An exact small-case check can establish that the estimator is implemented correctly before you spend more shots.</p></details>
+<p>If the true slope is \(0.002\) and the standard error \(0.0112\), would quadrupling the shots typically make the sign clear?</p>
+<details><summary>Check your answer</summary><p>No. Four times the shots halves the standard error to about \(0.0056\), still larger than the signal.</p></details>
 </div>
 
-<details><summary>What experiment separates an incorrect derivative from sampling noise?</summary><p>First compare exact shifted and finite-difference derivatives over several h values. Then run independent shot batches at increasing sizes. Sampling spread should shrink roughly as 1/√N under independent shots.</p></details>
+<details><summary>What experiment separates an incorrect derivative from sampling noise?</summary><p>Compare exact shifted and central-difference slopes over several \(h\) values. Then repeat at increasing batch sizes. For \(N\) independent shots per setting the spread should shrink roughly as \(1/\sqrt N\).</p></details>
 
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="31.html">← Lesson 51</a>

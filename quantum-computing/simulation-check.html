@@ -14,10 +14,9 @@
 <article>
 <p class="meta">Unit 5 · Algorithms and physical simulation / Lesson 35 of 85</p>
 <h1>How would you check a simulation against an exact result?</h1>
-<p class="intro">Before trusting a simulation of a large system, test it on a small one with an exact answer. Two atoms sharing one excitation let us check both which results are possible and how their probabilities change with time.</p>
+<p class="intro">Two atoms stay in fixed positions. Start the left atom in its higher energy state and the right in its lower one. Let them interact, then measure each atom’s energy. How often has the extra energy moved to the right?</p>
 <div class="reading">
-<p>Initially the left atom is in its higher energy state and the right atom is in its lower one. The extra energy can move from left to right. We want the chance of finding it on the right after a chosen wait. The atoms stay put. We track which one has the extra energy, called the excitation.</p>
-<p>Reset to the left for each run. Our model allows the excitation to move but never creates or loses one. Before doing any maths, ask which readings would immediately tell you the model or the experiment needs checking.</p>
+<p>Write 1 for the higher level, 0 for the lower. We start in \(\lvert 10\rangle\). The extra energy is called an <strong>excitation</strong>. Our model lets it pass between the atoms but never creates or loses one. Each run starts again on the left and ends with a single reading of the pair.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Reading</th><th scope="col">Where is the excitation?</th><th scope="col">Allowed?</th></tr></thead>
 <tbody><tr><th scope="row">10</th><td>Left</td><td>Yes</td></tr>
@@ -27,16 +26,19 @@
 </tbody></table>
 <figcaption>Observing 00 or 11 would contradict the ideal model. Always returning 10 would pass this check but miss the motion entirely.</figcaption>
 </figure>
-<h2>Use the conserved quantity</h2>
-<p>Each digit records whether that site is excited. Only 10 and 01 can occur. The amplitudes may still be spread across both locations until you read them. A full two-wire simulator also holds positions for 00 and 11. Keeping just the two reachable labels is a smaller classical calculation and a useful reference for the experiment.</p>
-<p>Use the reduced order 10, 01 so the initial state is the first entry. Let g be the coupling strength in radians per unit time. Suppose the energy matrix in this order has zeros on the diagonal and g in both other positions. Acting on (1,1)ᵀ/√2 gives g times that column. Acting on (1,−1)ᵀ/√2 gives −g times it. We have found two energy directions simply by trying a sum and a difference.</p>
-<h2>Advance the clock</h2>
-<p>The initial column (1,0)ᵀ is the sum of those two unit directions divided by √2. In units with ℏ = 1 their factors after time t are exp(−igt) and exp(igt). Add the two contributions at the left site and subtract them at the right site.</p>
-<div class="example"><p>Left amplitude = [exp(−igt) + exp(igt)]/2 = cos(gt).<br>Right amplitude = [exp(−igt) − exp(igt)]/2 = −i sin(gt).</p></div>
-<p>Squaring the right amplitude’s magnitude gives sin²(gt). At gt = π/4 the arrival probability is ½. At π/2 it is one. Doubling g halves the time needed to reach the right site.</p>
+<h2>What can we calculate with just two entries?</h2>
+<p>The number of excitations stays fixed. That’s a <strong>conserved quantity</strong>. It rules out 00 and 11, yet still allows a superposition of 10 and 01. To test the motion we need the probability of 01 at several times.</p>
+<p>Keep only the allowed states, in order \(\lvert 10\rangle,\lvert 01\rangle\), so the first entry always means left. If those amplitudes are \(a,b\), the full simulator column in order \(00,01,10,11\) is \((0,b,a,0)^{\mathsf T}\). The right-site amplitude comes first there because 01 precedes 10.</p>
+<h2>Why use the sum and difference?</h2>
+<p>Let \(g\) be a positive coupling strength in radians per unit time. In units with \(\hbar=1\), suppose the Hamiltonian in the reduced order is</p>
+<p>\[H=\begin{pmatrix}0&amp;g\\g&amp;0\end{pmatrix},\qquad H\begin{pmatrix}a\\ b\end{pmatrix}=g\begin{pmatrix}b\\ a\end{pmatrix}.\]</p>
+<p>It swaps the entries and scales them. Equal entries survive the swap unchanged. Opposite entries pick up a minus. We’ve found two energy directions, \(v_+=(1,1)^{\mathsf T}/\sqrt2\) with energy \(g\), and \(v_-=(1,-1)^{\mathsf T}/\sqrt2\) with energy \(-g\).</p>
+<p>The initial column \((1,0)^{\mathsf T}\) equals \((v_++v_-)/\sqrt2\). The two contributions add on the left and cancel on the right. After time \(t\) their factors are \(e^{-igt}\) and \(e^{igt}\). Recombine the left entries, then the right entries.</p>
+<p>\[\begin{aligned}a(t)&amp;=\frac{e^{-igt}+e^{igt}}2=\cos(gt),\\b(t)&amp;=\frac{e^{-igt}-e^{igt}}2=-i\sin(gt).\end{aligned}\]</p>
+<p>The chance of finding the excitation on the right is \(|b(t)|^2=\sin^2(gt)\). At \(gt=\pi/4\) it’s \(1/2\). At \(gt=\pi/2\) it’s 1, and at \(gt=\pi\) it’s back to zero. Doubling \(g\) halves the wait for each of those results.</p>
 <div class="lab" id="two-dots" hidden>
 <h3>Lab · Predict which atom holds the excitation</h3>
-<p>One tick is the time it takes for gt to reach π/4. Each run starts with the left atom excited. A dot marks which atom holds the excitation at the last reading. Try one run, then 100 at the same setting.</p>
+<p>One tick is the time it takes for \(gt\) to reach \(\pi/4\). Each run starts with the left atom excited. A dot marks which atom holds the excitation at the last reading. Try one run, then 100 at the same setting.</p>
 <div class="sites" aria-hidden="true"><span>Left</span><span>Right</span></div>
 <div role="group" aria-label="Time the voltage is applied, in ticks">
 <button type="button" data-time="0">0 ticks</button>
@@ -53,23 +55,24 @@
 <table><thead><tr><th>Time</th><th>Found left</th><th>Found right</th></tr></thead>
 <tbody><tr><th>0 ticks</th><td>0</td><td>0</td></tr><tr><th>1 tick</th><td>0</td><td>0</td></tr><tr><th>2 ticks</th><td>0</td><td>0</td></tr><tr><th>3 ticks</th><td>0</td><td>0</td></tr><tr><th>4 ticks</th><td>0</td><td>0</td></tr></tbody></table>
 <button type="button" data-clear>Clear results</button>
-<p><small>These are simulated readings from the ideal model. With each tick the angle gt increases by π/4. The right-hand probability is sin²(gt). At 2 ticks the right atom is certain. At 4 ticks the left atom is certain again.</small></p>
+<p><small>These are simulated readings from the ideal model. With each tick the angle \(gt\) increases by \(\pi/4\). The right-hand probability is \(\sin^2(gt)\). At 2 ticks the right atom is certain. At 4 ticks the left atom is certain again.</small></p>
 </div>
 <script src="two-dots.js"></script>
-<h2>Separate three sources of disagreement</h2>
-<p>First compare an ideal circuit’s exact probabilities with sin²(gt). That isolates approximation or implementation error. Next sample that circuit to see counting variation. Then compare device data with both. For example, suppose a device at gt = π/4 gives 480 right, 480 left and 40 outside the allowed pair in 1,000 shots. The arrival fraction is 480/1,000 = 0.48 overall and 480/960 = 0.50 among retained shots. Disclose the 4% rejection. Agreement after filtering can hide loss.</p>
-<p>For a larger problem, look for conserved quantities or small systems that allow the same checks. A device simulating a physical model and a laptop simulating the device answer different questions. A useful benchmark needs the cost and accuracy of the best applicable classical model.</p>
+<h2>Where could a disagreement come from?</h2>
+<ol><li>Compare the ideal circuit’s exact probabilities with \(\sin^2(gt)\). A difference already here points to an approximation or implementation error.</li><li>Sample the ideal circuit. Counts vary even when the probability calculation is exact. Compare repeated batches at a fixed delay.</li><li>Run the device and include <em>all</em> readings, including those our model forbids. Check the forbidden fraction before filtering anything out.</li></ol>
+<p>Suppose \(gt=\pi/4\) gives 480 right, 480 left and 40 forbidden readings in 1,000 shots. The observed right fraction is \(480/1000=0.48\). Among allowed readings it’s \(480/960=0.50\). Both numbers are correct. Reporting only the second hides the \(4\%\) rejection rate.</p>
+<p>The device was simulating a physical model. A laptop simulating the device answers a different question. In this example conservation gave us a two-entry calculation for the physical model itself. On a larger problem, look for similar reductions and small cases with exact answers. Compare the cost and accuracy of the best applicable classical method.</p>
 <h2>Try it yourself</h2>
-<p>At gt = π/6, predict the expected right and left counts in 800 ideal shots. Would 200 right readings prove the model?</p>
-<details><summary>Check your answer</summary><p>The right probability is (½)² = ¼, so expect 200 right and 600 left. One matching point is weak evidence. Also test the return at gt = π, intermediate times and the forbidden labels.</p></details>
+<p>At \(gt=\pi/6\), predict the expected right and left counts in 800 ideal shots. Would 200 right readings prove the model?</p>
+<details><summary>Check your answer</summary><p>The right probability is \((1/2)^2=1/4\), so expect 200 right and 600 left. One matching point is weak evidence. Also test the return at \(gt=\pi\), intermediate times and the forbidden labels.</p></details>
 </div>
 <div class="challenge">
 <h2>Identify what the phase algorithm assumed</h2>
 <p>Save the <a download href="quantum_lab.py">Python simulator</a> and your test file together. Run <code>python3 quantum_lab.py</code> first to check the reference results.</p>
-<p>Find <code>phase_pattern</code>. Predict the tallest bar for 3/8 of a turn on three controls, then for 0.4. The simulator already reports the first case. For the second, change the phase argument in the final report call for that experiment to <code>0.4</code> and update its label. Leave the reference checks unchanged. Explain why the second distribution spreads. What expensive operation has this particular simulation skipped?</p>
+<p>Find <code>phase_pattern</code>. Predict the tallest bar for \(3/8\) of a turn on three controls, then for 0.4. The simulator already reports the first case. For the second, change the phase argument in the final report call for that experiment to <code>0.4</code> and update its label. Leave the reference checks unchanged. Explain why the second distribution spreads. What expensive operation has this particular simulation skipped?</p>
 <details><summary>Compare your solution</summary>
-<p>Both peak at index 3. At 3/8 the backward turn aligns every arrow exactly. At 0.4 the residual 0.025 turn per step grows across the branches. Try four wires and compare the nearest grid points. The function writes the control amplitudes directly from a known phase. A physical experiment must prepare the target state and implement controlled powers of its operation. The code checks the decoding mathematics and cannot establish an execution-time advantage.</p>
-<p>With four controls, the exact phase ⅜ lands at 6/16. For 0.4 the nearest point is also 6/16, with 7/16 next closest. A finer grid does not guarantee a different numerical estimate on every run.</p>
+<p>Both peak at index 3. At \(3/8\) the backward turn aligns every arrow exactly. At 0.4 the residual 0.025 turn per step grows across the branches. Try four wires and compare the nearest grid points. The function writes the control amplitudes directly from a known phase. A physical experiment must prepare the target state and implement controlled powers of its operation. The code checks the decoding mathematics and cannot establish an execution-time advantage.</p>
+<p>With four controls, the exact phase \(\tfrac38\) lands at \(6/16\). For 0.4 the nearest point is also \(6/16\), with \(7/16\) next closest. A finer grid does not guarantee a different numerical estimate on every run.</p>
 </details>
 </div>
 <p class="meta">Further reading · <a href="https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/pages/video-lectures/part-1/">MIT Quantum Physics I · Wavefunctions and uncertainty</a></p>

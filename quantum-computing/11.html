@@ -16,31 +16,36 @@
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 27 of 85</p>
 <h1>How can two bits tell Bob which correction to make?</h1>
-<p class="intro">Alice wants Bob to continue a calculation on an unknown qubit state. Reading the qubit and sending one bit would discard its relative phase. What can she send if they already share a Bell pair?</p>
+<p class="intro">Alice holds a qubit in an unknown state. Bob needs that state for the next gate in his calculation. If Alice measures the qubit and sends the bit, Bob learns one result. How could he also reproduce what a different measurement would have done?</p>
 <div class="reading">
-<p>Bob already holds one qubit of Φ⁺. Alice can use the other half to make Bob’s qubit take on the input state up to a possible bit flip and a possible sign change. Each correction needs just one yes or no decision. Alice’s measurement supplies those two bits.</p>
-<p>The bits say which gates to apply. They reveal nothing about the amplitudes. To see why, follow the three wires in the order input, Alice’s half, Bob’s half.</p>
-<h2>Share a pair first</h2>
-<ol><li>Alice and Bob each take half of a Bell pair. Alice also holds the input.</li><li>Alice applies CNOT from the input to her half, then H to the input. She reads the input bit a and her pair bit b.</li><li>Each message ab has probability ¼. Alice sends both bits. Bob undoes the indicated changes.</li></ol>
+<p>The key is to give Bob a qubit in advance. Alice and Bob each hold one half of the Bell pair \((\lvert 00\rangle+\lvert 11\rangle)/\sqrt2\). Alice also holds the input. She’ll make a joint measurement on her two qubits. Depending on her result, Bob’s qubit will have the input state with at most a bit flip and a sign change to undo.</p>
+<h2>What do the two bits tell Bob?</h2>
+<ol><li>Alice uses the input to control a CNOT on her half of the pair. Then she applies \(H\) to the input.</li><li>She reads both of her wires in the usual basis. Call the input reading \(a\) and the other reading \(b\). She sends the two ordinary bits \(ab\) to Bob.</li><li>If \(b=1\), Bob applies \(X\). Then, if \(a=1\), he applies \(Z\).</li></ol>
 <table><thead><tr><th scope="col">Alice’s bits ab</th><th scope="col">Bob applies in order</th></tr></thead><tbody>
 <tr><td>00</td><td>Neither gate</td></tr>
 <tr><td>01</td><td>X</td></tr>
 <tr><td>10</td><td>Z</td></tr>
 <tr><td>11</td><td>X, then Z</td></tr>
 </tbody></table>
-<p>For example, suppose the input was plus and Bob now holds minus. Z turns minus back to plus. Message 10 produces this case.</p>
-<p>In general Bob has XᵇZᵃ|ψ⟩ before correction. Read the product from right to left. A zero exponent skips a gate. To undo the product, apply X first if b = 1, then Z if a = 1.</p>
-<p>Averaging over the messages cancels the off-diagonal entries because of Z and equalises the diagonal entries because of X. Without the message Bob therefore sees I/2 for every input. Alice has already measured her original. This transfer is <strong>quantum teleportation</strong>.</p>
-<h2>Find one message in the three-wire column</h2>
-<p>Write the input as α|0⟩ + β|1⟩. Use wire order input, Alice’s half, Bob’s half. Before Alice acts the terms are α|000⟩, α|011⟩, β|100⟩ and β|111⟩, with a common factor 1/√2. Her CNOT turns the last two labels into 110 and 101. The first two stay fixed.</p>
-<p>Now H splits every first bit. Look only at terms starting 10 afterwards. The 000 term supplies α|100⟩/2. The 101 term supplies −β|101⟩/2 because H puts a minus on 1 going to 1. The probability of message 10 is (|α|² + |β|²)/4 = ¼. After dividing by the square root of ¼, which is ½, Bob’s column is (α,−β)ᵀ. Z restores the input without anyone learning α or β.</p>
-<h2>Can you send two ordinary bits instead?</h2>
-<p>Share a fresh pair. Alice applies I, X, Z or both X and Z, then sends her qubit. Bob decodes the four possible Bell states with CNOT and H. This is <strong>superdense coding</strong>. Count the shared pair as well as the transmitted qubit.</p>
-<h2>Decode one two-bit message</h2>
-<p>Apply X on Alice’s half of Φ⁺. The pair becomes (|10⟩ + |01⟩)/√2. Once Bob holds both wires, CNOT maps that to (|11⟩ + |01⟩)/√2. H on the first wire gives 01. This protocol physically transfers a qubit. In the previous protocol the ordinary message had to arrive before Bob could choose his correction. Neither lets the receiver obtain a message instantly.</p>
+<p>For example, 10 means “correct the sign.” If the input was \(\lvert +\rangle\), Bob now has \(\lvert -\rangle\), and \(Z\) restores plus. The same instruction works if neither person knows the input amplitudes.</p>
+<h2>Why does message 10 mean that?</h2>
+<p>Write the input as \(\lvert \psi\rangle=\alpha\lvert 0\rangle+\beta\lvert 1\rangle\). List wires in order <em>input, Alice’s half, Bob’s half</em>. Before Alice acts, pairing either input term with either Bell term gives</p>
+<p>\[\frac{\alpha\lvert 000\rangle+\alpha\lvert 011\rangle+\beta\lvert 100\rangle+\beta\lvert 111\rangle}{\sqrt2}.\]</p>
+<p>Her CNOT flips the middle digit of the last two labels. They become 110 and 101. Now \(H\) on the first digit can change only that digit. To find the terms that can produce message 10, look for a <em>middle</em> digit of 0.</p>
+<ul><li>From 000 we get \(\alpha\lvert 100\rangle/2\). The two factors \(1/\sqrt2\) come from the Bell pair and the Hadamard.</li><li>From 101 we get \(-\beta\lvert 101\rangle/2\). The minus comes from the 1-to-1 entry of \(H\).</li></ul>
+<p>The two terms have different Bob bits. Their probabilities add to \((|\alpha|^2+|\beta|^2)/4=1/4\). Given this message, divide the amplitudes by \(\sqrt{1/4}=1/2\). Bob has \(\alpha\lvert 0\rangle-\beta\lvert 1\rangle\). That’s exactly the sign \(Z\) repairs.</p>
+<h2>Why can’t the message travel instantly?</h2>
+<p>Doing the same grouping for all four messages gives Bob the conditional state \(X^b Z^a\lvert \psi\rangle\). Read the product right to left. A zero exponent skips the gate. To undo the changes, Bob reverses their order, applying \(X\) before \(Z\) when both are needed.</p>
+<p>Every message occurs with probability \(1/4\), for <em>every</em> input. Even 00 only means “no correction.” Without the message Bob must average all four states. The sign changes cancel off-diagonal entries and the swaps equalise the diagonal, leaving \(I/2\). Nothing he measures locally tells him which correction to use.</p>
+<p>This is <strong>quantum teleportation</strong>. The pair is consumed, Alice has measured her original, and Bob can recover the state once the two bits arrive. The bits identify a correction, so they never need to spell out the amplitudes.</p>
+<h2>Can a qubit carry two ordinary bits?</h2>
+<p>With a fresh shared pair, Alice can instead choose \(I,X,Z\) or both \(X\) and \(Z\) on her half to prepare one of four Bell states. She physically sends her qubit to Bob. Holding both wires, he can undo the Bell preparation with CNOT followed by \(H\) on the first wire. This is <strong>superdense coding</strong>.</p>
+<p>For \(X\) on Alice’s half, trace the states through Bob’s two gates.</p>
+<p>\[\frac{\lvert 10\rangle+\lvert 01\rangle}{\sqrt2}\ \xrightarrow{\mathrm{CNOT}}\ \frac{\lvert 11\rangle+\lvert 01\rangle}{\sqrt2}\ \xrightarrow{H\otimes I}\ \lvert 01\rangle.\]</p>
+<p>The second bit is 1 and the equal first-bit contributions combine to give 0. Bob reads 01. Counting the shared pair as a resource explains why this works. He could never perform that two-wire decoding from his original half alone.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Decode the correction message</h2>
-<p>For input amplitudes (0.6, 0.8), message 11 leaves Bob with (−0.8, 0.6). The simulator passes the two bits and these two amplitudes to <code>correct</code>. Each <code>if</code> runs its gate when the corresponding bit is 1. A simultaneous assignment uses both old values. The returned pair is the corrected state.</p>
+<p>For input amplitudes \((0.6,0.8)^{\mathsf T}\), message 11 leaves Bob with \((-0.8,0.6)^{\mathsf T}\). The simulator passes the two bits and these two amplitudes to <code>correct</code>. Each <code>if</code> runs its gate when the corresponding bit is 1. A simultaneous assignment uses both old values. The returned pair is the corrected state.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">def correct(a, b, x, y):
     if b:
         x, y = y, x
@@ -62,15 +67,15 @@ print(y)</code></pre>
 </form>
 <noscript><p>Which line implements X?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.8</samp>. The swap gives (0.6, −0.8), then Z gives (0.6, 0.8). The simulator has numbers to inspect. A receiver on hardware only needs the correction bits to choose gates.</p>
+<p>Python prints <samp>0.8</samp>. The swap gives \((0.6,-0.8)^{\mathsf T}\), then Z gives \((0.6,0.8)^{\mathsf T}\). The simulator has numbers to inspect. A receiver on hardware only needs the correction bits to choose gates.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>
-<p>Alice reports 11 and the input was <code>|0⟩</code>. Follow Bob’s state before and after the correction.</p>
-<details><summary>Check your answer</summary><p>Before correction he holds <code>XZ|0⟩ = |1⟩</code>. Applying X and then Z gives <code>|0⟩</code>. The general correction has the opposite matrix order, <code>ZX</code>.</p></details>
+<p>Alice reports 11 and the input was \(\lvert 0\rangle\). Follow Bob’s state before and after the correction.</p>
+<details><summary>Check your answer</summary><p>Before correction he holds \(XZ\lvert 0\rangle = \lvert 1\rangle\). Applying X and then Z gives \(\lvert 0\rangle\). The general correction has the opposite matrix order, \(ZX\).</p></details>
 </div>
 
-<details><summary>Why test the protocol with |+⟩ as well as |0⟩?</summary><p>A missing Z correction has no observable effect on |0⟩. For |+⟩ it can reverse the X measurement. Testing several bases exposes phase errors.</p></details>
+<details><summary>Why test the protocol with \(\lvert +\rangle\) as well as \(\lvert 0\rangle\)?</summary><p>A missing Z correction has no observable effect on \(\lvert 0\rangle\). For \(\lvert +\rangle\) it can reverse the X measurement. Testing several bases exposes phase errors.</p></details>
 
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="joint-measurement.html">← Lesson 26</a>

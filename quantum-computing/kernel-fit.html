@@ -14,28 +14,37 @@
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 49 of 85</p>
 <h1>How can a bank turn similarity counts into a prediction?</h1>
-<p class="intro">On a day when a desk used its entire cash buffer, it requested a funding review. On a day when it used none, it skipped review. How could the similarity circuit use those two examples to classify a day with two thirds of the buffer used?</p>
+<p class="intro">The desk skipped review on a day when none of its cash buffer was used. It requested review on a day when the entire buffer was used. Today the desk has used two thirds. What can the circuit tell us, and where does the decision come from?</p>
 <div class="reading">
-<p>Keep the angle mapping x = πu, where u is the fraction used. For each reference day, prepare today’s state, undo the reference preparation and count the fraction of runs that return 0. Use these two similarities to weight the reference labels.</p>
+<p>Let \(u\) be the fraction used and \(x=\pi u\) its angle. For each reference day, prepare today’s state, undo the reference rotation and measure. The fraction of zeros estimates how closely today resembles that reference. The two historical decisions supply the direction of each vote.</p>
 <figure class="sketch">
-<table><thead><tr><th scope="col">Reference day</th><th scope="col">Angle</th><th scope="col">Vote</th></tr></thead>
-<tbody><tr><th scope="row">0% used</th><td>0</td><td>−1 for no review</td></tr>
-<tr><th scope="row">100% used</th><td>π</td><td>+1 for review</td></tr>
+<table><thead><tr><th scope="col">Reference</th><th scope="col">Angle</th><th scope="col">Label</th><th scope="col">Expected zeros in 400</th></tr></thead>
+<tbody><tr><th scope="row">None used</th><td>\(0\)</td><td>\(-1\) skip</td><td>100</td></tr>
+<tr><th scope="row">All used</th><td>\(\pi\)</td><td>\(+1\) review</td><td>300</td></tr>
 </tbody></table>
-<figcaption>We give the two decisions opposite signs so that a positive weighted sum can serve as the review rule.</figcaption>
+<figcaption>Each row gets its own batch. Both count zeros, including the row that votes for review.</figcaption>
 </figure>
-<h2>Turn the new day into a row</h2>
-<p>Compare x = 2π/3 first with zero and then with π. The zero-return chances are cos²(π/3) = ¼ and cos²(−π/6) = ¾. In two independent batches of 400 shots, we would expect about 100 and 300 zeros respectively. Divide each observed count by 400 to estimate the corresponding similarity. Using the ideal values, a similarity-weighted score using the two labels is −¼ + ¾ = ½. A rule that flags positive scores therefore sends this case to review.</p>
-<h2>Fit the weights instead of guessing them</h2>
-<p>Suppose we want a score w₁K(x,0) + w₂K(x,π). Each reference day has similarity one to itself and zero to the other, so the training table is the identity matrix. Each example predicts its own weight. Large weights can make a model very sensitive, so add a penalty λ times the sum of their squares. In this identity example each weight solves a separate problem.</p>
-<div class="example"><p>For a label y, minimize (w − y)² + λw². Completing the square gives (1 + λ)[w − y/(1 + λ)]² plus a constant. The best weight is y/(1 + λ).</p></div>
-<p>At λ = 1 the weights become −½ and +½. Our new score becomes ¼. The sign stays positive, but a cutoff of 0.3 now leads to a different decision. The score itself is a signed model output. Estimating an actual probability of review requires calibration against outcomes.</p>
-<h2>Make a fair test</h2>
-<p>With more examples the similarities need not vanish between different days. Write K for the training matrix, w for the column of weights and y for the labels. Kernel ridge regression penalises the size of the fitted function, measured by wᵀKw. Only for K = I does this reduce to the sum of squared weights used above. For the general fit, solve (K + λI)w = y with a positive penalty and use the test-to-training similarity row to score new cases. Choose λ and any threshold on a validation period. Keep a later period untouched. Compare with the direct cosine formula, a utilization threshold and a conventional model using the same information.</p>
-<p>Here K(x,π) − K(x,0) = −cos x. The sign is positive exactly above 50% utilization on our chosen interval. A simple threshold duplicates the decision at zero cutoff. Two invented examples establish the arithmetic and give no estimate of performance on future funding days.</p>
+<h2>How did we get 100 and 300?</h2>
+<p>Today’s angle is \(x=2\pi/3\). Take half the difference from each reference angle and square its cosine.</p>
+<p>\[\begin{aligned}
+K(x,0)&amp;=\cos^2(\pi/3)=1/4,\\
+K(x,\pi)&amp;=\cos^2(-\pi/6)=3/4.
+\end{aligned}\]</p>
+<p>Multiply each probability by 400 for the expected count. In a real batch divide the observed count by 400 to estimate that similarity. Using the ideal values, the signed vote is \((-1)(1/4)+(+1)(3/4)=1/2\). With a positive-score rule, today goes to review.</p>
+<p>Suppose the desk corrects the second label to “skip”. The measured fractions stay the same but the score becomes \(-1\). The circuit has no access to the historical decisions unless we supply them.</p>
+<h2>How can we learn the weights?</h2>
+<p>Let the model score be \(w_1K(x,0)+w_2K(x,\pi)\). Each reference matches itself perfectly and has zero similarity to the other. Their training matrix is the identity \(I\). On the first training day, the score reduces to \(w_1\). On the second, it reduces to \(w_2\). We can fit them separately.</p>
+<p>For a single label \(y\), we want a small squared error \((w-y)^2\). To discourage large weights that amplify sampling errors, add \(\lambda w^2\), choosing the penalty strength \(\lambda&gt;0\). Completing the square shows where the minimum occurs.</p>
+<p>\[(w-y)^2+\lambda w^2=(1+\lambda)\left(w-\frac{y}{1+\lambda}\right)^2+\frac{\lambda y^2}{1+\lambda}.\]</p>
+<p>The last term is fixed. The square vanishes at \(w=y/(1+\lambda)\). At \(\lambda=1\) our weights are \(-1/2,+1/2\). The new score is \(1/4\). It still clears zero but falls below a cutoff of \(0.3\). A score of \(1/4\) here is a signed vote. Interpreting it as a probability would require calibration against outcomes.</p>
+<h2>When the reference days overlap</h2>
+<p>With more examples a single weight can affect many training predictions. Collect the weights in a column \(w\), labels in \(y\) and similarities in \(K\). <strong>Kernel ridge regression</strong> penalizes the squared size of the fitted function, \(w^\mathsf{T}Kw\). This reduces to the sum of squared weights when \(K=I\). Solve</p>
+<p>\[(K+\lambda I)w=y.\]</p>
+<p>Multiply the new day’s similarity row by that fitted column. Choose the penalty and cutoff on a validation period. Keep a later period untouched for comparison with a conventional model and a simple usage threshold.</p>
+<p>In our two-day example, \(K(x,\pi)-K(x,0)=-\cos x\). For \(0\le x\le\pi\), this turns positive exactly above half usage. A direct threshold reproduces the zero-cutoff decision. Two fictional days establish the arithmetic only.</p>
 <h2>Try it yourself</h2>
-<p>At one third utilization, what are the two similarities and the score with λ = 1?</p>
-<details><summary>Check your answer</summary><p>They are ¾ and ¼. The score is −(½)(¾) + (½)(¼) = −¼. The zero-cutoff rule leaves this example unflagged.</p></details>
+<p>At one third usage, what are the similarities and the score with \(\lambda=1\)?</p>
+<details><summary>Check your answer</summary><p>The similarities are \(3/4\) and \(1/4\). The score is \(-\tfrac12\times\tfrac34+\tfrac12\times\tfrac14=-\tfrac14\). The zero-cutoff rule leaves this day unflagged.</p></details>
 </div>
 <p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/quantum-machine-learning/quantum-kernel-methods">IBM Quantum Learning · Quantum kernel methods</a></p>
 <footer><nav aria-label="Lesson navigation">

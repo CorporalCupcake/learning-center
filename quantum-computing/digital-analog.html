@@ -17,38 +17,45 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 64 of 85</p>
 <h1>What would a mixed gate-and-pulse machine add?</h1>
-<p class="intro">The circuit used a gate to change the sign of the component with two selected neighbours. A pair of excited atoms can acquire that same sign through their interaction. How could we see it in a measurement?</p>
+<p class="intro">In the gate circuit, one clash turned an amplitude through half a turn, changing its sign. Two excited atoms can produce that same sign change while we wait. How could we tell whether the interaction worked if a sign change alone leaves every measurement probability unchanged?</p>
 <div class="reading">
-<p>Keep just A and B, in that order. Start B at 0. We want 00 to stay 00 and 10 to become 11. In other words, the sign change should ultimately flip B only if A is 1.</p>
-<p>Assume we can apply a Hadamard gate (H) to B alone, let the pair interact, then apply H to B again. The first H creates equal amplitudes for B = 0 and B = 1. The interaction changes the phase only when both atoms are excited.</p>
+<p>Keep only A and B, in that order. We’ll use B to reveal the sign. For this control test, set aside the bank’s scoring rule. We <em>want</em> to see \(11\) when the test succeeds on input \(10\). That would show a controlled flip, even though accepting both requests would be forbidden in the bank problem.</p>
+<p>Prepare B in \(\lvert0\rangle\). Assume we can apply a Hadamard gate \(H\) to B alone, let the atoms interact with the mixing drive off and apply \(H\) to B again. The first gate gives B equal positive amplitudes for zero and one. Assume the only remaining shift acts when both atoms are excited.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">A starts at</th><th scope="col">Components during wait</th><th scope="col">Which one turns?</th></tr></thead>
-<tbody><tr><th scope="row">0</th><td>00 and 01</td><td>Neither</td></tr>
-<tr><th scope="row">1</th><td>10 and 11</td><td>Only 11</td></tr>
+<tbody><tr><th scope="row">\(0\)</th><td>\(00\) and \(01\)</td><td>Neither</td></tr>
+<tr><th scope="row">\(1\)</th><td>\(10\) and \(11\)</td><td>Only \(11\)</td></tr>
 </tbody></table>
-<figcaption>Without the interaction, the two H gates undo each other. The question is how long to wait between them when A is excited.</figcaption>
+<figcaption>Without the interaction, the two Hadamards undo each other. Compare their effect when the wait changes the sign of the second amplitude.</figcaption>
 </figure>
-<h2>Make a difference we can’t see yet</h2>
-<p>Prepare A in 1 and B in 0. Apply H to B alone. We now have equal positive amplitudes for 10 and 11. Turn off the mixing drive. Suppose the only remaining energy shift acts when both atoms are excited.</p>
-<p>Wait until the 11 amplitude acquires a phase of −π, which multiplies it by −1. The 10 amplitude stays unchanged. The state has changed from (|10⟩ + |11⟩)/√2 to (|10⟩ − |11⟩)/√2. An immediate readout still gives 10 and 11 equally often.</p>
-<h2>Make the sign visible</h2>
-<p>Apply H to B once more. The two paths to B = 0 now cancel and those to B = 1 reinforce. The result is 11. Start A in 0 instead. Neither component has two excitations, both signs stay positive and the second H returns B to 0. If B starts at 1 the first H gives opposite signs. A half turn then makes them equal when A = 1, returning B as 0. Together these actions give a controlled flip (CNOT) and preserve superpositions of A.</p>
+<h2>What does each gate contribute?</h2>
+<p>Prepare \(10\). After the first gate, wait until \(11\) acquires phase \(-\pi\). Its amplitude is multiplied by \(-1\), while the \(10\) amplitude stays the same.</p>
+<p>\[\frac{\lvert10\rangle+\lvert11\rangle}{\sqrt2}\ \longrightarrow\ \frac{\lvert10\rangle-\lvert11\rangle}{\sqrt2}.\]</p>
+<p>Measuring at either end of that wait gives \(10\) or \(11\) equally often. Keep the state intact for the final \(H\). It computes the sum of the two amplitudes for B’s zero output and their difference for its one output, each divided by \(\sqrt2\).</p>
+<p>\[\begin{aligned}
+\text{Amplitude of }10 &amp;=\frac{1-1}{2}=0,\\
+\text{Amplitude of }11 &amp;=\frac{1-(-1)}{2}=1.
+\end{aligned}\]</p>
+<p>Now start at \(00\). Neither component acquires the sign, so the two gates return \(00\). What if B starts at one? The first gate gives opposite signs. When A is zero, they stay opposite and B returns one. When A is one, the wait makes them equal and B returns zero.</p>
+<p>All four inputs obey the same rule. Keep A and flip B precisely when A is one. This is a <strong>controlled flip</strong> (CNOT). Because we never measured A, the same sequence can also act coherently on a superposition of inputs.</p>
 <table><thead><tr><th>Step</th><th>What the programmer requests</th></tr></thead><tbody>
-<tr><td>Prepare</td><td>Choose A, then apply H only to B.</td></tr>
+<tr><td>Prepare</td><td>Choose the input, then apply \(H\) only to B.</td></tr>
 <tr><td>Interact</td><td>Let the pair evolve together for a chosen time.</td></tr>
-<tr><td>Interfere</td><td>Apply H to B again before measuring either atom.</td></tr>
+<tr><td>Interfere</td><td>Apply \(H\) to B again before measuring either atom.</td></tr>
 </tbody></table>
-<p>Here we specify individual gates and an interval of native interaction in one coherent programme. This is <strong>digital-analog quantum computing</strong>. A fully digital description could call that middle operation a controlled phase gate. In the mixed description we deliberately choose the Hamiltonian and how long it acts. In a larger register one such interval can affect many pairs together.</p>
+<p>Specifying gates and an interval of native interaction in one coherent programme is <strong>digital-analog quantum computing</strong>. A digital circuit could request a controlled phase gate in the middle. Here we choose which Hamiltonian acts and for how long. In a larger register, many pairs can accumulate phases during that one interval.</p>
 <h2>What sets the waiting time?</h2>
-<p>For an interaction shift V in radians per microsecond, the 11 amplitude gains a phase −Vt. If V = 8 rad/µs, a half turn takes π/8 µs, about 0.393 µs. Double the distance in the same 1/r⁶ model and the wait grows 64-fold to about 25.1 µs. This example uses an invented coupling. It shows why timing and geometry belong in a feasibility estimate.</p>
-<p>For A = 1 and B initially 0, the amplitudes before the final H are 1/√2 and e<sup>−iVt</sup>/√2. The 1 output of H takes their difference and divides it by √2. That gives (1 − e<sup>−iVt</sup>)/2 for 11, with probability sin²(Vt/2). At half the intended time the flip succeeds only half the time.</p>
+<p>For a positive shift \(V\) in \(\mathrm{rad}/\mu\mathrm{s}\), the \(11\) component gains phase \(-Vt\) after a wait \(t\) in microseconds. With our invented \(V=8\), the first sign change requires \(Vt=\pi\), so \(t=\pi/8\approx0.393\,\mu\mathrm{s}\). Double the spacing and the \(1/r^6\) interaction weakens by a factor of 64. Now we need about \(25.1\,\mu\mathrm{s}\) of waiting alone.</p>
+<p>What if we stop early? For input \(10\), the amplitudes just before the final \(H\) are \(1/\sqrt2\) and \(e^{-iVt}/\sqrt2\). Take their difference as before, then square its scaled magnitude.</p>
+<p>\[\text{Amplitude of }11=\frac{1-e^{-iVt}}{2},\qquad P(11)=\sin^2(Vt/2).\]</p>
+<p>At half the intended time, \(Vt=\pi/2\), giving \(P(11)=1/2\). After a full turn the two signs agree again and the probability returns to zero.</p>
 <h2>Which assumptions could fail in Dhahran?</h2>
-<p>We assumed we can address B separately, make the desired interaction act in the computational basis, remove unwanted single-qubit phases and keep other atoms from contributing extra phases. In a real neutral-atom platform, stored digital states may have to be mapped into and out of interacting Rydberg states. Those transfers take time and can introduce errors.</p>
-<p>Pasqal’s published Saudi device listing gives a global Rydberg channel, which applies a common drive across the register. Pulser also documents a separate <code>DigitalAnalogDevice</code> model. A programme accepted by that model does not establish that the Saudi processor offers the same operations. Ask for a demonstration on the named processor.</p>
+<p>We need to address B separately, isolate the desired interaction in the computational basis, compensate for single-qubit phases and control contributions from other atoms. Stored digital states may also need transferring into interacting Rydberg states and back. Those transfers take time and can introduce errors.</p>
+<p>Pasqal’s Saudi device listing specifies a global Rydberg channel. It applies a common drive across the register. Pulser separately documents a <code>DigitalAnalogDevice</code> model. Even if that model accepts the sequence, we still need evidence that the named processor can apply the local gates and isolate the interaction.</p>
 </div>
 <h2>Lab · Reveal a phase with a gate</h2>
 <div class="lab" id="phase">
-<p>Start at one half turn, π. Remove the final gate, vary the angle and put the gate back. Each pair of bits is written in A, B order. This is an ideal prospective control example.</p>
+<p>Start with \(Vt=\pi\). Remove the final gate, predict the effect of varying the angle, then put the gate back and compare. Each pair is written in A, B order. This is an ideal simulation of prospective controls.</p>
 <label>Initial A<select id="control"><option value="1">1</option><option value="0">0</option></select></label>
 <label>Interaction angle (multiples of π)<input type="range" id="angle" min="0" max="2" step=".05" value="1"></label>
 <label><input type="checkbox" id="mix" checked> Apply the final H to B</label>
@@ -58,7 +65,7 @@
 <script src="mode-labs.js"></script>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Read the phase after the final gate</h2>
-<p>Keep A at 1 and start B at 0. The function <code>flag</code> takes V in rad/µs and a wait in µs. <code>turn</code> is the phase factor on 11. The return line performs the subtraction from the final H and converts the resulting amplitude into the probability of measuring 11.</p>
+<p>Keep A at one and start B at zero. The function <code>flag</code> takes \(V\) in \(\mathrm{rad}/\mu\mathrm{s}\) and a wait in \(\mu\mathrm{s}\). <code>turn</code> is the phase factor on \(11\). Find where the final Hadamard combines the two paths and where the code turns the resulting amplitude into a probability.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from cmath import exp, pi
 def flag(shift, wait):
     turn = exp(-1j*shift*wait)
@@ -77,12 +84,12 @@ print(round(flag(8, pi/8), 3))</code></pre>
 </form>
 <noscript><p>What does <code>1-turn</code> represent?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>1.0</samp>. The phase factor becomes −1. Subtracting it gives 2, so the scaled amplitude is one. Double the wait and the relative phase completes a full turn, making the reading zero.</p>
+<p>Python prints <samp>1.0</samp>. The phase factor becomes \(-1\). Subtracting it gives \(1-(-1)=2\), so the scaled amplitude is one. Double the wait and the relative phase completes a full turn, giving \(P(11)=0\).</p>
 </details>
 </section>
 <h2>Try it yourself</h2>
-<p>If A starts in an equal positive superposition and B starts at 0, what should a perfect half-turn sequence produce? What happens if you measure A first?</p>
-<details><summary>Check your answer</summary><p>With A left coherent, the two branches give (|00⟩ + |11⟩)/√2. Measuring A before the sequence gives a classical mixture of those two outcomes. Both look identical in the usual bit readout. Apply H to both outputs before reading them to test the difference. The coherent state still gives matching bits, while the mixture gives all four outcomes equally often.</p></details>
+<p>If A starts in an equal positive superposition and B starts at zero, what should a perfect half-turn sequence produce? What happens if you measure A first?</p>
+<details><summary>Check your answer</summary><p>With A left coherent, the two branches give \((\lvert00\rangle+\lvert11\rangle)/\sqrt2\). Measuring A before the sequence and discarding that reading gives a classical mixture of those two outcomes. Both produce matching bits in the usual readout. Apply \(H\) to both outputs before reading them to test the difference. The coherent state still gives matching bits, while the mixture gives all four outcomes equally often.</p></details>
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://docs.pasqal.com/qadence/tutorials/digital_analog_qc/daqc-cnot/">Pasqal · Combining gates and native interactions</a></li>
 <li><a href="https://docs.pasqal.com/pulser/apidoc/_autosummary/pulser.DigitalAnalogDevice/">Pulser · DigitalAnalogDevice and its supported controls</a></li>

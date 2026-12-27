@@ -14,25 +14,33 @@
 <article>
 <p class="meta">Unit 8 · Training, evaluation and capstone / Lesson 54 of 85</p>
 <h1>Which measurement identifies the source?</h1>
-<p class="intro">One source prepares |+⟩ and another prepares |−⟩. A direct measurement gives equal probabilities for 0 and 1 from either source. Which measurement could identify the source in a single ideal run?</p>
+<p class="intro">A source prepares either \(\lvert+\rangle\) or \(\lvert-\rangle\). You get one qubit. A direct read gives 0 or 1 with equal probability for either state. Even a million direct measurements on fresh copies would leave the same ambiguity. What can you change before reading?</p>
 <div class="reading">
-<p>The states differ in the relative sign of their amplitudes. Apply H before reading. The two amplitudes of |+⟩ add at 0, while those of |−⟩ add at 1. This is an X measurement. Score the two readings +1 and −1 respectively.</p>
+<p>The first state has amplitudes \((1,1)/\sqrt2\) and the second \((1,-1)/\sqrt2\). Their squared magnitudes agree. To make the relative sign matter, apply a Hadamard gate \(H\). It adds the amplitudes for the first output and subtracts them for the second, dividing both results by \(\sqrt2\).</p>
+<p>\[H\lvert+\rangle=\lvert0\rangle,\qquad H\lvert-\rangle=\lvert1\rangle.\]</p>
+<p>Now the sum cancels for the minus state and the difference cancels for the plus state. This is an \(X\) measurement. Give 0 a score of \(+1\) and 1 a score of \(-1\).</p>
 <figure class="sketch">
-<table><thead><tr><th scope="col">Source</th><th scope="col">Direct average (Z)</th><th scope="col">Average after H (X)</th></tr></thead>
-<tbody><tr><th scope="row">Plus</th><td>0</td><td>+1</td></tr>
-<tr><th scope="row">Minus</th><td>0</td><td>−1</td></tr>
+<table><thead><tr><th scope="col">Source</th><th scope="col">Direct mean \(\langle Z\rangle\)</th><th scope="col">After \(H\), \(\langle X\rangle\)</th></tr></thead>
+<tbody><tr><th scope="row">Plus</th><td>0</td><td>\(+1\)</td></tr>
+<tr><th scope="row">Minus</th><td>0</td><td>\(-1\)</td></tr>
 </tbody></table>
 <figcaption>These ideal X results are deterministic. On a noisy device we can repeat the measurement on fresh preparations and compare the average with zero.</figcaption>
 </figure>
-<h2>How much data do you need?</h2>
-<p>Here the X average alone is enough as a model input, or <strong>feature</strong>. To reconstruct an unknown qubit state, we need more information. Estimate X, Y and Z on three fresh batches. The three means x, y, z are the Bloch coordinates. Multiplying each Pauli matrix by its coordinate and adding the identity gives twice the density matrix, so ρ = (I + xX + yY + zZ)/2.</p>
-<h2>Reconstruct one example</h2>
-<p>On 100 fresh copies per axis, suppose 80 give positive X, 50 positive Y and 90 positive Z. Convert each fraction with 2p − 1. The means are 0.6, 0 and 0.8. The diagonal entries of the state table are (1 + z)/2 = 0.9 and (1 − z)/2 = 0.1. The top-right entry is (x − iy)/2 = 0.3 and the lower-left is its conjugate.</p>
-<p>This reconstruction is <strong>state tomography</strong>. Its vector length is √(0.6² + 0.8²) = 1. For instance, 81 positive X outcomes would raise x to 0.62. With z unchanged, the length would exceed one. That would be an unphysical estimate. Investigate uncertainty and calibration, then fit a physical state under an explicit model before interpreting it.</p>
-<h2>Would the rule work tomorrow?</h2>
-<p>Shots in one session share calibration and drift. Randomly splitting shots can put the same session in the training and test sets, making it too easy to recognise session-specific conditions. Hold out whole days if you expect new days, or whole devices for new devices. Count all preparations and shots used for each prediction.</p>
-<h2>Identify the unit of data</h2>
-<p>The three batches took 300 preparations to form one feature vector. If the source was stable for that whole session, the model received one labelled session. With only the X feature and the same shots per axis it would cost 100 preparations. Compare accuracy and acquisition cost across independent sessions, including times when source settings and calibration differ from training.</p>
+<h2>What made one shot sufficient?</h2>
+<p>The source promised exactly two possible states, and the ideal measurement separates them perfectly. If \(\lvert0\rangle\) were another possibility, it could produce either \(X\) result. A plus reading would then leave two possible sources.</p>
+<p>On a noisy device, the estimated \(X\) mean can serve as a single model input, or <strong>feature</strong>. Reconstructing an unknown state is a different task. It requires the mean scores along three axes. This reconstruction is <strong>state tomography</strong>.</p>
+<h2>Reconstruct a state from counts</h2>
+<p>Suppose the source now repeatedly prepares the same unknown qubit state. Use 100 fresh copies per axis. Count positive outcomes, 80 along \(X\), 50 along \(Y\), and 90 along \(Z\). Convert each positive fraction \(p\) to \(2p-1\). These means are the Bloch coordinates \(x=0.6,\ y=0,\ z=0.8\).</p>
+<p>The density matrix \(\rho\) combines three Pauli matrices, each weighted by its measured coordinate, with the identity \(I\). The diagonal entries are the direct readout probabilities. The off-diagonal entries account for interference in other bases.</p>
+<p>\[\begin{aligned}
+\rho&amp;=\tfrac12(I+xX+yY+zZ)\\
+&amp;=\tfrac12\begin{pmatrix}1+z&amp;x-iy\\x+iy&amp;1-z\end{pmatrix}\\
+&amp;=\begin{pmatrix}0.9&amp;0.3\\0.3&amp;0.1\end{pmatrix}.
+\end{aligned}\]</p>
+<p>The top right entry is \((x-iy)/2\) and the bottom left is its complex conjugate. The vector length is \(\sqrt{0.6^2+0.8^2}=1\), right at the physical limit. Just one more positive \(X\) reading would give \(x=0.62\) and push that estimate outside the Bloch sphere. Check uncertainty and calibration, then fit a physical state under an explicit model.</p>
+<h2>How many training examples did we collect?</h2>
+<p>Those 300 preparations made one vector of three estimates for one labelled session. Using only the \(X\) feature would take 100 preparations at the same precision per axis.</p>
+<p>Shots in the same session share drift and calibration. Randomly splitting those shots can reward a model for recognizing the day. To test performance on new days, hold out whole days. For new devices, hold out devices. Compare accuracy and acquisition cost per prediction across independent sessions, including changes in calibration and source settings.</p>
 <h2>Try it yourself</h2>
 <p>Two days produce 1,000 shots each. You intend to predict the source on a new day. What unit belongs in the train/test split?</p>
 <details><summary>Check your answer</summary><p>Split by day, so all shots from a day stay together. With only two days, the ability to estimate performance under future drift is limited even if each day contains many shots.</p></details>

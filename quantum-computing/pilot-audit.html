@@ -14,23 +14,28 @@
 <article>
 <p class="meta">Unit 11 · Testing a quantum banking claim / Lesson 79 of 85</p>
 <h1>Did the quantum processor earn the saving?</h1>
-<p class="intro">In a fictional trial the usual payment order needs 100 million in opening cash. A new order needs 70 million. How much of the reduction can the team attribute to the quantum processor?</p>
+<p class="intro">A bank reports that a quantum pilot cut the cash needed to open settlement from 100 million to 70 million. Before paying for the processor, ask a narrower question. If we kept the rest of the new workflow and changed only the search, how much cash would we need?</p>
 <div class="reading">
-<p>The team changed the scoring rule, switched the search method and added a step that repairs invalid orders. Repair might move an overdue payment into an earlier slot, for example. A classical search could benefit from that same step.</p>
-<p>Set a 15-second deadline for returning a checked schedule. Hold the payment list, priority rules, opening limits and receipt times fixed. Use the same scoring and repair rules for both searches and independently check the final orders.</p>
-
-<h2>Change just the search method</h2>
-<p>The GPU search uses a graphics processor. The QPU search uses a quantum processor. Compare both with the existing order and a tuned mixed-integer programming (MIP) solver. All four orders satisfy the payment rules. Only three arrive in time.</p>
+<p>In this fictional trial the team changed three things at once. It rewrote the scoring rule, switched the search method and added a classical step that repairs invalid orders. For example, repair might move an overdue payment earlier. An ordinary search could benefit from exactly the same repair.</p>
+<h2>Which comparisons answer which question?</h2>
+<p>Use the same payments, priority rules, opening limits and receipt times. Give the graphics processor (GPU) and quantum processor (QPU) searches the same scoring and repair. Compare both with the old order and a tuned mixed-integer programming (MIP) solver.</p>
+<p>Set a deadline of 15 seconds from receipt of the problem to an independently checked answer. All four schedules obey the payment rules. First cross out any result the bank couldn’t have used in time. Only then compare the cash amounts.</p>
 <table><thead><tr><th>Method</th><th>Opening cash (millions)</th><th>Seconds</th></tr></thead><tbody>
 <tr><td>Old order</td><td>100</td><td>1</td></tr>
 <tr><td>Tuned MIP</td><td>69</td><td>12</td></tr>
 <tr><td>GPU search and repair</td><td>70</td><td>7</td></tr>
 <tr><td>QPU search and same repair</td><td>70</td><td>45</td></tr>
 </tbody></table>
-<p>The GPU and QPU searches both need 70 million after repair. Only the GPU search meets the deadline. Replacing or removing one part of a method to measure its contribution is called an <strong>ablation</strong>. Here the comparison isolates the two search approaches. It cannot by itself separate the processor from the algorithm running on it. The MIP solver needs the least cash among on-time results.</p>
-<h2>Calculate what the saving means</h2>
-<p>The headline compares 70 against 100, so the reduction is (100 − 70)/100 = 30%. Keeping the repair code fixed, the paired cash difference between the two search methods is 70 − 70 = 0. Their time difference is 45 − 7 = 38 seconds. Relative to the best on-time solver the late result needs another million.</p>
-<p>Opening liquidity is the cash available to settle payments. Reducing it by 30 million frees cash for a time. The economic benefit depends on how that cash would have been funded or used. Suppose the bank could avoid borrowing 30 million for six hours at a simple annual rate of 6%, using a 360-day year. Six hours is 6/24 of a day, so avoided interest is 30,000,000 × 0.06 × (6/24)/360 = 1,250 before costs. This benefit requires a usable schedule delivered in time.</p>
+<ul>
+<li><strong>What can the desk use?</strong> The QPU result arrives at 45 seconds. Of the three on-time methods, MIP uses least cash, 69 million. The GPU search needs one million more but arrives five seconds earlier.</li>
+<li><strong>What changed from the old order?</strong> The QPU workflow’s eventual answer shows a reduction of \((100-70)/100=30\%\). If the missed deadline forced the desk to use the original order, it actually opened with 100 million.</li>
+<li><strong>What did changing the search contribute?</strong> With the same repair, the cash difference is \(70-70=0\) million. The QPU workflow took \(45-7=38\) seconds longer. Replacing one part to measure its contribution is an <strong>ablation</strong>. This comparison changes the search and the device that runs it together. We cannot assign the difference to hardware alone.</li>
+</ul>
+<p>Relax the deadline to 60 seconds. Now the QPU result qualifies, but the ranking by cash still favours MIP. Passing a deadline and beating the best alternative are separate tests.</p>
+<h2>Is freeing 30 million worth 30 million?</h2>
+<p>Opening liquidity is the cash available to settle payments. Reducing it by 30 million frees cash for a time. The economic benefit depends on how that cash would have been funded or used. Suppose the bank could avoid borrowing 30 million for six hours at a simple annual rate of 6%, using a 360-day year. Six hours is \(6/24\) of a day. Multiply the principal by the annual rate and the fraction of a year.</p>
+<p>\[30{,}000{,}000\times0.06\times\frac{6}{24\times360}=1{,}250.\]</p>
+<p>That is the avoided interest before costs, assuming the funding can actually be cancelled in time. If the desk has already paid for the full day, the same reduction in opening cash may save no interest that day.</p>
 <h2>Could a larger trial change the answer?</h2>
 <ol><li>Use small cases with known solutions. Count failures before and after repair. Try repair alone.</li><li>Tune on separate days. Compare matched batches under normal loads, outages and tight limits. Include failures, median time, slowest 5%, total cost and missed deadlines. Resample independent days to estimate uncertainty.</li><li>Save versions, inputs, seeds, settings, timestamps and raw samples for independent repetition. Separate hardware runs from simulations and projections.</li></ol>
 <p>For predictions compare precision at equal recall on later cases. For pricing compare errors at equal elapsed time. For payment security test compatibility, message size, throughput and recovery on conventional systems, as in BIS Project Leap.</p>
@@ -44,9 +49,9 @@
 <details><summary>Check your answer</summary><p>On this batch the GPU method is the cheapest feasible on-time choice. Test more batches before changing production. The experiment supports better scheduling, with no measured incremental benefit from the QPU here.</p></details>
 <div class="challenge">
 <h2>Defend a result another team can reproduce</h2>
-<p>Return to AB = 8, BC = 7 and CA = 6 million. BC must go first and the opening caps for A, B and C are 2, 7 and 6 million. Enumerate every order and report each bank’s opening requirement. Enforce the deadline and caps, then compare a proposed search against that answer. Write a one-page recommendation. Include a case where you would change your mind.</p>
+<p>Return to \(\mathrm{AB}=8\), \(\mathrm{BC}=7\) and \(\mathrm{CA}=6\) million. BC must go first and the opening caps for A, B and C are 2, 7 and 6 million. Enumerate every order and report each bank’s opening requirement. Enforce the deadline and caps, then compare a proposed search against that answer. Write a one-page recommendation. Include a case where you would change your mind.</p>
 <details><summary>Compare your solution</summary>
-<p>For each bank start at zero and record the largest deficit as the payments settle. In A, B, C order the required amounts in millions are AB–BC–CA (8, 0, 0), AB–CA–BC (8, 0, 6), BC–AB–CA (8, 7, 0), BC–CA–AB (2, 7, 0), CA–AB–BC (2, 0, 6) and CA–BC–AB (2, 7, 6).</p>
+<p>For each bank start at zero and record the largest deficit as the payments settle. In A, B, C order the required amounts in millions are AB–BC–CA \((8, 0, 0)\), AB–CA–BC \((8, 0, 6)\), BC–AB–CA \((8, 7, 0)\), BC–CA–AB \((2, 7, 0)\), CA–AB–BC \((2, 0, 6)\) and CA–BC–AB \((2, 7, 6)\).</p>
 <p>Requiring BC first leaves two candidates. BC–AB–CA exceeds A’s cap of 2. BC–CA–AB meets all three caps (2, 7, 6) and uses nine million. A solver returning eight failed the priority test. For this queue, checking the six orders directly is sufficient.</p>
 <p>For larger queues preserve inputs, versions, random seeds, raw orders, repairs and elapsed times. Compare the same repair with different searches on fresh days. Report failures and change the recommendation if a competing method consistently reduces feasible cost under the same deadline.</p>
 </details>

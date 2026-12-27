@@ -14,33 +14,37 @@
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 47 of 85</p>
 <h1>Why can two different inputs look identical?</h1>
-<p class="intro">One branch has 3 million available and needs 4 million. Another has 6 million and needs 8 million. The proportions match, but the second shortfall is twice as large. Can a circuit distinguish the two cases?</p>
+<p class="intro">A bank flags a branch for review if it is short by more than 1.5 million. One branch has 3 million available and needs 4 million. Another has 6 million and needs 8 million. Both can cover three quarters of their needs. Should both get the same decision?</p>
 <div class="reading">
-<p>Flag any shortfall over 1.5 million in this exercise. Subtract the available amount from the required amount. The shortfalls are 1 million and 2 million, so only the second needs a flag. Now try turning each pair into two qubit amplitudes by dividing by its length.</p>
+<p>Subtract available cash from required cash. The first branch is short by 1 million and the second by 2 million. Only the second needs a flag. That gives us a simple test for any way of presenting these records to a circuit. Can it still tell the branches apart?</p>
+<h2>What disappears when we prepare one qubit?</h2>
+<p>Take the two amounts in millions, available first. To use them as amplitudes, their squared magnitudes have to sum to one. Divide each pair by its length, the square root of the sum of the squared entries. This is <strong>amplitude encoding</strong>.</p>
 <figure class="sketch">
-<table><thead><tr><th scope="col">Amounts</th><th scope="col">Length</th><th scope="col">What the qubit gets</th></tr></thead>
-<tbody><tr><th scope="row">(3, 4)</th><td>√(9 + 16) = 5</td><td>(0.6, 0.8)</td></tr>
-<tr><th scope="row">(6, 8)</th><td>√(36 + 64) = 10</td><td>(0.6, 0.8)</td></tr>
+<table><thead><tr><th scope="col">Amounts</th><th scope="col">Length</th><th scope="col">Amplitudes</th></tr></thead>
+<tbody><tr><th scope="row">\((3,4)\)</th><td>\(\sqrt{9+16}=5\)</td><td>\((0.6,0.8)\)</td></tr>
+<tr><th scope="row">\((6,8)\)</th><td>\(\sqrt{36+64}=10\)</td><td>\((0.6,0.8)\)</td></tr>
 </tbody></table>
-<figcaption>Both pairs give the same state, 0.6|0⟩ + 0.8|1⟩. Dividing by the length removes the scale needed to apply the rule.</figcaption>
+<figcaption>Doubling both amounts also doubles the divisor. Each record prepares \(0.6\lvert0\rangle+0.8\lvert1\rangle\).</figcaption>
 </figure>
-<h2>Choose an encoding for a cash buffer</h2>
-<p>Using the entries of a unit vector as amplitudes is called <strong>amplitude encoding</strong>. It preserves the ratio, which would be useful for a question about proportions. In this task the labels depend on the shortfall in millions. Any circuit given the identical normalized input must predict the same distribution for both. More training cannot recover the missing size.</p>
-<p>A zero vector needs its own policy because dividing by its length is impossible. One option is a separate “no activity” bit. Missing figures require a different flag if missing and confirmed zero have different business meanings.</p>
-<h2>What should the model keep?</h2>
-<p>If size matters, save the length as a separate input. The rule that turns each input x into a state |φ(x)⟩ is a <strong>feature map</strong>. Different choices lose different information.</p>
+<p>The states are identical. A direct read gives 1 with probability \(0.8^2=0.64\) for either branch. That probability is different from the coverage ratio \(0.6/0.8=0.75\). Running the same circuit on both states, however many times, still produces the same distribution.</p>
+<p>If the question were “Does this branch cover at least 70% of its need?”, both should pass. For an absolute shortfall, keep the original length too. Multiplying the amplitudes by 5 or 10 restores the original amounts. No amount of training on the normalized pairs alone can tell us which multiplier to use.</p>
+<h2>Choose what the circuit receives</h2>
+<p>A <strong>feature map</strong> is a rule taking a record \(x\) to a state \(\lvert\phi(x)\rangle\). Each choice makes different information available.</p>
 <table><thead><tr><th scope="col">Encoding</th><th scope="col">How it prepares the state</th></tr></thead><tbody>
-<tr><td>Basis</td><td>Prepare a basis string such as <code>|011⟩</code> to represent discrete bits.</td></tr>
-<tr><td>Angle</td><td>Use a feature as the angle of a gate, such as <code>R<sub>y</sub>(x)</code> on <code>|0⟩</code>.</td></tr>
-<tr><td>Amplitude</td><td>Normalize a nonzero vector and use its entries as amplitudes.</td></tr>
+<tr><td>Basis</td><td>Store discrete bits directly, for instance \(\lvert011\rangle\) on three wires.</td></tr>
+<tr><td>Angle</td><td>Use a value as a rotation angle, for instance \(R_y(x)\lvert0\rangle\).</td></tr>
+<tr><td>Amplitude</td><td>Divide a nonzero vector by its length and use the entries as amplitudes.</td></tr>
 </tbody></table>
-<h2>What if we use angles?</h2>
-<p>A Y rotation by x and another by x + 2π prepare the same physical state up to global phase. Choose a range that keeps important values distinct. Also count preparation work. Loading 2ⁿ arbitrary amplitudes can take work proportional to that many entries.</p>
-<h2>Check endpoints and an interior point</h2>
-<p>For a different task, let u be the fraction of a cash buffer already used. Map u between 0 and 1 to x = πu. Applying R<sub>y</sub>(x) to |0⟩ gives amplitude sin(x/2) at 1, so its probability is sin²(πu/2). At 0, ½ and 1, a direct read gives probabilities of 1 equal to 0, ½ and 1. At u = ⅓ the score is sin²(π/6) = ¼. Even a straight-line angle mapping produces a curved probability. If you cap values outside a chosen range, select those limits using training data, record how often new data exceed them and preserve an excess amount if breaches matter.</p>
+<p>The pair \((0,0)\) has zero length, so division fails. A separate bit could mean “no activity”. Missing data needs a different flag if a blank entry and a confirmed zero mean different things. Also count preparation work. An arbitrary list of \(2^n\) amplitudes can take work proportional to all \(2^n\) entries even though the state fits on \(n\) qubits.</p>
+<h2>How far should we turn?</h2>
+<p>Switch to the fraction \(u\) of a cash buffer already used. We want empty and full usage to be easy to distinguish. A full turn about \(Y\) brings the state back to its starting point up to a global sign. So choose half a turn across the range, \(x=\pi u\) for \(0\le u\le1\).</p>
+<p>Starting at \(\lvert0\rangle\), the amplitude for 1 after the turn is \(\sin(x/2)\). The probability of reading 1 is therefore</p>
+<p>\[P(1\mid u)=\sin^2(\pi u/2).\]</p>
+<p>At usage \(0,\tfrac12,1\) the probabilities are \(0,\tfrac12,1\). Does the probability always equal the fraction used? At \(u=1/3\) we get \(\sin^2(\pi/6)=1/4\). The angle changes at a constant rate while the probability follows a curve.</p>
+<p>If you cap unusual values, choose limits on training data, track how often new records exceed them and keep the excess separately if breaches matter.</p>
 <h2>Try it yourself</h2>
-<p>For a toy model, encode payment-liquidity utilization from 0 to 100% as an angle. What happens if you map 0% to 0 and 100% to <code>2π</code>?</p>
-<details><summary>Check your answer</summary><p>Those endpoints produce the same physical qubit state. Scaling to <code>[0,π]</code> distinguishes them in the 0/1 readout. Specify how you handle values outside the expected range using the training pipeline.</p></details>
+<p>What happens if payment-liquidity use from 0% to 100% maps to angles from \(0\) to \(2\pi\)?</p>
+<details><summary>Check your answer</summary><p>The endpoints give \(\lvert0\rangle\) and \(-\lvert0\rangle\), the same physical state. Mapping to \([0,\pi]\) makes the endpoint readings distinct. Decide how to handle values outside the expected range before testing.</p></details>
 </div>
 
 <details><summary>Would a second qubit prepared from the same normalized pair recover the shortfall?</summary><p>No. Both inputs would still prepare identical states on both qubits. A second input carrying the original length would distinguish the two cases.</p></details>

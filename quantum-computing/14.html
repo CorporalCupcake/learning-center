@@ -16,26 +16,35 @@
 <article>
 <p class="meta">Unit 5 · Algorithms and physical simulation / Lesson 30 of 85</p>
 <h1>Can one call tell you whether two answers match?</h1>
-<p class="intro">A function f takes a single bit and returns a single bit. Can we determine whether f(0) and f(1) agree without learning either value separately?</p>
+<p class="intro">A device takes either 0 or 1 and returns one bit. Suppose you enter 0 and get 1. Do both inputs give the same answer? You still need the answer for input 1. Now change how you can use the device. Could a single interaction reveal whether the answers match?</p>
 <div class="reading">
-<p>If a lookup of f(0) returns 1, f(1) could still be 0 or 1. To decide with certainty by ordinary lookup, we need both calls. For a one-call experiment we need a different interface to the same rule. It keeps the input and flips a spare qubit when that input’s answer is 1. It must work on a superposition without leaving a separate record of which input was used. A supplied operation of this kind is often called an <strong>oracle</strong>.</p>
+<p>Call the rule \(f\). An ordinary lookup tells us one of \(f(0)\) and \(f(1)\). A single lookup always leaves two possibilities for the other value. For a certain answer with one call, we need a device that implements the same rule <em>coherently</em>.</p>
+<h2>What does that require?</h2>
+<p>The device keeps the input and flips a spare wire whenever the answer is 1. It must apply that rule to a superposition without measuring which input was supplied or leaving that information anywhere else. A supplied operation like this is an <strong>oracle</strong>. We can use the sign change from the previous lesson to compare the answers.</p>
 <figure class="sketch">
-<ol class="route"><li><strong>Prepare</strong>Put plus on the input and minus on the spare.</li><li><strong>Call once</strong>A flip of the spare reverses the sign of that input’s contribution.</li><li><strong>Compare</strong>Use H on the input to test whether the signs match.</li></ol>
-<figcaption>The work qubit stays in |−⟩ up to a sign. Only the relative sign between the two input amplitudes affects the final bit.</figcaption>
+<ol class="route"><li><strong>Prepare</strong> Put plus on the input and minus on the spare.</li><li><strong>Call once</strong> A flip of the spare reverses the sign of that input’s contribution.</li><li><strong>Compare</strong> Use \(H\) on the input to test whether the signs match.</li></ol>
+<figcaption>The work qubit stays in \(\lvert -\rangle\) up to a sign. Only the relative sign between the two input amplitudes affects the final bit.</figcaption>
 </figure>
-<h2>Use the function to place signs</h2>
-<p>Suppose the two answers are 1 and 0. Prepare |+⟩ and |−⟩ and call the reversible version of the function once. The first answer puts a minus on the 0 branch. The other leaves the 1 branch alone.</p>
-<div class="example"><p>The input becomes (−|0⟩ + |1⟩)/√2. H turns it into −|1⟩. Reading 1 tells you the answers differ.</p></div>
-<p>If the answers agree, the signs match and H gives 0. A matching pair is <strong>constant</strong>, a differing pair <strong>balanced</strong>. This is <strong>Deutsch’s algorithm</strong>. Its one-call count assumes a coherent implementation of the box. Building it and reading the answer still cost work.</p>
-<h2>Check all four functions</h2>
-<p>Write a plus for answer 0 and a minus for answer 1. H takes the sum of the two signs for the first output and their difference for the second. Both are divided by two after including the initial split.</p>
-<table><thead><tr><th>Answers in order</th><th>Signs</th><th>Final amplitudes</th><th>Bit</th></tr></thead><tbody><tr><td>0, 0</td><td>+, +</td><td>(1,0)</td><td>0</td></tr><tr><td>0, 1</td><td>+, −</td><td>(0,1)</td><td>1</td></tr><tr><td>1, 0</td><td>−, +</td><td>(0,−1)</td><td>1</td></tr><tr><td>1, 1</td><td>−, −</td><td>(−1,0)</td><td>0</td></tr></tbody></table>
-<p>The last row differs from the first by a global sign. The two middle rows also differ only by a global sign. This explains why the final bit tells you exactly whether the answers agree while hiding which answer came first.</p>
+<h2>Work through one unequal pair</h2>
+<p>Suppose \(f(0)=1\) and \(f(1)=0\). The 0 branch flips the spare, so it picks up a minus. The 1 branch leaves the spare alone. The spare ends in the same state in both branches. Look at the input wire alone.</p>
+<p>\[\frac{\lvert 0\rangle+\lvert 1\rangle}{\sqrt2}\ \longrightarrow\ \frac{-\lvert 0\rangle+\lvert 1\rangle}{\sqrt2}\ \xrightarrow{H}\ -\lvert 1\rangle.\]</p>
+<p>The last Hadamard adds the signed entries for output 0. They cancel. It subtracts them for output 1, giving amplitude \(-1\). Its squared magnitude is 1. The input wire will read 1 with certainty.</p>
+<h2>What does that bit mean?</h2>
+<p>Write \(s_0,s_1\) for the two signs. A 0 answer supplies \(+1\), a 1 answer supplies \(-1\). The final amplitudes are</p>
+<p>\[\left(\frac{s_0+s_1}{2},\frac{s_0-s_1}{2}\right)^{\mathsf T}.\]</p>
+<p>The two factors \(1/\sqrt2\) come from the initial split and the last Hadamard. One sum or difference always vanishes.</p>
+<table><thead><tr><th scope="col">\(f(0), f(1)\)</th><th scope="col">\(s_0,s_1\)</th><th scope="col">Final amplitudes</th><th scope="col">Reading</th></tr></thead><tbody>
+<tr><td>0, 0</td><td>\(+1,+1\)</td><td>\((1,0)\)</td><td>0</td></tr>
+<tr><td>0, 1</td><td>\(+1,-1\)</td><td>\((0,1)\)</td><td>1</td></tr>
+<tr><td>1, 0</td><td>\(-1,+1\)</td><td>\((0,-1)\)</td><td>1</td></tr>
+<tr><td>1, 1</td><td>\(-1,-1\)</td><td>\((-1,0)\)</td><td>0</td></tr></tbody></table>
+<p>When the answers match, the function is <strong>constant</strong> and we read 0. When they differ, it’s <strong>balanced</strong> and we read 1. This is <strong>Deutsch’s algorithm</strong>. Swapping the unequal answers just reverses both signs. That global phase is invisible, so the readout cannot also tell us which input gave 1.</p>
 <h2>What counts as one call?</h2>
-<p>For answers (1,0) build the function by flipping the work bit unconditionally, then flipping it again when x is 1. That uses X and CNOT inside one call. A box that measures x, looks up a row and sends back a bit would leave a record of the chosen input and spoil the interference. If an engineer already knows the two answers to build the box, reading that specification may settle the question immediately. The saving concerns calls to a supplied operation.</p>
+<p>To make the \((1,0)\) test case, flip the spare with \(X\), then flip it again with CNOT if the input is 1. Input 0 gets one flip and input 1 gets two, which cancel. Those two gates implement one use of the rule.</p>
+<p>Someone building that test case already knows the answers. The saving concerns a user given the operation without its internal specification. Preparation, implementation and measurement all cost work. A device that measures the input to pick a row would lose the interference that makes the comparison possible.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Run the complete two-qubit circuit</h2>
-<p>Save the <a href="quantum_lab.py" download>simulator</a> beside the script. X prepares the second wire in |1⟩. Applying H to both wires then gives |+⟩ ⊗ |−⟩. The function implements the (1,0) oracle with the two gates above. After the last H, positions 2 and 3 correspond to 10 and 11.</p>
+<p>Save the <a href="quantum_lab.py" download>simulator</a> beside the script. X prepares the second wire in \(\lvert 1\rangle\). Applying H to both wires then gives \(\lvert +\rangle\otimes \lvert -\rangle\). The function implements the (1,0) oracle with the two gates above. After the last H, positions 2 and 3 correspond to 10 and 11.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from quantum_lab import zero, gate, controlled_flip, H, probabilities
 
 X = ((0, 1), (1, 0))
@@ -62,7 +71,7 @@ print(round(p[2] + p[3], 2))</code></pre>
 </form>
 <noscript><p>Why add the last two probabilities?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>1.0</samp>. The oracle flips the work qubit once for input 0 and twice for input 1. The resulting signs are − and +. H sends all the probability to input 1, split equally between 10 and 11. Replace the body of <code>oracle</code> with <code>return state</code> for a constant-zero function. The printed probability becomes 0.</p>
+<p>Python prints <samp>1.0</samp>. The oracle flips the work qubit once for input 0 and twice for input 1. The resulting signs are \(-1\) and \(+1\). H sends all the probability to input 1, split equally between 10 and 11. Replace the body of <code>oracle</code> with <code>return state</code> for a constant-zero function. The printed probability becomes 0.</p>
 </details>
 </section>
 <details><summary>Run the same algorithm in Qiskit</summary>
@@ -71,11 +80,11 @@ print(round(p[2] + p[3], 2))</code></pre>
 <p>Both middle rows return 1. The other rows return 0. The 32 shots repeat the whole experiment for each function to check reliability. Each shot contains one query. The separate <code>make_oracle</code> function uses the known answers to build test cases. The algorithm receives only the resulting gate.</p>
 </details>
 <h2>Try it yourself</h2>
-<p>You read 1 at the end of Deutsch’s algorithm. Can you tell whether the function was <code>(0,1)</code> or <code>(1,0)</code>?</p>
+<p>You read 1 at the end of Deutsch’s algorithm. Can you tell whether the function was \((0,1)\) or \((1,0)\)?</p>
 <details><summary>Check your answer</summary><p>Either case gives readout 1. The circuit answers whether the two function values differ. The two cases differ by a global phase in this circuit.</p></details>
 </div>
 
-<details><summary>Can a deterministic classical method always decide after reading just f(0)?</summary><p>No. Functions with the same first value may have either second value. Two ordinary queries are necessary for certainty in the worst case.</p></details>
+<details><summary>Can a deterministic classical method always decide after reading just \(f(0)\)?</summary><p>No. Functions with the same first value may have either second value. Two ordinary queries are necessary for certainty in the worst case.</p></details>
 
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="13.html">← Lesson 29</a>

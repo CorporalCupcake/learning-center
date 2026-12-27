@@ -16,10 +16,13 @@
 <article>
 <p class="meta">Unit 5 · Algorithms and physical simulation / Lesson 31 of 85</p>
 <h1>How can a repeating pattern make half the outputs disappear?</h1>
-<p class="intro">Suppose the amplitudes of four basis states repeat every two positions. How can interference reveal that spacing?</p>
+<p class="intro">Take two qubits whose direct readings are either 00 or 10, equally likely. Two preparations can give exactly those counts. In one the amplitudes have the same sign. In the other their signs oppose. Can we get a measurement where even a single result distinguishes <em>these two</em> preparations?</p>
 <div class="reading">
-<p>In the order 00, 01, 10, 11 take the column (1,0,1,0)/√2. Call these positions 0, 1, 2 and 3. We want each occupied position to contribute to every output, with a phase that depends on its position.</p>
-<p>For input 0 the phase stays fixed across all four outputs. For input 2 it advances by half a turn at each step. The arrows show the two contributions before we add them.</p>
+<h2>Read the register as a position</h2>
+<p>The right digit is worth one, the left digit two. The labels \(00,01,10,11\) therefore name slots \(0,1,2,3\). With a third wire the leftmost place is worth four, so \(101\) names slot \(4+0+1=5\). The slot number tells you where to find the amplitude. It says nothing about its size.</p>
+<p>Prepare \(\lvert 00\rangle\) and apply \(H\) on the left. The amplitudes in order are \((1,0,1,0)^{\mathsf T}/\sqrt2\). The first two entries repeat in the second two. That’s what “repeat every two” means here, even though the two occupied strings differ by one bit.</p>
+<h2>Let both occupied slots contribute to every output</h2>
+<p>Think of each amplitude as an arrow. Give each input a different rule for how its arrow turns as we move along the output slots. Input 0 keeps pointing right. Input 2 turns halfway around at each step. These arrows describe separate contributions to one calculation, with no intermediate measurement.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Output slot</th><th scope="col">From 0 and from 2</th><th scope="col">Result</th></tr></thead>
 <tbody><tr><th scope="row">0</th><td>→  →</td><td>Add</td></tr>
@@ -29,21 +32,20 @@
 </tbody></table>
 <figcaption>At even outputs the arrows agree. At odd outputs the half-turn difference makes their sum zero.</figcaption>
 </figure>
-<h2>Read the label on the wires</h2>
-<p>The rightmost bit has place value one and the bit to its left has place value two. Thus 00, 01, 10 and 11 stand for 0, 1, 2 and 3. With three wires the leftmost is worth four, so 101 stands for 4 + 0 + 1 = 5. The integer is shorthand for one basis string. Its size says nothing about how likely that string is.</p>
-<h2>Which labels survive?</h2>
-<p>Each of the two nonzero input amplitudes has length 1/√2. The transform spreads each input amplitude evenly over four outputs, so each contribution alone has squared length ⅛ and length 1/√8. At 0 and 2 they add to 1/√2, giving probability ½ each. At 1 and 3 they cancel.</p>
-<h2>Build the four-output calculation</h2>
-<p>Write 0 as 00 and 2 as 10. H on the left wire of 00 prepares (|00⟩ + |10⟩)/√2. The next operation spreads a single input label evenly across four outputs. For a unit input, four equal squared lengths must add to one. That’s where the factor ½ for each outgoing arrow comes from.</p>
-<div class="example"><p>Ignoring that common scale, the contribution from input 0 is (1,1,1,1). Input 2 adds (1,−1,1,−1). The sum is (2,0,2,0). Its squared lengths divided by eight total one.</p></div>
-<h2>Where did the alternating signs come from?</h2>
-<p>The <strong>quantum Fourier transform</strong> makes input x turn through x full cycles across N output positions. For x = 2 and N = 4 that’s half a turn per step.</p>
-<p>Here exp(iθ) means cos θ + i sin θ, a unit complex number at angle θ radians. Multiplying by it rotates an amplitude without changing its length. At label k, multiply each input amplitude by exp(2πixk/N)/√N and add. The inverse uses the opposite sign in the exponent. With a power of two labels, Hadamards, controlled phase turns and wire reordering implement the transform. One readout samples one frequency label. Recovering the whole pattern takes more measurements.</p>
-<h2>What can repeated measurements establish?</h2>
-<p>Imagine sampling 0 once. That is consistent with our two surviving labels, but a single input 00 would also produce 0 a quarter of the time. In that second model each shot has probability ½ of landing on an even label. Six independent even results have probability (½)⁶ = 1/64 in the second model and certainty in the first. This is evidence about a particular comparison. It still leaves many possible input states.</p>
+<p>Each unit input spreads equally over four outputs. That requires a scale of \(1/2\) for each arrow because \(4(1/2)^2=1\). Our inputs already have amplitude \(1/\sqrt2\), giving each contribution length \(1/\sqrt8\) and squared length \(1/8\).</p>
+<p>\[\frac{(1,1,1,1)+(1,-1,1,-1)}{\sqrt8}=\frac{(2,0,2,0)}{\sqrt8}.\]</p>
+<p>At each even slot the amplitude is \(2/\sqrt8=1/\sqrt2\), so the probability is \(1/2\). The odd slots have zero probability. The output happens to match the input in this example. Reverse the second input sign and now the even slots cancel instead. The exercises below let you check why.</p>
+<h2>Where did the half turn come from?</h2>
+<p>With \(N\) slots, the rule for input \(x\) is to turn by \(x/N\) of a revolution per output step. So \(x=2\) and \(N=4\) give a half turn. Across \(N\) steps including the return to slot 0, the arrow completes \(x\) turns.</p>
+<p>This operation is the <strong>quantum Fourier transform</strong>. Write \(a_x\) for the amplitude in input slot \(x\). To get the amplitude \(b_k\) in output slot \(k\), rotate each input by \(xk/N\) turns, scale it and add the contributions.</p>
+<p>\[b_k=\frac1{\sqrt N}\sum_{x=0}^{N-1}a_x e^{2\pi i xk/N}.\]</p>
+<p>The factor \(e^{i\theta}=\cos\theta+i\sin\theta\) turns an arrow by \(\theta\) radians without changing its length. A full turn has \(2\pi\) radians. The inverse transform reverses the sign of the exponent. For a power of two slots, Hadamards, controlled phase rotations and a reordering of wires implement the transform.</p>
+<h2>How much does one reading tell us?</h2>
+<p>One run gives one frequency label. Between the two preparations above, an even label identifies the same-sign input and an odd label identifies the opposite-sign input. But suppose a third source prepares \(\lvert 00\rangle\) alone. It also produces even labels half the time after the transform.</p>
+<p>Six independent even results have probability \((1/2)^6=1/64\) for that third source, compared with certainty for the repeating input. That’s evidence about specified candidates. Recovering a distribution takes repeated measurements, and many input states can give the same distribution.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Compute a four-point transform</h2>
-<p><code>output</code> computes the complex amplitude at a single label k. Python writes i as <code>1j</code> and complex zero as <code>0j</code>. <code>enumerate</code> supplies each input position x and amplitude a. The loop rotates each contribution and adds it to the running total. We divide by √N before squaring the magnitude because the contributions can cancel.</p>
+<p><code>output</code> computes the complex amplitude at a single label k. Python writes i as <code>1j</code> and complex zero as <code>0j</code>. <code>enumerate</code> supplies each input position x and amplitude a. The loop rotates each contribution and adds it to the running total. We divide by \(\sqrt N\) before squaring the magnitude because the contributions can cancel.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from cmath import exp, pi
 from math import sqrt
 def output(state, k):
@@ -68,15 +70,15 @@ print(round(abs(z)**2, 6))</code></pre>
 </form>
 <noscript><p>What does <code>k</code> select?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.0</samp>. At slot 1 the two occupied inputs differ by half a turn and cancel up to numerical roundoff. At slot 2 they reinforce. Computing every slot this direct way uses n squared contributions on a laptop.</p>
+<p>Python prints <samp>0.0</samp>. At slot 1 the two occupied inputs differ by half a turn and cancel up to numerical roundoff. At slot 2 they reinforce. Computing every slot this direct way uses \(N^2\) contributions on a laptop.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>
-<p>Take <code>N = 4</code> and input label 1 <code>(|01⟩)</code>. List the phases of the four output amplitudes and predict the measured distribution.</p>
-<details><summary>Check your answer</summary><p>The amplitudes are <code>(1,i,−1,−i)/2</code>. Each outcome has probability ¼. A relative phase pattern by itself can be invisible until a further operation, such as the inverse transform, combines the entries.</p></details>
+<p>Take \(N = 4\) and input label 1 \((\lvert 01\rangle)\). List the phases of the four output amplitudes and predict the measured distribution.</p>
+<details><summary>Check your answer</summary><p>The amplitudes are \((1,i,-1,-i)/2\). Each outcome has probability \(\tfrac14\). A relative phase pattern by itself can be invisible until a further operation, such as the inverse transform, combines the entries.</p></details>
 </div>
 
-<details><summary>Change the plus between the two inputs to a minus. Which labels survive?</summary><p>The amplitude becomes [1 − (−1)ᵏ]/√8. Only 1 and 3 survive. Input probabilities stayed fixed while relative phase changed the frequency distribution.</p></details>
+<details><summary>Change the plus between the two inputs to a minus. Which labels survive?</summary><p>The amplitude becomes \([1-(-1)^k]/\sqrt8\). Only 1 and 3 survive. Input probabilities stayed fixed while relative phase changed the frequency distribution.</p></details>
 
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="14.html">← Lesson 30</a>

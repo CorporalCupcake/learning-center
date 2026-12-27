@@ -16,25 +16,37 @@
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 26 of 85</p>
 <h1>What changes when you learn one bit of a pair?</h1>
-<p class="intro">Measuring one qubit can leave the other in a superposition. To find that state, first ask which alternatives the measurement can distinguish.</p>
+<p class="intro">You have two qubits but read only the right one. It says 1. What can you now predict about the left qubit? That depends on what the detector learned and, just as importantly, which possibilities it left open.</p>
 <div class="reading">
-<p>Take the state (|00⟩ + |01⟩ + |11⟩)/√3. Each term has probability ⅓ in a direct measurement of both wires. Now measure only the right wire. If it reads 1, both 01 and 11 are still possible. Their relative phase matters because the measurement did not distinguish them.</p>
+<p>Prepare the same pair repeatedly. Its joint state is</p>
+<p>\[\lvert \psi\rangle=\frac{\lvert 00\rangle+\lvert 01\rangle+\lvert 11\rangle}{\sqrt3}.\]</p>
+<p>If we read both wires directly, each listed string has probability \(1/3\). Instead we’ll make an ideal 0/1 measurement on the right wire only. The table shows the alternatives we use in the calculation. No left digit has been measured.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Possible pair</th><th scope="col">Chance before reading</th><th scope="col">Compatible with right 1?</th></tr></thead>
-<tbody><tr><th scope="row">00</th><td>⅓</td><td>No</td></tr>
-<tr><th scope="row">01</th><td>⅓</td><td>Yes</td></tr>
-<tr><th scope="row">11</th><td>⅓</td><td>Yes</td></tr>
+<tbody><tr><th scope="row">00</th><td>\(1/3\)</td><td>No</td></tr>
+<tr><th scope="row">01</th><td>\(1/3\)</td><td>Yes</td></tr>
+<tr><th scope="row">11</th><td>\(1/3\)</td><td>Yes</td></tr>
 </tbody></table>
-<figcaption>A right-hand 1 has probability ⅔. Within those runs, the two surviving terms have equal weight.</figcaption>
+<figcaption>A right-hand 1 has probability \(2/3\). Within those runs, the two surviving terms have equal weight.</figcaption>
 </figure>
-<h2>Rescale the surviving rows</h2>
-<p>A right-hand 1 occurs in 01 and 11. Each carries probability ⅓, so you keep two thirds of runs. Removing the other entry leaves (0,1,0,1)ᵀ/√3. Its squared length is ⅔. Divide each surviving amplitude by √(⅔) to give the state total probability one. The square root appears because probabilities are squared magnitudes. Each nonzero amplitude becomes (1/√3)/√(⅔) = 1/√2.</p>
-<p>Now the left state is (|0⟩ + |1⟩)/√2. A left X test always gives plus. Reading both wires and later discarding the left bit would give the same right counts. It would also destroy the coherence between 01 and 11, leaving an even split in the left X test.</p>
-<h2>What if the right detector says 0?</h2>
-<p>Only 00 survives, with probability ⅓. The left state is then |0⟩, so an X test gives plus half the time. If the right station never sends its record, combine the two predictions. The overall chance of plus is (⅔ × 1) + (⅓ × ½) = ⅚.</p>
-<p>Check this without touching the right wire. Apply H on the left to the original column. Its 00 and 01 entries become 1/√6 and 2/√6. Their squared magnitudes sum to 5/6. The left observer cannot tell from those counts whether the other station measured.</p>
-<h2>Describe the update as an operation</h2>
-<p>A diagonal matrix P with entries 0,1,0,1 keeps the right-1 positions. It is a <strong>projector</strong> because applying it twice gives the same selection. For a density matrix, PρP keeps only surviving rows and columns. Its trace is the probability of that outcome. Divide by this trace to condition on it. A zero trace means that branch never occurs, so there is no conditional state to calculate.</p>
+<h2>Two questions with different denominators</h2>
+<p><strong>Before measuring</strong>, what is the chance of seeing a right 1? Both 01 and 11 qualify. Their left digits differ, so their probabilities add to \(1/3+1/3=2/3\).</p>
+<p><strong>Given that we saw 1</strong>, how likely is each surviving string if we now read both wires? Restrict attention to those runs. Each accounts for \((1/3)/(2/3)=1/2\) of them.</p>
+<p>That answers the direct measurement question. A later gate needs the signs of the amplitudes too. Cross out the incompatible entries in order \(00,01,10,11\). What remains is</p>
+<p>\[\frac1{\sqrt3}(0,1,0,1)^{\mathsf T}.\]</p>
+<p>Its squared length is \(2/3\). To bring that length squared back to one, divide the amplitudes by \(\sqrt{2/3}\). Each surviving amplitude becomes \((1/\sqrt3)/\sqrt{2/3}=1/\sqrt2\). This rescaling is called normalisation.</p>
+<p>\[\frac{\lvert 01\rangle+\lvert 11\rangle}{\sqrt2}=\lvert +\rangle\otimes\lvert 1\rangle.\]</p>
+<p>Now apply \(H\) on the left and read it. You get 0, the plus result, with certainty. Both surviving terms kept their relative sign because the right detector could not tell them apart.</p>
+<h2>Would measuring both wires and ignoring one do the same thing?</h2>
+<p>It gives the same right counts. But a left 0/1 measurement would distinguish 01 from 11. In the right-1 group we’d then have a mixture of left zeros and ones. Applying \(H\) would give plus only half the time. Forgetting a recorded bit cannot restore the interference.</p>
+<h2>What if you never receive the right-hand result?</h2>
+<p>A right 0 occurs with probability \(1/3\) and leaves only \(\lvert 00\rangle\). The left qubit in \(\lvert 0\rangle\) then gives plus half the time. Combine both groups, weighting each by how often it occurs.</p>
+<p>\[P(+)=\frac23\cdot1+\frac13\cdot\frac12=\frac56.\]</p>
+<p>Check this by leaving the right wire alone. Apply \(H\) on the left to the original state. The 00 slot gets a contribution from 00 alone. The 01 slot gets equal contributions from 01 and 11. Their new amplitudes are \(1/\sqrt6\) and \(2/\sqrt6\), so the total chance of left 0 is \(1/6+4/6=5/6\). The left counts alone cannot reveal whether the right station measured.</p>
+<h2>How do we write the selection as a matrix?</h2>
+<p>The diagonal matrix \(P=\operatorname{diag}(0,1,0,1)\) keeps just the right-1 entries. Repeating that selection changes nothing, \(P^2=P\). This is a <strong>projector</strong>. For a density matrix, select both rows and columns with \(P\rho P\). Its trace gives the probability \(p\) of this result. Divide by that probability to describe the selected group.</p>
+<p>\[p=\operatorname{Tr}(P\rho P),\qquad\rho_{\text{given }1}=\frac{P\rho P}{p}.\]</p>
+<p>Here we divide by \(p\) because the table already contains products of two amplitudes. If \(p=0\), the outcome never occurs and there’s no conditional state to calculate.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Keep a branch without measuring both wires</h2>
 <p>The input list gives real amplitudes in order 00, 01, 10, 11. Positions 1 and 3 survive a right-hand 1. Their squared lengths give the probability <code>weight</code> of this branch. The final line combines the two amplitudes as H would, then computes the conditional probability of left plus.</p>
@@ -55,12 +67,12 @@ print(round((a+b)**2 / (2*weight), 2))</code></pre>
 </form>
 <noscript><p>Why divide by <code>weight</code>?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>1.0</samp>. The numerator divided by two is the joint chance of right 1 and left plus, here ⅔. The right-1 chance is also ⅔. If the weight were zero, this conditional question would be undefined.</p>
+<p>Python prints <samp>1.0</samp>. The numerator divided by two is the joint chance of right 1 and left plus, here \(\tfrac23\). The right-1 chance is also \(\tfrac23\). If the weight were zero, this conditional question would be undefined.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>
 <p>Change the sign of 11. What happens to the right counts and the left plus fraction?</p>
-<details><summary>Check your answer</summary><p>The right-1 chance stays ⅔. That branch now leaves |−⟩, so its plus chance is zero. The right-0 branch still gives plus half the time. The total is ⅙.</p></details>
+<details><summary>Check your answer</summary><p>The right-1 chance stays \(\tfrac23\). That branch now leaves \(\lvert -\rangle\), so its plus chance is zero. The right-0 branch still gives plus half the time. The total is \(\tfrac16\).</p></details>
 </div>
 <p class="meta">Further reading · <a href="https://quantum.cloud.ibm.com/learning/en/courses/general-formulation-of-quantum-information">IBM Quantum Learning · General formulation of quantum information</a></p>
 <footer><nav aria-label="Lesson navigation">

@@ -14,31 +14,40 @@
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 44 of 85</p>
 <h1>How do 1,000 bits become one score?</h1>
-<p class="intro">Suppose a Z measurement gives 750 zeros and 250 ones in 1,000 shots. The fraction of zeros is 0.75, yet the reported Z average is 0.50. Why are the numbers different?</p>
+<p class="intro">Run the same one-qubit circuit 1,000 times. Prepare the qubit afresh each time and measure in the usual 0/1 basis. You get 750 zeros and 250 ones. What fraction were zeros? By how much did zeros outnumber ones, as a fraction of all readings? Those questions have different answers.</p>
 <div class="reading">
-<p>A Z measurement assigns +1 to a zero and −1 to a one. Its average measures how far the zeros lead the ones as a fraction of all shots. In a batch of four readings 0, 0, 0, 1 the average is (3 − 1)/4 = ½. The larger batch has the same proportions.</p>
+<h2>Two ways to read the same log</h2>
+<p>The first answer is \(750/1{,}000=0.75\). For the second, cancel one zero against each one. That leaves 500 extra zeros, or half the batch. This is what the signed score for a \(Z\) measurement captures. A zero contributes \(+1\) and a one contributes \(-1\).</p>
 <figure class="sketch">
-<ol class="route"><li><strong>Zeros</strong>750 × (+1) = +750.</li><li><strong>Ones</strong>250 × (−1) = −250.</li><li><strong>Average</strong>(750 − 250)/1,000 = 0.50.</li></ol>
-<figcaption>If a fraction p of the readings are zeros, the mean is p − (1 − p) = 2p − 1. Add one to the mean and divide by two to recover p.</figcaption>
+<ol class="route"><li><strong>Zeros</strong>\(750\times(+1)=750\)</li><li><strong>Ones</strong>\(250\times(-1)=-250\)</li><li><strong>Mean score</strong>\(\dfrac{750-250}{1{,}000}=0.50\)</li></ol>
+<figcaption>Four readings, 0, 0, 0, 1, give the same score of \((3-1)/4=0.50\). They give much weaker evidence about what the next batch will do.</figcaption>
 </figure>
-<h2>Set a goal for the score</h2>
-<p>Suppose 0 is the desired output in our experiment. A competing setting gets 800 zeros in 1,000 runs. Their signed scores are 0.50 and 0.60. If success always means 0, maximizing this score is the same as maximizing success probability. In an energy calculation you may instead prefer the smaller score. State that choice before you tune any angles. The number you try to improve is the <strong>objective</strong>.</p>
-<h2>How certain is that score?</h2>
-<p>The variance is the mean of the squared scores minus the square of the mean score. Each individual score squares to one. The estimated variance is about 1 − 0.5² = 0.75. With independent runs the average has standard error √(0.75/1,000) ≈ 0.027.</p>
-<p>The long-run mean is the <strong>expectation</strong>. With counts n₀ and n₁ from N shots, we estimate it with (n₀ − n₁)/N. The matrix representing a measurable quantity is called an <strong>observable</strong>. For an observable O in a pure state, the exact expectation is ⟨ψ|O|ψ⟩. This means multiply the state column by O, then take its inner product with the original state.</p>
-<h2>Connect the formula to the counts</h2>
-<p>Try |ψ⟩ = (√3/2, ½)ᵀ. First apply Z to get (√3/2, −½)ᵀ. Multiply by the conjugated starting row. The result is ¾ − ¼ = ½, exactly the predicted score. This gives a way to check a simulator against an expectation you can calculate by hand.</p>
-<p>If you also need X, rotate fresh copies with H before readout. The original Z counts have lost the sign information X needs. For a two-wire Z product, however, the same joint readout can supply each individual Z and their product. Score matching strings +1 and the others −1. A shared batch can save shots, though the resulting estimates may be correlated.</p>
-<h2>Who chooses the next setting?</h2>
-<p>A classical program compares scores and adjusts circuit angles. The rule that proposes a new setting is the <strong>optimizer</strong>. Fresh runs supply another estimate. That feedback makes the search <strong>hybrid</strong>. Save settings, measurement bases and counts so someone else can check the score.</p>
-<h2>Decide when to run again</h2>
-<p>Suppose a third setting scores 0.54 against the original 0.50 with similar uncertainty. With independent batches, the difference has standard error about √2 × 0.027 = 0.038. The apparent gain of 0.04 is roughly one such error. Before declaring a winner, repeat the comparison on fresh shots. Choosing the largest among many noisy estimates tends to favour a lucky reading.</p>
+<p>Call the fraction of zeros \(p\). The remaining fraction is \(1-p\). The mean score is \(m=p-(1-p)=2p-1\). You can recover \(p=(m+1)/2\). A score of zero means a tie, and a negative score means more ones.</p>
+<h2>Which number should we improve?</h2>
+<p>Suppose success means reading 0. Our circuit has one adjustable rotation. Change only its angle and repeat. This time we get 800 zeros in 1,000 shots. The fraction is \(0.80\) and the signed score is \(0.60\). Both measures rank this setting higher. Replacing a one by a zero adds one to the zero count and two to the points total.</p>
+<p>The quantity you choose to improve is the <strong>objective</strong>. A classical program, the <strong>optimizer</strong>, uses the score to propose another angle. You run the circuit again at that angle. This feedback between the two computers makes the search <strong>hybrid</strong>. For the next lesson we’ll change the goal to minimizing energy.</p>
+<h2>How much can we trust a difference?</h2>
+<p>The long-run mean is the <strong>expectation</strong>. We estimate it by counting \(n_0\) zeros and \(n_1\) ones in \(N\) shots. Call this estimate \(\bar Z=(n_0-n_1)/N\). A new batch can give a different estimate with no change in the circuit.</p>
+<p>To gauge that variation, take the mean of the squared scores and subtract the square of their mean. Every score squares to 1. For our first batch, the estimated variance of a single score is \(1-0.50^2=0.75\). With independent, identically prepared shots, the variance of their mean is smaller by a factor of \(N\). Its square root is the <strong>standard error</strong>.</p>
+<p>\[\operatorname{SE}(\bar Z)\approx\sqrt{\frac{0.75}{1{,}000}}\approx0.027.\]</p>
+<p>Another angle scores \(0.54\). With similarly noisy independent batches, the variances of the two means add when we subtract them. The difference has standard error about \(\sqrt{2}\times0.027=0.038\). A lead of \(0.04\) is only about one standard error. Retest on fresh shots, especially if you chose the best of many noisy scores.</p>
+<h2>Where does the score appear in the state?</h2>
+<p>The matrix for a measurable quantity is an <strong>observable</strong>. For a pure state \(\lvert\psi\rangle\) and observable \(O\), the exact mean is \(\langle\psi|O|\psi\rangle\). Apply the matrix to the state column, then take the inner product with the original state. For \(Z\), only the second entry changes sign.</p>
+<p>Suppose the simulator tells us the original circuit prepared a state with positive amplitudes \(\sqrt3/2\) and \(1/2\). We could never infer their signs from the counts alone.</p>
+<p>\[\lvert\psi\rangle=\begin{pmatrix}\sqrt{3}/2\\1/2\end{pmatrix},\qquad Z\lvert\psi\rangle=\begin{pmatrix}\sqrt{3}/2\\-1/2\end{pmatrix}.\]</p>
+<p>\[\langle\psi|Z|\psi\rangle=\tfrac34-\tfrac14=\tfrac12.\]</p>
+<p>Multiplying by the conjugate row has subtracted the probability of 1 from the probability of 0. You can use this exact result to check a simulator. The observed \(0.50\) happened to match it here.</p>
+<h2>Can we reuse the readings?</h2>
+<p>For \(X\), prepare fresh copies and apply a Hadamard before reading. The old \(Z\) counts can’t distinguish amplitudes with opposite relative signs. For two qubits measured together in \(Z\), each string gives both individual scores and their product. The product is \(+1\) for matching bits and \(-1\) otherwise. Sharing shots saves work but can correlate estimates. Keep the settings, bases and counts together.</p>
 <h2>Try it yourself</h2>
-<p>Suppose separate readouts give an X mean of 0.2 and a Z mean of −0.4. What is the estimate for <code>O = X + 2Z</code>?</p>
-<details><summary>Check your answer</summary><p>Adding the weighted means gives <code>0.2 + 2(−0.4) = −0.6</code>. Each basis uses its own preparations. Save the two batch sizes and counts so the uncertainty can be estimated.</p></details>
+<p>Separate batches give an \(X\) mean of \(0.2\) and a \(Z\) mean of \(-0.4\). What is your estimate for \(O=X+2Z\)?</p>
+<details><summary>Check your answer</summary><p>Add the weighted means to get \(0.2+2(-0.4)=-0.6\). Record the size and counts of each batch to estimate the uncertainty.</p></details>
 </div>
 
-<details><summary>How would you estimate 2Z + X on one qubit?</summary><p>Prepare separate batches for Z and X, applying H before the X readout. Multiply the Z mean by two and add the X mean. Independent batches give variance 4 Var(mean Z) + Var(mean X).</p></details>
+<details><summary>Why does doubling the Z contribution multiply its variance by four?</summary>
+<p>Measure \(Z\) directly and \(X\) after a Hadamard on separate preparations. Doubling the \(Z\) mean doubles its deviations from the expected value. Variance squares those deviations, so the factor of two becomes four. For independent batches we can add the two variances.</p>
+<p>\[\operatorname{Var}(2\bar Z+\bar X)=4\operatorname{Var}(\bar Z)+\operatorname{Var}(\bar X)\]</p>
+</details>
 
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="stabilizers.html">← Lesson 43</a>

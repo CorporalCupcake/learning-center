@@ -14,19 +14,28 @@
 <article>
 <p class="meta">Unit 12 · Quantum communication and banking evidence / Lesson 83 of 85</p>
 <h1>Can realistic-looking credit scenarios hide a capital shortfall?</h1>
-<p class="intro">Two loan models agree on how often each borrower defaults and on the bank’s average loss. Yet one predicts a loss of two million ten times as often as the other. How can both statements be true?</p>
+<p class="intro">Two shops each have a 10% chance of failing to repay a loan next year. If either shop fails, the bank loses one million after recoveries. What is the chance of losing two million? We know how often each shop defaults. Do we know how often they default together?</p>
 <div class="reading">
-<p>The missing information is how often the borrowers default <em>together</em>. Suppose the bank lends to two shops. In this example a default means a shop fails to repay as agreed, leaving a loss of one million after the bank recovers what it can.</p>
-<h2>Compare 100 possible years</h2>
-<p>Each row represents an alternative outcome for the same coming year. In both models each shop defaults in ten of the 100 equally weighted rows. The first model puts both shops’ defaults in the same ten rows. The second overlaps just one row, the frequency expected under independence because 0.10 × 0.10 = 0.01.</p>
-<figure class="sketch"><ol class="route"><li><strong>First sheet</strong>90 years lose zero. Ten lose two million.</li><li><strong>Second sheet</strong>81 years lose zero. Eighteen lose one. One loses two.</li><li><strong>Average loss</strong>Both sheets average 0.2 million per year.</li></ol><figcaption>On the second sheet, each shop has nine defaults without the other. That gives 18 single defaults and one shared default, leaving 100 − 18 − 1 = 81 years with neither.</figcaption></figure>
+<p>Imagine two sheets with 100 rows each. A row is one equally likely version of the coming year. For each version write a \(1\) under a shop if it defaults and a \(0\) if it repays. In both sheets put ten ones in each column. Only the alignment of those ones changes.</p>
+<h2>Which marks share a row?</h2>
+<figure class="sketch">
+<table><thead><tr><th>Outcome for the two shops</th><th>Sheet A</th><th>Sheet B</th><th>Loss (millions)</th></tr></thead><tbody>
+<tr><td>\(00\) Both repay</td><td>90</td><td>81</td><td>0</td></tr>
+<tr><td>\(10\) First defaults</td><td>0</td><td>9</td><td>1</td></tr>
+<tr><td>\(01\) Second defaults</td><td>0</td><td>9</td><td>1</td></tr>
+<tr><td>\(11\) Both default</td><td>10</td><td>1</td><td>2</td></tr>
+</tbody></table>
+<figcaption>Each sheet’s column counts 100 possible years. For the first shop on B, add its nine solo defaults and the single shared default. The result is still ten.</figcaption>
+</figure>
+<p>On A all defaults coincide. On B the overlap is \(0.10\times0.10=0.01\), the frequency expected under independence. Each shop then has nine defaults alone, leaving \(100-9-9-1=81\) rows where neither defaults.</p>
+<p>Both sheets have 20 defaults across 100 rows. The mean loss is \(20/100=0.2\) million in each. But the two-million loss occurs ten times as often on A. Reading down the two loans separately discards the part of the data that answers our question.</p>
 <h2>How much sits above the average loss?</h2>
-<p>Sort the losses as in lesson 73. On the first sheet rows 91–100 lose two million. On the second, rows 82–99 lose one million and only row 100 loses two. The 95th percentile is therefore two million on the first sheet and one million on the second. Both average 20/100 = 0.2 million.</p>
-<p>Suppose an internal model sets a cushion equal to that 95th-row loss minus the average. It asks for 1.8 million in the first case and 0.8 million in the second. Using the second sheet when the first better represents the risk would leave a gap of one million. This illustrates an <strong>economic capital</strong> calculation for unexpected losses. The horizon, confidence level and rule are chosen for this exercise. A bank’s regulatory capital calculation has its own requirements.</p>
+<p>Sort the losses as in lesson 73. On the first sheet rows 91–100 lose two million. On the second, rows 82–99 lose one million and only row 100 loses two. The 95th percentile is therefore two million on the first sheet and one million on the second. The 95th row tells us the smallest loss level that covers at least 95% of these possibilities.</p>
+<p>Suppose an internal model sets a cushion equal to that 95th-row loss minus the average. The rule asks for \(2-0.2=1.8\) million on A and \(1-0.2=0.8\) million on B. Using the second sheet when the first better represents the risk would leave a gap of one million. This illustrates an <strong>economic capital</strong> calculation for unexpected losses. The horizon, confidence level and rule are chosen for this exercise. A bank’s regulatory capital calculation has its own requirements.</p>
 <h2>Where could a quantum model enter?</h2>
 <p>An artificial set of rows sampled from a learned distribution is called <strong>synthetic data</strong>. A shared flood risk might make both shops default together. A generator trained only to match the two individual default rates could miss that dependence entirely.</p>
 <p>One approach models individual outcomes and their dependence separately. The part connecting their ranks is called a <strong>copula</strong>. In a simple continuous example, convert each asset return into its percentile among that asset’s own returns. Then inspect how often low percentiles occur together. For discrete defaults, the joint counts above are the more direct check.</p>
-<p>For our shops, let 1 mean default and 0 mean repayment. A two-qubit generator would need to learn the probabilities of 00, 01, 10 and 11. The first model assigns 10% to 11, the second only 1%. Training a circuit on the two separate rates leaves that difference unresolved.</p>
+<p>For the shops, measure two qubits together. One shot generates one possible row, with the first bit for the first shop and the second for the second shop. To model sheet B, the frequencies of \(00,01,10,11\) should approach \(81\%,9\%,9\%,1\%\). A circuit trained only on the two individual default rates could just as easily fit A. Include the frequency of \(11\) in the test.</p>
 <p>A Fidelity and IonQ collaboration tested quantum generative models on joint market data using trapped-ion devices. That experiment concerned market observations. Applying the approach to loans would require new evidence on joint defaults and on the cost of generating reliable estimates.</p>
 <h2>What should the credit team test?</h2>
 <p>Set aside later real periods for testing. Compare with a model in which a shared economic condition affects both borrowers, as well as stronger conventional generators. Check whether predicted default rates match observed frequencies, including simultaneous losses. Compare the tails, uncertainty across training runs and total cost. A million generated rows can estimate the wrong distribution very precisely.</p>

@@ -14,11 +14,15 @@
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 24 of 85</p>
 <h1>Do matching bits prove the qubits are connected?</h1>
-<p class="intro">A source produces 00 and 11 with equal probability. So does a circuit that applies H to the left qubit of |00⟩ and then CNOT. Can we tell whether the two alternatives can still interfere?</p>
+<p class="intro">Two different preparations give the same pattern. About half the readings are 00, half are 11, and the bits always agree. Could a shared coin explain that? Yes. To learn more we have to change what we measure.</p>
 <div class="reading">
-<p>Compare the circuit with a source that tosses a fair coin and prepares either |00⟩ or |11⟩. In each run the coin selects one state. The circuit prepares a single state containing both terms, (|00⟩ + |11⟩)/√2. A measurement in another basis can reveal the difference.</p>
-<h2>Change the measurement</h2>
-<p>Apply H to both wires before reading. This measures both qubits in the X basis. For the coin, each starting string now gives four equally likely outputs. Half disagree. In the circuit’s state, (|00⟩ + |11⟩)/√2, the 01 and 10 amplitudes cancel. The bits still match.</p>
+<p><strong>Source A</strong> tosses a fair coin before each run. On heads it prepares \(\lvert 00\rangle\). On tails it prepares \(\lvert 11\rangle\). <strong>Source B</strong> prepares \(\lvert 00\rangle\), applies \(H\) on the left and then CNOT. Source B always presents the same joint state, \((\lvert 00\rangle+\lvert 11\rangle)/\sqrt2\).</p>
+<h2>Can the two alternatives cancel?</h2>
+<p>Use fresh pairs. Apply \(H\) on <em>each</em> wire just before the usual readout. This tests both qubits in the \(X\) basis. Count how often the two results disagree.</p>
+<p>First calculate how 00 and 11 separately contribute to the output slots in the order \(00,01,10,11\). Each Hadamard contributes a factor \(1/\sqrt2\). Two together give \(1/2\).</p>
+<p>\[\begin{aligned}\lvert 00\rangle&amp;\longrightarrow (1,1,1,1)^{\mathsf T}/2,\\\lvert 11\rangle&amp;\longrightarrow (1,-1,-1,1)^{\mathsf T}/2.\end{aligned}\]</p>
+<p>For the coin, only one line applies on a given run. Either line gives four equally likely readings. Two of the four disagree.</p>
+<p>For the circuit, <em>both</em> lines contribute to the same state, each with initial weight \(1/\sqrt2\). For 01 the amplitude is \(1/(2\sqrt2)-1/(2\sqrt2)=0\). The same cancellation removes 10. The full column is \((2,0,0,2)^{\mathsf T}/(2\sqrt2)\).</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Source</th><th scope="col">Direct disagreements</th><th scope="col">After both H gates</th></tr></thead>
 <tbody><tr><th scope="row">Shared coin</th><td>0%</td><td>50%</td></tr>
@@ -26,25 +30,31 @@
 </tbody></table>
 <figcaption>These are ideal disagreement probabilities. The two sources agree in the first test and differ by 50 percentage points in the second.</figcaption>
 </figure>
-<h2>Calculate one cancellation</h2>
-<p>In order 00, 01, 10, 11, applying H to both wires sends 00 to (1,1,1,1)/2 and 11 to (1,−1,−1,1)/2. Weight each by 1/√2 and add. The result is (2,0,0,2)/(2√2). A coin source chooses just one row per run, so there is no second contribution to cancel the first.</p>
-<h2>Can the column split into two independent columns?</h2>
-<p>Arrange the four amplitudes in rows by the first bit. For a product input the rows are (ac,ad) and (bc,bd). Multiply opposite corners and subtract. You get ac × bd − ad × bc = 0. This difference is the <strong>determinant</strong>. In our pair it is (1/√2)(1/√2) − 0 × 0 = ½. That rules out a product for this pure state. A table of probabilities alone cannot support this argument.</p>
-<p>The circuit prepares a <strong>Bell state</strong>, written Φ⁺. A pure state that cannot be split into separate qubit states is <strong>entangled</strong>. More generally, <strong>entanglement</strong> rules out even a random mixture of product preparations.</p>
-<details><summary>What is a cat state?</summary>
-<p>Add a third qubit in |0⟩ and use the first qubit to control a flip on the third. The two possibilities 00 and 11 become 000 and 111. Keeping their relative phase gives (|000⟩ + |111⟩)/√2. A state of this form is called a GHZ state, after Greenberger, Horne and Zeilinger. It’s also called a <strong>cat state</strong> because it combines two sharply different alternatives in one superposition.</p>
-<p>The name refers to Schrödinger’s thought experiment about a cat whose fate is linked to a quantum event. In the circuit, the point is the distinction you just tested. A random choice of all zeros or all ones gives the same direct readings but lacks the interference. The similar-sounding word <em>ket</em> refers to the notation |…⟩.</p></details>
-<h2>Could the two stations share instructions?</h2>
-<p>Could the stations share a list of answers for every measurement they might be asked to make? The two matching tests above could be explained that way. To test this wider class of explanations we need more settings. Send one qubit to Alice and the other to Bob. Each independently chooses one of two measurement axes, labelled 0 and 1, and reports +1 or −1. Score each pair +1 for agreement and −1 otherwise. Average for each setting pair to get E. The <strong>CHSH test</strong> combines them as S = E₀₀ + E₀₁ + E₁₀ − E₁₁.</p>
-<p>The subscripts record Alice’s setting first and Bob’s second. Suppose a shared instruction tells Alice to return +1 on her first setting and −1 on her second. Bob returns +1 either way. The proposed products for the four setting pairs are +1, +1, −1 and −1. Their signed combination is 1 + 1 − 1 − (−1) = 2. Changing Bob’s second answer swaps which pair of Alice’s terms cancels.</p>
-<p>The scores come from different runs. The proposed shared instructions must supply an answer for either possible choice before they know which one will be used. Call Alice’s two instructions a₀ and a₁, and Bob’s b₀ and b₁. With preset local answers ±1, each trial’s proposed sum is a₀(b₀ + b₁) + a₁(b₀ − b₁). One bracket vanishes and the other is ±2. So |S| ≤ 2 on average.</p>
-<p>For Φ⁺, measuring along the same axis in the X–Z plane gives matching results. If the axes differ by an angle θ, the chance of agreement is cos²(θ/2), the qubit overlap for that separation. Subtracting the disagreement probability sin²(θ/2) gives E = cos θ. Use 0° and 90° at one station, 45° and −45° at the other. Three correlations are 1/√2 and the last is −1/√2. The prediction is 2√2 ≈ 2.83. Real counts have uncertainty.</p>
-<h2>Read the lab as a prediction</h2>
-<p>Angles in these settings run from Z towards X. The two stations must choose independently of the source and be unable to exchange settings during a trial for the local bound to apply. Estimate four separate means from four groups of trials. No single pair supplies four observations.</p>
-<p>If only a fraction f of pairs are ideal and the rest give independent fair bits, the latter contribute zero average product. The predicted score falls to 2√2 f. At f = 0.70 it is about 1.98. This test no longer rules out local instructions. A score below the bound alone cannot establish that the state is separable.</p>
+<h2>Could we prepare each qubit separately?</h2>
+<p>Try to build the circuit’s pure state from two individual columns. Arrange the four amplitudes with the left bit selecting a row and the right bit selecting a column. Compare the pattern any product must have with the one we need.</p>
+<p>\[\begin{pmatrix}ac&amp;ad\\bc&amp;bd\end{pmatrix}\qquad\frac1{\sqrt2}\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix}\]</p>
+<p>In a product, multiplying opposite corners and subtracting gives \(ac\cdot bd-ad\cdot bc=0\). That difference is the <strong>determinant</strong>. The second table gives \(1/2\), so no choice of the individual amplitudes can produce it. This argument uses amplitudes of a known pure state. A table of counts would have lost the signs.</p>
+<p>The circuit prepared a <strong>Bell state</strong>, written \(\lvert\Phi^+\rangle\). A pure joint state that cannot split into separate states is <strong>entangled</strong>. For a more general state, entanglement rules out even a random mixture of product preparations.</p>
+<h2>What is a cat state?</h2>
+<p>Add a third qubit in \(\lvert 0\rangle\) and use the first to control a flip on the third. Only the 11 term flips it. The result is</p>
+<p>\[\frac{\lvert 000\rangle+\lvert 111\rangle}{\sqrt2}.\]</p>
+<p>This is a <strong>GHZ state</strong>, after Greenberger, Horne and Zeilinger. It’s also called a <strong>cat state</strong> after Schrödinger’s thought experiment linking a cat’s fate to a quantum event. Here the two distinct alternatives are all zeros and all ones. Their relative phase distinguishes this superposition from choosing one string at random. A <em>ket</em>, a similar sounding word, is the notation \(\lvert\cdots\rangle\).</p>
+<h2>What if two stations carry a list of answers?</h2>
+<p>Our two tests separate the specified sources. A more ambitious question is whether two stations could reproduce the results by sharing instructions in advance. They could agree to give matching answers whenever they get the same question. So let’s sometimes ask different questions.</p>
+<p>Send one qubit to Alice and one to Bob. Each chooses independently between two measurement axes, labelled 0 and 1. The choices must be independent of the source and the stations unable to exchange settings during a trial. Each reports \(+1\) or \(-1\). Multiply the results. Agreement scores \(+1\) and disagreement scores \(-1\).</p>
+<p>Group the trials by the two settings. \(E_{01}\), for instance, is the average product when Alice uses setting 0 and Bob uses setting 1. The <strong>CHSH test</strong> combines four such averages.</p>
+<p>\[S=E_{00}+E_{01}+E_{10}-E_{11}.\]</p>
+<p>Why subtract the last one? To score four, local instructions would need agreement on the first three pairs and disagreement on the fourth. The first three agreements already force all four answers to be the same.</p>
+<p>For example, let Alice’s answers be \(+1,-1\) and Bob’s \(+1,+1\). Their products would give \(1+1-1-(-1)=2\). For arbitrary preset answers \(a_0,a_1,b_0,b_1\) the proposed sum factors into</p>
+<p>\[a_0(b_0+b_1)+a_1(b_0-b_1).\]</p>
+<p>Bob’s answers either match or oppose each other. One bracket is zero and the other is \(\pm2\). Even randomly sharing different sets of instructions gives \(|S|\le2\) on average. Each real pair supplies only one product. The four averages come from different runs.</p>
+<h2>What does the circuit predict?</h2>
+<p>Measure angles from \(Z\) towards \(X\). For \(\lvert\Phi^+\rangle\), identical axes in this plane agree. For axes separated by \(\theta\), the squared overlap gives agreement probability \(\cos^2(\theta/2)\). Subtract the disagreement probability \(\sin^2(\theta/2)\) to get \(E=\cos\theta\).</p>
+<p>Use \(0^\circ,90^\circ\) for Alice and \(45^\circ,-45^\circ\) for Bob. Three separations are \(45^\circ\) and the last is \(135^\circ\). The first three correlations are \(1/\sqrt2\), the last is \(-1/\sqrt2\). Subtracting that last value gives \(S=2\sqrt2\approx2.83\).</p>
+<p>In the lab, suppose a fraction \(f\) of pairs are ideal. The rest give independent fair bits, averaging zero. The prediction falls to \(2\sqrt2 f\), about \(1.98\) at \(f=0.70\). That score no longer rules out local instructions. It doesn’t establish that the state is separable either. Real estimates also carry counting uncertainty.</p>
 <h2>Try it yourself</h2>
-<p>For 80 runs with a fixed choice of measurement axes, there are 62 agreeing pairs and 18 disagreeing pairs. Both stations label their outputs ±1. What is the correlation?</p>
-<details><summary>Check your answer</summary><p>An agreement contributes +1 to the product and a disagreement contributes −1. The average product is <code>(62 − 18)/80 = 0.55</code>.</p></details>
+<p>For 80 runs with a fixed choice of measurement axes, there are 62 agreeing pairs and 18 disagreeing pairs. Both stations label their outputs \(\pm1\). What is the correlation?</p>
+<details><summary>Check your answer</summary><p>An agreement contributes \(+1\) to the product and a disagreement contributes \(-1\). The average product is \((62 - 18)/80 = 0.55\).</p></details>
 </div>
 
 <h2>Lab · Watch noise change the Bell score</h2>

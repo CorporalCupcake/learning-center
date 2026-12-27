@@ -14,9 +14,11 @@
 <article>
 <p class="meta">Unit 2 · From quantum mechanics to computing / Lesson 12 of 85</p>
 <h1>What happens when you flip a switch twice?</h1>
-<p class="intro">If a switch is off now, was it on before? That depends on what you did to it. “Flip the switch” and “set the switch to off” can give the same final result while keeping very different information.</p>
+<p class="intro">A switch is off. Can you tell whether it was on a moment ago? That depends on the last instruction. “Flip the switch” and “set it to off” can both leave it off. Only one tells you where it started.</p>
 <div class="reading">
-<p>A flip always exchanges on and off. If you know you just flipped the switch and it’s now off, you know it was on. You can recover the original setting by flipping it again.</p>
+<h2>Try to undo the last step</h2>
+<p>After a flip, an off switch must previously have been on. Flip it again and you’re back where you started. After “set to off”, an off switch could have started either way. The final position alone can’t tell you which.</p>
+<p>Read the rows below forwards to check what two flips do, then backwards to recover the input from the output.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Start</th><th scope="col">After a flip</th><th scope="col">After another flip</th></tr></thead>
 <tbody><tr><th scope="row">Off</th><td>On</td><td>Off</td></tr>
@@ -25,18 +27,22 @@
 <figcaption>Read the last column backwards. Either final setting identifies a unique start. Replacing both last entries with “off” would destroy that clue.</figcaption>
 </figure>
 <h2>What makes a step reversible?</h2>
-<p>Assign 0 to off and 1 to on. The values are labels. A physical device can treat a whole range of voltages as 0, so small variations within that range leave the bit unchanged.</p>
+<p>Assign 0 to off and 1 to on. This two-valued record is a <strong>bit</strong>. The values are labels. A physical device can treat a whole range of voltages as 0, so small variations within that range leave the bit unchanged.</p>
 <p>The flip is called <strong>NOT</strong>. Each output identifies one input. This makes it reversible. “Set to off” loses that property because either input ends at 0. To undo it you would need a separate record of the old setting.</p>
 <h2>Can we compute a result without losing its inputs?</h2>
 <p>The rule <strong>AND</strong> returns 1 only when both input bits are 1. Given an output of 0, you cannot tell which input was off.</p>
-<p>Keep both input bits. Add a third bit that starts at 0. Flip the third bit only when both inputs are 1. It now holds their AND. Apply the same rule again and the third bit returns to 0. Even if it started at 1 the operation would still undo itself, though its first output would be the opposite of AND.</p>
-<p>This explains why quantum circuits often have extra qubits for intermediate results. The complete gate must preserve enough information to run backwards.</p>
+<p>What if we keep the inputs and write the answer into a third bit? Start that bit at 0. Flip it only if both inputs are 1. Read the first two digits as the inputs and the last as the workspace.</p>
+<p>\[ 110 \longrightarrow 111 \longrightarrow 110 \]</p>
+<p>The first operation changes the last bit to 1 because both inputs are 1. The second operation sees the same inputs and flips the last bit back. Now change the first input.</p>
+<p>\[ 010 \longrightarrow 010 \longrightarrow 010 \]</p>
+<p>The last bit stays 0 throughout. After one step it holds the correct AND in both cases. After the second step it’s ready to use again. If it had started at 1, we would have written the opposite of AND and the second step would still restore it.</p>
+<p>This is why you’ll see extra qubits in quantum circuits. An ideal gate must preserve enough information to undo the step on the entire system. Keeping the inputs and providing a place for the result is one way to achieve that.</p>
 <h2>Is getting the original bit back proof of quantum behaviour?</h2>
 <p>No. Choose a random bit once and save it. Flip the switch if the saved bit is 1. Repeat that instruction using the same saved bit. You either flip twice or leave the switch alone twice. Both restore the input. Using a fresh independent random bit the second time would restore it only half the time.</p>
 <p>To decide what happened in the middle we need to know what information the device kept. A classical simulator can even reproduce the atom experiment by storing amplitudes and combining them before squaring.</p>
 <h2>Try it yourself</h2>
 <p>An AND gate reports 0. Which input pairs could have produced it? Could you uniquely recover the input from that output?</p>
-<details><summary>Check your answer</summary><p>00, 01, and 10 all give 0. Keeping the original inputs allows you to recover them. This is the reason reversible quantum versions of logic often keep a copy of the input information.</p></details>
+<details><summary>Check your answer</summary><p>00, 01, and 10 all give 0. Keeping the original inputs allows you to recover them. You can leave the inputs in place and use a separate bit for the answer.</p></details>
 </div>
 
 

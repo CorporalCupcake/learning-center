@@ -14,21 +14,22 @@
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 36 of 85</p>
 <h1>What takes time between two readings?</h1>
-<p class="intro">A gate takes 0.8 microseconds. Repeating it 10,000 times would take 8 milliseconds. How much time does the processor need to return 10,000 separate measurements?</p>
+<p class="intro">A gate takes 0.8 microseconds. You ask the machine for 10,000 independent readings of a circuit containing that one gate. Multiplication gives 8 milliseconds. Why might the device itself need 40 milliseconds, even with no queue?</p>
 <div class="reading">
-<p>Each independent run, or <strong>shot</strong>, needs a fresh starting state and a readout. Count the interval from the end of one readout to the end of the next. The example below assumes the three stages run in sequence on one device.</p>
+<h2>Start the clock before preparation</h2>
+<p>Suppose each run starts by preparing \(\lvert 0\rangle\), applies a flip and ends with a measurement. That whole sequence produces <em>one</em> result. It’s called a <strong>shot</strong>. To get a second independent result we prepare again. Assume these stages run in sequence on a single device.</p>
 <figure class="sketch">
-<ol class="route"><li><strong>Reset · 2 μs</strong>Prepare the starting state again.</li><li><strong>Gate · 0.8 μs</strong>Perform the controlled change.</li><li><strong>Read · 1.2 μs</strong>Convert the response into a bit.</li></ol>
+<ol class="route"><li><strong>Reset · \(2\,\mu\mathrm{s}\)</strong> Prepare the starting state again.</li><li><strong>Gate · \(0.8\,\mu\mathrm{s}\)</strong> Flip the qubit.</li><li><strong>Read · \(1.2\,\mu\mathrm{s}\)</strong> Convert the response into a bit.</li></ol>
 <figcaption>Only one fifth of this time belongs to the gate. Even making the gate instantaneous would leave 3.2 microseconds per run.</figcaption>
 </figure>
-<h2>Count a whole shot</h2>
-<p>Each run now takes 2 + 0.8 + 1.2 = 4 microseconds. There are 1,000 microseconds in a millisecond. The 10,000 shots take 40,000 microseconds, or 40 milliseconds, before calibration, communication or queueing.</p>
-<h2>What gets reset?</h2>
-<p>A superconducting circuit can use microwave pulses to move between two energy levels. A trapped ion uses two internal states controlled by electromagnetic fields. Each chosen pair carries a <strong>physical qubit</strong>.</p>
-<p>A pulse can also reach a third level. Leaving the pair is called <strong>leakage</strong>. When comparing devices, check preparation, gates and readout on the actual hardware. Limited connections may add gates.</p>
-<h2>Follow a single shot through the machine</h2>
-<p>Reset aims to supply the same starting state each time. A control pulse changes the amplitudes. The device then converts the final state into a physical signal. Suppose the electronics use a threshold of 0.5 volts. In this simplified model, a signal below the threshold produces 0 and one at or above it produces 1. A noisy reading of 0.48 instead of 0.52 changes the reported bit even if the state preparation was perfect.</p>
-<p>A superconducting device can infer the level from an electrical response. The bit labels can stay identical while the pulse sequence, signal and dominant errors change. A device using neutral atoms can instead let their positions help set the interaction. We will calculate those distances in Unit 9.</p>
+<p>The symbol \(\mu\mathrm{s}\) stands for a microsecond. Add the three times for each shot, then multiply by the number of shots. There are 1,000 microseconds in a millisecond.</p>
+<p>\[\begin{aligned}t_{\text{shot}}&amp;=(2+0.8+1.2)\,\mu\mathrm{s}=4\,\mu\mathrm{s},\\ t_{\text{batch}}&amp;=10{,}000\cdot4\,\mu\mathrm{s}=40\,\mathrm{ms}.\end{aligned}\]</p>
+<p>The 8 milliseconds counted only the flips. Calibration, communication and queueing can add to the 40 milliseconds.</p>
+<p>Could we save time by doing two flips before each reading? That takes \(2+1.6+1.2=4.8\) microseconds instead of 8 for two shots. But a second flip undoes the first. You’ve asked for one reading of a different state, ideally 0, where two separate shots should each give 1.</p>
+<h2>Where can an unexpected bit come from?</h2>
+<p>Follow the same shot through the hardware. The two states chosen to represent 0 and 1 form a <strong>physical qubit</strong>. A superconducting circuit can use two energy levels controlled by microwave pulses. A trapped ion can use two internal states controlled by electromagnetic fields.</p>
+<ol><li><strong>Prepare.</strong> The reset aims for the same initial state each time. If it leaves the qubit excited, even a perfect flip can give the wrong final state.</li><li><strong>Operate.</strong> A pulse changes the amplitudes. It can also populate a third energy level outside the chosen pair. That’s <strong>leakage</strong>.</li><li><strong>Read.</strong> Electronics convert a physical response into a bit. Suppose, in a simplified electrical readout, a signal below \(0.50\,\mathrm V\) means 0 and anything at or above it means 1. Noise that shifts \(0.52\,\mathrm V\) to \(0.48\,\mathrm V\) changes the reported bit.</li></ol>
+<p>The same 0/1 labels can hide different controls, signals and errors. Even the available connections differ. On a neutral-atom device, the positions of the atoms help set their interactions. We’ll calculate distances in Unit 9.</p>
 <div class="lab" id="readout" hidden>
 <h3>Count the misses</h3>
 <p>Reset a qubit to 0, flip it to 1 and read it. Repeat from scratch. Underline any readings that differ from 1. This check is sensitive to errors in preparation as well as readout.</p>
@@ -48,15 +49,16 @@
 <p><small>These are invented practice records. Each longer view keeps the earlier attempts and shows more of the same record.</small></p>
 </div>
 <script src="readout.js"></script>
-<p>In these example runs 15 of 100 requested ones came back as zeros. Only five of 100 requested zeros came back as ones. Counting more runs helps estimate those rates. Faster gates alone may leave both problems in place.</p>
-<h2>Compare devices at the same accuracy</h2>
-<p>Suppose another setup needs 6 microseconds per shot but only 5,000 shots to reach the same validated accuracy. That is 30 milliseconds against 40. Use the same task and account for both random variation and systematic error. If the second device adds a 50-millisecond setup each time, its one-batch total becomes 80 milliseconds. Sharing setup across many batches changes the comparison again.</p>
+<p>Of 100 requested ones, 15 came back as zeros. Of 100 requested zeros, five came back as ones. Increasing the number of runs helps estimate each mismatch rate. The counts alone can’t tell us which stage went wrong.</p>
+<h2>Which machine finishes first?</h2>
+<p>Suppose another device needs six microseconds per shot but reaches the same validated accuracy with 5,000 shots. Its run takes \(6\cdot5{,}000=30{,}000\) microseconds, or 30 milliseconds. Add a 50-millisecond setup and one batch takes 80 milliseconds.</p>
+<p>What if setup happens only once? For five batches the second device takes \(50+5\cdot30=200\) milliseconds. The first also takes \(5\cdot40=200\), assuming no extra setup there. Beyond five, the second wins under these assumptions. Compare the full task at the same accuracy, including both random variation and systematic error.</p>
 <h2>Try it yourself</h2>
 <p>A hardware run has a long wait between its two gates. Name a cost and a physical effect that an ideal gate count misses.</p>
 <details><summary>Check your answer</summary><p>The wait adds device time per shot. During that time an excitation can decay or coherence can fall. Both effects matter when comparing devices that implement the same circuit.</p></details>
 </div>
 
-<details><summary>If gate time halves, does the experiment run twice as fast?</summary><p>The total falls to 3.6 μs per shot, a 10% reduction. Reset and readout dominate this example.</p></details>
+<details><summary>If gate time halves, does the experiment run twice as fast?</summary><p>The total falls to \(3.6\,\mu\mathrm{s}\) per shot, a 10% reduction. Reset and readout dominate this example.</p></details>
 
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="simulation-check.html">← Lesson 35</a>

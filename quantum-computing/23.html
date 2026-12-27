@@ -16,30 +16,34 @@
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 41 of 85</p>
 <h1>How can you find a flipped bit without reading the message?</h1>
-<p class="intro">A single flip turns 000 into 010 or 111 into 101 when it hits the middle wire. In both cases the middle digit disagrees with both neighbours. Can we learn where the flip occurred without learning the original message?</p>
+<p class="intro">Suppose you know three stored digits should all agree. Something has flipped the middle digit. You could be looking at 010 or 101. Can you find the mistake without learning which of those strings is present?</p>
 <div class="reading">
-<p>Ask whether the left and middle digits agree, then whether the middle and right digits agree. The answers are the same for 010 and 101. That is exactly what we need if the two strings occur together in a superposition.</p>
-<p>Why hide the digits? We want a check that still works when both strings carry amplitudes. Learning which string was present would spoil their ability to interfere later.</p>
-<h2>Ask only about agreement</h2>
-<p>Use 1 for disagreement and 0 for agreement. Two spare qubits, called <strong>ancillas</strong>, hold these pair checks. Each records whether the number of ones in its pair is even (0) or odd (1). This is the pair’s <strong>parity</strong>. Their combined result is the <strong>syndrome</strong>.</p>
+<p>Ask two questions, in order. Do the left and middle digits differ? Do the middle and right digits differ? For 010 both answers are yes. For 101 both are also yes. The answers point to the middle wire and reveal nothing about the original digit.</p>
+<h2>Why does it matter what the check reveals?</h2>
+<p>We want to protect an unknown qubit, \(\alpha\lvert 0\rangle+\beta\lvert 1\rangle\), including the relative phase between its terms. Add two spare zeros. Now the state is \(\alpha\lvert 000\rangle+\beta\lvert 100\rangle\). Use the first wire to control a flip on each of the other two. Only the second term changes.</p>
+<p>\[\alpha\lvert 000\rangle+\beta\lvert 111\rangle.\]</p>
+<p>This is the <strong>three-wire repetition code</strong>. The two amplitudes now belong to joint states. For a plus input, any one wire by itself has the mixed state \(I/2\). We haven’t made three independent copies of plus.</p>
+<p>A flip on the middle wire produces \(\alpha\lvert 010\rangle+\beta\lvert 101\rangle\). Reading each wire would tell us which term survived and spoil the interference. We need a measurement that gives exactly the same answer for both terms.</p>
+<h2>How can a spare qubit compare two digits?</h2>
+<p>Prepare another qubit in \(\lvert 0\rangle\). Use the first data wire to control a flip on that spare. Then use the second data wire to control another flip on the <em>same</em> spare. Wait until both gates have run before reading it.</p>
+<ul><li>For 00, neither gate flips the spare. It ends at 0.</li><li>For 11, the spare goes \(0\to1\to0\). Reading it between those flips would reveal information we want to keep private.</li><li>For 01 or 10, exactly one flip occurs. It ends at 1.</li></ul>
+<p>The spare records whether the pair contains an even or odd number of ones. That’s its <strong>parity</strong>. Use a fresh spare for the middle and right pair. These two auxiliary qubits are called <strong>ancillas</strong>. Reading just them gives the two-bit error record, or <strong>syndrome</strong>.</p>
 <table><thead><tr><th scope="col">Error</th><th scope="col">Syndrome</th></tr></thead><tbody>
 <tr><td>None</td><td>00</td></tr>
 <tr><td>Left flip</td><td>10</td></tr>
 <tr><td>Middle flip</td><td>11</td></tr>
 <tr><td>Right flip</td><td>01</td></tr>
 </tbody></table>
-<p>Exchange all three zeros and ones at once. For example, 010 becomes 101. Every neighbouring match stays a match and every disagreement stays a disagreement. That is why checking only the disagreements cannot tell you which message you started with.</p>
-<h2>Build a check with gates</h2>
-<p>Begin with a spare 0. Use data wire 0 to control a flip of the spare, then wire 1 to control another. Data 00 leaves it at 0. Data 11 flips it twice, also ending at 0. Either 01 or 10 flips it once. Repeat with a different spare and data wires 1 and 2. Read only the spares.</p>
-<p>The first check can be written Z ⊗ Z ⊗ I. Its score is +1 when the first two bits agree because multiplying two identical signs gives +1. Its score is −1 for disagreement. Reading a spare bit of 1 therefore records a negative score.</p>
-<h2>Why protect both possibilities?</h2>
-<p>The three-wire <strong>repetition code</strong> stores α|0⟩ + β|1⟩ as α|000⟩ + β|111⟩. A middle flip produces α|010⟩ + β|101⟩. Both terms give syndrome 11, so measuring the checks keeps their coherence. Reading every data bit would destroy it.</p>
-<p>Apply X to the middle wire to undo the flip. The table assumes at most one X error.</p>
-<h2>Prepare the encoded state</h2>
-<p>Attach two zeros to the unknown input, giving α|000⟩ + β|100⟩. Let the first wire control flips on both others. Only the second term changes, producing α|000⟩ + β|111⟩. For a plus input the encoded state has a definite relative sign, yet any one data wire considered alone is in the mixed state I/2. Measuring that wire would destroy the coherence between 000 and 111. This explains how the encoding avoids creating three independent copies of an unknown state.</p>
+<h2>Why can the data still interfere?</h2>
+<p>Write the three data digits first and the two spares last. With a middle flip, the checks produce</p>
+<p>\[\alpha\lvert 010\rangle\otimes\lvert 11\rangle+\beta\lvert 101\rangle\otimes\lvert 11\rangle.\]</p>
+<p>The same spare state factors out of both terms. Reading 11 leaves their relative phase and weights intact. Under the assumption of at most one \(X\) error, we now apply \(X\) to the middle wire. That restores the encoded message.</p>
+<h2>Where do the plus and minus scores come from?</h2>
+<p>A \(Z\) gives a factor \(+1\) for a 0 digit and \(-1\) for a 1 digit. On the first pair multiply those signs. Equal digits give \(+1\), different digits give \(-1\). The corresponding check is \(Z\otimes Z\otimes I\), where the identity leaves the third wire alone. The other check is \(I\otimes Z\otimes Z\).</p>
+<p>A spare reading 1 records the negative score. Reversing all three data digits leaves both products unchanged. That symmetry protects the message, but it also makes some errors impossible to tell apart.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Extract both checks with CNOT gates</h2>
-<p>Use the <a href="quantum_lab.py" download>simulator</a> with three data wires followed by two spare zeros. The first three assignments replace the starting state with a superposition of 01000 and 10100, the result of a middle flip. Python’s <code>0b</code> prefix writes a binary index and the simulator’s <code>r</code> equals 1/√2. Each pair of CNOTs writes one disagreement into its spare. The final line totals the probabilities of all strings ending in 11.</p>
+<p>Use the <a href="quantum_lab.py" download>simulator</a> with three data wires followed by two spare zeros. The first three assignments replace the starting state with a superposition of 01000 and 10100, the result of a middle flip. Python’s <code>0b</code> prefix writes a binary index and the simulator’s <code>r</code> equals \(1/\sqrt2\). Each pair of CNOTs writes one disagreement into its spare. The final line totals the probabilities of all strings ending in 11.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from quantum_lab import zero, controlled_flip, probabilities, r
 
 state = zero(5)
@@ -61,7 +65,7 @@ print(round(sum(p[3::4]), 2))</code></pre>
 </form>
 <noscript><p>Why do both input terms produce the same two spare bits?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>1.0</samp>. The terms become 01011 and 10111. Indices 3, 7, 11 and so on all end in binary 11, so <code>p[3::4]</code> selects their probabilities. Each term contributes ½. The data amplitudes retain their relative sign.</p>
+<p>Python prints <samp>1.0</samp>. The terms become 01011 and 10111. Indices 3, 7, 11 and so on all end in binary 11, so <code>p[3::4]</code> selects their probabilities. Each term contributes \(\tfrac12\). The data amplitudes retain their relative sign.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>

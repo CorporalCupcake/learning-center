@@ -14,32 +14,38 @@
 <article>
 <p class="meta">Unit 5 · Algorithms and physical simulation / Lesson 29 of 85</p>
 <h1>How can flipping the second wire change the first?</h1>
-<p class="intro">CNOT leaves the control digit unchanged in every basis string. Yet it can change what we see when we measure the control in the X basis. The difference lies in the relative phase.</p>
+<p class="intro">Prepare \(\lvert +\rangle\) on the left and \(\lvert -\rangle\) on the right. Apply a Hadamard to the left and read it. You get 0 every time. Repeat with a CNOT just before that Hadamard, using the left wire as control. Now you get 1 every time. How did the control change if CNOT only flips the target?</p>
 <div class="reading">
-<p>Prepare |+⟩ on the left and |−⟩ on the right. Without CNOT, H on the left would give 0 every time. Now insert CNOT before H. It exchanges the right amplitudes only in the row where the left digit is 1.</p>
+<p>Read the control <em>before</em> the final Hadamard in a separate experiment. Either circuit gives an even split. What changed is the sign used when we combine the two control alternatives.</p>
+<h2>What did the flip do to the target?</h2>
+<p>A flip swaps the amplitudes of 0 and 1. For the minus state, swapping the entries reverses both signs.</p>
+<p>\[X\lvert -\rangle=\frac{-\lvert 0\rangle+\lvert 1\rangle}{\sqrt2}=-\lvert -\rangle.\]</p>
+<p>An overall minus on a qubit by itself is invisible. But this flip happens only in the part of the joint state with left digit 1. Read each row as the contributions for right digit 0 and right digit 1.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Left digit</th><th scope="col">Right entries before</th><th scope="col">Right entries after</th></tr></thead>
-<tbody><tr><th scope="row">0</th><td>(1, −1)</td><td>(1, −1)</td></tr>
-<tr><th scope="row">1</th><td>(1, −1)</td><td>(−1, 1)</td></tr>
+<tbody><tr><th scope="row">0</th><td>\((1,-1)\)</td><td>\((1,-1)\)</td></tr>
+<tr><th scope="row">1</th><td>\((1,-1)\)</td><td>\((-1,1)\)</td></tr>
 </tbody></table>
-<figcaption>All entries share a factor of ½. Swapping the two entries in the bottom row reverses both signs in that row.</figcaption>
+<figcaption>All entries share a factor of \(1/2\). Swapping the two entries in the bottom row reverses both signs in that row.</figcaption>
 </figure>
-<h2>Where does the sign go?</h2>
-<p>On its own, multiplying |−⟩ by −1 would change only a global phase. Here just one of the two rows acquires that factor, so it changes their relative phase. Factor the same |−⟩ out of both branches. The minus now sits on the left-1 amplitude. The left state has become |−⟩. Apply H and you read 1.</p>
-<p>This transfer of a phase to the control is <strong>phase kickback</strong>.</p>
-<h2>Watch the sign move in the full column</h2>
-<p>Before the gate the four entries are (1,−1,1,−1)/2. CNOT swaps entries 10 and 11, giving (1,−1,−1,1)/2. The first row is proportional to (1,−1). The second is the negative of that row. This lets us write the output as |−⟩ ⊗ |−⟩. There is no need to read the work bit.</p>
-<p>Why prepare the right wire so carefully? Starting with |0⟩ would leave different right states on the two branches. That produces the Bell pair instead. A final H on the left alone would then give an even split. Keeping the same right state up to a sign lets the left branches interfere fully.</p>
-<h2>What if a function decides when to flip?</h2>
-<p>Keep x and flip the work bit y whenever f(x) = 1. Write this as (x,y) → (x,y ⊕ f(x)). Applying it twice restores the input even when several x give the same f(x). If the work qubit starts in |−⟩, each branch with f(x) = 1 picks up a minus sign.</p>
-<h2>Clean up temporary work</h2>
-<p>A circuit may need temporary storage. Compute f(x) into a spare zero bit, use that bit to control a sign change, then run the computation backwards. The spare bit returns to zero. If you leave it holding f(x), branches with different answers carry distinguishable records. Those records prevent complete interference when the input branches recombine. Reversing the temporary steps is called <strong>uncomputation</strong>. Count those operations whenever you estimate a circuit’s cost.</p>
+<p>The four entries in order \(00,01,10,11\) go from \((1,-1,1,-1)^{\mathsf T}/2\) to \((1,-1,-1,1)^{\mathsf T}/2\). For a left Hadamard, 00 combines with 10. Previously those two entries added. Now they cancel. The entries at 01 and 11 cancel too. No output starting with 0 survives.</p>
+<h2>Which wire carries the sign?</h2>
+<p>Both rows still contain the same right-hand state up to a sign. Factor it out.</p>
+<p>\[\frac{\lvert 0\rangle\otimes\lvert -\rangle-\lvert 1\rangle\otimes\lvert -\rangle}{\sqrt2}=\lvert -\rangle\otimes\lvert -\rangle.\]</p>
+<p>This is the same output written differently. We haven’t applied another gate. We can now see why the final Hadamard gives 1. The control is in the minus state. The way a controlled operation puts a phase onto its control is called <strong>phase kickback</strong>.</p>
+<p>Change just the target preparation to \(\lvert 0\rangle\). CNOT now leaves different target states for the two control alternatives, giving the Bell pair. After the left Hadamard the left bit is equally likely to be 0 or 1. The two contributions have distinguishable right digits, so they cannot cancel at the same output.</p>
+<h2>What if a calculation decides when to flip?</h2>
+<p>Let the input be \(x\) and the spare bit be \(y\). Keep \(x\) and flip \(y\) only if the rule \(f\) returns 1.</p>
+<p>\[(x,y)\longmapsto(x,y\oplus f(x)).\]</p>
+<p>This operation undoes itself because adding the same bit twice modulo two cancels it. Even if several inputs give the same answer, the original \(x\) is still present. Prepare the spare in \(\lvert -\rangle\) and the input contribution at \(x\) acquires the factor \((-1)^{f(x)}\). Every answer 1 contributes a minus.</p>
+<h2>Why undo useful work?</h2>
+<p>Suppose the calculation needs a temporary zero wire. Compute \(f(x)\) into it and apply \(Z\) to that wire. The desired sign is now present, but the wire still distinguishes branches with different answers. Run the calculation backwards. The wire returns to zero and the sign remains. This cleanup is called <strong>uncomputation</strong>. It lets the branches interfere again and costs additional gates.</p>
 <h2>Try it yourself</h2>
-<p>Let <code>f(0) = f(1) = 1</code> and keep the work wire in <code>|−⟩</code>. What phase gets attached to each control amplitude?</p>
-<details><summary>Check your answer</summary><p>Both branches flip the target and both acquire a minus sign. The control <code>|+⟩</code> becomes <code>−|+⟩</code>. A final H gives 0 because the sign is global.</p></details>
+<p>Let \(f(0) = f(1) = 1\) and keep the work wire in \(\lvert -\rangle\). What phase gets attached to each control amplitude?</p>
+<details><summary>Check your answer</summary><p>Both branches flip the target and both acquire a minus sign. The control \(\lvert +\rangle\) becomes \(-\lvert +\rangle\). A final H gives 0 because the sign is global.</p></details>
 </div>
 
-<details><summary>Replace the work state with |+⟩. What changes?</summary><p>X|+⟩ = |+⟩, so both branches keep their signs. The control remains |+⟩ and H yields zero.</p></details>
+<details><summary>Replace the work state with \(\lvert +\rangle\). What changes?</summary><p>\(X\lvert +\rangle=\lvert +\rangle\), so both branches keep their signs. The control remains \(\lvert +\rangle\) and H yields zero.</p></details>
 
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="12.html">← Lesson 28</a>

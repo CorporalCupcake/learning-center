@@ -14,9 +14,10 @@
 <article>
 <p class="meta">Unit 3 · Mathematics of a qubit / Lesson 19 of 85</p>
 <h1>How precise are 260 ones in 400 runs?</h1>
-<p class="intro">A simulator can calculate a probability directly. On a device we estimate it from repeated measurements. If two estimates differ, how much of that difference could come from chance alone?</p>
+<p class="intro">You run the same circuit 400 times on Monday and get 260 ones. On Tuesday you get 248 ones in another 400 runs. Did the device change, or could ordinary variation explain the gap?</p>
 <div class="reading">
-<p>Run the same circuit 400 times on Monday and another 400 on Tuesday. Suppose you get 260 ones on Monday and 248 on Tuesday. Divide both counts by 400 to compare the fractions.</p>
+<h2>What do we know for sure?</h2>
+<p>We know exactly what fraction of each batch gave 1. Monday’s fraction was \(260/400=65\%\). Tuesday’s was \(248/400=62\%\). Each fraction is an estimate of the chance that a fresh run gives 1.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Batch</th><th scope="col">Ones per 400</th><th scope="col">Ones per 100</th></tr></thead>
 <tbody><tr><th scope="row">Monday</th><td>260</td><td>65</td></tr>
@@ -24,25 +25,30 @@
 </tbody></table>
 <figcaption>The gap is 12 readings out of 400, or 3 percentage points. Both batches can fluctuate even when the underlying probability stays fixed.</figcaption>
 </figure>
-<h2>Why prepare it again?</h2>
-<p>One preparation, circuit run and reading is a <strong>shot</strong>. An ideal projective reading of 1 leaves |1⟩. An immediate repeat in the same basis would give 1 again if the state has stayed unchanged. Preparing α|0⟩ + β|1⟩ from scratch restores the original chance p = |β|².</p>
-<h2>Where does the spread come from?</h2>
-<p>Write p for the unknown chance of a 1. To get a sense of scale, imagine p really is Monday’s estimate of 0.65. If we use the digits themselves as scores, their predicted average is 1 × 0.65 + 0 × 0.35 = 0.65. This probability-weighted average is the <strong>expectation value</strong>.</p>
-<p>A single 1 sits 0.35 above the mean. A single 0 sits 0.65 below it. Signed deviations cancel on average, so square them first. Their average square is 0.65 × 0.35² + 0.35 × 0.65² = 0.2275. This is the <strong>variance</strong> of one bit. The same calculation with p gives p(1 − p).</p>
-<p>Independent contributions add their variances. The count in 400 runs has variance 400 × 0.2275 = 91. Take the square root to get about 9.54 clicks, the <strong>standard deviation</strong> in the original units. Converting that count to a fraction means dividing by 400.</p>
-<h2>Estimate the variation</h2>
-<p>For N independent shots with fixed p, the count has variance Np(1 − p). Divide its standard deviation by N to get the typical spread of the fraction, its <strong>standard error</strong>.</p>
-<div class="example"><p>Using our observed fraction gives √(0.65 × 0.35 ÷ 400) ≈ 0.024, about 2.4 percentage points.</p></div>
-<p>The spread is largest at p = ½. Four times as many shots halves it. Drift or linked errors can make this estimate too small.</p>
-<h2>Compare two batches</h2>
-<p>A second independent batch of 400 gives 248 ones. The gap is 12/400 = 0.03. If the chance is unchanged, each estimate has roughly the same spread. Subtracting the estimates doesn’t cancel their independent fluctuations. Their variances add, giving an approximate standard error of √(0.024² + 0.024²) ≈ 0.034. A gap this size alone gives little reason to suspect a changed gate.</p>
-<p>Near zero or one, plugging a fraction into the formula can mislead. Even a device with a true 1% failure rate gives zero failures in 100 trials with probability 0.99¹⁰⁰ ≈ 0.366. Report the denominator alongside any perfect result.</p>
+<h2>Why do the fresh starts matter?</h2>
+<p>One preparation, circuit execution and readout is a <strong>shot</strong>. If an ideal measurement leaves the qubit in \(|1\rangle\), measuring again immediately would repeat the answer. Preparing \(\alpha|0\rangle+\beta|1\rangle\) afresh restores the original chance \(p=|\beta|^2\).</p>
+<h2>How much can one reading vary?</h2>
+<p>We don’t know \(p\). For a first estimate, suppose it’s Monday’s value of 0.65. Score each 1 as one point and each 0 as zero. Their predicted average is \(1\times0.65+0\times0.35=0.65\). This probability-weighted average is the <strong>expectation value</strong>.</p>
+<p>A 1 is 0.35 above that average. A 0 is 0.65 below. If we simply average those signed differences, they cancel. Square them first and weight each square by how often we expect it.</p>
+<p>\[ 0.65(0.35)^2+0.35(-0.65)^2=0.2275 \]</p>
+<p>This average squared distance is the <strong>variance</strong> of one reading. The same calculation for any chance \(p\) gives \(p(1-p)\).</p>
+<h2>How much can a whole batch vary?</h2>
+<p>For independent shots, the variances add. The count of ones in 400 shots has variance \(400\times0.2275=91\). Taking the square root gives a <strong>standard deviation</strong> of about 9.54 counts. Divide by 400 to get the typical spread of the <em>fraction</em>, about 0.024 or 2.4 percentage points.</p>
+<p>We call the standard deviation of an estimate its <strong>standard error</strong>. For \(N\) independent shots at a fixed probability, the same steps give</p>
+<p>\[ \mathrm{SE}=\frac{\sqrt{Np(1-p)}}{N}=\sqrt{\frac{p(1-p)}{N}} \]</p>
+<p>The spread is largest at \(p=1/2\). To halve it you need four times as many shots. Linked errors or a drifting device can make this calculation too optimistic.</p>
+<h2>Is the three-point drop surprising?</h2>
+<p>Both estimates can fluctuate. Subtracting two independent estimates adds their variances, because squaring removes the minus sign. Using the same rough spread for both batches gives</p>
+<p>\[ \mathrm{SE}_{\text{difference}}\approx\sqrt{0.024^2+0.024^2}\approx0.034 \]</p>
+<p>A gap of three percentage points is less than one typical spread of the difference. These two batches alone give little reason to conclude the device changed.</p>
+<h2>Would 100 successes prove the device is perfect?</h2>
+<p>Even if each run had a 1% chance of failure, the chance of 100 independent successes would be \(0.99^{100}\approx 0.366\). A perfect batch would be fairly common. Plugging an observed zero failure rate into the formula would suggest zero uncertainty. Report the trial count. For a range of plausible rates, use a <strong>binomial confidence interval</strong> such as the Wilson interval. It allows for failures you might have missed in a small sample.</p>
 <h2>Try it yourself</h2>
 <p>A device gives a measured fraction near ½ at 100 shots. What typical uncertainty do you expect? How many shots reduce it to about 0.025?</p>
-<details><summary>Check your answer</summary><p>At <code>p = ½</code>, standard error is <code>0.5/√N</code>. It is about 0.05 at 100 shots. At 400 shots it is 0.025.</p></details>
+<details><summary>Check your answer</summary><p>At \(p=1/2\), standard error is \(0.5/\sqrt N\). It is about 0.05 at 100 shots. At 400 shots it is 0.025.</p></details>
 </div>
 
-<details><summary>How many shots bound the worst-case standard error by 0.01?</summary><p>Solve 0.5/√N ≤ 0.01. The minimum is 2,500 independent shots. This bounds standard deviation, not the error of every individual run.</p></details>
+<details><summary>How many shots bound the worst-case standard error by 0.01?</summary><p>Solve \(0.5/\sqrt N\le0.01\). The minimum is 2,500 independent shots. Individual estimates can still land farther away.</p></details>
 
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="03.html">← Lesson 18</a>

@@ -14,26 +14,34 @@
 <article>
 <p class="meta">Unit 10 · Finance on quantum hardware / Lesson 69 of 85</p>
 <h1>Which securities can cover a cash need at the lowest cost?</h1>
-<p class="intro">A bank needs to borrow 9 million Saudi riyals (SAR) overnight. It can pledge securities, such as bonds, that the lender accepts as security for repayment. These pledged assets are called <strong>collateral</strong>. How much borrowing can each asset support?</p>
+<p class="intro">A bank wants to borrow 9 million Saudi riyals (SAR) overnight. The lender accepts securities as protection if the bank fails to repay. Each security can tie up a different amount of value and cost a different amount to pledge. Which combinations raise enough cash, and which of those costs least?</p>
 <div class="reading">
-<p>In this fictional deal the bank owns three lots, A, B and C. Each must stay whole and at least one must remain available for emergencies. A lender credits only part of each lot’s market value, leaving a margin in case its value falls.</p>
+<p>In this fictional deal the bank owns three lots, A, B and C. Each must stay whole and at least one must remain free for emergencies. Try A first. The lender allows for a possible price fall by lending less than the lot is worth. That changes how much the bank can borrow against A even though its market price today stays the same.</p>
 
 <figure class="sketch">
-<ol class="route"><li><strong>Market value</strong>Lot A is worth SAR 6 million.</li><li><strong>Lender’s deduction</strong>10% of 6 million is 0.6 million.</li><li><strong>Cash available</strong>A supplies 5.4 million, leaving 3.6 million to find.</li></ol>
+<ol class="route"><li><strong>Market value</strong>Lot A is worth SAR 6 million.</li><li><strong>Lender’s deduction</strong>\(0.10\times6=0.6\) million.</li><li><strong>Cash available</strong>A supports \(6-0.6=5.4\) million. The gap is \(9-5.4=3.6\) million.</li></ol>
 <figcaption>If the bank pledges A, it needs at least 3.6 million more from a single other lot. Using both remaining lots would violate the reserve rule.</figcaption>
 </figure>
 <h2>Convert prices to usable amounts</h2>
-<p>The percentage deducted from market value is called a <strong>haircut</strong>. For A, 6 × (1 − 0.10) = 5.4 million. For B, 5 × (1 − 0.20) = 4 million. For C, 4 × (1 − 0.05) = 3.8 million.</p>
+<p>The percentage deducted from market value is called a <strong>haircut</strong>. For A the lender counts 90% of the value. The same calculation for B gives \(5(1-0.20)=4\) million and for C gives \(4(1-0.05)=3.8\) million. No single lot can raise 9. That leaves three pairs to compare.</p>
 <p>Pledging an asset prevents the bank from using it elsewhere that day. Including the value of those forgone uses, suppose A costs SAR 400, B costs SAR 250 and C costs SAR 180 for the day. These costs are in riyals, while the amounts available to borrow are in millions.</p>
 <table><thead><tr><th>Lots pledged</th><th>Credit in millions</th><th>Daily cost (SAR)</th><th>Decision</th></tr></thead><tbody><tr><td>A and B</td><td>9.4</td><td>650</td><td>Eligible</td></tr><tr><td>A and C</td><td>9.2</td><td>580</td><td>Eligible</td></tr><tr><td>B and C</td><td>7.8</td><td>430</td><td>Short by 1.2</td></tr><tr><td>All three</td><td>13.2</td><td>830</td><td>No reserve</td></tr></tbody></table>
-<p>No single lot can raise 9. Among valid pairs, A and C save SAR 70 relative to A and B. This tiny enumeration is an exact reference for any candidate solver.</p>
-<h2>Build two equivalent formulations</h2>
-<p>Let a, b and c indicate which lots are pledged. A mixed-integer solver minimises 400a + 250b + 180c. Measuring borrowing capacity in tenths of a million gives the requirement 54a + 40b + 38c ≥ 90. The reserve rule gives a + b + c ≤ 2. Because no single lot is enough, every feasible answer here uses exactly two lots.</p>
-<p>For a binary energy model, first add P(a + b + c − 2)² to the daily cost. For the cash requirement we need to allow more than 90. Let s represent the nonnegative excess and add <strong>P(54a + 40b + 38c − 90 − s)²</strong>. We subtract s here because the rule sets a minimum. In the previous lesson we added unused capacity to reach a maximum.</p>
-<p>The largest excess among pairs is 94 − 90 = 4. Three bits worth 1, 2 and 4 units cover every integer from 0 through 4, with some spare values. For A and C choose s = 2, giving 54 + 38 − 90 − 2 = 0. B and C would need s = −12, which the bits cannot represent.</p>
-<p>Before penalties, costs range from zero to SAR 830. Any violation gives at least one squared integer of 1 or more. Choosing P = 1,000 therefore puts every invalid choice above every feasible choice with correctly set slack. The trade-off is large coefficients after expansion, which may be difficult to represent precisely. Compare with the direct constrained formulation.</p>
+<p>B and C cost only \(250+180=430\) riyals, yet their capacity of \(4+3.8=7.8\) million leaves \(9-7.8=1.2\) million unfunded. Among eligible pairs, A and C save \(650-580=70\) riyals. The bank can borrow the requested 9 million even though this pair supports 9.2. We now have an exact answer to test any solver against.</p>
+<h2>How do we give a solver both rules?</h2>
+<p>Read \(a,b,c\) in that order, with \(1\) for pledged and \(0\) for free. A and C give \(101\). Count capacity in tenths of a million so that \(5.4\) becomes \(54\) and the target becomes \(90\). A mixed-integer solver can use the rules directly.</p>
+<p>\[\begin{aligned}
+\text{Minimise}\quad &amp;400a+250b+180c\\
+\text{Raise enough}\quad &amp;54a+40b+38c\ge90\\
+\text{Keep a reserve}\quad &amp;a+b+c\le2.
+\end{aligned}\]</p>
+<p>A device searching for low energies needs a score. Start with the daily cost and add charges. Every feasible choice here uses exactly two lots, so the first charge can be \(P(a+b+c-2)^2\). If one lot could cover the loan, this shortcut would penalise a legal choice.</p>
+<p>For the second charge we must allow capacity above the minimum. Let \(s\) count the excess in tenths of a million. Subtract that excess to get back to the target. For an upper limit in lesson 68 we added unused capacity instead.</p>
+<p>\[P(54a+40b+38c-90-s)^2.\]</p>
+<p>The largest excess among pairs is \(94-90=4\). Three bits worth \(1,2,4\) cover zero through four, with spare values. For A and C, \(s=2\) gives \(54+38-90-2=0\). B and C would need \(s=-12\), which the bits cannot represent.</p>
+<h2>Why does a charge of 1,000 work?</h2>
+<p>Daily costs run from zero to SAR 830. With whole units, any violation leaves a squared difference of at least one. Setting \(P=1{,}000\) puts every invalid choice above every feasible choice with correct slack. It can also produce large coefficients when expanded. Check device precision and compare with the direct formulation.</p>
 <h2>Stress the decision</h2>
-<p>If C’s haircut rises to 15%, it contributes 3.4 and A plus C drops to 8.8. Switch to A and B if both are eligible and can settle on time. Recheck unrounded prices, legal eligibility, settlement location and any prior pledges before treating a sampled string as usable. These invented terms illustrate a calculation. An actual facility supplies its own rules.</p>
+<p>If C’s haircut rises to 15%, C contributes \(4(1-0.15)=3.4\) million. A and C now support \(5.4+3.4=8.8\) million. Yesterday’s winning string \(101\) would leave a shortfall. Switch to A and B if both are eligible and can settle on time. Recheck unrounded prices, legal eligibility, settlement location and any prior pledges before treating a sampled string as usable. These invented terms illustrate a calculation. An actual facility supplies its own rules.</p>
 <h2>Try it yourself</h2>
 <p>If the cash target becomes 9.3 million under the original haircuts, which pair is usable and what is the extra cost?</p>
 <details><summary>Check your answer</summary><p>Only A and B reach 9.3. They leave 0.1 million above target and cost SAR 650, an increase of SAR 70. Recalculate the slack bounds whenever the target changes.</p></details>

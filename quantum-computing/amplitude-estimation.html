@@ -16,35 +16,39 @@
 <article>
 <p class="meta">Unit 10 · Finance on quantum hardware / Lesson 72 of 85</p>
 <h1>Can a quantum computer estimate a loss faster?</h1>
-<p class="intro">Measuring the breach flag 400 times gives the same sampling uncertainty as drawing 400 scenarios. A quantum algorithm can also run the preparation backwards. What does this extra ability buy us?</p>
+<p class="intro">A bank’s model gives a 25% chance of losing more than SAR 6 million. After we add two operations to the circuit, every ideal measurement reports a breach. The model hasn’t changed. What did we measure, and how could the new result help us estimate the original risk?</p>
 <div class="reading">
-<p>Return to the <em>equally likely</em> losses of 1, 2, 4 and 9 million riyals. Only 9 exceeds 6. We know the answer is ¼, which lets us check a method intended for models too large to count directly.</p>
-<p>Collect the three within-limit branches into one group and the breach branch into another. The branches are orthogonal, so their probabilities add. The length of each group’s component is the square root of its total probability.</p>
+<p>Reset the four losses from lesson 71 to <em>equal</em> probabilities. In millions they are \(1,2,4,9\). Only address \(11\) breaches the limit. Directly counting flags over 400 fresh runs gives the same sampling uncertainty as 400 independent scenario draws. We want to see what we can learn by doing more work <em>before</em> each measurement.</p>
+<h2>Follow one change to the circuit</h2>
+<p>Each address starts with amplitude \(1/2\). Compute the flag, apply \(Z\) to it and undo the flag calculation. The flag returns to zero, but the branch that had flag \(1\) keeps a minus sign. This operation that marks selected addresses by phase is a <strong>phase oracle</strong>.</p>
+<p>Read the entries in order \(00,01,10,11\). The first operation changes no squared magnitudes. The second reflects the state about its original, evenly weighted direction. For this preparation, that replaces each amplitude \(a\) by \(2\bar a-a\), where \(\bar a\) is the mean after marking.</p>
 <figure class="sketch">
-<table><thead><tr><th scope="col">Group</th><th scope="col">Probability</th><th scope="col">Amplitude length</th></tr></thead>
-<tbody><tr><th scope="row">Within limit</th><td>¾</td><td>√3/2</td></tr>
-<tr><th scope="row">Breach</th><td>¼</td><td>½</td></tr>
-</tbody></table>
-<figcaption>Draw a right triangle with the within-limit length along the bottom and the breach length up the side. Its hypotenuse has length one because the probabilities sum to one. The breach side rises by ½, so the angle is 30°. We can turn that arrow before measuring to make the probability easier to distinguish.</figcaption>
+<table><thead><tr><th scope="col">Stage</th><th scope="col">Each of the first three</th><th scope="col">Address \(11\)</th></tr></thead>
+<tbody><tr><th scope="row">Start</th><td>\(\tfrac12\)</td><td>\(\tfrac12\)</td></tr>
+<tr><th scope="row">Mark</th><td>\(\tfrac12\)</td><td>\(-\tfrac12\)</td></tr>
+<tr><th scope="row">Reflect</th><td>\(2(\tfrac14)-\tfrac12=0\)</td><td>\(2(\tfrac14)+\tfrac12=1\)</td></tr></tbody></table>
+<figcaption>The mean after marking is \(\bar a=(\tfrac12+\tfrac12+\tfrac12-\tfrac12)/4=\tfrac14\). Each entry moves to the other side of this mean by the same distance.</figcaption>
 </figure>
-<h2>What must the circuit estimate?</h2>
-<p>Let p denote the original chance of seeing flag 1. The triangle lets us write p = sin² θ, where θ lies between 0 and π/2. Small changes in θ can produce larger changes in the measured fraction if we rotate through a multiple of θ before measuring.</p>
-<p>We can run circuits with several amounts of rotation and use their counts to infer the original θ and hence p. This is the idea behind <strong>quantum amplitude estimation</strong> (QAE). To see where the rotations come from, first follow the four amplitudes.</p>
-<h2>What happens to the four individual entries?</h2>
-<p>Each address starts with amplitude ½. Compute the breach flag, apply Z to the flag and undo the flag computation. This returns the flag to 0 and leaves a minus sign on the address 11. A circuit that marks qualifying rows this way is a <strong>phase oracle</strong>. The sign alone changes no address probability.</p>
-<p>Reflect about the original uniform state. For equal starting weights this means replacing each marked or unmarked amplitude a by 2 × mean − a. The mean after marking is (½ + ½ + ½ − ½)/4 = ¼. The three entries at ½ become zero and the entry at −½ becomes 1. Recompute the flag to read the result.</p>
-<p>In this equal-weight example, marking and reflecting form one iteration of <strong>Grover’s search algorithm</strong>. It makes the breach address easy to find. The desk wanted to estimate its original chance. Reporting 100% would answer the wrong question. We need the relationship between the original chance and what happens after each iteration.</p>
-<h2>Make one rotation visible</h2>
-<p>Group the three unflagged branches into one unit direction and the flagged branch into a perpendicular unit direction. The starting coordinates are (√3/2, ½), an angle θ = π/6 above the unflagged direction. Squaring the vertical coordinate gives the breach probability.</p>
-<p>First reverse the flagged sign. The angle becomes −θ. Now reflect about the prepared direction at θ. The reflected angle is as far above θ as −θ was below it, so it becomes 3θ. For this example 3θ = π/2. A flag measurement after this pair of reflections gives 1 with certainty. That result belongs to the modified circuit. The original breach chance remains ¼.</p>
-<p>Each pair adds 2θ. After k pairs the flag chance is sin²((2k+1)θ). Different starting angles can give the same result at a single k. For k = 1, both θ = π/6 and θ = π/2 give flag probability 1, even though their original probabilities are ¼ and 1. Iterative estimation combines counts from different k values to narrow a consistent interval. The reflection about the prepared direction can be built by undoing preparation, reflecting about the zero state and preparing again. Longer coherent runs make errors and gate cost important.</p>
-<p>In the <a href="quantum_lab.py" download>Python simulator</a>, <code>amplify_breaches</code> takes the address amplitudes, losses in matching order and a threshold. It returns new amplitudes. Starting with four entries of ½ and threshold 6 gives [0, 0, 0, 1] after one call. Passing that output back in gives [−½, −½, −½, ½]. Squaring the last entry gives ¼ again. This mean-based implementation assumes uniform preparation. For unequal weights the reflection must use the actual prepared state.</p>
-<h2>What if you want the average?</h2>
-<p>To estimate mean loss, replace the yes-or-no test with a rotation conditional on each address. Divide each loss by SAR 10 million, a chosen upper bound, to get a probability between 0 and 1. Make that the chance of flag 1 on the corresponding branch.</p>
-<p>For the 4 million path use a conditional rotation with sin²(angle/2) = 0.4. The flag amplitude on that path is √0.4 before multiplying by the path amplitude. Using amplitude 0.4 by mistake would give only 0.16. Sum the four weighted probabilities to get (0.1 + 0.2 + 0.4 + 0.9)/4. The result is 0.4. Multiplying by SAR 10 million gives a mean of SAR 4 million. We can also vary the threshold to locate a loss percentile, the next lesson’s starting point.</p>
-<h2>What gets faster?</h2>
-<p>Halving the typical sampling error requires four times as many independent draws because the error falls as the inverse square root of the count. For an absolute error target ε at fixed confidence, that gives a cost proportional to 1/ε². Ideal QAE can use roughly 1/ε coherent calls, so halving ε roughly doubles that count. A coherent call can be expensive. Include scenario preparation, reversible arithmetic, inverse operations and any error correction when comparing elapsed times.</p>
-<p>A study of two contracts whose payments depend on underlying assets estimated a need for 8,000 protected logical qubits and 54 million sequential layers of T gates. The authors estimated that the computation would have to finish in roughly a second to outperform the classical comparison. These are projected requirements for those examples. A short analog pulse cannot implement that digital workload.</p>
+<p>Recompute the flag. The only remaining address is \(11\), so now the flag is always \(1\). This is one iteration of <strong>Grover’s search algorithm</strong>. It makes the breach address easy to find. To estimate how likely a breach was <em>before</em> that iteration, we need to understand how the two probabilities are related.</p>
+<h2>Why does the angle triple?</h2>
+<p>Picture a horizontal direction for the three within-limit branches taken together and a vertical one for the breach. Distinct addresses are orthogonal, so we add their probabilities. The horizontal length is \(\sqrt{3/4}=\sqrt3/2\) and the vertical length is \(\sqrt{1/4}=1/2\). The arrow joining the origin to that point has length one.</p>
+<p>Call the starting angle above horizontal \(\theta\). The vertical length is \(\sin\theta\), so the initial probability is \(p=\sin^2\theta\) for \(0\le\theta\le\pi/2\). Here \(\theta=\pi/6\), or \(30^\circ\).</p>
+<ol>
+<li>Marking flips the vertical sign. The arrow now points at \(-30^\circ\).</li>
+<li>Reflect about the <em>starting</em> direction, at \(30^\circ\). The arrow was \(60^\circ\) below that line. It ends \(60^\circ\) above it, pointing straight up at \(90^\circ\).</li>
+</ol>
+<p>The same geometry takes \(-\theta\) to \(3\theta\). Each pair of reflections adds \(2\theta\). After \(k\) pairs the measured probability is</p>
+<p>\[p_k=\sin^2\big((2k+1)\theta\big).\]</p>
+<p>We can build the second reflection without knowing the angle. Undo the state preparation, reflect about the all-zero state and prepare again. This brings the reflection back to the direction the model prepared.</p>
+<h2>Can we work backwards from one count?</h2>
+<p>At \(k=1\), both \(\theta=\pi/6\) and \(\theta=\pi/2\) give \(p_1=1\). Their original probabilities are \(1/4\) and \(1\). Even a perfect measurement at this depth leaves two answers. Run circuits with several values of \(k\), including the unmodified circuit, and narrow the interval of angles consistent with the counts. Larger multiples can make nearby angles easier to distinguish. This is the idea behind iterative <strong>quantum amplitude estimation</strong> (QAE).</p>
+<p>In the <a href="quantum_lab.py" download>Python simulator</a>, <code>amplify_breaches</code> takes amplitudes, losses in the same order and a threshold. For these four rows and threshold 6, the first call returns \((0,0,0,1)\). Feed that back in and the result is \((-\tfrac12,-\tfrac12,-\tfrac12,\tfrac12)\). The last entry again gives probability \(1/4\). This mean-based implementation assumes uniform preparation. Unequal weights require reflection about the actual prepared state.</p>
+<h2>What if the desk wants the average loss?</h2>
+<p>Change what the flag represents. Choose an upper bound of SAR 10 million. On each branch make the chance of flag \(1\) equal to the loss divided by that bound. For the 4 million branch choose a conditional rotation with \(\sin^2(\alpha/2)=0.4\). Its flag amplitude factor is \(\sqrt{0.4}\) before multiplying by the path amplitude. Using \(0.4\) as the amplitude would give \(0.4^2=0.16\).</p>
+<p>With equal weights the measured probability is \((0.1+0.2+0.4+0.9)/4=0.4\). Multiply by the bound to recover \(0.4\times10=4\) million. For a loss percentile, vary the threshold instead. Lesson 73 shows how.</p>
+<h2>Which part might get faster?</h2>
+<p>Halving the typical sampling error requires four times as many independent draws. At fixed confidence, a target absolute error \(\varepsilon\) gives classical sampling cost proportional to \(1/\varepsilon^2\). Ideal QAE can use roughly \(1/\varepsilon\) coherent calls, so halving the error roughly doubles that count. Longer coherent runs also accumulate errors. Compare elapsed time including scenario preparation, reversible arithmetic, inverse operations and error correction.</p>
+<p>A study of two derivative contracts estimated a need for 8,000 protected logical qubits and 54 million sequential layers of \(T\) gates. The authors estimated a runtime on the order of one second would be needed to beat the classical comparison. These are projected requirements for those cases. A short analog pulse cannot implement that digital workload.</p>
 </div>
 <h2>Lab · Tighten the error target</h2>
 <div class="lab" id="accuracy">
@@ -55,7 +59,7 @@
 <script src="finance-labs.js"></script>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Amplify a marked outcome</h2>
-<p><code>amplified</code> predicts a circuit probability given the original probability p and a nonnegative integer k counting pairs of reflections. <code>sqrt</code> recovers the component length and <code>asin</code> gives its angle in radians. The initial θ plus k turns of 2θ explains the factor 2k + 1. Check that k = 0 returns p.</p>
+<p><code>amplified</code> predicts a circuit probability given the original probability \(p\) and a nonnegative integer \(k\) counting pairs of reflections. <code>sqrt</code> recovers the component length and <code>asin</code> gives its angle in radians. The initial \(\theta\) plus \(k\) turns of \(2\theta\) explains the factor \(2k+1\). Check that \(k=0\) returns \(p\).</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import asin, sqrt, sin
 def amplified(p, k):
     theta = asin(sqrt(p))
@@ -74,7 +78,7 @@ print(round(amplified(0.25, 1), 3))</code></pre>
 </form>
 <noscript><p>What does this function calculate?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>1.0</samp>. The initial angle is π/6. One step triples it to π/2. Two steps take it to 5π/6 and the chance returns to ¼. To infer p, an estimator needs observed counts at chosen powers and a way to resolve that ambiguity.</p>
+<p>Python prints <samp>1.0</samp>. The initial angle is \(\pi/6\). One step triples it to \(\pi/2\). Two steps take it to \(5\pi/6\) and the chance returns to \(1/4\). To infer \(p\), an estimator needs observed counts at chosen powers and a way to resolve that ambiguity.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>

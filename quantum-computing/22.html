@@ -14,9 +14,10 @@
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 39 of 85</p>
 <h1>Could a 45% reading really mean 50%?</h1>
-<p class="intro">In lesson 36 the device reported 1 for five of 100 prepared zeros and 0 for fifteen of 100 prepared ones. Across the two batches it reported 100 + 5 − 15 = 90 ones out of 200, or 45%. If a new circuit also gives 45% ones, how can we estimate the probability before readout?</p>
+<p class="intro">The screen reports 450 ones in 1,000 shots. Did the qubit have a 45% chance of giving 1? In lesson 36, the device sometimes reported a zero as a one, and more often reported a one as a zero. We need both rates to work backwards.</p>
 <div class="reading">
-<p>We’ll assume the test preparations were accurate, all mismatches came from reading the qubit and the error rates stayed the same during the new experiment. The logs alone cannot establish those assumptions.</p>
+<h2>Start with inputs whose answer we know</h2>
+<p>Use the earlier practice records. Assume the preparations were correct, every mismatch arose during readout and the same rates apply to the new experiment. The logs alone can’t establish those assumptions.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Prepared</th><th scope="col">Screen says 0</th><th scope="col">Screen says 1</th></tr></thead>
 <tbody><tr><th scope="row">100 zeros</th><td>95</td><td>5</td></tr>
@@ -25,26 +26,34 @@
 </tbody></table>
 <figcaption>Five extra ones and fifteen missing ones give a net loss of ten. The size and even the direction of this bias depend on the input mixture.</figcaption>
 </figure>
-<h2>Work backwards</h2>
-<p>Those known inputs let you estimate two error rates. The false-one rate a is 5/100 = 0.05. The false-zero rate b is 15/100 = 0.15. This is <strong>readout calibration</strong>. If the true fraction of ones is p, false ones contribute a(1 − p) and correctly reported ones contribute (1 − b)p. Add the two routes to get the expected reported fraction q = a(1 − p) + (1 − b)p = a + (1 − a − b)p.</p>
-<div class="example"><p>A device that always receives 0 still reports a fraction a of ones. Use the observed fraction as an estimate of q and subtract that baseline. The remaining range runs from zero to (1 − b) − a, so divide by that range to recover p. You get (q − a)/(1 − a − b) = 0.40/0.80 = 0.50.</p></div>
-<h2>Could five ones come from errors alone?</h2>
-<p>If all 100 preparations were |0⟩, we would expect five reports of 1 from readout errors alone. Observing five ones is therefore compatible with a true probability of zero. It is also compatible with a small nonzero probability because counts vary across batches.</p>
-<h2>When does the correction become unreliable?</h2>
-<p>Here changing q by 0.01 moves p by 0.0125. Raise both errors towards ½ in the lab. The shrinking denominator amplifies counting noise. At a + b = 1 the two inputs give identical readout statistics, so the correction is undefined. Use comparable conditions and reliable preparations. Gate errors need a separate check.</p>
-<h2>Separate a bias from the counting error</h2>
-<p>Suppose a fresh experiment reports 450 ones out of 1,000. Under independent sampling its observed fraction has standard error √(0.45 × 0.55/1,000) ≈ 0.0157. The calibration stretches differences by 1/0.8 = 1.25. The corrected estimate is 0.50 with about 0.0197 standard error if the rates were known exactly.</p>
-<p>In fact we estimated a from just 100 trials. Its own estimated standard error is √(0.05 × 0.95/100) ≈ 0.0218. Try a = 0.07 while holding b and q fixed. The corrected value becomes 0.38/0.78 ≈ 0.487. More shots on the unknown input cannot remove uncertainty in the calibration.</p>
-<h2>Test the model on held-out preparations</h2>
-<p>Set aside a known mixture with 25% ones. The predicted observed fraction is 0.05 + 0.80 × 0.25 = 0.25. Try another with 75% ones and expect 0.65. Compare fresh data at the start and end of a job. A mismatch can expose drift or preparation errors. The inversion adjusts an estimated average. It cannot identify which individual shots were wrong.</p>
+<p>Among actual zeros, \(5/100=0.05\) were reported as ones. Call this false-one rate \(a\). Among actual ones, \(15/100=0.15\) were reported as zeros. Call this false-zero rate \(b\). Measuring the response to known inputs this way is <strong>readout calibration</strong>.</p>
+<p>Look at the totals. Half the inputs were ones. The screen counted 5 false ones and 85 correct ones, giving \(90/200=0.45\). We already have a case where a true half appears as 45%.</p>
+<h2>Which inputs can produce a reported one?</h2>
+<p>Let \(p\) be the chance of a one with an ideal readout. Let \(q\) be the expected fraction of reported ones. There are two routes.</p>
+<ul><li>An actual zero occurs with probability \(1-p\), and a fraction \(a\) of those become reported ones. That contributes \(a(1-p)\).</li><li>An actual one occurs with probability \(p\), and a fraction \(1-b\) survive. That contributes \((1-b)p\).</li></ul>
+<p>Add the routes and collect the terms containing \(p\).</p>
+<p>\[q=a(1-p)+(1-b)p=a+(1-a-b)p.\]</p>
+<p>If every input were zero, we’d still see 5% ones. If every input were one, we’d see 85%. The whole range from 0 to 1 has been compressed into the interval from \(0.05\) to \(0.85\).</p>
+<h2>Where is 45% in that range?</h2>
+<p>Subtract the lower endpoint, then divide by the width. Use the observed fraction \(\hat q=450/1000\) to estimate the unknown \(p\). A hat marks an estimate from data.</p>
+<p>\[\hat p=\frac{\hat q-a}{1-a-b}=\frac{0.45-0.05}{0.85-0.05}=\frac{0.40}{0.80}=0.50.\]</p>
+<p>The reading sits halfway between the endpoints. The corrected estimate is half. We can adjust an average this way, but we can’t identify which particular shots were wrong or repair a faulty gate.</p>
+<p>Five ones in 100 runs would sit right at the lower endpoint. Readout errors alone could explain them. A small true probability could also produce that count because fresh batches vary.</p>
+<h2>How precise is the correction?</h2>
+<p>A change of \(0.01\) in the reported fraction moves the corrected estimate by \(0.01/0.80=0.0125\). The same stretch applies to sampling uncertainty. For independent shots the estimated standard error of the observed fraction is</p>
+<p>\[\sqrt{\frac{0.45\cdot0.55}{1000}}\approx0.0157.\]</p>
+<p>Divide by \(0.80\) to get about \(0.0197\) for the corrected estimate, assuming known rates. In reality, \(a\) came from 100 trials. Its own standard error is about \(\sqrt{0.05\cdot0.95/100}=0.0218\). Keeping \(b\) and \(\hat q\) fixed but trying \(a=0.07\) gives \(0.38/0.78\approx0.487\). More shots of the unknown state can’t remove uncertainty about the calibration.</p>
+<p>Try raising both errors towards \(1/2\) in the lab. As the endpoints approach each other, the correction magnifies noise. At \(a+b=1\) the endpoints coincide. Both inputs give the same statistics and the division is undefined.</p>
+<h2>Try a batch you kept out of the calibration</h2>
+<p>With 25% true ones, expect \(0.05+0.80\cdot0.25=0.25\). Here the errors happen to balance. With 75% expect \(0.65\). Test both mixtures at the beginning and end of a job. A mismatch can expose drift or inaccurate preparations.</p>
 <h2>Try it yourself</h2>
-<p>At <code>a = 0.05</code> and <code>b = 0.15</code>, set <code>q = 0.03</code> in the lab. What does the correction report and how should you interpret it?</p>
-<details><summary>Check your answer</summary><p>It gives <code>(0.03−0.05)/0.80 = −0.025</code>. A negative true probability is impossible. The observed fraction may be low because of sampling, calibration drift, or a poor error model.</p></details>
+<p>At \(a = 0.05\) and \(b = 0.15\), set \(q = 0.03\) in the lab. What does the correction report and how should you interpret it?</p>
+<details><summary>Check your answer</summary><p>It gives \((0.03-0.05)/0.80 = -0.025\). A negative true probability is impossible. The observed fraction may be low because of sampling, calibration drift, or a poor error model.</p></details>
 </div>
 <h2>Lab · Readout correction</h2>
 <div class="lab" data-unit="4"></div>
 <script src="labs.js"></script>
-<details><summary>What happens when a + b equals one?</summary><p>Both inputs produce the same readout distribution. The denominator is zero and p cannot be inferred. Near this point tiny count errors cause large changes in the estimate.</p></details>
+<details><summary>What happens when \(a+b=1\)?</summary><p>Both inputs produce the same readout distribution. The denominator is zero and p cannot be inferred. Near this point tiny count errors cause large changes in the estimate.</p></details>
 
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="21.html">← Lesson 38</a>

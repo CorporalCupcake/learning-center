@@ -14,26 +14,32 @@
 <article>
 <p class="meta">Unit 11 · Testing a quantum banking claim / Lesson 76 of 85</p>
 <h1>How long until a useful answer is likely?</h1>
-<p class="intro">Suppose a solver returns ten candidates per second and each has a 2% chance of meeting the bank’s requirements. After five seconds we expect one useful answer. How likely is it that we still have none?</p>
+<p class="intro">A solver returns ten proposed payment orders per second. Suppose 2% of proposals are usable. In five seconds we expect one usable answer. If the desk gives us five seconds every morning, how many mornings will it get nothing?</p>
 <div class="reading">
-<p>Count one attempt each time a candidate arrives. Before testing the solver, specify what makes a candidate useful. A payment order must meet the deadlines and cash limits. We may also require the total opening cash to be close to the minimum.</p>
-<p>For this calculation assume independent attempts with a constant chance of success. Even after 49 failures, the next attempt still has a 2% chance.</p>
+<p>Define “usable” before testing. An order must meet deadlines, stay within each bank’s cash limit and perhaps come close to the minimum total. The device can return a perfectly readable string that fails these tests.</p>
+<p>For a cost example, suppose the cheapest valid allocation is proven to cost SAR 10,000. Accept valid answers within 1%. That allows \(0.01\times10{,}000=100\) riyals extra, so the cutoff is SAR 10,100. If the reference is only the best solution so far, say so. A proven lower bound limits how much cheaper the true optimum could be.</p>
+<h2>Count batches, then shots</h2>
 <figure class="sketch">
-<ol class="route"><li><strong>In five seconds</strong>10 × 5 = 50 shots</li><li><strong>Average successes</strong>50 × 0.02 = 1</li><li><strong>Deadline question</strong>How often do all 50 shots fail?</li></ol>
-<figcaption>Two successes in one batch and none in another give an average of one. Only one of those batches met its deadline.</figcaption>
+<ol class="route"><li><strong>Monday</strong>Two useful answers in 50 shots.</li><li><strong>Tuesday</strong>No useful answer in 50 shots.</li><li><strong>Two mornings</strong>One useful answer per morning on average. One missed deadline.</li></ol>
+<figcaption>Monday’s extra solution can’t help with Tuesday’s queue. To predict a missed deadline, count mornings when every attempt fails.</figcaption>
 </figure>
-<h2>Decide what counts</h2>
-<p>For a cost example, suppose a solver proves the cheapest valid allocation costs SAR 10,000. Accept feasible answers within 1% of that cost. One percent is SAR 100, so the cutoff is SAR 10,100. If the reference is only the best result seen so far, report that limitation. A proven lower bound tells us how much cheaper the true optimum could be.</p>
-<h2>Count failures</h2>
-<p>A shot fails with probability 1 − 0.02 = 0.98. Independence lets us multiply those probabilities. The chance that all 50 fail is 0.98⁵⁰ ≈ 36%. Every other batch contains at least one success, so the probability of meeting the five-second deadline is only about 64%.</p>
-<div class="example"><p>For a 99% chance of at least one success at this assumed rate, require 0.98ⁿ ≤ 0.01. Round log(0.01)/log(0.98) up to 228 shots. That’s 22.8 seconds before preparation, queues and checks.</p></div>
-<h2>Why do we round upward?</h2>
-<p>Taking logarithms turns the exponent into a multiplier. We need n log(0.98) ≤ log(0.01). Since log(0.98) is negative, dividing by it reverses the inequality. The ratio is about 227.95. At 227 shots failure is still slightly above 1%. At 228 it falls just below. The reciprocal 1/0.02 = 50 is the average number of shots until a success, a different planning quantity.</p>
-<h2>How certain is 2%?</h2>
-<p>If the assumed 2% came from ten successes in 500 shots, the estimated standard error is √(0.02 × 0.98/500) ≈ 0.0063, or 0.63 percentage points. At a true rate of 1%, replacing 0.98 by 0.99 in the calculation gives 459 shots for the same 99% target. Repeat batches across days to detect drift and dependence.</p>
-<h2>Plan for a real deadline</h2>
-<p>Suppose 30 seconds are available. Preparing the instance takes 3 seconds, the queue takes 4 and final checks take 2. That leaves 21 seconds, or 210 shots at ten per second. Under the 2% model the chance of at least one usable answer is 1 − 0.98²¹⁰ ≈ 98.56%. This misses a 99% target even before accounting for uncertainty in the rate.</p>
-<p>In the lab, the execution rate counts returned samples. The success percentage measures how many meet the bank’s requirements. Try a 0.5% chance. The budget rises to 919 executions and two jobs under the 500-shot limit. If the second job queues separately, include both waits. For a fair comparison record actual deadline misses across independent batches. A success probability inferred from repeated copies of one easy instance may say little about tomorrow’s queue.</p>
+<p>Assume each shot is independent and has a constant chance \(p=0.02\) of success. Even after 49 failures the next shot has the same chance. At ten per second, \(10\times5=50\) shots give an expected count of \(50\times0.02=1\).</p>
+<p>A single shot fails with probability \(1-p=0.98\). Independence lets us multiply the failure probabilities. Every other batch includes at least one useful answer.</p>
+<p>\[\begin{aligned}
+\Pr(\text{all 50 fail})&amp;=0.98^{50}\approx36.4\%,\\
+\Pr(\text{at least one succeeds})&amp;=1-0.98^{50}\approx63.6\%.
+\end{aligned}\]</p>
+<h2>How long for a 99% chance?</h2>
+<p>Choose enough shots \(n\) to push the chance of complete failure down to 1% or less. Taking logarithms brings the exponent down as a multiplier.</p>
+<div class="example"><p>\[0.98^n\le0.01\quad\Longrightarrow\quad n\log(0.98)\le\log(0.01).\]</p>
+<p>Since \(\log(0.98)\) is negative, dividing by it reverses the inequality.</p>
+<p>\[n\ge\frac{\log(0.01)}{\log(0.98)}\approx227.95.\]</p></div>
+<p>At 227 shots failure is still about 1.019%. At 228 it falls to about 0.999%. Round up to 228, or \(228/10=22.8\) seconds before overheads. The average wait for the first success is just \(1/p=50\) shots. Planning for 99% of batches requires time for the less fortunate runs too.</p>
+<h2>How certain is that 2%?</h2>
+<p>Suppose 10 successes in 500 shots supplied our estimate. Its estimated standard error is \(\sqrt{0.02\times0.98/500}\approx0.0063\), or 0.63 percentage points. If the true success rate is only 1%, replacing \(0.98\) by \(0.99\) gives 459 shots for the same target. Repeat batches on different days to detect drift and dependence.</p>
+<h2>Can a 30-second deadline still be missed?</h2>
+<p>Preparation takes 3 seconds, the queue takes 4 and final checks take 2. That leaves \(30-3-4-2=21\) seconds, enough for 210 shots. The chance of success is \(1-0.98^{210}\approx98.56\%\). Even the assumed rate misses the 99% target.</p>
+<p>In the lab, “successful executions per second” counts <em>returned</em> samples. The percentage says how many satisfy the bank’s rules. Try 0.5% per shot. The budget rises to 919 shots, requiring two jobs under the 500-shot limit. Include any second queue wait. Test real deadline misses on independent batches. Repeated runs of one easy case may tell us little about tomorrow’s queue.</p>
 </div>
 <h2>Lab · Test the decision</h2>
 <div class="lab" id="success">
@@ -45,7 +51,7 @@
 <script src="finance-labs.js"></script>
 <h2>Try it yourself</h2>
 <p>Zero successes appear in a batch. Is zero seconds a sensible time-to-solution estimate?</p>
-<details><summary>Check your answer</summary><p>No. No successful time was observed. Report the budget, the failure and uncertainty. For independent trials a rough 95% upper bound on a small success probability after zero successes in n trials is 3 ÷ n for large n. This comes from setting (1 − p)ⁿ = 0.05 and using −log(0.05) ≈ 3.</p></details>
+<details><summary>Check your answer</summary><p>No. No successful time was observed. Report the budget, the failure and uncertainty. For independent trials a rough 95% upper bound on a small success probability after zero successes in \(n\) trials is \(3/n\) for large \(n\). This comes from setting \((1-p)^n=0.05\), using \(\log(1-p)\approx-p\) and \(-\log(0.05)\approx3\).</p></details>
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://teratec.eu/media/wp-content/uploads/2025/06/7_Dalyac_TQCI_2025.pdf">Dalyac · TQCI 2025, slides 7 and 11</a></li>
 <li><a href="https://arxiv.org/abs/2511.22967">Rava et al. · Neutral-atom processor benchmarks</a></li>

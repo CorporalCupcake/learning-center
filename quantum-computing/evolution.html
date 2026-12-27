@@ -13,21 +13,36 @@
 <article>
 <p class="meta">Unit 1 · Quantum systems, states and measurement / Lesson 06 of 85</p>
 <h1>What does a quantum gate do?</h1>
-<p class="intro">In the last lesson we combined two amplitudes before reading a qubit. To write a program, we need a precise instruction that tells the machine which change to make.</p>
+<p class="intro">We just distinguished two states by combining their amplitudes before measurement. What instruction would we give a quantum computer to do that, and how could we check the calculation?</p>
 <div class="reading">
-<h2>Give the operation a name</h2>
-<p>A controlled transformation of a quantum state is a <strong>quantum gate</strong>. The operation we just used is the <strong>Hadamard gate</strong>, written H.</p>
-<p>Its rule takes amplitudes <em>a</em> and <em>b</em> and produces (a + b)/√2 and (a − b)/√2. What happens if we start with |0⟩? The amplitudes are 1 and 0. The sum and difference are both 1. After division, both amplitudes are 1/√2. That’s |+⟩.</p>
-<p>We already know what H does to |+⟩. It returns |0⟩. The same two-way relationship holds for |1⟩ and |−⟩. With no measurement or other change between them, two H gates undo each other.</p>
-<h2>Can we measure plus and minus directly?</h2>
-<p>The states |+⟩ and |−⟩ form a second basis, called the <strong>X basis</strong>. To tell them apart with the usual readout, apply H first. A result of 0 then identifies plus and a result of 1 identifies minus, if the input was one of the two.</p>
-<p>This also explains why we specify a basis when we say “superposition”. The plus state combines two Z basis states. It is itself a single X basis state.</p>
-<h2>Can any rule be a gate?</h2>
-<p>Ideal gates must work consistently on combinations. Apply the rule to each contribution and add the results with the original weights. That property is <strong>linearity</strong>.</p>
-<p>The gate must also preserve the sum of the squared magnitudes for every input. A linear transformation of the qubit with this property is <strong>unitary</strong>. It has an inverse that restores the input. H happens to be its own inverse. Other gates need a different operation to undo them.</p>
-<h2>What makes the physical state change?</h2>
-<p>The program specifies the transformation. The hardware produces it by controlling how the system evolves over time. A controlled signal of limited duration is a <strong>pulse</strong>. Its strength, phase and duration can set the axis and angle of a transformation called a <strong>rotation</strong>.</p>
-<p>To calculate the motion of a state from the underlying physics, we describe the system’s energies and interactions with a mathematical operator called the <strong>Hamiltonian</strong>. For an isolated system, the <strong>Schrödinger equation</strong> tells us how that operator changes the state vector over time.</p>
+<h2>What does the computer actually do?</h2>
+<p>It applies a controlled physical change to the qubit. We call such an instruction a <strong>quantum gate</strong>. We use the input amplitudes to calculate what the change will do. The device applies a physical signal. It can do that without first finding out the values of the amplitudes.</p>
+<p>Different gates have different rules. The gate called \(X\) simply swaps the two amplitudes, taking \((a,b)\) to \((b,a)\). The one we want combines them. It’s called the <strong>Hadamard gate</strong>, written \(H\).</p>
+<h2>How do we calculate the two new amplitudes?</h2>
+<p>Take the sum and difference of the <em>original</em> pair. Divide each by \(\sqrt2\).</p>
+<p>\[ a_{\rm new}=\frac{a+b}{\sqrt2} \qquad b_{\rm new}=\frac{a-b}{\sqrt2} \]</p>
+<p>Both expressions describe one operation. When calculating the second number, keep using the original \(a\). Replacing it with the first answer would give you a different rule.</p>
+<h2>Why the division?</h2>
+<p>Take the plus state. Both inputs are \(1/\sqrt2\). Their sum is \(\sqrt2\). If we used that as an amplitude, its square would give a probability of 2. Dividing by \(\sqrt2\) brings the amplitude down to 1.</p>
+<p>\[ a_{\rm new}=\frac{1/\sqrt2+1/\sqrt2}{\sqrt2}=\frac22=1 \]</p>
+<p>\[ b_{\rm new}=\frac{1/\sqrt2-1/\sqrt2}{\sqrt2}=0 \]</p>
+<p>That gives the pair \((1,0)\), which means the state is now \(|0\rangle\). For minus, the sum vanishes and subtracting a negative doubles the positive contribution. The pair becomes \((0,1)\). The same divisor keeps total probability at one for every input.</p>
+<h2>What if we start with ket zero instead?</h2>
+<p>Now the pair is \((1,0)\). Both \(1+0\) and \(1-0\) give 1. After division, the two amplitudes are equal. We’ve just made the plus state.</p>
+<p>\[ H|0\rangle=\frac{|0\rangle+|1\rangle}{\sqrt2}=|+\rangle \]</p>
+<p>Read the left side as “apply H to ket zero”. On the right, the two kets describe one output. If we apply H again, we already know what happens to plus. We get back to ket zero.</p>
+<p>\[ |0\rangle \xrightarrow{H} |+\rangle \xrightarrow{H} |0\rangle \]</p>
+<p>\[ |1\rangle \xrightarrow{H} |-\rangle \xrightarrow{H} |1\rangle \]</p>
+<p>In the second line the initial pair is \((0,1)\). The subtraction \(0-1\) gives the minus sign. Two consecutive H gates undo each other for any input.</p>
+<h2>Does this give us another way to measure?</h2>
+<p>Yes. Apply H and then use the usual readout. A 0 now corresponds to plus and a 1 to minus. Together these steps measure the original qubit in the <strong>X basis</strong>. This is why “a superposition” needs a reference basis. Plus is a combination of two Z basis states and a single X basis state.</p>
+<p>The names are easy to mix up. An X <em>gate</em> swaps amplitudes. An X <em>measurement</em> distinguishes plus from minus.</p>
+<h2>What rules do ideal gates follow?</h2>
+<p>A gate acts on a combination by acting on each contribution and adding the results with their original weights. This property is <strong>linearity</strong>. It means the two lines above tell us how H acts on every superposition as well.</p>
+<p>A linear gate on a register that preserves the total squared magnitude for every input is <strong>unitary</strong>. It has an inverse that restores the input. For H the inverse is H itself. Other gates can need a different instruction to undo them.</p>
+<h2>How does a machine produce the change?</h2>
+<p>Hardware can apply a brief controlled signal called a <strong>pulse</strong>. Its strength, duration and phase can determine how far and about which axis a qubit turns. You’ll see how to draw these rotations in Unit 3.</p>
+<p>At the level of physics, a mathematical operator called the <strong>Hamiltonian</strong> describes the system’s energies and interactions. For an isolated system, the <strong>Schrödinger equation</strong> tells us how its state vector evolves under that Hamiltonian. A gate describes the overall effect we want at the end of the interval.</p>
 </div>
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="superposition.html">← Lesson 05</a>

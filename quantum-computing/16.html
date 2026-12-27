@@ -16,30 +16,34 @@
 <article>
 <p class="meta">Unit 5 · Algorithms and physical simulation / Lesson 32 of 85</p>
 <h1>How can a phase turn into three readable bits?</h1>
-<p class="intro">An operation that multiplies an entire state by a phase leaves all its measurement probabilities unchanged. How could we measure the size of that phase?</p>
+<p class="intro">Suppose a gate turns every amplitude of a particular qubit state by the same angle. Measuring that qubit cannot tell you the angle. Can we compare what happens when the gate runs with what happens when it’s skipped?</p>
 <div class="reading">
-<p>Apply the operation a different number of times in different branches of a superposition. The phase now varies from branch to branch. Just as in the controlled flip, that relative phase can be read through interference.</p>
-<p>Suppose each application adds ⅜ of a turn. Three control qubits give eight labels, 0 through 7. Branch k applies the operation k times to the same target state. The untouched branch gives a reference. The table follows the first four branches.</p>
+<h2>Let one branch provide the reference</h2>
+<p>Call the gate \(U\) and the target state \(\lvert u\rangle\). Suppose each use adds three eighths of a turn. We’ll treat that number as unknown to the circuit and use it to check the prediction. The target keeps its shape. Only a common phase changes. A state with this property is an <strong>eigenstate</strong> of the gate.</p>
+<p>\[U\lvert u\rangle=e^{2\pi i\phi}\lvert u\rangle,\qquad \phi=\frac38.\]</p>
+<p>Here \(\phi\) counts turns, so \(2\pi\phi\) is the angle in radians. Prepare three control qubits in \(\lvert 000\rangle\) and apply \(H\) to each. All eight control labels now have amplitude \(1/\sqrt8\).</p>
+<p>Let the left bit control four applications of \(U\), the middle bit two and the right bit one. The target is shared. For 000, every controlled gate is skipped. For 101, the first four applications and the last one act. The total is \(4+1=5\).</p>
+<h2>What pattern have we created?</h2>
+<p>On the branch labelled \(k\), the target picks up \(k\) turns of size \(\phi\). Because the target state factors out, kickback leaves \(e^{2\pi i k\phi}\) on that control contribution. Read the first four rows of the calculation.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Applications</th><th scope="col">Turns gained</th><th scope="col">Direction within one turn</th></tr></thead>
 <tbody><tr><th scope="row">0</th><td>0</td><td>0</td></tr>
-<tr><th scope="row">1</th><td>⅜</td><td>⅜</td></tr>
-<tr><th scope="row">2</th><td>6/8</td><td>6/8</td></tr>
-<tr><th scope="row">3</th><td>9/8</td><td>⅛</td></tr>
+<tr><th scope="row">1</th><td>\(3/8\)</td><td>\(3/8\)</td></tr>
+<tr><th scope="row">2</th><td>\(6/8\)</td><td>\(6/8\)</td></tr>
+<tr><th scope="row">3</th><td>\(9/8\)</td><td>\(1/8\)</td></tr>
 </tbody></table>
-<figcaption>Subtract whole turns to find the phase direction. For example, 9/8 turns and ⅛ turn give the same complex factor.</figcaption>
+<figcaption>Subtract whole turns to find the phase direction. For example, \(9/8\) turns and \(1/8\) turn give the same complex factor.</figcaption>
 </figure>
-<h2>Read the pattern</h2>
-<p>Each step adds ⅜ of a turn. Extending the pattern by one step from label 7 back to label 0 completes three full turns in eight steps. The inverse Fourier transform recognises that pattern as label 3. The bits are 011. Divide 3 by 8 to recover ⅜. This is <strong>phase estimation</strong>.</p>
-<h2>Check the binary places</h2>
-<p>Apply H to each of three fresh zero controls. Every label has amplitude 1/√8. Read the places from left to right as four, two and one. Branch 101 therefore applies the operation four times and once more, for five applications. The phase gained is 15/8 turns. Remove a complete turn and the arrow points at 7/8. We report phases from zero up to, but excluding, one turn.</p>
-<h2>Test the proposed answer</h2>
-<p>For output j the inverse transform turns branch k backwards by kj/8 turns. Try j = 3. The forward 3k/8 and backward 3k/8 cancel for every branch. Each contribution has size (1/√8) × (1/√8) = 1/8 from preparation and the inverse transform. The eight contributions add to amplitude one. Try j = 2. The residual turns are k/8. Each arrow has an opposite partner four places away. Their sum is zero.</p>
-<h2>How do the controls do it?</h2>
-<p>Write one application as U|u⟩ = exp(2πiφ)|u⟩. Only the phase changes, so |u⟩ is an eigenstate of U. Here φ is the fraction of a full turn. Prepare the controls in an equal superposition. From left to right their binary places control 4, 2 and 1 applications. Kickback gives branch k the factor exp(2πikφ). Direct repetition costs seven calls.</p>
-<p>With m controls, the reading peaks near 2ᵐφ, wrapping after a full turn. An exact integer gives a definite reading. If the target combines eigenstates, each contributes its own phase distribution, weighted by the squared magnitude of its amplitude in that eigenstate basis.</p>
-<h2>Change the phase slightly</h2>
-<p>At φ = 0.40 the nearest grid point is 3/8. Even there the residual turn per step is 0.025. The eight arrows no longer line up exactly, so nearby bins can appear. A fourth control halves the spacing, but direct repetition doubles the longest controlled block. Whether that helps depends on how long the target keeps its phase.</p>
+<p>The label 101 gives \(5\cdot3/8=15/8\) turns, equivalent to \(7/8\). We’ve just described the same direction using less than one turn. It takes no gate. We likewise report the unknown step in the range \(0\le\phi&lt;1\).</p>
+<p>All eight amplitudes still have the same length. A direct readout <em>now</em> would give any label with probability \(1/8\). We need to test how fast their phases turn across the labels.</p>
+<h2>Why does the inverse transform pick 011?</h2>
+<p>Think of output \(j\) as testing a proposed step of \(j/8\) turns. The inverse Fourier transform turns contribution \(k\) backwards by \(kj/8\) turns. It then adds the eight arrows.</p>
+<ul><li>Try \(j=3\). The forward \(3k/8\) turns and backward \(3k/8\) cancel for every \(k\). Each arrow has length \((1/\sqrt8)(1/\sqrt8)=1/8\), so together they give amplitude 1.</li><li>Try \(j=2\). The remaining turns are \(k/8\). Every arrow has an opposite partner four positions away. They sum to zero.</li></ul>
+<p>The first result already accounts for all the probability. Measure the controls and you get 011, the binary label for 3. Divide by the eight possible labels to recover \(3/8\) of a turn. This procedure is <strong>phase estimation</strong>.</p>
+<h2>What if the answer falls between labels?</h2>
+<p>With \(\phi=0.40\), the nearest step is \(3/8=0.375\). Even there, the mismatch is \(0.025\) of a turn per step. The contributions no longer align perfectly and nearby results become possible.</p>
+<p>With \(m\) controls the peak lies near \(2^m\phi\), wrapping at a full turn. An integer gives a certain reading for an ideal eigenstate. For a superposition of different eigenstates, the measurement combines their phase distributions, weighted by the squared magnitudes of their amplitudes. Eigenstates with different phases are orthogonal, so those probabilities add.</p>
+<p>Direct repetition uses \(4+2+1=7\) controlled calls here. One extra control halves the grid spacing but doubles the longest block of repeated calls. Extra precision helps only if the hardware keeps the relative phases long enough.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Locate the peak of a phase pattern</h2>
 <p><code>chance(j)</code> calculates the ideal probability for label j. The loop sums the eight contributions with the residual phase after the inverse transform. Dividing by eight includes both normalization factors. <code>max</code> compares labels 0 through 7 using these probabilities and returns the most likely label. This simulation assumes a known phase to check the decoding step.</p>
@@ -68,10 +72,10 @@ print(max(range(8), key=chance))</code></pre>
 </section>
 <h2>Try it yourself</h2>
 <p>With four control wires the output is 0101. What phase does that label estimate, in turns?</p>
-<details><summary>Check your answer</summary><p>The integer is 5 and the grid has 16 bins, so the estimate is <code>5/16</code> of a turn. With an exact eigenstate and on-grid phase, this result is certain in the ideal circuit.</p></details>
+<details><summary>Check your answer</summary><p>The integer is 5 and the grid has 16 bins, so the estimate is \(5/16\) of a turn. With an exact eigenstate and on-grid phase, this result is certain in the ideal circuit.</p></details>
 </div>
 
-<details><summary>What does one extra control buy and cost?</summary><p>Bin width falls from 1/8 to 1/16. A new controlled eighth power is required, bringing the repeated-use total to 15. Precision has a physical depth cost.</p></details>
+<details><summary>What does one extra control buy and cost?</summary><p>Bin width falls from \(1/8\text{ to }1/16\). A new controlled eighth power is required, bringing the repeated-use total to 15. Precision has a physical depth cost.</p></details>
 
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="15.html">← Lesson 31</a>

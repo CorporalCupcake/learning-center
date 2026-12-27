@@ -16,9 +16,11 @@
 <article>
 <p class="meta">Unit 2 · From quantum mechanics to computing / Lesson 13 of 85</p>
 <h1>Can a second operation undo a 50/50 split?</h1>
-<p class="intro">We can now test the prediction from Unit 1 on a simulated qubit. Will a second Hadamard gate restore the starting state? The answer depends on whether we read the qubit between gates.</p>
+<p class="intro">If one H gives a random-looking bit, why doesn’t a second H give another random bit? We can test this by running the two gates once with a measurement between them and once without.</p>
 <div class="reading">
-<p>A <strong>quantum circuit</strong> specifies which gates and measurements to apply, in what order and to which qubits. Read each row as a separate circuit. Prepare |0⟩ at the start of each run and measure in the Z basis at the end. Only the last row also measures halfway through.</p>
+<h2>What exactly are we running?</h2>
+<p>Start each run in \(|0\rangle\). Apply the instructions in the middle column, from left to right. Then measure in Z and record the final digit. A plan that specifies the qubits, operations and their order is a <strong>quantum circuit</strong>.</p>
+<p>Each row is a different circuit. The last column predicts the chance of a <em>final</em> 1. Only the last circuit also makes a measurement partway through.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Start</th><th scope="col">What happens before the final reading</th><th scope="col">Chance of 1</th></tr></thead>
 <tbody><tr><th scope="row">0</th><td>H</td><td>½</td></tr>
@@ -27,24 +29,33 @@
 </tbody></table>
 <figcaption>This particular operation can undo itself. An even split after one pulse alone wouldn’t guarantee that. The second operation depends on information that the intermediate reading removes.</figcaption>
 </figure>
-<h2>Follow the amplitudes</h2>
-<p>An atom can encode |0⟩ and |1⟩ using the two levels we selected earlier. Write the two amplitudes in that order. The first H changes (1, 0) to (1/√2, 1/√2).</p>
-<p>The second H adds the entries and divides by √2 for outcome 0. This gives ½ + ½ = 1. It subtracts and divides by √2 for outcome 1. This gives ½ − ½ = 0. The two paths through the calculation interfere just as the two routes did in the atom experiment.</p>
-<p>With a measurement between the gates, the second H gets either |0⟩ or |1⟩. Both give equal chances after H. To see the difference, compare the last two rows of the table.</p>
+<h2>Which step changes the prediction?</h2>
+<p>With no middle read, the first H produces two equal amplitudes. The second H combines them. Follow the pair all the way to the final readout.</p>
+<p>\[ (1,0)\xrightarrow{H}\left(\frac1{\sqrt2},\frac1{\sqrt2}\right)\xrightarrow{H}(1,0) \]</p>
+<p>The equal contributions to 1 cancel, just as they did at the second junction in the atom experiment.</p>
+<p>With a middle read, we get one recorded digit. If it was 0, the next gate receives \(|0\rangle\). If it was 1, the next gate receives \(|1\rangle\). Either input gives equal final chances after H. The second gate has lost the pair of equal contributions it needed for cancellation.</p>
+<h2>Can you see that difference in ten runs?</h2>
+<p>The first button checks the starting state. The next three match the rows above. Run each a few times. A 50/50 prediction can still give seven zeros in ten runs. Compare the last two buttons. For the final button, read down a column to see the middle and final digits from the same run.</p>
 <div class="lab" id="first-program">
 <h3>Lab · Compare zero, one and two H gates</h3>
 <div class="program"><button type="button" data-steps="0">Read</button><div><span class="digits">· · · · · · · · · ·</span><span class="totals">Start at 0</span></div></div>
 <div class="program"><button type="button" data-steps="1">H → Read</button><div><span class="digits">· · · · · · · · · ·</span><span class="totals">One H</span></div></div>
 <div class="program"><button type="button" data-steps="2">H → H → Read</button><div><span class="digits">· · · · · · · · · ·</span><span class="totals">Two Hs</span></div></div>
-<output aria-live="polite">Run the middle row, then the last. Can a 1 still appear after the second H?</output>
+<div class="program"><button type="button" data-steps="2" data-middle>H → Read → H → Read</button><div>
+<small>Middle readings</small><span class="middle">· · · · · · · · · ·</span>
+<small>Final readings</small><span class="digits">· · · · · · · · · ·</span><span class="totals">Two H gates with a middle read</span>
+</div></div>
+<output aria-live="polite">Predict which circuits can give a final 1. Run each to test your prediction.</output>
 <p><small>Each button simulates ten new runs starting at 0. Read the instructions from left to right. Each digit is the final reading of one run.</small></p>
 </div>
 <script src="first-program.js"></script>
 <h2>How would we check the hardware?</h2>
-<p>A pulse can produce equal chances on the first measurement and still give the wrong relative phase. To test an implementation of H, try two gates in sequence, then repeat the test starting from |1⟩. Also try an input with a known relative phase. Checking only one starting state can miss a device that simply resets to 0.</p>
+<p>A pulse can produce equal chances on the first measurement and still give the wrong relative phase. To test an implementation of H, try two gates in sequence, then repeat the test starting from \(|1\rangle\). Also try an input with a known relative phase. Checking only one starting state can miss a device that simply resets to 0.</p>
+<p>In the code, separate the instructions you put in the circuit from the instruction that runs it. Adding a second H changes the calculation in every run. Asking for twice as many runs leaves that calculation alone.</p>
 <section class="trace" aria-labelledby="trace-title" data-sdk="qiskit">
 <h2 id="trace-title">Write the two-gate circuit in Qiskit</h2>
-<p>Qiskit is a Python library for building and running quantum circuits. Read the middle four lines first. They create a circuit with one qubit, apply H twice to qubit number 0, then request a measurement. The number in <code>h(0)</code> selects the qubit. It says nothing about the result.</p>
+<p>Qiskit is a Python library for describing quantum circuits. This program runs the two H gates <em>without</em> a middle read on an ideal simulator. Read the four lines starting at <code>circuit =</code> first. They describe what happens in one run.</p>
+<p><code>QuantumCircuit(1)</code> asks for one qubit. Python starts numbering at zero, so both calls to <code>h(0)</code> act on that same qubit. The 0 selects the wire. We still have to measure to learn the result.</p>
 <pre tabindex="0" aria-label="Python with Qiskit"><code class="language-python">from qiskit import QuantumCircuit
 from qiskit.primitives import StatevectorSampler
 
@@ -57,8 +68,9 @@ sampler = StatevectorSampler()
 job = sampler.run([circuit], shots=100)
 counts = job.result()[0].data.meas.get_counts()
 print(counts.get("0", 0))</code></pre>
-<p>The first two lines load the tools. <code>StatevectorSampler()</code> simulates the circuit on a classical computer. <code>run</code> submits a list containing our one circuit. One fresh preparation, execution and measurement is a <strong>shot</strong>. We request 100.</p>
-<code>result()[0]</code> selects the first circuit’s result. <code>data.meas</code> holds the readings saved by <code>measure_all()</code>. <code>get_counts()</code> groups identical readings. The final line asks how many times we saw the string “0”, returning zero if it never appeared.
+<p>The first two lines load the tools. <code>measure_all()</code> adds the final readout to the plan. Until we call <code>run</code>, we’ve only described the circuit.</p>
+<p><code>StatevectorSampler()</code> simulates the circuit on a classical computer. One fresh preparation, execution and measurement is a <strong>shot</strong>. We submit one circuit in a list and request 100 shots.</p>
+<p><code>result()[0]</code> selects the first circuit’s result. <code>data.meas</code> holds its recorded readings. <code>get_counts()</code> groups identical readings. Finally <code>counts.get("0", 0)</code> asks how often the string “0” occurred. The last 0 is the value to return if that string never appeared.</p>
 <details><summary>Run the circuit on your computer</summary><p>Use Python 3.12 in a virtual environment. To install Qiskit, run <code>python -m pip install "qiskit&gt;=2.2,&lt;3"</code>. Save the snippet as <code>first_circuit.py</code> and run <code>python first_circuit.py</code>. No hardware account is needed. See the <a href="https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.primitives.StatevectorSampler">IBM sampler guide</a> for the result format.</p></details>
 <form data-reason="1" data-kind="number" hidden>
 <label>What does the program print? <input name="guess" type="text" autocomplete="off" spellcheck="false" required></label>
@@ -72,11 +84,11 @@ print(counts.get("0", 0))</code></pre>
 </form>
 <noscript><p>What would change if you removed the second <code>h(0)</code>?</p></noscript>
 <details class="walkthrough"><summary>Follow the circuit and check your prediction</summary>
-<p>The program prints <samp>100</samp>. Each fresh run starts in |0⟩. Two H gates restore |0⟩ before the only measurement. Delete the second H and you expect about 50 zeros. The count can vary between batches. This ideal sampler supports final measurements only. Use a simulator that supports intermediate measurements to run the third row of the table.</p>
+<p>The program prints <samp>100</samp>. Each fresh run starts in \(|0\rangle\). Two H gates restore \(|0\rangle\) before the only measurement. Delete the second H and you expect about 50 zeros. The count can vary between batches. This Qiskit sampler supports final measurements only. The last button in the lab above uses a separate simulator that also handles the middle measurement.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>
-<p>Run one H on <code>|1⟩</code>. In an independent run, apply H twice to <code>|1⟩</code>. What does the readout do in each run?</p>
+<p>Run one H on \(|1\rangle\). In an independent run, apply H twice to \(|1\rangle\). What does the readout do in each run?</p>
 <details><summary>Check your answer</summary><p>One H creates two amplitudes with opposite signs, each giving probability ½. Two H gates combine the amplitudes so the 0 contribution cancels and 1 is certain.</p></details>
 </div>
 

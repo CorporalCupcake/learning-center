@@ -14,37 +14,44 @@
 <article>
 <p class="meta">Unit 9 · Analog, digital and hybrid quantum computing at Pasqal / Lesson 65 of 85</p>
 <h1>Can a bank run a hybrid experiment on an analog processor?</h1>
-<p class="intro">A laptop chooses a pulse, the processor runs it 100 times and the laptop uses the results to choose the next pulse. Does the processor need both gates and pulses for this experiment?</p>
+<p class="intro">A laptop sends a layout and a pulse to the processor. After 100 runs, it receives a set of measured strings and changes the pulse duration. Is this a hybrid experiment even if the atoms never receive a digital gate? Yes. To see which kind, follow one result back to the laptop.</p>
 <div class="reading">
-<p>Consider one result, 101. The processor has finished the measurement. The laptop can now check whether A and C use different assets and count how many requests the bank could serve. The next trial will start with freshly prepared atoms.</p>
+<p>Suppose the returned string is \(101\) in A, B, C order. The laptop checks that A and C use separate assets and records two completed requests. It needs only the bits for this calculation. The measurement has finished, and the next trial begins with a fresh preparation.</p>
 
 <figure class="sketch">
 <ol class="route"><li><strong>Laptop sends</strong>Coordinates and a pulse schedule.</li><li><strong>Device returns</strong>One measured string per completed trial.</li><li><strong>Laptop decides</strong>Check the strings, then choose a new duration.</li></ol>
 <figcaption>In the previous experiment the relative phase had to survive between two gates. Here the only information we need between jobs is the measurement record.</figcaption>
 </figure>
-<p>The atoms didn’t need digital gates. The laptop did the arithmetic between runs. This is already a <strong>classical–quantum hybrid workflow</strong>. The same arrangement could later use a digital circuit or a digital-analog programme for the quantum step.</p>
+<p>This is a <strong>classical–quantum hybrid workflow</strong>. The laptop makes decisions between batches of quantum runs. The quantum part can be entirely analog, entirely digital or a mixture of gates and interactions.</p>
 <h2>What exactly comes back?</h2>
-<p>Suppose P and Q differ only in duration. Each preparation, pulse and measurement is one <strong>shot</strong>. These invented batches have 100 shots each. A shot is legal if no selected pair shares an asset. It is optimal if it also serves the largest possible number of requests.</p>
+<p>Compare two pulses, P and Q, that differ only in duration. Each preparation, pulse and measurement is one <strong>shot</strong>. Here are invented counts for 100 shots per pulse. Call a plan legal if no selected pair shares an asset. Call it optimal if it also completes as many requests as possible. Predict whether the pulse that produces fewer clashes also finds the optimum more often.</p>
 <table><thead><tr><th>Readout</th><th>Meaning</th><th>Pulse P</th><th>Pulse Q</th></tr></thead><tbody>
-<tr><td>000</td><td>Serve none</td><td>10</td><td>4</td></tr>
-<tr><td>001, 010, 100</td><td>Serve one</td><td>56</td><td>36</td></tr>
-<tr><td>101</td><td>Serve two</td><td>30</td><td>40</td></tr>
-<tr><td>011, 110, 111</td><td>Clash</td><td>4</td><td>20</td></tr>
+<tr><td>\(000\)</td><td>Serve none</td><td>\(10\)</td><td>\(4\)</td></tr>
+<tr><td>\(001,010,100\)</td><td>Serve one</td><td>\(56\)</td><td>\(36\)</td></tr>
+<tr><td>\(101\)</td><td>Serve two</td><td>\(30\)</td><td>\(40\)</td></tr>
+<tr><td>\(011,110,111\)</td><td>Clash</td><td>\(4\)</td><td>\(20\)</td></tr>
 </tbody></table>
-<p>For P, 96% of the strings obey the conflicts. For Q it’s 80%. But Q produces the best answer 40% of the time versus P’s 30%. If you report just the best string found, both runs appear identical.</p>
-<h2>Which pulse should the laptop try next?</h2>
-<p>If the laptop can inspect each output and keep the best legal one, Q looks promising. If the aim is the mean number served per shot and we give invalid strings zero credit, P scores (56 + 2 × 30)/100 = 1.16. Q scores (36 + 2 × 40)/100 = 1.16 too. A different definition of success changes the apparent ranking.</p>
-<p>Suppose we want to maximise the chance of 101 per shot. We might try a duration near Q next. Using measured scores to adjust a parameter and repeating the experiment to improve a chosen objective is a <strong>variational loop</strong>. Compare it with trying a fixed list of durations at the same cost. Reserve fresh jobs for the final test.</p>
+<p>Pulse P produces \(100-4=96\) legal plans. Q produces \(100-20=80\). Even \(000\) is legal because it promises nothing twice. Count only optimal plans and the ranking reverses. Q produces 40 against P’s 30. Reporting just the best result would hide both differences.</p>
+<p>Can Q claim a \(50\%\) success rate? Among the legal plans, yes. We get \(40/80=50\%\). For the laptop’s shot budget the denominator includes the 20 discarded attempts, giving \(40/100=40\%\).</p>
+<h2>Which duration should the laptop try next?</h2>
+<p>Suppose the desk cares about the average number of requests served per attempt. Give clashes zero credit, each single selection one and each \(101\) two. The pulses tie.</p>
+<p>\[\begin{aligned}
+\text{P}&amp;=\frac{56+2\times30}{100}=1.16,\\
+\text{Q}&amp;=\frac{36+2\times40}{100}=1.16.
+\end{aligned}\]</p>
+<p>Suppose instead the desk can inspect all candidates and keep the best legal one. If the goal is to find \(101\) often per shot, a duration near Q looks worth trying. Using measured scores to adjust a parameter and repeating the experiment is a <strong>variational loop</strong>. Compare it with trying a fixed list of durations at the same cost.</p>
 <h2>Are ten extra hits convincing?</h2>
-<p>Even if we repeat the same pulse, the hit rate will fluctuate. For independent shots with success probability p, the variance of a 100-shot fraction is p(1 − p)/100. The variances add when we subtract independent fractions. Taking the square root and using the observed rates gives a typical fluctuation, or <strong>standard error</strong>, of √(0.30 × 0.70/100 + 0.40 × 0.60/100) ≈ 0.067.</p>
-<p>The observed gap of 0.10 is only about one and a half standard errors. Repeat both settings in alternating order across several jobs. Device behaviour can drift over time, and picking the best of many noisy estimates can overstate its performance.</p>
+<p>Even an unchanged pulse will give different counts across batches. For independent shots with fixed success probability \(p\), the variance of the success fraction in 100 shots is \(p(1-p)/100\). For the difference between independent fractions we add the two variances because both batches contribute uncertainty.</p>
+<p>Substitute the observed fractions and take the square root to estimate the typical fluctuation of the difference, its <strong>standard error</strong>.</p>
+<p>\[\sqrt{\frac{0.30\times0.70}{100}+\frac{0.40\times0.60}{100}}\approx0.067.\]</p>
+<p>Our ten-percentage-point lead is only \(0.10/0.067\approx1.5\) standard errors. Repeat both settings in alternating order to check for changes in the device over time. Reserve fresh jobs for the final test. Choosing the largest of many noisy estimates can make the chosen pulse look better than it will perform again.</p>
 <h2>What changes on a larger task?</h2>
-<p>For three bits a laptop can enumerate all eight strings immediately. On a larger task the optimum may be unknown. Set a legal quality threshold before running, compare with a strong classical solver under the same deadline and keep the raw samples. If a classical repair step changes 111 into 101, record the repaired success separately and try that repair on classical candidates too.</p>
+<p>For three bits the laptop can check all eight strings. On a larger task the optimum may be unknown. Set a minimum acceptable quality for a legal plan before running and compare with a strong classical solver under the same deadline. Keep raw samples. If classical software repairs \(111\) into \(101\), report the repaired success separately and try that repair on classical candidates too.</p>
 </div>
 
 <h2>Try it yourself</h2>
-<p>Suppose P returns 100 shots in ten seconds and Q in twenty. With identical checking costs and no overlap, which delivered more raw 101 samples per second?</p>
-<details><summary>Check your answer</summary><p>P delivered 30/10 = 3 per second and Q delivered 40/20 = 2. That reverses the per-shot preference. If the desk needs only one acceptable answer, measure time to the first checked batch that contains one. The numbers above are invented timings.</p></details>
+<p>Suppose P returns 100 shots in ten seconds and Q in twenty. With identical checking costs and no overlap, which delivered more raw \(101\) samples per second?</p>
+<details><summary>Check your answer</summary><p>P delivered \(30/10=3\) per second and Q delivered \(40/20=2\). That reverses the per-shot preference. If the desk needs only one acceptable answer, time the first checked batch that contains one. These timings are invented.</p></details>
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://www.pasqal.com/technology/analog-and-digital-in-quantum-computing/">Pasqal · Analog and digital computing</a></li>
 <li><a href="https://docs.pasqal.com/qpu-emulators/qpus/">Pasqal · FRESNEL_SA1 device card and Orion specifications</a></li>

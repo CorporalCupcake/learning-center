@@ -14,24 +14,27 @@
 <article>
 <p class="meta">Unit 11 · Testing a quantum banking claim / Lesson 75 of 85</p>
 <h1>What if the cheapest payment order breaks a deadline?</h1>
-<p class="intro">Keep the same three payments, but require B to pay C before either other payment settles. Both orders that used eight million now miss the deadline. How much opening cash is needed if each bank also has its own limit?</p>
+<p class="intro">One of the two cheapest orders in lesson 74 let C pay first, then A, then B. Now B’s payment is due first. We’ll keep the amounts fixed and find out exactly how much that deadline costs.</p>
 <div class="reading">
-<p>AB transfers 8 million, BC transfers 7 million and CA transfers 6 million. With BC first, B must provide 7 million before it has received anything. That uses its entire allowance. A can supply at most 2 million and C at most 6 million.</p>
-<p>These limits apply to opening cash. Later receipts can take a bank above its opening limit. Try opening balances of (2, 7, 0) million in A, B, C order.</p>
+<p>AB means A pays B eight million. BC moves seven and CA moves six. The banks can supply at most 2, 7 and 6 million respectively at opening. These limits apply to the cash they bring. Later receipts may take their balances higher.</p>
+<p>BC must go first. B has to bring all seven. A will eventually owe eight and can receive only six, so A must bring at least \(8-6=2\). That puts a floor of \(7+2=9\) million under any workable schedule. Can we actually finish with that little?</p>
+<p>Open with \((2,7,0)\) million in A, B, C order. After BC only two instructions remain. Which bank can pay next?</p>
 <figure class="sketch">
-<ol class="route"><li><strong>First payment</strong>BC leaves balances (2, 0, 7).</li><li><strong>Which bank can pay?</strong>A needs 8 but has 2. C needs 6 and has 7.</li><li><strong>Try CA next</strong>Balances become (8, 0, 1). A can now pay B.</li></ol>
-<figcaption>After AB the balances are (0, 8, 1), still nine million in total. B may receive 8 even though it could supply only 7 at the start.</figcaption>
+<ol class="route"><li><strong>First payment</strong>BC leaves balances \( (2,0,7) \).</li><li><strong>Which bank can pay?</strong>A needs 8 but has 2. C needs 6 and has 7.</li><li><strong>Try CA next</strong>Balances become \( (8,0,1) \). A can now pay B.</li></ol>
+<figcaption>After AB the balances are \( (0,8,1) \), still nine million in total. B may receive 8 even though it could supply only 7 at the start.</figcaption>
 </figure>
-<h2>Remove impossible choices before searching</h2>
-<p>With BC fixed first, only two sequences remain. BC then AB needs A to supply all 8 before receiving anything. Its cap is 2, so reject it. BC then CA then AB allows C to reuse 6 of its receipt. A adds 2 to the incoming 6. The opening vector is (2,7,0) and the total is 9.</p>
-<p>Why can’t we open with less? B needs all 7 to pay first. Even after receiving 6 from C, A must supply another 2 to send 8. These lower bounds add to 9, and our schedule attains it. With the same caps but no priority rule, CA, AB, BC could use 8. The deadline alone adds one million.</p>
-<h2>Write the restrictions so a solver can check them</h2>
-<p>Let xᵢₜ be one when instruction i occupies slot t. Each instruction must appear once and each slot must hold exactly one instruction. Fix x for BC in slot 1 to one. Give bank j an opening amount Lⱼ between zero and its cap. Each instruction contributes a signed flow Fⱼᵢ to that bank, positive for receipts and negative for payments.</p>
-<div class="example"><p>Start with the bank’s opening cash. Add the signed flows of every payment through slot t. The result must stay nonnegative at <em>every</em> step. In symbols, Lⱼ + Σ Fⱼᵢ xᵢₛ ≥ 0, summing over all instructions i and slots s up to t. Minimise the sum of Lⱼ across banks.</p></div>
-<p>For A through slot two the test is Lₐ + 6 times the CA indicators so far − 8 times the AB indicators so far. In the valid order this is 2 + 6 = 8. In the rejected order it is 2 − 8 = −6. Testing only closing balances misses this breach.</p>
+<p>If AB went second, A would have only 2. C’s balance cannot settle A’s instruction. Putting CA second lets C use its receipt and gives A the missing six. This proves that nine is achievable as well as necessary.</p>
+<p>Remove just the priority rule. With the same caps, CA, AB, BC works from \((2,0,6)\). Requiring BC first adds one million to the minimum. We can now explain the increase to the desk.</p>
+<h2>How would a solver catch a temporary shortage?</h2>
+<p>Look at A at the end of slot two. Start with its opening amount. Add six if CA has happened and subtract eight if AB has happened.</p>
+<div class="example"><p>For BC then CA, A has \(2+6=8\). For BC then AB, A would have \(2-8=-6\). Letting CA arrive later would bring that balance back to zero. A check at closing alone would miss the shortfall.</p></div>
+<p>Generalise that check. Let \(x_{it}=1\) when payment \(i\) occupies slot \(t\), otherwise zero. Each payment must appear once and each slot must hold exactly one payment. Fix \(x_{\mathrm{BC},1}=1\). Give bank \(j\) opening cash \(L_j\) between zero and its cap.</p>
+<p>For each instruction \(i\), write \(F_{ji}\) for the change in bank \(j\)’s balance. It is positive for a receipt, negative for a payment and zero when the bank is uninvolved. To test the balance through slot \(t\), include each slot \(s\) from the first through the current one.</p>
+<p>\[L_j+\sum_{s=1}^{t}\sum_i F_{ji}x_{is}\ge0.\]</p>
+<p>The inner sum selects the payment assigned to one slot. The outer sum adds all changes so far. Require this at every slot for every bank and minimise the total opening cash \(\sum_j L_j\).</p>
 <h2>How many bits are still needed?</h2>
-<p>For a general queue we could add a multiple of (sum of row bits − 1)² for each payment and repeat for each slot. A balance inequality also needs bits for the remaining balance or an external check. Here fixing BC first leaves only two orders. One bit can choose between them, say 0 for AB next and 1 for CA next. Checking both directly already settles the decision.</p>
-<p>If incoming funds are delayed for a slot, the immediate-reuse rule fails. Replay with timestamped availability and check every participant separately. In a pilot the operator must also have authority over the instructions it reorders.</p>
+<p>For a large binary grid we could charge \(P(\sum_t x_{it}-1)^2\) per payment. The charge vanishes only when the row contains one selection. Repeat for each slot using the column sum. A balance inequality also needs bits for the remaining balance or an external check.</p>
+<p>Here one bit suffices once BC is fixed. Let \(0\) mean AB next and \(1\) mean CA next. Checking both directly settles the decision. If receipts are delayed by a slot, replay the transfers using the time each receipt becomes usable. The operator also needs authority to reorder the instructions.</p>
 <h2>Try it yourself</h2>
 <p>Suppose B can open with at most 6 million, with BC still first and no credit line. What should a solver return?</p>
 <details><summary>Check your answer</summary><p>No feasible schedule. B needs 7 before any receipt can arrive. Relaxing the priority or adding credit changes the problem and must be reported explicitly.</p></details>

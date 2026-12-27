@@ -14,9 +14,12 @@
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 43 of 85</p>
 <h1>How do you check a sign without reading the message?</h1>
-<p class="intro">The checks on neighbouring bits cannot detect a Z error. The strings 000 and 111 still have matching neighbours after the sign of the 111 amplitude changes. How can we test that sign safely?</p>
+<p class="intro">A sign error changes the plus between \(\lvert 000\rangle\) and \(\lvert 111\rangle\) to a minus. Both neighbour checks still say “equal.” Can we find that change without learning which state the person meant to store?</p>
 <div class="reading">
-<p>First compare (|000⟩ + |111⟩)/√2 and (|000⟩ − |111⟩)/√2. Apply X to all three wires. This exchanges the amplitudes of 000 and 111. The first state stays the same and the second acquires a global minus sign. The arrows show the signs in the order 000, 111.</p>
+<h2>First learn how to read a sign</h2>
+<p>Give the two possible states short names. Each letter below represents an entire block of three qubits.</p>
+<p>\[\lvert P\rangle=\frac{\lvert 000\rangle+\lvert 111\rangle}{\sqrt2},\qquad \lvert M\rangle=\frac{\lvert 000\rangle-\lvert 111\rangle}{\sqrt2}.\]</p>
+<p>Flip all three digits. This interchanges 000 and 111. For \(P\), swapping the two equal amplitudes has no effect. For \(M\), the new coefficients are the negatives of the original ones. The arrows show their signs in the order 000, 111.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Starting arrows</th><th scope="col">After exchanging</th><th scope="col">Effect</th></tr></thead>
 <tbody><tr><th scope="row">→  →</th><td>→  →</td><td>Unchanged</td></tr>
@@ -24,18 +27,25 @@
 </tbody></table>
 <figcaption>A global sign is invisible by itself. A control qubit lets us compare a branch that performs the exchange with one that skips it.</figcaption>
 </figure>
-<h2>Measure the exchange</h2>
-<p>A spare prepared in |+⟩ can control the three flips. For the first state both control branches leave the data unchanged and H returns the spare to 0. For the second, the controlled branch gains a minus, so H gives 1. This is the same phase kickback used earlier.</p>
-<p>There is a catch. If those two signs encode a message, learning the sign measures part of the message. A safe check has to give the same result on every allowed encoded state before an error. An operator that fixes every state in that space is a <strong>stabilizer</strong>.</p>
-<h2>Use an extra level of encoding</h2>
-<p>Call the two three-wire states P for plus and M for minus. Encode logical zero as PPP and logical one as MMM. An arbitrary message α|0⟩ + β|1⟩ becomes α|PPP⟩ + β|MMM⟩. Each letter stands for a whole block of three wires.</p>
-<p>Keep the two neighbouring Z checks within each block. To compare signs between blocks, use one spare in |+⟩ to control all six X gates on the first two blocks. Each P contributes +1 and each M contributes −1 to the controlled branch. The product is +1 for both PP and MM, so a final H gives spare bit 0 in either case. Repeat on the second and third blocks with a fresh spare.</p>
-<p>A Z on any wire in the middle block swaps its P and M. Both sign comparisons now give −1, recorded as two spare bits equal to 1. Applying Z anywhere in that block reverses the effect on the code space. The exact location inside the block was unnecessary. This is the idea behind the nine-qubit Shor error-correcting code.</p>
-<h2>Why can the checks coexist?</h2>
-<p>An X and a Z on the same wire reverse their relative sign when you exchange their order. Here an adjacent Z pair overlaps a block exchange on either zero or two wires. Two minus signs cancel, so the checks commute. In a surface code, local checks are repeated across a grid. A decoder uses changes across space and time to distinguish likely data faults from faulty readings. The size of the grid alone cannot establish a logical error rate.</p>
+<p>Prepare a spare in \(\lvert +\rangle\) and use it to control all three flips. Its 0 branch skips the exchange. Its 1 branch performs it.</p>
+<ul><li>With \(P\), both branches leave the block unchanged. The spare stays plus. A Hadamard and readout give 0.</li><li>With \(M\), only the 1 branch gains a minus. The spare becomes minus. A Hadamard and readout give 1.</li></ul>
+<p>This is phase kickback again. It gives us a way to read the sign. And that’s a problem if the sign itself carries the message. Measuring it would distinguish \(P\) from \(M\) and destroy their superposition.</p>
+<h2>Compare signs without asking which one was stored</h2>
+<p>Return to the idea of repetition. Encode logical 0 as \(\lvert PPP\rangle\) and logical 1 as \(\lvert MMM\rangle\). We now have three blocks of three wires, nine wires in all. The unknown message becomes</p>
+<p>\[\alpha\lvert PPP\rangle+\beta\lvert MMM\rangle.\]</p>
+<p>Use one plus spare to control all six flips on the first two blocks together. Each \(P\) contributes \(+1\) and each \(M\) contributes \(-1\) to the branch performing the flips. Only the <em>product</em> of the two signs affects the spare.</p>
+<table><thead><tr><th scope="col">Two blocks</th><th scope="col">Combined sign</th><th scope="col">Spare after Hadamard</th></tr></thead><tbody><tr><td>\(PP\)</td><td>\((+1)(+1)=+1\)</td><td>0</td></tr><tr><td>\(MM\)</td><td>\((-1)(-1)=+1\)</td><td>0</td></tr><tr><td>\(PM\) or \(MP\)</td><td>\(-1\)</td><td>1</td></tr></tbody></table>
+<p>Before an error, the six-wire exchange leaves <em>every</em> allowed encoded state unchanged. An operator with that property is a <strong>stabilizer</strong>. A separate sign measurement on each block followed by a comparison would have revealed too much. Using one spare for both blocks makes the comparison itself the only thing recorded.</p>
+<h2>What does a phase error look like?</h2>
+<p>We’ll also compare the second and third blocks with a fresh spare. Suppose \(Z\) acts on any wire in the middle block before both checks. It changes the sign of the 111 term in that block. That interchanges \(P\) and \(M\).</p>
+<p>\[\alpha\lvert PPP\rangle+\beta\lvert MMM\rangle\ \longrightarrow\ \alpha\lvert PMP\rangle+\beta\lvert MPM\rangle.\]</p>
+<p>Both comparisons now give \(-1\), recorded as 11, whichever term you follow. Applying \(Z\) to <em>any</em> wire in the middle block swaps its sign back. Knowing the exact site was unnecessary. Within each block we also keep the two neighbouring \(Z\) comparisons for bit flips. This combination is the idea behind the nine-qubit <strong>Shor error-correcting code</strong>.</p>
+<h2>Why don’t the two kinds of checks disturb each other?</h2>
+<p>On a single wire \(XZ=-ZX\). Switching the order costs one minus sign. A neighbouring \(Z\) pair inside a block overlaps a six-wire \(X\) check on either zero or two wires. In the latter case the two minus signs multiply to plus. The full checks commute, so their order doesn’t change the ideal result.</p>
+<p>A surface code uses local checks repeated across a grid. Its decoder looks for patterns of changes across locations and rounds to distinguish likely data errors from faulty readings. To judge reliability you need those histories and logical error measurements. Grid size alone won’t give you the error rate.</p>
 <h2>Try it yourself</h2>
 <p>If the third block changes sign, what do the two sign comparisons report? Does that reveal whether the input was PPP or MMM?</p>
-<details><summary>Check your answer</summary><p>The first comparison stays +1 and the second becomes −1. Both encoded possibilities give this same record, which is why the record preserves their superposition.</p></details>
+<details><summary>Check your answer</summary><p>The first comparison stays \(+1\) and the second becomes \(-1\). Both encoded possibilities give this same record, which is why the record preserves their superposition.</p></details>
 </div>
 <div class="challenge">
 <h2>Find the failure the independent model missed</h2>

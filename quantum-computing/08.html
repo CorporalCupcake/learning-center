@@ -16,32 +16,37 @@
 <article>
 <p class="meta">Unit 4 · Registers and quantum information / Lesson 23 of 85</p>
 <h1>How can one wire decide whether another flips?</h1>
-<p class="intro">A gate can flip the right qubit whenever the left one is 1. The same gate works when the left qubit is in a superposition. How can it do that without reading the left bit?</p>
+<p class="intro">Start with the right qubit at 0. We want it to finish at 1 if the left qubit is 1, and to stay at 0 otherwise. We could measure the left qubit and act on the result. What if we still need its two amplitudes to interfere later?</p>
 <div class="reading">
-<p>Follow what happens to each basis state. The gate leaves 00 and 01 alone and exchanges 10 with 11. It moves each amplitude with its phase intact. This one operation on the pair preserves the possibility of interference.</p>
-<h2>Which bit controls the flip?</h2>
-<p>The left qubit is the <strong>control</strong> and the right is the <strong>target</strong>. The gate is called <strong>controlled-NOT</strong> (CNOT).</p>
+<p>There’s a gate that produces the same matching digits without recording a measurement. Its full rule is “flip the right bit whenever the left bit is 1.” Try starting at 11. The right bit is already 1, so a flip takes it back to 0.</p>
+<h2>Which wire controls the flip?</h2>
+<p>The left wire is the <strong>control</strong>. The right wire is the <strong>target</strong>. This gate is a <strong>controlled-NOT</strong>, usually shortened to CNOT.</p>
 <table><thead><tr><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>
 <tr><td>00</td><td>00</td></tr>
 <tr><td>01</td><td>01</td></tr>
 <tr><td>10</td><td>11</td></tr>
 <tr><td>11</td><td>10</td></tr>
 </tbody></table>
-<p>Write the rule as (a,b) → (a,b ⊕ a). The ⊕ adds bits and keeps the remainder after division by two.</p>
-<p>Start with |00⟩ and apply H to the left qubit. The state is (|00⟩ + |10⟩)/√2. According to the table, CNOT leaves the first term in place and moves the second to |11⟩. The result is (|00⟩ + |11⟩)/√2. A direct measurement will always give matching bits.</p>
-<h2>Read a circuit diagram</h2>
+<p>Write \(a\) and \(b\) for the two digits. The rule is \((a,b)\mapsto(a,b\oplus a)\). The symbol \(\oplus\) means add and keep the remainder after dividing by two. For 11, \(1+1=2\) leaves remainder zero.</p>
+<p>The table tells us how to move <em>each term</em> in a superposition. Keep the amplitude, including its phase, attached to the term as its label changes. Only 10 and 11 trade places, so the column changes from \((A,B,C,D)^{\mathsf T}\) to \((A,B,D,C)^{\mathsf T}\). There is no step where the device chooses one row.</p>
+<h2>Follow one circuit</h2>
 <pre aria-label="Left wire passes through H and then controls a flip on the right wire">left   |0⟩ ── H ── ● ──
                    │
 right  |0⟩ ─────── ⊕ ──</pre>
-<p>The upper wire corresponds to the left digit. The control dot and target symbol share a column because they describe one two-wire operation. A circuit line tracks a physical or logical qubit over time. The vertical connector tells you which wires interact. Measuring the control first would also give matching bits after a conditional flip, but the two alternatives could no longer interfere. The next lesson tests that difference.</p>
-<p>Change the starting target to 1. H on the left now gives (|01⟩ + |11⟩)/√2. The 01 contribution stays put. The 11 contribution moves to 10. You now get opposite bits every time. A second CNOT restores both original contributions because adding the same control bit twice gives zero modulo two.</p>
+<p>Read from left to right. Each line tracks one physical or logical qubit through time. Here the top line supplies the left digit. The dot marks the control, the circled plus the target. The vertical connector makes them one operation.</p>
+<p>Starting from \(\lvert 00\rangle\), the first Hadamard gives equally weighted terms with left bits 0 and 1. Follow each through the same CNOT.</p>
+<p>\[\frac{\lvert 00\rangle+\lvert 10\rangle}{\sqrt2}\ \xrightarrow{\mathrm{CNOT}}\ \frac{\lvert 00\rangle+\lvert 11\rangle}{\sqrt2}.\]</p>
+<p>Both labels on the right have matching digits. Each occurs with probability \(1/2\) in a direct readout. If we had measured the control first and used the result to choose whether to flip, we’d see the same counts. The two terms could no longer interfere. We’ll test that difference next.</p>
+<p>What if the target starts in \(\lvert 1\rangle\)? Now the state just before CNOT is \((\lvert 01\rangle+\lvert 11\rangle)/\sqrt2\). The gate leaves 01 alone and moves 11 to 10. The bits always disagree. Applying CNOT again restores the input to that gate, since \(b\oplus a\oplus a=b\).</p>
+<h2>Did the first circuit copy a qubit?</h2>
+<p>With the target initially blank, \(\lvert 0\rangle\) gives \(\lvert 00\rangle\) and \(\lvert 1\rangle\) gives \(\lvert 11\rangle\). That works for those two inputs. For two independent copies of \(\lvert +\rangle\) we would need</p>
+<p>\[\lvert +\rangle\otimes\lvert +\rangle=\frac{\lvert 00\rangle+\lvert 01\rangle+\lvert 10\rangle+\lvert 11\rangle}{2}.\]</p>
+<p>Half the readings would disagree. Our circuit gave none. Any linear operation that copies the two basis inputs with the same blank and no other change must send their sum to the sum of their outputs. That leaves just the two matching terms. This is the core of the <strong>no-cloning theorem</strong>. A universal copier for arbitrary unknown qubit states is impossible.</p>
 <h2>How many steps take time?</h2>
-<p>Read the circuit from left to right. H and CNOT both need the left wire, so they take two layers. Gates on separate wires can share a layer in an ideal schedule. The number of layers is the circuit’s <strong>depth</strong>.</p>
-<h2>Check what the gate can copy</h2>
-<p>With a blank target, inputs 0 and 1 become 00 and 11. A genuine second copy of |+⟩ would give |+⟩ ⊗ |+⟩ with four nonzero amplitudes. Our circuit gives only two. In fact any linear device that copies those two basis inputs with the same blank and no other change must send their superposition to the sum of those outputs. It cannot also copy every unknown state. This is the core of the <strong>no-cloning theorem</strong>.</p>
+<p>The Hadamard and CNOT both use the left wire, so the CNOT must wait. That gives two successive layers. Gates on separate wires can share a layer in an ideal schedule. The number of layers is the circuit’s <strong>depth</strong>.</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Apply CNOT to a superposition</h2>
-<p>Save the <a href="quantum_lab.py" download>Python simulator</a> beside your script. The simulator returns a new amplitude list after each gate. <code>zero(2)</code> prepares |00⟩. The next two lines follow the diagram. The last line reads the probability of 11 from position 3.</p>
+<p>Save the <a href="quantum_lab.py" download>Python simulator</a> beside your script. The simulator returns a new amplitude list after each gate. <code>zero(2)</code> prepares \(\lvert 00\rangle\). The next two lines follow the diagram. The last line reads the probability of 11 from position 3.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from quantum_lab import zero, gate, H, controlled_flip, probabilities
 
 state = zero(2)
@@ -60,7 +65,7 @@ print(round(probabilities(state)[3], 2))</code></pre>
 </form>
 <noscript><p>What do 0 and 1 specify in the controlled flip?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.5</samp>. H puts amplitude 1/√2 at 00 and 10. CNOT moves the 10 amplitude to 11, so its squared magnitude is ½. Reverse the wire arguments and the probability becomes zero because the right bit is 0 in both terms.</p>
+<p>Python prints <samp>0.5</samp>. H puts amplitude \(1/\sqrt2\) at 00 and 10. CNOT moves the 10 amplitude to 11, so its squared magnitude is \(\tfrac12\). Reverse the wire arguments and the probability becomes zero because the right bit is 0 in both terms.</p>
 </details>
 </section>
 <h2>Try it yourself</h2>

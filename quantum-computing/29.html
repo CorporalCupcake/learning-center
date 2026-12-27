@@ -16,31 +16,38 @@
 <article>
 <p class="meta">Unit 7 · Hybrid optimization and quantum AI / Lesson 48 of 85</p>
 <h1>How similar are two rotations?</h1>
-<p class="intro">Prepare a state from one input, then try to undo the preparation using another input. Identical preparations return the register to zero every time. How much does that probability fall when the two inputs differ?</p>
+<p class="intro">A day with half the cash buffer used gives a rotation of \(\pi/2\). To compare it with a reference day, turn the qubit back by the angle for that reference. If the two angles match, the turns cancel. What can we conclude if the detector reads 0 just once?</p>
 <div class="reading">
-<p>Start with |0⟩ and rotate about Y by x. Apply a second rotation about Y by −z and measure. The remaining angle is x − z. Keep x fixed at π/2 and compare three choices of z.</p>
+<h2>Keep the first turn fixed</h2>
+<p>Call today’s angle \(x\) and the reference angle \(z\). Start in \(\lvert0\rangle\), apply \(R_y(x)\), then \(R_y(-z)\) on the <em>same</em> qubit. Measure only at the end. Because the turns share an axis, the remaining angle is \(x-z\). The amplitude for 0 is \(\cos((x-z)/2)\). Square it to predict the fraction of zeros.</p>
 <figure class="sketch">
-<table><thead><tr><th scope="col">Undo angle z</th><th scope="col">Turn left over</th><th scope="col">Chance of 0</th></tr></thead>
-<tbody><tr><th scope="row">0</th><td>π/2</td><td>½</td></tr>
-<tr><th scope="row">π/2</th><td>0</td><td>1</td></tr>
-<tr><th scope="row">π</th><td>−π/2</td><td>½</td></tr>
+<table><thead><tr><th scope="col">Reference \(z\)</th><th scope="col">Remaining turn</th><th scope="col">Chance of 0</th></tr></thead>
+<tbody><tr><th scope="row">\(0\)</th><td>\(\pi/2\)</td><td>\(1/2\)</td></tr>
+<tr><th scope="row">\(\pi/2\)</th><td>\(0\)</td><td>\(1\)</td></tr>
+<tr><th scope="row">\(\pi\)</th><td>\(-\pi/2\)</td><td>\(1/2\)</td></tr>
 </tbody></table>
-<figcaption>Rotating too little and rotating too far by the same amount give the same return probability. This score measures closeness and loses the direction of the difference.</figcaption>
+<figcaption>With \(x=\pi/2\), a single zero is possible in every row. Even many repetitions cannot tell equal differences in opposite directions apart using this measurement.</figcaption>
 </figure>
-<h2>Use the return rate as a score</h2>
-<p>After the two rotations the amplitude at 0 is cos((x − z)/2). The chance of returning to zero is cos²((x − z)/2). Compare 0 with 0, π/2 and π. The scores are 1, ½ and 0.</p>
-<p>A similarity rule with the matrix property we will check below is called a <strong>kernel</strong>. More generally, prepare with U(x), undo with U(z)† and count all-zero readings. The amplitude of returning to zero is the inner product of the two prepared states. Squaring the magnitude gives the probability, so the all-zero fraction estimates K(x,z) = |⟨φ(z)|φ(x)⟩|².</p>
-<h2>Use three training examples</h2>
-<p>Compare each of the angles 0, π/2 and π with all three in that order. The rows are (1,½,0), (½,1,½) and (0,½,1). A new angle π/3 gives similarities ¾, (2 + √3)/4 ≈ 0.933 and ¼. A nearest-example classifier would use the middle example’s label. A weighted method can use the entire row. In both cases the final decision can run on a classical computer.</p>
-<p>To estimate the first new entry with 400 shots, count the all-zero strings. Expect about 300. The fraction has standard error √(0.75 × 0.25/400) ≈ 0.022. Two nearly tied neighbours could change places between runs.</p>
-<h2>How many comparisons?</h2>
-<p>Build a row and column per example. Symmetry and diagonal ones leave n(n − 1)/2 pairs. This table of pairwise similarities is the <strong>Gram matrix</strong>. For pure preparations the exact matrix has nonnegative eigenvalues because its entries are inner products Tr(ρ<sub>x</sub>ρ<sub>z</sub>) of the density matrices.</p>
-<p>Here a classical computer can calculate the same score as (1 + cos x cos z + sin x sin z)/2. Use that as a benchmark.</p>
-<h2>Check the matrix before fitting</h2>
-<p>The nonnegative-eigenvalue property is called <strong>positive semidefiniteness</strong>. For any real weights w, summing wᵢKᵢⱼwⱼ over pairs gives the sum of the squared magnitudes of all entries in the weighted sum of the density matrices. This follows by expanding the square, which gives one trace product for each pair. A square cannot be negative. Independently sampled entries can violate this condition or break symmetry. Measure both effects. If you average mirrored entries or set negative eigenvalues to zero, document the change and fit it without using test labels.</p>
+<h2>From a measurement to a similarity</h2>
+<p>Repeat on fresh preparations. A higher return rate means the prepared states overlap more. Call this similarity \(K(x,z)\). In our example</p>
+<p>\[K(x,z)=\cos^2\!\left(\frac{x-z}{2}\right).\]</p>
+<p>For a general circuit, write \(U(x)\) for the preparation and \(\lvert\phi(x)\rangle=U(x)\lvert0\cdots0\rangle\) for the resulting state. Apply \(U(z)^\dagger\), the inverse of the reference preparation. The amplitude for returning to all zeros is the inner product of the two prepared states. The probability is</p>
+<p>\[K(x,z)=\bigl|\langle\phi(z)|\phi(x)\rangle\bigr|^2.\]</p>
+<h2>Build a table of comparisons</h2>
+<p>Take three training angles in order \(0,\pi/2,\pi\). Each row compares one of them with all three. For instance, the first row uses differences \(0,-\pi/2,-\pi\). The table is a <strong>Gram matrix</strong>.</p>
+<p>\[K=\begin{pmatrix}1&amp;1/2&amp;0\\1/2&amp;1&amp;1/2\\0&amp;1/2&amp;1\end{pmatrix}.\]</p>
+<p>A new angle \(\pi/3\) gives the row \(\left(3/4,(2+\sqrt3)/4,1/4\right)\). The middle entry, about \(0.933\), is largest because the middle angle is closest. A classical program can use that example’s label or combine all three labels using weights.</p>
+<p>The first entry predicts about 300 zeros in 400 shots, with standard error \(\sqrt{0.75\times0.25/400}\approx0.022\) for the fraction. Nearly tied neighbours can trade places between runs. For \(n\) training examples, a unit diagonal and symmetry leave \(n(n-1)/2\) distinct pairs to estimate.</p>
+<h2>Why check the matrix before fitting?</h2>
+<p>A valid similarity <strong>kernel</strong> of this kind gives a symmetric matrix with no negative eigenvalues. This is <strong>positive semidefiniteness</strong>. To see why it holds, let \(\rho_i\) be the density matrix of the pure state for row \(i\). The overlap score equals \(\operatorname{Tr}(\rho_i\rho_j)\), where the trace sums diagonal entries.</p>
+<p>Choose any real weights \(w_i\) and form \(M=\sum_i w_i\rho_i\). Expand the square of this weighted matrix. Each pair contributes exactly its similarity times the two weights.</p>
+<p>\[\sum_{i,j}w_iK_{ij}w_j=\operatorname{Tr}(M^\dagger M)=\sum_{a,b}|M_{ab}|^2\ge0.\]</p>
+<p>Independent sampling errors can break symmetry or produce negative eigenvalues. Measure both effects. If you average mirrored entries or set negative eigenvalues to zero, document the correction and how it extends to new rows. Keep test labels out of fitting.</p>
+<p>For this one-axis circuit, a classical calculation gives the same similarity by expanding the cosine of a difference. Use it as the baseline.</p>
+<p>\[K(x,z)=\tfrac12(1+\cos x\cos z+\sin x\sin z).\]</p>
 <section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Run the preparation and its inverse</h2>
-<p>Use the <a href="quantum_lab.py" download>simulator</a>. <code>ry</code> returns the matrix for a Y rotation. The first gate prepares the new example at π/3. The second undoes the preparation for the middle training example at π/2. Read position 0 of the probability list.</p>
+<p>Use the <a href="quantum_lab.py" download>simulator</a>. The function <code>ry</code> builds a \(Y\) rotation. Prepare the new example at \(\pi/3\), undo the middle reference at \(\pi/2\) and read entry 0 of the probability list.</p>
 <pre tabindex="0" aria-label="Python 3 example"><code class="language-python">from math import cos, sin, pi
 from quantum_lab import zero, gate, probabilities
 
@@ -63,12 +70,12 @@ print(round(probabilities(state)[0], 3))</code></pre>
 </form>
 <noscript><p>Why is the second angle negative?</p></noscript>
 <details class="walkthrough"><summary>Trace the code and check your reasoning</summary>
-<p>Python prints <samp>0.933</samp>. The remaining angle is −π/6. The probability of 0 is cos²(−π/12) ≈ 0.933. Try the positive angle instead. The rotations then add and the return probability falls to about 0.067.</p>
+<p>Python prints <samp>0.933</samp>. The remaining angle is \(-\pi/6\). The chance of 0 is \(\cos^2(-\pi/12)\approx0.933\). If you drop the minus sign in the second turn, the angles add and the probability falls to about \(0.067\).</p>
 </details>
 </section>
 <h2>Try it yourself</h2>
 <p>You have 20 training examples and 5 new examples. How many distinct off-diagonal training entries and how many test-to-training entries are needed?</p>
-<details><summary>Check your answer</summary><p>Training needs <code>20 × 19/2 = 190</code> entries. Prediction needs <code>5 × 20 = 100</code> cross entries. Each measured entry can require many shots.</p></details>
+<details><summary>Check your answer</summary><p>Training needs \(20\times19/2=190\) entries. Prediction needs \(5\times20=100\) comparisons with training records. Each measured entry can require many shots.</p></details>
 </div>
 
 <details><summary>What does a negative eigenvalue in a sampled Gram matrix suggest?</summary><p>Independent finite-shot errors can violate positive semidefiniteness. Check symmetry, diagonal entries and uncertainty. If applying a correction, fit it on training data and disclose how predictions for new examples are handled.</p></details>

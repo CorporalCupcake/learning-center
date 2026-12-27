@@ -45,4 +45,39 @@
     if (script.dataset.course === key) anchor.setAttribute('aria-current', 'true');
   }
   document.body.prepend(host);
+
+  // Only pages with authored LaTeX need the site’s offline KaTeX bundle.
+  // Public Health lectures already load it and have their own delimiters.
+  document.addEventListener('DOMContentLoaded', () => {
+    const main = document.querySelector('main');
+    if (!main || window.renderMathInElement) return;
+    const text = main.textContent;
+    if (!text.includes('\\(') && !text.includes('\\[')) return;
+    const vendor = new URL('public-health-epidemiology/assets/vendor/katex/', root);
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = new URL('katex.min.css', vendor);
+    document.head.append(style);
+
+    function load(name) {
+      const tag = document.createElement('script');
+      tag.async = false;
+      tag.src = new URL(name, vendor);
+      document.head.append(tag);
+      return tag;
+    }
+    load('katex.min.js');
+    load('auto-render.min.js').addEventListener('load', () => {
+      window.renderMathInElement(main, {
+        delimiters: [
+          {left: '\\[', right: '\\]', display: true},
+          {left: '\\(', right: '\\)', display: false}
+        ],
+        ignoredTags: ['script', 'style', 'noscript', 'textarea', 'pre', 'code',
+          'samp', 'kbd', 'option', 'output', 'svg', 'math'],
+        ignoredClasses: ['katex', 'katex-display'],
+        throwOnError: false
+      });
+    });
+  }, {once: true});
 })();

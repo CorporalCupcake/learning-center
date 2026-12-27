@@ -14,10 +14,11 @@
 <article>
 <p class="meta">Unit 6 · Hardware, noise and reliability / Lesson 42 of 85</p>
 <h1>When do three unreliable wires beat one?</h1>
-<p class="intro">The three-wire code repairs one flip. Two flips can fool the same checks into identifying the wrong wire. When does the benefit of correcting a single error outweigh that risk?</p>
+<p class="intro">Your two checks both report a disagreement. A middle flip would explain that. So would a flip on each outer wire. Why do we repair the middle one, and how often will that decision make things worse?</p>
 <div class="reading">
-<p>Use a simple memory test. Each wire flips independently with a chance of one in a hundred, and our checks are assumed perfect. Those assumptions will matter.</p>
-<p>Start with 000. After one flip you might see 010, and the two matching digits point to the right repair. After two flips you might see 110. The same repair rule now leads to 111. Count how often each kind of mistake can happen.</p>
+<h2>Keep the starting state fixed</h2>
+<p>Use 000 to check the repair rule. Over one storage interval, suppose each wire independently flips with probability \(p=0.01\). Assume perfect preparation, checks and recovery gates. The decoder, which chooses a repair from the two check results, assumes at most one flip.</p>
+<p>A middle flip gives 010. Two outer flips give 101. Both produce syndrome 11. Flipping the middle restores 000 in the first case but produces 111 in the second. A particular single flip is more likely than a particular double flip here, so that repair is our best guess.</p>
 <figure class="sketch">
 <table><thead><tr><th scope="col">Flips</th><th scope="col">Example</th><th scope="col">After repair</th></tr></thead>
 <tbody><tr><th scope="row">None</th><td>000</td><td>000</td></tr>
@@ -27,20 +28,26 @@
 </tbody></table>
 <figcaption>Starting from 000, the repair fails whenever at least two wires flip. Starting from 111 gives the same failure rule with all the digits reversed.</figcaption>
 </figure>
-<h2>Count those failures</h2>
-<p>Let p be the flip probability per wire. For exactly two flips the failed pair can be left and middle, left and right, or middle and right. Each exact pair has chance p²(1 − p) because the remaining wire must stay unchanged. Add the chance all three flip. With p = 0.01, the total is 3p²(1 − p) + p³ = 0.000298, about three failures in 10,000.</p>
-<p>The information spread across physical wires is a <strong>logical qubit</strong>. A <strong>logical error</strong> remains after recovery. If one shared event flips all three wires 1% of the time, that alone wipes out the gain.</p>
-<h2>See where the improvement disappears</h2>
-<p>Expand the failure rate to 3p² − 2p³. At p = ½ it is ¾ − ¼ = ½. For 0 &lt; p &lt; ½ the improvement over one wire is p − (3p² − 2p³) = p(1 − p)(1 − 2p), which is positive. Yet an undetected Z acting on just one wire can reverse the encoded relative phase. The smallest number of physical qubits on which an undetectable logical change can act is the code’s <strong>distance</strong>. With arbitrary errors allowed, that single Z makes the distance one. Its three-wire advantage applies to the restricted flip model.</p>
-<h2>What if the checks fail?</h2>
-<p><strong>Fault tolerance</strong> limits how faults spread during gates and checks. With ideal recovery, a general quantum code of distance d corrects arbitrary errors on up to ⌊(d − 1)/2⌋ unknown locations. The brackets mean round down. Two possible errors on at most that many wires differ on fewer than d wires, so they cannot differ by an undetectable logical change. Our simple code protects against flips only.</p>
-<p>Larger codes help below an error threshold that depends on the device, noise and decoder. Count extra wires, repeated checks, gates and decoding time.</p>
-<h2>Give a whole computation an error budget</h2>
-<p>Suppose a program uses 10,000 logical operations and can tolerate at most a 1% chance that any operation fails. Adding the per-operation failure bounds gives a conservative budget of 0.01/10,000 = 0.000001 each, even without assuming independence. The three-wire result of 0.000298 for one noisy storage interval would miss that target if it also applied at each step.</p>
-<p>A useful estimate must say how many checks run during a logical operation, how fast their results can be decoded, and whether spare wires can spread one fault to several data wires. Compare the complete protected operation with the unprotected one over the same duration.</p>
+<p>The table shows what would happen to basis strings. We still measure only the two checks. With an unknown superposition the same failure interchanges the roles of \(\lvert 000\rangle\) and \(\lvert 111\rangle\). The one qubit of information stored across the wires is a <strong>logical qubit</strong>. A change to that information after recovery is a logical error.</p>
+<h2>How often will the decoder be wrong?</h2>
+<p>It fails for exactly two flips or for three. For exactly two, the pair can be left and middle, left and right, or middle and right. For each pair the two flips contribute \(p^2\). The remaining wire must stay unchanged, which contributes \(1-p\). These three cases exclude one another, so add them. All three flipping is a separate case.</p>
+<p>\[P_{\mathrm{fail}}=3p^2(1-p)+p^3=3p^2-2p^3.\]</p>
+<p>At \(p=0.01\), the two-flip cases contribute \(0.000297\), the three-flip case \(0.000001\). That’s \(0.000298\) altogether, about 3 failures per 10,000 intervals instead of the 100 expected on one wire.</p>
+<h2>When does the gain disappear?</h2>
+<p>Subtract the protected rate from the single-wire rate.</p>
+<p>\[p-P_{\mathrm{fail}}=p(1-p)(1-2p).\]</p>
+<p>All three factors are positive when \(0&lt;p&lt;1/2\). At \(p=1/2\), both rates equal \(1/2\). The advantage also depends on independence. A single shared event that flips all three wires 1% of the time gives each wire the same individual failure rate as before. Every such event silently flips the logical bit, so the protected rate is also 1%.</p>
+<h2>Does this protect against every single-wire error?</h2>
+<p>A \(Z\) on just one wire reverses the sign of the 111 term while leaving every agreement intact. That can change the logical state without triggering either check. The smallest number of physical wires on which an undetectable logical change can act is the code’s <strong>distance</strong>. With arbitrary errors allowed, this code therefore has distance one.</p>
+<p>For a general quantum code of distance \(d\), ideal recovery can correct arbitrary errors on up to</p>
+<p>\[t=\left\lfloor\frac{d-1}{2}\right\rfloor\]</p>
+<p>unknown locations. The brackets mean round down. Why half the distance? Two candidate errors, each affecting at most \(t\) wires, differ on at most \(2t&lt;d\) wires. If their syndromes match, their difference cannot be an undetectable logical change. You can restore the message without always determining which error happened.</p>
+<h2>What if the checks themselves fail?</h2>
+<p>A faulty spare can spread an error to several data wires. <strong>Fault tolerance</strong> limits how far such faults can spread during gates and checks. Larger codes help below an error threshold that depends on the hardware, noise and decoder. Compare over the same duration and count the extra wires, repeated checks, gates and time spent decoding.</p>
+<p>Suppose 10,000 logical operations together can tolerate at most a 1% chance of any failure. Adding the separate failure bounds gives a conservative overall bound, even without independence. Sharing that budget equally allows \(0.01/10{,}000=10^{-6}\) per operation. If the \(0.000298\) rate for one memory interval also applied at every step, we’d miss that target. A better memory can still fall short of what a whole computation needs.</p>
 <h2>Try it yourself</h2>
 <p>With independent X errors of probability 0.1 and perfect recovery, what is the three-wire logical error rate?</p>
-<details><summary>Check your answer</summary><p>The two-flip contribution is <code>3 × 0.1² × 0.9 = 0.027</code>, and the three-flip contribution is 0.001. The total is 0.028. Correlated errors or faulty checks can change this comparison.</p></details>
+<details><summary>Check your answer</summary><p>The two-flip contribution is \(3 \times  0.1^2 \times  0.9 = 0.027\), and the three-flip contribution is 0.001. The total is 0.028. Correlated errors or faulty checks can change this comparison.</p></details>
 </div>
 
 <details><summary>How many arbitrary single-qubit errors can a distance-five quantum code correct?</summary><p>Two. A distance-five code can distinguish error effects up to weight two under ideal recovery. This guarantee alone gives no wall-clock runtime or physical-qubit count.</p></details>

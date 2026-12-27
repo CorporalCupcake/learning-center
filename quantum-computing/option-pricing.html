@@ -14,7 +14,7 @@
 <article>
 <p class="meta">Unit 11 · Testing a quantum banking claim / Lesson 77 of 85</p>
 <h1>Can you check an option price before simulating it?</h1>
-<p class="intro">Suppose you can choose, one year from today, whether to buy a share for 100. If the share then trades for 120, the right lets you buy it for 20 less than its market value. What if the share trades for only 80?</p>
+<p class="intro">You hold a right to buy one share for 100 in a year. If it trades at 120 then, exercising the right saves 20. That 20 is a future benefit. We want to know what the right is worth today. First complete the other possible outcome. What would you do if the share traded at 80?</p>
 <div class="reading">
 <p>You can decline to buy. The right then pays zero. This choice is a <strong>call option</strong>. The value it delivers when it expires is its <strong>payoff</strong>. To find what the right is worth today, use a simple model in which the share costs 100 now and can finish at only 120 or 80.</p>
 <figure class="sketch">
@@ -22,29 +22,38 @@
 <tbody><tr><th scope="row">120</th><td>Buy at 100</td><td>20</td></tr>
 <tr><th scope="row">80</th><td>Walk away</td><td>0</td></tr>
 </tbody></table>
-<figcaption>The payoff is the larger of zero and the final share price minus 100. It changes by 20 between the two outcomes. The share changes by 40. That ratio suggests how many shares we need to reproduce the option’s payoff.</figcaption>
+<figcaption>If the expiry price is \(S\), the payoff is \(\max(S-100,0)\). This is what the right delivers at expiry, before accounting for what you paid to buy it today.</figcaption>
 </figure>
 <h2>How much of the asset copies that payoff?</h2>
 <p>Because the holder can exercise only at expiry, this is a <strong>European</strong> call. The agreed purchase price of 100 is its <strong>strike</strong>. To price the option, first build a combination of shares and a loan that produces the same payoff in each outcome.</p>
-<p>One whole share changes in value by 120 − 80 = 40 between the two possible outcomes. The option changes by only 20. A fixed loan repayment would be identical in both outcomes, so it drops out when we compare them.</p>
-<div class="example"><p>Share quantity × (120 − 80) = 20 − 0. Divide by 40 to get ½. Half a share will be worth 60 or 40. Subtract 40 in both cases and you have exactly 20 or zero.</p></div>
+<p>Suppose you buy some shares today and borrow part of the purchase price. In a year you sell the shares and repay the loan. One whole share changes in value by \(120-80=40\) between the two possible outcomes. The option changes by only 20. A fixed loan repayment would be identical in both outcomes, so it drops out when we compare them.</p>
+<div class="example"><p>Choose the share quantity \(\Delta\) so the difference matches the option’s difference.</p><p>\[\Delta(120-80)=20-0\quad\Longrightarrow\quad\Delta=\frac{20}{40}=\frac12.\]</p></div>
+<p>Half a share gives \(120/2=60\) in the high outcome and \(80/2=40\) in the low one. We need 20 and 0. Both amounts are too high by exactly 40. That tells us the required repayment at expiry. We still have to find the smaller amount we can borrow <em>today</em> in exchange for that repayment.</p>
 <h2>What does it cost to build that copy today?</h2>
-<p>Assume cash lent or borrowed at a fixed, risk-free 5% annual rate, no dividend payments to shareholders during the year and no trading costs. One unit today becomes 1.05 in a year. Working backwards, 40 due in one year is worth 40/1.05 ≈ 38.10 today. This conversion to present value is called <strong>discounting</strong>. Borrow that amount and spend 50 on half a share. The initial cash needed is 50 − 40/1.05 ≈ 11.90.</p>
-<p>That combination is a <strong>replicating portfolio</strong>. Its cost gives us a price to check before running any simulation.</p>
+<p>Assume cash lent or borrowed at a fixed, risk-free 5% annual rate, no dividend payments to shareholders during the year and no trading costs. One unit today becomes 1.05 in a year. Working backwards, 40 due in one year is worth \(40/1.05\approx38.10\) today. This conversion to present value is called <strong>discounting</strong>. Borrow that amount and spend 50 on half a share. The initial cash needed is \(50-40/1.05\approx11.90\).</p>
+<p>Check both outcomes. At 120 you keep \(60-40=20\). At 80 you keep \(40-40=0\). This combination reproduces the option’s payoff in every possible state of our model. It’s called a <strong>replicating portfolio</strong>.</p>
 <p>We assume fractional trading and borrowing or lending at the same rate, with both future states possible. Identical future payments must have the same price in this frictionless model. Otherwise one could sell the dearer claim and buy the cheaper copy, pocketing the difference while their future payments cancel.</p>
 <h2>Which probabilities give that price?</h2>
-<p>Let p be the weight on the high outcome and 1 − p the weight on the low one. Discounting the weighted share value must give today’s 100. The future average must therefore be 100 × 1.05 = 105. Solving 120p + 80(1 − p) = 105 gives 40p = 25, so p = 0.625.</p>
-<p>We derived this weight from prices. It is called a <strong>risk-neutral probability</strong>. The actual chance of a rise may differ. The weighted option payoff is 0.625 × 20 + 0.375 × 0 = 12.50. Discounting gives 12.50/1.05 ≈ 11.90, the same price as the replicating portfolio.</p>
+<p>Now we need weights for a circuit. Why not use half for each outcome? Two possibilities needn’t be equally likely. More importantly, these weights have a job. They must reproduce today’s known share price when we discount the weighted future value.</p>
+<p>Let \(p\) weight the high outcome and \(1-p\) the low one. The required future average is \(100\times1.05=105\). With equal weights it would be only 100. Solve for the weight we need.</p>
+<p>\[\begin{aligned}
+120p+80(1-p)&amp;=105\\
+80+40p&amp;=105\\
+p&amp;=25/40=0.625.
+\end{aligned}\]</p>
+<p>This <strong>risk-neutral probability</strong> comes from prices. The actual chance of a rise may differ. Use those same weights on the option and discount once.</p>
+<p>\[\frac{0.625(20)+0.375(0)}{1.05}=\frac{12.50}{1.05}\approx11.90.\]</p>
+<p>The two methods agree. That gives us an exact reference for the circuit.</p>
 <h2>What must the circuit reproduce?</h2>
-<p>Prepare high and low branches with amplitudes √0.625 and √0.375. The largest payoff here is 20, so dividing each payoff by 20 gives flag probabilities of 1 and 0. The total probability of flag 1 is therefore 0.625. Multiply the estimate by 20 and divide by 1.05. An error of 0.01 in probability translates to about 0.19 in price.</p>
+<p>Prepare high and low branches with amplitudes \(\sqrt{0.625}\) and \(\sqrt{0.375}\). The largest payoff here is 20, so dividing each payoff by 20 gives flag probabilities of 1 and 0. Only the high branch can give flag \(1\), so its probability is \(0.625\). A shot returns a bit. If the estimated probability is \(\hat p\), the estimated price is \(20\hat p/1.05\). Multiplication restores payoff units and division converts the future amount to today’s value. An error of 0.01 in probability translates to about 0.19 in price.</p>
 <p>For contracts with several observation dates, count the cost of each price update, exercise test and reversible calculation. Compare with direct formulas, trees of possible prices and simulations that use related known prices to reduce sampling error.</p>
 <h2>Budget the error in price units</h2>
-<p>Multiplying a probability error by 20/1.05 converts it to price error. Suppose the desk permits 0.05 overall, with 0.02 reserved for rounding the inputs and representing the payoff. A conservative sum of bounds leaves 0.03 for estimation. The corresponding probability budget is 0.03 × 1.05/20 = 0.001575. Report the confidence level for any statistical part of that bound.</p>
+<p>Multiplying a probability error by \(20/1.05\) converts it to price error. Suppose the desk permits 0.05 overall, with 0.02 reserved for rounding the inputs and representing the payoff. A conservative sum of bounds leaves 0.03 for estimation. The corresponding probability budget is \(0.03\times1.05/20=0.001575\). Report the confidence level for any statistical part of that bound.</p>
 <p>The single-step tree is an exact and very cheap benchmark. Even perfect circuit agreement would only verify the calculation under this model. Rates, exercise terms, payoff caps and the distribution of future prices still determine whether it represents the contract.</p>
 </div>
 <h2>Try it yourself</h2>
 <p>The desk requires an absolute price error below 0.05. What probability error can you afford if other errors are zero?</p>
-<details><summary>Check your answer</summary><p>Less than 0.05 × 1.05 ÷ 20 = 0.002625. Real implementations need to reserve part of this budget for approximating the model and arithmetic.</p></details>
+<details><summary>Check your answer</summary><p>Less than \(0.05\times1.05/20=0.002625\). Real implementations need to reserve part of this budget for approximating the model and arithmetic.</p></details>
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://ocw.mit.edu/courses/15-433-investments-spring-2003/8a208eb589a86bf1bc8d4bffda560900_1543310equityoption1.pdf">MIT Investments · Equity options</a></li>
 <li><a href="https://arxiv.org/abs/2012.03819">Chakrabarti et al. · A Threshold for Quantum Advantage in Derivative Pricing</a></li>
