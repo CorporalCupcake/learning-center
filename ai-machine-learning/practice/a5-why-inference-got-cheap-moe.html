@@ -38,7 +38,7 @@
 <div class="lesson-title"><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 172 of 203</p><h1>Why have one model check another model’s draft?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
 <li><a href="#reason">Why stop at the first rejected piece?</a></li>
-
+<li><a href="#further">What happens to the rest of the draft after a correction?</a></li>
 <li><a href="#try">Try it yourself</a></li>
 <li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
@@ -48,10 +48,10 @@
 <h2 id="reason">Why stop at the first rejected piece?</h2>
 <p>Each later suggestion assumed the earlier pieces would stay in place. Once one changes, the rest may no longer fit. Begin the next draft from the corrected sequence so the later probabilities use the right history.</p>
 <p>Speculative decoding uses a verification rule to preserve the intended output distribution while reducing sequential work. Other savings come from different sources. A mixture of experts activates selected parts of a model for each token. Prefix caching reuses work on an identical opening, such as the same lease sent with several different questions.</p>
-
+<h2 id="further">What happens to the rest of the draft after a correction?</h2><p>Later guesses were made using the earlier proposed words. Once a different word is accepted, the context for the remaining guesses changes. Count the accepted prefix when working out how much useful work the draft saved.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>Should you choose the draft model with the highest acceptance alone?</p>
 <details><summary>Check your reasoning</summary><p>Compare total time per accepted output at equal quality. A very expensive draft can erase the benefit of accepting more pieces.</p></details></section>
-<details class="application" id="calculation"><summary>Why Inference Got Cheap: MoE, Speculative Decoding and Caching · Apply the method</summary>
+<div class="application" id="calculation"><h2>Why Inference Got Cheap: MoE, Speculative Decoding and Caching</h2>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
       <h3>Which parts of an assistant’s repeated work can be reused?</h3>
@@ -223,7 +223,7 @@
       </ul>
     </section>
 <!-- course:end -->
-</details>
+</div>
 <section class="exercise"><h2>Try it yourself</h2><p>Loading inputs takes 900 milliseconds and scoring takes 100 in sequence. How much does halving scoring time save the customer?</p>
     <details><summary>Check your answer</summary><p>The original wait is 1,000 milliseconds. The new wait is 900 + 50 = 950. Halving the scoring time saves 50 milliseconds, or 5% of the whole wait.</p></details></section>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
@@ -242,6 +242,14 @@
 <p>The answer is <samp>3</samp>. The first three words passed. The fifth was proposed using the rejected fourth word as context. It must be checked again after that word changes.</p>
 <p><strong>Only the uninterrupted run before the rejection is safe to reuse.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">A draft of four pieces contains one error. Is all the drafting work wasted?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>If the verifier accepts the first three together, it can keep that prefix and correct the fourth. Count verification and drafting time before claiming a saving.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Speculative decoding trades cheap proposals and bulk verification against the cost of rejected guesses.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
 <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/p3-quantization-pruning-and-distillation.html"><span class="k">Previous</span><span class="t">Can a smaller model preserve the same decisions?</span></a><a class="pn next" rel="next" href="../reference-27.html"><span class="k">Next</span><span class="t">How much faster can a smaller model make a reply?</span></a></nav>
 </article></main>

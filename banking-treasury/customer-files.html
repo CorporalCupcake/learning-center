@@ -35,7 +35,7 @@
 <p class="meta">Unit 9 · Customer identity and financial crime / Lesson 40 of 62</p>
 <h1>How many customers are in these files?</h1><!-- decision:map --><ol class="unit-map" aria-label="In this unit"><li><b>1</b> Identify a record</li><li><b>2</b> Investigate a signal</li><li><b>3</b> Wait for outcomes</li></ol><!-- /decision:map -->
 
-<p class="intro">One person can have several accounts and also sign for a company. Counting files will overstate the number of people. Combining everyone connected to the same business can hide who owns it. What should count as one customer?</p>
+<p class="intro">One person opens an account and signs for a company. How many customers does the bank have, how many accounts and how many people authorised to act? Use a separate count for each question.</p>
 <div class="application" id="applied-78">
 <!-- example-78 -->
 <p>A shop owner opens a personal account and registers a company at the same address. Should the records collapse into one?</p>
@@ -121,9 +121,14 @@
           <li><b>The second</b> falls between the thresholds, so a human reviews it.</li>
           <li><b>An LLM</b> sees only borderline pairs. It is slow and hard to explain.</li>
         </ul>
-        <details class="reveal"><summary>Show the classic scoring idea (Fellegi-Sunter)</summary><div class="ans">
-          <p>For each field, ask how often it agrees for the same person (m) and how often by coincidence (u). Points are log<sub>2</sub>(m ÷ u) for agreement and log<sub>2</sub>((1 − m) ÷ (1 − u)) for disagreement. A rare value has a small u, so agreement counts for a lot.</p>
-          <p>Records 1 and 2: surname m = 0.9, u = 1/200 gives log<sub>2</sub>(180) = 7.5. Date of birth m = 0.95, u = 1/10,000 gives 13.2. A phone difference, m = 0.3, u near 0, gives log<sub>2</sub>(0.7) = −0.5. For the "Mohammed Ahmed" pair: u = 1/50 and 1/20 give 5.5 and 4.2.</p>
+        <details class="reveal" open><summary>The classic scoring idea (Fellegi-Sunter)</summary><div class="ans">
+          <p>Suppose two records give the same answer to one question. Among pairs known to describe the same person, 80 out of 100 agree. Among pairs known to describe different people, 10 out of 100 agree. Agreement is therefore eight times as likely for a match. Doubling three times gives \(2\times2\times2=8\), so award three points.</p>
+<p>Call the first agreement rate \(m\) and the second \(u\). Dividing \(m\) by \(u\) gives the multiplier. The base-two logarithm asks how many doublings produce that multiplier, allowing fractional points. For disagreement, use the fractions that disagree in each group instead.</p>
+<p>\[\text{Agreement points}=\log_2\left(\frac{m}{u}\right)\]</p>
+<p>\[\text{Disagreement points}=\log_2\left(\frac{1-m}{1-u}\right)\]</p>
+<p>An equally common observation in both groups gives a ratio of one and zero points. A ratio below one gives negative points. Combining separate field scores requires care if two fields repeat the same evidence.</p>
+          <p>For records 1 and 2, surname agreement gives \(0.9/(1/200)=180\), or about 7.5 points. Date of birth gives \(0.95/(1/10{,}000)=9{,}500\), or about 13.2 points. A phone difference with \(m=0.3\) and \(u\) near zero gives \(\log_2(0.7)\approx-0.5\). For the “Mohammed Ahmed” pair, coincidence rates of 1/50 and 1/20 reduce the two agreement scores to about 5.5 and 4.2.</p>
+<p>How does the table turn points back into percentages? Add the rounded scores for the common-name pair, \(5.5+4.2-0.5-10=-0.8\). Undo the logarithm by raising two to that power. The odds are \(2^{-0.8}\approx0.574\) matches per non-match. Include both sides in the total and the estimated share is \(0.574/(1+0.574)\approx36.5\%\). The rounded scores explain why the table gives only a rough percentage.</p>
         </div></details>
         <p class="next">He is now one known person. What about his company?</p>
       </div>
@@ -222,6 +227,7 @@
         <li><div class="t">Merging on weak agreement</div><p>A common name and a default birth date earn few points (Step 2). A wrong merge can attach one person's sanctions alert to another, so send these to review.</p></li>
       </ul>
     </div>
+<p>Trace a proposed merge backwards. Shared contact details can explain why two records were compared. Keep the legal parties distinct and record the relationship that allows someone to act for another party.</p>
 <!-- solution-78 -->
 
 <!-- /solution-78 -->
@@ -242,6 +248,14 @@
 <p>The answer is <samp>3</samp>. Count P7 once across the two spellings. P9 adds a second person. C4 adds a company linked to P7 by ownership.</p>
 <p><strong>Duplicate records can be combined while ownership remains a relationship.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">The same person signs a personal form and a company form. Should the two customer files become one?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Both signatures can belong to the same person. The company can still hold its own account and have its own obligations. Link the person to the company as a representative while preserving the separate parties.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Count people, organisations, accounts and roles separately. Merge duplicate descriptions of one entity and keep relationships between distinct entities visible.</p>
+</aside><!-- /tutor -->
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="committee-case.html">← Lesson 39</a>
 <a rel="next" href="remote-identity.html">Lesson 41 →</a>

@@ -1,7 +1,9 @@
 Nearest neighbours, model capacity and validation
 # When would you trust a single nearby sale?
 
-Once you choose a way to measure distance, you still have to decide how many sales should influence the price. In order from closest to farthest, three comparable homes sold for $300k, $360k and $390k. The closest sold in a hurry. Using only that sale gives $300k. Averaging all three gives $350k.
+A distance rule ranks nearby homes. It still leaves one choice open. How far down the ordered list should we go before averaging? The three closest sale prices, in order, are $300k, $360k and $390k.
+
+The closest home sold in a hurry. If we copy its price, our estimate is $300k. If we give all three equal weight, we get ($300k + $360k + $390k) ÷ 3 = $350k. That one hurried sale now has a third of the influence. The trade-off is that the other two homes are less similar.
 
 ## What are we fitting?
 
@@ -19,6 +21,8 @@ Use the three prices above for A. For B, measure the distances again from B. The
 | B | 410 | 405 | 370 |
 
 One neighbour misses by 55 and 5. Three miss by 5 and 40. The mean absolute misses are 30 and 22.5. Three wins here, although it hurts B.
+
+Using one sale puts all the weight on its individual circumstances. Adding a more distant sale spreads that weight but can bring in a different type of home. Test the tradeoff by hiding a known price and predicting it.
 
 ## Add a hundred irrelevant details
 

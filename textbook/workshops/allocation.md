@@ -1,7 +1,7 @@
 From predictions to constrained decisions
 # Why would you skip the most valuable call?
 
-A ranking tells you which single call could save the most work. When calls take different amounts of time, the best set can leave that call out.
+A ten-minute calling window forces a choice. The single most valuable call may use time that two shorter calls could share. How do we compare entire plans?
 
 You have ten minutes. Calling Oak takes all ten and could save 90 minutes of later rework. Pine and Elm each need five minutes and could save 55 and 50 minutes respectively. Which calls do you make?
 
@@ -16,6 +16,8 @@ These yes-or-no choices make this a **binary optimisation** problem. The estimat
 ## How fragile is that result?
 
 Pine and Elm might report the same fault. If the second call duplicates 25 of the expected benefit, their combined value falls to 80. Oak wins. Adding the individual estimates assumed that calling one home left the other call’s expected benefit unchanged.
+
+Cross a call off as soon as you include it. A calculation that fits the time limit by counting the same saving twice has found a high score for an impossible plan.
 
 ## Find the switching point
 

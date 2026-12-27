@@ -32,11 +32,12 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>A promotion was cancelled on Wednesday. Do you erase it from Monday’s input?</p>
     <details><summary>Check your answer</summary><p>Keep the schedule Monday knew. Change later forecasts once the cancellation arrives. Preserving both issue time and target time makes that replay possible.</p></details></section></div>
         <h2 id="methods">Time Series</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Before you start.</strong> Think back to the forecast you made using earlier Saturdays. At each step you could use only the records that had arrived by the time you made the prediction.</p>
-<p><strong>Competence after this chapter.</strong> You can build horizon-specific baselines, reproduce a realistic updating policy, diagnose temporal leakage, and express forecasts as uncertainty for a decision.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p>Pick a forecast date and cover the rest of the log. A future value may be known in advance, such as a scheduled holiday, or arrive only later, such as the number of people who came. Record when you could have known each one.</p>
+<p>Fit a method to the available history, choose how far ahead to predict and replay each forecast at its original date. Compare simple alternatives and check uncertainty before assigning staff.</p>
 </details>
         <section class="method" id="section-7"><p class="worked">Keep Monday’s 9 am cutoff and look at earlier Fridays. If Friday always attracts more visitors than Thursday, a big Thursday-to-Friday rise may be routine. Compare Friday with the previous Friday to separate weekly repetition from growth.</p>
-          <h2>The forecast contract: stationarity, differencing, and dependence</h2>
+        <h2>The forecast contract: stationarity, differencing, and dependence</h2>
+<p>Write the forecast date, target period and available information first. A difference between two observations measures a change and needs a starting level to restore the forecast.</p>
 <p>A daily count keeps two pieces of information together, how many visits occurred and when. Keep those observations in time order and you have a time series. Sorting the counts from lowest to highest would keep the mean but destroy the weekly pattern.</p>
 <ul>
 <li>The number we want is Friday’s visits, the <strong>target</strong>. We record a count every day, so the <strong>sampling interval</strong> is one day.</li>
@@ -61,7 +62,8 @@
 </ul>
 </section>
 <section class="method" id="section-31"><p class="worked">Yesterday’s estimate was ten visits and twelve arrived. Move halfway toward twelve to predict eleven. Change the fraction and see how quickly one busy day stops mattering.</p>
-          <h2>Exponential smoothing and ARIMA families</h2>
+        <h2>Exponential smoothing and ARIMA families</h2>
+<p>Take yesterday’s updated forecast of 11 into the next day. Suppose the count returns to 10. Moving halfway again gives 10.5. Another day at 10 gives 10.25. The surprise left an extra visit in our estimate at first, then half a visit, then a quarter. A fraction makes sense here because we are estimating an average.</p>
 <p>To forecast tomorrow, you could simply repeat today’s count. This is the naive forecast. If weekdays behave differently, try the count from the same weekday last week. That is a seasonal naive forecast. Test both before adding complexity.</p>
 <ul>
 <li>To update an estimate gradually, start from the previous level <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">l_{t-1}</annotation></semantics></math></span> and take a fraction <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span> of the gap to the observation <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">y_t</annotation></semantics></math></span>. The new level is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mi>t</mi></msub><mo>=</mo><msub><mi>l</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>α</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>−</mo><msub><mi>l</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">l_t=l_{t-1}+\alpha(y_t-l_{t-1})</annotation></semantics></math></span>. This is simple exponential smoothing.</li>
@@ -85,7 +87,8 @@
 </ul>
 </section>
 <section class="method" id="section-54"><p class="worked">Even a working door counter can double-count a visitor or miss one. Suppose these errors balance out over many days. How much should one unusually low reading change our estimate of visitor traffic?</p>
-          <h2>State-space reasoning, Kalman filtering, and decomposable forecasts</h2>
+        <h2>State-space reasoning, Kalman filtering, and decomposable forecasts</h2>
+<p>Carry forward an estimate of the hidden level. When a new count arrives, use the reliability of both sources to decide how far to revise it.</p>
 <p>Suppose we expect traffic of 20 and the door counter reads 14. Did fewer people visit or did the counter miss some? A state-space model keeps an estimate of the underlying traffic, the hidden state, separate from each noisy reading.</p>
 <ul>
 <li>Write <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">z_t</annotation></semantics></math></span> for the state. A linear model first advances it with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>t</mi></msub><mo>=</mo><mi>F</mi><msub><mi>z</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>w</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">z_t=F z_{t-1}+w_t</annotation></semantics></math></span>. The matrix <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span> carries forward the level and any trend. The term <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">w_t</annotation></semantics></math></span> allows the underlying traffic to change unexpectedly.</li>
@@ -112,7 +115,8 @@
 </ul>
 </section>
 <section class="method" id="section-80"><p class="worked">Recreate Monday’s dashboard exactly as it appeared on Monday. A weather file corrected on Friday can make a historical forecast look better than any forecast you could have issued.</p>
-          <h2>Temporal validation and information leakage</h2>
+        <h2>Temporal validation and information leakage</h2>
+<p>Move the forecasting date forward one period at a time. Refit every data-dependent step using only what was available then.</p>
 <p>Random splits let a model learn from future regimes, adjacent observations, and sometimes the same event on both sides.</p>
 <ul>
 <li>Temporal cross-validation places training before validation and repeats this at several origins.</li>
@@ -166,7 +170,8 @@
 </tbody></table>
 </section>
 <section class="method" id="section-112"><p class="worked">Two offices predict six and eight visits. The regional estimate is twelve. Choose how to reconcile the totals and check how often a small office has no visits at all.</p>
-          <h2>Aggregates, hierarchy, and intermittent demand</h2>
+        <h2>Aggregates, hierarchy, and intermittent demand</h2>
+<p>Add branches once to check the city total. A week with no realised sales can still include demand that could not be served.</p>
 <p>Hierarchical forecasts describe related totals, such as product -&gt; region -&gt; company.</p>
 <ul>
 <li>Independent forecasts can contradict one another: regional values might sum to 110 while the national forecast is 100.</li>
@@ -187,7 +192,8 @@
 </ul>
 </section>
 <section class="method" id="section-133"><p class="worked">Feed the last four weeks of daily counts to a model that predicts the next seven days. Compare each day separately with simply repeating last week.</p>
-          <h2>Neural forecasting: convolution and residual bases</h2>
+        <h2>Neural forecasting: convolution and residual bases</h2>
+<p>A short window can recognise a pattern wherever it occurs. The remaining forecast error tells later stages what that pattern left unexplained.</p>
 <p>A temporal convolutional network uses causal convolutions over past observations.</p>
 <ul>
 <li>Dilations increase the receptive field without one filter per distant lag.</li>
@@ -211,7 +217,8 @@
 </ul>
 </section>
 <section class="method" id="section-156"><p class="worked">A holiday next week is known today. Next week’s actual rain is unknown. Let the model use past holiday patterns and only the weather information available today.</p>
-          <h2>Attention, covariates, and pretrained temporal representations</h2>
+        <h2>Attention, covariates, and pretrained temporal representations</h2>
+<p>Distinguish a future date already on the calendar from an actual future count. Only the former can be supplied as known before the cutoff.</p>
 <p>Temporal Fusion Transformer combines variable selection, recurrent/local processing, static context, and attention to support multihorizon forecasts with different types of covariates.</p>
 <ul>
 <li>Separate static features, observed past inputs, and known future inputs explicitly.</li>
@@ -234,7 +241,8 @@
 </ul>
 </section>
 <section class="method" id="section-178"><p class="worked">Two offices expect ten visits. One usually sees nine to eleven and another sees zero or twenty. Their chances of exceeding fifteen are very different.</p>
-          <h2>Forecast distributions, events, anomalies, and survival</h2>
+        <h2>Forecast distributions, events, anomalies, and survival</h2>
+<p>Change the output from a single count to a range of counts. A staffing rule can then weight overcrowding differently from unused places.</p>
 <p>A probabilistic forecast describes possible outcomes rather than one best guess.</p>
 <ul>
 <li>Quantile regression targets conditional quantiles through pinball loss; distributional models choose a likelihood; ensembles approximate predictive variation under additional assumptions.</li>
@@ -259,7 +267,8 @@
 </ul>
 </section>
 <section class="method" id="24-9-worked-rolling-origin-forecast-and-leakage-investigation"><p class="worked">Predict the week after January 7, advance the cutoff seven days and predict again. At every step rebuild the features using only information available by that cutoff.</p>
-          <h2>Worked rolling-origin forecast and leakage investigation</h2>
+        <h2>Worked rolling-origin forecast and leakage investigation</h2>
+<p>Rebuild just the first forecast by hand. A revised value appearing before its publication date is enough to invalidate that replay.</p>
 <p>A synthetic weekly series contains one value per day.</p>
 <ul>
 <li>Its first four weeks repeat the same day-of-week pattern, then a level change adds 10 units.</li>
@@ -352,7 +361,8 @@ print(&#39;Seasonal baseline adapts after one synthetic week.&#39;)
 </code></pre>
 </section>
 <section class="method" id="24-10-choosing-uncertainty-scores-and-update-cadence"><p class="worked">A range covering everything from zero to a million rarely misses. Compare widths as well as coverage and track whether the ranges fail after a change in opening hours.</p>
-          <h2>Choosing uncertainty scores and update cadence</h2>
+        <h2>Choosing uncertainty scores and update cadence</h2>
+<p>Check coverage alongside interval width. A very wide range can include nearly every outcome while helping little with a capacity decision.</p>
 <p>Quantile forecasts should be evaluated with a proper loss aligned to their target.</p>
 <ul>
 <li>For quantile q, pinball loss is q*(y-y_hat) when the observation is above the forecast and (1-q)*(y_hat-y) otherwise.</li>
@@ -394,7 +404,8 @@ print(&#39;Seasonal baseline adapts after one synthetic week.&#39;)
 </ul>
 </section>
 <section class="method" id="24-11-practical-model-selection-boundaries"><p class="worked">An elaborate model wins at one day and loses at seven. If staff are scheduled a week ahead, choose using the seven-day comparison.</p>
-          <h2>Practical model-selection boundaries</h2>
+        <h2>Practical model-selection boundaries</h2>
+<p>Compare the full workflow with a repeat-last-week rule at the same horizon and cutoff. Ask which recurring errors justify the additional machinery.</p>
 <p>Temporal model selection should use a tuning period and a final held-out period with enough origins to represent the intended deployment.</p>
 <ul>
 <li>Nested temporal evaluation is useful when comparing many hyperparameters, but limited history can make it expensive and unstable.</li>
@@ -418,7 +429,8 @@ print(&#39;Seasonal baseline adapts after one synthetic week.&#39;)
 <p>Choose architecture after these contracts are correct. A TCN, basis-expansion network, transformer, or foundation model cannot fix wrong target windows or future covariates. The first useful professional skill is recognizing which failure layer the evidence implicates.</p>
 </section>
 <section class="method" id="24-12-review-and-practice"><p class="worked">Write down a forecast date, a target date and when every input became known. Remove anything that arrived too late and recalculate the error.</p>
-          <h2>Review and practice</h2>
+        <h2>Review and practice</h2>
+<p>Explain what the forecast predicts, when it becomes available and how a revised forecast would change the next staffing choice.</p>
 <h3 id="key-ideas-to-retain">Key ideas to retain</h3>
 <p>A forecast is defined by origin, horizon, information, and update policy. Temporal validation reproduces that policy. Point error and probabilistic calibration answer different questions. Hierarchical coherence and event timing add domain constraints.</p>
 <h3 id="mental-models">Mental models</h3>
@@ -463,6 +475,14 @@ print(&#39;Seasonal baseline adapts after one synthetic week.&#39;)
 <p>The answer is <samp>2</samp>. Only two counts are final. Replay the same publication delay during validation.</p>
 <p><strong>Missing information should stay visible.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">If Friday’s measured temperature strongly predicts visits, why omit it from Monday’s model?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Its relationship can be real while the reading is unavailable on Monday. Test a weather forecast that was actually issued by then.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Backtests need the historical versions of inputs that were available at the original forecast time.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/r9-time-series-foundation-models-chronos.html"><span class="k">Previous</span><span class="t">Can another branch help forecast a new one?</span></a><a class="pn next" rel="next" href="reference-18.html"><span class="k">Next</span><span class="t">Why can a wheel seem to turn backwards?</span></a></nav>
     </article></main>

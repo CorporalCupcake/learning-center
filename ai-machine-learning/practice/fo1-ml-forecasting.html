@@ -46,6 +46,7 @@
 <aside class="section-rail"><nav aria-label="On this page"><ul>
 <li><a href="#reason">Could two forecasts for Saturday use different inputs?</a></li>
 <li><a href="#further">How would you build one training row for Monday?</a></li>
+<li><a href="#further-2">What changes when the forecast moves one day closer?</a></li>
 <li><a href="#try">Try it yourself</a></li>
 <li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
@@ -56,9 +57,10 @@
 <p>Yes. Save a Monday version and a Friday evening version. Compare Monday forecasts with other Monday forecasts. A smaller error on Friday may reflect four extra days of information rather than a better rule.</p>
 <p>A lag is a past observation used as an input. For Saturday, a one-day lag means Friday. It’s unavailable at a five-day forecast horizon. A published holiday calendar is available. Build separate historical examples for each horizon so a model judged on Monday’s task never benefits from Friday’s information.</p>
 <h2 id="further">How would you build one training row for Monday?</h2><p>Give the row a forecast date of Monday and a target date of Saturday. Fill in last Saturday’s completed count and the number of bookings already recorded by Monday. Leave Saturday’s final visits in a separate answer column. A model can learn directly from many such Monday rows. Another approach predicts Tuesday first and feeds that guess into Wednesday. By Saturday the second approach may carry several earlier mistakes forward.</p>
+<h2 id="further-2">What changes when the forecast moves one day closer?</h2><p>The target Saturday stays fixed. The information cutoff moves. Fresh bookings may now be visible, so a Friday forecast and a Monday forecast for the same Saturday solve different tasks. Test them at the lead time staff actually have.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>How can you test whether the count is safe to use?</p>
 <details><summary>Check your reasoning</summary><p>Rebuild the feature from time-stamped events available at the cutoff. Compare it against the historical export and investigate any extra rows.</p></details></section>
-<details class="application" id="calculation"><summary>Forecasting with Machine Learning: Lags, Calendars and Holidays · Apply the method</summary>
+<div class="application" id="calculation"><h2>Forecasting with Machine Learning: Lags, Calendars and Holidays</h2>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
       <h3>Which clues will be available before the bakery makes its forecast?</h3>
@@ -195,7 +197,7 @@
           <li><b>Tree 3 is an interaction,</b> a combination of two clues. A model with one fixed effect per column could not find it.</li>
           <li><b>Why trees can:</b> a tree splits the days into groups ("Thursdays near Eid") and learns each group separately.</li>
         </ul>
-        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+        <details class="reveal" open><summary>The formula</summary><div class="ans">
           <p><b>forecast = starting value + correction 1 + correction 2 + …</b> Here 38 + 12 + 46 + 14 = 110. In practice each correction is scaled by a small "learning rate", so the model improves in small, safe steps.</p>
         </div></details>
         <ul>
@@ -311,7 +313,7 @@
       </ul>
     </section>
 <!-- course:end -->
-</details>
+</div>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Check your reasoning</h2>
@@ -329,6 +331,14 @@
 <p>The answer is <samp>1</samp>. Only day two was available. Keep historical snapshots when later revisions overwrite earlier values.</p>
 <p><strong>Availability time governs inclusion.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Could Friday’s bookings be legitimate inputs to one Saturday forecast and leakage in another?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Yes. They are known on Friday evening and unknown on Monday. Use the snapshot available when each forecast was issued.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Index each input by when the forecaster could see it as well as the date it describes.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
 <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../forecast-models.html"><span class="k">Previous</span><span class="t">When does a bad Saturday change next week’s forecast?</span></a><a class="pn next" rel="next" href="../forecast-replay.html"><span class="k">Next</span><span class="t">Which rule would you have trusted on Friday?</span></a></nav>
 </article></main>

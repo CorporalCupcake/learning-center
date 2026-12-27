@@ -90,7 +90,7 @@
     </figure>
 
     <div class="callout trap">
-      <div class="callout-title">Trap</div>
+      <div class="callout-title">Which risk does this curve estimate?</div>
       <p>Reporting “the 15-year risk of CVD death was 14%” from a Kaplan-Meier curve that censored other deaths. Austin, Lee and Fine (2016) put it plainly: in the presence of competing risks, 1 − KM is biased upwards as an estimate of incidence. Add the 1 − KM risks for each cause and you can get more than the total risk of dying, which is impossible.</p>
     </div>
 
@@ -110,6 +110,7 @@
       <p>Plot the CIF for the event of interest and for the competing event together (stacked or side by side). A low CIF for CVD death in an old cohort can mean low CVD hazard, or a high competing hazard, and you can only tell which by also looking at the hazards (section 3).</p>
     </div>
 
+    <p>Return to the ten people at entry. Just before the cardiac death the chance of still being alive is \(8/10\). The fraction dying of that cause among those left is \(1/8\). Multiply to get \(1/10\). If several dates have cardiac deaths, repeat that calculation at each date and add the contributions. The sum sign \(\sum\) tells us to include all dates \(t_j\) through the time \(t\) we care about. The hat on \(F_1\) marks an estimate of the probability for cause 1.</p>
     \[ \hat F_1(t) = \sum_{t_j \le t} \hat S(t_{j-1}) \,\frac{d_{1j}}{n_j} \]
     <p>Here \(\hat S\) is the all-cause Kaplan-Meier survival just before each death time, \(d_{1j}\) the CVD deaths at that time and \(n_j\) the number at risk. Replace \(\hat S\) with CVD-only “survival” and you get 1 − KM, which is too high.</p>
 
@@ -294,6 +295,11 @@ survcheck(Surv(tstart, tstop, state) ~ 1, data = ms, id = id)   # check transiti
     </div>
   </section>
 
+  <aside class="callout key">
+    <p><strong>What is the difference between losing contact with a person and knowing they can no longer experience the event?</strong></p>
+    <p>One event among ten original participants is one tenth. One among eight survivors is one eighth. A question about the original ten must retain the information that two died before the event was possible.</p>
+  </aside>
+
   <!-- ===================================================== -->
   <section class="concept" id="check">
     <h2>Check yourself</h2>
@@ -336,7 +342,15 @@ survcheck(Surv(tstart, tstop, state) ~ 1, data = ms, id = id)   # check transiti
     </ol>
   </section>
 
-  <section id="sources" class="sources">
+  <!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Two of ten people die from other causes before a cardiac death. Why is the observed cardiac death risk 10% rather than 12.5%?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>One of eight describes the fraction among those who reached that point alive. Eight of ten reached it. Multiply eight tenths by one eighth to recover one tenth of the original group.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A competing event closes off the original outcome. The chance of experiencing the original outcome by a deadline depends on reaching each earlier time still able to experience it.</p>
+</aside><!-- /tutor -->
+<section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
       <li>Austin, Lee &amp; Fine, “Introduction to the analysis of survival data in the presence of competing risks”, <em>Circulation</em> (2016): the clearest applied introduction; aetiology versus prognosis.</li>

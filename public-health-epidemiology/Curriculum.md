@@ -52,6 +52,8 @@ Two research threads run through the curriculum, so your PhD application tells a
 
 ## Block 1 — Foundations, burden of disease and health economics (weeks 1–12)
 
+Begin with one loaf of bread. Work out who can buy it, how to measure the population effect and whether a programme justifies its cost.
+
 | # | Lecture | Tier |
 |---|---|---|
 | 1.1 | What public health is: core functions, levels of prevention, the three domains | Use |
@@ -84,6 +86,8 @@ Two research threads run through the curriculum, so your PhD application tells a
 ---
 
 ## Block 2 — Epidemiology (weeks 13–32)
+
+Define who could have experienced the event. Then examine how recruitment, measurement and the comparison group affect the claim.
 
 | # | Lecture | Tier |
 |---|---|---|
@@ -127,6 +131,8 @@ Two research threads run through the curriculum, so your PhD application tells a
 
 ## Block 3 — Biostatistics core (weeks 33–45)
 
+Try the diagnostic, then rebuild a table from individual records. Track who contributes to a rate and what information repeated observations add.
+
 Block 3 starts with a diagnostic, not 12 weeks of theory. Use the worked notes after the diagnostic to revisit topics that need practice. Four applied lectures moved to the blocks where they are used: Bayesian hierarchical models to Block 8, prediction models and clinical trial statistics to Block 5, spatial epidemiology to Block 6.
 
 - **Week 33 — diagnostic.** Two or three exercises each on probability distributions, likelihood and MLE, frequentist inference, power and sample size, Bayesian inference, linear model theory, GLM theory, resampling, and multiple testing.
@@ -162,6 +168,8 @@ Block 3 starts with a diagnostic, not 12 weeks of theory. Use the worked notes a
 
 ## Block 4 — Causal inference and policy evaluation (weeks 46–57)
 
+Build the missing comparison for a policy evaluation. Identify the assumption that makes each proposed substitute credible.
+
 | # | Lecture | Tier |
 |---|---|---|
 | 4.1 | Potential outcomes and identification: exchangeability, positivity, consistency | Master |
@@ -195,6 +203,8 @@ Block 3 starts with a diagnostic, not 12 weeks of theory. Use the worked notes a
 ---
 
 ## Block 5 — Pharmacoepidemiology, real-world evidence, regulatory science and AI evaluation (weeks 58–74)
+
+Follow a record from prescription to outcome, then ask what a prediction changes when a clinician can act on it.
 
 **Why:** this is your specialisation block. It applies the causal inference from Block 4 to the questions regulators, industry and health systems pay for: do drugs work and harm in real-world use, can real-world data stand in for trials, and does a deployed AI tool actually improve outcomes, not just score well on a test set.
 
@@ -243,6 +253,8 @@ Block 3 starts with a diagnostic, not 12 weeks of theory. Use the worked notes a
 
 ## Block 6 — Health protection (weeks 75–85)
 
+Reconstruct what a public report counts. Check dates, coverage and population size before interpreting a trend or planning services.
+
 The domain your earlier plan skipped: protecting populations from infectious disease and environmental hazards.
 
 | # | Lecture | Tier |
@@ -275,6 +287,8 @@ The domain your earlier plan skipped: protecting populations from infectious dis
 ---
 
 ## Block 7 — Health improvement and digital health (weeks 86–95)
+
+Follow Amal from the shelf to a purchase. Change one obstacle at a time and test whether an intervention reached the people it was meant to help.
 
 | # | Lecture | Tier |
 |---|---|---|
@@ -310,6 +324,8 @@ The domain your earlier plan skipped: protecting populations from infectious dis
 
 ## Block 8 — Health systems, policy, global health and equity (weeks 96–107)
 
+Follow a clinic appointment through staffing, finance and policy. Compare who benefits with who gives up access to another service.
+
 | # | Lecture | Tier |
 |---|---|---|
 | 8.1 | Health systems: the WHO building blocks, Universal Health Coverage | Use |
@@ -341,6 +357,8 @@ The domain your earlier plan skipped: protecting populations from infectious dis
 ---
 
 ## Block 9 — Research practice, qualitative and mixed methods (weeks 108–119)
+
+Turn one policy timeline into a defensible study. Reconcile documents with interviews and trace the final claim back to the records.
 
 | # | Lecture | Tier |
 |---|---|---|

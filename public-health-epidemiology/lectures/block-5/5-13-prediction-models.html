@@ -41,7 +41,7 @@
     <h2>Contents</h2>
     <ol>
       <li><a href="#samplesize">How many events can the data teach us about?</a></li>
-      <li><a href="#continuous">Continuous predictors: never cut them</a></li>
+      <li><a href="#continuous">What do we lose at a cut-off?</a></li>
       <li><a href="#optimism">Overfitting, shrinkage and optimism correction</a></li>
       <li><a href="#validation">Validation that means something</a></li>
       <li><a href="#calibration">Calibration in detail</a></li>
@@ -72,7 +72,7 @@ pmsampsize(type = "b", cstatistic = 0.75, parameters = 20, prevalence = 0.05)</c
     <p>The function converts the C-statistic and prevalence into an expected Cox–Snell R², then reports the sample size each criterion needs, the final minimum, the events it implies and the events per parameter. <code>type = "s"</code> does the same for time-to-event models, using the event rate and follow-up time.</p>
 
     <div class="callout trap">
-      <div class="callout-title">Trap</div>
+      <div class="callout-title">How many candidate predictors influenced the model?</div>
       <p>Counting only the predictors in the final model. If you screened 40 candidates to keep 8, the model was shaped by all 40, and the overfitting reflects all 40. Size the study for the candidates, or pre-specify fewer using clinical knowledge.</p>
     </div>
 
@@ -84,12 +84,12 @@ pmsampsize(type = "b", cstatistic = 0.75, parameters = 20, prevalence = 0.05)</c
 
   <!-- ===================================================== -->
   <section class="concept" id="continuous">
-    <h2>2. Continuous predictors: never cut them</h2>
-    <p class="point">Splitting a continuous predictor into “high” and “low” throws away information and invents a step in risk that does not exist; model the shape instead.</p>
+    <h2>2. What do we lose at a cut-off?</h2>
+    <p class="point">Split age at 60. The model now treats 59 and 25 as the same on this predictor and treats 59 and 60 as different. That imposes a jump at 60. If a rule genuinely changes there, a jump might matter. Otherwise let the model learn how risk changes across the range.</p>
 
     <div class="facets">
       <p>Keep age, NT-proBNP, QRS duration or an AI-ECG score as continuous. Allow a curve with <strong>restricted cubic splines</strong> (smooth curves joined at a few “knots”, linear at the ends) or fractional polynomials. Three to five knots is usual.</p>
-      <p>Cutting a predictor in two is expensive. Dichotomising costs about as much power as discarding a third of the data, and it says a patient just below the cut-off has the same risk as one far below it. Royston, Altman and Sauerbrei called it “a bad idea”, and Collins and colleagues showed it worsens both discrimination and calibration.</p>
+      <p>How much information is lost depends on the distribution and where you split it. The familiar comparison with discarding about a third of the data applies to particular settings such as a median split of a normally distributed predictor in a linear relationship. Royston, Altman and Sauerbrei examine this problem, and Collins and colleagues show how grouping can also worsen discrimination and calibration.</p>
       <p>Once fitted, look at the plotted shape of each spline. A J-shape (blood pressure and mortality) or a plateau (troponin beyond a ceiling) is information a straight line or a cut-off would lose.</p>
     </div>
 
@@ -271,6 +271,7 @@ glm(low_ef ~ lp, family = binomial, data = ext)           # calibration slope</c
       <p>Read the curves only over thresholds that clinicians would plausibly choose. A net benefit of 0.05 means five net true positives per 100 patients: the same as finding five extra cases with no false positives. Where the model’s curve sits below “treat all” or zero, using it is worse than ignoring it. Overestimated risks hurt at high thresholds, underestimated risks at low ones.</p>
     </div>
 
+    <p>Take 100 people, ten true positive flags and 20 false alarms. Suppose the decision threshold is 20%. The implied penalty per false alarm is \(0.20/0.80=0.25\) true positives. Twenty false alarms cost five on that scale, leaving ten minus five, or five net per hundred. Below \(TP\) and \(FP\) count true and false positives, \(n\) counts all people, and \(p_t\) is the threshold. The threshold encodes a value judgement about the consequences of errors.</p>
     \[ \text{NB} = \frac{TP}{n} - \frac{FP}{n} \times \frac{p_t}{1-p_t} \]
 
     <div class="widget" data-widget="dca">
@@ -332,8 +333,12 @@ dca(low_ef ~ ai_ecg_risk + clinical_risk, data = ext,
       <div class="callout-title">Trap</div>
       <p>Generalising that result to all data. For tabular predictors such as age, blood pressure and laboratory values, gains from ML are usually small. For raw signals and images, such as a 12-lead ECG waveform, deep learning extracts features no regression could, which is why the AI-ECG exists at all. The fair comparison is with a well-specified regression on the same information, using splines and the same validation.</p>
     </div>
-
   </section>
+
+  <aside class="callout key">
+    <p><strong>Could a model rank people correctly while predicting too many returns?</strong></p>
+    <p>A hundred predictions at 20% give twenty expected returns. Observing ten gives ten fewer than expected in this group. With everyone tied at 20%, this group alone cannot test the ordering of different scores.</p>
+  </aside>
 
   <!-- ===================================================== -->
   <section class="concept" id="check">
@@ -377,7 +382,15 @@ dca(low_ef ~ ai_ecg_risk + clinical_risk, data = ext,
     </ol>
   </section>
 
-  <section id="sources" class="sources">
+  <!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">A model assigns 20% to 100 people and ten return. Does that show the model ranks everyone poorly?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>It expected 20 returns and observed ten in this group. That raises a calibration question. To assess ranking, compare scores across people who did and did not return, including other score groups.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Check whether scores rank people, whether each predicted probability fits observed outcomes and whether acting on the scores improves decisions. Each check answers a different question.</p>
+</aside><!-- /tutor -->
+<section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
       <li>Steyerberg, <em>Clinical Prediction Models: A Practical Approach to Development, Validation, and Updating</em>, 2nd edition (Springer, 2019); Harrell, <em>Regression Modeling Strategies</em>, 2nd edition (Springer, 2015).</li>

@@ -49,6 +49,7 @@
 <aside class="section-rail"><nav aria-label="On this page"><ul>
 <li><a href="#reason">Did the extra foot suddenly become valuable?</a></li>
 <li><a href="#further">Why would a tree pick exactly 1,500?</a></li>
+<li><a href="#further-2">What does the split learn?</a></li>
 <li><a href="#try">Try it yourself</a></li>
 <li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
@@ -59,9 +60,10 @@
 <p>No sale changed. A small measurement difference moved the home into a new group. If all three rules shared one cutoff, all three prices would jump together. The averaging helps only because their boundaries differ.</p>
 <p>A decision tree learns questions that split homes into groups. A random forest averages trees fitted with variation in training samples and candidate inputs. The variation matters. Three identical cutoffs would preserve the full jump. Boosting takes another route. With squared error, each new tree learns to correct some of the misses left by the earlier trees.</p>
 <h2 id="further">Why would a tree pick exactly 1,500?</h2><p>Imagine the largest home in the cheaper group has 1,400 square feet and the smallest in the dearer group has 1,600. Any cutoff from 1,400 up to but excluding 1,600 gives the same training groups if the lower group includes the cutoff. The midpoint is convenient. No sale in the gap proves that 1,501 deserves a different price from 1,500. More observations near the boundary are especially valuable.</p>
+<h2 id="further-2">What does the split learn?</h2><p>The fitted rule stores a question and the predictions on either side. Moving one square foot over the boundary changes which group supplies the estimate. It gives no evidence that renovating one square foot would add that amount to the sale price.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>One tree predicts $300k and two predict $400k. What does the average say?</p>
 <details><summary>Check your reasoning</summary><p>About $366,667. That price is possible even though no individual tree offered it. Test on later homes to find out whether smoothing helped.</p></details></section>
-<details class="application" id="calculation"><summary>Decision Trees, Random Forests and Boosting · Apply the method</summary>
+<div class="application" id="calculation"><h2>Decision Trees, Random Forests and Boosting</h2>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
       <h3>How do branching questions predict an exam result?</h3>
@@ -99,7 +101,7 @@
           <li><b>Search:</b> the computer tries every cut on every input and keeps the lowest score.</li>
           <li><b>Winner:</b> <b>"Studied ≥ 4 hours?"</b> All three students below 4 failed.</li>
         </ul>
-        <details class="reveal"><summary>Show the formula: Gini impurity</summary><div class="ans">
+        <details class="reveal" open><summary>Formula for Gini impurity</summary><div class="ans">
           <p>Impurity = 1 − (share who passed)² − (share who failed)². A 50/50 group scores 0.5; a pure group scores 0.</p>
           <p>For "Studied ≥ 4 h?": the yes group (4 of 7 passed) scores 1 − (4/7)² − (3/7)² = 0.49 and the no group scores 0. Weighting by size: 0.7 × 0.49 + 0.3 × 0 = 0.34.</p>
         </div></details>
@@ -254,7 +256,7 @@
           <li><b>Tuning:</b> a smaller learning rate is safer but needs more trees. Keep trees small (3 to 8 levels).</li>
           <li><b>XGBoost, LightGBM and CatBoost</b> share this idea.</li>
         </ul>
-        <details class="reveal"><summary>Show the formula: the boosted prediction</summary><div class="ans">
+        <details class="reveal" open><summary>Formula for the boosted prediction</summary><div class="ans">
           <p>Prediction = start + learning rate × tree 1 + learning rate × tree 2 + learning rate × tree 3 + … Each tree is fitted to the errors left by all the earlier ones. For yes/no outcomes, real libraries add these corrections on a log-odds scale, as in logistic regression, rather than on 0 and 1.</p>
         </div></details>
       </div>
@@ -290,7 +292,7 @@
       </ul>
     </section>
 <!-- course:end -->
-</details>
+</div>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Check your reasoning</h2>
@@ -308,6 +310,14 @@
 <p>The answer is <samp>100</samp>. The two sizes follow different branches. Moving from 101 to 102 stays in the same branch and changes nothing.</p>
 <p><strong>Crossing a split can create a discontinuity.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">If only one of three trees raises its quote by $100,000, how far does their average jump?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The changing tree does move $100,000. The other two moves are zero, so the average change is $100,000 divided by three, about $33,333.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Trees can jump at a boundary. Averaging softens a jump when the trees disagree about where the boundary is.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
 <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../sales-audit.html"><span class="k">Previous</span><span class="t">Does a better chart lead to a better prediction?</span></a><a class="pn next" rel="next" href="../practice/f4-bias-variance-and-generalisation.html"><span class="k">Next</span><span class="t">Why does a perfect fit fail next week?</span></a></nav>
 </article></main>

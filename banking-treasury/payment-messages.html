@@ -30,7 +30,7 @@
 <p class="meta">Unit 11 · Payment data, delegated spending and model oversight / Lesson 57 of 62</p>
 <h1>What survives a payment format change?</h1><!-- decision:map --><ol class="unit-map" aria-label="In this unit"><li><b>1</b> Authorised use</li><li><b>2</b> Actual decision</li><li><b>3</b> Evidence after the decision</li></ol><!-- /decision:map -->
 
-<p class="intro">The last reconciliation depended on a reference surviving the trip between systems. A conversion can preserve every digit of a payment message and still lose the information needed to decide which digits identify the invoice.</p>
+<p class="intro">A conversion preserves every digit in a payment message. The recipient still cannot identify the invoice. Which field told the first system what those digits meant, and where did that meaning go?</p>
 <div class="application" id="applied-91">
 <!-- example-91 -->
 <p>A transfer has an invoice reference and a separate customer note. An export merges them into one sentence. Why does reconciliation suffer?</p>
@@ -123,7 +123,7 @@
           <li><b>The help:</b> an extra field, like a different country or an LEI resolving to another company, can clear some false hits automatically.</li>
           <li><b>The sum:</b> say the fields could clear 55 of 100 false hits if every payment carried them. If 60% of those 55 cases have usable data, the saving is 55 &times; 0.6 = <b>33</b>. A 60% fill rate across the entire file would not establish this. Missing fields could be concentrated in exactly the difficult cases.</li>
         </ul>
-        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+        <details class="reveal" open><summary>How to calculate it</summary><div class="ans">
           <p><b>Realised saving ≈ fill rate × clearing rate.</b> A field helps only on payments that carry it, so a headline figure measured on complete data overstates the gain while fill rate is low, as in the first months after migration.</p>
         </div></details>
       </div>
@@ -197,6 +197,7 @@
         <li><div class="t">Training only on consenters</div><p>They are self-selected, not a random sample. Check calibration for each group separately.</p></li>
       </ul>
     </div>
+<p>Send the converted record back through the mapping. Check whether you can recover the number and its role. A row of digits with no surviving field label can pass a character count and fail reconciliation.</p>
 <!-- solution-91 -->
 
 <!-- /solution-91 -->
@@ -217,6 +218,14 @@
 <p>The answer is <samp>67</samp>. Of the 55 that could benefit, 33 have the field. Subtract those 33 from all 100 alerts. The rest include 22 missing the field and 45 it could never resolve.</p>
 <p><strong>Coverage within the useful cases determines how much work disappears.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">The new payment message still contains “412” and “413”. Has it preserved the invoice reference?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>It preserved the digits. If the original marked 412 as the invoice being paid and 413 as a query, the recipient still needs those two roles. Follow each value into the receiving system’s fields.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A message format carries meaning through field labels as well as values. Check what the recipient can recover and use after conversion.</p>
+</aside><!-- /tutor -->
 <details class="source-notes"><summary>Further examples from banking models</summary>
 <details><summary>How did one payment appear twice?</summary>
 <p>A transfer of SAR 500 has two notes. Matching each note to the payment creates two rows for SAR 500. Adding the rows would report SAR 1,000. Compare the payment count and total before and after combining files. Keep the notes together under the payment reference.</p>

@@ -1,7 +1,7 @@
 Diagnose a live scoring incident from a replay
 # Why did yesterday’s model quote a different price today?
 
-Before changing a model, check whether it still produces the old result from the old input. Then replace one part of the request at a time.
+Yesterday’s quote changes overnight. Before training anything new, replay the old request with the old model. If the old quote returns, what changed on the way into today’s calculation?
 
 Yesterday Oak’s log said 1,800 square feet and a $380,000 quote. Today the same model reports $216,723. The feed now says 167.23. An engineer suggests retraining immediately.
 
@@ -20,6 +20,8 @@ One square foot covers 0.09290304 square metres. Divide 167.23 by that amount to
 ## What would you pause?
 
 Route affected records for review. Preserve the raw event, unit, transformation version, model version and request time. Find the earliest affected record and identify decisions needing correction. Test a fix on both old and new formats.
+
+A conversion changes the representation of area. Feeding the converted number to a rule that still expects square feet changes the home the rule thinks it is pricing. Repair the units and replay the original case before considering a new fit.
 
 ## Could a single threshold prevent this?
 

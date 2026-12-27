@@ -1,7 +1,7 @@
 Prediction intervals, quantiles, asymmetric costs and intermittent demand
 # How many places should we actually offer?
 
-Our replay measured how far a forecast missed. The office now has to choose capacity. A place left empty and a visitor turned away need not cost the same amount.
+The office has a forecast. Now it has to commit staff and places. Why might we offer more than the predicted number of visits even when the forecast is accurate on average?
 
 Suppose a new forecast for next Saturday is 22 visits and the office can offer 22 places. Are we finished?
 
@@ -45,6 +45,8 @@ Keep a log of forecast ranges and actual counts. If 40 of 50 land inside, covera
 Suppose an accessibility shuttle gets no requests on eight days out of ten, then five requests on each remaining day. That averages one per day. A one-seat shuttle still leaves four people behind on each busy day.
 
 Estimate the chance of any requests, 2 ÷ 10, and the number given a busy day, five. Multiplying recovers the average of one while the two separate pieces preserve the risk of a busy day. This is a simple approach to **intermittent demand**. A percentage miss that divides by actual requests breaks down on the eight zero days.
+
+Keep the five possible Saturdays fixed and change only the cost of turning someone away. The forecast distribution stays the same. A different capacity can now minimise expected cost because the consequence of a shortage changed.
 
 ## Change the cost of turning someone away
 

@@ -46,7 +46,7 @@
 <div class="lesson-title"><a href="../index.html#unit-11">Unit 11 · AI safety, fairness and model validation</a><p>Lesson 185 of 203</p><h1>Did removing Oak from the file remove its influence?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
 <li><a href="#reason">Why repeat training without any deletion too?</a></li>
-
+<li><a href="#further">Which copy has changed?</a></li>
 <li><a href="#try">Try it yourself</a></li>
 <li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
@@ -56,10 +56,10 @@
 <h2 id="reason">Why repeat training without any deletion too?</h2>
 <p>Two ordinary runs can produce slightly different quotes because the starting weights or the order of examples changed. Measure that variation first. Compare runs with and without Oak under matched conditions to see what extra change the deletion made.</p>
 <p>Data attribution estimates how much a training record influenced a result. An influence function can approximate sensitivity to changing a record’s weight under suitable assumptions. Machine unlearning aims to remove that contribution. Compare any shortcut with retraining without the record. Agreement on one quote cannot certify removal across the model or its stored copies.</p>
-
+<h2 id="further">Which copy has changed?</h2><p>Deleting Oak from the active file changes which examples a future training run can read. A fitted model may still reflect earlier training. Identify the version being served and what evidence would show that its behaviour changed.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>What if the new model is clean but yesterday’s quote still appears?</p>
 <details><summary>Check your reasoning</summary><p>Check which version served the request and whether a stored reply bypassed it. Removing a record from training and clearing saved outputs are different operations.</p></details></section>
-<details class="application" id="calculation"><summary>Data Attribution and Unlearning · Apply the method</summary>
+<div class="application" id="calculation"><h2>Data Attribution and Unlearning</h2>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
       <h3>How much did one sale affect a fitted price?</h3>
@@ -190,7 +190,7 @@
           <li><b>Pays only when deletions are rare:</b> with 16 shards, 5 requests touch about 4 shards, while 200 touch nearly all 16, a full retrain anyway.</li>
           <li><b>Cost:</b> each model sees only a fraction of the data, so it is a little less accurate.</li>
         </ul>
-        <details class="reveal"><summary>Show the formula for shards touched</summary><div class="ans">
+        <details class="reveal" open><summary>The formula for shards touched</summary><div class="ans">
           <p>Shards touched = S × (1 − (1 − 1/S)<sup>d</sup>), for S shards and d requests. It is below d because requests sometimes land on the same shard. For S = 16: d = 5 gives 4.4, d = 200 gives 16.0.</p>
         </div></details>
       </div>
@@ -243,7 +243,7 @@
       </ul>
     </section>
 <!-- course:end -->
-</details>
+</div>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Check your reasoning</h2>
@@ -261,6 +261,14 @@
 <p>The answer is <samp>15</samp>. The average was (10 + 20) ÷ 2 = 15. That number was saved before the deletion. Fitting again on the remaining observation would give 10.</p>
 <p><strong>Deleting a row does not recompute a saved value.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Oak’s row is gone from the current file. Why can yesterday’s model still reflect it?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Deleting the row affects the dataset. The already fitted weights have not been recomputed. Verify the retained versions and any required model update separately.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A record, the parameters learned from it and stored predictions have different lifecycles.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
 <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/a11-differential-privacy-clean-rooms-homomorphic.html"><span class="k">Previous</span><span class="t">Can two branches learn together without pooling records?</span></a><a class="pn next" rel="next" href="../practice/r11-memorisation-membership-inference-private-training.html"><span class="k">Next</span><span class="t">Can an excellent predictor remember a private note?</span></a></nav>
 </article></main>

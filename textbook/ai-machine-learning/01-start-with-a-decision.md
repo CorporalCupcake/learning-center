@@ -1,8 +1,8 @@
 # Which listing would you check first?
 
-A high asking price alone tells you very little. A large home might be expensive even if every detail in its listing is right. You need something to compare it with.
+Choose one listing to check before a buyer arrives. The most expensive home might simply be the largest. What comparison would give you a reason to suspect a mistake?
 
-Suppose you can call one agent at nine to check a listing before a buyer arrives. For each home, find three similar homes nearby that have already sold. In this invented set of listings, $340k means $340,000. Read across each row to see how far the seller’s request sits above the middle sale.
+It’s nine o’clock. In this practice example, the buyer will arrive before you can check both listings. For each one, you already have prices for three similar homes nearby that have sold. In the table, $340k means $340,000. Read across each row to see how far the seller’s request sits above the middle sale.
 
 | Listing | Asking price | Comparable sales | Gap from the middle sale |
 | --- | ---: | --- | ---: |
@@ -11,7 +11,7 @@ Suppose you can call one agent at nine to check a listing before a buyer arrives
 
 ## What would you look for?
 
-Line up Oak’s three sale prices. The middle one is $350,000. Subtract it from the asking price to get $60,000. The same calculation gives $20,000 for Pine. Call Oak first. A bigger gap gives us a reason to check, but the asking price itself may be right.
+Line up Oak’s three sale prices from lowest to highest. The middle one is $350,000. Subtract it from the request to get $410,000 − $350,000 = $60,000. For Pine the calculation is $470,000 − $450,000 = $20,000. Call Oak first. A bigger gap gives us a reason to check, but the asking price itself may be right.
 
 Oak’s photos show a finished attic. Did the agent omit 300 square feet from the listed 1,500?
 
@@ -21,7 +21,7 @@ If Oak asked $290,000, it would still be $60,000 away in the opposite direction.
 
 Replace Oak’s $360,000 sale with $600,000. The middle price stays $350,000. That’s the **median**. Add all three and divide by three. The **mean** jumps from $350,000 to ($340,000 + $350,000 + $600,000) ÷ 3 = $430,000. Oak now looks $20,000 cheaper than the average. Only one comparison changed.
 
-Check the homes are comparable. Use the median as a **baseline**, the simple estimate any new method must beat.
+Why not always take the middle? If that $600,000 sale reflects a real change in local prices, ignoring the change could leave us behind the market. Check the sale dates and home features. Here we’ll use the median as a **baseline**, a simple estimate against which to test a new method.
 
 ## What can we know at nine?
 
@@ -34,6 +34,8 @@ If you want to predict what Oak will sell for, save the eventual sale price sepa
 The six nearby sales tell us how Oak and Pine compare with a few neighbours. They tell us nothing yet about how often a large gap signals a mistake. For that, keep the gap measured at nine and the result of an independent check for each listing.
 
 Suppose you call only Oak. If you find a mistake, can you report that half the listings were wrong? You know one was wrong. Pine remains unchecked, so the true count could be one or two. Mark that unanswered question explicitly. It will matter every time we calculate a rate.
+
+Keep the two questions separate. We can rank the listings using facts available at nine. To find out whether the call was worthwhile, we need later evidence about the listing. A reason to investigate is different from proof of an error.
 
 ## Where do data science and statistics fit?
 

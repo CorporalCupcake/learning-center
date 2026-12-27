@@ -1,12 +1,16 @@
 # Did we check the right house?
 
-Two questions about a call list sound almost the same. How often did a call help? How many of the mistakes did we find? To answer the second question we have to look beyond the calls we made.
+The team made its calls. Was each call worth making, and did the team find most of the mistakes? The first question starts inside the call list. The second requires looking outside it.
 
 Suppose five calls uncover three mistakes. An independent check of all 50 listings finds six in total, including those three.
 
 ## Three out of which five?
 
-Three of five calls helped. That’s **precision**. We caught three of six mistakes. That’s **recall**. We used one call a day for five days. Replay those same days with a second daily slot. The additional calls uncover one more of the six mistakes.
+Picture the 50 listings as 50 cards. Circle the five that received calls. Mark the six verified mistakes with a dot. Three dotted cards sit inside the circle, leaving two calls to correct listings and three mistakes outside.
+
+Ask about the circled cards first. Three of five calls helped. That’s **precision**. Now start with the dotted cards. Three of six mistakes received calls. That’s **recall**. The numerator stays at three because both questions use the overlap. The denominator depends on where we started.
+
+We used one call a day for five days. Replay those same days with a second daily slot. The additional calls uncover one more of the six mistakes.
 
 | Daily review slots | Precision | Recall |
 | --- | ---: | ---: |
@@ -24,6 +28,8 @@ Train on January–March. Choose features and tree depth on April, the **validat
 ## Can we believe a 70% score?
 
 Suppose “70%” is meant to tell us the chance that the record is wrong. Across 100 comparable listings carrying that score we would expect roughly 70 errors. Only 40 contain errors. The model is overconfident. Checking probabilities against observed rates tests **calibration**. Halving every score preserves ranking but changes the odds used to justify extra calls.
+
+Go back to the same 50 cards. If the model halves its scores but the team still calls the top five, no card moves in or out of the circle. If the team calls everyone above a fixed score, the same change could empty the circle.
 
 ## Why did Oak move down?
 

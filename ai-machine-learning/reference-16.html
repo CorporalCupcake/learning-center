@@ -32,18 +32,12 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>Two reviewers disagree because one accepted a paraphrase. What should you do before grading another thousand answers?</p>
     <details><summary>Check your answer</summary><p>Write accepted and rejected examples, resolve the disputed meaning and have both reviewers score a fresh common sample independently. Measure agreement and inspect high-cost disagreements.</p></details></section></div>
         <h2 id="methods">Generative System Evaluation</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><ul>
-<li><strong>Prerequisites.</strong> General evaluation, sampling uncertainty, retrieval pipelines, and bounded tool workflows.</li>
-<li><strong>Competence.</strong> Build evidence that distinguishes a system improvement from a pleasing demonstration; attribute failures to their stage; and design a regression gate whose assumptions are visible.</li>
-</ul>
-<p>A generative system produces many acceptable surface forms and occasionally persuasive errors.</p>
-<ul>
-<li>Testing one exact string is often too strict, while approving an answer because it sounds reasonable is too weak.</li>
-<li>Evaluation therefore begins with a task contract: which outcomes matter, which invariants must never be violated, which mistakes are tolerable, and what evidence would justify shipping a change.</li>
-</ul>
+        <details class="objectives"><summary>Background and learning goals</summary><p>The lease permits pets only with approval. A reply can preserve almost all its words and still change that rule. Write down what a reader must be able to rely on before comparing the sentences.</p>
+<p>Check the source, the generated answer and any resulting action separately. Decide which differences are acceptable, which require a review and how many checked cases justify releasing a change.</p>
 </details>
         <section class="method" id="section-11"><p class="worked">Checking the pet clause means comparing an answer with a document. Checking “Your viewing is booked” also requires checking the calendar. Decide what counts as evidence for each claim before you choose a score.</p>
-          <h2>Specify the object being evaluated</h2>
+        <h2>Specify the object being evaluated</h2>
+<p>Define one item to score. One reply, a complete conversation and a completed task can have three different success rates.</p>
 <p>Consider a question that requires two clauses: employee eligibility and a spending limit.</p>
 <table>
 <thead>
@@ -125,7 +119,8 @@
 </ul>
 </section>
 <section class="method" id="section-50"><p class="worked">“No dogs” and “dogs allowed” share a key word. “Pets prohibited” may share none with the first phrase. Test whether your score rewards the meaning that matters.</p>
-          <h2>Reference and semantic metrics: what similarity can establish</h2>
+        <h2>Reference and semantic metrics: what similarity can establish</h2>
+<p>A close wording match can preserve a noun and reverse the decision. Check the factual consequence separately.</p>
 <p><strong>Reference-based</strong> metrics compare generated text with one or more accepted references.</p>
 <ul>
 <li>BLEU uses clipped n-gram precision and a brevity penalty: repeated candidate phrases cannot earn unlimited credit by matching the same reference phrase.</li>
@@ -193,7 +188,8 @@
 </tbody></table>
 </section>
 <section class="method" id="section-89"><p class="worked">Give two graders one clear pass, one clear failure and a conditional answer. Ask them to mark the exact words that justify each score. Resolve ambiguous rules before grading more.</p>
-          <h2>Rubrics and model judges</h2>
+        <h2>Rubrics and model judges</h2>
+<p>Give the judge examples on either side of a boundary. Compare its decisions with independent reviewers before relying on its scores.</p>
 <p>An LLM judge assesses an answer using the question, rubric, and permitted evidence.</p>
 <ul>
 <li>Version the judge&#39;s prompt and model; calibrate its failure modes.</li>
@@ -232,7 +228,8 @@
 </ul>
 </section>
 <section class="method" id="section-127"><p class="worked">Show two answers without model names. Repeat with their order reversed. A winner that depends on being first tells you something about the judging process.</p>
-          <h2>Pairwise rankings and human protocols</h2>
+        <h2>Pairwise rankings and human protocols</h2>
+<p>Show the same two replies in reversed order. A preference that follows position deserves investigation.</p>
 <p>Pairwise comparison asks whether answer A, answer B, or neither better satisfies the task.</p>
 <ul>
 <li>It can be easier than assigning absolute scores because the comparison is concrete.</li>
@@ -276,7 +273,8 @@
 </ul>
 </section>
 <section class="method" id="section-170"><p class="worked">For the dog question, check whether the retrieved text concerns pets, whether the reply follows that text and whether it answers the buyer. These can fail independently.</p>
-          <h2>Grounding and the RAG triad</h2>
+        <h2>Grounding and the RAG triad</h2>
+<p>Check whether search supplied the necessary evidence, the answer used it faithfully and the result addressed the question.</p>
 <p>Hallucination detection begins by defining what counts as an unsupported claim.</p>
 <ul>
 <li>An answer can be internally consistent yet contradicted by its evidence.</li>
@@ -319,7 +317,8 @@
 </ul>
 </section>
 <section class="method" id="section-212"><p class="worked">A booking agent reserves the right time twice. Check the final calendar, every attempted action and the message to the buyer. A fluent confirmation alone misses the duplicate.</p>
-          <h2>Agents: task completion and trajectory quality</h2>
+        <h2>Agents: task completion and trajectory quality</h2>
+<p>Write the expected final state and also list actions that must never occur on the way there.</p>
 <p>An agent&#39;s last message may say &#39;Completed&#39; when its tool failed.</p>
 <ul>
 <li>Task-completion metrics should inspect authoritative state: did the requested record exist, did the update have the correct values, and were constraints preserved?</li>
@@ -354,7 +353,8 @@
 </ul>
 </section>
 <section class="method" id="section-246"><p class="worked">Keep difficult cases from yesterday’s release and rerun them today. Add unseen questions too. A model tuned on the familiar set can improve there without helping new buyers.</p>
-          <h2>Golden sets, contamination, and regression gates</h2>
+        <h2>Golden sets, contamination, and regression gates</h2>
+<p>Keep a protected collection of known cases for checking changes. Rotate in fresh cases so repeated fixes cannot become the entire test.</p>
 <p>A golden dataset is a curated, versioned collection of tasks with enough ground truth or rubric information to support a defensible assessment.</p>
 <ul>
 <li>Gold does not mean permanent truth.</li>
@@ -397,7 +397,8 @@
 </ul>
 </section>
 <section class="method" id="17-8-a-small-executable-evaluation-harness"><p class="worked">Store a question, its lease and the condition a good reply must preserve. Run both versions through the same rows and save the outputs so disputed scores can be inspected.</p>
-          <h2>A small, executable evaluation harness</h2>
+        <h2>A small, executable evaluation harness</h2>
+<p>Start with one known pass and one known failure. Verify that the evaluation program counts and explains both correctly.</p>
 <p>This standard-library harness separates retrieval completeness, support, permission, and task success. Labels are synthetic; real label creation and support assessment need separate validation.</p>
 <pre><code class="language-python">from dataclasses import dataclass
 from statistics import mean
@@ -460,7 +461,8 @@ assert mean(r[&quot;task_success&quot;] for r in results) == 0.5
 </ul>
 </section>
 <section class="method" id="section-348"><p class="worked">One assistant wins 51 of 100 comparisons and costs twice as much. Inspect uncertainty and slow replies before treating that narrow lead as worth the extra cost.</p>
-          <h2>Cost, latency, and statistical comparison</h2>
+        <h2>Cost, latency, and statistical comparison</h2>
+<p>Compare on the same requests. Keep the paired differences so the hard cases affect both sides of the comparison.</p>
 <p>Measure end-to-end latency, not only one model call.</p>
 <ul>
 <li>Queueing, retrieval, reranking, retries, tool execution, output validation, and streaming all affect the user&#39;s experience.</li>
@@ -502,7 +504,8 @@ assert mean(r[&quot;task_success&quot;] for r in results) == 0.5
 </ul>
 </section>
 <section class="method" id="17-10-review-exercises-and-integration-project"><p class="worked">Test one lease question end to end. Remove the supporting clause, reverse the user’s assumption and compare both replies with the unchanged original.</p>
-          <h2>Review, exercises, and integration project</h2>
+        <h2>Review, exercises, and integration project</h2>
+<p>Give a reviewer a single failed task, its evidence and the final record. Ask where the expected and actual paths first diverged.</p>
 <p><strong>Key ideas to retain.</strong> Evaluation begins with task and evidence contracts. Similarity, support, relevance, authorization, and actual task completion are separate measurements. A model judge needs its own calibration. A ranking summarizes a comparison population, not universal correctness.</p>
 <p><strong>Common mistakes.</strong> Passing schema validation as factual validation; optimizing repeatedly on the release set; rewarding verbosity; using inaccessible evidence in a judge; treating an agent&#39;s final message as authoritative state; averaging away critical violations; and reporting percentiles without enough observations to characterize the tail.</p>
 <p><strong>Production implications.</strong> Persist versioned evaluation artifacts, preserve task-specific release gates, and monitor fresh traffic. Unexpected failures should become categorized examples and regressions without turning the entire monitoring stream into an ungoverned training dataset.</p>
@@ -551,6 +554,14 @@ assert mean(r[&quot;task_success&quot;] for r in results) == 0.5
 <p>The answer is <samp>10</samp>. Divide five hundred by fifty. A field-level check catches what a sentence score can miss.</p>
 <p><strong>A single extra zero is material.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">The answer keeps every word of “Pets require written approval” and adds “rarely”. Is the requirement intact?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The inserted word makes approval sound exceptional. A reader could skip a mandatory step. Check what action each sentence would lead them to take.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Small edits to scope, frequency or obligation can reverse the practical meaning of an otherwise similar reply.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/m5-evaluating-agents-trajectories-tool-use.html"><span class="k">Previous</span><span class="t">Can the final answer hide a bad booking?</span></a><a class="pn next" rel="next" href="practice/r7-metr-task-time-horizons.html"><span class="k">Next</span><span class="t">How long a job can the assistant finish?</span></a></nav>
     </article></main>

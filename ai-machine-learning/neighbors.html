@@ -25,7 +25,8 @@
     <div class="lesson-title"><a href="index.html#unit-2">Unit 2 · From a table to a prediction</a><p>Lesson 25 of 203</p><h1>When would you trust a single nearby sale?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#what-are-we-fitting">What are we fitting?</a></li><li><a href="#a-tiny-trial">Does the same choice work for another home?</a></li><li><a href="#add-a-hundred-irrelevant-details">Add a hundred irrelevant details</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>Once you choose a way to measure distance, you still have to decide how many sales should influence the price. In order from closest to farthest, three comparable homes sold for $300k, $360k and $390k. The closest sold in a hurry. Using only that sale gives $300k. Averaging all three gives $350k.</p>
+      <p>A distance rule ranks nearby homes. It still leaves one choice open. How far down the ordered list should we go before averaging? The three closest sale prices, in order, are $300k, $360k and $390k.</p>
+<p>The closest home sold in a hurry. If we copy its price, our estimate is $300k. If we give all three equal weight, we get ($300k + $360k + $390k) ÷ 3 = $350k. That one hurried sale now has a third of the influence. The trade-off is that the other two homes are less similar.</p>
 <h2 id="what-are-we-fitting">What are we fitting?</h2>
 <p>Store the homes and prices. At prediction time, sort by a distance chosen before looking at the new price. Average the first k prices. This is <strong>k-nearest neighbours regression</strong>. Training can be cheap because much of the work happens when a new query arrives.</p>
 <p>At k = 1 an unusual sale has enormous influence. At k equal to the whole town, every buyer gets the same estimate. Choose the distance and k on held-out historical sales.</p>
@@ -54,6 +55,7 @@
 </tr>
 </tbody></table>
 <p>One neighbour misses by 55 and 5. Three miss by 5 and 40. The mean absolute misses are 30 and 22.5. Three wins here, although it hurts B.</p>
+<p>Using one sale puts all the weight on its individual circumstances. Adding a more distant sale spreads that weight but can bring in a different type of home. Test the tradeoff by hiding a known price and predicting it.</p>
 <h2 id="add-a-hundred-irrelevant-details">Add a hundred irrelevant details</h2>
 <p>Suppose each unrelated feature adds one unit of squared distance to both candidates on average. Why might closeness become less informative? What would you test?</p>
 <details class="exercise" id="check-your-reasoning"><summary>Check your reasoning</summary>
@@ -81,6 +83,14 @@
 <p>A new home has one very similar sale and two distant ones. How would you decide whether to average all three?</p>
 <details><summary>Compare your decision</summary><p>Replay both rules on earlier listings using only prior sales. Compare errors on unseen homes, check sensitivity to units and see how much the nearest sale changes the answer. Keep the simpler rule if extra neighbours do not help.</p></details>
 </div><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">The closest sale was $300,000. Does including the next two always improve the estimate?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The three-sale mean is $350,000. It reduces the first sale’s influence, but could pull the estimate away if the other homes are less comparable.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> The number of neighbours balances sensitivity to one unusual sale against borrowing from less similar homes.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/f4-hyperparameter-tuning-grid-random-and.html"><span class="k">Previous</span><span class="t">Which neighbor should Oak borrow from?</span></a><a class="pn next" rel="next" href="optimization-math.html"><span class="k">Next</span><span class="t">How far should we move the guess?</span></a></nav>
     </article></main>

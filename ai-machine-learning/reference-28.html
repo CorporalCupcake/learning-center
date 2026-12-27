@@ -32,13 +32,12 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>What happens if the reader improves to one second per batch?</p>
     <details><summary>Check your answer</summary><p>With ideal overlap the two-second compute stage now sets the steady pace. A new machine might help there. Include start-up, transfer and synchronisation in a real comparison.</p></details></section></div>
         <h2 id="methods">Cloud, Containers, and Distributed Compute</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
-<p>Read a deployment specification, distinguish infrastructure and model bottlenecks, and reason about distributed memory and communication.</p>
-<p><strong>Prerequisites.</strong></p>
-<p>Request deadlines, consistency and resource limits, along with gradients and the shapes of tensors in a transformer.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p>Draw a line for reading a batch and another for processing it. Mark the periods when each worker has nothing ready to do. Decide what could overlap before adding more processors.</p>
+<p>Read the deployment instructions as a description of work, resources and shared state. Follow what has to travel between machines and what must survive if one worker stops.</p>
 </details>
         <section class="method" id="section-11"><p class="worked">You rent a processor for an hour. The training file lives elsewhere. Include the time and cost of moving it, storing checkpoints and waiting for resources before comparing prices.</p>
-          <h2>Cloud services as explicit contracts</h2>
+        <h2>Cloud services as explicit contracts</h2>
+<p>Trace the data and computation across service boundaries. Label who supplies capacity, who manages the software and who pays when it waits.</p>
 <p>AWS, Azure, and Google Cloud provide compute, storage, networking, identity, and managed services.</p>
 <ul>
 <li>Choose from existing organizational skills, required regions, supported hardware, isolation requirements, operational integration, and measured total cost.</li>
@@ -94,7 +93,8 @@
 </ul>
 </section>
 <section class="method" id="section-66"><p class="worked">Two workers use the same code but different libraries. Package those libraries with the program and declare how much memory a worker needs. Check where its output survives a restart.</p>
-          <h2>Images, orchestration, and resource ownership</h2>
+        <h2>Images, orchestration, and resource ownership</h2>
+<p>An image describes what to start. A running instance consumes resources and can disappear while its saved outputs remain elsewhere.</p>
 <p>Docker builds images containing application code and user-space dependencies.</p>
 <ul>
 <li>Containers share the host kernel, so image portability depends on CPU architecture, kernel/runtime behavior, drivers, and external dependencies.</li>
@@ -138,7 +138,8 @@
 </ul>
 </section>
 <section class="method" id="section-109"><p class="worked">Split a batch across two machines. Both must agree on the update before the next step. If exchanging updates takes longer than the work saved, the run slows down.</p>
-          <h2>Distributed training: what is replicated and what is sharded?</h2>
+        <h2>Distributed training: what is replicated and what is sharded?</h2>
+<p>Replicating a model gives each worker its own copy. Splitting a model gives workers different pieces of one calculation.</p>
 <p>Data parallelism puts a model replica on each worker and feeds different examples to each.</p>
 <ul>
 <li>Distributed Data Parallel, DDP, synchronizes gradients so replicas apply compatible updates.</li>
@@ -242,7 +243,8 @@
 <p>These layouts can be combined. Choose from measured memory, computation, and topology rather than parameter-count cutoffs.</p>
 </section>
 <section class="method" id="section-182"><p class="worked">A long lease produces many word-to-word comparisons. Process smaller blocks while reusing fast local memory. Check both the resulting answers and how much data moved.</p>
-          <h2>GPUs and attention execution</h2>
+        <h2>GPUs and attention execution</h2>
+<p>A calculation can spend much of its time moving intermediate values. Reusing values near the processor can help even if the arithmetic stays the same.</p>
 <p>A GPU contains many parallel execution units and a memory hierarchy.</p>
 <ul>
 <li>CUDA kernels execute grids of thread blocks; threads within warps follow hardware scheduling rules.</li>
@@ -358,7 +360,8 @@ assert np.allclose(mean, [4.0, 6.0])
 </ul>
 </section>
 <section class="method" id="20-5-review-and-practice"><p class="worked">Draw a timeline for reading, training and synchronizing three batches. Mark the idle gaps and calculate the best possible saving from one extra processor.</p>
-          <h2>Review and practice</h2>
+        <h2>Review and practice</h2>
+<p>Compare total elapsed time for a completed run with the time spent on its busiest processor. Account for the gap.</p>
 <p><strong>Key ideas to retain.</strong></p>
 <ul>
 <li>Cloud controls, container packaging, distributed state, and GPU kernels are different layers.</li>
@@ -417,6 +420,14 @@ assert np.allclose(mean, [4.0, 6.0])
 <p>The answer is <samp>12</samp>. Twelve slots are empty. Waiting for more work trades utilisation against response time.</p>
 <p><strong>Batch occupancy is low.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Reading takes eight seconds and computing takes two. Could perfect overlap cut a ten-second batch to two seconds?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>After startup, overlapping the two stages can hide the two seconds of computation. The eight-second input stage still limits how often a batch can finish.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> In a steady pipeline the slowest stage limits throughput. Measure it separately from the time one batch takes end to end.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/a11-sovereign-ai-g42-and-core42.html"><span class="k">Previous</span><span class="t">Who can see a record while it is processed?</span></a><a class="pn next" rel="next" href="practice/p2-the-model-lifecycle-from-experiment.html"><span class="k">Next</span><span class="t">Could you recreate last Friday’s estimate?</span></a></nav>
     </article></main>

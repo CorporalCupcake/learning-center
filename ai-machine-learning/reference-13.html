@@ -32,13 +32,12 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>If the vocabulary splits “prohibited” into two pieces, how do you score that full ending?</p>
     <details><summary>Check your answer</summary><p>Multiply the chance of the first piece by the conditional chance of the next given the first. Include the same stopping rule when comparing complete endings.</p></details></section></div>
         <h2 id="methods">NLP, Transformers, and Language Models</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
-<p>Trace text through tokenization, attention, training, decoding, and serving; choose adaptation and inference techniques from their mechanisms.</p>
-<p><strong>Prerequisites.</strong></p>
-<p>Matrix multiplication, softmax, cross-entropy, gradients, neural-network training, and PyTorch tensor operations.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p>Keep one position in a sentence in view. What text has arrived, what information can that position use and which word or fragment should the model predict next? A choice of token changes what counts as one prediction.</p>
+<p>Follow the numbers from a token through attention to scores for its possible successors. Compare the probabilities used during training with the choices available when generating a reply.</p>
 </details>
         <section class="method" id="section-11"><p class="worked">Write “pets allowed” and inspect the pieces the model actually receives. Change the spacing and check again. Both the pieces and their numerical IDs depend on the chosen tokenizer.</p>
-          <h2>From text to model-ready tokens</h2>
+        <h2>From text to model-ready tokens</h2>
+<p>Count model input pieces after tokenisation. A single word may occupy several positions, each using some of the available context.</p>
 <p>A model needs a consistent way to turn repeated pieces of text into repeated inputs. A tokenizer divides text into pieces called tokens and gives each a numerical identifier. The size of the identifier says nothing about a token’s meaning.</p>
 <ul>
 <li>An embedding table later maps IDs to vectors; the tokenizer itself does not understand semantic similarity.</li>
@@ -79,7 +78,8 @@
 </ul>
 </section>
 <section class="method" id="section-54"><p class="worked">Read “a flat roof” and “rent a flat”. The letters match. The nearby words tell you whether the phrase describes a shape or a home. One fixed vector cannot express that change alone.</p>
-          <h2>Static embeddings and contextual NLP tasks</h2>
+        <h2>Static embeddings and contextual NLP tasks</h2>
+<p>Compare the same word in two sentences. Its starting lookup may match while the information gathered from neighbouring words differs.</p>
 <p>An embedding is a learned coordinate system in which relationships useful to the training objective become geometrically accessible.</p>
 <ul>
 <li>Word2Vec learns static word vectors through either skip-gram, predicting nearby words from a target, or continuous bag-of-words, predicting a target from its surrounding words.</li>
@@ -117,7 +117,8 @@
 </ul>
 </section>
 <section class="method" id="section-91"><p class="worked">A word gives two earlier clues weights of 0.8 and 0.2. If their values are 10 and 5, it receives 8 + 1 = 9. Repeat that calculation for every position.</p>
-          <h2>Attention as a tensor computation</h2>
+        <h2>Attention as a tensor computation</h2>
+<p>For one query, get one score per allowed key. Turn scores into shares and use those shares to combine the corresponding value vectors.</p>
 <p>Attention is content-dependent information routing.</p>
 <ul>
 <li>For an input X of shape [B, T, D], learned projections produce Q=XWq, K=XWk, and V=XWv.</li>
@@ -176,7 +177,8 @@ def causal_attention(q, k, v):
 </ul>
 </section>
 <section class="method" id="section-151"><p class="worked">“Owner pays tenant” and “tenant pays owner” contain the same words. A model needs order to distinguish them. A next-word predictor must also avoid looking at the future answer during training.</p>
-          <h2>Encoder, decoder, positions, and long contexts</h2>
+        <h2>Encoder, decoder, positions, and long contexts</h2>
+<p>Mark which words a position is allowed to see. Position information and permission to look ahead solve different problems.</p>
 <p>BERT is an encoder architecture whose bidirectional attention is useful for contextual understanding and token labeling.</p>
 <ul>
 <li>Its original pretraining combined masked-language modeling with next-sentence prediction; variants need not retain that second objective.</li>
@@ -221,7 +223,8 @@ def causal_attention(q, k, v):
 </ul>
 </section>
 <section class="method" id="section-195"><p class="worked">After generating “written”, the model still needs information about the earlier lease. Save the reusable calculations so the next word doesn’t require processing the whole history again.</p>
-          <h2>Generation, cache state, and decoding</h2>
+        <h2>Generation, cache state, and decoding</h2>
+<p>Previously computed values can be reused for an unchanged prefix. Sampling a new next token changes what comes after that prefix.</p>
 <p>Prefill processes the prompt, constructing key/value states at each attention layer.</p>
 <ul>
 <li>Decode then processes new tokens while attending to those states.</li>
@@ -259,7 +262,8 @@ def causal_attention(q, k, v):
 </ul>
 </section>
 <section class="method" id="section-232"><p class="worked">Show a model two lease replies. The preferred one retains the exception. Repeat with short and long replies so length alone cannot reliably predict the preferred choice.</p>
-          <h2>Adaptation and preference learning</h2>
+        <h2>Adaptation and preference learning</h2>
+<p>Giving a model an example inside one request can change this reply. Updating its weights can change future replies too.</p>
 <p>Fine-tuning means updating pretrained parameters for a new objective or distribution; it can update all parameters or a selected subset.</p>
 <ul>
 <li>Continued pretraining usually retains a language-model objective on domain text.</li>
@@ -312,7 +316,8 @@ def causal_attention(q, k, v):
 </ul>
 </section>
 <section class="method" id="section-284"><p class="worked">Ask for the fee, its effective date and the supporting clause. If the clause is missing, require an explicit unknown. That makes a missing answer distinguishable from a zero fee.</p>
-          <h2>Prompt and context contracts</h2>
+        <h2>Prompt and context contracts</h2>
+<p>Separate the task, evidence, allowed actions and requested output. A quotation in the evidence has no authority to enlarge the task.</p>
 <p>Start with a zero-shot instruction and explicit acceptance criteria.</p>
 <ul>
 <li>Add few-shot examples only when they clarify ambiguous behavior.</li>
@@ -350,7 +355,8 @@ def causal_attention(q, k, v):
 </ul>
 </section>
 <section class="method" id="section-321"><p class="worked">Most requests ask for one listed price. A few require comparing two amendments. Try sending the easy ones to a smaller model and measure how often a difficult request gets misrouted.</p>
-          <h2>Inference engineering and routing</h2>
+        <h2>Inference engineering and routing</h2>
+<p>Count the waiting time and cost across every model involved in one answer, including any fallback.</p>
 <p>Quantization reduces representation precision.</p>
 <ul>
 <li>For P weights, nominal weight memory is P times bits divided by eight, but scales, zero points, metadata, alignment, and unquantized layers add overhead.</li>
@@ -644,7 +650,8 @@ def causal_attention(q, k, v):
 </ul>
 </section>
 <section class="method" id="14-9-review-and-practice"><p class="worked">Change just “allowed” to “prohibited” in the supplied lease. Keep the question fixed and check whether the answer follows the evidence.</p>
-          <h2>Review and practice</h2>
+        <h2>Review and practice</h2>
+<p>Trace a wrong reply through its source text, input tokens and generated continuation. Check where the needed information first went missing.</p>
 <p><strong>Key ideas to retain.</strong></p>
 <ul>
 <li>The tokenizer, checkpoint, template, cache, decoder, and serving scheduler form one executable contract.</li>
@@ -703,6 +710,14 @@ def causal_attention(q, k, v):
 <p>The answer is <samp>0.75</samp>. Three of four parts go to the first. Always taking the maximum is a different rule.</p>
 <p><strong>The second word can still be sampled.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Three of four sentences continue “pets” with “allowed”. Can we report a 75% chance Oak permits dogs?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Three quarters estimates a continuation in those four examples. None establishes which agreement covers Oak or what conditions it imposes.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A language model scores possible next pieces of text given context. A claim about the world needs supporting evidence.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/a5-reasoning-models-and-test-time.html"><span class="k">Previous</span><span class="t">Which task earns the extra minute?</span></a><a class="pn next" rel="next" href="practice/a14-arabic-llms-jais-allam-falcon.html"><span class="k">Next</span><span class="t">Does the answer work in the customer’s Arabic?</span></a></nav>
     </article></main>

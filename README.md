@@ -13,7 +13,9 @@
 
 ## Writing a lesson
 
-Use the [18 teaching criteria](TEACHING.md) for every course and review. Start with what the reader already knows. Explain the idea, name it when the distinction matters and then introduce the formal details. Use a worked example only when it clarifies the reasoning. Carry the same assumptions through related lessons and address likely misunderstandings before relying on the new concept.
+Use the [15 tutoring principles and 42 detailed checks](TEACHING-GUIDE.md) for every course. Start with what the reader already knows. Explain the idea, name it when the distinction matters and then introduce the formal details. Work through numbers before variables, explain the meaning of the symbols and identify which assumptions the conclusion needs.
+
+Edit each lesson ending in the [tutoring manuscripts](textbook/tutoring/). Use the path in the course outline as the key. Give the reader a new question about the same example, a reasoned answer that repairs a plausible mistake, and one or two sentences they can use to derive the conclusion again. The optional draft stays on the page for self-comparison. It is separate from saved course notes.
 
 For hand-written lessons that load `assets/courses.js`, put inline LaTeX inside `\( … \)` and displayed equations inside `\[ … \]`. Explain each quantity before relying on a formula. Keep each expression in one HTML text node, escape `&` as `&amp;` and `<` as `&lt;`. The local KaTeX renderer leaves code and currency amounts alone.
 
@@ -27,6 +29,7 @@ python3 textbook/research/build.py
 python3 textbook/research/check.py
 python3 -B textbook/presentations/build.py
 python3 -B textbook/presentations/check.py
+python3 -B textbook/build_tutoring.py
 python3 textbook/check_courses.py
 python3 textbook/check_decisions.py
 node textbook/check_quantum_modes.mjs
@@ -67,8 +70,8 @@ All 342 prediction exercises in these four courses can be answered directly from
 The [reading order](textbook/course-plan.mjs) places the [12 unit openings](textbook/ai-machine-learning/), 133 conversational lessons, 32 detailed chapters and [26 workshops](textbook/workshops/) in the same sequence. Search and the [downloadable topic map](ai-machine-learning/topic-index.csv) point into this sequence. The former case URLs only forward existing bookmarks.
 
 - Edit the [opening examples](textbook/cases.json), [follow-up questions and worked answers](textbook/dialogues.json) and [group exercises](textbook/collections.json) in the textbook directory. The filenames in [the catalogue](assets/catalog.js) identify lessons and saved progress. The [stable lesson IDs](textbook/lesson-ids.json) fix the original order for all 186 examples.
-- Edit the diagrams, text and interactive scripts in [the lesson HTML](ai-machine-learning/practice/) outside the marked `course:` regions. The build replaces those regions with the opening example, exercise and course navigation.
-- The [chapter manuscripts](textbook/chapters/) supply the full explanations. [Chapter openings](textbook/chapter-openings.json) add the opening question, example, explanation, exercise and solution. [Chapter conversations](textbook/chapter-dialogues.json) develop the same example and vary one assumption. [Section examples](textbook/section-examples.json) use the numbered headings as keys. Use an explanation or worked calculation as the lead where it helps the reader. If manuscript headings move, update the [source map](textbook/ai-machine-learning/topic-index.csv) before building.
+- Edit the diagrams, text and interactive scripts in [the lesson HTML](ai-machine-learning/practice/) outside the marked `course:` regions. The build replaces those regions with the opening example, exercise and course navigation. Keep the worked method visible in the main reading. Reserve closed answer panels for questions the reader can already attempt.
+- The [chapter manuscripts](textbook/chapters/) supply the full explanations. [Chapter openings](textbook/chapter-openings.json) add the opening question, example, explanation, exercise and solution. [Chapter conversations](textbook/chapter-dialogues.json) develop the same example and vary one assumption. [Section examples](textbook/section-examples.json) use the numbered headings as keys. Give every numbered section a short explanation or worked calculation before the technical heading. The [source map](textbook/ai-machine-learning/topic-index.csv) uses the original line numbers as permanent bookmark IDs. Keep those numbers fixed when adding paragraphs. If a heading changes, update the matching section titles in the map.
 - [Transfers](textbook/transfers.json) place 53 examples and five chapters in Banking and Project Management. The builder updates the marked example, solution and chapter regions on those pages, and leaves forwarding pages for old bookmarks. The AI search covers 1,093 topics. The other 149 have destinations in those two courses.
 - The coverage check follows the reading order, checks all original examples appear inside their lessons, resolves all 1,242 topic destinations and tests local links. It verifies structure. A subject review must still check the reasoning and the examples.
 

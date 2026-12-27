@@ -178,7 +178,7 @@
     </figure>
 
     <div class="callout trap">
-      <div class="callout-title">Trap</div>
+      <div class="callout-title">Are we comparing odds or probabilities?</div>
       <p>Fitting logistic regression because the outcome is binary, then writing “exposed people were 2.4 times as likely”. That sentence describes a risk ratio. Either report odds honestly or fit a model that gives the risk ratio.</p>
     </div>
   </section>
@@ -219,11 +219,13 @@ exp(cbind(PR = coef(m_rr), ci))                           # prevalence ratios</c
     <p class="point">Taking logarithms turns rate × time into log(rate) + log(time). The coefficient of log(time) is already known to be one. A term we include with a fixed coefficient is an <strong>offset</strong>. Use the person-time each row actually represents.</p>
 
     <div class="facets">
-      <p>An <strong>offset</strong> is a covariate with its coefficient fixed at 1. With log person-time as the offset, the model describes the log <em>rate</em>, and each exponentiated coefficient is a <strong>rate ratio</strong>:
-        \[ \log \mathbb{E}[\text{events}] = \log(\text{person-time}) + \beta_0 + \beta_1 x \]</p>
+      <p>Suppose one event is expected per 100 person-years at the second clinic. Multiplying its rate of 0.01 by 1,200 gives twelve expected events. At 600 person-years the same rate gives six. Double that rate at the first clinic and the expected count is twelve again.</p>
+      <p>Code the second clinic as \(x=0\) and the first as \(x=1\). The model multiplies the time observed by a baseline rate and a clinic multiplier. Taking natural logarithms turns those multiplications into additions. \(\mathbb E\) means the expected count under the model. \(\beta_0\) is the log baseline rate and \(\beta_1\) the log rate ratio. Multiplying by \(x\) switches the second term off or on.</p>
+      \[ \log \mathbb{E}[\text{events}] = \log(\text{person-time}) + \beta_0 + \beta_1 x \]
+      <p>We fix the coefficient of log time at one so that twice the observation time means twice as many expected events at a fixed rate. This fixed term is the <strong>offset</strong>. Undo the logarithm to recover the <strong>rate ratio</strong> \(e^{\beta_1}=2\) in the example.</p>
       <p>Regions, clinics and exposure groups differ in size and in how long people were followed. Without the offset the model explains the counts, and the biggest groups have the most events whatever their risk. With it, a rate ratio of 1.3 for the top Na/K quartile means 30% more cardiovascular deaths per person-year than the reference quartile, at the same covariate values.</p>
       <p>Poisson regression on individual follow-up gives the same estimates as on data collapsed into covariate cells with summed events and person-years, so large cohorts can be aggregated.</p>
-      <p>Adding the offset changes a coefficient by exactly the extent to which person-time differs between the groups it compares. So if adding it barely moves anything, the groups had similar person-time.</p>
+      <p>For these two clinic totals, equal counts make the count ratio one. Accounting for twice the follow-up in the second clinic turns that into a rate ratio of two. In a model with more than two groups and extra predictors, inspect the actual follow-up times before interpreting a small change in a coefficient.</p>
     </div>
 
     <div class="widget" data-widget="offset-demo">
@@ -356,6 +358,11 @@ exp(cbind(RR = coef(m_nb), confint(m_nb))) # rate ratios with profile CIs</code>
     </div>
   </section>
 
+  <aside class="callout key">
+    <p><strong>Twelve events over which amount of observed time?</strong></p>
+    <p>Divide by the corresponding exposure first. Twelve over 600 is 0.02 per person-year. Multiplying both rates by 100 makes the comparison easier to read and leaves their ratio unchanged.</p>
+  </aside>
+
   <!-- ===================================================== -->
   <section id="check">
     <h2>Check yourself</h2>
@@ -398,7 +405,15 @@ exp(cbind(RR = coef(m_nb), confint(m_nb))) # rate ratios with profile CIs</code>
     </ol>
   </section>
 
-  <section id="sources" class="sources">
+  <!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Both clinics report twelve events. Would a model predicting twelve for each clinic imply equal rates?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Twelve events over 600 person-years gives two per hundred. Over 1,200 it gives one per hundred. At equal rates the second clinic would expect twice as many events because it observed twice as much time.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> An exposure offset scales expected counts with the time observed. The remaining comparison asks how quickly events occur per unit of time.</p>
+</aside><!-- /tutor -->
+<section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
       <li>Kirkwood &amp; Sterne, <em>Essential Medical Statistics</em>, 2nd edition (2003): the chapters on logistic regression, rates and Poisson regression.</li>

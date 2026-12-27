@@ -32,12 +32,12 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>One sale closed after Oak’s quote. Is hiding Oak’s own sale price enough?</p>
     <details><summary>Check your answer</summary><p>No. Remove unavailable neighbour information and rebuild time-dependent edges at the quote date. Otherwise tomorrow’s facts still reach Oak through another node.</p></details></section></div>
         <h2 id="methods">Graph Machine Learning</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Vectors and matrices, neural message aggregation, Model Evaluation, and database joins. Graph modeling is most useful when relationships carry information beyond independent rows.</p>
-<p><strong>Competence after this chapter.</strong> You can specify a graph schema, choose structural or learned features, recognize transductive versus inductive evaluation, and enforce time-safe neighborhood sampling.</p>
-<p>Start with how you know two records refer to the same home. Decide what a connection means and when you could first observe it. Only then choose which neighbours can inform the prediction.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p>Before averaging nearby sale prices, decide what connects two homes and when each link became known. An edge in a graph represents that particular relationship. A different relationship changes which neighbours can contribute.</p>
+<p>Follow one message across a link, then through several rounds of updates. Check whether information from a test case could have entered training indirectly and whether a simpler table gives an equally good prediction.</p>
 </details>
         <section class="method" id="section-9"><p class="worked">Draw a dot for each home and a line for each direct walking route. A one-way path needs an arrow. A steep path might deserve a longer travel time.</p>
-          <h2>Graph theory fundamentals</h2>
+        <h2>Graph theory fundamentals</h2>
+<p>Draw the smallest possible network with two objects and one relationship. Decide whether reversing the direction changes what it means.</p>
 <p>Each home is a <strong>node</strong>. A link, or <strong>edge</strong>, connects two nodes. Write <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span> for the set of homes and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi></mrow><annotation encoding="application/x-tex">E</annotation></semantics></math></span> for the set of links. Together they specify the graph <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mo stretchy="false">(</mo><mi>V</mi><mo separator="true">,</mo><mi>E</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">G=(V,E)</annotation></semantics></math></span>. If the homes split into groups with no path between groups, each maximal connected group in the undirected graph is a connected component.</p>
 <ul>
 <li><p>If one home’s information can reach the other but the reverse is impossible, draw an arrow. This gives a directed edge. An undirected edge allows movement in either direction.</p>
@@ -57,7 +57,8 @@
 </ul>
 </section>
 <section class="method" id="section-22"><p class="worked">One junction has many nearby streets. Another is the only bridge between neighbourhoods. Counting roads and counting routes through a junction identify different kinds of importance.</p>
-          <h2>Centrality measures</h2>
+        <h2>Centrality measures</h2>
+<p>Having many direct neighbours and connecting otherwise separate groups are different ways of being important.</p>
 <p>Centrality assigns a score to each node reflecting its importance.</p>
 <ul>
 <li><strong>Degree centrality</strong>: count of edges.</li>
@@ -75,7 +76,8 @@
 </ul>
 </section>
 <section class="method" id="section-39"><p class="worked">Two neighbourhoods have many walking routes within each and just one bridge between them. A grouping based on dense internal connections may recover the two areas. Add several bridges and the boundary becomes less clear.</p>
-          <h2>Community detection</h2>
+        <h2>Community detection</h2>
+<p>Compare the number of links inside a proposed group with what you would expect under an appropriate reference network.</p>
 <p>Community detection partitions dense or statistically related substructures.</p>
 <ul>
 <li>Modularity compares within-community edges with a degree-based null model, but has resolution limits and optimization instability.</li>
@@ -87,7 +89,8 @@
 </ul>
 </section>
 <section class="method" id="section-50"><p class="worked">Combine Oak’s features with those of its linked homes. Adjust the contributions for how many links each has so a crowded junction doesn’t automatically dominate.</p>
-          <h2>Graph Convolutional Networks (GCN)</h2>
+        <h2>Graph Convolutional Networks (GCN)</h2>
+<p>A node updates its representation by combining information from nearby nodes. After another round, information can travel a second step.</p>
 <ul>
 <li>A GCN applies learned transformations to a node and its neighbors&#39; features, aggregating neighbor information via a sparse matrix multiply.</li>
 <li>The forward pass on node i is: h_i^(l+1) = sigma(W^(l) sum_{j in N(i) cup {i}} 1/sqrt(|N(j)| |N(i)|) h_j^(l)) where N(i) is the neighborhood, W is a learnable weight matrix, and sigma is an activation.</li>
@@ -102,7 +105,8 @@
 </ul>
 </section>
 <section class="method" id="section-63"><p class="worked">A new home has no learned ID. Sample its neighbours and apply the same combining rule you learned on older homes. Test on homes entirely absent during training.</p>
-          <h2>GraphSAGE</h2>
+        <h2>GraphSAGE</h2>
+<p>Learn how to summarise a sample of neighbours so the same rule can be applied to a new node.</p>
 <ul>
 <li>Unlike GCN&#39;s global message passing, GraphSAGE samples k-hop neighborhoods stochastically, making it scalable and suitable for inductive (unseen node) tasks.</li>
 <li>The core idea: (1) Sample neighbors uniformly or by importance. (2) Aggregate neighbor embeddings (mean, LSTM, or pooling). (3) Combine aggregated neighbors with own embedding.</li>
@@ -117,7 +121,8 @@
 </ul>
 </section>
 <section class="method" id="section-76"><p class="worked">A footbridge makes one nearby home much easier to reach. Let the model assign different weights to neighbours and inspect what happens when that bridge closes.</p>
-          <h2>Graph Attention Networks (GAT)</h2>
+        <h2>Graph Attention Networks (GAT)</h2>
+<p>A neighbour’s weight depends on the other neighbours considered alongside it. Adding one neighbour can redistribute several weights.</p>
 <p>GAT replaces neighborhood aggregation with learned attention weights.</p>
 <ul>
 <li>Each node attends differently to each neighbor, allowing the model to learn which connections matter.</li>
@@ -134,7 +139,8 @@
 </ul>
 </section>
 <section class="method" id="section-92"><p class="worked">A distant station matters to Oak because of a direct train, even though several streets separate them. A model can weigh distant nodes directly if it also knows something about the connections and positions.</p>
-          <h2>Graph Transformers</h2>
+        <h2>Graph Transformers</h2>
+<p>If distant nodes may interact directly, supply information about their positions or paths so the model can recognise how they are related.</p>
 <p>Graph transformers can combine local relational bias with broader interactions and structural position features.</p>
 <ul>
 <li>Ordinary token position has no canonical counterpart on an arbitrary graph, so shortest-path distances, Laplacian features, or relation encodings provide structure.</li>
@@ -145,7 +151,8 @@
 </ul>
 </section>
 <section class="method" id="section-102"><p class="worked">Place homes with similar connections close together on a numerical map. Compare this map with physical distance. Two distant transport hubs may have similar roles.</p>
-          <h2>Graph embeddings: Node2vec and DeepWalk</h2>
+        <h2>Graph embeddings: Node2vec and DeepWalk</h2>
+<p>Record which nodes tend to appear near each other on short walks. This turns a network into examples of local context.</p>
 <ul>
 <li><strong>DeepWalk</strong> samples random walks and treats them like sentences in NLP: apply skip-gram (predict context nodes from a center node).</li>
 <li><strong>Node2vec</strong> uses biased random walks to capture both local structure and global roles.</li>
@@ -160,7 +167,8 @@
 </ul>
 </section>
 <section class="method" id="section-115"><p class="worked">Hide next month’s new buyer-to-home links and score potential pairs using the earlier graph. Compare actual new links with the top predictions. An unseen link may simply mean the buyer never saw the home.</p>
-          <h2>Link prediction</h2>
+        <h2>Link prediction</h2>
+<p>Hide the relationship being predicted before building features. Leaving it visible would supply its own answer.</p>
 <p>Link prediction scores possible future or missing edges.</p>
 <ul>
 <li>Randomly hiding edges is easier than predicting future interactions and may preserve shortcuts through related edges.</li>
@@ -172,7 +180,8 @@
 </ul>
 </section>
 <section class="method" id="section-126"><p class="worked">Mark each junction as accessible or inaccessible and leave several unknown. Use its own features and nearby routes to predict the missing labels.</p>
-          <h2>Node classification</h2>
+        <h2>Node classification</h2>
+<p>The output belongs to one node even if the evidence comes from many neighbours. Check which neighbours were known at prediction time.</p>
 <p>Node classification predicts labels for entities using attributes and relations.</p>
 <ul>
 <li>Transductive evaluation includes the unlabeled test nodes&#39; graph structure at training time, while inductive evaluation holds out nodes or graphs entirely.</li>
@@ -214,7 +223,8 @@
 </tbody></table>
 </section>
 <section class="method" id="section-146"><p class="worked">Now judge an entire neighbourhood for walkability. Combine information across its junctions and paths into a single prediction for that neighbourhood.</p>
-          <h2>Graph classification</h2>
+        <h2>Graph classification</h2>
+<p>Combine node representations into one network-level result. A sum keeps information about size that an average may discard.</p>
 <p>Classify entire graphs (not nodes). Examples: is this molecule toxic? Is this social network robust? Approach: aggregate node embeddings to a graph-level representation (mean, max, readout layer), then classify. Differentiable pooling can learn hierarchical structure.</p>
 <p>Graph classification predicts one label for a whole structure, such as a molecular graph or a transaction subgraph.</p>
 <ul>
@@ -227,7 +237,8 @@
 </ul>
 </section>
 <section class="method" id="section-159"><p class="worked">Homes, schools and stations play different roles. A child attending a school and a home being near that school describe different relationships. Preserve that distinction when passing information.</p>
-          <h2>Heterogeneous graphs</h2>
+        <h2>Heterogeneous graphs</h2>
+<p>An address, a property and an owner have different roles. Label the connections so a shared address cannot silently become shared ownership.</p>
 <p>Heterogeneous graphs have multiple node and edge types (e.g., a knowledge graph: entities with type Person, Company, Location; edges of type WorksAt, FoundedIn). Methods must respect type constraints during aggregation.</p>
 <p>Heterogeneous graphs contain multiple node or relation types.</p>
 <ul>
@@ -240,7 +251,8 @@
 </ul>
 </section>
 <section class="method" id="section-172"><p class="worked">A station opened in July. A graph used to price a home in June should reflect what was known in June. Store dates on links as well as records.</p>
-          <h2>Temporal graphs</h2>
+        <h2>Temporal graphs</h2>
+<p>Construct the network as it existed at the cutoff. A later edge can create a path that a historical decision could never have used.</p>
 <p>Temporal graphs add time to edges: each edge has a timestamp.</p>
 <ul>
 <li>Modeling requires special care: (a) recurrent architectures (RNN/GRU over time steps), (b) continuous-time models (neural ODEs), or (c) temporal walks.</li>
@@ -257,7 +269,8 @@
 </ul>
 </section>
 <section class="method" id="section-188"><p class="worked">Several suspicious listings share a contact address. A legitimate property agency could explain the same pattern. Check the types of connections before treating a shared address as suspicious.</p>
-          <h2>Fraud graphs</h2>
+        <h2>Fraud graphs</h2>
+<p>A shared detail can connect records without proving wrongdoing. Trace the underlying events and plausible ordinary explanations before escalating.</p>
 <p>Map a collection of property listings. Represent each listing, agent and contact number as a node. Connect a listing to the agent and number it names.</p>
 <p>Suppose eight listings share a phone number. Eight homes handled by one agency are entirely plausible. Eight supposedly unrelated owners reusing the number deserve a closer look. The kind of link changes what we can infer.</p>
 <p>Start with a count of distinct agents per number over the last week. Compare it with counts for similar agencies. Add the rate at which new links appear and compare again on later listings with verified outcomes.</p>
@@ -269,7 +282,8 @@
 </ul>
 </section>
 <section class="method" id="section-202"><p class="worked">Record that Oak belongs to Building A and Building A requires written consent. Following the two links connects Oak to the rule. Check the effective date of each fact.</p>
-          <h2>Knowledge graphs</h2>
+        <h2>Knowledge graphs</h2>
+<p>A relationship needs a subject, a meaning and an object. Keep its source and effective date with it.</p>
 <p>A knowledge graph stores facts as (subject, predicate, object) triples: (Alice, WorksAt, TechCorp), (TechCorp, FoundedIn, 2010). Tasks: link prediction (complete missing triples), entity/relation classification, reasoning chains.</p>
 <p>A knowledge graph records typed factual claims and their provenance.</p>
 <ul>
@@ -282,7 +296,8 @@
 </ul>
 </section>
 <section class="method" id="section-215"><p class="worked">One listing suddenly connects to dozens of unrelated agencies. Compare it with listings of the same type and age before treating that unusual pattern as meaningful.</p>
-          <h2>Graph anomaly detection</h2>
+        <h2>Graph anomaly detection</h2>
+<p>Choose a peer group before calling a pattern unusual. A central service naturally has many more links than one customer.</p>
 <p>Detect unusual nodes or edges. Approaches: (a) structural anomalies (outlier degree, clustering coefficient, or centrality), (b) isolation forest on node embeddings, (c) reconstruction error from an autoencoder, (d) graph-level anomalies (unusual community structure).</p>
 <p>Graph anomalies can concern an unusual node, edge, subgraph, or temporal change.</p>
 <ul>
@@ -294,7 +309,8 @@
 </ul>
 </section>
 <section class="method" id="section-227"><p class="worked">A busy station connects to thousands of homes. Read a sample of neighbours instead of all of them and measure how often rare but useful connections disappear.</p>
-          <h2>Scalable graph sampling</h2>
+        <h2>Scalable graph sampling</h2>
+<p>A sample limits the work per node. Check which rare neighbours it may leave out and how much predictions vary across samples.</p>
 <p>Training GNNs on billion-node graphs requires sampling: instead of computing all node neighbors at each layer, sample k neighbors uniformly or by importance.</p>
 <ul>
 <li>This reduces each layer&#39;s cost from O(n) to O(k), making minibatch training feasible.</li>
@@ -310,7 +326,8 @@
 </ul>
 </section>
 <section class="method" id="26-18-worked-temporal-neighborhoods-and-sampling"><p class="worked">Of five neighbouring sales, two occurred after Oak’s quote. Filter those out before sampling two neighbours. Sampling first can leave you with fewer eligible examples.</p>
-          <h2>Worked temporal neighborhoods and sampling</h2>
+        <h2>Worked temporal neighborhoods and sampling</h2>
+<p>Trace one neighbourhood at two dates and identify which new edges could legitimately influence the second prediction.</p>
 <p>Consider a tiny directed payment graph.</p>
 <ul>
 <li>A pays B at event time 2 and the event is available at time 2.</li>
@@ -392,7 +409,8 @@ print(&#39;Time-valid graph and aggregation checks passed.&#39;)
 </code></pre>
 </section>
 <section class="method" id="26-19-review-and-practice"><p class="worked">Remove one bridge from your drawing. Predict which homes lose a direct link and which change only after a second round of messages.</p>
-          <h2>Review and practice</h2>
+        <h2>Review and practice</h2>
+<p>Remove a relationship and rebuild any features that depended on it. Deleting the final line alone can leave its earlier influence in the inputs.</p>
 <h3 id="key-ideas-to-retain">Key ideas to retain</h3>
 <p>A graph schema defines relation semantics, identity, direction, and time. Message passing transforms and aggregates neighbor evidence. Sampling changes available evidence and computation. Transductive and inductive evaluation answer different deployment questions.</p>
 <h3 id="mental-models">Mental models</h3>
@@ -437,6 +455,14 @@ print(&#39;Time-valid graph and aggregation checks passed.&#39;)
 <p>The answer is <samp>340</samp>. The neighbours average 350. Halfway between 330 and 350 is 340.</p>
 <p><strong>The neighbours move Oak’s estimate upward.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Oak’s neighbours average $350,000. What if we accidentally include the $400,000 neighbour twice?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The three entries now average about $366,667. No house changed price. The duplicated connection gave one neighbour twice the influence.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A graph calculation depends on both the information at each node and which connections carry it into the result.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="reference-17.html"><span class="k">Previous</span><span class="t">Did the detector learn to find skylights or recognise a logo?</span></a><a class="pn next" rel="next" href="practice/r9-relational-deep-learning-relbench.html"><span class="k">Next</span><span class="t">Should every related record become another column?</span></a></nav>
     </article></main>

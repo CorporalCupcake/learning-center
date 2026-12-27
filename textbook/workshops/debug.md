@@ -1,7 +1,7 @@
 Debug training by trying to memorise a tiny batch
 # What if a network cannot even learn eight photos?
 
-To investigate a poor result on new houses, first ask whether the training process can even lower the error on images it has already seen.
+A trained network misses attics in unfamiliar houses. Before asking why it struggles with new photos, can it learn the answers for eight photographs it has already seen?
 
 Pick four clear attic photos and four plain rooms. Set aside the real evaluation set. Let the training program see the same eight photos repeatedly. A flexible network should be able to memorise these distinct, consistently labelled examples.
 
@@ -15,6 +15,8 @@ Pick four clear attic photos and four plain rooms. Set aside the real evaluation
 ## Test the test
 
 For four positives and four negatives, a system predicting 0.5 everywhere has average negative log likelihood of −ln(0.5), about 0.693. A confident wrong answer with probability 0.01 on the true class costs about 4.605 on that row. Inspect individual rows when the mean looks odd.
+
+Learning the eight answers shows that the training path can change the output in the right direction. It says little about generalisation. Put the untouched photos back into the test only after the small check succeeds.
 
 ## Can we launch when training error reaches zero?
 

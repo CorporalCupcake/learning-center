@@ -34,10 +34,10 @@
 <article>
 <p class="meta">Unit 2 · Build a realistic plan / Lesson 09 of 36</p>
 <h1>Which delay moves launch day?</h1>
-<p class="intro">Two engineers start together. The payment feed takes four working days and the screens take three. Testing needs both. A screen engineer asks for one extra day. Do you have to move the test booking?</p>
+<p class="intro">Two engineers can start building together once the requirements are agreed. One needs four working days for the payment feed and the other needs three for the screens. Testing needs both. The second engineer asks for another day. Should we move the test booking?</p>
 <div class="reading">
 <h2>Start at the first handoff</h2>
-<p>Start with the two pieces of the working tracker from lesson 7. One engineer connects the feed and the other builds the screen. They can work separately once they agree which events mean what. Allow two working days to agree those requirements. If work starts on day 1, requirements finish at the end of day 2. The builders can start on day 3. The feed finishes at the end of day 6. The screens finish at the end of day 5. Even with that extra screen day, testing can start on day 7.</p>
+<p>The screen needs to know which event from the feed means “sent” and which confirms receipt. Allow two working days for both engineers to agree on those meanings. If work starts on day 1, requirements finish at the end of day 2. The builders can start on day 3. The feed finishes at the end of day 6. The screens finish at the end of day 5. Even with that extra screen day, testing can start on day 7.</p>
 <p>Each wait for another result is a <strong>dependency</strong>. Write the immediate predecessors of each activity. Ask what evidence lets the next person start. Here every link requires the earlier activity to finish before the next starts, a <strong>finish-to-start</strong> link.</p>
 <table><thead><tr><th scope="col">Activity</th><th scope="col">Days</th><th scope="col">Waits for</th><th scope="col">Earliest working days</th></tr></thead><tbody>
 <tr><td>A · Agree requirements</td><td>2</td><td>Start</td><td>1–2</td></tr>
@@ -49,7 +49,7 @@
 <p>The review uses a day. The instant the review is complete is a <strong>milestone</strong>, a zero-duration marker. This small network assumes access, staff and approvals are available when needed. In the full plan add training, external bookings and other work that could hold up release.</p>
 <h2>Calculate in both directions</h2>
 <p>Use elapsed time to avoid counting a day twice. Start at time 0. An activity that starts at 0 and takes two days finishes at time 2. Its successor can start at time 2, the start of working day 3.</p>
-<p>Move forwards. Add duration to each start to get the finish. At a join take the latest incoming finish. Imagine the tester sitting down at time 5. The screen is ready, but the feed still needs a day. Waiting until time 6 covers both builds. Adding their durations would count the three days they shared twice. D starts at max(6, 5) = 6, finishes at 8, and E finishes at 9. This <strong>forward pass</strong> finds the earliest possible finish.</p>
+<p>Move forwards. Add duration to each start to get the finish. At a join take the latest incoming finish. Imagine the tester sitting down at time 5. The screen is ready, but the feed still needs a day. Waiting until time 6 covers both builds. Adding their durations would count the three days they shared twice. Write that choice as \(\max(6,5)=6\). The instruction “max” picks the later of the two finishes. D starts at 6 and takes two days, reaching time 8. E adds one day and finishes at time 9. This <strong>forward pass</strong> finds the earliest possible finish.</p>
 <p>Now hold that finish at 9 and walk backwards. E must start by 8. D must start by 6. B and C must both finish by 6, so their latest starts are 2 and 3. A must finish by the earlier of those two starts, time 2. This <strong>backward pass</strong> finds how late each step can run.</p>
 <table><thead><tr><th scope="col">Step</th><th scope="col">Early start / finish</th><th scope="col">Late start / finish</th><th scope="col">Time to spare</th></tr></thead><tbody>
 <tr><td>A</td><td>0 / 2</td><td>0 / 2</td><td>0</td></tr>
@@ -64,6 +64,7 @@
 <p>Suppose the screen work is split into two days of layout followed immediately by one day of wiring the controls. The layout now finishes at time 4 and wiring can start at time 4. Layout has zero free float because a delay moves the wiring start. It still has one day of total float because wiring can finish at time 6 without delaying testing. Tell the wiring engineer before using that day.</p>
 <h2>Which arrows are real?</h2>
 <p>A signed interface may be essential before live integration. Waiting for all artwork before drafting test scripts may be a team preference. Challenge the second wait. If drafting can start as soon as screen design starts, record a start-to-start link and keep a separate final review against the finished screens. Document any enforced waiting period, such as a full day after submission, so it survives replanning.</p>
+<p>At the join, compare four days with three and take the later finish. Giving the screens a fourth day brings them level. A fifth day would move the join. You would add the two durations only if one task had to wait for the other.</p>
 </div>
 <h2>Lab · Try a delay on each path</h2>
 <div class="lab" data-lab="schedule"></div>
@@ -100,7 +101,7 @@
 </details>
 
 <div class="application" id="applied-144">
-<details><summary>Which delay moves launch?</summary>
+<details open><summary>Which delay moves launch?</summary>
 <!-- example-144 -->
 <p>Import takes three days and validation follows for two. Training staff takes four days in parallel. What if training slips one day?</p>
 <p>Import occupies days one to three. Validation uses days four and five. Training originally finishes on day four, so a one-day slip brings it to day five with no change to launch. A second day of delay pushes completion to day six. By contrast, a one-day import delay pushes validation back immediately.</p>
@@ -244,7 +245,7 @@
         </svg>
       </figure>
       <div class="prose">
-        <details class="reveal"><summary>Show the formula</summary><div class="ans"><p><b>Float = latest start − earliest start</b> (the same as latest finish − earliest finish). In words: how far a task can slip before it pushes the end date. Float of zero means critical.</p></div></details>
+        <details class="reveal" open><summary>How to calculate it</summary><div class="ans"><p><b>Float = latest start − earliest start</b> (the same as latest finish − earliest finish). In words: how far a task can slip before it pushes the end date. Float of zero means critical.</p></div></details>
         <p class="next">A network shows the logic, but the team and sponsor think in calendar dates.</p>
       </div>
     </div>
@@ -366,6 +367,14 @@
 <!-- /solution-144 -->
 </details>
 </div>
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">The three-day screen task slips two days. Does testing now start two days later?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The screen originally finished one day before the feed. Its first extra day consumes that spare time. The second moves completion from the end of day 6 to day 7, so testing starts on day 8 instead of 7.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> At a join, the latest required finish controls the next start. A delay moves the project only after the affected path uses its available slack.</p>
+</aside><!-- /tutor -->
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="predictive-agile-hybrid.html">← Lesson 08</a>
 <a rel="next" href="resources-and-recovery.html">Lesson 10 →</a>

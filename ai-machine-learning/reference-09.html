@@ -32,15 +32,12 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>What happens if one batch contains one example and the other contains three?</p>
     <details><summary>Check your answer</summary><p>If 2 and 6 are batch means, the overall mean is (1 × 2 + 3 × 6) ÷ 4 = 5. Equal weighting of batch means would give the lone example too much influence.</p></details></section></div>
         <h2 id="methods">Optimization and Training</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Gradient mechanics, metrics, neural computation, and an understood PyTorch loop.</p>
-<p><strong>Competence:</strong> Match losses to output meaning, trace optimizer updates and state, choose schedules and numerical techniques deliberately, diagnose unstable training, and handle imbalance without confusing the training distribution with deployment prevalence.</p>
-<p><strong>Why this matters:</strong> Training is a controlled numerical experiment.</p>
-<ul>
-<li>Every loss, weighting, sampler, optimizer, schedule, and augmentation changes what is learned or how evidence is used.</li>
-</ul>
+        <details class="objectives"><summary>Background and learning goals</summary><p>Think of a slope as the immediate change in loss per unit change in one weight. Two training runs can see the same slope and still make different updates. Keep a record of what each optimiser carries over from earlier steps.</p>
+<p>Work out which loss the output calls for. Compare the size and direction of updates under different settings, then check numerical precision, stability and held-out performance before interpreting a training curve.</p>
 </details>
         <section class="method" id="section-11"><p class="worked">An easy listing gets 99% confidence in the correct answer. A difficult one gets 51%. The second contributes more error. Reducing the easy examples’ influence further changes what training emphasizes.</p>
-          <h2>Cross-entropy, BCE, and focal loss</h2>
+        <h2>Cross-entropy, BCE, and focal loss</h2>
+<p>Follow the probability assigned to the correct class. An easy example and a difficult one can contribute very different amounts to the update.</p>
 <p>A correct answer given a probability of 0.99 should cost less than the same answer given 0.51. Take the negative natural logarithm of the probability assigned to the true outcome. The two losses are about 0.01 and 0.67. Averaging these penalties over labelled cases gives cross-entropy for one correct class per case.</p>
 <p>For a yes-or-no outcome this is binary cross-entropy (BCE). If easy background cases overwhelm the hard cases, focal loss reduces the weight on predictions the model already gets right with high confidence.</p>
 <p>Before probabilities are computed, each example has a set of raw scores called logits. For b examples and c mutually exclusive classes the scores have shape <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mi>c</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(b,c)</annotation></semantics></math></span>. For several separate yes-or-no questions about the same example, use a binary target and a matching logit for each question.</p>
@@ -84,7 +81,8 @@ assert math.isfinite(bce_logits(-1000, 1))
 </ul>
 </section>
 <section class="method" id="section-59"><p class="worked">A quote misses by 20 instead of two. Squaring makes that error 100 times as costly, while taking absolute size makes it ten times as costly. A compromise can act like a square near zero and a straight line for large misses.</p>
-          <h2>Regression losses: MSE, MAE, Huber</h2>
+        <h2>Regression losses: MSE, MAE, Huber</h2>
+<p>Double one miss. Its absolute penalty doubles and its squared penalty quadruples. A hybrid rule can change behaviour as errors grow.</p>
 <p>MSE favors conditional means and penalizes large residuals quadratically.</p>
 <ul>
 <li>MAE favors medians and has a nonsmooth point at zero.</li>
@@ -94,7 +92,8 @@ assert math.isfinite(bce_logits(-1000, 1))
 </ul>
 </section>
 <section class="method" id="section-68"><p class="worked">A roof window occupies ten pixels in a thousand. Colouring every pixel as background gets 99% accuracy and finds no window. Compare the overlap with the labelled window and decide whether missing pixels should cost more than extra ones.</p>
-          <h2>Dice and Tversky losses (semantic segmentation)</h2>
+        <h2>Dice and Tversky losses (semantic segmentation)</h2>
+<p>Compare the overlap with the regions that were missed or added. Decide how much each kind of disagreement should cost.</p>
 <p>Dice loss derives from overlap, commonly <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>2</mn><mo>∑</mo><mi>p</mi><mi>y</mi><mo>+</mo><mi>ϵ</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mo>∑</mo><mi>p</mi><mo>+</mo><mo>∑</mo><mi>y</mi><mo>+</mo><mi>ϵ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">1-(2\sum py+\epsilon)/(\sum p+\sum y+\epsilon)</annotation></semantics></math></span> with soft predictions and a specified reduction.</p>
 <ul>
 <li>It can emphasize small positive regions, but behavior on empty masks and batch aggregation matters.</li>
@@ -103,7 +102,8 @@ assert math.isfinite(bce_logits(-1000, 1))
 </ul>
 </section>
 <section class="method" id="section-76"><p class="worked">A kitchen is closer to an unrelated bedroom than to another view of itself. Reward the model for reversing that ordering by a chosen margin.</p>
-          <h2>Metric-learning losses: contrastive, triplet, InfoNCE, NT-Xent</h2>
+        <h2>Metric-learning losses: contrastive, triplet, InfoNCE, NT-Xent</h2>
+<p>Choose an anchor and compare the distance to a matching example with the distance to a different one.</p>
 <p>A pairwise contrastive objective attracts positive pairs and separates negative pairs beyond a margin.</p>
 <ul>
 <li>Triplet loss compares anchor-positive and anchor-negative distances, requiring the positive to be closer by a margin.</li>
@@ -117,7 +117,8 @@ assert math.isfinite(bce_logits(-1000, 1))
 </ul>
 </section>
 <section class="method" id="section-89"><p class="worked">Oak should rank above Pine, yet Pine gets the higher score. Penalize the reversed order. If the system also predicts price, decide how much a ranking error counts beside a price error.</p>
-          <h2>Ranking losses, multi-task, weighted, and proper scoring rules</h2>
+        <h2>Ranking losses, multi-task, weighted, and proper scoring rules</h2>
+<p>Write down whether the task rewards correct order, accurate probabilities or a combination of outputs. The preferred loss depends on that choice.</p>
 <p><strong>Custom losses</strong>: Write your own by composing torch operations. Ensure gradients flow; use <code>loss.backward()</code> to test.</p>
 <p><strong>Proper scoring rules</strong> (Brier score, NLL): For probabilistic predictions. Brier score = mean((pred - target)^2) for probabilities; NLL = -log(pred[correct_class]).</p>
 <p>Ranking losses can compare item pairs, ordered lists, or utility-weighted mistakes.</p>
@@ -138,7 +139,8 @@ assert math.isfinite(bce_logits(-1000, 1))
 </ul>
 </section>
 <section class="method" id="section-111"><p class="worked">Start at six and minimize the square of the distance to four. A step that lands at four finishes immediately. One that jumps to two leaves the original error unchanged.</p>
-          <h2>Optimizer convergence on a toy loss surface</h2>
+        <h2>Optimizer convergence on a toy loss surface</h2>
+<p>Trace the first few updates from the same starting point. Compare both how far each method moves and whether the loss actually falls.</p>
 <p>SGD without momentum is slow and oscillates.</p>
 <ul>
 <li>Momentum accelerates convergence by keeping a running average of gradients.</li>
@@ -193,7 +195,8 @@ assert abs(weight + 0.28) &lt; 1e-12
 </ul>
 </section>
 <section class="method" id="section-168"><p class="worked">Take a step and compare the slope before and after it. Keeping a few such pairs can help estimate curvature without storing a full table of second derivatives.</p>
-          <h2>LBFGS and newer optimizers</h2>
+        <h2>LBFGS and newer optimizers</h2>
+<p>Use successive changes in parameters and slopes to estimate curvature. Retaining only recent changes limits the extra storage.</p>
 <p>LBFGS uses a quasi-Newton approximation (second-order curvature).</p>
 <ul>
 <li>Converges in fewer steps, but each step requires a line search and Hessian approximation.</li>
@@ -212,7 +215,8 @@ assert abs(weight + 0.28) &lt; 1e-12
 </ul>
 </section>
 <section class="method" id="section-186"><p class="worked">Two optimizers give similar validation scores. One stores fewer extra numbers for each weight. Measure the memory saved and how many updates each needs to reach that score.</p>
-          <h2>Lion optimizer and memory costs</h2>
+        <h2>Lion optimizer and memory costs</h2>
+<p>Count persistent values per parameter separately from temporary batch memory. Saving one stored array matters most when the model itself is large.</p>
 <p>Lion replaces Adam&#39;s complex per-parameter scaling with a simple sign operation.</p>
 <ul>
 <li>It trains faster and uses less memory than Adam.</li>
@@ -227,7 +231,8 @@ assert abs(weight + 0.28) &lt; 1e-12
 </ul>
 </section>
 <section class="method" id="section-200"><p class="worked">The first few batches give erratic directions. Increase the step size gradually from near zero to the target over those batches. This warm-up period changes the result if you count steps instead of epochs.</p>
-          <h2>LR schedules: warmup, step, cosine, OneCycle, reduce-on-plateau, cyclical</h2>
+        <h2>LR schedules: warmup, step, cosine, OneCycle, reduce-on-plateau, cyclical</h2>
+<p>Draw step size against update number. A new schedule changes how much the same gradient would move a weight later in training.</p>
 <p>A learning-rate schedule controls the scale of parameter updates over training. Its meaning depends on optimizer, time unit, total budget, and resumption state. Evaluate it as part of a controlled recipe.</p>
 <p>Warmup gradually increases learning rate from an initial value, reducing abrupt early updates in some recipes.</p>
 <ul>
@@ -243,7 +248,8 @@ assert abs(weight + 0.28) &lt; 1e-12
 </ul>
 </section>
 <section class="method" id="section-216"><p class="worked">Increase the step size during a short trial. Note where error starts falling and where it becomes unstable. Restart with a safer value and try gentler updates on pretrained layers.</p>
-          <h2>Learning-rate range test and layer-wise decay</h2>
+        <h2>Learning-rate range test and layer-wise decay</h2>
+<p>Raise the step size on a short trial and mark where loss begins to deteriorate. Return to the original starting weights for the actual fit.</p>
 <p><strong>Learning-rate range test</strong>: Run a short training loop, gradually increasing LR from 1e-5 to 1e. Plot loss vs. LR. The steepest descent indicates a good starting LR (often 1-2 orders of magnitude lower). Useful for hyperparameter tuning.</p>
 <p><strong>Layer-wise learning-rate decay</strong> (LLRD): Later layers (closer to output) learn faster; earlier layers (feature extraction) should train slower. Assign lower LR to early layers, higher to late. Common in transfer learning.</p>
 <p>A learning-rate range test increases rate during a short run to identify instability and useful loss-decrease regions.</p>
@@ -254,7 +260,8 @@ assert abs(weight + 0.28) &lt; 1e-12
 </ul>
 </section>
 <section class="method" id="section-228"><p class="worked">A lower-precision matrix multiplication may run faster while a sensitive sum still needs more precision. Compare total training time, memory and final validation results on the target hardware. Unsupported operations may wipe out an apparent speed advantage.</p>
-          <h2>Mixed precision training</h2>
+        <h2>Mixed precision training</h2>
+<p>A tiny gradient can round to zero. Scaling it for the calculation and reversing the scale before the update can preserve it.</p>
 <p>Choose formats for the operations and devices in your run. Check for rounding errors, nonfinite losses and differences in validation performance.</p>
 <p>Mixed precision is a numerical policy, not a generic speed guarantee.</p>
 <ul>
@@ -265,7 +272,8 @@ assert abs(weight + 0.28) &lt; 1e-12
 </ul>
 </section>
 <section class="method" id="section-239"><p class="worked">One unusual photo gives a correction a hundred times larger than usual. Cap its total length while preserving direction. Check how often the cap activates before treating it as a permanent fix.</p>
-          <h2>Gradient clipping and accumulation</h2>
+        <h2>Gradient clipping and accumulation</h2>
+<p>First combine the gradients intended for one step. Clipping each contribution separately can give a different direction from clipping their sum.</p>
 <p>Gradient-norm clipping scales a gradient down to the specified norm bound. It helps control exploding gradients but does not repair vanishing gradients or guarantee a bounded adaptive-optimizer update.</p>
 <p>Gradient accumulation lets you simulate large batches on small GPU memory. Backprop N times without optimizer.step(), then step once. Effective batch size = physical batch size × accumulation steps. Divide loss by accumulation_steps to keep learning rate stable.</p>
 <p>Clip after accumulating the intended full gradient and after unscaling if a scaler is used.</p>
@@ -299,7 +307,8 @@ optimizer.step()
 </ul>
 </section>
 <section class="method" id="section-277"><p class="worked">Yesterday’s smoothed weight was ten. Today’s weight is fourteen. Keeping 90% of the old average and 10% of the new value gives 10.4. Repeating the rule gradually forgets older weights.</p>
-          <h2>EMA weight averaging</h2>
+        <h2>EMA weight averaging</h2>
+<p>Keep a running copy of the weights that moves only part of the way toward each new set.</p>
 <p>EMA maintains a running average of model weights. The EMA model lags behind the training model, but is often more stable for evaluation. Common in semi-supervised learning (pseudo-labeling), object detection, and modern vision transformers.</p>
 <p>EMA maintains <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>w</mi><mo>ˉ</mo></mover><mo>←</mo><mi>β</mi><mover accent="true"><mi>w</mi><mo>ˉ</mo></mover><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>β</mi><mo stretchy="false">)</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">\bar w\leftarrow\beta\bar w+(1-\beta)w</annotation></semantics></math></span> and evaluates the smoothed weights.</p>
 <ul>
@@ -310,7 +319,8 @@ optimizer.step()
 </ul>
 </section>
 <section class="method" id="section-288"><p class="worked">Save late training weights of 8, 11 and 14 for one parameter. Their equal average is 11. Apply the same operation to each parameter along a compatible training run and evaluate the resulting model again.</p>
-          <h2>Stochastic Weight Averaging (SWA)</h2>
+        <h2>Stochastic Weight Averaging (SWA)</h2>
+<p>Average selected parameter snapshots and test the resulting model. This produces a single predictor even when several snapshots contributed.</p>
 <p>SWA averages weights along an appropriate later training trajectory, often with a schedule designed to visit a broad region.</p>
 <ul>
 <li>It can require updating BatchNorm statistics afterward because averaged weights do not automatically carry correct running statistics.</li>
@@ -319,7 +329,8 @@ optimizer.step()
 </ul>
 </section>
 <section class="method" id="section-296"><p class="worked">A blurry image could reasonably be labelled two ways. Training toward absolute certainty may make mistakes overconfident. Try assigning a little weight to the other labels and check calibration.</p>
-          <h2>Early stopping, label smoothing, and training diagnosis</h2>
+        <h2>Early stopping, label smoothing, and training diagnosis</h2>
+<p>A falling training loss and rising validation loss can occur together. Decide which measurement should govern when to stop.</p>
 <p>Curriculum learning orders or weights examples by a proposed difficulty progression.</p>
 <ul>
 <li>&quot;Easy&quot; according to one model can be biased toward majority domains, so evaluate coverage.</li>
@@ -373,7 +384,8 @@ optimizer.step()
 </ul>
 </section>
 <section class="method" id="section-351"><p class="worked">Blend 70% of one photo with 30% of another and use those proportions for the targets. Alternatively replace a patch covering 30% of the photo. If the patch removes the only skylight, area may be a poor guide to the true label.</p>
-          <h2>MixUp and CutMix (hand implementation on tiny tensors)</h2>
+        <h2>MixUp and CutMix (hand implementation on tiny tensors)</h2>
+<p>When combining two inputs, follow how much each contributes to the target too. A mismatched label would teach the wrong relationship.</p>
 <p>MixUp forms <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>λ</mi><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false">)</mo><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">x=\lambda x_i+(1-\lambda)x_j</annotation></semantics></math></span> and similarly interpolates target distributions under a compatible objective.</p>
 <ul>
 <li>CutMix replaces a region with another sample&#39;s region and mixes targets by the actual retained area.</li>
@@ -383,7 +395,8 @@ optimizer.step()
 </ul>
 </section>
 <section class="method" id="section-360"><p class="worked">Cover a random patch of a kitchen photo. If the room remains identifiable, the edit may help. If the patch hides the only skylight, its label may no longer match the evidence.</p>
-          <h2>RandAugment, SpecAugment, Random Erasing</h2>
+        <h2>RandAugment, SpecAugment, Random Erasing</h2>
+<p>Ask which feature the transformation removes. A change that preserves one task’s answer can destroy another task’s only useful cue.</p>
 <p><strong>RandAugment</strong> (Cubuk et al., 2020): Auto-search for a good augmentation policy (rotation, shear, color, brightness, etc.). Apply N random augmentations with magnitude M. Much simpler than AutoAugment.</p>
 <p><strong>SpecAugment</strong> (Park et al., 2019): For audio spectrograms. Mask frequency bins and time steps randomly. Improves speech recognition robustness.</p>
 <p><strong>Random Erasing</strong>: Mask a random rectangular region (zero or random noise). Simple, effective. Often used with CutMix.</p>
@@ -397,7 +410,8 @@ optimizer.step()
 </ul>
 </section>
 <section class="method" id="section-377"><p class="worked">Give an error on a rare class a weight of five. Its contribution to the loss is now five times larger. This changes what training rewards. Check probability calibration on a sample reflecting the ordinary population.</p>
-          <h2>Class weighting</h2>
+        <h2>Class weighting</h2>
+<p>Increasing a class weight changes how much one example influences the loss. Its frequency in the original population stays fixed.</p>
 <p>Class weights are inversely proportional to class frequency. Rare classes get higher weight, so their misclassification costs more. Simple and effective for moderate imbalance.</p>
 <p>Class weighting changes the contribution of labels to the objective.</p>
 <ul>
@@ -406,7 +420,8 @@ optimizer.step()
 </ul>
 </section>
 <section class="method" id="section-386"><p class="worked">Two minority examples have measured areas of 100 and 140. An invented midpoint of 120 may be plausible. Halfway between two district codes may be meaningless. Resample only within each training fold.</p>
-          <h2>SMOTE and oversampling</h2>
+        <h2>SMOTE and oversampling</h2>
+<p>Repeating a minority row and inventing a point between two rows supply different evidence. Keep both operations inside the training split.</p>
 <p>Oversampling repeats or synthesizes minority examples, undersampling removes majority examples, and balanced batches control the per-update mix.</p>
 <ul>
 <li>They trade exposure, computational budget, and information retention.</li>
@@ -416,7 +431,8 @@ optimizer.step()
 </ul>
 </section>
 <section class="method" id="section-395"><p class="worked">Rare errors appear once per hundred homes. Training with more errors in each batch may help recognition, but the real queue still has the original frequency. Choose the cutoff on representative data.</p>
-          <h2>Balanced batching, focal loss, threshold tuning, prevalence correction</h2>
+        <h2>Balanced batching, focal loss, threshold tuning, prevalence correction</h2>
+<p>Sampling changes what enters training. Weighting changes its influence. A cutoff changes what action follows an already fitted score.</p>
 <p>Focal loss changes attention to easy versus difficult cases, while threshold tuning changes the decision after a score is learned. They solve different problems. Diagnose whether the bottleneck is ranking, probability calibration, workload, or rare-label representation before choosing either.</p>
 <p>Under a label-shift assumption with stable class-conditional feature distributions, deployment posterior odds equal training odds times the deployment-to-training prior-odds ratio.</p>
 <ul>
@@ -470,7 +486,8 @@ optimizer.step()
 </tbody></table>
 </section>
 <section class="method" id="11-21-review-and-deliberate-practice"><p class="worked">Repeat a failed run with one change at a time. Record the first unstable update and whether it moves when you alter the step size.</p>
-          <h2>Review and deliberate practice</h2>
+        <h2>Review and deliberate practice</h2>
+<p>Change one of those choices at a time and compare the resulting errors on the same untouched cases.</p>
 <h3 id="key-ideas-and-mental-models">Key ideas and mental models</h3>
 <p>The loss defines the desired behavior, the sampler defines exposure, the optimizer transforms gradients, and the schedule changes update scale.</p>
 <ul>
@@ -527,6 +544,14 @@ optimizer.step()
 <p>The answer is <samp>9</samp>. Ten becomes eight and then nine. Changing the order can also change gradients when they depend on the current weight.</p>
 <p><strong>The gradient sign controls direction.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">If a run adds gradients of 2 and 6, what step size matches averaging them at 0.1?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Averaging gives 4, so the intended move is 0.4. The sum is 8, and multiplying it by 0.05 gives the same move for this plain update.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Compare the actual parameter change. How gradients are reduced and how far the optimiser moves jointly determine it.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="debug.html"><span class="k">Previous</span><span class="t">What if a network cannot even learn eight photos?</span></a><a class="pn next" rel="next" href="practice/f5-self-supervised-and-contrastive-learning.html"><span class="k">Next</span><span class="t">Can unlabeled photos teach anything?</span></a></nav>
     </article></main>

@@ -41,6 +41,7 @@
 <aside class="section-rail"><nav aria-label="On this page"><ul>
 <li><a href="#reason">Why add ten to the positions?</a></li>
 <li><a href="#further">How much does the constant change the result?</a></li>
+<li><a href="#further-2">Why combine positions instead of raw scores?</a></li>
 <li><a href="#try">Try it yourself</a></li>
 <li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
@@ -51,9 +52,10 @@
 <p>We chose ten to soften the advantage of first place. Rank one contributes 1/11, only a little more than rank two’s 1/12. Repeated appearances can then outweigh a single high rank. The number is a setting to test on known questions.</p>
 <p>This hybrid search combines rankings without assuming that the two search engines use comparable scores. The method is reciprocal rank fusion. The illustrative 10 softens the advantage of first place. A reranker can now read the question alongside each shortlisted passage. It can’t recover a clause missing from both lists.</p>
 <h2 id="further">How much does the constant change the result?</h2><p>Set the constant to zero for a moment. Ranks two and three together earn one half plus one third, about 0.833. A single first place earns one, so the lobby notice now wins. With ten added to each rank the clause wins instead. Choose that constant on queries with known relevant passages and verify the choice on new questions.</p>
+<h2 id="further-2">Why combine positions instead of raw scores?</h2><p>The first search may count term matches while the second compares directions of vectors. Their numerical scores use different scales. Positions let each contribute evidence about order, at the cost of losing the size of the lead.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>Could a strong match from another building still win?</p>
 <details><summary>Check your reasoning</summary><p>Yes, unless eligibility is enforced before comparison. Restrict the candidate set to the right building and permitted documents.</p></details></section>
-<details class="application" id="calculation"><summary>Hybrid Search and Reranking · Apply the method</summary>
+<div class="application" id="calculation"><h2>Hybrid Search and Reranking</h2>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
       <h3>How can three different descriptions of a withdrawal limit lead to the same answer?</h3>
@@ -214,7 +216,7 @@
           <li><b>Add a reranker</b> when the top few places matter and delay is affordable. Cost is one pass per candidate, so pick the smallest candidate count where quality stops improving.</li>
           <li><b>Reranker scores differ between questions,</b> so sort by them. Test any fixed cut-off on labelled questions.</li>
         </ul>
-        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+        <details class="reveal" open><summary>The formula</summary><div class="ans">
           <p><b>RRF score of a passage</b> = the sum, over each list it appears in, of 1 ÷ (k + its rank in that list), with k usually 60 (Cormack et al., 2009). A high place is worth more, and every list that finds it adds a vote.</p>
         </div></details>
       </div>
@@ -229,7 +231,7 @@
       </ul>
     </section>
 <!-- course:end -->
-</details>
+</div>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Check your reasoning</h2>
@@ -247,6 +249,14 @@
 <p>The answer is <samp>0.75</samp>. One half plus one quarter gives 0.75. Production versions may add a constant to soften rank differences.</p>
 <p><strong>Both lists contribute support.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">A clause ranks first in both searches. Should it survive if it belongs to another building?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Agreement improves its relevance rank. It cannot make the document applicable. Filter for the building and date before combining eligible ranks.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Rank fusion rewards agreement across search methods without requiring their raw scores to share a scale.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
 <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/m3-chunking-strategies.html"><span class="k">Previous</span><span class="t">Where did the exception go?</span></a><a class="pn next" rel="next" href="../practice/m3-query-rewriting-hyde-and-multi.html"><span class="k">Next</span><span class="t">What does “there” refer to?</span></a></nav>
 </article></main>

@@ -15,7 +15,7 @@
 <article>
 <p class="meta">Unit 2 · From a pending payment to a shared history / Lesson 08 of 41</p>
 <h1>Where does the change go when you spend bitcoin?</h1>
-<p class="intro">On Blue we subtracted six from ten and left four in the same account. Bitcoin records each amount you receive separately. To spend part of one amount, you use it up and direct the remainder back to yourself.</p>
+<p class="intro">On Blue the importer spent six of ten and the account fell to four. In Bitcoin, start with a receipt that can be spent only as a whole. How can the importer pay less than its full value and keep the rest?</p>
 <div class="reading">
 <h2>What makes up the wallet balance?</h2>
 <p>You’re the importer. Suppose your wallet’s 0.0200 BTC comes from a single earlier payment. The transaction has an identifier, or <strong>transaction ID</strong>, which we’ll shorten to R. It may have paid several people. Its numbered lines, called <strong>outputs</strong>, specify amounts and spending conditions. Numbering starts at zero, so R:1 means its second output.</p>
@@ -31,9 +31,10 @@
 <p>A full node locates each referenced output, checks that it remains unspent, checks its spending conditions and totals the amounts. Bitcoin’s small rule language, <strong>Script</strong>, lets outputs require evidence such as a signature or a threshold of approvals. A valid ordinary payment cannot create more output value than its inputs supply.</p>
 <p>The difference between input and output totals is the <strong>transaction fee</strong>. Omitting the change output in this example leaves 800,000 satoshis as a fee if the transaction is accepted. Nothing automatically returns the excess. This is why a signing review must account for every output including change.</p>
 <h2>Why can two equal payments cost different amounts?</h2>
-<p>A wallet with two receipts of 800,000 and 1,200,000 can combine them to fund the same payment. Additional inputs usually occupy more block space. Suppose a wallet estimates 200 units of fee-weighted size, called virtual bytes. At 10 satoshis per virtual byte the fee is 2,000 satoshis. Change would be 798,000. The original 20,000 was a chosen example. The network has no single fixed price for this payment.</p>
+<p>A wallet with two receipts of 800,000 and 1,200,000 can combine them to fund the same payment. Additional inputs usually occupy more block space. Suppose a wallet estimates 200 units of fee-weighted size, called virtual bytes. At 10 satoshis per virtual byte the fee is now \(200\times10=2{,}000\) satoshis. The receipts still add to 2,000,000. Keep the courier’s amount fixed and the change becomes \(2{,}000{,}000-1{,}200{,}000-2{,}000=798{,}000\). The 18,000 saved on fees all goes back to you. The original 20,000 was a chosen example. The network has no single fixed price for this payment.</p>
 <div class="example"><h3>Reconstruct the courier’s receipt</h3><p>Return to the original fee of 20,000 and call the payment T. Suppose T:0 assigns 1,200,000 satoshis to the courier and T:1 assigns 780,000 to the importer. A wallet might display the change first. Read the actual output index, amount and spending condition. When the courier spends T:0, the importer can still spend T:1 independently.</p></div>
 <p>Ethereum takes a different approach. It can update an account balance directly. We will run the courier payment through that design after following what happens to the Bitcoin receipt.</p>
+<p>Look for the importer’s next spendable line. Its amount comes from the old receipt, but its identifier comes from the new transaction. Trying to use the old identifier again would ask to spend the original amount twice.</p>
 </div>
 <h2>Lab · Balance the inputs and change</h2>
 <div class="lab" data-lab="outputs"><noscript>Enable JavaScript to change the inputs. The worked example above uses the same rules.</noscript></div>
@@ -57,6 +58,14 @@
 <p>The answer is <samp>6</samp>. Both outputs are used in full. They supply 12 + 8 = 20 thousandths. Subtract 13 and 1 to leave 6 thousandths for the new output.</p>
 <p><strong>The sender needs a separate change output.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">A 2,000,000-satoshi input pays the courier 1,200,000. Are all 800,000 remaining satoshis automatically yours?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>That is the amount left before fees. With a 20,000 fee the transaction must assign 780,000 back to you as a new output. The old input is consumed in full.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A Bitcoin transaction spends entire earlier outputs and creates new ones. Account for the recipient, change and fee before interpreting your next spendable balance.</p>
+</aside><!-- /tutor -->
 <details class="source-notes"><summary>Sources and further reading</summary>
 <ul class="sources">
 <li><a href="https://ocw.mit.edu/courses/15-s12-blockchain-and-money-fall-2018/pages/calendar/">MIT OpenCourseWare — Transactions, UTXO, and script</a></li>

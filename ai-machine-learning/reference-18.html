@@ -32,12 +32,12 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>At ten frames a second, would filming for twice as long settle the question if the speeds stay constant?</p>
     <details><summary>Check your answer</summary><p>No. The two movements differ by exactly one full turn between frames. That difference is invisible whenever the camera samples. Changing the interval between frames can reveal it.</p></details></section></div>
         <h2 id="methods">Signal Processing</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Mathematics for AI and Data Science and Statistical Thinking: complex numbers, vectors, variance, and array operations. Neural methods are unnecessary for the first useful signal baseline.</p>
-<p><strong>Competence after this chapter.</strong> You can check acquisition validity, explain what time-frequency features measure, choose a causal preprocessing chain, and distinguish association from causal evidence.</p>
-<p>The workflow is acquisition -&gt; clock and quality checks -&gt; justified filtering -&gt; time/frequency features -&gt; event or prediction model -&gt; uncertainty and operational decision. </p>
+        <details class="objectives"><summary>Background and learning goals</summary><p>Keep the physical motion and the times the camera samples it on separate lines. Draw the position of one mark at each sampling time. More than one motion can agree with the recorded positions.</p>
+<p>Check the clock and units before filtering a signal, describing its frequencies or changing the sampling rate. Use a known input to see which distinctions the recording process has already lost.</p>
 </details>
         <section class="method" id="section-9"><p class="worked">Take the wheel to the limit. Record it exactly once per revolution. The painted mark now appears stationary, even through hundreds of frames. Increasing the number of frames and increasing the number per second solve different problems.</p>
-          <h2>Sampling and Nyquist</h2>
+        <h2>Sampling and Nyquist</h2>
+<p>Two motions can visit the same sampled positions. No later plot of those samples alone tells you which motion occurred.</p>
 <p>Each frame tells you the position at one instant. Taking measurements at selected instants is sampling. To describe the recording you need both the values and the time between them.</p>
 <ul>
 <li>If x(t) is band-limited below B Hz, uniform ideal samples at a rate strictly above 2B permit ideal reconstruction.</li>
@@ -49,7 +49,8 @@
 </ul>
 </section>
 <section class="method" id="section-20"><p class="worked">A recording mixes a low hum and a high whistle. Compare it with waves at many frequencies. Strong matches at two frequencies separate sounds that overlap in time.</p>
-          <h2>Fourier Transform and FFT</h2>
+        <h2>Fourier Transform and FFT</h2>
+<p>Test each candidate rhythm by measuring how strongly it lines up with the observations. The fast algorithm calculates the same frequency coefficients more efficiently.</p>
 <p>Imagine sliding a tone from low to high beside the recording. At each frequency, ask how strongly a wave of that frequency matches the recording. Use both sine and cosine so a shifted wave still registers. The list of matches describes the signal in terms of frequency. This change of description is the Fourier transform.</p>
 <ul>
 <li>For N samples, a direct calculation compares N frequencies against N values, requiring work proportional to N². The fast Fourier transform (FFT) reuses partial results. It can compute the same discrete transform in O(N log N) time.</li>
@@ -70,7 +71,8 @@
 </ul>
 </section>
 <section class="method" id="section-40"><p class="worked">Two recordings have similar average volume. One concentrates its energy in a narrow hum while the other spreads it across frequencies. Compare how much power falls in each band.</p>
-          <h2>Power Spectral Density (PSD)</h2>
+        <h2>Power Spectral Density (PSD)</h2>
+<p>Power per unit of frequency and power across a band have different units. Multiply by the width of each interval before adding.</p>
 <p>A power spectral density has units of signal-units squared per Hz.</p>
 <ul>
 <li>Integrating it over a frequency band estimates variance or power in that band under the chosen normalization.</li>
@@ -83,7 +85,8 @@
 </ul>
 </section>
 <section class="method" id="section-52"><p class="worked">A steady hum hides part of a voice. Reduce just the narrow band containing the hum, then listen for speech sounds lost with it.</p>
-          <h2>Filtering (Low-pass, High-pass, Band-pass, Notch)</h2>
+        <h2>Filtering (Low-pass, High-pass, Band-pass, Notch)</h2>
+<p>Name the frequencies you want to preserve before selecting what to suppress. Check how much of your useful signal shares the unwanted band.</p>
 <p>A filter&#39;s frequency response H(f) describes both gain and phase.</p>
 <ul>
 <li>A low-pass keeps slow variation, a high-pass removes slow variation, a band-pass isolates an interval, and a notch suppresses a narrow contaminant such as mains interference.</li>
@@ -96,7 +99,8 @@
 </ul>
 </section>
 <section class="method" id="section-64"><p class="worked">Average the last five readings. One unusual reading leaves the answer after five steps. If yesterday’s output feeds today’s calculation instead, some influence can persist much longer.</p>
-          <h2>FIR and IIR Filters; Filter Design and Phase Distortion</h2>
+        <h2>FIR and IIR Filters; Filter Design and Phase Distortion</h2>
+<p>Compare the timing of a peak before and after filtering. Preserving its size need not preserve its location.</p>
 <p>An FIR filter computes a finite weighted history y[n] = sum_k b[k] x[n-k]; an IIR also feeds past outputs back into the recurrence.</p>
 <ul>
 <li>Symmetric FIR coefficients can give linear phase with fixed delay, at the cost of more taps.</li>
@@ -139,7 +143,8 @@
 </tbody></table>
 </section>
 <section class="method" id="section-85"><p class="worked">A whistle begins halfway through a recording. Split the sound into short windows and compare frequencies within each. Shorter windows locate the start better but blur nearby tones.</p>
-          <h2>Spectrograms and Short-Time Fourier Transform (STFT)</h2>
+        <h2>Spectrograms and Short-Time Fourier Transform (STFT)</h2>
+<p>A longer window separates nearby frequencies more easily but can blur the moment a sound began.</p>
 <p>An STFT computes local DFTs on overlapping windows.</p>
 <ul>
 <li>The spectrogram commonly displays squared magnitude versus time and frequency.</li>
@@ -152,7 +157,8 @@
 </ul>
 </section>
 <section class="method" id="section-97"><p class="worked">A door slams over a slow background rumble. Match short patterns to the sudden impact and longer patterns to the rumble. Different durations reveal different features.</p>
-          <h2>Wavelet Transforms</h2>
+        <h2>Wavelet Transforms</h2>
+<p>Use narrow shapes for brief changes and stretched ones for slower changes. The location tells you when each pattern mattered.</p>
 <p>Wavelets compare a signal with shifted and scaled localized waveforms.</p>
 <ul>
 <li>Small scales resolve rapid details; large scales summarize slow variation.</li>
@@ -165,7 +171,8 @@
 </ul>
 </section>
 <section class="method" id="section-109"><p class="worked">A motor speeds up during recording. Follow the local peaks and troughs to separate fast oscillations from a slower trend without requiring one constant motor frequency.</p>
-          <h2>Empirical Mode Decomposition (EMD) - Conceptual</h2>
+        <h2>Empirical Mode Decomposition (EMD) - Conceptual</h2>
+<p>Separate a rapidly varying component from the slower remainder and repeat. The resulting pieces depend on the observations.</p>
 <p>EMD repeatedly finds local extrema, interpolates upper and lower envelopes, subtracts their average, and extracts an intrinsic mode function when the local oscillation conditions are satisfied.</p>
 <ul>
 <li>Subsequent residuals expose slower components.</li>
@@ -177,7 +184,8 @@
 </ul>
 </section>
 <section class="method" id="section-120"><p class="worked">A slowly drifting microphone baseline makes a steady tone look louder. Estimate the slow drift and subtract it. Check a known quiet passage for distortion.</p>
-          <h2>Denoising and Baseline Wander / Artifact Removal</h2>
+        <h2>Denoising and Baseline Wander / Artifact Removal</h2>
+<p>Estimate the slow background separately and check what is removed. A real slow change could otherwise disappear with the drift.</p>
 <ul>
 <li>Baseline wander is slow drift (low-frequency artifact); removal is a high-pass filter or detrending.</li>
 <li>Wavelet thresholding is a principled denoising method: set small coefficients to zero and reconstruct.</li>
@@ -193,7 +201,8 @@
 </ul>
 </section>
 <section class="method" id="section-134"><p class="worked">One clap produces a large spike and a small echo. A minimum spacing between detections can count one clap, but too much spacing merges two quick claps.</p>
-          <h2>Peak Detection</h2>
+        <h2>Peak Detection</h2>
+<p>Choose a minimum separation and a rule for prominence. One noisy crest can otherwise supply several apparent events.</p>
 <p>Peak height is absolute; prominence measures a peak&#39;s separation from surrounding valleys; minimum distance imposes an event-spacing constraint.</p>
 <ul>
 <li>Convert seconds into samples using the actual sampling rate.</li>
@@ -206,7 +215,8 @@
 </ul>
 </section>
 <section class="method" id="section-146"><p class="worked">A tone grows louder then fades. Trace the changing height of the oscillations rather than every up-and-down cycle. That slower curve describes the volume changes.</p>
-          <h2>Envelope Extraction</h2>
+        <h2>Envelope Extraction</h2>
+<p>Follow the changing size of the oscillation rather than each rise and fall. Check which timescale the smoothing preserves.</p>
 <p>The analytic signal z = x + i H{x} combines a real signal with its Hilbert transform.</p>
 <ul>
 <li>Its magnitude is an envelope, its angle is phase, and the derivative of unwrapped phase divided by 2 pi estimates instantaneous frequency.</li>
@@ -217,7 +227,8 @@
 </ul>
 </section>
 <section class="method" id="section-156"><p class="worked">Reduce a recording from 1,000 readings per second to 250. Remove frequencies at and above the new 125-cycle limit first so they cannot appear as misleading lower tones.</p>
-          <h2>Resampling</h2>
+        <h2>Resampling</h2>
+<p>Remove variation too fast for the new sampling rate before discarding samples. After sampling, it may resemble a slower pattern.</p>
 <p>Resampling changes the time grid and therefore the bandwidth that can be represented.</p>
 <ul>
 <li>Rational-rate resampling by up/down conceptually inserts zeros, filters, and retains selected samples; efficient polyphase implementations avoid constructing unnecessary zeros.</li>
@@ -230,7 +241,8 @@
 </ul>
 </section>
 <section class="method" id="section-168"><p class="worked">Two people say the same word at different speeds. Allow matching sounds to move slightly in time. Limit the stretching so unrelated words cannot be forced into a match.</p>
-          <h2>Dynamic Time Warping (DTW)</h2>
+        <h2>Dynamic Time Warping (DTW)</h2>
+<p>Allow nearby points to match at different speeds. Keep track of how much stretching was required to make the traces look similar.</p>
 <p>Measures similarity between two time series that may be shifted or warped in time, finding the optimal nonlinear alignment. DTW distance is robust to temporal distortions that Euclidean distance ignores. Computed via dynamic programming.</p>
 <p>DTW aligns two sequences by a path through a pairwise-cost grid.</p>
 <ul>
@@ -244,7 +256,8 @@
 </ul>
 </section>
 <section class="method" id="section-182"><p class="worked">A motor usually vibrates around two units and then stays near five. Distinguish that lasting shift from one sharp bump by comparing windows on either side.</p>
-          <h2>Changepoint Detection</h2>
+        <h2>Changepoint Detection</h2>
+<p>A single spike can vanish on the next reading. A lasting change alters the pattern that follows it.</p>
 <p>Detects abrupt shifts in signal properties (mean, variance, frequency). CUSUM (Cumulative Sum) tracks deviations from baseline; variance-based detectors flag shifts in variability. Changepoint detection is crucial for condition monitoring and anomaly detection.</p>
 <p>A changepoint is a persistent change in the distribution or generating process, whereas an isolated anomaly may leave the process unchanged.</p>
 <ul>
@@ -257,7 +270,8 @@
 </ul>
 </section>
 <section class="method" id="section-195"><p class="worked">Two microphones hear one clap at different times. Slide one recording until the peaks align. Then check whether the signals also move together at particular frequencies.</p>
-          <h2>Cross-Correlation and Coherence</h2>
+        <h2>Cross-Correlation and Coherence</h2>
+<p>Align two traces at several delays. The strongest match identifies a possible lag while leaving the physical cause open.</p>
 <p>Cross-correlation measures similarity as a function of lag, finding when two signals align best. Coherence extends this to the frequency domain: measures correlation between signals at each frequency (0 = uncorrelated, 1 = perfectly correlated).</p>
 <p>Cross-correlation shifts one trace against another and measures similarity at each lag.</p>
 <ul>
@@ -270,7 +284,8 @@
 </ul>
 </section>
 <section class="method" id="section-208"><p class="worked">Yesterday’s viewing requests might improve tomorrow’s traffic forecast beyond what past traffic already tells you. Compare both forecasts. A shared advertising campaign could still drive both.</p>
-          <h2>Granger Causality</h2>
+        <h2>Granger Causality</h2>
+<p>Compare predictions using a series’ own past with predictions that also include the other series’ past. Additional predictive value can arise from a shared driver.</p>
 <p>Tests whether one time series causally influences another. If the past of X helps predict Y better than Y&#39;s past alone, then X &quot;Granger-causes&quot; Y. Implemented as multivariate autoregression with F-tests.</p>
 <p>Granger prediction asks whether past values of X improve prediction of Y beyond Y&#39;s own past and other included variables.</p>
 <ul>
@@ -282,7 +297,8 @@
 </ul>
 </section>
 <section class="method" id="23-17-worked-measurement-and-filtering-checks"><p class="worked">Add a tone with a known start time to a recording. Filter it, then measure both its remaining strength and any shift in the start time.</p>
-          <h2>Worked measurement and filtering checks</h2>
+        <h2>Worked measurement and filtering checks</h2>
+<p>Change the recording interval and keep the underlying motion fixed. Identify the point at which the measurement loses information.</p>
 <p>Consider a synthetic 100 Hz sinusoid measured for 0.2 seconds.</p>
 <ul>
 <li><p>At 250 samples/second there are 50 measurements and the Nyquist frequency is 125 Hz, so the sinusoid is representable under the ideal bandwidth assumption.</p>
@@ -374,7 +390,8 @@ print(&#39;Aliasing and causal FIR state checks passed.&#39;)
 </code></pre>
 </section>
 <section class="method" id="23-18-review-and-practice"><p class="worked">Record the same repeating sound at two sample rates. Predict what might appear at the slower rate and check whether the faster recording resolves the ambiguity.</p>
-          <h2>Review and practice</h2>
+        <h2>Review and practice</h2>
+<p>Before trusting a frequency label, reconstruct how samples were timed and which transformations could have shifted the apparent pattern.</p>
 <h3 id="key-ideas-to-retain">Key ideas to retain</h3>
 <p>Sampling is an information boundary: aliasing cannot be repaired after acquisition.</p>
 <ul>
@@ -425,6 +442,14 @@ print(&#39;Aliasing and causal FIR state checks passed.&#39;)
 <p>The answer is <samp>1</samp>. The phase slips one cycle per second relative to the sampling clock. A higher sampling rate can distinguish them.</p>
 <p><strong>Samples can resemble a slower oscillation.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Why could a mark moving one tenth of a turn backwards represent a forward turn?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>A clockwise move of nine tenths lands at exactly the same place. The frames show the endpoints and miss the route between them.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Sampling can make distinct motions produce the same observations. Increase the sampling rate or supply a credible bound on motion.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="reference-19.html"><span class="k">Previous</span><span class="t">What could we really forecast on Monday morning?</span></a><a class="pn next" rel="next" href="reference-17.html"><span class="k">Next</span><span class="t">Did the detector learn to find skylights or recognise a logo?</span></a></nav>
     </article></main>

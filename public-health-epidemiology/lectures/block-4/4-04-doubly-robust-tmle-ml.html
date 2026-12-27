@@ -65,27 +65,29 @@
     </div>
 
     <div class="callout trap">
-      <div class="callout-title">Trap</div>
+      <div class="callout-title">What should the score help us balance?</div>
       <p>“Our propensity score had a C-statistic of 0.85, so it was a good model.” The PS is not a prediction model. Its job is to balance confounders between groups, judged by standardised mean differences after weighting (Lecture 4.3). A very high C-statistic usually signals a positivity problem, not success.</p>
     </div>
 
     <div class="callout analogy">
-      <p>Two independent witnesses to the same event. Rely on one and you are stuck if they are mistaken. Hear both and you can still reconstruct what happened as long as one of them got it right.</p>
+      <p>Keep the same 100 residents. If the model predicted twelve visits among the recipients and we observed twelve, the correction would be zero. That agreement checks the prediction on those recipients. It says nothing by itself about the unobserved outcomes for everyone else.</p>
     </div>
   </section>
 
   <!-- ===================================================== -->
   <section class="concept" id="aipw">
     <h2>2. AIPW: two chances to be right</h2>
-    <p class="point">Augmented IPW starts from the outcome model’s prediction and adds a propensity-weighted correction built from its errors; if either model is right, the combination is unbiased.</p>
+    <p class="point">We estimated 24 visits under the offer. Suppose the same calculation for no offer gives 30. Subtraction gives six fewer visits per 100 people. To obtain that contrast, correct the offer prediction and the no-offer prediction separately, then subtract the second from the first. This is <strong>augmented inverse probability weighting</strong> (AIPW).</p>
+    <p>Follow one resident \(i\). Their recorded characteristics are \(X_i\), their observed outcome is \(Y_i\), and \(A_i\) is one if offered the service and zero otherwise. The two fitted means \(\hat\mu_1\) and \(\hat\mu_0\) predict outcomes with and without the offer. The fitted chance of an offer is \(\hat e\). Each hat marks an estimate.</p>
+    <p>For a recipient, \(A_i=1\) turns on the first correction and \(1-A_i=0\) turns off the second. For a non-recipient the opposite happens. The minus sign belongs to the no-offer side of the comparison. Sum the brackets across all residents and divide by their number \(n\) to get the estimated mean difference \(\hat\psi\).</p>
 
     \[ \hat\psi_{\text{AIPW}} = \frac{1}{n}\sum_i \Big[\hat\mu_1(X_i) - \hat\mu_0(X_i) + \frac{A_i\,(Y_i - \hat\mu_1(X_i))}{\hat e(X_i)} - \frac{(1-A_i)\,(Y_i - \hat\mu_0(X_i))}{1 - \hat e(X_i)}\Big] \]
 
     <div class="facets">
-      <p>In words: take the g-formula estimate, then add the weighted average of the outcome model’s residuals in the treated and the untreated. If the outcome model is right, residuals average to zero and the correction vanishes, whatever the weights. If the PS model is right, the weighted residuals exactly undo the outcome model’s bias.</p>
-      <p>So you get two chances instead of one. And when both models are right, AIPW also has the smallest variance any estimator can have without extra assumptions (it is <strong>semiparametrically efficient</strong>), so you pay little for the insurance.</p>
-      <p>Report AIPW with its influence-function standard error (the per-person bracket above, whose variance gives the SE directly, no bootstrap needed). Compare it with the g-formula and IPW: if all three agree, good; if AIPW sits with one of them, the other model is probably the misspecified one.</p>
-      <p>The size of the correction is a diagnostic in its own right. A large correction term (AIPW far from the g-formula estimate) means the outcome model was leaving systematic residuals in one group. Find out where: which confounder, which range.</p>
+      <p>If the outcome model is correct, the prediction errors should average towards zero within comparable groups. If the offer probabilities are correct, weighting the errors can repair systematic differences in the predictions. Under the identification and regularity assumptions, getting either part right can make the estimate converge to the target as the sample grows. An individual sample can still miss.</p>
+      <p>When both models are fitted sufficiently well, AIPW can also reach the best large-sample precision available among regular estimators under these assumptions. We call such an estimator <strong>semiparametrically efficient</strong>.</p>
+      <p>For independent observations and suitably fitted models, subtract the final estimate from each bracket to get its estimated influence value. Estimate the standard error of the mean by dividing the sample standard deviation of those values by the square root of the sample size. A variance alone is still in squared units. If several records belong to the same person, the independence calculation needs to change.</p>
+      <p>A large difference from the original prediction is a reason to inspect model errors and extreme weights. Similar estimates can still share an omitted cause, and disagreement alone cannot identify which model went wrong.</p>
     </div>
 
     <div class="widget" data-widget="dr-misspec">
@@ -113,7 +115,7 @@
       <p><strong>Targeted maximum likelihood estimation</strong> (van der Laan and Rubin, 2006) works in three steps. Step 1: an initial outcome model. Step 2: a small regression of the outcome on a “clever covariate” built from the propensity score, using the initial predictions as a fixed offset; this shifts the predictions. Step 3: plug the updated predictions into the g-formula. The update is <em>targeted</em> because it is chosen to fix bias for the treatment effect only, not to improve prediction in general.</p>
       <p>Like AIPW, it is doubly robust and efficient. But because it ends as a plug-in g-formula estimate, it respects the outcome’s range: risks stay between 0 and 1, which AIPW’s correction term can break when weights are large.</p>
       <p>In practice AIPW and TMLE usually give very similar answers, and TMLE tends to be steadier with rare binary outcomes and near-violations of positivity. Report one as primary and say so in advance; reporting whichever looks better is p-hacking.</p>
-      <p>Watch how far the targeting step moves things. If it moves the estimate a lot (initial g-formula 0.06 risk difference, targeted 0.02), the initial outcome model was biased for this contrast. As with AIPW, that is a diagnostic about your outcome model.</p>
+      <p>An update from 0.06 to 0.02 shifts the estimated risk difference by four percentage points. Inspect which observations drove the change and how large their weights were before attributing it to a poor outcome model.</p>
     </div>
 
     <pre><code>library(tmle); library(SuperLearner)
@@ -144,7 +146,7 @@ summary(res$g$g1W)     # estimated propensity scores: check the extremes</code><
 
     <div class="callout trap">
       <div class="callout-title">Trap</div>
-      <p>Plugging ML into IPW or the g-formula alone. Flexible learners trade bias for variance and converge slowly; with a single-model estimator, that leftover bias passes straight into the effect and the confidence interval does not cover. Doubly robust estimators are what make ML safe here, because the two models’ errors multiply rather than add (section 5).</p>
+      <p>Flexible models can fit the training data closely while still predicting poorly on new people. Residual bias in one fitted model can then distort the effect estimate. The next section explains how combining two models and using separate data for fitting and prediction can reduce this problem under suitable conditions.</p>
     </div>
 
   </section>
@@ -299,6 +301,11 @@ best_linear_projection(cf, d[, c("cha2ds2vasc", "has_bled")])</code></pre>
     </div>
   </section>
 
+  <aside class="callout key">
+    <p><strong>Which part of a prediction should an observed result correct?</strong></p>
+    <p>In the observed half, twelve visits instead of ten leave a difference of two. Under random half-sampling that suggests four across the full group. Add four to the original 20. Doubling the original prediction as well would count its coverage twice.</p>
+  </aside>
+
   <!-- ===================================================== -->
   <section id="check">
     <h2>Check yourself</h2>
@@ -341,9 +348,18 @@ best_linear_projection(cf, d[, c("cha2ds2vasc", "has_bled")])</code></pre>
     </ol>
   </section>
 
-  <section id="sources" class="sources">
+  <!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">The model missed two visits among 50 recipients. Why add four to its prediction of 20 for all 100?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The error of two belongs to a random half of the group. Each recipient represents two residents, so the estimated correction is twice two. The revised total is 24. A different selection probability would change the multiplier.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Start with predicted outcomes for everyone and use weighted prediction errors where outcomes are observed. That correction still needs comparable groups and a chance to observe each relevant treatment.</p>
+</aside><!-- /tutor -->
+<section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8793316/">Augmented Inverse Probability Weighting and the Double Robustness Property</a>, a worked account of consistency and model assumptions.</li>
       <li>Hernán &amp; Robins, <em>Causal Inference: What If</em> (Chapman &amp; Hall/CRC, 2020; free online), chapters 12–13 (IPW, the g-formula and doubly robust estimation) and 18 (variable selection, high-dimensional data and machine learning).</li>
       <li>Bang &amp; Robins, “Doubly robust estimation in missing data and causal inference models”, <em>Biometrics</em> (2005). Robins, Rotnitzky &amp; Zhao, “Estimation of regression coefficients when some regressors are not always observed”, <em>JASA</em> (1994).</li>
       <li>Kang &amp; Schafer, “Demystifying double robustness: a comparison of alternative strategies for estimating a population mean from incomplete data”, <em>Statistical Science</em> (2007), with discussion.</li>

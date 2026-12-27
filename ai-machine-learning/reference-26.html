@@ -32,16 +32,12 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>Which check could catch this before customers see it?</p>
     <details><summary>Check your answer</summary><p>Send one known property through both versions. Verify the units, transformed value, estimate and final review decision. Block promotion if an unexplained change crosses the agreed tolerance.</p></details></section></div>
         <h2 id="methods">MLOps and LLMOps</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Evaluation, data engineering, request and state boundaries, and infrastructure. <strong>Competence.</strong> Package a reproducible model or AI application, promote it using evidence, monitor delayed and immediate outcomes, and recover from a release or dependency failure.</p>
-<p>A model artifact is one component of a decision system.</p>
-<ul>
-<li>The deployed behavior also depends on feature definitions, data timing, tokenization, prompts, retrieval indexes, thresholds, tools, libraries, and runtime resources.</li>
-<li>Operations makes those dependencies identifiable and changeable under control.</li>
-<li>A locally impressive experiment becomes useful only when the system can reproduce its inputs, observe its errors, and recover safely.</li>
-</ul>
+        <details class="objectives"><summary>Background and learning goals</summary><p>A price changed after the area feed switched units. Keep the model fixed and restore the old input. Then restore the rest of the request one part at a time. This isolates which component changed the quote.</p>
+<p>Record the full set of dependencies, compare releases under the same conditions, monitor both immediate signals and late outcomes, and practise recovering an earlier working version.</p>
 </details>
         <section class="method" id="section-11"><p class="worked">Save a quote together with the code, model, inputs and unit conversion that produced it. Changing only the conversion can alter the answer even when the model file matches.</p>
-          <h2>Reproducibility is an artifact graph</h2>
+        <h2>Reproducibility is an artifact graph</h2>
+<p>Start with a disputed prediction and identify every version needed to recreate it, including the transformation between raw input and score.</p>
 <p>Which pieces would someone need to reproduce Oak’s estimate? Start with the quoted number. Trace it back to the model, the converted area and the original record. A saved model file cannot tell you which conversion ran. A map of these dependencies is an artifact graph. Record the data split, label definition, feature recipe, code, settings, software environment and evaluation results with the run.</p>
 <ul>
 <li>Seeds do not restore overwritten data or guarantee identical GPU behavior.</li>
@@ -80,7 +76,8 @@
 </ul>
 </section>
 <section class="method" id="section-49"><p class="worked">A new release expects area in metres. Feed it a known example in feet during testing. Require an explicit conversion or a clear rejection before the release can proceed.</p>
-          <h2>Packaging, contracts, and CI/CD</h2>
+        <h2>Packaging, contracts, and CI/CD</h2>
+<p>Test what the receiving service actually sends and expects. A model can pass its own tests while the surrounding service misreads its output.</p>
 <p>Model packaging turns experimental components into a loadable, testable unit with declared inputs and outputs.</p>
 <ul>
 <li>Specify feature names, types, ordering, shape, units, missing-value policy, preprocessing, output interpretation, and supported runtime.</li>
@@ -118,7 +115,8 @@
 </ul>
 </section>
 <section class="method" id="section-86"><p class="worked">A buyer wants one quote now. A research team wants every listing rescored overnight. The same model can use a live request for one and scheduled batches for the other.</p>
-          <h2>Serving: match the runtime to the workload</h2>
+        <h2>Serving: match the runtime to the workload</h2>
+<p>An overnight list can wait for a full batch. A person choosing a slot needs an answer while the slot is available.</p>
 <p>Model serving translates external requests into preprocessing, inference, postprocessing, and response.</p>
 <ul>
 <li>Begin with the workload: batch versus interactive, CPU versus GPU, input shapes, statefulness, expected concurrency, latency budget, model size, and startup cost.</li>
@@ -171,7 +169,8 @@
 </ul>
 </section>
 <section class="method" id="section-133"><p class="worked">Send a copy of live requests to a new model without showing its answers. Compare response time immediately. Wait for actual sale outcomes before declaring its price estimates better.</p>
-          <h2>Rollouts distinguish quality from operational safety</h2>
+        <h2>Rollouts distinguish quality from operational safety</h2>
+<p>Sending a copied request to a candidate can reveal errors and timing. Measuring how users react requires exposing them to a real choice.</p>
 <p>Blue-green deployment prepares a separate release environment and switches routing from the old one to the new one.</p>
 <ul>
 <li>It offers a clear traffic switch but can double resources temporarily and still share stateful dependencies.</li>
@@ -240,7 +239,8 @@
 </tbody></table>
 </section>
 <section class="method" id="section-179"><p class="worked">The average input area halves overnight. Check units and missing values first. A sudden feed change can move predictions long before final prices reveal an accuracy problem.</p>
-          <h2>Monitoring: observability before interpretation</h2>
+        <h2>Monitoring: observability before interpretation</h2>
+<p>Record what reached the service, what it returned and what outcome arrived later. The first changed quantity can narrow the search.</p>
 <p>System monitoring measures requests, errors, saturation, queue depth, dependency latency, and resource use.</p>
 <ul>
 <li>Model monitoring adds feature distributions, prediction distributions, label availability, calibrated performance, and decision outcomes.</li>
@@ -330,7 +330,8 @@ assert psi([0.5, 0.5], [0.8, 0.2]) &gt; 0
 </ul>
 </section>
 <section class="method" id="section-252"><p class="worked">An alert shows more errors. Refit a candidate on corrected inputs and compare it with the current model on later homes. An alert alone cannot tell you which version will win.</p>
-          <h2>Retraining is a governed change, not an automatic repair</h2>
+        <h2>Retraining is a governed change, not an automatic repair</h2>
+<p>Check the source of a shift first. Training on a broken conversion could make the model depend on the error.</p>
 <p>Retraining can respond to scheduled cadence, accumulating mature labels, a known population change, or degraded validated performance.</p>
 <ul>
 <li><p>A drift alert alone is insufficient: if a source feed changed units, training a new model on corrupted features institutionalizes the error.</p>
@@ -361,7 +362,8 @@ assert psi([0.5, 0.5], [0.8, 0.2]) &gt; 0
 </ul>
 </section>
 <section class="method" id="section-278"><p class="worked">The answer about pets changes even though the model stays fixed. Compare the prompt, search index and lease versions. Any of those can change the evidence or how it is used.</p>
-          <h2>LLMOps: prompts, traces, evaluation, and cost</h2>
+        <h2>LLMOps: prompts, traces, evaluation, and cost</h2>
+<p>Save the model, instructions, retrieved material and tool versions for the same run. Any one of them can change an answer.</p>
 <p>Prompt versioning should identify the template, system instructions, output schema, demonstration examples, and rendering logic.</p>
 <ul>
 <li>Log the resolved version and relevant configuration.</li>
@@ -403,7 +405,8 @@ assert psi([0.5, 0.5], [0.8, 0.2]) &gt; 0
 </ul>
 </section>
 <section class="method" id="section-319"><p class="worked">A feed change made quotes too small. Restore the compatible inputs, find affected quotes, correct them and save the example as a test against the same mistake.</p>
-          <h2>Incident response and learning</h2>
+        <h2>Incident response and learning</h2>
+<p>Restore a known working path first. Preserve enough evidence to reconstruct which decisions were affected and how to prevent a repeat.</p>
 <p>On-call preparation requires service ownership, severity definitions, dashboards, actionable alerts, and runbooks that can be used under pressure.</p>
 <ul>
 <li>A runbook should name the first measurements and safe mitigations, not require improvising architectural understanding during an outage.</li>
@@ -432,7 +435,8 @@ assert psi([0.5, 0.5], [0.8, 0.2]) &gt; 0
 </ul>
 </section>
 <section class="method" id="21-9-review-and-practice"><p class="worked">Ask a second analyst to reproduce one old price and then replay it through the new release. Identify the first intermediate number that differs.</p>
-          <h2>Review and practice</h2>
+        <h2>Review and practice</h2>
+<p>Replay a previous request against the proposed release and identify the changes you intended separately from surprises.</p>
 <p><strong>Key ideas to retain.</strong> A release is a graph of code, data, model, configuration, and policy versions.</p>
 <ul>
 <li>Serving performance is end to end.</li>
@@ -487,6 +491,14 @@ assert psi([0.5, 0.5], [0.8, 0.2]) &gt; 0
 <p>The answer is <samp>No</samp>. Only the first element matches. Recheck cached results too.</p>
 <p><strong>Rollback must cover compatible dependencies.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">The old model still underprices Oak after rollback. Was the rollback necessarily faulty?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The old model may be working as designed on numbers expressed in the wrong unit. Restore the matching input conversion and replay a known case.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A working release is a compatible set of components. Restoring one version helps only when its inputs and outputs still match.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/a15-ai-gateways-guardrails-and-token.html"><span class="k">Previous</span><span class="t">Where did the token budget go?</span></a><a class="pn next" rel="next" href="practice/p3-quantization-pruning-and-distillation.html"><span class="k">Next</span><span class="t">Can a smaller model preserve the same decisions?</span></a></nav>
     </article></main>

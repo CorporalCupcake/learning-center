@@ -154,7 +154,7 @@
     </div>
 
     <div class="callout trap">
-      <div class="callout-title">Trap</div>
+      <div class="callout-title">How much of the population does each reply represent?</div>
       <p>“It’s a large national sample, so it’s representative.” A national survey is representative only when analysed with its weights and design. Unweighted NHANES over-represents the groups it deliberately oversampled.</p>
     </div>
   </section>
@@ -197,6 +197,7 @@
     <p class="point">People in the same cluster resemble each other, so each extra person from the same cluster adds less new information; the design effect says how much less.</p>
 
     <div class="facets">
+      <p>Imagine equal clusters of 11 people. Each person has ten neighbours in the same cluster. If the within-cluster correlation is 0.1, the ten shared contributions add \(10\times0.1=1\) to the independent baseline of one. The variance doubles. The expression below replaces ten with the number of other people in the cluster, \(m-1\), and 0.1 with \(\rho\).</p>
       <p>The <strong>design effect</strong> (Deff) is the variance of an estimate under the actual design divided by its variance under a simple random sample of the same size. For cluster sampling with \(m\) people per cluster and intra-cluster correlation \(\rho\) (how alike people in the same cluster are, 0 to 1):
         \[ \text{Deff} \approx 1 + (m - 1)\,\rho \]</p>
       <p>It tells you how much information the sample really holds. The <strong>effective sample size</strong> is n / Deff, so a survey of 6,000 people with Deff 3 carries the information of 2,000 independent ones, and standard errors grow by √Deff. A Deff near 1 means little clustering; 1.5–3 is common in household health surveys. Even a tiny ρ matters with big clusters: ρ = 0.05 and 21 people per cluster gives Deff = 2.</p>
@@ -320,8 +321,12 @@ regTermTest(cox, ~nak_q)                         # joint Wald test for quartiles
       <div class="callout-title">Example · pooling Gulf STEPS surveys</div>
       <p>The Project 3 fallback pools STEPS surveys from several GCC countries. Each survey keeps its own strata and PSUs: make stratum and PSU identifiers unique by country, and treat country as a stratum. Then decide what the weights should represent: each country’s population (a pooled “GCC adult” estimate dominated by Saudi Arabia) or each country equally. Say which, and why.</p>
     </div>
-
   </section>
+
+  <aside class="callout key">
+    <p><strong>Equal numbers interviewed can represent unequal numbers of residents. Which average describes the whole town?</strong></p>
+    <p>Imagine restoring the people each interview represents. Add their weighted contributions and divide by the total represented population. Counting every interview once instead describes the sample you recruited.</p>
+  </aside>
 
   <!-- ===================================================== -->
   <section id="check">
@@ -365,7 +370,15 @@ regTermTest(cox, ~nak_q)                         # joint Wald test for quartiles
     </ol>
   </section>
 
-  <section id="sources" class="sources">
+  <!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Fifteen of 100 respondents report the condition. Why does the estimated share of residents come out lower?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Ten reports in the small district represent 100 people. Five in the large district represent 500. That gives 600 among 5,500 residents, about 10.9%. The district with fewer reports per interview represents more residents.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A sampling weight tells you how much of the population one interview represents. The survey design also determines how much independent information you have.</p>
+</aside><!-- /tutor -->
+<section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
       <li>Lumley, <em>Complex Surveys: A Guide to Analysis Using R</em> (Wiley, 2010): chapters on designs, replicate weights, domains and regression. Documentation for the R survey package.</li>

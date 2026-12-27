@@ -1,7 +1,7 @@
 Training examples, labels, predictions and generalisation
 # What exactly did the computer learn?
 
-So far someone handed us a finished check and we counted its mistakes. How could past mistakes help us choose the check itself?
+Earlier we received a finished check and counted its mistakes. This time we’ll keep a set of checked listings and use the mistakes to choose the rule itself. Which part of that process deserves the word “learning”?
 
 Return to the two listings as they appeared at nine, before either sale. Oak’s asking price is $60,000 away from the middle nearby sale. Pine’s is $20,000 away. You chose the bigger gap yourself. Suppose you want the computer to decide which listings deserve a call, even on days with more calls available.
 
@@ -27,6 +27,8 @@ The gap is an input, or **feature**. Each verified yes or no is a **label**. Lea
 Apply the fitted $20,000 cutoff to Oak and Pine. Both qualify. Using the rule on new records is **inference**. Choosing who gets the last available call still needs a policy.
 
 Suppose a new, perfectly correct designer home has a $50,000 gap. The model is wrong. Performance on fresh homes tells us about **generalisation**.
+
+When the next listing arrives, its gap goes into the rule already chosen. We get a prediction immediately. Only after checking what was actually wrong can we use this example to evaluate or update the rule.
 
 ## Can the table tell us the right cutoff?
 

@@ -25,7 +25,7 @@
     <div class="lesson-title"><a href="index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 61 of 203</p><h1>What if the same dial controls two calculations?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#which-patch-gets-to-change-the-dial">Which patch gets to change the dial?</a></li><li><a href="#can-we-predict-the-effect-without-trying-every-dial">Can we predict the effect without trying every dial?</a></li><li><a href="#what-does-one-training-step-buy-us">What does one training step buy us?</a></li><li><a href="#can-we-check-the-arithmetic-independently">Can we check the arithmetic independently?</a></li><li><a href="#what-if-the-second-path-subtracts-instead">What if the second path subtracts instead?</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>In the first photo calculation only one patch contributed to the loss. Now let two patches contribute to the same score. Use a single adjustable multiplier for both brightness readings. Turning this one dial changes both parts of the answer. We want their sum to reach 1.</p>
+      <p>Two patches of one photograph contribute to a single score. Both use the same adjustable multiplier. If we turn it once, both contributions move. How should we combine those changes to bring the score towards 1?</p>
 <p>The first patch reads 0.2. The second reads 0.6. Set the dial to 1. The readings add to 0.8, missing our target by −0.2. Squaring that miss gives a loss of 0.04.</p>
 <h2 id="which-patch-gets-to-change-the-dial">Which patch gets to change the dial?</h2>
 <p>Turn it from 1 to 1.01. The first patch goes from 0.2 to 0.202. The second goes from 0.6 to 0.606. Together the score rises by 0.008.</p>
@@ -59,6 +59,7 @@
 <h2 id="can-we-check-the-arithmetic-independently">Can we check the arithmetic independently?</h2>
 <p>Turn the dial a hundredth in each direction. At 1.01, the loss is 0.192² = 0.036864. At 0.99, it is 0.208² = 0.043264. Divide their difference by the total movement of 0.02 and you get −0.32 again.</p>
 <p>This is a <strong>finite-difference gradient check</strong>. It gives us an independent way to check a few weights. Repeating two extra evaluations for every weight would get expensive on a large network.</p>
+<p>Draw the two calculations meeting at the score and trace both back to the same multiplier. Two paths contribute to its adjustment, but there is only one stored number to update. Updating one copy per patch would define a different model.</p>
 <h2 id="what-if-the-second-path-subtracts-instead">What if the second path subtracts instead?</h2>
 <p>Keep the same brightnesses and starting weight. The score is now 0.2w − 0.6w. The target stays at 1. Should training initially raise or lower w?</p>
 <details class="exercise" id="check-your-reasoning"><summary>Check your reasoning</summary>
@@ -81,6 +82,14 @@
 <p>The answer is <samp>1</samp>. Three and minus two partially cancel. Updating each path independently would change the shared parameter twice.</p>
 <p><strong>Shared parameters receive both contributions.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">The first patch rises by 0.002. Is that the full effect of changing the shared dial?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The same dial also raises the second patch by 0.006. Both feed the sum, so the score rises by 0.008.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A shared parameter affects every place it appears. Collect contributions from all those paths before updating it.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/f5-neurons-layers-and-backpropagation.html"><span class="k">Previous</span><span class="t">How much does a small adjustment change the final score?</span></a><a class="pn next" rel="next" href="practice/f6-loss-functions-and-what-they.html"><span class="k">Next</span><span class="t">Which guess deserves the bigger penalty?</span></a></nav>
     </article></main>

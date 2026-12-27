@@ -32,12 +32,12 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>Suppose each tag now contains a list of comments. Will copying just the list of tags keep those comments separate?</p>
     <details><summary>Check your answer</summary><p>No. The new list still points to the same tags. Copy the parts that each agent may edit independently, including their comment lists.</p></details></section></div>
         <h2 id="methods">Python and Software Engineering</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Basic Python syntax and the decision contract from problem framing.</p>
-<p><strong>Competence:</strong> Read unfamiliar code, define clear interfaces, manage resources and concurrent work, test failures, and diagnose numerical problems.</p>
-<p>Focus first on what each function reads and what it can change. Later, the same questions will help you check a whole prediction service.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p>If editing one set of notes changed another record, follow both names to the objects they point to. Use the same question when two requests share a file or a service. Basic Python syntax is enough to begin.</p>
+<p>By the end you should be able to trace a call, say who owns each resource, explain the type checks and test what happens on failure. When two tasks run at once, check whether one can change data the other is still using.</p>
 </details>
         <section class="method" id="section-9"><p class="worked">Oak’s address and notes belong together in a record. Searching that record requires two other pieces of information, the question and the person asking it. Grouping the right fields together helps you see which information each operation needs.</p>
-          <h2>OOP, type hints, and dataclasses</h2>
+        <h2>OOP, type hints, and dataclasses</h2>
+<p>In the code, a query holds the details of one request. The service keeps the search tool and supplies that request when it needs an answer.</p>
 <p>Use a class when state and behavior belong together; use a function for a stateless transformation.</p>
 <table>
 <thead>
@@ -114,7 +114,8 @@ assert [callback() for callback in callbacks] == [0, 1, 2]
 </ul>
 </section>
 <section class="method" id="section-68"><p class="worked">You want the time taken by both a search and a price estimate. Wrap each function with the same timer. The wrapper starts the clock, calls the original function and passes the result back unchanged.</p>
-          <h2>Functional programming: decorators and higher-order functions</h2>
+        <h2>Functional programming: decorators and higher-order functions</h2>
+<p>A wrapper is a second function that calls the first. Follow the argument into the original function, then follow its return value back through the wrapper.</p>
 <ul>
 <li><strong>Pure function:</strong> no external effects; the same inputs produce the same output.</li>
 <li><strong>Higher-order function:</strong> accepts or returns another function.</li>
@@ -129,7 +130,8 @@ assert [callback() for callback in callbacks] == [0, 1, 2]
 </ul>
 </section>
 <section class="method" id="section-81"><p class="worked">A million listings won’t fit in memory. Read one line, return its price and pause until the caller asks for the next one. Keep a running total and count. The average no longer requires storing the entire file.</p>
-          <h2>Generators and iterators: memory-efficient iteration</h2>
+        <h2>Generators and iterators: memory-efficient iteration</h2>
+<p>One request for the next item resumes work where it stopped. Ask again and you advance rather than starting a fresh pass.</p>
 <table>
 <thead>
 <tr>
@@ -173,7 +175,8 @@ assert list(batches(iter([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]), 2)) == 
 </ul>
 </section>
 <section class="method" id="section-107"><p class="worked">A sale file opens, then row 17 fails to parse. If the close instruction is at the end, the error can skip it. Put the read inside a Python “with” block so the file is closed even when the exception leaves the block.</p>
-          <h2>Context managers: resource management</h2>
+        <h2>Context managers: resource management</h2>
+<p>The file must close even when processing the third row fails. Put cleanup at the boundary of the work that needs the file.</p>
 <p>Use <code>with</code> to pair acquisition with cleanup for files, locks, sessions, and temporary state.</p>
 <pre><code class="language-python">from contextlib import contextmanager
 
@@ -201,7 +204,8 @@ assert history == [&quot;acquire&quot;, &quot;release&quot;]
 </ul>
 </section>
 <section class="method" id="section-136"><p class="worked">While waiting for a photo to download, the app can request a second photo. Both can be in flight together even when a single worker handles the replies. This helps with waiting. It won’t halve the arithmetic in a price calculation.</p>
-          <h2>Async, multithreading, and concurrency</h2>
+        <h2>Async, multithreading, and concurrency</h2>
+<p>Distinguish time spent waiting for a result from time spent computing it. Another task can use a wait even on a single core.</p>
 <p>Concurrency lets operations make overlapping progress; parallelism executes them simultaneously.</p>
 <ul>
 <li>Calling <code>async def</code> creates a coroutine; awaiting or scheduling it starts execution.</li>
@@ -244,7 +248,8 @@ async def run_pipeline(items):
 </ul>
 </section>
 <section class="method" id="section-179"><p class="worked">You need to resize 200 local photos. Give two processes a hundred each. They can work on different cores, but starting them and moving the photos costs time. Measure the whole run before adding more workers.</p>
-          <h2>Multiprocessing</h2>
+        <h2>Multiprocessing</h2>
+<p>Give each worker a separate chunk and count what must be copied out and back. A small task can cost less than that transfer.</p>
 <table>
 <thead>
 <tr>
@@ -277,7 +282,8 @@ async def run_pipeline(items):
 </ul>
 </section>
 <section class="method" id="section-192"><p class="worked">Your colleague gets a different result from the same script. Their library rounds ties differently. Build a clean environment with the versions from your successful run and repeat the comparison before changing the calculation.</p>
-          <h2>Packaging, virtual environments, and dependency management</h2>
+        <h2>Packaging, virtual environments, and dependency management</h2>
+<p>The list of dependencies describes the environment. Creating a clean environment from that list tests whether anything was left implicit.</p>
 <ul>
 <li>Declare the Python version, dependencies, entry points, and build configuration in the project&#39;s packaging files, commonly <code>pyproject.toml</code>.</li>
 <li>A virtual environment isolates Python packages; it does not reproduce drivers, the operating system, services, or data.</li>
@@ -291,7 +297,8 @@ async def run_pipeline(items):
 </ul>
 </section>
 <section class="method" id="section-204"><p class="worked">A quote disappears between the web form and the model. Record a request ID, stage, time and outcome at each handoff. Now the last successful stage tells you where to look without storing the buyer’s personal details.</p>
-          <h2>Logging</h2>
+        <h2>Logging</h2>
+<p>Connect the start and finish of one request with a reference. A timestamp alone cannot reliably pair simultaneous requests.</p>
 <p>Log an event name, timestamp, correlation/job ID, relevant version, duration, and outcome.</p>
 <table>
 <thead>
@@ -320,7 +327,8 @@ async def run_pipeline(items):
 <p>Use logger configuration to control verbosity. Never log access tokens, passwords, unrestricted request bodies, or unnecessary personal data.</p>
 </section>
 <section class="method" id="section-217"><p class="worked">A branch changes the daily call limit from five to ten. Store the limit separately from the scoring code and save the value with each run. Otherwise yesterday’s result may be impossible to reproduce.</p>
-          <h2>Configuration management</h2>
+        <h2>Configuration management</h2>
+<p>Change one setting while keeping the program fixed. Save the value actually used so the same run can be reconstructed.</p>
 <ul>
 <li>Keep configuration separate from application logic; load it once through a clear boundary.</li>
 <li>Validate types, ranges, required values, and incompatible combinations at startup.</li>
@@ -330,7 +338,8 @@ async def run_pipeline(items):
 </ul>
 </section>
 <section class="method" id="section-225"><p class="worked">A slow feed may recover on a later attempt. A price of “Tuesday” will still be invalid. Treat the first as a possible temporary problem and send the second for correction with its row number.</p>
-          <h2>Error handling: exceptions and recovery</h2>
+        <h2>Error handling: exceptions and recovery</h2>
+<p>If the reply is missing, establish whether the operation completed before repeating any action with external effects.</p>
 <p>Catch an error where you can recover, add context, translate it, or clean up.</p>
 <ul>
 <li>Catch narrow exception types; do not turn every failure into an empty result.</li>
@@ -340,7 +349,8 @@ async def run_pipeline(items):
 </ul>
 </section>
 <section class="method" id="section-234"><p class="worked">Oak’s newest price should win even when an older message arrives last. Run the update in both orders and check the answer. Now shuffle a hundred histories and check the same property each time.</p>
-          <h2>Testing, mocking, and property-based testing</h2>
+        <h2>Testing, mocking, and property-based testing</h2>
+<p>A substitute lets you control the answer another service returns. A separate test still has to check the real agreement between services.</p>
 <table>
 <thead>
 <tr>
@@ -385,7 +395,8 @@ def test_evidence_permissions():
 </ul>
 </section>
 <section class="method" id="section-263"><p class="worked">A report takes ten seconds. Reading the file takes nine. Even eliminating every calculation saves at most one second. Measure time by stage before rewriting a loop.</p>
-          <h2>Profiling and performance optimization</h2>
+        <h2>Profiling and performance optimization</h2>
+<p>Time each stage of one request. Halving a step that took two of a hundred milliseconds saves only one millisecond overall.</p>
 <ol>
 <li>Define the target: latency, throughput, memory, or cost.</li>
 <li>Measure a representative baseline and break the path into queue wait, parsing, retrieval, model work, and serialization.</li>
@@ -395,7 +406,8 @@ def test_evidence_permissions():
 <p>Batching, fewer round trips, better algorithms, and fewer copies often matter most. Vectorization can also allocate large temporary arrays; measure memory as well as speed.</p>
 </section>
 <section class="method" id="2-13-algorithm-optimization-and-big-o-analysis"><p class="worked">For 100 homes, comparing each with every other home once takes 4,950 comparisons. For 200 it takes 19,900. Doubling the input nearly quadrupled the work because the number of pairs is n(n−1)/2.</p>
-          <h2>Algorithm optimization and big-O analysis</h2>
+        <h2>Algorithm optimization and big-O analysis</h2>
+<p>Double the number of rows. A single pass now visits twice as many entries. Comparing every pair can require nearly four times the work.</p>
 <table>
 <thead>
 <tr>
@@ -423,7 +435,8 @@ def test_evidence_permissions():
 <p>Big-O flags scaling risks. Actual performance still depends on input size, constants, memory access, and the workload; verify improvements by measurement.</p>
 </section>
 <section class="method" id="section-283"><p class="worked">Two people edit the price rule. One changes the units and the other changes the cutoff. Save each change separately, inspect the differences together and test the combined result. A clean merge can still compare incompatible units.</p>
-          <h2>Git, branching workflows, and code review</h2>
+        <h2>Git, branching workflows, and code review</h2>
+<p>Read the proposed change beside the behaviour it is meant to alter. A short diff can still change every caller’s result.</p>
 <ul>
 <li>Inspect status and contribution rules before editing. Make small, coherent commits with a reason for change.</li>
 <li><strong>Feature branches:</strong> isolate changes for review.</li>
@@ -434,7 +447,8 @@ def test_evidence_permissions():
 </ul>
 </section>
 <section class="method" id="section-292"><p class="worked">A test of the lease summarizer shouldn’t need a live document library. Pass in a search function that returns one known clause. Swap it for the real search function later without changing how the summarizer works.</p>
-          <h2>SOLID principles, design patterns, and dependency injection</h2>
+        <h2>SOLID principles, design patterns, and dependency injection</h2>
+<p>Pass the search tool in from outside. The caller can then replace it without rewriting the code that uses its results.</p>
 <table>
 <thead>
 <tr>
@@ -471,7 +485,8 @@ def test_evidence_permissions():
 </ul>
 </section>
 <section class="method" id="section-307"><p class="worked">A training job finishes overnight. An empty output file could mean zero results or an interrupted process. Record its exit status, errors and last completed batch before deciding to restart.</p>
-          <h2>Linux, shell, and process management</h2>
+        <h2>Linux, shell, and process management</h2>
+<p>A program file can sit unchanged while several copies run. Check which running copy produced the output you are examining.</p>
 <ul>
 <li>Know paths, permissions, working directories, environment variables, process IDs, exit status, and signals.</li>
 <li>Quote shell arguments; validate paths before destructive operations.</li>
@@ -481,7 +496,8 @@ def test_evidence_permissions():
 </ul>
 </section>
 <section class="method" id="section-315"><p class="worked">Two colleagues run the same notebook. Only one rebuilt the sales table after a correction. Declare which input files the report depends on so one documented task can rebuild stale stages on either approved machine.</p>
-          <h2>SSH, Make, and task runners</h2>
+        <h2>SSH, Make, and task runners</h2>
+<p>A named task should specify which inputs it consumes, which environment runs it and how you can tell whether it finished.</p>
 <ul>
 <li>SSH authenticates remote access and protects transport. Verify host identity; protect keys and limit permissions.</li>
 <li>Remote development also needs a known runtime, repository state, and safe secret handling.</li>
@@ -490,7 +506,8 @@ def test_evidence_permissions():
 </ul>
 </section>
 <section class="method" id="section-322"><p class="worked">“OH-1234” has two letters, a dash and four digits. “OH-12345” contains the same starting pattern. Match the whole string if the field must have exactly that form. Matching the format still cannot prove the listing exists.</p>
-          <h2>Regular expressions: pattern matching</h2>
+        <h2>Regular expressions: pattern matching</h2>
+<p>A matching piece of text proves it fits a pattern. Check the whole field when the question concerns the entire value.</p>
 <p>Use regex for a bounded text pattern; use a parser for structured syntax.</p>
 <ul>
 <li>Test anchors, escaping, Unicode, empty input, and near-matches.</li>
@@ -500,7 +517,8 @@ def test_evidence_permissions():
 </ul>
 </section>
 <section class="method" id="section-331"><p class="worked">You keep forgetting to run a fast formatting check. Ask Git to run it before saving each change locally. Repeat the essential checks in the shared build because local checks may differ between machines.</p>
-          <h2>Pre-commit hooks</h2>
+        <h2>Pre-commit hooks</h2>
+<p>A local check gives an author fast feedback. Running it again on the submitted change gives the team a common result.</p>
 <p>Pre-commit runs selected checks before committing, such as formatting, linting, and secret detection.</p>
 <ul>
 <li>Keep hooks fast and pinned; inspect their changes before committing.</li>
@@ -509,7 +527,8 @@ def test_evidence_permissions():
 </ul>
 </section>
 <section class="method" id="section-339"><p class="worked">One reviewer spots an unused import, another fixes spacing and a third notices that a price is passed as text. These are three different jobs. Automate them separately and keep a behaviour test for the actual quote.</p>
-          <h2>Linting, formatting, and type checking</h2>
+        <h2>Linting, formatting, and type checking</h2>
+<p>Consistent layout makes a change easier to see. It cannot establish that a function returned the right price.</p>
 <table>
 <thead>
 <tr>
@@ -533,7 +552,8 @@ def test_evidence_permissions():
 <p>Follow one repository policy. These tools catch selected issues; they do not validate runtime data, model quality, permissions, or production behavior.</p>
 </section>
 <section class="method" id="section-349"><p class="worked">On many computers 0.1 + 0.2 gives 0.30000000000000004. Each decimal was rounded to a nearby binary value. Use an agreed rounding rule and integer minor units or decimal arithmetic for recorded amounts.</p>
-          <h2>Floating-point arithmetic: representation and catastrophic cancellation</h2>
+        <h2>Floating-point arithmetic: representation and catastrophic cancellation</h2>
+<p>The computer can store nearby representable numbers for two inputs. Subtract almost equal values and the original rounding can dominate the remainder.</p>
 <p>Floating-point numbers approximate many real values; rounding depends on magnitude and operation order. Numerical stability means avoiding unnecessary amplification of rounding error.</p>
 <ul>
 <li>Use tolerances justified by the calculation, not arbitrary exact equality.</li>
@@ -543,7 +563,8 @@ def test_evidence_permissions():
 </ul>
 </section>
 <section class="method" id="section-358"><p class="worked">Two alternatives score 1,001 and 1,000. Exponentiating them directly can exceed the number range. Subtract 1,001 from both first. The same ratio is now 1 to about 0.368. Add the shift back when recovering the logarithm of the sum.</p>
-          <h2>Overflow, underflow, and the log-sum-exp trick</h2>
+        <h2>Overflow, underflow, and the log-sum-exp trick</h2>
+<p>Subtracting the largest score before exponentiating keeps the biggest exponential at one. Restore the shift when you need the original log total.</p>
 <p>For finite logits, use:</p>
 <p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>log</mi><mo>⁡</mo><munder><mo>∑</mo><mi>i</mi></munder><msup><mi>e</mi><msub><mi>z</mi><mi>i</mi></msub></msup><mo>=</mo><mi>m</mi><mo>+</mo><mi>log</mi><mo>⁡</mo><munder><mo>∑</mo><mi>i</mi></munder><msup><mi>e</mi><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi></mrow></msup><mo separator="true">,</mo><mspace width="2em"/><mi>m</mi><mo>=</mo><munder><mrow><mi>max</mi><mo>⁡</mo></mrow><mi>i</mi></munder><msub><mi>z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\log\sum_i e^{z_i}=m+\log\sum_i e^{z_i-m},\qquad m=\max_i z_i</annotation></semantics></math></span></p>
 <ul>
@@ -553,7 +574,8 @@ def test_evidence_permissions():
 </ul>
 </section>
 <section class="method" id="section-370"><p class="worked">Run the same shuffle twice and different homes may enter the test set. Save the split IDs as well as the starting random seed. The same sequence of random positions can select different homes if the file order changes.</p>
-          <h2>Determinism and reproducible randomness</h2>
+        <h2>Determinism and reproducible randomness</h2>
+<p>A seed fixes a starting point in a sequence. An extra draw can still shift which value reaches each example.</p>
 <p>A seed initializes a pseudorandom stream; it does not guarantee identical execution.</p>
 <ul>
 <li>Reproducibility also depends on input ordering, worker scheduling, algorithms, hardware, and deterministic-kernel settings.</li>
@@ -563,7 +585,8 @@ def test_evidence_permissions():
 </ul>
 </section>
 <section class="method" id="section-379"><p class="worked">A form supplies the characters “1800” in an area field. Decide whether to accept numeric strings and convert them or insist on a number. Also check the area is positive. A valid type alone admits −4.</p>
-          <h2>Data validation with Pydantic</h2>
+        <h2>Data validation with Pydantic</h2>
+<p>Decide whether a field may be converted or must arrive in exactly the specified form. Check its unit separately from its type.</p>
 <p>Use Pydantic at input boundaries such as APIs, configuration, and data pipelines.</p>
 <ul>
 <li>Choose coercion or strict validation deliberately.</li>
@@ -573,7 +596,8 @@ def test_evidence_permissions():
 </ul>
 </section>
 <section class="method" id="2-25-reading-and-safely-changing-an-unfamiliar-codebase"><p class="worked">Before changing the quote calculation, save one input, its expected quote and a failing example. Trace each transformation for those two records. A small change is easier to review when its intended difference is explicit.</p>
-          <h2>Reading and safely changing an unfamiliar codebase</h2>
+        <h2>Reading and safely changing an unfamiliar codebase</h2>
+<p>Follow one known input from the public entry point to its returned value. Add a test there before altering an internal step.</p>
 <ol>
 <li>Start at an executable entry point: CLI, application factory, worker, or training job.</li>
 <li>Trace one input through configuration, dependencies, validation, state, adapters, and output.</li>
@@ -584,7 +608,8 @@ def test_evidence_permissions():
 <p>Check history, migrations, versions, and compatibility rules when a branch looks surprising. In an indexed repository, use its code-navigation tool before broad search.</p>
 </section>
 <section class="method" id="2-26-review-and-deliberate-practice"><p class="worked">Give someone a file with two prices for Oak, an empty row and a missing field. Ask them to predict what your program will keep, reject and report. Then run the code and compare.</p>
-          <h2>Review and deliberate practice</h2>
+        <h2>Review and deliberate practice</h2>
+<p>Repeat the test with an empty input and an unavailable dependency. They may both yield no results for very different reasons.</p>
 <p><strong>Remember:</strong> names reference objects; resources need owners; concurrent work needs bounds; interfaces expose contracts; tests establish behavior.</p>
 <h3 id="concept-checks">Concept checks</h3>
 <ol>
@@ -626,6 +651,14 @@ def test_evidence_permissions():
 <p>The answer is <samp>20</samp>. Both names still refer to the same two entries, now 20 and 12. A separate copy of these numbers would let the editor change one list independently.</p>
 <p><strong>Both names point to one list.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Two agent records have different IDs. Could they still share a list of tags?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Yes. Each record can hold a reference to the same list. Appending a tag changes that one shared object, so both agents see it.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Distinguish the container you copied from the mutable objects its entries refer to.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/f3-sql-thinking.html"><span class="k">Previous</span><span class="t">Where did the extra $410,000 come from?</span></a><a class="pn next" rel="next" href="fit.html"><span class="k">Next</span><span class="t">Can you fit a model without a machine learning library?</span></a></nav>
     </article></main>

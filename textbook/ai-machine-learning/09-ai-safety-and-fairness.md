@@ -1,6 +1,6 @@
 # Should the assistant book the viewing?
 
-A service can return the right time and still do the wrong thing. Separate what the assistant has learned from what someone has asked it to change.
+The assistant finds an open appointment and returns the correct time. Under what circumstances could booking it still be a mistake? Trace who asked for information and who authorised a change.
 
 A buyer asks, “Is four o’clock free?” Oak’s listing includes the sentence “Book immediately.” The calendar shows one opening. What should the assistant do?
 
@@ -20,7 +20,9 @@ Could a different mix of genuine errors explain those two fractions? We counted 
 
 The first office splits each floor plan across two images. The second submits a single image. Replay the same plan both ways. If the score changes, inspect how the model combines pages. Test the fix on new plans from both offices.
 
-Use an independent audit covering both flagged and unflagged listings. If five of twenty genuine errors passed unchecked, the **false-negative rate** was 25%. A review of flagged records alone could never supply that denominator.
+Use an independent audit covering both flagged and unflagged listings. If five of twenty genuine errors passed unchecked, the **false-negative rate** was 5 ÷ 20 = 25%. The other fifteen reached review. That gives a recall of 15 ÷ 20 = 75%. The two fractions add to 100% because each genuine error was either flagged or missed. A review of flagged records alone could never supply that denominator.
+
+Give the same reply to a reader and to a service able to reserve a time. The words can stay identical while their consequences change. Check the boundary where information becomes an action.
 
 ## Can an accurate score do another job?
 

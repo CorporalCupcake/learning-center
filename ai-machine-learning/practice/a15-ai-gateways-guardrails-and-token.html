@@ -42,7 +42,7 @@
 <div class="lesson-title"><a href="../index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 169 of 203</p><h1>Where did the token budget go?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
 <li><a href="#reason">Is the shortest request always the cheapest way to finish?</a></li>
-
+<li><a href="#further">What is one request costing us?</a></li>
 <li><a href="#try">Try it yourself</a></li>
 <li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
@@ -52,10 +52,10 @@
 <h2 id="reason">Is the shortest request always the cheapest way to finish?</h2>
 <p>A short extract might omit an exception and force a second search. Add input, output and retrieval costs over every attempt that contributed to a finished answer. Check that the answer still includes the required condition.</p>
 <p>A token budget limits the text units a request or task can consume. An AI gateway can route requests, enforce limits and record usage by task. Divide total cost, including retrieval and output, by verified completions. A coding assistant that repeatedly resends an entire repository can run into the same problem.</p>
-
+<h2 id="further">What is one request costing us?</h2><p>A user may see one answer after several calls. Add the input and output charges of each call, including repeated context and retries. Dividing the bill by visible answers tells you what a delivered answer cost.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>A shorter request saves half the input but doubles the retries. What should you compare?</p>
 <details><summary>Check your reasoning</summary><p>Add up all attempts, including retrieval and generated output. Compare total cost and time per verified answer.</p></details></section>
-<details class="application" id="calculation"><summary>AI Gateways, Token Budgets and AI Coding Tools · Apply the method</summary>
+<div class="application" id="calculation"><h2>AI Gateways, Token Budgets and AI Coding Tools</h2>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
       <h3>What should we count when pricing a complaint summary?</h3>
@@ -182,7 +182,7 @@
           <li><b>Head sampling</b> keeps a random 5%, decided before anyone knows the request will fail. A 10-request incident is missed about 60% of the time.</li>
           <li><b>Tail sampling</b> decides after the trace ends: keep every error, slow or low-score request, plus a few percent of the rest.</li>
         </ul>
-        <details class="reveal"><summary>Show the numbers</summary><div class="ans">
+        <details class="reveal" open><summary>The numbers</summary><div class="ans">
           <p><b>Output share of cost</b> = (400 × 5) ÷ (3,000 × 1 + 400 × 5) = 2,000 ÷ 5,000 = 40%.</p>
           <p><b>Six-step agent:</b> input is 3,000, 4,000, ... 8,000 tokens, 33,000 in all, so 33 units; output is 6 × 400 × 5 ÷ 1,000 = 12 units; total 45. Six independent calls would be 6 × 5 = 30.</p>
           <p><b>Chance head sampling misses an incident</b> of k requests at rate r = (1 − r)<sup>k</sup>. At 5% and 10 requests: 0.95<sup>10</sup> ≈ 0.60.</p>
@@ -245,7 +245,7 @@
       </ul>
     </section>
 <!-- course:end -->
-</details>
+</div>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Check your reasoning</h2>
@@ -263,6 +263,14 @@
 <p>The answer is <samp>180</samp>. The planned pieces consume 820. Another 200 would exceed this assumed limit.</p>
 <p><strong>Reserve all components before adding history.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">The lease is only 3,000 tokens. Why does the usage report show 30,000 document tokens?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The text is one document, but the ten requests each include a copy. Multiply the per-request count by ten, then check whether caching changes the price.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Measure token use over the complete workflow. Distinguish repeated input volume from the amount the provider charges.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
 <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/p2-prompt-versioning-and-llm-tracing.html"><span class="k">Previous</span><span class="t">Which change broke the assistant?</span></a><a class="pn next" rel="next" href="../reference-26.html"><span class="k">Next</span><span class="t">Why is the original model giving different prices?</span></a></nav>
 </article></main>

@@ -32,11 +32,12 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>How would you test a candidate limit of 200?</p>
     <details><summary>Check your answer</summary><p>Replay the same queries with both limits, measure recovered relevant homes and final ranking quality, then compare latency and cost. Logged clicks alone may favour the old selection.</p></details></section></div>
         <h2 id="methods">Recommender Systems and Ranking</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Embeddings and retrieval, supervised learning, Model Evaluation, Causal Machine Learning, and Reinforcement Learning and Decision Making.</p>
-<p><strong>Competence after this chapter.</strong> You can separate retrieval from ranking, construct exposure-aware labels, measure cold-start behavior, and recognize when logged recommendations cannot identify a new policy&#39;s value.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p>Follow a quiet flat through the recommendation service. Did it enter the list of possibilities? Did the ranker see it? Did it appear high enough for a buyer to notice it? A poor position and an early exclusion need different repairs.</p>
+<p>Test candidate selection, ranking and the buyer’s actual experience separately. Check the opportunities to see each home before using clicks as a measure of preference.</p>
 </details>
         <section class="method" id="section-7"><p class="worked">Buyers who saved Oak and Pine also saved Elm. A new buyer saves the first two. Elm becomes a candidate even before you read its description.</p>
-          <h2>Collaborative filtering</h2>
+        <h2>Collaborative filtering</h2>
+<p>Two buyers can become useful comparisons through shared choices even when the records contain little descriptive information.</p>
 <p>The search by distance missed the quiet flat. Another route uses what similar buyers saved. If people who saved Oak and Pine often saved Elm too, Elm becomes a candidate even before we have measured the noise. Using shared behaviour this way is <strong>collaborative filtering</strong>.</p>
 <ul>
 <li>Start from the buyer, find people with similar histories and look for homes they saved. This is user-based filtering.</li>
@@ -52,7 +53,8 @@
 </ul>
 </section>
 <section class="method" id="section-22"><p class="worked">A buyer likes quiet homes near transit. Compare new listings by those attributes. This can surface a new flat with no viewing history.</p>
-          <h2>Content-based filtering</h2>
+        <h2>Content-based filtering</h2>
+<p>A new listing can still be recommended by matching its recorded features to the buyer’s earlier interests.</p>
 <ul>
 <li>Content-based filtering ignores past user behaviour and instead computes similarity between user profiles (or queries) and item features.</li>
 <li>A user profile is the average of features of items they liked; a new item is scored by its distance to that profile.</li>
@@ -67,7 +69,8 @@
 </ul>
 </section>
 <section class="method" id="section-35"><p class="worked">Imagine a table of buyers and homes with most ratings blank. Give each buyer preferences and each home matching traits. Multiply matching entries and add to estimate a missing score.</p>
-          <h2>Matrix factorization</h2>
+        <h2>Matrix factorization</h2>
+<p>Represent each buyer and home with a short list of learned numbers. Combine matching entries to estimate their preference.</p>
 <ul>
 <li>Matrix factorization decomposes the user-item matrix R into a product of two low-rank matrices: R approximately equals U times V transpose, where U is (n_users by k) and V is (n_items by k). This is the foundation of most modern recommenders.</li>
 <li>You can use SVD (exact) or SGD (scalable).</li>
@@ -82,7 +85,8 @@
 </ul>
 </section>
 <section class="method" id="section-48"><p class="worked">Someone ignored Oak. Did they dislike it or never see it? Record which homes actually appeared on screen before treating a missing click as evidence.</p>
-          <h2>Implicit feedback</h2>
+        <h2>Implicit feedback</h2>
+<p>A missing click might mean an item was never displayed. Preserve the opportunity to act alongside the observed response.</p>
 <ul>
 <li>Much real-world data is implicit: page views, clicks, purchases (binary or count data) rather than explicit 1-5 ratings.</li>
 <li>Implicit feedback models treat the data as confidence-weighted; observing an interaction increases confidence the user likes the item, but absence of interaction does not mean dislike-just unknown.</li>
@@ -98,7 +102,8 @@
 </ul>
 </section>
 <section class="method" id="section-62"><p class="worked">Compute a short number list for each home overnight. At request time compute a buyer’s list and score how well the two match. Separate encoders let you reuse the home calculations, but some detailed pairwise comparisons have to wait.</p>
-          <h2>Two-tower models</h2>
+        <h2>Two-tower models</h2>
+<p>Calculate the user and item representations separately. That lets the service prepare item representations before a particular user arrives.</p>
 <p>Two-tower retrieval encodes a user/query and an item independently, then scores their vectors by dot product or a related similarity.</p>
 <ul>
 <li>Precomputing item vectors enables approximate nearest-neighbor retrieval over large catalogs.</li>
@@ -109,7 +114,8 @@
 </ul>
 </section>
 <section class="method" id="section-72"><p class="worked">A quick search returns a hundred flats and a slower model ranks them. Measure whether the buyer’s eventual choice entered that first hundred before judging the order.</p>
-          <h2>Candidate retrieval and ranking</h2>
+        <h2>Candidate retrieval and ranking</h2>
+<p>Finding a candidate and placing it high enough to be seen are separate opportunities for error.</p>
 <p>Candidate retrieval reduces millions of items to hundreds; ranking spends more compute ordering that shortlist.</p>
 <ul>
 <li>A ranker cannot recover a relevant item retrieval never supplied.</li>
@@ -156,7 +162,8 @@
 </tbody></table>
 </section>
 <section class="method" id="section-93"><p class="worked">A buyer repeatedly saves Pine when both Pine and Oak appear. Teach the ranking to place Pine above Oak in similar situations and check for position effects.</p>
-          <h2>Learning to rank</h2>
+        <h2>Learning to rank</h2>
+<p>Compare the order of competing items for the same request. Correctly ordering items from unrelated requests may have little value.</p>
 <ul>
 <li>Two common approaches: <strong>pointwise</strong> (predict relevance score for each item independently) and <strong>pairwise</strong> (predict which of two items is better).</li>
 <li>Pairwise methods optimise NDCG-like metrics directly.</li>
@@ -171,7 +178,8 @@
 </ul>
 </section>
 <section class="method" id="section-106"><p class="worked">A buyer who usually views apartments suddenly opens five houses with gardens. Compare recommendations based on long-term history with ones that emphasise today’s sequence. A shared device could make the apparent shift misleading.</p>
-          <h2>Sequential and session-based recommendation</h2>
+        <h2>Sequential and session-based recommendation</h2>
+<p>Reversing two recent choices can change the next useful suggestion. Keep their order when building the session history.</p>
 <p>Sequential recommendation uses event order and recent context to predict what is useful now.</p>
 <ul>
 <li>A session can reveal temporary intent different from long-term preference.</li>
@@ -183,7 +191,8 @@
 </ul>
 </section>
 <section class="method" id="section-117"><p class="worked">A new buyer has no saved homes. Start with a few stated preferences and update the list as soon as you observe choices.</p>
-          <h2>Cold start</h2>
+        <h2>Cold start</h2>
+<p>For a new user, check which information exists before the first click. For a new item, ask which features exist before the first display.</p>
 <ul>
 <li>You cannot use collaborative filtering (no history to compare).</li>
 <li>Standard approaches: content-based filtering (for new items, use features), popularity baseline (recommend popular items to new users), or hybrid (mix CF and content).</li>
@@ -199,7 +208,8 @@
 </ul>
 </section>
 <section class="method" id="section-131"><p class="worked">Oak appears first and receives twice as many clicks. Swap its position with Pine for a small random sample of eligible sessions. If clicks follow the slot, the original totals overstated preference for Oak.</p>
-          <h2>Popularity bias and position bias</h2>
+        <h2>Popularity bias and position bias</h2>
+<p>Moving one result up pushes another down. Record both opportunities before treating clicks as an independent vote for each item.</p>
 <p>Popularity bias amplifies items that were already exposed, creating a feedback loop: exposure -&gt; interaction -&gt; training label -&gt; more exposure.</p>
 <ul>
 <li>Position bias means a high rank receives more attention regardless of intrinsic relevance.</li>
@@ -210,7 +220,8 @@
 </ul>
 </section>
 <section class="method" id="section-141"><p class="worked">Reserve one slot for a promising new home. Count the clicks you might give up now and whether later recommendations improve enough to justify that experiment.</p>
-          <h2>Exploration versus exploitation</h2>
+        <h2>Exploration versus exploitation</h2>
+<p>Giving an unfamiliar home a chance to be seen earns information at the cost of a position another home could have used.</p>
 <p>A greedy recommender can reinforce repeatedly exposed items; the precise outcome depends on data, objectives, and feedback. <strong>Exploration</strong> adds randomness to discover what users actually want. The exploration-exploitation trade-off is a classic problem in online learning and bandits.</p>
 <p>Exploration buys information by trying plausible alternatives; exploitation uses current estimates.</p>
 <ul>
@@ -223,7 +234,8 @@
 </ul>
 </section>
 <section class="method" id="section-154"><p class="worked">An old rule never displayed Elm. Logged clicks cannot tell you how often Elm would have been chosen. Identify which proposed choices lack historical evidence.</p>
-          <h2>Counterfactual evaluation</h2>
+        <h2>Counterfactual evaluation</h2>
+<p>To estimate another policy’s effect, check how often the original system could have made each proposed choice.</p>
 <p>You cannot A/B test every recommendation idea in production.</p>
 <ul>
 <li><strong>Counterfactual evaluation</strong> uses logged interaction data to estimate the performance of a new recommender <em>without deploying it</em>.</li>
@@ -239,7 +251,8 @@
 </ul>
 </section>
 <section class="method" id="section-169"><p class="worked">A ranking earns more clicks and fewer viewings. Decide which action matters and check variety, cancellations and repeated exposure alongside that outcome.</p>
-          <h2>Recommendation evaluation</h2>
+        <h2>Recommendation evaluation</h2>
+<p>A top result can earn many clicks and few completed bookings. Choose an outcome that reflects the user’s actual goal.</p>
 <p>Standard metrics for evaluating recommenders: <strong>precision at k</strong> and <strong>recall at k</strong> (how many relevant items in top-k?), <strong>NDCG</strong> (ranking quality), <strong>MAP</strong> (mean average precision), <strong>coverage</strong> (percent of catalog recommended), and <strong>diversity</strong> (how different are items for different users?).</p>
 <p>Evaluation must align units and outcomes.</p>
 <ul>
@@ -252,7 +265,8 @@
 </ul>
 </section>
 <section class="method" id="30-14-worked-exposure-logging-and-policy-evaluation"><p class="worked">If a home appears on one random visit in five, each displayed visit can represent five eligible visits. Save the actual selection probability to support that calculation.</p>
-          <h2>Worked exposure logging and policy evaluation</h2>
+        <h2>Worked exposure logging and policy evaluation</h2>
+<p>Record which items were eligible, which were shown and with what probabilities. Outcomes alone cannot recover missed opportunities.</p>
 <p>A synthetic recommendation log contains 100 exposures of item A and 100 exposures of item B.</p>
 <ul>
 <li>A logging policy independently chooses either item with probability one half.</li>
@@ -336,7 +350,8 @@ print(&#39;Always-B policy is unsupported under the second logging policy.&#39;)
 </code></pre>
 </section>
 <section class="method" id="30-15-training-retrieval-versus-training-ranking"><p class="worked">A search model must recover the right home from a million listings. The ranking model must separate it from ninety-nine similar alternatives. Give each realistic comparisons during training.</p>
-          <h2>Training retrieval versus training ranking</h2>
+        <h2>Training retrieval versus training ranking</h2>
+<p>The retrieval stage must surface useful candidates from a large collection. The ranker learns distinctions among the candidates that reached it.</p>
 <p>A two-tower model often trains a contrastive objective: for one query/user representation, the observed positive item competes with sampled negatives through a softmax over similarity scores.</p>
 <ul>
 <li>Temperature changes score concentration and gradients.</li>
@@ -363,7 +378,8 @@ print(&#39;Always-B policy is unsupported under the second logging policy.&#39;)
 </ul>
 </section>
 <section class="method" id="30-16-review-and-practice"><p class="worked">Move the quiet flat from rank 101 to rank 80 in the initial search. Check whether it reaches the final screen and which stage could still lose it.</p>
-          <h2>Review and practice</h2>
+        <h2>Review and practice</h2>
+<p>Trace one missing suggestion back through display, ranking and retrieval to locate the first stage where it disappeared.</p>
 <h3 id="key-ideas-to-retain">Key ideas to retain</h3>
 <p>Recommendation data is generated by exposure. Retrieval bounds the ranker’s available candidates. Implicit noninteraction is not a verified negative. Counterfactual policy evaluation requires support and appropriate logging.</p>
 <h3 id="mental-models">Mental models</h3>
@@ -421,6 +437,14 @@ print(&#39;Always-B policy is unsupported under the second logging policy.&#39;)
 <p>The answer is <samp>0</samp>. The ranker never receives Oak. Measure retrieval recall separately.</p>
 <p><strong>Fix candidate coverage before rank tuning.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">The quietest eligible flat ranks 101st by distance. Would a perfect noise model place it first?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Only if it sees that flat. A distance shortlist of 100 cuts it out. Test a shortlist that also searches for quiet homes.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Candidate generation must retain options that can do well on the final objective.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/f9-recommender-systems-and-ranking.html"><span class="k">Previous</span><span class="t">Why didn’t Oak appear in the top five?</span></a><a class="pn next" rel="next" href="practice/fo2-what-optimisation-is.html"><span class="k">Next</span><span class="t">What can the manager actually choose?</span></a></nav>
     </article></main>

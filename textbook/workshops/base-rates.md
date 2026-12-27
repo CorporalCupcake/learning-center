@@ -1,7 +1,7 @@
 Changing prevalence, joint probability, independence and Bayes’ rule
 # Why did a bigger review queue find no extra mistakes?
 
-Keep the same 1,000 listings, including ten mistakes. The first check found nine errors and flagged 50 correct listings. A replacement finds the same nine errors but flags one in ten of the other 990. How much extra work did we just create?
+Start with 1,000 listings. Ten contain errors. The original check caught nine and sent 50 correct listings for review. A replacement still catches nine but flags one in ten of the 990 correct listings. What does that change cost the reviewers?
 
 ## Count what reaches the desk
 
@@ -28,6 +28,8 @@ Every flag arrives by one of two routes. An error occurs in 0.01 of listings and
 `0.01 × 0.90 ÷ (0.01 × 0.90 + 0.99 × 0.10) = 0.0833…`
 
 That reversal of the conditioning is **Bayes’ rule**. The starting frequency of mistakes is the **base rate**.
+
+Cover the formula and go back to the table. Out of ten actual mistakes, the check caught nine. Out of 108 flags, reviewers can confirm nine. The same nine appear in both answers. What changes is which set you start from.
 
 ## Move to a different branch
 

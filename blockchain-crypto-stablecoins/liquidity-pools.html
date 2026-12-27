@@ -15,20 +15,24 @@
 <article>
 <p class="meta">Unit 4 · Markets and decentralised finance / Lesson 18 of 41</p>
 <h1>How can a program quote a price without a buyer waiting?</h1>
-<p class="intro">A program can exchange assets even when nobody is waiting to take the other side of your order. It pays out of balances that others put in earlier. How does it decide how much to pay?</p>
+<p class="intro">Keep the sale of 100 Blue. This time there are no waiting buyers with separate orders. A program draws on two balances supplied in advance. What changes in those balances when the importer sells?</p>
 <div class="reading">
 <p>Repeat the importer’s sale of 100 Blue. Instead of the two bids that brought $98.60, we have a program holding 1,000 Blue and 1,000 units of a second token called Gold. Assume one Gold is worth $1 throughout. As Blue goes in and Gold comes out, the program should charge more for Gold as it gets scarcer.</p>
 <h2>Try a rule that keeps both assets available</h2>
-<p>Start with the product of the two balances, 1,000 × 1,000 = 1,000,000. Require the same product after the trade, ignoring fees. With 1,100 Blue inside, Gold must finish at 1,000,000 ÷ 1,100 = 909.09. The customer gets about 90.91 Gold, an average of $0.9091 per Blue.</p>
+<p>Start with the product of the two balances, 1,000 × 1,000 = 1,000,000. Require the same product after the trade, ignoring fees. After the sale, the pool holds \(1{,}000+100=1{,}100\) Blue. Divide a million by 1,100 to get the Gold left inside, about 909.09. What came out? Subtract the new balance from the old one. The customer receives about \(1{,}000-909.09=90.91\) Gold. Spread that across 100 Blue to get about $0.9091 per Blue.</p>
 <p>The two reserves together are a <strong>liquidity pool</strong>. The program that prices the trade is an <strong>automated market maker</strong>. A venue where traders exchange assets this way directly from wallets is often called a <strong>decentralised exchange</strong>, or <strong>DEX</strong>.</p>
-<p>Call the Blue balance <em>x</em>, the Gold balance <em>y</em> and their starting product <em>k</em>. The rule we used is <strong>constant product</strong>, written <em>x × y = k</em>. For any finite Blue balance, dividing a positive product by that balance still leaves some Gold. Other designs use different pricing rules.</p>
+<p>Call the Blue balance \(x\), the Gold balance \(y\) and their starting product \(k\). The program’s <strong>constant product</strong> rule says \(xy=k\). Here \(xy\) means multiply the balances. Divide both sides by the positive Blue balance to get \(y=k/x\). A larger balance of Blue leaves less Gold, but no finite deposit drains the last of it. Other designs use different rules.</p>
 <h2>Why did the quote change?</h2>
 <p>The pool initially quoted near one for a tiny trade. The large sale itself worsens the average price. That difference is <strong>price impact</strong>. If another trade lands before ours, the actual proceeds can also differ from the preview. Set a minimum accepted output when available. A failed attempt can still consume gas.</p>
 <p>Double both starting balances and sell the same 100. The product becomes four million. Gold remaining is 4,000,000 ÷ 2,100, so about 95.24 comes out. Greater depth reduces the effect of the same order.</p>
 <h2>What do the suppliers earn?</h2>
 <p>Restart with 1,000 of each and ignore fees. Suppose Blue now trades elsewhere for $4 while Gold stays at $1. Traders buy Blue cheaply here and sell it elsewhere. They remove Blue and add Gold until a small purchase also costs about four Gold per Blue.</p>
-<p>With four times as much Gold as Blue and a product of one million, the pool ends near 500 Blue and 2,000 Gold. Check both conditions. The ratio is 2,000 ÷ 500 = 4 and the product is 500 × 2,000 = 1,000,000.</p>
-<p>At outside prices those balances are worth 500 × $4 + $2,000 = $4,000. Keeping the original tokens would have given $5,000. The provider trails that alternative by $1,000 ÷ $5,000 = 20% before fees, despite a gain in dollars. This difference is often called <strong>impermanent loss</strong>. It can persist when the provider withdraws.</p>
+<p>Why would the ratio of the two balances tell us the price? Imagine buying one Blue when the pool holds 501 Blue and \(y\) Gold. The original product is \(501y\). With 500 Blue left, Gold must become \(501y/500\). That’s the original \(y\) plus \(y/500\). So that one Blue costs one five-hundredth of the original Gold. With an even smaller purchase, the remaining Blue balance is nearly the starting one. The cost per Blue approaches Gold divided by Blue, \(y/x\). A large order moves that ratio as it trades.</p>
+<p>At four Gold per Blue we need \(y/x=4\). Multiply by \(x\) to get \(y=4x\), then put that expression for Gold into the product rule.</p>
+<p>\[x(4x)=1{,}000{,}000\]</p>
+<p>Divide by four to get \(x^2=250{,}000\). Which positive balance multiplied by itself gives 250,000? It’s 500 Blue, leaving \(4\times500=2{,}000\) Gold. Check the ratio and product against the two rules.</p>
+<p>At outside prices those balances are worth 500 × $4 + $2,000 = $4,000. Keeping the original 1,000 of each would have given 1,000 × $4 + 1,000 × $1 = $5,000. The provider trails that alternative by $1,000 ÷ $5,000 = 20% before fees, despite a gain in dollars. This difference is often called <strong>impermanent loss</strong>. It can persist when the provider withdraws.</p>
+<p>Try selling the same amount again immediately after the first sale. The rule can stay fixed while the two starting balances change. That is enough to give the second seller a different quote.</p>
 </div>
 <h2>Lab · Vary pool depth and order size</h2>
 <div class="lab" data-lab="pool"><noscript>Enable JavaScript to change the inputs. The worked example above uses the same rules.</noscript></div>
@@ -52,6 +56,14 @@
 <p>The answer is <samp>1.67</samp>. The product is 10 × 10 = 100. With 12 Blue, the pool must retain 100 ÷ 12 Gold. Subtract that from 10 and round the result to 1.67 Gold.</p>
 <p><strong>The pool’s remaining Gold must keep the product at 100.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">The pool starts with 1,000 Blue and 1,000 Gold. Can it give 100 Gold for the next 100 Blue while keeping the product fixed?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Equal balances give the starting rate. After that trade the product would be 1,100 × 900 = 990,000. To keep one million, about 909.09 Gold must remain, so only 90.91 goes out before fees.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A pool trade changes the balances used to price the next unit. Derive the final reserves from the pricing rule and subtract to find what the seller receives.</p>
+</aside><!-- /tutor -->
 <details class="source-notes"><summary>Sources and further reading</summary>
 <ul class="sources">
 <li><a href="https://www.bis.org/publications/defi-risks-and-decentralisation-illusion">BIS · DeFi risks and the decentralisation illusion</a></li>

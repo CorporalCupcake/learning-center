@@ -32,12 +32,12 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>The detector finds all skylights but draws boxes around the whole roof. How would you catch that?</p>
     <details><summary>Check your answer</summary><p>Measure the overlap of each predicted box with its labelled skylight divided by their combined area counted once. A whole-roof box can have low intersection over union despite containing the target.</p></details></section></div>
         <h2 id="methods">Computer Vision</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Neural Network Foundations, PyTorch and Deep Learning Engineering, and Model Evaluation. You should understand tensors, convolution, attention, losses, and data splits.</p>
-<p><strong>Competence after this chapter.</strong> You can translate a visual task into labels and evaluation units, select a useful pretrained baseline, preserve image/target geometry, and diagnose acquisition shortcuts.</p>
-<p>The recurring flow is acquisition -&gt; quality and geometry checks -&gt; representation -&gt; task head -&gt; postprocessing -&gt; calibrated output -&gt; reviewed action. Examples concern synthetic or educational images.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p>Trace one photograph from the camera to the prediction. A training example can contain both the skylight you care about and a logo you never intended the model to use. Ask how a change in the collection process would affect each clue.</p>
+<p>Choose the target, image preparation and model together. Test on fresh sources, identify what was located or classified, and inspect the images behind a reported error rate.</p>
 </details>
         <section class="method" id="section-9"><p class="worked">Should the detector name the contents of a whole photograph or point to a skylight inside it? One label per photo can answer the first question. For the second we also need a location.</p>
-          <h2>Image classification - From pixels to labels</h2>
+        <h2>Image classification - From pixels to labels</h2>
+<p>One answer for the entire photo tells you whether a feature is present. It leaves its location open.</p>
 <p>If a whole photograph needs one label, the task is single-label image classification. A skylight detector needs more. It has to say which part of the image contains the skylight. That difference changes the examples you collect and what counts as a correct result.</p>
 <ul>
 <li>A classification label can be as simple as “contains a skylight” or “does not contain one”. It can also be one of many categories, as in the 1,000-class ImageNet benchmark.</li>
@@ -56,7 +56,8 @@
 </ul>
 </section>
 <section class="method" id="section-27"><p class="worked">A tiny detector finds short lines. Combining nearby responses can reveal corners, then window frames. Compress the map too soon and a distant skylight may disappear.</p>
-          <h2>CNN architectures - Convolution, pooling, depth</h2>
+        <h2>CNN architectures - Convolution, pooling, depth</h2>
+<p>Follow one patch into the next layer. Combining nearby responses increases the area that can influence a later answer.</p>
 <ul>
 <li><p>Convolutional neural networks (CNNs) exploit spatial structure: a small learned filter is convolved across the image, followed by pooling to reduce dimensionality and build invariance to small translations.</p>
 </li>
@@ -78,7 +79,8 @@
 </ul>
 </section>
 <section class="method" id="section-44"><p class="worked">Divide a roof into squares. Compare a bright square with the roof slope several squares away. Its location and neighbours help distinguish a skylight from a patch of sky.</p>
-          <h2>Vision Transformers - Patches, self-attention, and visual tokens</h2>
+        <h2>Vision Transformers - Patches, self-attention, and visual tokens</h2>
+<p>Two identical patches can belong to different parts of a room. Position information lets a model distinguish their roles.</p>
 <ul>
 <li>It they split the image into non-overlapping patches (e.g., 16×16), embed each patch as a token, add positional encodings, and apply multi-head self-attention (the same mechanism that powers language models).</li>
 <li>The key insight: images can be tokenized just like text.</li>
@@ -93,7 +95,8 @@
 </ul>
 </section>
 <section class="method" id="section-57"><p class="worked">Draw a rectangle around each skylight and give each rectangle a confidence score. Two overlapping guesses around one skylight need to be distinguished from two actual skylights.</p>
-          <h2>Object detection - Localizing and classifying objects</h2>
+        <h2>Object detection - Localizing and classifying objects</h2>
+<p>A detection needs a class and a location. Finding the right feature twice can count as an extra prediction.</p>
 <ul>
 <li>Output: a bounding box (x, y, width, height or x_min, y_min, x_max, y_max) and a class label per object.</li>
 <li>Approaches: <strong>R-CNN</strong> (region proposals + classification), <strong>YOLO</strong> (single-shot: divide image into grid, predict boxes and classes per cell), <strong>SSD</strong> (multi-scale feature maps), <strong>Faster R-CNN</strong> (region proposal network).</li>
@@ -111,7 +114,8 @@
 </ul>
 </section>
 <section class="method" id="section-74"><p class="worked">Colour every roof pixel blue and every sky pixel grey. The resulting map lets you estimate visible roof area, something a single roof label cannot do.</p>
-          <h2>Semantic segmentation - Per-pixel classification</h2>
+        <h2>Semantic segmentation - Per-pixel classification</h2>
+<p>Assign one label to each pixel. The resulting region can include several adjacent objects of the same kind.</p>
 <ul>
 <li>Unlike detection, there are no bounding boxes-just a per-pixel label map the same spatial size as the input.</li>
 <li>Architectures: <strong>FCN</strong> (fully convolutional), <strong>U-Net</strong> (encoder-decoder with skip connections, popular in medical imaging), <strong>DeepLab</strong> (atrous convolutions for multi-scale receptive fields).</li>
@@ -163,7 +167,8 @@
 </tbody></table>
 </section>
 <section class="method" id="section-100"><p class="worked">Two adjoining windows form one continuous patch of glass. Give each window a separate ID so you can count them even where their edges touch.</p>
-          <h2>Instance segmentation - Segmentation per object instance</h2>
+        <h2>Instance segmentation - Segmentation per object instance</h2>
+<p>Two touching objects can share a class. Assigning an identity to each lets the system count them separately.</p>
 <ul>
 <li>Instance segmentation combines detection and segmentation: find each object and segment it separately (e.g., three different cars  -&gt;  three separate masks, not one merged mask).</li>
 <li>Approaches: <strong>Mask R-CNN</strong> (extends Faster R-CNN with a mask prediction head), <strong>YOLACT</strong> (single-shot), <strong>query-based instance models</strong> (set predictions).</li>
@@ -187,7 +192,8 @@
 </ul>
 </section>
 <section class="method" id="section-124"><p class="worked">Mark the four corners of a tilted doorway. Those coordinates tell you its orientation more precisely than an upright rectangle around it.</p>
-          <h2>Keypoint detection - Regressing point coordinates</h2>
+        <h2>Keypoint detection - Regressing point coordinates</h2>
+<p>Name the point you want before measuring error. A corner and the centre of an object can both fall inside a correct box.</p>
 <ul>
 <li>Unlike bounding boxes, keypoints are precise point coordinates.</li>
 <li>Approaches: <strong>DeepPose</strong> (regress keypoints directly as coordinates), <strong>heatmap-based</strong> (predict 2D confidence maps for each keypoint, then extract peaks), <strong>OpenPose</strong> (part affinity fields for multi-person pose).</li>
@@ -204,7 +210,8 @@
 </ul>
 </section>
 <section class="method" id="section-140"><p class="worked">Flip a room photograph and the room remains a kitchen. Flip a photographed address and the writing becomes backwards. Choose each edit according to what the model must read.</p>
-          <h2>Image augmentation - Creating diversity from your data</h2>
+        <h2>Image augmentation - Creating diversity from your data</h2>
+<p>When a picture flips, its labelled locations must move with it. Check whether the intended class should also change.</p>
 <p>Common operations: <strong>horizontal/vertical flips</strong>, <strong>random crops</strong>, <strong>rotations</strong>, <strong>brightness/contrast shifts</strong>, <strong>Gaussian noise</strong>, <strong>cutout/mixup</strong> (erase regions or blend images). You&#39;d reach for augmentation whenever you have limited data or want to build robustness to natural variation and mild corruption.</p>
 <p>Augmented views do not add independent real-world acquisitions; they encourage selected invariances only when the label remains valid.</p>
 <p>Augmentation states that a transformed input should retain the relevant label.</p>
@@ -219,7 +226,8 @@
 </ul>
 </section>
 <section class="method" id="section-156"><p class="worked">Reuse a model that already detects edges and textures. Train its last stage on your room labels. Compare that with adapting more layers when the new images are floor plans.</p>
-          <h2>Transfer learning - Leveraging pre-trained backbones</h2>
+        <h2>Transfer learning - Leveraging pre-trained backbones</h2>
+<p>Keep earlier image features fixed and fit a new output layer. Test unfamiliar camera conditions before deciding how much else to retrain.</p>
 <ul>
 <li><p>The pre-trained backbone (ResNet, VGG, etc.) already knows edges, textures, and shapes; you can begin by retraining the classification head and then consider fine-tuning the backbone.</p>
 </li>
@@ -242,7 +250,8 @@
 </ul>
 </section>
 <section class="method" id="section-175"><p class="worked">Hide roof patches and ask the model to reconstruct them. Later, use a few labelled photos to see whether the resulting features actually help find skylights.</p>
-          <h2>Self-supervised vision - Learning without labels</h2>
+        <h2>Self-supervised vision - Learning without labels</h2>
+<p>Different views of a known image supply a training relationship. Check that the feature you need survives both views.</p>
 <ul>
 <li>Self-supervised learning trains on unlabeled data using pretext tasks (predicting parts of the input from other parts).</li>
 <li>Common approaches: <strong>contrastive learning</strong> (maximize agreement between augmented views of the same image, minimize agreement with others-like Representation Learning), <strong>masked image modeling</strong> (predict masked patches given visible patches, similar to BERT in NLP), <strong>rotation prediction</strong> (predict rotation angle applied to image).</li>
@@ -258,7 +267,8 @@
 </ul>
 </section>
 <section class="method" id="section-189"><p class="worked">Ask which photo matches “a kitchen with an island”. Swap in “without an island” and check whether the choice changes. A model matching only “kitchen” can look good on easy pairs.</p>
-          <h2>Multimodal vision-language models - Conceptual</h2>
+        <h2>Multimodal vision-language models - Conceptual</h2>
+<p>A close image and text match can locate a plausible description. Verify the particular detail a user asked about in the image.</p>
 <p><strong>What happens.</strong> Images and text are encoded into a shared embedding space.</p>
 <ul>
 <li>A image-text pair (image of a cat, text &quot;a cat&quot;) should have high similarity; an image-text mismatch should have low similarity.</li>
@@ -274,7 +284,8 @@
 </ul>
 </section>
 <section class="method" id="section-204"><p class="worked">A scanned price of 810,000 becomes 310,000 when the left edge of the 8 is faint. Keep the original crop beside the extracted amount. A page can have excellent character accuracy while its one critical value is wrong.</p>
-          <h2>OCR - Conceptual</h2>
+        <h2>OCR - Conceptual</h2>
+<p>Reading every digit correctly still leaves the question of which field it belongs to.</p>
 <p>OCR typically detects text regions, recognizes character sequences, and reconstructs reading order.</p>
 <ul>
 <li>Recognition errors are structured: similar glyphs, rotation, blur, and tables produce characteristic mistakes.</li>
@@ -286,7 +297,8 @@
 </ul>
 </section>
 <section class="method" id="section-215"><p class="worked">A lease lists rent and deposit in adjacent columns. Reading the numbers alone can swap them. Keep page positions so each number stays attached to its heading.</p>
-          <h2>Document vision and layout analysis - Conceptual</h2>
+        <h2>Document vision and layout analysis - Conceptual</h2>
+<p>Keep page, row and column information alongside the words so a later reader can trace a value back to its label.</p>
 <p><strong>What happens.</strong> Object detection identifies regions (text blocks, tables, figures, headers). OCR extracts text from blocks. A layout parser (sometimes a graph neural network or rule-based hierarchy) reconstructs the document structure (reading order, nesting, sections).</p>
 <p>Document vision combines visual layout, recognized text, and task-specific extraction.</p>
 <ul>
@@ -299,7 +311,8 @@
 </ul>
 </section>
 <section class="method" id="section-228"><p class="worked">Several images can belong to one person. Keep that person entirely in one data split when testing whether an image model works on people it has never seen.</p>
-          <h2>Medical imaging - Conceptual</h2>
+        <h2>Medical imaging - Conceptual</h2>
+<p>Group images from one person together when testing on new people. Otherwise familiar patient-specific features can inflate the result.</p>
 <p><strong>What happens.</strong> A 3D U-Net processes volumetric data (CT, MRI scans), with 3D convolutions to exploit spatial structure. Segmentation maps organs, tumors, or lesions. Detection finds abnormalities (nodules, fractures). Classification assesses severity (benign vs. malignant, stage of disease).</p>
 <p>Medical images require modality-aware handling: volumes, intensity calibration, orientation, acquisition protocols, and patient-level dependence.</p>
 <ul>
@@ -312,7 +325,8 @@
 </ul>
 </section>
 <section class="method" id="section-241"><p class="worked">A single frame shows a half-open door. Two frames in order tell you whether someone opened or closed it. Reverse the sequence to check whether the model uses time.</p>
-          <h2>Video understanding - Conceptual</h2>
+        <h2>Video understanding - Conceptual</h2>
+<p>Reversing the frames can preserve every object while reversing the action. Keep time order when movement matters.</p>
 <p><strong>What happens.</strong> 3D CNNs apply convolutions over space and time jointly, learning motion patterns.</p>
 <ul>
 <li><p>Two-stream networks process RGB and optical flow separately (one branch learns appearance, one learns motion), fusing predictions.</p>
@@ -335,7 +349,8 @@
 </ul>
 </section>
 <section class="method" id="25-16-worked-geometry-and-evaluation-contracts"><p class="worked">A predicted square covers a whole roof of 100 pixels. The actual skylight occupies ten of them. All ten are inside, yet the overlap divided by the combined area is only 10%.</p>
-          <h2>Worked geometry and evaluation contracts</h2>
+        <h2>Worked geometry and evaluation contracts</h2>
+<p>Compare predicted and true locations on the same image scale. Undo any crop or resize before calculating overlap.</p>
 <p>Suppose a manufacturing image has width 100 pixels and height 60 pixels.</p>
 <ul>
 <li>A box in half-open corner coordinates is (10, 15, 30, 40), so its width is 20 and height is 25.</li>
@@ -405,7 +420,8 @@ print(&#39;Box geometry and IoU checks passed.&#39;)
 </code></pre>
 </section>
 <section class="method" id="25-17-review-and-practice"><p class="worked">Choose a label, box, outline or set of points for counting windows. Explain which mistakes each representation can reveal and which it could miss.</p>
-          <h2>Review and practice</h2>
+        <h2>Review and practice</h2>
+<p>Pick the output that supports the decision, then follow one labelled item through resizing, prediction and scoring.</p>
 <h3 id="key-ideas-to-retain">Key ideas to retain</h3>
 <p>Visual labels define the task: class, box, mask, instance, keypoint, or temporal event. Geometry and preprocessing are part of the model contract. Pretraining reuses representations but does not guarantee transfer. Acquisition shortcuts and dependent splits can dominate architecture differences.</p>
 <h3 id="mental-models">Mental models</h3>
@@ -449,6 +465,14 @@ print(&#39;Box geometry and IoU checks passed.&#39;)
 <p>The answer is <samp>1</samp>. Only B appears in both. Hold out whole photographers to test transfer.</p>
 <p><strong>Photographer B overlaps.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">The logo test works on a new split of photos. What could still be wrong?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>A random split can preserve the same agency–skylight association in both sets. Hold out entire agencies to test whether the detector travels.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Separate evaluation examples along the boundary where the suspected shortcut changes.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="reference-18.html"><span class="k">Previous</span><span class="t">Why can a wheel seem to turn backwards?</span></a><a class="pn next" rel="next" href="reference-20.html"><span class="k">Next</span><span class="t">How did a neighbour’s sale change Oak’s estimate?</span></a></nav>
     </article></main>

@@ -4,6 +4,8 @@ from pathlib import Path
 from itertools import groupby
 import re
 import zipfile
+import subprocess
+import sys
 
 SRC = Path(__file__).resolve().parent
 OUT = SRC.parents[1] / 'research'
@@ -237,6 +239,7 @@ def build():
         prompts.append(f'## {n}. {lesson[1]}\n\n{lesson[-1][-1][2:]}')
     write('prompts.md', '# Research notebook\n\n' + '\n\n'.join(prompts))
     write('index.html', home())
+    subprocess.run([sys.executable, SRC.parent/'build_tutoring.py', 'research'], check=True)
     write('model.html', page('When faster payment replies require more work',
                             read('model.html').replace('<!-- references -->', references('journal working'))))
     with zipfile.ZipFile(OUT/'research-kit.zip', 'w') as kit:

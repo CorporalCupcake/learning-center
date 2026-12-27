@@ -1,7 +1,7 @@
 Data science • Identify observations, variables, missing values and duplicate records
 # Why did four sales turn into five?
 
-A row can record a change to a sale you already counted. To update the comparison prices for the next buyer, look back a month later. Oak and Pine have both sold. Oak’s sale record was corrected the next morning. Does that give you an extra sale?
+A month after the calls, Oak and Pine have sold. The next buyer needs comparable sales. Oak appears twice because its record was corrected the next morning. Should that correction count as another purchase?
 
 | Home | Revision | Area in ft² | Price in thousands |
 |---|---:|---:|---:|
@@ -36,6 +36,8 @@ Names are **categories**. Revision numbers give an **order**. Prices and areas a
 ## Can we repeat the cleaning tomorrow?
 
 Keep the highest revision for each sale. Try reading the table from bottom to top. The four surviving prices should stay the same.
+
+Ask for an audit of revisions instead of a report on completed sales. Both Oak rows now matter. The file stayed fixed. Changing the question changed what a row in the answer represents.
 
 ## What would break this rule?
 

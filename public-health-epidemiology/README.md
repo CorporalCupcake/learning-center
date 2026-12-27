@@ -30,7 +30,7 @@ Start with the bakery in Lecture 1.1. Follow the same question from a recipe cha
 
 ## Lecture style
 
-- Explain what the reader can observe or decide. Give the idea a name once its meaning is clear. Use the [teaching guide](../TEACHING.md) and Lectures 1.4 and 7.5 as examples.
+- Explain what the reader can observe or decide. Give the idea a name once its meaning is clear. Use the [teaching guide](../TEACHING-GUIDE.md) and Lectures 1.4 and 7.5 as examples.
 - Keep the population, period, outcome and units consistent. When the question changes, explain which of these changes with it.
 - Use a short calculation when it explains the method. Say where the numbers come from, why the denominator fits and what the answer means. Distinguish observations from model assumptions.
 - Address the likely misreading in the main text. Explain what would change the conclusion and what the evidence leaves unresolved.

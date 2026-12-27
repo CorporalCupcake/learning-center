@@ -119,7 +119,7 @@
     </figure>
 
     <div class="callout trap">
-      <div class="callout-title">Trap</div>
+      <div class="callout-title">What can the observed rows tell us about missing data?</div>
       <p>“Little’s test was non-significant, so data are MCAR.” The test only checks whether missingness relates to <em>observed</em> variables, often with little power. It says nothing about MNAR. Argue the mechanism from how the data were collected.</p>
     </div>
 
@@ -131,12 +131,12 @@
   <!-- ===================================================== -->
   <section class="concept" id="cc">
     <h2>2. When complete-case analysis is fine</h2>
-    <p class="point">For regression coefficients, complete cases are unbiased whenever missingness does not depend on the outcome once the model’s covariates are accounted for, even if it depends strongly on those covariates.</p>
+    <p class="point">Suppose that within each shift the people who respond have the same outcome distribution as those who do not. We can estimate the relationship within each shift even if the day shift replies more often. The overall mean still needs the correct mix of shifts.</p>
 
     <div class="facets">
-      <p>Complete-case analysis (CC) uses only rows with every analysis variable observed. A regression estimates the outcome’s distribution <em>given</em> the covariates. If being complete depends only on the covariates, CC changes <em>which</em> covariate values you see, not how the outcome behaves at each value, so the slope is unbiased.</p>
-      <p>This holds even when a covariate is missing because of its own value (formally MNAR), as long as that has nothing to do with the outcome. In that case CC is unbiased and standard MI, which assumes MAR, can be biased. For means and prevalences, by contrast, CC is biased whenever missingness relates to the variable, under MAR included.</p>
-      <p>So for a regression it comes down to one question: given the covariates in my model, does the chance of being complete depend on the outcome? If no, CC regression is unbiased (MI may still add precision). If yes, CC is biased and MI with good predictors of missingness may fix it. Logistic regression has one exception: if missingness depends only on the outcome, odds ratios stay unbiased (the case-control logic); only the intercept is wrong.</p>
+      <p>A <strong>complete-case analysis</strong> (CC) uses only rows with every analysis variable observed. For a correctly specified conditional regression, the relationship can still be estimated consistently if completeness is independent of the outcome given the model’s covariates and the remaining data cover the required comparisons. We lose precision when we discard rows.</p>
+      <p>This can hold even if a covariate is missing because of its own value. Such missingness may be MNAR, so standard imputation assuming MAR may fail. Whether the regression is recoverable and whether the overall mean is recoverable are different questions.</p>
+      <p>Check whether two people with the same predictor values but different outcomes are equally likely to have complete records. If they differ, investigate the selection process. A special case is logistic regression under sampling determined only by the binary outcome. As in a case-control study, the odds ratios can be preserved even though the intercept shifts.</p>
     </div>
 
     <div class="table-wrap">
@@ -223,6 +223,7 @@ summary(pool(fit), conf.int = TRUE)        # Rubin's rules</code></pre>
     <p class="point">Analyse each completed dataset separately. Average its estimate with the others and account for both the uncertainty within each analysis and the spread across analyses. <strong>Rubin’s rules</strong> combine those two sources of uncertainty.</p>
 
     <div class="facets">
+      <p>Try five completed datasets. Suppose the estimated variance within a dataset averages four and the five estimates themselves have variance one. The between-dataset part is multiplied by \(1+1/5=1.2\), so total variance is \(4+1.2=5.2\). Take the square root to recover a standard error of about 2.28. Below, \(m\) counts completed datasets and \(T\) denotes total variance.</p>
       <p>With \(\bar W\) the average squared standard error within datasets and \(B\) the variance of the estimates between datasets, the total variance is
         \[ T = \bar W + \left(1 + \tfrac{1}{m}\right) B \]
         The \(1/m\) term pays for using a finite number of imputations.</p>
@@ -325,6 +326,11 @@ summary(MIcombine(fits))                        # Rubin's rules, design-based SE
     </div>
   </section>
 
+  <aside class="callout key">
+    <p><strong>A blank cell is evidence that a value is missing. What would justify treating the completed rows as representative?</strong></p>
+    <p>Find the rows that would vanish if the analysis required complete data. If an entire type of respondent disappears, the observed rows cannot by themselves tell you how that group would have answered.</p>
+  </aside>
+
   <!-- ===================================================== -->
   <section id="check">
     <h2>Check yourself</h2>
@@ -367,7 +373,15 @@ summary(MIcombine(fits))                        # Rubin's rules, design-based SE
     </ol>
   </section>
 
-  <section id="sources" class="sources">
+  <!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Twenty of 100 intake values are missing. If we fill every blank with the observed average, what stays correct and what disappears?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The completed average equals the original 80-person average by construction. It still underrepresents night workers if they differ, and identical replacements hide uncertainty about their values.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Explain who is missing and why before filling any gaps. Plausible alternative completions let estimates reflect both measured variation and uncertainty about missing values.</p>
+</aside><!-- /tutor -->
+<section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
       <li>van Buuren, <em>Flexible Imputation of Missing Data</em>, 2nd edition (CRC, 2018; free online): mechanisms, MICE, passive imputation, the <code>post</code> argument for delta adjustment, number of imputations. Documentation for the R packages mice, mitools and smcfcs.</li>

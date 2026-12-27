@@ -32,20 +32,19 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>Would you use random colour removal to train a detector for discoloured walls?</p>
     <details><summary>Check your answer</summary><p>It could erase the very difference the detector needs. Compare the same downstream test with and without colour removal, including real discolouration examples.</p></details></section></div>
         <h2 id="methods">Self-Supervised and Representation Learning</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Vectors, similarity, neural encoders, contrastive losses, optimization, and evaluation.</p>
-<p><strong>Competence:</strong> Design valid self-supervised tasks, trace contrastive and masked objectives, diagnose collapse and shortcuts, and evaluate whether a representation preserves information needed for retrieval or downstream decisions.</p>
-<p><strong>Why this matters:</strong> An embedding is a learned representation under a data and objective contract. Without that contract, a high cosine score or a clean cluster plot can hide the wrong invariances, missing domain coverage, or a shortcut.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p>Decide which changes to a photo should leave the answer intact. Cropping can preserve a kitchen while removing the very appliance a later task needs. What we ask the model to treat as similar determines what information it has a reason to keep.</p>
+<p>Use vectors and similarity scores to describe that choice. Construct training pairs or hidden targets from the records themselves. Then check on a separate task whether the learned description retained the distinctions you need.</p>
 </details>
         <section class="method" id="section-9"><p class="worked">With the kitchen photos we know which crops came from the same image. We also know exactly how far we rotated a crop. Either fact gives us a question with a known answer before anyone labels the room.</p>
-          <h2>Pretext tasks</h2>
-<p>A pretext task is a self-supervised objective designed to extract useful structure from unlabeled data. The key idea: create labels from the data itself rather than human annotation.</p>
-<p><strong>Common pretext tasks:</strong></p>
+        <h2>Pretext tasks</h2>
+<p>Cover a patch of a kitchen photo. Ask a model to predict the missing patch from what remains. To check its answer, uncover the original. We already had the evidence we needed to score the prediction. This way of making a training signal from the data itself is <strong>self-supervised learning</strong>.</p>
+<p>We might ultimately want to find kitchens in unfamiliar homes. The temporary exercise we use to teach the model about rooms is a <strong>pretext task</strong>. What else could the original picture tell us how to check?</p>
 <ul>
 <li><strong>Rotation prediction</strong>: predict the rotation angle applied to an image.</li>
 <li><strong>Colorization</strong>: predict missing color channels from grayscale.</li>
 <li><strong>Jigsaw puzzles</strong>: predict the correct spatial order of shuffled image patches.</li>
 <li><strong>Context restoration</strong>: predict removed regions from context.</li>
-<li><strong>Contrastive prediction</strong>: distinguish similar examples from dissimilar ones (the focus of §1.2-1.8).</li>
+<li><strong>Contrastive prediction</strong>: distinguish similar examples from dissimilar ones.</li>
 </ul>
 <h3 id="learn-useful-geometry-without-manual-labels">Learn useful geometry without manual labels</h3>
 <p>Representation learning maps raw inputs to vectors so useful similarity becomes geometric closeness. Self-supervised methods create learning signals from the data itself.</p>
@@ -55,7 +54,7 @@
 <li>If an augmentation removes something relevant to a downstream decision, the representation learns an unsafe invariance.</li>
 </ul>
 <p>InfoNCE compares a positive pair with alternatives; temperature controls how sharply differences are emphasized. Batch size and negative diversity help, but they cannot repair a poor definition of a positive pair.</p>
-<p>A pretext task creates supervision from observed data: match two valid views, predict hidden content, or identify temporal consistency.</p>
+<p>For video, try a different check. Save the original frame order, shuffle the frames and ask which came first. The timestamps supply the answer. As with a crop, check whether that task encourages the skill you actually need.</p>
 <ul>
 <li>The task should force useful information rather than an easy artifact.</li>
 <li>For policy documents, removing formatting can preserve meaning while negating a sentence does not.</li>
@@ -64,7 +63,8 @@
 </ul>
 </section>
 <section class="method" id="section-38"><p class="worked">Offer one matching crop beside nine other kitchens. To pick the right crop, the model has to score it above the alternatives. Similar kitchens make that choice harder.</p>
-          <h2>Contrastive learning and InfoNCE loss</h2>
+        <h2>Contrastive learning and InfoNCE loss</h2>
+<p>The matching example competes against other candidates. A change in which candidates appear can change the difficulty with identical model weights.</p>
 <p>Contrastive learning trains embeddings by pushing similar examples close and dissimilar ones far apart. The core is the <strong>InfoNCE loss</strong> (Noise Contrastive Estimation):</p>
 <p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="script">L</mi><mo>=</mo><mo>−</mo><mi>log</mi><mo>⁡</mo><mfrac><mrow><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>τ</mi><mo stretchy="false">)</mo></mrow><mrow><munder><mo>∑</mo><mi>k</mi></munder><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>τ</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\mathcal{L} = -\log \frac{\exp(s(x_i, x_j) / \tau)}{\sum_k \exp(s(x_i, x_k) / \tau)}</annotation></semantics></math></span></p>
 <p>where <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mo>⋅</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(\cdot)</annotation></semantics></math></span> is similarity (typically cosine), <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">x_j</annotation></semantics></math></span> is a positive pair, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span> are negatives, and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi></mrow><annotation encoding="application/x-tex">\tau</annotation></semantics></math></span> is temperature.</p>
@@ -103,7 +103,8 @@ assert np.isfinite(loss)
 </ul>
 </section>
 <section class="method" id="section-84"><p class="worked">Take two views of every photo in a batch. Crop and recolour each independently. If the model still pairs them correctly, those changes haven’t erased the useful clues.</p>
-          <h2>SimCLR</h2>
+        <h2>SimCLR</h2>
+<p>Two altered views of one photo form a known pair. Keep the feature needed for the later task visible in both views.</p>
 <p><strong>SimCLR</strong> (Simple Contrastive Learning of Representations, Chen et al., 2020) is a foundational contrastive method:</p>
 <ol>
 <li>Apply two random augmentations to each image  -&gt;  positive pair.</li>
@@ -120,7 +121,8 @@ assert np.isfinite(loss)
 </ul>
 </section>
 <section class="method" id="section-102"><p class="worked">Yesterday’s photo descriptions could supply extra comparisons today, but today’s model may use different coordinates. Updating a second encoder slowly can keep recent descriptions comparable.</p>
-          <h2>Momentum Contrast (MoCo), BYOL, SimSiam, Barlow Twins, and VICReg</h2>
+        <h2>Momentum Contrast (MoCo), BYOL, SimSiam, Barlow Twins, and VICReg</h2>
+<p>Compare where each method gets its reference representation and what stops every input receiving the same answer.</p>
 <p>MoCo separates a query encoder from a momentum-updated key encoder and uses a queue of previous keys.</p>
 <ul>
 <li>This increases candidate coverage with smaller batches but introduces key staleness and a momentum/queue contract.</li>
@@ -136,7 +138,8 @@ assert np.isfinite(loss)
 </ul>
 </section>
 <section class="method" id="section-117"><p class="worked">Cover one kitchen tile. The remaining pattern suggests its colour. Cover the whole room and the guess becomes much harder. How much you hide changes what the model has to learn.</p>
-          <h2>Masked modelling</h2>
+        <h2>Masked modelling</h2>
+<p>Hide part of an example and keep the original as the answer key. Check that the visible portion cannot simply reveal a duplicate.</p>
 <p>Masked modelling is a pretext task where you occlude (mask) part of the input and train the model to predict the masked region from context. This is autoregressive in principle but operates bidirectionally.</p>
 <p><strong>Core idea:</strong> Masking removes information, forcing the model to build rich contextual representations to recover it. The model learns <em>conditional distributions</em> over missing data.</p>
 <h3 id="hide-information-to-force-contextual-understanding">Hide information to force contextual understanding</h3>
@@ -151,7 +154,8 @@ assert np.isfinite(loss)
 </ul>
 </section>
 <section class="method" id="section-136"><p class="worked">Divide a photo into sixteen patches and show only four. Process the visible patches first, then ask a smaller component to reconstruct the missing twelve. Which room shapes survive?</p>
-          <h2>Masked autoencoders (MAE)</h2>
+        <h2>Masked autoencoders (MAE)</h2>
+<p>Process the visible patches, then reconstruct missing ones. The representation has to carry enough context for the reconstruction.</p>
 <p><strong>MAE</strong> (He et al., 2022) applies masked prediction specifically to vision:</p>
 <ol>
 <li>Randomly mask ~75% of image patches.</li>
@@ -169,7 +173,8 @@ assert np.isfinite(loss)
 </ul>
 </section>
 <section class="method" id="section-155"><p class="worked">Read “pets require written ___ from the owner”. The words on both sides narrow the missing word. Restore the original text to check the guess without hiring an annotator.</p>
-          <h2>Masked language modelling (MLM)</h2>
+        <h2>Masked language modelling (MLM)</h2>
+<p>A hidden word can be inferred from both sides of the gap. Predicting the next word has only the available prefix.</p>
 <p><strong>MLM</strong> is masked prediction for text (BERT, RoBERTa, GPT pretraining variants):</p>
 <ol>
 <li>Randomly mask 15% of tokens.</li>
@@ -185,7 +190,8 @@ assert np.isfinite(loss)
 </ul>
 </section>
 <section class="method" id="section-171"><p class="worked">Train once on many descriptions, then adapt the same starting model to find addresses and summarize leases. Compare each adaptation with learning from its small labelled set alone.</p>
-          <h2>Foundation-model pretraining</h2>
+        <h2>Foundation-model pretraining</h2>
+<p>Separate the broad skill learned from many records from the evidence that the skill transfers to the specific task.</p>
 <p><strong>Foundation models</strong> are large models trained on broad, unlabeled data at scale (e.g., GPT, Claude, LLaMA). They use:</p>
 <ul>
 <li><strong>Masked language modelling</strong> or <strong>causal language modelling</strong> on massive text corpora (trillions of tokens).</li>
@@ -204,7 +210,8 @@ assert np.isfinite(loss)
 </ul>
 </section>
 <section class="method" id="section-192"><p class="worked">Pair each room with its caption, then shuffle the captions. Ask the model to restore the pairs. Later you can search pictures using “sunny kitchen” even without a sunny-kitchen category.</p>
-          <h2>Multimodal pretraining (CLIP-style)</h2>
+        <h2>Multimodal pretraining (CLIP-style)</h2>
+<p>A picture and its caption start in different forms. Training gives them coordinates that can be compared by the same similarity calculation.</p>
 <p><strong>CLIP</strong> (Contrastive Language-Image Pre-training, Radford et al., 2021) trains embeddings of images and text jointly:</p>
 <ol>
 <li>Encode images and their captions separately (vision encoder, text encoder).</li>
@@ -257,11 +264,12 @@ assert np.isfinite(loss)
 </tbody></table>
 </section>
 <section class="method" id="section-225"><p class="worked">Ask for homes like Oak. The nearest photos look alike but show different room types. Decide whether success means matching colour, room or property before measuring the ranking.</p>
-          <h2>Embedding quality evaluation</h2>
+        <h2>Embedding quality evaluation</h2>
+<p>Evaluate with a task the representation will support. A visually neat plot alone cannot show which examples a search would recover.</p>
 <p>Representation quality is measured indirectly - through downstream task performance or by inspecting the embedding geometry directly.</p>
 <p><strong>Metrics:</strong></p>
 <ul>
-<li><strong>Linear probing:</strong> train a simple linear classifier on frozen embeddings (§4.2).</li>
+<li><strong>Linear probing:</strong> keep the learned vectors fixed and train only a simple linear classifier on them. This tests what information a straight decision boundary can already extract.</li>
 <li><strong>Nearest-neighbor retrieval:</strong> cosine similarity to retrieve similar examples; measure recall@k.</li>
 <li><strong>Clustering quality:</strong> silhouette score, Davies-Bouldin index on the embeddings.</li>
 <li><strong>Downstream task fine-tuning:</strong> end-to-end accuracy on label-supervised tasks.</li>
@@ -278,7 +286,8 @@ assert np.isfinite(loss)
 </ul>
 </section>
 <section class="method" id="section-249"><p class="worked">Freeze the photo encoder. Fit one weighted sum of its outputs to predict whether an attic is present. Good results mean the information is easy to read from those outputs.</p>
-          <h2>Linear probing</h2>
+        <h2>Linear probing</h2>
+<p>Keep the representation fixed and fit only a simple reader. This measures what that reader can extract from existing features.</p>
 <p><strong>Linear probing</strong> trains a simple linear classifier (logistic regression, linear SVM) on top of frozen embeddings. It is the standard diagnostic for representation quality:</p>
 <ol>
 <li>Extract embeddings from all labeled examples using the pretrained encoder.</li>
@@ -294,7 +303,8 @@ assert np.isfinite(loss)
 </ul>
 </section>
 <section class="method" id="section-265"><p class="worked">If every photo maps to the same point, two crops of Oak always agree. So do photos of every other home. Check whether unrelated homes remain distinguishable and whether individual coordinates still vary.</p>
-          <h2>Representation collapse</h2>
+        <h2>Representation collapse</h2>
+<p>If every image receives the same vector, two views of one image agree perfectly. Check unrelated images as well.</p>
 <p>Complete collapse maps every example to one representation.</p>
 <ul>
 <li>Dimensional collapse uses only a low-dimensional subspace despite a wider output.</li>
@@ -304,7 +314,8 @@ assert np.isfinite(loss)
 </ul>
 </section>
 <section class="method" id="section-274"><p class="worked">Imagine every listing vector contains the same huge coordinate for the agency name. Even unrelated listings now point in nearly the same direction. Compare similarities of random pairs with matched pairs before trusting cosine scores.</p>
-          <h2>Anisotropy and embedding geometry</h2>
+        <h2>Anisotropy and embedding geometry</h2>
+<p>Measure the similarities of unrelated pairs first. A narrow range of directions can make almost every comparison look strong.</p>
 <p>Anisotropy means the embedding distribution is directionally uneven.</p>
 <ul>
 <li>A high average cosine can signal a shared direction, but real useful classes may also create structure.</li>
@@ -314,7 +325,8 @@ assert np.isfinite(loss)
 </ul>
 </section>
 <section class="method" id="section-283"><p class="worked">A photo description reveals the listing agency. Remove the directions that a simple classifier uses for agency and test again on new homes. Another classifier may still recover it.</p>
-          <h2>Concept erasure (INLP, LEACE)</h2>
+        <h2>Concept erasure (INLP, LEACE)</h2>
+<p>Failing to recover one attribute with a particular reader leaves open whether another reader could recover it.</p>
 <p>INLP repeatedly fits linear concept predictors and projects onto directions that remove their linear readout capacity.</p>
 <ul>
 <li>LEACE seeks a minimal-distortion linear transformation that removes specified linear concept information under its covariance-based formulation.</li>
@@ -327,7 +339,8 @@ assert np.isfinite(loss)
 </ul>
 </section>
 <section class="method" id="section-295"><p class="worked">Every attic in training has a date stamp. Cover the stamp and score the same photos again. A sharp drop makes the stamp a better suspect than the roof.</p>
-          <h2>Shortcut learning and spurious correlations</h2>
+        <h2>Shortcut learning and spurious correlations</h2>
+<p>Hold the intended evidence fixed and change the background. A changed prediction suggests a clue worth investigating.</p>
 <ul>
 <li><strong>Shortcut learning</strong> occurs when a model exploits spurious correlations in training data rather than learning the intended pattern.</li>
 <li>For example, a classifier trained on images of dogs and cats might rely on background color if the dataset has systematic bias (dogs often on grass, cats indoors).</li>
@@ -348,7 +361,8 @@ assert np.isfinite(loss)
 </ul>
 </section>
 <section class="method" id="12-16-review-and-deliberate-practice"><p class="worked">Choose two edits that should preserve kitchen identity and one that should change it. Test whether the learned distances respect those choices.</p>
-          <h2>Review and deliberate practice</h2>
+        <h2>Review and deliberate practice</h2>
+<p>Use a second task with different cues to see which features survived training and which were discarded.</p>
 <h3 id="key-ideas-and-mental-models">Key ideas and mental models</h3>
 <p>The pretext task defines what representation learning rewards. Augmentations define invariance, negatives define competition, and masks define withheld information. Collapse is a geometry failure; shortcuts are an objective-data alignment failure. Representation evaluation must match frozen or adapted deployment behavior.</p>
 <h3 id="common-mistakes-and-production-implications">Common mistakes and production implications</h3>
@@ -399,6 +413,14 @@ assert np.isfinite(loss)
 <p>The answer is <samp>4</samp>. Four identifiers produce four matched pairs. Ensure the changes preserve what the model should recognise.</p>
 <p><strong>The shared origin supplies a learning signal.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">If nobody typed “kitchen”, where does a crop pair’s training target come from?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The file identifies which views came from the same original. That supplies a matching target without giving the room a name.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Training can use relationships already present in the data. Test separately whether those relationships help with a named downstream task.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/f5-self-supervised-and-contrastive-learning.html"><span class="k">Previous</span><span class="t">Can unlabeled photos teach anything?</span></a><a class="pn next" rel="next" href="reference-07.html"><span class="k">Next</span><span class="t">What goes wrong when you average two possible floor plans?</span></a></nav>
     </article></main>

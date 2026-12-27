@@ -44,7 +44,7 @@
 <div class="lesson-title"><a href="../index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 60 of 203</p><h1>How much does a small adjustment change the final score?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
 <li><a href="#reason">Why multiply the two rates?</a></li>
-
+<li><a href="#further">Why can a large change early have little effect at the end?</a></li>
 <li><a href="#try">Try it yourself</a></li>
 <li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
@@ -54,10 +54,10 @@
 <h2 id="reason">Why multiply the two rates?</h2>
 <p>A change of 0.01 became 0.02 at the first stage. Each of those two hundredths then contributes three hundredths to the final score. That gives six hundredths in total. Adding the rates would miss the fact that the second stage acts on the output of the first.</p>
 <p>The first calculation multiplies a small change by two and the next by three. Multiplying those rates of change, 2 × 3 = 6, is the chain rule. Backpropagation starts at the loss, works backward through the layers and adds contributions when a weight feeds several paths. It tells us how sensitive the loss is to each weight. An optimizer then decides how far to move the weights.</p>
-
+<h2 id="further">Why can a large change early have little effect at the end?</h2><p>A change reaches the output through each intermediate step. If one step barely responds at the current setting, it can pass on very little of the change. Trace the effect forward and then use that route backwards to assign responsibility.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>A later stage halves the result. What is the combined effect of the same nudge?</p>
 <details><summary>Check your reasoning</summary><p>The initial weight change of 0.01 raises the skylight score by 0.02. Tripling gives 0.06, then halving gives 0.03. The combined rate is 2 × 3 × 0.5 = 3 per unit of weight.</p></details></section>
-<details class="application" id="calculation"><summary>Neural Networks and Backpropagation · Apply the method</summary>
+<div class="application" id="calculation"><h2>Neural Networks and Backpropagation</h2>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
       <h3>How do two weather readings combine in a network?</h3>
@@ -224,7 +224,7 @@
           <li><b>Look elsewhere</b> for small tables: too few rows for so many weights, and boosting is usually as good with less effort.</li>
           <li><b>Explaining is hard</b>: millions of weights give no readable rule.</li>
         </ul>
-        <details class="reveal"><summary>Show the formula</summary><div class="ans">
+        <details class="reveal" open><summary>The formula</summary><div class="ans">
           <p><b>One neuron:</b> output = bend(weight₁ × input₁ + weight₂ × input₂ + bias). With a sigmoid bend, that is logistic regression.</p>
           <p><b>Each weight's update:</b> new weight = old weight − learning rate × (how much the loss changes per unit change in that weight). Backpropagation supplies that last part for every weight at once.</p>
         </div></details>
@@ -241,7 +241,7 @@
       </ul>
     </section>
 <!-- course:end -->
-</details>
+</div>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Check your reasoning</h2>
@@ -259,6 +259,14 @@
 <p>The answer is <samp>3</samp>. Half becomes one and then three. Trace the same factors backwards for the local derivative.</p>
 <p><strong>Sequential sensitivities multiply.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">The skylight score rises by 0.02. Does the final score also rise by 0.02?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>That is the local change. The next calculation multiplies by three, so the change arriving at the output is 0.06.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Trace how each stage scales a small change. Backpropagation uses these links to assign responsibility for the final loss.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
 <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../04-learning-representations.html"><span class="k">Previous</span><span class="t">Can a photo help us spot an attic?</span></a><a class="pn next" rel="next" href="../shared-weights.html"><span class="k">Next</span><span class="t">What if the same dial controls two calculations?</span></a></nav>
 </article></main>

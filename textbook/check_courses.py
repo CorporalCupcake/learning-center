@@ -63,6 +63,22 @@ def links():
     print(f"Local links and section anchors checked on {len(files)} pages")
 
 
+def check_chapter(path, manuscript, leads):
+    source = (ROOT / "textbook/chapters" / f"{manuscript}.md").read_text()
+    numbers = re.findall(r"^## (\d+\.\d+) ", source, re.M)
+    methods = re.findall(
+        r'<(?:section|div) class="method" id="([^"]+)"><p class="worked">(.*?)</p>\s*<h2>',
+        read(path).html,
+    )
+    assert numbers and len(methods) == len(numbers), path
+    for number, (anchor, text) in zip(numbers, methods):
+        assert leads.pop(number) == unescape(text), (path, number)
+        if path.parent == AI:
+            assert "#" + anchor in read(path).refs, (path, anchor)
+    assert len({anchor for anchor, _ in methods}) == len(numbers), path
+    return len(numbers)
+
+
 def check_ai():
     home = AI / "index.html"
     lessons = [AI / f for f in read(home).lessons]
@@ -82,6 +98,8 @@ def check_ai():
     dialogues = json.loads((ROOT / "textbook/dialogues.json").read_text())
     assert {p.name for p in lessons if p.parent == AI / "practice"} == set(dialogues)
     assert set(dialogues) == set(cases) - transfers.keys()
+    methods = 0
+    leads = json.loads((ROOT / "textbook/section-examples.json").read_text())
     for name, target in transfers.items():
         dest = ROOT / target
         assert dest.name in read(dest.parent / "index.html").refs, target
@@ -89,14 +107,13 @@ def check_ai():
             assert cases[name]["example"] in unescape(read(dest).html), target
             redirect = AI / "practice" / name
         else:
+            methods += check_chapter(dest, Path(name).stem[-2:], leads)
             redirect = AI / name
         assert target in read(redirect).html, name
     chapters = json.loads((ROOT / "textbook/chapter-dialogues.json").read_text())
     assert {p.name for p in lessons if p.name.startswith("reference-")} == {
         f"reference-{key}.html" for key in chapters
     }
-    methods = 0
-    leads = json.loads((ROOT / "textbook/section-examples.json").read_text())
     path = lessons[0]
     previous = home
     for i, expected in enumerate(lessons, 1):
@@ -108,7 +125,13 @@ def check_ai():
             opening = unescape(page.html.split('id="idea"')[0])
             for field in ("question", "example", "answer", "explanation"):
                 assert cases[path.name][field] in opening, (path, field)
-            assert len(dialogues[path.name]) in (4, 6), path
+            dialogue = dialogues[path.name]
+            assert len(dialogue) >= 6 and len(dialogue) % 2 == 0, path
+            assert '<div class="application" id="calculation">' in opening, path
+            for step, question in enumerate(dialogue[4::2], 1):
+                target = 'further' if step == 1 else f'further-{step}'
+                assert f'<h2 id="{target}">{question}</h2>' in opening, path
+                assert '#' + target in page.refs, path
             for paragraph in dialogues[path.name]:
                 assert paragraph in opening, path
             assert {"reason", "try", "calculation"} <= page.ids, path
@@ -118,21 +141,11 @@ def check_ai():
             opening = unescape(page.html.split('id="methods"')[0])
             for paragraph in chapters[path.stem[-2:]]:
                 assert paragraph in opening, path
-            count = page.html.count('<section class="method"')
-            source = (ROOT / "textbook/chapters" / (path.stem[-2:] + ".md")).read_text()
-            sections = re.findall(r"^## (\d+\.\d+) ", source, re.M)
-            assert count > 0 and count == len(sections), path
-            anchors = re.findall(r'<section class="method" id="([^"]+)">', page.html)
-            assert len(set(anchors)) == count, path
-            for anchor, number in zip(anchors, sections):
-                assert f'href="#{anchor}"' in page.html, (path, anchor)
-                if number in leads:
-                    assert leads[number] in unescape(page.html), (path, number)
-            assert page.html.count('<p class="worked">') == sum(n in leads for n in sections), path
-            methods += count
+            methods += check_chapter(path, path.stem[-2:], leads)
         previous, path = path, (path.parent / urlsplit(page.relations["next"]).path).resolve()
     assert path == home
-    print(f"Verified {len(dialogues)} lesson dialogues, {len(chapters)} chapters and {methods} indexed sections")
+    assert not leads, "Unused section introductions"
+    print(f"Verified {len(dialogues)} lesson dialogues and {methods} sections across AI, Banking and PM")
     with (AI / "topic-index.csv").open(newline="", encoding="utf-8") as f:
         topics = list(csv.DictReader(f))
     with (ROOT / "textbook/ai-machine-learning/topic-index.csv").open(newline="", encoding="utf-8") as f:
@@ -159,6 +172,10 @@ def check_outlines():
     health = read(ROOT / 'public-health-epidemiology/index.html')
     lectures = {ref for ref in health.refs if ref.startswith("lectures/") and ref.endswith(".html")}
     assert len(lectures) == 114, "Check the 113 public health lectures and diagnostic"
+    for ref in lectures:
+        if not Path(ref).name.startswith("3-00-"):
+            lesson = read(ROOT / "public-health-epidemiology" / ref).html
+            assert lesson.index('<aside class="callout key">') < lesson.index('id="check"'), ref
     print("Public health lectures and diagnostic", len(lectures))
     for name in ("quantum-computing", "blockchain-crypto-stablecoins", "banking-treasury", "project-management", "research", "presentations"):
         folder = ROOT / name
@@ -177,6 +194,9 @@ def check_outlines():
 
 
 if __name__ == "__main__":
+    from build_tutoring import COURSES, publish
     links()
     check_ai()
     check_outlines()
+    print('Checked', sum(publish(course, check=True) for course in COURSES),
+          'lesson endings against their teaching manuscripts')

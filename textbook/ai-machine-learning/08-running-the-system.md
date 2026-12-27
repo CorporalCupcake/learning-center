@@ -1,6 +1,6 @@
 # Why did Oak appear twice?
 
-A missing reply leaves two possibilities. The request might never have arrived, or the work might have finished and only the reply went missing. How should a service behave when it sees the request again?
+A request to save Oak gets no reply. Has the service done nothing, or did it finish the work and lose the reply? A second request has to be safe under both explanations.
 
 Suppose the server saved Oak’s listing but the receipt went missing. The agency resent the listing and the server added a second copy.
 
@@ -14,9 +14,11 @@ The attic existed at nine. The correction arrived at 9:15. At 9:00 the system co
 
 ## Why are agents still waiting?
 
-Of 100 requests, 95 take 0.2 seconds and five take ten. The total wait is 95 × 0.2 + 5 × 10 = 69 seconds. Divide by 100 and the mean is 0.69 seconds. A person waiting ten seconds experiences a very different service. Sort them. The 99th value is ten seconds, the nearest-rank **99th percentile**.
+Of 100 requests, 95 take 0.2 seconds and five take ten. The total wait is 95 × 0.2 + 5 × 10 = 69 seconds. Divide by 100 and the mean is 0.69 seconds. A person waiting ten seconds experiences a very different service. Sort the 100 waits from fastest to slowest. Positions 1 through 95 take 0.2 seconds. Positions 96 through 100 take ten. The 99th value therefore falls in the slow group. This is the nearest-rank **99th percentile**. The average helps us count total waiting time, while the percentile tells us about the experience of a slow request.
 
 If fetching sales takes nine seconds and predicting takes one, halving prediction saves just half a second. Cache comparable sales and expire them when data change.
+
+Read the records in time order. One user intention can generate several requests. Keep the identifier of the intended change separate from the identifiers of individual attempts so two attempts can end in one saved listing.
 
 ## How do we try a new version?
 

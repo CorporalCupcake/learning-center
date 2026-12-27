@@ -77,7 +77,7 @@
     </div>
 
     <div class="callout trap">
-      <div class="callout-title">Trap</div>
+      <div class="callout-title">What do chance imbalances tell us?</div>
       <p>Significance tests in the baseline table. If randomisation was done properly, any difference is chance by definition, so a p-value answers a question nobody asked. What matters is whether an imbalance is large in a <em>prognostic</em> variable, and the fix is to pre-specify adjustment for strong prognostic factors (section 5), not to test.</p>
     </div>
 
@@ -248,16 +248,17 @@
   <!-- ===================================================== -->
   <section class="concept" id="samplesize">
     <h2>5. Sample size and covariate adjustment</h2>
-    <p class="point">Power comes from events, not patients, and it falls with the square of the effect; adjusting for strong prognostic covariates buys precision for free.</p>
+    <p class="point">In a study of time to an event, the number of observed events drives precision. Two studies of the same size may yield different numbers of events if one follows people longer.</p>
 
     <div class="facets">
-      <p>For a time-to-event trial with 1:1 allocation, the number of <em>events</em> needed is roughly (Schoenfeld):</p>
+      <p>For an illustrative comparison with equal allocation and proportional hazards, suppose the target hazard ratio (HR) is 0.75. For a two-sided false-positive rate \(\alpha=0.05\) and power \(1-\beta=0.90\), the corresponding standard normal cutoffs are about 1.96 and 1.28. A subscript on \(z\) specifies the proportion below that cutoff.</p>
+      <p>Add the cutoffs to get 3.24. Square and multiply by four for equal allocation to obtain about 42. The natural logarithm \(\ln(0.75)\) is about −0.288, whose square is about 0.083. Dividing 42 by 0.083 gives roughly 510 events. Schoenfeld’s approximation below calls the required event count \(d\).</p>
     </div>
     \[ d \approx \frac{4\,(z_{1-\alpha/2} + z_{1-\beta})^2}{(\ln \mathrm{HR})^2} \]
     <div class="facets">
-      <p>The squared log hazard ratio in the denominator is what makes the assumed effect so decisive. With two-sided 5% alpha and 90% power, a hazard ratio of 0.75 needs about 510 events; 0.80 needs about 840. A modest-looking change in the assumed effect changes the trial’s size by two-thirds. Patients are then recruited until that many events are likely.</p>
+      <p>If the target HR moves closer to one, its log moves closer to zero. For 0.80 the squared log falls to about 0.050. The same numerator now gives 42 ÷ 0.050, roughly 840 events. Translate the required events into participants using an estimate of how many will experience the event during follow-up.</p>
       <p>That is why optimistic effect sizes are the commonest reason trials are underpowered. Event rates lower than planned (healthier recruits) do the same damage, so many trials extend follow-up rather than add patients.</p>
-      <p>Covariate adjustment works in your favour. Adjusting the analysis for baseline covariates that predict the outcome (pre-specified, measured before randomisation) narrows the confidence interval without bias. For a continuous outcome the variance falls by roughly the share of outcome variance the covariates explain; covariates with R² = 0.3 save close to 30% of the sample. The FDA’s final guidance on adjusting for covariates (May 2023) endorses this for both superiority and non-inferiority trials.</p>
+      <p>Prespecified baseline measurements that predict the outcome can improve precision. For a continuous outcome under a simple linear model, explaining 30% of the outcome variance can reduce the required sample by about 30%. The benefit depends on the predictive information and the analysis. The FDA guidance on adjustment for covariates is listed below.</p>
     </div>
 
     <div class="callout trap">
@@ -349,6 +350,11 @@ summary(sp)              # boundaries and cumulative alpha spent at each look</c
     </div>
   </section>
 
+  <aside class="callout key">
+    <p><strong>Which comparison retains the original lottery?</strong></p>
+    <p>Keep a person who declined in their assigned group when estimating the effect of the offer. Moving them to the other group would let a personal decision alter the comparison created by the draw.</p>
+  </aside>
+
   <!-- ===================================================== -->
   <section class="concept" id="check">
     <h2>Check yourself</h2>
@@ -391,7 +397,15 @@ summary(sp)              # boundaries and cumulative alpha spent at each look</c
     </ol>
   </section>
 
-  <section id="sources" class="sources">
+  <!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Twenty of 100 invited people decline. For the effect of sending an invitation, should they be removed?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>They received the invitation, so their outcomes belong with the original 100. Moving them selects groups according to their response. Estimating the effect of participation itself would require additional assumptions.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> The question determines what to do with events after assignment. Preserving the original groups lets randomisation support a comparison of assigned strategies.</p>
+</aside><!-- /tutor -->
+<section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
       <li>ICH E9(R1), <em>Addendum on estimands and sensitivity analysis in clinical trials</em> (Step 4, November 2019).</li>

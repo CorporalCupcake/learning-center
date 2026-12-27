@@ -50,7 +50,7 @@
 <div class="lesson-title"><a href="../index.html#unit-3">Unit 3 · How models learn · Python and SQL</a><p>Lesson 30 of 203</p><h1>Which test catches the policy change?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
 <li><a href="#reason">Would a tie expose the same change?</a></li>
-
+<li><a href="#further">What should the test keep fixed?</a></li>
 <li><a href="#try">Try it yourself</a></li>
 <li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
@@ -60,10 +60,10 @@
 <h2 id="reason">Would a tie expose the same change?</h2>
 <p>When the asking price equals the estimate, both rules give zero. That case checks what happens at equality. It cannot show whether the rule keeps a shortfall or discards it. We need both kinds of test.</p>
 <p>An automated check that preserves this agreed behavior is a regression test. Put the calculation in a small function so the same test runs after every edit. Add a tie to check zero and a missing estimate to check the error path. Silently treating a missing estimate as zero would send almost every such listing to review.</p>
-
+<h2 id="further">What should the test keep fixed?</h2><p>Use the same two listings and change just the feature the policy says should matter. Predict the winning identifier first. A test that only checks that a number comes back can pass even if the program chose the wrong listing.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>What should happen exactly at the threshold?</p>
 <details><summary>Check your reasoning</summary><p>Write the intended equality rule first. Test the threshold and one unit on each side so a change from greater-than to greater-than-or-equal cannot slip through.</p></details></section>
-<details class="application" id="calculation"><summary>Reading, Testing and Structuring Code · Apply the method</summary>
+<div class="application" id="calculation"><h2>Reading, Testing and Structuring Code</h2>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
       <h3>Could a spending report be wrong even if the program runs?</h3>
@@ -218,7 +218,7 @@ print(per_customer.mean())      # prints 266.67</code></pre>
       </ul>
     </section>
 <!-- course:end -->
-</details>
+</div>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Check your reasoning</h2>
@@ -236,6 +236,14 @@ print(per_customer.mean())      # prints 266.67</code></pre>
 <p>The answer is <samp>2</samp>. Both 10 and 11 qualify. If you require more than 10, only 11 passes. Keep the boundary case in the tests so that a later change to the rule is easy to spot.</p>
 <p><strong>A score of exactly 10 is included.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">A test passes when Oak asks $60,000 too much. Has it checked both directions?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>It tested the side where both policies agree. A request $60,000 below the estimate separates an absolute-gap rule from a positive-only rule.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A useful test forces the intended behaviour and a plausible implementation error to give different answers.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
 <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../code.html"><span class="k">Previous</span><span class="t">How do four rows become a rule in code?</span></a><a class="pn next" rel="next" href="../practice/f11-numpy-arrays-broadcasting-and-vectorisation.html"><span class="k">Next</span><span class="t">Why did the right prices land on the wrong homes?</span></a></nav>
 </article></main>

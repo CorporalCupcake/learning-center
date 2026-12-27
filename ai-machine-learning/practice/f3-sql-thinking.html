@@ -42,7 +42,7 @@
 <div class="lesson-title"><a href="../index.html#unit-3">Unit 3 · How models learn · Python and SQL</a><p>Lesson 32 of 203</p><h1>Where did the extra $410,000 come from?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
 <li><a href="#reason">Does a missing photo count always mean zero?</a></li>
-
+<li><a href="#further">Did the extra row represent another home?</a></li>
 <li><a href="#try">Try it yourself</a></li>
 <li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
@@ -52,10 +52,10 @@
 <h2 id="reason">Does a missing photo count always mean zero?</h2>
 <p>If the photo file is complete, no match means no photos. If the upload failed this morning, the count is unknown. Verify that the file arrived before using zero. A missing record and a measured zero mean different things.</p>
 <p>A join pairs matching rows. GROUP BY lets you reduce the photo table to one row per listing. A LEFT JOIN keeps every listing even without a match. A window function can rank both photos while retaining both rows, so summing prices still doubles Oak. Summing distinct prices would also fail if two real homes each cost $410,000.</p>
-
+<h2 id="further">Did the extra row represent another home?</h2><p>Mark one listing with two photos. A row per photo needs two rows and the address will repeat. A total asking price needs one price per listing. Summing after the join answers the first question’s row count with the second question’s money.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>One listing has two photos and three offers. How many rows will a direct join produce?</p>
 <details><summary>Check your reasoning</summary><p>Each photo pairs with each offer, giving six. Count photos and offers separately by listing before attaching the two counts.</p></details></section>
-<details class="application" id="calculation"><summary>SQL Thinking: Joins, Windows and Aggregation · Apply the method</summary>
+<div class="application" id="calculation"><h2>SQL Thinking: Joins, Windows and Aggregation</h2>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
       <h3>Which rows should contribute to a customer’s total balance?</h3>
@@ -119,7 +119,7 @@
       <div class="notes">
         <p class="explain">Summarise accounts to one row per customer before joining.</p>
         <p><b>Why:</b> the copies come from mismatched grain. <b>GROUP BY</b> gives one row per key.</p>
-        <details class="reveal"><summary>Show the SQL and its result</summary><div class="ans"><pre><code>SELECT c.name, c.salary, t.total
+        <details class="reveal" open><summary>The SQL and its result</summary><div class="ans"><pre><code>SELECT c.name, c.salary, t.total
 FROM customers c
 LEFT JOIN (SELECT customer_id, SUM(balance) AS total
            FROM accounts GROUP BY customer_id) t
@@ -161,7 +161,7 @@ LEFT JOIN (SELECT customer_id, SUM(balance) AS total
           <li><b>For a model it leaks the future:</b> April gets October's score.</li>
           <li><b>As-of join:</b> keep snapshots dated on or before the application, then take the latest: 640.</li>
         </ul>
-        <details class="reveal"><summary>Show the SQL</summary><div class="ans">        <pre><code>SELECT * FROM (
+        <details class="reveal" open><summary>The SQL</summary><div class="ans">        <pre><code>SELECT * FROM (
   SELECT a.app_id, s.score,
     ROW_NUMBER() OVER (PARTITION BY a.app_id
       ORDER BY s.snap_date DESC, s.snap_id DESC) AS rn
@@ -209,7 +209,7 @@ LEFT JOIN (SELECT customer_id, SUM(balance) AS total
         <ul>
           <li><b>Not for models:</b> SQL filters, joins and summarises but cannot fit them. Get the table right, then use Python.</li>
         </ul>
-        <details class="reveal"><summary>Show the average-of-averages rule</summary><div class="ans">
+        <details class="reveal" open><summary>The average-of-averages rule</summary><div class="ans">
           <p>Never average averages. A branch of 100 customers and a branch of 900 cannot be weighted equally. Carry the sum and the count, and divide at the end: overall average = total sum ÷ total count.</p>
         </div></details>
 
@@ -225,7 +225,7 @@ LEFT JOIN (SELECT customer_id, SUM(balance) AS total
       </ul>
     </section>
 <!-- course:end -->
-</details>
+</div>
 <section class="exercise"><h2>Try it yourself</h2><p>You have four sales and five records because one sale was corrected. How many prices and areas can you use if a different sale lacks its area?</p>
     <details><summary>Check your answer</summary><p>Keep the corrected version of the first sale. All four prices count for the mean price. Only three sales have both measurements for the area versus price plot. Check whether the missing area could change the pattern.</p></details></section>
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
@@ -244,6 +244,14 @@ LEFT JOIN (SELECT customer_id, SUM(balance) AS total
 <p>The answer is <samp>410</samp>. The duplicate contributes 410. Group by sale identifier before adding prices. Equal prices alone do not identify duplicates.</p>
 <p><strong>The join repeated a transaction.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Oak has two photos. Is $820,000 a valid sum after joining the tables?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>It adds the two joined rows correctly, but both repeat one $410,000 listing. Count photos per listing before joining to sum one price per home.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A join can multiply rows even when every match is valid. Count at the level of the fact you want to total.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
 <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f11-numpy-arrays-broadcasting-and-vectorisation.html"><span class="k">Previous</span><span class="t">Why did the right prices land on the wrong homes?</span></a><a class="pn next" rel="next" href="../reference-01.html"><span class="k">Next</span><span class="t">Why did editing one record change another?</span></a></nav>
 </article></main>

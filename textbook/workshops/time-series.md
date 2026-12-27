@@ -1,7 +1,7 @@
 Time series from scratch • Read trend, seasonality, lags, gaps and autocorrelation
 # What disappears when you shuffle the dates?
 
-Return to the Oak office before week five. Compare the first four Saturdays from the opening lesson with a second possible ordering of those same visits. Read both rows from oldest to newest.
+Go back to the Friday before Oak’s fifth Saturday. Below are two possible histories containing exactly the same visit counts. Read each from oldest to newest. Could a forecast tell them apart if we only gave it the average?
 
 | Record | First Saturday | Second | Third | Fourth |
 |---|---:|---:|---:|---:|
@@ -50,6 +50,8 @@ The original level keeps rising. The changes look stable. Many forecasting metho
 ## What if the office never sent Friday’s file?
 
 An empty record might mean the office closed, the counter failed or the file arrived late. Record zero only when you know there were zero visits. Keep the date in the calendar either way. Deleting it shifts the row positions and can turn a seven-row lookup into an eight-day gap.
+
+A sort by visit count preserves frequencies and loses which number followed which. A forecast that needs last week’s value can no longer recover its input. A rule using only the average can still run.
 
 ## Make a forecast before looking ahead
 

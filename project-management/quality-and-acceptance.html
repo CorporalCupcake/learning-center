@@ -36,7 +36,7 @@
 <article>
 <p class="meta">Unit 4 · Control change and release / Lesson 23 of 36</p>
 <h1>Would a customer understand “Delivered”?</h1>
-<p class="intro">A test payment has reached the sending bank. The destination has yet to confirm receipt. The tracker shows “Delivered”. A clerk says the sentence is perfectly clear. That clarity makes the error more dangerous.</p>
+<p class="intro">A payment has reached the sending bank. The destination hasn’t confirmed receipt. The screen says “Delivered” and the clerk knows exactly what the word means. Which test passed and which failed?</p>
 <div class="reading">
 <h2>Agree on the result before running the test</h2>
 <p>Bring the clerk and a payments specialist together. Ask each to explain what an event proves. For this pilot “Delivered” requires trusted destination confirmation for the same payment. A later return supersedes an earlier delivery. An old update arriving out of order must not overwrite the current state. Write examples before looking at the software’s output.</p>
@@ -58,6 +58,7 @@
 <p>Severity describes the possible effect. Priority sets the order of work. One false success can block release even with four of five cases passing. Ask how the fault escaped. If the original examples had no delayed path, add that path to the review checklist as well as fixing the code.</p>
 <h2>How would you know the repair worked?</h2>
 <p>Retest T5 on the corrected version. Then rerun T1–T4 to see whether the fix broke previously working behaviour. These are <strong>regression tests</strong>. Add duplicate, out-of-order and mismatched events, and try the boundary at exactly 15 minutes and just beyond. Here the agreed trigger is more than 15 minutes. Record both results. Check that the warning reaches the right shift and that users understand it.</p>
+<p>Give the clerk the same screen with the destination confirmation missing, then present it again with confirmation. A useful test needs the displayed status to change only when the evidence changes.</p>
 <h2>Try it yourself</h2>
 <p>Version 4 passes T5 but now labels a return as delivered. The business owner signed version 3’s wording. Can you mark R1 complete?</p>
 <details><summary>Check your answer</summary><p>Keep the release blocked. Record the regression, preserve both versions’ evidence, fix and replay the affected cases, then seek acceptance on the corrected version. Prior wording approval is useful evidence for that wording alone.</p></details>
@@ -88,7 +89,7 @@
 </details>
 
 <div class="application" id="applied-150">
-<details><summary>Who decides whether the queue works?</summary>
+<details open><summary>Who decides whether the queue works?</summary>
 <!-- example-150 -->
 <p>All code tests pass. The clerk still sees the breakfast payment twice when two feeds describe it. Which test was missing?</p>
 <p>Send the same fictional payment through both sources. Ask the clerk to find it and explain its status. Require one payment with both source references. Then send two distinct payments for the same amount to the same supplier. The clerk should see two. This catches a fix that merges too aggressively.</p>
@@ -190,7 +191,7 @@
           <li><b>The go-live rule</b> is "no open Sev 1 or 2". Three Sev 2 defects are open, so <b>this build is not ready, however good the rest looks</b>.</li>
           <li><b>The team</b> fixes the Sev 2s and re-tests.</li>
         </ul>
-        <details class="reveal"><summary>Show the formula: pass rate</summary><div class="ans"><p><b>Pass rate = tests passed ÷ tests run</b>, so 212 ÷ 240 = 88%. In words: out of everything you actually tried, how much worked. It only means something if the tests cover the important things, because 100% of a thin set of tests tells you very little.</p></div></details>
+        <details class="reveal" open><summary>Calculating the pass rate</summary><div class="ans"><p><b>Pass rate = tests passed ÷ tests run</b>, so 212 ÷ 240 = 88%. In words: out of everything you actually tried, how much worked. It only means something if the tests cover the important things, because 100% of a thin set of tests tells you very little.</p></div></details>
       </div>
     </div>
 
@@ -270,6 +271,14 @@
 <!-- /solution-150 -->
 </details>
 </div>
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">At 10:15 exactly, the last update is 15 minutes old. Can the tracker say “Delivered” until the delayed-feed warning starts?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The warning rule says more than 15 minutes, so it has yet to trigger. Delivery needs separate confirmation at every age. At 10:16, an unconfirmed payment still needs the pending message plus the warning.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Turn each requirement into its own observable check. Passing one condition gives no evidence about another with a different trigger.</p>
+</aside><!-- /tutor -->
 <footer><nav aria-label="Lesson navigation">
 <a rel="prev" href="change-control.html">← Lesson 22</a>
 <a rel="next" href="launch-decision.html">Lesson 24 →</a>

@@ -1,7 +1,7 @@
 Read and test a small Python program
 # How do four rows become a rule in code?
 
-Before letting a program choose a cutoff, check that it counts mistakes the way you did by hand. For the four gaps of 5, 15, 25 and 45, which one produces a needless call with a cutoff of 10? What would happen if the program stopped at the first row?
+The hand calculation gave us a way to count unnecessary calls. Follow the program through the four gaps of 5, 15, 25 and 45 with a cutoff of 10. Which row produces a needless call, and which rows would be missed if the loop stopped at the first one?
 
 Use Python 3 with its standard library. The checks below run silently when they pass. Keep prices in thousands of dollars. For each past home, write the gap and whether it really had an error. In Python, square brackets collect the rows into a list. Parentheses pair the values within a row.
 
@@ -74,6 +74,8 @@ assert latest(reversed(rows)) == sales
 The braces create an empty **dictionary**. Each name points to one saved triple of revision, area and price. The index `[0]` reads the first value, the revision. When Oak appears again, 2 beats 1 and all three values are replaced together. Pine’s `None` marks an unknown area. Its price still enters the total.
 
 The final check asks whether changing the arrival order changes the answer. Conflicting prices under the same revision still require investigation.
+
+Trace a record exactly at the cutoff. Whether equality qualifies is a policy choice. A test with only the four original gaps could leave a disagreement about that choice invisible.
 
 ## What if the gap equals the cutoff?
 

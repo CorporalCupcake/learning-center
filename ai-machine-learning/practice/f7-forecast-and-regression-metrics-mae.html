@@ -43,6 +43,7 @@
 <aside class="section-rail"><nav aria-label="On this page"><ul>
 <li><a href="#reason">Does taking the square root undo the penalty?</a></li>
 <li><a href="#further">Could both systems be biased in the same direction?</a></li>
+<li><a href="#further-2">Where does a large miss acquire extra weight?</a></li>
 <li><a href="#try">Try it yourself</a></li>
 <li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
@@ -53,9 +54,10 @@
 <p>The misses have already been combined by the time we take the root. Taking the root separately for each squared miss would recover the absolute misses and leave the models tied. The order of operations matters.</p>
 <p>Mean absolute error (MAE) treats each extra dollar of error equally. Root mean squared error (RMSE) gives large misses extra influence. Choose according to the harm. A percentage miss gives the same dollar error more weight on a cheap home and breaks down at zero. If you can call only one home, score the ordering too. Neither average tells you who came first.</p>
 <h2 id="further">Could both systems be biased in the same direction?</h2><p>A miss of 20 can mean an estimate 20 too low or 20 too high. Write actual minus predicted beside every sale. Two misses of +20 and −20 average to zero, while +20 and +20 average to +20. The absolute errors and squared errors tie. The signed errors tell you that one system consistently underquoted these two homes.</p>
+<h2 id="further-2">Where does a large miss acquire extra weight?</h2><p>A miss twice as large contributes twice as much absolute error and four times as much squared error. The square root comes after those contributions have been combined. It restores the units while keeping the influence the large miss gained.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>Suppose the cost is exactly one dollar per dollar missed. Who wins?</p>
 <details><summary>Check your reasoning</summary><p>They tie. Each misses by $40,000 in total. The score you choose should reflect how mistakes actually hurt.</p></details></section>
-<details class="application" id="calculation"><summary>Scoring Numbers and Rankings: MAE, RMSE, MAPE and NDCG · Apply the method</summary>
+<div class="application" id="calculation"><h2>Scoring Numbers and Rankings: MAE, RMSE, MAPE and NDCG</h2>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
       <h3>Which forecast errors matter to a café?</h3>
@@ -215,7 +217,7 @@
           <li><b>Percentage forms</b> only to compare different sizes. Prefer WAPE or MASE to MAPE.</li>
           <li><b>Pinball loss</b> when costs are uneven. <b>Ranking metrics</b> when only the top of a list is read.</li>
         </ul>
-        <details class="reveal"><summary>Show the formulas</summary><div class="ans">
+        <details class="reveal" open><summary>The formulas</summary><div class="ans">
           <p><b>MAE</b> = average of |actual − forecast|. <b>RMSE</b> = square root of the average of (actual − forecast)². <b>MAPE</b> = average of |actual − forecast| ÷ actual.</p>
           <p><b>NDCG</b>: an item at position <i>p</i> earns its grade divided by log₂(<i>p</i> + 1), so lower positions earn less. Add these up for your list, then divide by the same sum for the best possible order.</p>
         </div></details>
@@ -232,7 +234,7 @@
       </ul>
     </section>
 <!-- course:end -->
-</details>
+</div>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Check your reasoning</h2>
@@ -250,6 +252,14 @@
 <p>The answer is <samp>400</samp>. For the first pair, square zero and forty. Add to get 1,600 and divide by two to get 800. For the second, both squares are 400, so their mean is 400. Subtract the two means. Absolute errors would have given a tie.</p>
 <p><strong>It gives a large error more weight than several small errors with the same total magnitude.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Do misses of 0 and 40 cost the same as two misses of 20?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Both average 20 in absolute units. Squaring gives averages of 800 and 400. The concentrated miss costs twice as much under that penalty.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> An error measure encodes how sharply the cost rises with the size of a miss.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
 <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f7-precision-recall-thresholds-calibration.html"><span class="k">Previous</span><span class="t">How much does one more correction cost?</span></a><a class="pn next" rel="next" href="../audit.html"><span class="k">Next</span><span class="t">Could a worse average score be a better call list?</span></a></nav>
 </article></main>

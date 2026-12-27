@@ -145,7 +145,7 @@
     </div>
 
     <div class="callout trap">
-      <div class="callout-title">Trap</div>
+      <div class="callout-title">Can the ranking hold while the predicted rates drift?</div>
       <p>“The AUC has held, so the model is fine.” Davis and colleagues followed models for hospital-acquired acute kidney injury across nine years of US Veterans Affairs admissions: discrimination held up, while calibration drifted into steady overprediction as AKI rates changed. A stable AUC with drifting calibration means the ranking is right and the numbers are wrong. Any decision made on a threshold is then wrong too.</p>
     </div>
 
@@ -221,6 +221,7 @@ library(CalibrationCurves); val.prob.ci.2(new$p_recal, new$y)   # check the curv
       <p>Setting \(h\) is a trade. Lowering it from 5 to 3 catches drift sooner but trips more often on noise, so choose it by how costly a false alarm is compared with a missed drift.</p>
     </div>
 
+    <p>Start the running score at zero and suppose the allowance \(k\) is 0.5. A month with a standardised excess \(z_t\) of 1.5 adds one. Next month a value of −1 would give \(1-1-0.5=-0.5\). The rule keeps the larger of that value and zero, so the score resets to zero. Read \(S_{t-1}\) as the score at the previous month and \(S_t\) as the updated score.</p>
     \[ S_t = \max\!\left(0,\; S_{t-1} + z_t - k\right) \]
     <p>Here \(z_t\) is month \(t\)’s observed-minus-expected events, divided by its standard error. Alarm when \(S_t\) passes \(h\). Run a mirror-image chart for deficits.</p>
 
@@ -323,6 +324,11 @@ m$month[which(m$cusum &gt; h)[1]]     # first alarm (NA if none)</code></pre>
     </div>
   </section>
 
+  <aside class="callout key">
+    <p><strong>If staff act on a prediction, what outcome will later appear in the data?</strong></p>
+    <p>Add the action and its time to the prediction record. A lower event count after follow-up could reflect changed underlying risk or effective action. Observed outcomes alone cannot distinguish those explanations.</p>
+  </aside>
+
   <!-- ===================================================== -->
   <section class="concept" id="check">
     <h2>Check yourself</h2>
@@ -365,7 +371,15 @@ m$month[which(m$cusum &gt; h)[1]]     # first alarm (NA if none)</code></pre>
     </ol>
   </section>
 
-  <section id="sources" class="sources">
+  <!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">After staff start calling flagged people, fewer of them miss appointments. Has the model deteriorated?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The gap between predicted and observed misses is real. Calls might have prevented some misses. Check which predictions led to action and distinguish the outcome expected without calls from the outcome under the new service.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Deployment can change the outcome being predicted. Monitor model inputs, actions and later outcomes together before deciding what to update.</p>
+</aside><!-- /tutor -->
+<section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
       <li>Finlayson et al., “The clinician and dataset shift in artificial intelligence”, <em>New England Journal of Medicine</em> (2021).</li>

@@ -117,7 +117,7 @@
     </figure>
 
     <div class="callout trap">
-      <div class="callout-title">Trap</div>
+      <div class="callout-title">Which question does the wording commit you to?</div>
       <p>“Association language is the safe choice.” Hernán (2018) called this the “C-word” problem: replacing “causal effect” with “association” does not remove the causal claim, it only removes the scrutiny. If the aim is causal, say so, name the estimand, and defend the assumptions. A purely descriptive or predictive aim is fine too, but then do not adjust for confounders or discuss interventions.</p>
     </div>
 
@@ -161,6 +161,8 @@
       <p>So keep them apart in your write-up: “under these assumptions the ATE equals this expression; we estimated it with this method.” That also tells you which step a change touches. Adding a variable to \(L\) changes the identification argument; switching from IPW to the g-formula changes only the estimator. Two analyses with the same assumptions and different estimators should agree up to modelling error, so if they disagree badly, look for an estimation problem (often poor overlap).</p>
     </div>
 
+    <p>Suppose we switch to a binary outcome, whether each resident has any visit. Under a given policy the estimated risks are 4% among younger residents and 12% among older residents. In a town split equally between the two, each group contributes half its risk, giving \(0.5\times4\%+0.5\times12\%=8\%\). The next expression carries out this same averaging over any number of groups.</p>
+    <p>Read \(Y(a)=1\) as “a visit would occur under policy \(a\)”. \(A=a\) marks who actually received that policy. \(L=l\) selects one group of residents with shared characteristics. The vertical bar means “among those meeting these conditions”. Multiply each group’s observed risk under that policy by its share of the town and sum over groups, shown by \(\sum_l\). The assumptions below explain when this substitution works.</p>
     \[ \Pr[Y(a)=1] = \sum_{l} \Pr[Y=1 \mid A=a, L=l]\,\Pr[L=l] \]
     <p>In words: within each covariate stratum, the treated stand in for what would have happened to everyone in that stratum under treatment; then you weight the strata by how common they are. This is <strong>standardisation</strong>, the oldest form of the g-formula. The left side is causal; the right side contains only observed quantities.</p>
 
@@ -304,6 +306,11 @@ ggplot(d, aes(ps, fill = factor(anticoag))) +
     </div>
   </section>
 
+  <aside class="callout key">
+    <p><strong>What would this district have recorded in the same summer without the walkways?</strong></p>
+    <p>Keep the district and follow-up dates fixed in both descriptions. Only one path can be observed. A comparison district or earlier trend supplies evidence about the other path under an assumption you can challenge.</p>
+  </aside>
+
   <!-- ===================================================== -->
   <section id="check">
     <h2>Check yourself</h2>
@@ -346,7 +353,15 @@ ggplot(d, aes(ps, fill = factor(anticoag))) +
     </ol>
   </section>
 
-  <section id="sources" class="sources">
+  <!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">There were 80 visits after the walkways opened. How many were prevented if the district would otherwise have seen 95?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Under that assumption, 95 minus 80 gives 15 prevented visits. The records supply 80. The estimate of 95 needs a defensible comparison for the same district and summer.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A causal effect compares outcomes under two specified alternatives for the same population. Estimation only becomes meaningful once you can justify how to represent the unobserved alternative.</p>
+</aside><!-- /tutor -->
+<section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
       <li>Hernán &amp; Robins, <em>Causal Inference: What If</em> (Chapman &amp; Hall/CRC, free online), chapters 1–4: causal effects, randomised experiments, observational studies (exchangeability, positivity, consistency), effect modification.</li>

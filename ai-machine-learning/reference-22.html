@@ -32,11 +32,12 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>How could you learn the effect among first-time buyers?</p>
     <details><summary>Check your answer</summary><p>Randomly assign reminders within eligible first-time buyers, track booking over the same window and compare by assignment. The subgroup’s average effect is one example of a conditional average treatment effect, or CATE.</p></details></section></div>
         <h2 id="methods">Causal Machine Learning</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites.</strong> Probability, regression, Model Evaluation, and Bayesian Methods. The new prerequisite is distinguishing association, intervention, and policy value.</p>
-<p><strong>Competence after this chapter.</strong> You can state a causal estimand, defend an identification strategy, recognize bias introduced by conditioning or time definitions, and use flexible models without confusing prediction with causal proof.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p>Two groups of buyers can have different booking rates before anyone sends a reminder. Describe how buyers entered each group and what you would have expected them to do without the message.</p>
+<p>Specify the effect you want, make the assumptions behind the comparison explicit and check whether the groups overlap. Use those checks to decide what adjustment or experimental design can support the claim.</p>
 </details>
         <section class="method" id="section-7"><p class="worked">A buyer received a reminder and booked. We never observe whether that same buyer would have booked without it. Find a comparison group that can stand in for that missing outcome.</p>
-          <h2>From prediction to intervention: potential outcomes and causal graphs</h2>
+        <h2>From prediction to intervention: potential outcomes and causal graphs</h2>
+<p>Describe both potential outcomes for one eligible person. The unobserved alternative is the reason a comparison is needed.</p>
 <p>Prediction asks how often people with this buyer’s history will book. Deciding whether to send a reminder asks how much sending one changes that chance.</p>
 <ul>
 <li>If the reminder goes only to the most motivated buyers, a model can learn to predict their high booking rate without learning whether reminders work.</li>
@@ -61,7 +62,8 @@
 </ul>
 </section>
 <section class="method" id="section-31"><p class="worked">Only buyers who answer the phone enter the analysis. If motivation affects answering and booking, that filter can change which people the comparison describes.</p>
-          <h2>Bias mechanisms: confounding, colliders, selection, and time</h2>
+        <h2>Bias mechanisms: confounding, colliders, selection, and time</h2>
+<p>Selecting only people who reached a shared outcome can manufacture an association. Draw the selection step before choosing adjustment variables.</p>
 <p>A confounder affects both treatment assignment and outcome.</p>
 <ul>
 <li>If severe cases receive more intensive intervention, baseline severity creates association between intervention and poor outcomes.</li>
@@ -89,7 +91,8 @@
 </ul>
 </section>
 <section class="method" id="section-58"><p class="worked">Some buyers were almost certain to receive reminders. Compare buyers with similar chances of receiving one. Where no similar untreated buyers exist, the estimate needs extra assumptions.</p>
-          <h2>Propensity scores, matching, and weighting</h2>
+        <h2>Propensity scores, matching, and weighting</h2>
+<p>Give extra attention to cases rarely receiving their observed treatment. Check whether comparable cases exist before relying on large weights.</p>
 <p>The propensity score e(x)=P(A=1|X=x) summarizes measured treatment assignment. Under conditional exchangeability, it can support balancing measured confounders. Its purpose is balance, not maximum classification accuracy. A nearly perfect treatment classifier can indicate poor overlap rather than a high-quality causal design.</p>
 <p>Matching pairs or groups with similar covariates or propensity scores.</p>
 <ul>
@@ -108,7 +111,8 @@
 </ul>
 </section>
 <section class="method" id="section-77"><p class="worked">Estimate who tends to receive reminders and who tends to book. Combine the outcome estimate with a weighted correction for its mistakes. Fit on separate records to reduce overfitting.</p>
-          <h2>Doubly robust estimation and double machine learning</h2>
+        <h2>Doubly robust estimation and double machine learning</h2>
+<p>Combine a prediction for the outcome with a correction based on who actually received treatment. Separate fitting from measuring the correction.</p>
 <p>Let m_a(x)=E[Y|A=a,X=x].</p>
 <ul>
 <li>An augmented inverse-probability score for the ATE is m_1(X)-m_0(X) + A(Y-m_1(X))/e(X) - (1-A)(Y-m_0(X))/(1-e(X)).</li>
@@ -131,7 +135,8 @@
 </ul>
 </section>
 <section class="method" id="section-95"><p class="worked">One office starts reminders while another waits. Compare the changes in bookings across both offices and inspect whether their trends already differed before launch.</p>
-          <h2>Quasi-experiments and time-based identification</h2>
+        <h2>Quasi-experiments and time-based identification</h2>
+<p>Name what would have continued in the absence of the change. A policy date alone does not establish the missing path.</p>
 <p>Instrumental variables use a variable Z that changes treatment without affecting the outcome except through treatment and satisfies independence conditions.</p>
 <ul>
 <li>Relevance is testable to a degree; the exclusion restriction is mainly a design argument.</li>
@@ -200,7 +205,8 @@
 </tbody></table>
 </section>
 <section class="method" id="section-138"><p class="worked">Reminders might help first-time visitors and annoy repeat buyers. Estimate the change within each group and verify the apparent difference on fresh data.</p>
-          <h2>Heterogeneous effects, uplift, forests, and meta-learners</h2>
+        <h2>Heterogeneous effects, uplift, forests, and meta-learners</h2>
+<p>A high chance of booking without a call can leave little room for a call to help. Estimate the difference between the two options.</p>
 <p>The conditional average treatment effect tau(x)=E[Y(1)-Y(0)|X=x] describes an average effect among units with features x.</p>
 <ul>
 <li>It is not the unobservable individual effect.</li>
@@ -226,7 +232,8 @@
 </ul>
 </section>
 <section class="method" id="section-163"><p class="worked">A reminder may increase bookings by prompting a map search. Recording the search gives a clue about the mechanism. Adjusting for it can also remove part of the effect you wanted.</p>
-          <h2>Mechanisms, sensitivity, and the strength of conclusions</h2>
+        <h2>Mechanisms, sensitivity, and the strength of conclusions</h2>
+<p>Changing a proposed intermediate step asks a different question from allowing the whole intervention to take effect.</p>
 <p>Mediation decomposes pathways through an intermediate variable.</p>
 <ul>
 <li>A direct effect and an indirect effect require more assumptions than a total effect, often including mediator-outcome exchangeability and treatment-related restrictions.</li>
@@ -253,7 +260,8 @@
 </ul>
 </section>
 <section class="method" id="section-183"><p class="worked">Imagine running a trial tomorrow. Specify eligible buyers, when reminders start and how long you count bookings. Recreate those rules as closely as possible in historical records.</p>
-          <h2>Target trials, discovery, and a defensible workflow</h2>
+        <h2>Target trials, discovery, and a defensible workflow</h2>
+<p>Write down who qualifies, when the choice is made and how long outcomes count before opening historical records.</p>
 <p>Target trial emulation writes the hypothetical randomized study first: eligibility, strategies, assignment, time zero, follow-up, outcomes, causal contrast, and analysis.</p>
 <ul>
 <li>Then it maps each element to observational records.</li>
@@ -278,7 +286,8 @@
 </ul>
 </section>
 <section class="method" id="28-9-worked-identification-before-estimation"><p class="worked">Agents chose recipients using private notes nobody saved. A bigger table cannot restore that missing information. Explain how the selection could change the result before choosing an estimator.</p>
-          <h2>Worked identification before estimation</h2>
+        <h2>Worked identification before estimation</h2>
+<p>Try assigning each record to an option using only information at the start. Where that fails, revise the comparison before choosing a model.</p>
 <p>A synthetic campaign has two equally sized customer groups, low and high baseline risk.</p>
 <ul>
 <li>Without treatment, their success probabilities are 0.1 and 0.5.</li>
@@ -386,7 +395,8 @@ print(&#39;Identified synthetic ATE:&#39;, round(standardized, 3))
 </code></pre>
 </section>
 <section class="method" id="28-10-policy-evaluation-and-estimation-diagnostics"><p class="worked">A few rarely contacted buyers account for most of the weighted estimate. Inspect their contributions and how much the result changes under alternative weighting rules.</p>
-          <h2>Policy evaluation and estimation diagnostics</h2>
+        <h2>Policy evaluation and estimation diagnostics</h2>
+<p>Check whether the historical process ever tried the actions the new policy would choose in similar circumstances.</p>
 <p>A causal estimate becomes useful when it supports a defined action policy.</p>
 <ul>
 <li>If a model predicts effect tau(x), an action with cost c(x) and outcome value v(x) has estimated incremental net value v(x)tau(x)-c(x) under the relevant assumptions.</li>
@@ -426,7 +436,8 @@ print(&#39;Identified synthetic ATE:&#39;, round(standardized, 3))
 </ul>
 </section>
 <section class="method" id="28-11-estimands-and-changing-treatment-histories"><p class="worked">Today’s reminder changes whether a buyer gets another tomorrow. Decide whether you want the effect of one message or the full two-day policy before forming groups.</p>
-          <h2>Estimands and changing treatment histories</h2>
+        <h2>Estimands and changing treatment histories</h2>
+<p>A previous action can alter both the next decision and its outcome. Specify a sequence of decisions when a single label loses that history.</p>
 <p>The ATE averages effects over the target population; the ATT averages effects among those treated.</p>
 <ul>
 <li>They can differ when effects and treatment selection vary.</li>
@@ -447,7 +458,8 @@ print(&#39;Identified synthetic ATE:&#39;, round(standardized, 3))
 <p>Before choosing a longitudinal estimator, write the action timeline and identify what each decision observes. Distinguish a one-time campaign effect from an adaptive contact strategy. Both may support the same business objective, but their estimands, logs, and identification assumptions differ.</p>
 </section>
 <section class="method" id="28-12-review-and-practice"><p class="worked">Draw two explanations for the same booking gap. Name one observation or experiment that could help distinguish them.</p>
-          <h2>Review and practice</h2>
+        <h2>Review and practice</h2>
+<p>State what would have to be true for the comparison to recover the missing outcome and identify the least defensible assumption.</p>
 <h3 id="key-ideas-to-retain">Key ideas to retain</h3>
 <p>Causal effects require an estimand and identification assumptions before estimation. Adjustment can remove measured confounding or create collider bias. Overlap limits the population that data supports. </p>
 <h3 id="mental-models">Mental models</h3>
@@ -493,6 +505,14 @@ print(&#39;Identified synthetic ATE:&#39;, round(standardized, 3))
 <p>The answer is <samp>6</samp>. The absolute gap is six. Relative to sixty the increase is ten percent.</p>
 <p><strong>Random assignment helps interpret this difference.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Reminded buyers booked at 50% and others at 25%. Did the message double bookings?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The observed rate doubled. Agents also selected more motivated buyers, who may have booked more often anyway. Random allocation could separate those explanations.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A treatment comparison inherits differences in who received it. Examine how assignment happened before interpreting an effect.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/f9-causal-inference.html"><span class="k">Previous</span><span class="t">Did the attic renovation pay for itself?</span></a><a class="pn next" rel="next" href="practice/r8-synthetic-control-and-modern-difference.html"><span class="k">Next</span><span class="t">What would Oak have done without the pilot?</span></a></nav>
     </article></main>

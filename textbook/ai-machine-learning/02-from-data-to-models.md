@@ -1,6 +1,6 @@
 # What are 300 extra square feet worth?
 
-To use area in an estimate we need to know how much the estimate should change when area changes. We can start with two sales and see what we have to assume to get an answer.
+Rewind to the morning before Oak sold. The previous unit gave us a reason to check its listing. Now we want to translate a correction to the floor area into a change in the estimate. What would one extra square foot add?
 
 You called Oak first. The agent checks the measurements and confirms that 300 square feet were missing from the listing. The asking price is $410,000. Set aside the eventual sale price. Could the missing 300 square feet explain the full $60,000 gap?
 
@@ -14,6 +14,8 @@ The price difference is $100,000 across 1,000 extra square feet. That’s $100 p
 
 `estimate = $300,000 + $100 × (square feet − 1,000)`
 
+Read the parentheses first. The first 1,000 square feet are already included in $300,000. For the corrected 1,800, that leaves 1,800 − 1,000 = 800 extra square feet. The extra amount is 800 × $100 = $80,000. Add it to the starting price and you get the same $380,000 as before. This time we started from the smaller sale instead of the original quote.
+
 Count in hundreds of square feet and the slope becomes $10,000 per hundred. Predictions stay the same. Applying the line to a 6,000-square-foot mansion stretches beyond our evidence. That’s **extrapolation**.
 
 ## What if a third house spoils the line?
@@ -25,6 +27,8 @@ A third home sells for $380,000 at 1,500 square feet. It beat our estimate by $3
 | Small, middle, large | 0, +30, 0 | −10, +20, −10 |
 | Sum of absolute errors | 30 | 40 |
 | Sum of squared errors | 900 | 600 |
+
+To check the shifted line, take the sizes of the three misses. They total 10 + 20 + 10 = 40. Squaring them first gives 100 + 400 + 100 = 600. The minus signs tell us which estimates were too high, but they cannot cancel a shortfall under either score.
 
 Adding absolute misses favours the original. Squaring makes the big miss matter more, so the shifted line wins. The score we minimise is the **loss**. Fitting slope and height to minimise squared misses is **least-squares linear regression**.
 
@@ -50,9 +54,11 @@ Oak’s estimate now matches its asking price exactly. Pine still has a $20,000 
 Start a new sample for this comparison. Try two ways to group these sales. Predict each group’s average, in thousands.
 
 - Split at 1,500 square feet. Predictions are 300 and 400. Two misses of 20 give squared errors totalling 800.
-- Split by station access. Predictions are 360 nearby and 340 elsewhere. Two misses each of 40 and 60 total 10,400 after squaring.
+- Split by station access. Predictions are 360 nearby and 340 elsewhere. The nearby sales of 320 and 400 each miss by 40. The others, 280 and 400, each miss by 60. Squaring gives 2 × 1,600 + 2 × 3,600 = 10,400.
 
 Choose size, then use the station to separate 280 from 320 among smaller homes. Both larger homes already sell for 400. These branching questions form a **regression tree**. Each final group is a **leaf**. Any cutoff between 1,400 and 1,600 works here. A tiny size change near it can flip a prediction.
+
+Rewriting 1,800 square feet as 18 hundreds gives the same prediction because we also changed the rate. Correcting 1,500 to 1,800 changes the prediction because we learned something different about the home. Those two edits to a row do different jobs.
 
 ## What if one sale changes the first question?
 

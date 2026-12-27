@@ -1,7 +1,7 @@
 Build a tiny language model and evaluate it
 # Can four sentences teach a computer to finish a fifth?
 
-To see what predicting text teaches, strip the task down to one choice after the word “pets”. Start with “pets allowed” three times and “pets prohibited” once. Lowercase the text and split on spaces. For this exercise every word is one token. Count which token follows “pets”.
+Start with four tiny training sentences. Three say “pets allowed” and one says “pets prohibited”. Lowercase the text and split at spaces so each word is a token. When the program sees “pets”, what evidence does it have for the next token?
 
 ## Turn counts into predictions
 
@@ -31,6 +31,8 @@ A model that predicts a word from just the previous one is a **bigram model**. H
 Pretend each possible ending occurred once more. Counts become 4, 2 and 1 out of 7. This is **add-one smoothing**. One is a choice. Larger additions push all probabilities closer to equal. Choose the strength on separate text.
 
 A longer context could distinguish “service pets” from “all pets”. It also creates more combinations whose exact counts may be zero. Learned representations let a model share information across contexts.
+
+Three out of four is a fact about this training text. For Oak’s actual lease we need the rule that applies at Oak. A good guess about the next word can still give a buyer the wrong answer.
 
 ## Which predictor wins?
 

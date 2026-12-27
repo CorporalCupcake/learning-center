@@ -118,7 +118,7 @@
     </div>
 
     <div class="callout trap">
-      <div class="callout-title">Trap</div>
+      <div class="callout-title">When did we choose the comparison group?</div>
       <p>Choosing the external source after seeing its outcomes. If three registries are available and the sponsor picks the one with the worst untreated survival, the comparison is biased before any statistics start. Regulators ask for the source, the selection rules and the analysis to be fixed in a protocol before the comparative outcomes are looked at.</p>
     </div>
   </section>
@@ -254,6 +254,7 @@ fit &lt;- coxph(Surv(months, died) ~ trial, data = d,
       <p>Borrowing more is a trade, not a free gain. Raising \( a_0 \) from 0.2 to 0.8 makes the estimate more precise when the sources agree and more biased when they do not. Dynamic methods aim to get the first without the second, but no method fully escapes the trade-off.</p>
     </div>
 
+    <p>Let external records represent 100 observations and give them a fixed weight of 0.2. In a simple model that scales their contribution to roughly 20 observations. A weight of zero drops their contribution, and a weight of one counts them fully. Here \(\theta\) is the unknown quantity, \(\pi_0\) describes beliefs about it before either dataset, and \(L\) measures how well a candidate value fits each dataset. Multiply those pieces, raising only the external part to the power \(a_0\). The sign \(\propto\) means “proportional to”. A final rescaling makes the updated distribution on the left total one.</p>
     \[ \pi(\theta \mid D, D_0) \;\propto\; L(\theta \mid D)\; L(\theta \mid D_0)^{a_0}\; \pi_0(\theta) \]
     <p>The power prior in one line: the trial data \( D \) count fully, the external data \( D_0 \) count with weight \( a_0 \). With a binary endpoint and \( n_0 \) external patients, a fixed \( a_0 \) borrows roughly \( a_0 n_0 \) patients’ worth of information.</p>
 
@@ -315,6 +316,11 @@ post &lt;- postmix(rmap, n = 30, r = 12)         # update with the concurrent co
     </div>
   </section>
 
+  <aside class="callout key">
+    <p><strong>What has to stay comparable when another year supplies the missing group?</strong></p>
+    <p>Replace the service while keeping the calendar fixed in your description of the question. A historical comparison changes both. Look for changes in referral, recording and other care across the gap.</p>
+  </aside>
+
   <!-- ===================================================== -->
   <section id="check">
     <h2>Check yourself</h2>
@@ -357,7 +363,15 @@ post &lt;- postmix(rmap, n = 30, r = 12)         # update with the concurrent co
     </ol>
   </section>
 
-  <section id="sources" class="sources">
+  <!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">The new service records 12 events per hundred against 18 in historical records. What does the gap of six establish?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>It establishes a difference between the two recorded periods. A revised admission rule may have changed who entered the later group. Reconstruct comparable eligibility and outcome definitions in both eras.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> An external comparison must represent what would have happened to today’s participants under the alternative. Calendar changes can undermine that role even after matching recorded characteristics.</p>
+</aside><!-- /tutor -->
+<section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
       <li>US FDA, <em>Considerations for the Design and Conduct of Externally Controlled Trials for Drug and Biological Products</em>, draft guidance (February 2023).</li>

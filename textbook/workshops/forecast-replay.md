@@ -1,7 +1,7 @@
 Time series in Python • Walk-forward validation, forecast horizons and a held-out test
 # Which rule would you have trusted on Friday?
 
-A rule that handles one surprise well can still perform poorly over several weeks. Return to the Oak office and open the Saturday log one row at a time. We’re going to compare three ways to set next Saturday’s appointment count. The exercise is to make each guess **before** reading the answer.
+Keep Oak’s Saturday log in date order and cover all but the first few weeks. We’ll compare three forecasting rules by exposing one new outcome at a time. Which would you have trusted on the Friday before each count?
 
 | Week | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -87,6 +87,8 @@ Our winner still beats the other two, yet its typical miss across these two date
 ## What if we change the weight?
 
 Follow the solid line from week six to week seven. Actual visits jump from 23 to 30. The dashed forecast can respond only in week eight, when the solid line has already fallen to 22. Move the slider to see how much the forecast follows the spike. A higher weight learns faster from the jump and can overshoot when visits drop back. Once you use these test results to pick a new weight, you’ll need fresh Saturdays to evaluate it.
+
+Each row of the comparison contains two times. The forecast was made at the earlier cutoff. The outcome became available later. Move forward one row and that outcome can finally become an input.
 
 ## What if both weeks had to be booked at once?
 

@@ -1,7 +1,7 @@
 Implement training, validation and a final test in Python
 # Can you fit a model without a machine learning library?
 
-Two training homes measure one and two thousand square feet. They sell for 300 and 400 in thousands of dollars. Suppose every estimate starts at 200 before paying for space. Which rate per thousand square feet would you learn?
+Our two training homes measure one and two thousand square feet. Their prices are 300 and 400 in thousands of dollars. Fix the starting amount at 200 and let the program change only the rate per thousand square feet. Which number can it learn?
 
 At a rate of 80 the two estimates are 280 and 360, so the average absolute miss is (20 + 40) ÷ 2 = 30. Try 100 and 120 by hand. Which should win? Why should only the first two homes decide the rate?
 
@@ -30,6 +30,8 @@ Run this in Python 3 with the standard library. The checks pass silently. At 100
 Always quoting the training mean of 350 gives misses of 15 and 85 on validation. The line misses by 15 and 15. Pick the line before opening the test results.
 
 On the test homes the line predicts 380 and 320. The absolute misses are 15 and 5. The simple rule misses by 45 and 35. These two examples favour the line. They cannot establish performance across town.
+
+Give the fitted rule three thousand square feet and it can return a quote. That new input plays no part in choosing the rate we just fitted. Compare the quote with a later actual sale to test the rule.
 
 ## Change one sale
 

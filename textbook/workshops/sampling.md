@@ -1,7 +1,7 @@
 Population, sampling frames, representativeness, sampling error, bias and weighted averages
 # Can 100 careful checks give the wrong answer?
 
-Leaving out Pine changed which homes the calculation described. The same problem arises when we decide in advance which homes to check. Suppose the office has 1,000 listings. Of these, 800 are apartments and 200 are houses. You want to know what fraction have incorrect floor areas. You can afford to remeasure 100.
+Leaving out Pine changed the group our calculation described. The same problem can begin before we inspect anything. The office has 1,000 listings, 800 apartments and 200 houses. We want to know what fraction of all 1,000 have incorrect floor areas. The budget covers 100 new measurements. How should each group count if we inspect equal numbers of both?
 
 The team draws 50 apartments and 50 houses at random within each group. Two apartments and ten houses have errors. Should you tell the office that 12% of its listings are wrong?
 
@@ -33,6 +33,8 @@ It let us study houses in more detail. Taking 80 apartments and 20 houses would 
 Drawing more homes randomly can reduce **sampling error**, the variation from one draw to another. Now imagine measuring only homes whose owners reply immediately. If difficult floor plans take longer to verify, fast replies could systematically miss errors. That is a possible **selection bias**.
 
 Weighting by property type repairs the imbalance between apartments and houses. It won’t repair a preference for easy floor plans within both groups. Follow up a random set of nonresponders to investigate that difference.
+
+In the sample, each group gets half the influence. In the office, apartments account for four fifths. Keep the two measured error fractions and change only those shares to estimate the rate across listings.
 
 ## What if tomorrow’s office has a different mix?
 

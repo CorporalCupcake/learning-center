@@ -32,16 +32,12 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>Two independent lookups each take 0.3 seconds. Must they add 0.6 seconds to the request?</p>
     <details><summary>Check your answer</summary><p>Only if they run sequentially. If they start together and both results are needed, the slower one determines when work can continue, plus coordination overhead.</p></details></section></div>
         <h2 id="methods">System Design for AI Services</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
-<p>Trace a request across identity, application code, persistence, queues, model inference, and observation; design bounded failure behavior.</p>
-<p><strong>Prerequisites.</strong></p>
-<p>Python resource ownership and async execution, data contracts, retrieval, tools, and evaluation.</p>
-<ul>
-<li>This chapter adds HTTP lifecycle, authorization, transactions, isolation, cancellation, and deadlines because later deployment choices depend on them.</li>
-</ul>
+        <details class="objectives"><summary>Background and learning goals</summary><p>Trace a single request from arrival to the last byte of the reply. Waiting for a worker, reading evidence and scoring all use part of the same time budget. Label the steps that can start together.</p>
+<p>Place the decision, data and permissions in the service that owns them. Test what happens to the answer and the stored state if a dependency is slow or its reply never arrives.</p>
 </details>
         <section class="method" id="section-14"><p class="worked">Follow one quote from the browser to the queue, property records, model and response. Mark when each stage starts and ends so two overlapping waits are counted correctly.</p>
-          <h2>Trace the request lifecycle</h2>
+        <h2>Trace the request lifecycle</h2>
+<p>Map one request from receipt to reply. Mark which intervals overlap before adding them to estimate waiting time.</p>
 <p>Follow one quote. The browser sends the address and the user’s request to a service. Before calculating the price, the service has to get the request to an available worker, establish who is asking, check the input and fetch the record.</p>
 <ul>
 <li>A reverse proxy or load balancer directs traffic to a worker. TLS termination is where a service endpoint handles the protected connection. Middleware handles shared checks, and routing selects the operation that will process the request. A framework may combine several steps. Read the returned body together with its status, headers and content type, and check that the connection lasted through delivery.</li>
@@ -98,7 +94,8 @@
 </ul>
 </section>
 <section class="method" id="section-63"><p class="worked">Two buyers request the last viewing slot together. Each can see it free before either writes. Make the check and reservation one protected change so only one succeeds.</p>
-          <h2>Transactions, isolation, and idempotency</h2>
+        <h2>Transactions, isolation, and idempotency</h2>
+<p>A second attempt can carry the same intent as the first. The system needs a way to recognise an already committed change.</p>
 <p>A database transaction groups operations that should commit or abort together.</p>
 <ul>
 <li>Atomicity protects against partial local commits; isolation determines how concurrent transactions observe one another; durability concerns committed data surviving supported failures.</li>
@@ -158,7 +155,8 @@ COMMIT;
 </ul>
 </section>
 <section class="method" id="section-124"><p class="worked">Show the quote immediately and prepare a downloadable report later. Return a way to check progress so the buyer can distinguish unfinished work from a lost request.</p>
-          <h2>Architecture and asynchronous work</h2>
+        <h2>Architecture and asynchronous work</h2>
+<p>Returning a job number tells the caller that work was accepted. Define a separate way to learn whether it finished.</p>
 <p>A modular monolith separates business modules within one deployment.</p>
 <ul>
 <li>Microservices separate deployable services and network boundaries.</li>
@@ -196,7 +194,8 @@ COMMIT;
 </ul>
 </section>
 <section class="method" id="section-161"><p class="worked">A search result expires when the next letter arrives. Limit simultaneous searches and cancel obsolete ones so stale work cannot crowd out the current query.</p>
-          <h2>Bounded concurrency, deadlines, and cancellation</h2>
+        <h2>Bounded concurrency, deadlines, and cancellation</h2>
+<p>A request waiting in a queue has already spent part of its deadline. Check what time remains before starting another operation.</p>
 <p>Concurrency allows independent work to overlap.</p>
 <ul>
 <li>Parallelism executes work simultaneously on separate compute resources.</li>
@@ -261,7 +260,8 @@ async def run_batch(items, operation, *, workers=4, queue_size=8):
 </ul>
 </section>
 <section class="method" id="section-227"><p class="worked">Everyone opens Oak at noon. Reuse the same current public listing data across requests, but refresh it when the price changes. Measure how many requests still reach the source.</p>
-          <h2>Resilience, caching, and load distribution</h2>
+        <h2>Resilience, caching, and load distribution</h2>
+<p>Reusing a previous answer can save work only while the inputs, permissions and freshness requirements still match.</p>
 <p>Retries should target classified transient failures within a budget, with exponential backoff and jitter.</p>
 <ul>
 <li>Rate-limit responses may provide server guidance, but retry timing still must respect the caller&#39;s deadline.</li>
@@ -304,7 +304,8 @@ async def run_batch(items, operation, *, workers=4, queue_size=8):
 </ul>
 </section>
 <section class="method" id="section-269"><p class="worked">A target allows one slow response in a hundred. Count slow replies during the busiest hour as well as the full day before deciding how many workers to run.</p>
-          <h2>Observation, SLOs, and capacity economics</h2>
+        <h2>Observation, SLOs, and capacity economics</h2>
+<p>Count how many real users received the intended response by the deadline. Then inspect the stage timings behind any misses.</p>
 <p>Structured logs record discrete events with fields such as request ID, stage, model version, status, and duration.</p>
 <ul>
 <li>Metrics aggregate behavior: admitted requests, error counts, queue depth, latency histograms, and tokens.</li>
@@ -501,7 +502,8 @@ async def run_batch(items, operation, *, workers=4, queue_size=8):
 </tbody></table>
 </section>
 <section class="method" id="19-7-review-and-practice"><p class="worked">Take a slow quote and repeat it with a warm cache, an empty cache and a busy queue. Compare which part of the timeline changes.</p>
-          <h2>Review and practice</h2>
+        <h2>Review and practice</h2>
+<p>Follow one slow request and one repeated request. A faster response and a single correct effect require different checks.</p>
 <p><strong>Key ideas to retain.</strong></p>
 <ul>
 <li>Distributed work has uncertain outcomes.</li>
@@ -563,6 +565,14 @@ async def run_batch(items, operation, *, workers=4, queue_size=8):
 <p>The answer is <samp>250</samp>. Two hundred and fifty milliseconds remain for other stages. Avoid adding overlapping spans.</p>
 <p><strong>Trace remaining serial steps.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">What is the best possible response time if scoring becomes instant?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The 0.7-second wait and 0.3-second fetch still take a full second. Eliminating a 0.2-second calculation cannot remove those delays.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Measure elapsed time across the full request and identify where time is actually spent before optimising one component.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/p5-designing-batch-propensity-and-campaign.html"><span class="k">Previous</span><span class="t">Can a failed batch restart safely?</span></a><a class="pn next" rel="next" href="practice/p4-cloud-building-blocks-compute-storage.html"><span class="k">Next</span><span class="t">Why is the accelerator waiting?</span></a></nav>
     </article></main>

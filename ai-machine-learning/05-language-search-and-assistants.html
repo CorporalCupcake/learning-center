@@ -23,19 +23,28 @@
   </header>
   <main id="main" class="shell reader">
     <div class="lesson-title"><a href="index.html#unit-7">Unit 7 · Language, search and assistants</a><p>Lesson 78 of 203</p><h1>Can I bring my dog to Oak Street?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#how-did-we-find-the-wrong-answer">How did we find the wrong answer?</a></li><li><a href="#how-does-the-assistant-read-the-sentence">How does the assistant read the sentence?</a></li><li><a href="#where-should-the-answer-come-from">Where should the answer come from?</a></li><li><a href="#what-if-the-buyer-says-yes">What if the buyer says yes?</a></li></ul></nav></aside>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#how-did-we-find-the-wrong-answer">How did we find the wrong answer?</a></li><li><a href="#how-does-the-assistant-read-the-sentence">How does the assistant read the sentence?</a></li><li><a href="#how-does-a-score-become-a-word-choice">How does a score become a word choice?</a></li><li><a href="#where-should-the-answer-come-from">Where should the answer come from?</a></li><li><a href="#what-if-the-buyer-says-yes">What if the buyer says yes?</a></li></ul></nav></aside>
     <article class="prose reference"><!-- decision:map --><ol class="unit-map" aria-label="In this unit"><li><b>1</b> Find the right passage</li><li><b>2</b> Answer from the evidence</li><li><b>3</b> Verify any action</li></ol><!-- /decision:map -->
 
-      <p>Answering a question about a particular home takes two steps. Find the text that applies to that home, then work out what the text lets you say. A fluent sentence can go wrong at either step.</p>
+      <p>A buyer wants to bring a dog to Oak Street. Before composing a sentence, we need the rule for this particular home. How could we get a fluent answer even when we picked the wrong rule?</p>
 <p>Suppose Oak’s brochure says “Pets welcome.” The current lease requires written approval for dogs. The answer should preserve that condition. The brochure alone gives a buyer no reason to seek approval.</p>
 <h2 id="how-did-we-find-the-wrong-answer">How did we find the wrong answer?</h2>
 <p>Filter by building and lease version. Match names and unit numbers exactly. For varied wording, represent passages as number lists that put similar meanings close together. These <strong>embeddings</strong> can put “Dogs welcome” near “Dogs prohibited”. Check the actual rule.</p>
 <h2 id="how-does-the-assistant-read-the-sentence">How does the assistant read the sentence?</h2>
 <p>“Dogs require written approval. It must come from the owner.” What does “it” mean? The model splits text into pieces called <strong>tokens</strong>. At “it”, the model can weight earlier pieces such as “approval” and mix their information. That’s <strong>attention</strong>.</p>
-<p>Attention mixes information from the words already available. When it comes time to write, a different calculation assigns a score to each possible next piece. Suppose there are only two possible next pieces, with scores of 1,001 and 1,000. Only their difference matters. Subtract 1,001 from both so we can work with 0 and −1. Raising the number e (about 2.718) to these powers gives 1 and roughly 0.368. Dividing each by their total gives 73% and 27%. This is <strong>softmax</strong>. Equal scores would give 50% each. A 73% chance of selecting a word tells us nothing by itself about whether the lease allows dogs.</p>
+<h2 id="how-does-a-score-become-a-word-choice">How does a score become a word choice?</h2>
+<p>After mixing the available information, the model assigns a score to each possible next piece. Imagine there are just two choices, with scores of 1,001 and 1,000. Scores can be negative or larger than one. We need two positive shares that add to one.</p>
+<ol>
+<li>Subtract the largest score, 1,001, from both. We get 0 and −1. This keeps the difference of one while avoiding enormous numbers in the next step.</li>
+<li>Raise the number e, about 2.718, to each power. A zero power gives 1. A power of −1 gives the reciprocal, 1 ÷ 2.718 ≈ 0.368.</li>
+<li>Add the results to get 1.368. Divide each result by that total. The shares are 1 ÷ 1.368 ≈ 73% and 0.368 ÷ 1.368 ≈ 27%.</li>
+</ol>
+<p>This conversion is <strong>softmax</strong>. Why was subtracting 1,001 safe? It divides both positive weights by the same factor. Like changing both vote counts from 30 and 10 to 3 and 1, it leaves the shares unchanged. Equal scores would give 50% each.</p>
+<p>The 73% is a chance of selecting a piece of text if we sample from those shares. A buyer asking about permission still needs the lease.</p>
 <h2 id="where-should-the-answer-come-from">Where should the answer come from?</h2>
 <p>Fetch section 4 before drafting. Quote the written-approval condition and cite the lease. Looking up evidence first is <strong>retrieval-augmented generation</strong>. If the clause stops mid-page, fetch the rest or explain what remains uncertain.</p>
 <p>Test search and writing separately. Did search find section 4? Given section 4 directly, did the answer keep the condition?</p>
+<p>Trace a disputed answer backwards. Did the reply follow the selected text? Did that text include the exception? Was it the current document for Oak? Repair the earliest step that failed and rerun the same question.</p>
 <h2 id="what-if-the-buyer-says-yes">What if the buyer says yes?</h2>
 <p>A “yes” to the pet condition tells us nothing about whether the buyer wants a viewing. Before booking, confirm the request, property and time. The calendar checks access and availability. Reuse the booking reference on a double tap so it returns the existing reservation.</p>
 
@@ -56,6 +65,14 @@
 <p>The answer is <samp>No</samp>. The exception depends on evidence. Explain the condition and ask for confirmation.</p>
 <p><strong>The answer needs the missing approval.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Is “pets welcome” enough evidence to tell Oak’s buyer to bring a dog tomorrow?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The brochure supports a general welcome. The lease adds written approval. Check whether the owner has granted it for this dog before treating the visit as permitted.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Find the governing text for this property and date, then preserve every condition that changes the answer.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/r6-lottery-tickets-loss-landscapes-implicit.html"><span class="k">Previous</span><span class="t">Which perfect line should we choose?</span></a><a class="pn next" rel="next" href="practice/m1-tokenisation.html"><span class="k">Next</span><span class="t">Why does “bank” change meaning?</span></a></nav>
     </article></main>

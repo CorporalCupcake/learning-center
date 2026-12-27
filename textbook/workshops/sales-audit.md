@@ -1,7 +1,7 @@
 Data science • Explore, visualise, model and validate the same sales
 # Does a better chart lead to a better prediction?
 
-Return to the original four cleaned sales. Pine’s area of 1,400 was a hypothetical value in the earlier exercise. Oak, Elm and Ash each have a known area. Pine cost $420,000 and has no area. Would you use the three complete records to forecast the price of another home?
+Return to the four cleaned sales. Pine sold for $420,000. We tried 1,400 square feet in a hypothetical comparison, but its actual area is still unknown. Oak, Elm and Ash have both measurements. Which rows can support a claim about price and size?
 
 ## Look at the points before fitting anything
 
@@ -24,6 +24,8 @@ The three complete homes average about 366.7. Use that as the simple prediction.
 You can check the rise from the endpoints. Oak sold for 20 more than Elm across two steps of 100 square feet. Ash sits at the middle area, so changing the slope around that centre cannot change its prediction. The slope that balances the two outside errors rises by 20 ÷ 2 = 10.
 
 How does that connect with the products in our correlation calculation? Measure area in hundreds relative to 1,700. The values are −1, 0, 1. Multiply each by its price and add to get −360 + 0 + 380 = 20. Divide by the sum of the squared area offsets, 2. That gives the least-squares slope.
+
+Moving a point in a hypothetical exercise changes the line you see. It does not add an observation to the original file. Restore the missing value before evaluating a rule meant for actual sales.
 
 ## Now open the next two sales
 

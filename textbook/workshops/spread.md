@@ -1,7 +1,7 @@
 Descriptive statistics • Mean, median, mode, percentiles, IQR, variance and standard deviation
 # Would you quote the same price on both streets?
 
-Return to the four sales. We can compare all four prices even though Pine’s area is missing. They are 360, 360, 380 and 420 in thousands of dollars. On a second street every home sells for 380. Someone reports that the average is 380 on both streets. Do you feel equally confident using 380 for the next home?
+Keep Pine for a question about prices alone. Our four sales were 360, 360, 380 and 420 in thousands of dollars. Every home on another street sold for 380. Both averages are 380. What information about the next possible sale have we lost by quoting only the average?
 
 On the second street, every recorded sale matched that guess. On the first you would have missed by 20, 20, 0 and 40. A single average lost something you care about. Let’s put it back.
 
@@ -43,6 +43,8 @@ Using their own mean makes the sample look a little tighter than it would look a
 ## Change just Pine’s sale
 
 Raise Pine’s 420 to 500. Before you move the slider, predict which moves more, the mean or the median. At 500, the mean becomes 400 while the median stays at 370. The display describes all four observed sales, so it divides by four.
+
+Moving the lowest sale down and the highest up by equal amounts leaves the total unchanged. The average cannot show that move. A measure based on distances from the centre can.
 
 ## What if Pine sold for 600?
 

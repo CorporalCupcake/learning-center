@@ -15,13 +15,13 @@
 <article>
 <p class="meta">Unit 3 · Ethereum accounts, programs and other networks / Lesson 13 of 41</p>
 <h1>Why did a failed payment cost money?</h1>
-<p class="intro">The courier’s payment cost 0.00042 ETH. Where did that figure come from? Ethereum charges for the work a transaction uses. To work out the bill you need both the amount of work and the price charged for each unit.</p>
+<p class="intro">The direct payment cost 0.00042 ETH. To reproduce the bill, separate the amount of work the computer did from the price per unit of work. Where does the sender’s spending limit enter?</p>
 <div class="reading">
 <p>Keep the direct payment as a baseline. Then ask a program to send six tokens to the courier instead. Even if the program refuses, it takes work to discover that the payment can’t proceed.</p>
 <h2>Measure work before pricing it</h2>
 <p>A simple ETH payment to an ordinary address with no code and empty data can use 21,000 units of work. Our illustrative token payment uses 50,000. Ethereum calls these units <strong>gas</strong>. The sender sets a maximum amount of work, the <strong>gas limit</strong>. A limit of 65,000 leaves room for the second payment. It does not price the work.</p>
 <p>Suppose each unit of gas costs 18 billionths of an ETH plus a tip of 2 billionths. One billionth of an ETH is a <strong>gwei</strong>, so the price is 20 gwei per gas. The required 18 is the <strong>base fee</strong>. It’s burned, removing that ETH from circulation. The tip, or <strong>priority fee</strong>, goes to the block’s fee recipient.</p>
-<p>For the direct transfer, 21,000 × 20 gives 420,000 gwei. Divide by a billion to get 0.00042 ETH. In the table the last two rows split the token call’s cost between the base fee and the tip.</p>
+<p>For the direct transfer, 21,000 × 20 gives 420,000 gwei. Divide by a billion to get 0.00042 ETH. For the token call, use the 50,000 units actually consumed. At the same price, \(50{,}000\times20=1{,}000{,}000\) gwei, or 0.001 ETH. The remaining 15,000 units of the limit are unused. In the table the last two rows split that million gwei between the base fee and the tip.</p>
 <table><thead><tr><th scope="col">Calculation</th><th scope="col">Result</th></tr></thead><tbody>
 <tr><td>ETH transfer uses 21,000 × 20 gwei</td><td>0.00042 ETH</td></tr>
 <tr><td>Token call uses 50,000 × 20 gwei</td><td>0.001 ETH</td></tr>
@@ -34,6 +34,7 @@
 <p>Return to the original price of 20. Suppose the program finds only five tokens when asked to send six. It stops after 28,000 gas and undoes its changes. This is a <strong>revert</strong>. The courier receives zero tokens, but the included transaction still uses the sender’s nonce and costs 28,000 × 20 = 560,000 gwei.</p>
 <p>If the whole transaction runs out of gas instead, all 65,000 units can be charged. At the same price that’s 1,300,000 gwei. Try these two outcomes in the lab before changing the block price.</p>
 <p>A transaction rejected before inclusion takes no on-chain execution fee. For an included transaction look up its <strong>receipt</strong>. Check success or failure, gas used, effective price and the exact token event and resulting balances. A successful call might have only approved spending.</p>
+<p>Check your units. Work units multiplied by ETH per unit give ETH. Multiplying the maximum allowed work by the quoted ceiling answers a different question about a possible bill.</p>
 </div>
 <h2>Lab · Change the block price and execution outcome</h2>
 <div class="lab" data-lab="gasCost"><noscript>Enable JavaScript to change the inputs. The worked example above uses the same rules.</noscript></div>
@@ -57,6 +58,14 @@
 <p>The answer is <samp>60</samp>. Multiply 30,000 by 2 to get 60,000 gwei. Divide by 1,000 to express it in thousands. The token transfer was undone, but the work was performed.</p>
 <p><strong>Execution consumed resources even though no value moved.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">A transaction has a gas limit of 65,000 and uses 50,000 at 20 gwei each. Should the fee use 65,000?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The limit caps work. The billed 50,000 units cost 1,000,000 gwei, or 0.001 ETH. An included transaction can consume work even if the intended token change is reversed.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Multiply the work actually charged by its effective unit price. Check the execution result separately to establish what the payment changed.</p>
+</aside><!-- /tutor -->
 <details class="source-notes"><summary>Sources and further reading</summary>
 <ul class="sources">
 <li><a href="https://ethereum.org/developers/docs/gas/">Ethereum · Gas and fees</a></li>

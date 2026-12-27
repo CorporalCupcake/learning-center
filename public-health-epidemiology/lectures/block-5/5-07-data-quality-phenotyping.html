@@ -132,7 +132,7 @@ ORDER BY share_implausible DESC;</code></pre>
     <p>One verification check of each kind, split by care unit so that a local problem stands out. In an OMOP version of the data, the Data Quality Dashboard runs thousands of checks like this for you; the habit to keep is splitting the results by site, unit and calendar year.</p>
 
     <div class="callout trap">
-      <div class="callout-title">Trap</div>
+      <div class="callout-title">Why might a clinical field be blank?</div>
       <p>Reading “missing” as “absent”. In EHRs a missing AF code, a missing troponin or a missing anticoagulant order usually means <em>not recorded here</em>, not <em>did not happen</em>. Completeness checks can only count blanks; they cannot see a diagnosis that was never coded.</p>
     </div>
 
@@ -337,6 +337,11 @@ by(v, v$anticoag, function(d) with(d, sum(w * (algo &amp; truth)) / sum(w * trut
     </div>
   </section>
 
+  <aside class="callout key">
+    <p><strong>Did reviewers check everyone who was flagged, or everyone who actually had the event?</strong></p>
+    <p>Reviewing only flagged records can tell you which flags were correct. A missed event sits outside that set. To count misses, add an independent way to find events the search did not return.</p>
+  </aside>
+
   <!-- ===================================================== -->
   <section class="concept" id="check">
     <h2>Check yourself</h2>
@@ -379,7 +384,15 @@ by(v, v$anticoag, function(d) with(d, sum(w * (algo &amp; truth)) / sum(w * trut
     </ol>
   </section>
 
-  <section id="sources" class="sources">
+  <!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Of 100 retrieved records, 80 are genuine. What if there are another 120 genuine cases outside the file?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The search still returned 80 genuine results per 100 matches. But it captured only 80 of the 200 genuine cases, or 40%. The outside review changes the denominator for sensitivity.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Check the quality of a match among retrieved records and the completeness of capture among all true cases. Each needs its own reference group.</p>
+</aside><!-- /tutor -->
+<section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
       <li>Kahn et al., “A harmonized data quality assessment terminology and framework for the secondary use of electronic health record data”, <em>eGEMs</em> (2016).</li>

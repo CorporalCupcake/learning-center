@@ -65,7 +65,7 @@
     </div>
 
     <div class="callout trap">
-      <div class="callout-title">Trap</div>
+      <div class="callout-title">Who can still have the event?</div>
       <p>Treating deaths from other causes as ordinary censoring and then reading 1 − KM as “the risk of cardiovascular death”. A person who died of cancer will never have a cardiovascular death, so they are not like the people still followed. That is a <em>competing event</em>, not censoring, and it is the whole subject of Lecture 3.7.</p>
     </div>
 
@@ -322,6 +322,7 @@ plot(zp[1]); abline(h = coef(fit0)[1], lty = 2)   # beta(t) for Na/K vs the Cox 
       <p>Choose \(\tau\) in advance, at a time where enough people are still at risk in both groups, because moving it changes the RMST difference. A treatment with early harm and late benefit loses at short horizons and gains at long ones. That is information, not a flaw.</p>
     </div>
 
+    <p>Read the integral as adding thin strips under a survival curve. If everyone survives the first year and half remain alive throughout the second, the areas are \(1\times1\) and \(0.5\times1\) years. Together they give 1.5 years per entrant over that two-year window. The upper limit \(\tau\) sets the window, \(S(t)\) is the fraction surviving to time \(t\), and \(dt\) is a tiny interval of time.</p>
     \[ \text{RMST}(\tau) = \int_0^{\tau} S(t)\, dt \]
 
     <div class="widget" data-widget="ph-violation">
@@ -344,8 +345,12 @@ rmst2(d$years, d$cvd, arm = d$high_nak, tau = 10)</code></pre>
       <div class="callout-title">Example · Why trials now report RMST</div>
       <p>Uno and colleagues (2014) argued that RMST should be reported routinely beside the HR, because it does not depend on proportional hazards and gives an absolute, clinically readable difference. Delayed benefit, as with some cancer immunotherapies, is the common case where PH fails in trials; in cohorts, early follow-up dominated by people already ill is the common case.</p>
     </div>
-
   </section>
+
+  <aside class="callout key">
+    <p><strong>On which day does someone stop contributing to the group still under observation?</strong></p>
+    <p>Start Wednesday with five, subtract Monday’s event and Tuesday’s departure and keep three at risk. Both exits shrink the next denominator. Only one was the event being counted.</p>
+  </aside>
 
   <!-- ===================================================== -->
   <section class="concept" id="check">
@@ -389,7 +394,15 @@ rmst2(d$years, d$cvd, arm = d$high_nak, tau = 10)</code></pre>
     </ol>
   </section>
 
-  <section id="sources" class="sources">
+  <!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">One of five people has an event on Monday and one moves away on Tuesday. Why is Wednesday’s event one out of three?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Both people have left the group we can still observe having a first event. Three remain just before Wednesday. The person who moved contributed time through Tuesday, but their later outcome is unknown.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> At each event time, count those still observed and at risk immediately beforehand. Multiplying successive conditional survival fractions estimates survival when those lost are adequately represented by those remaining.</p>
+</aside><!-- /tutor -->
+<section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
       <li>Kirkwood &amp; Sterne, <em>Essential Medical Statistics</em> (2nd ed., Blackwell, 2003), chapters 26–27: survival analysis, Kaplan-Meier, log-rank, Cox regression.</li>

@@ -32,13 +32,12 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>How would you isolate which step needs fixing?</p>
     <details><summary>Check your answer</summary><p>Pass the complete clause directly to the same answer generator. If the qualification still disappears, fix and retest the answer stage as well as the document split.</p></details></section></div>
         <h2 id="methods">Retrieval and Knowledge Systems</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
-<p>Design a permission-aware retrieval pipeline, reason about index and representation trade-offs, and isolate retrieval from generation failures.</p>
-<p><strong>Prerequisites.</strong></p>
-<p>Vectors, cosine similarity, data validation, evaluation splits, and the way language models represent text as vectors.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p>Keep the condition about written consent attached to the claim about pets. At each stage ask whether that condition is still available, whether this reader may see it and whether the answer depends on the correct version.</p>
+<p>Trace a question through document preparation, search, ranking and answer generation. Check the retrieved evidence separately from the reply so that a missed clause and a misread clause lead to different repairs.</p>
 </details>
         <section class="method" id="section-11"><p class="worked">Follow the pet clause from its PDF page into the searchable text. If the exception disappeared at a page break, fix the extraction before rewriting the assistant’s instructions.</p>
-          <h2>Build the evidence pipeline before the prompt</h2>
+        <h2>Build the evidence pipeline before the prompt</h2>
+<p>Verify that the sentence survived extraction and retained its source reference before comparing search algorithms.</p>
 <p>First the system prepares the source material for search. This is ingestion. Later a user asks a question and the system searches what was prepared. A clause lost in the first step is unavailable in the second.</p>
 <ul>
 <li>Ingestion parses documents, extracts text and structure, assigns stable source identifiers, records document versions and access policy, chunks content, computes representations, and publishes an index.</li>
@@ -82,7 +81,8 @@ principal + question -&gt; authorization filter -&gt; retrieval
 </ul>
 </section>
 <section class="method" id="section-56"><p class="worked">“Clause 7B” benefits from an exact match. “May I keep a dog?” needs a match to “domestic animals”. Try combining the lists and check which questions each recovers.</p>
-          <h2>Sparse, dense, and hybrid retrieval</h2>
+        <h2>Sparse, dense, and hybrid retrieval</h2>
+<p>Exact words help locate identifiers. Similar meanings can find paraphrases. Compare the candidate lists before combining them.</p>
 <p>Sparse retrieval represents documents with vocabulary-aligned weights.</p>
 <ul>
 <li>BM25 scores term overlap while accounting for rarity, repeated term saturation, and document length.</li>
@@ -131,7 +131,8 @@ assert rrf([[&quot;policy-7&quot;, &quot;policy-2&quot;],
 </ul>
 </section>
 <section class="method" id="section-106"><p class="worked">Find a hundred likely passages quickly, then compare each closely with the question. If the correct clause ranks 101st, the slower comparison never gets a chance.</p>
-          <h2>Indexes, reranking, and vector stores</h2>
+        <h2>Indexes, reranking, and vector stores</h2>
+<p>The first search sets a ceiling on what the final ranking can find. Check whether the desired clause entered the candidate set.</p>
 <p>Exact vector search scores every eligible vector, giving a useful correctness baseline.</p>
 <ul>
 <li>Approximate nearest-neighbor search trades some recall for speed or memory.</li>
@@ -163,7 +164,8 @@ assert rrf([[&quot;policy-7&quot;, &quot;policy-2&quot;],
 </ul>
 </section>
 <section class="method" id="section-137"><p class="worked">A buyer asks “Does that apply upstairs too?” Resolve “that” from the previous question before searching. Check that the rewrite keeps the correct lease and property.</p>
-          <h2>Query transformations and iterative retrieval</h2>
+        <h2>Query transformations and iterative retrieval</h2>
+<p>Replace an ambiguous reference with a specific subject and keep the original question for checking the result.</p>
 <p>Query rewriting converts a conversational query into a self-contained search query.</p>
 <ul>
 <li>&quot;Does that apply to contractors?&quot; requires the previous topic, but it should not invent the policy name.</li>
@@ -202,7 +204,8 @@ assert rrf([[&quot;policy-7&quot;, &quot;policy-2&quot;],
 </ul>
 </section>
 <section class="method" id="section-175"><p class="worked">Oak links to a building rule and a private tenancy agreement. A visitor may see only one. Check which documents this reader can use before assembling the answer.</p>
-          <h2>Knowledge graphs and enterprise permissions</h2>
+        <h2>Knowledge graphs and enterprise permissions</h2>
+<p>A connection between two records can help find evidence. Authorisation still determines which records the reader may receive.</p>
 <p>A knowledge graph represents entities and relations, such as <code>(Policy-7, supersedes, Policy-2)</code>.</p>
 <ul>
 <li>Entity linking resolves mentions to canonical identifiers.</li>
@@ -241,7 +244,8 @@ assert rrf([[&quot;policy-7&quot;, &quot;policy-2&quot;],
 </ul>
 </section>
 <section class="method" id="section-213"><p class="worked">The assistant cites the correct page but claims unconditional permission. Read the exact sentence sent to the model. If the exception was there, inspect how the answer used it.</p>
-          <h2>Context, citations, and failure attribution</h2>
+        <h2>Context, citations, and failure attribution</h2>
+<p>Point to the exact words supporting each claim. A relevant document can contain an exception that reverses the proposed conclusion.</p>
 <p>Context construction chooses evidence under a token budget.</p>
 <ul>
 <li>Preserve source headings, effective dates, and exceptions; avoid filling the context with near duplicates.</li>
@@ -508,7 +512,8 @@ assert recall_at_k([&quot;current-rule&quot;, &quot;old-rule&quot;, &quot;unrela
 </ul>
 </section>
 <section class="method" id="15-7-review-and-practice"><p class="worked">Trace five incorrect replies back to their source pages. Count how many clauses were missing, how many were retrieved but ignored and how many were cited incorrectly.</p>
-          <h2>Review and practice</h2>
+        <h2>Review and practice</h2>
+<p>Repeat one failed question with the correct passage supplied. A remaining error points beyond the search stage.</p>
 <p><strong>Key ideas to retain.</strong></p>
 <ul>
 <li>Retrieval quality begins at parsing and ends at a supported, accessible claim.</li>
@@ -569,6 +574,14 @@ assert recall_at_k([&quot;current-rule&quot;, &quot;old-rule&quot;, &quot;unrela
 <p>The answer is <samp>No</samp>. The names differ. A true sentence about another property can still mislead.</p>
 <p><strong>Check the source’s scope.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">The search found the right page and the answer missed written consent. Where should we inspect first?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Look at what the assistant actually received. If the next page containing the condition was absent, the failure occurred before answer generation.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Trace the evidence from source to extracted passage to model input to answer. Repair the first point where meaning was lost.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/r10-matryoshka-embeddings.html"><span class="k">Previous</span><span class="t">How can a quick search lose the only useful clause?</span></a><a class="pn next" rel="next" href="practice/m4-the-agent-loop-reason-act.html"><span class="k">Next</span><span class="t">Did the viewing actually get booked?</span></a></nav>
     </article></main>

@@ -9,9 +9,9 @@
         const right = button.dataset.answer === '1';
         for (const b of quiz.querySelectorAll('button')) b.setAttribute('aria-pressed', b === button);
         quiz.querySelector('[role=status]').textContent = right ?
-          'That fits the situation. Check the reasoning below.' :
-          'That choice leaves a problem. Try again or open the explanation.';
-        quiz.querySelector('details').open = right;
+          'Your choice fits the situation. Here’s why.' :
+          'Which constraint would your choice miss? Compare the two approaches below.';
+        quiz.querySelector('details').open = true;
       });
     }
   }

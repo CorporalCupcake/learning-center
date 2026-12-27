@@ -16,30 +16,33 @@
 <article>
 <p class="meta">Unit 11 · Payment data, delegated spending and model oversight / Lesson 62 of 62</p>
 <h1>What does a blocked payment teach the model?</h1>
-<p class="intro">A blocked payment tells you what the bank chose to do. To learn whether that choice helped, you need evidence about the customer’s intent, what happened afterwards and what might have happened if the bank had allowed the payment.</p>
+<p class="intro">A payment was blocked. That is a fact about the bank’s action. Whether the customer intended to pay, whether a loss was prevented and what would have happened without the block are separate questions. What evidence can we actually recover?</p>
 <div class="reading">
 <h2>What belongs in the record?</h2>
 <p>Return to Noura’s AED 40,000 transfer. In the original case she sent it herself after someone deceived her. Now imagine the bank had paused it before settlement. At that moment the only new fact would be the hold. If she confirmed pressing Send, the bank would learn who initiated it. If she later described the caller’s instructions, the reviewer would have new evidence about deception.</p>
 <p>Keep three dated entries for the action, the customer’s account and the eventual finding. If you train on the first entry alone, the model can learn which payments the previous policy held. A model intended to identify scams needs the later evidence. Leave unresolved cases visible when reporting how much of the portfolio has a reliable answer.</p>
 <p>Even a confirmed scam would leave a further question. Would another control have stopped the payment, or would some money have been recovered? The amount held is easy to observe. Estimating the loss prevented needs a credible comparison, just as estimating the effect of a retention call did.</p>
+<p>Start with the decision timestamp. Trace the evidence available then, the action taken, the later outcome and any missing alternative. A perfect match between logs can establish what happened without telling us what a different policy would have achieved.</p>
 </div>
 <!-- chapter-33 -->
 <div class="reading"><p>A bank holds ten unusual payments. Six customers confirm they initiated theirs. Two report a problem. Two never respond. Marking all ten as fraud would train the next model to copy the bank’s own intervention.</p><p>Keep the action, reason, later evidence and unresolved status separate. Decide whether the target is unauthorised activity, a scam or realised loss. Each needs different evidence and a different observation window.</p>
-       <details class="objectives"><summary>Background and learning goals</summary><p>Start with the distinction between what the bank decided and what it later learned. The later evidence supplies a label for the model only when it answers the question the model was designed to predict.</p>
-<p><strong>Competence after this chapter.</strong> You can translate banking tasks into defined targets, information contracts, reviewed decisions, and auditable evidence. You can identify where prediction is insufficient and where selection, delayed labels, or regulation-specific interpretation changes the design.</p>
+       <details class="objectives"><summary>Background and learning goals</summary><p>Start with what the bank knew when it acted. Then list what the bank learned later. A blocked payment can leave us unable to observe what would have happened if it had gone through.</p>
+<p>Translate each task into the decision, the evidence available then and the outcome you can later check. Explain which cases are missing, which labels arrive late and which uses require a separate review.</p>
 </details>
-       <h2 id="section-7">Transaction fraud: evidence, decisions, and delayed outcomes</h2>
+       <div class="method" id="section-7"><p class="worked">A payment is held at noon. A week later the customer confirms it was genuine. Keep the noon evidence, the action and the later label in separate fields so a replay cannot use the future answer.</p>
+        <h2>Transaction fraud: evidence, decisions, and delayed outcomes</h2>
 <p>Fraud detection supports several decisions: allow, deny, request an additional check, or send for investigation.</p>
 <ul>
 <li>These actions have different costs and change what labels become observable.</li>
 <li>A blocked transaction cannot reveal whether the customer would have completed an honest purchase.</li>
 <li>The feature contract must therefore record event time, availability time, action, and eventual label status separately.</li>
 </ul>
-<p><strong>Transaction fraud detection.</strong> A supervised model estimates fraud-related risk from transaction context and historical behavior.</p>
+<p>Suppose ten payments are reviewed and two are found to be fraudulent. Two out of ten describes the fraction of reviews that found fraud. To find the fraction of all fraud caught, you need a different count. If three more fraudulent payments are confirmed later outside the queue, the two caught represent two out of five known cases. Label the reporting date, because that denominator can still grow.
+<strong>Transaction fraud detection.</strong> A supervised model estimates fraud-related risk from transaction context and historical behavior.</p>
 <ul>
 <li>A rules baseline can catch known patterns and provide interpretable safeguards.</li>
 <li>Choose a decision threshold from loss, customer friction, and investigation capacity.</li>
-<li>AUC alone cannot set the threshold.</li>
+<li>A score can rank the cases well overall and still send more work than the team can handle. A summary of ranking quality such as the area under the receiver operating characteristic curve (AUC) cannot choose the threshold for you.</li>
 <li>Compare precision and recall at the actual alert or rejection budget, and monitor legitimate-customer disruption.</li>
 <li>Fraud prevalence and attack behavior vary over time, so random splits are especially misleading.</li>
 </ul>
@@ -110,7 +113,9 @@
 <li>Tool failures should remain visible.</li>
 <li>Final adverse decisions need accountable ownership and an appropriate review process, not a model&#39;s confident narrative.</li>
 </ul>
-<h2 id="section-90">AML monitoring, entity networks, and accountable narratives</h2>
+</div>
+<div class="method" id="section-90"><p class="worked">Two customers use one address. That link can help an analyst find the records to examine together. A shared household and a commercial relationship call for different accounts of why the link exists.</p>
+        <h2>AML monitoring, entity networks, and accountable narratives</h2>
 <p>AML monitoring concerns suspicious patterns requiring review; it does not equate unusual activity with proven criminal conduct.</p>
 <ul>
 <li>Many relevant outcomes are rare, delayed, and incompletely labeled.</li>
@@ -185,7 +190,9 @@
 <li>Keep human review and source verification before any submission.</li>
 <li>Evaluate omissions, unsupported claims, incorrect entity links, and arithmetic errors, not merely linguistic fluency.</li>
 </ul>
-<h2 id="section-166">KYC, identity, and periodic review</h2>
+</div>
+<div class="method" id="section-166"><p class="worked">A customer who was verified years ago now asks to change the company’s authorised signatory. Which facts can the bank reuse and which require evidence of current authority?</p>
+        <h2>KYC, identity, and periodic review</h2>
 <p><strong>Document extraction.</strong> Extract names, identifiers, dates, and addresses with page/region provenance.</p>
 <ul>
 <li>OCR uncertainty and document layout affect field assignment.</li>
@@ -229,7 +236,9 @@
 <li>Automate routine collection and validation first; retain accountable review for unresolved discrepancies.</li>
 <li>Measure completion, data freshness, queue aging, and correction rates rather than only automation percentage.</li>
 </ul>
-<h2 id="section-211">Credit, expected loss, validation, and recovery</h2>
+</div>
+<div class="method" id="section-211"><p class="worked">Suppose two customers miss equal instalments. One pays the next day. The other leaves part of the loan unrecovered. A late-payment count misses the difference between their eventual losses.</p>
+        <h2>Credit, expected loss, validation, and recovery</h2>
 <p><strong>Credit scoring.</strong> A credit model estimates a defined risk under a specified product, population, and horizon.</p>
 <ul>
 <li>Delinquency, default, loss, and approval are different targets.</li>
@@ -356,7 +365,9 @@
 <td>Joint dependence and timing can require a richer expectation</td>
 </tr>
 </tbody></table>
-<h2 id="section-318">Markets, treasury, and changing regimes</h2>
+</div>
+<div class="method" id="section-318"><p class="worked">A desk estimates losses using calm trading days. Replay the same positions with larger price changes and less room to sell. Separate what happens to value from when the bank can obtain cash.</p>
+        <h2>Markets, treasury, and changing regimes</h2>
 <p><strong>Financial time-series forecasting.</strong> Forecast prices, flows, balances, or operational volumes only after defining horizon and decision.</p>
 <ul>
 <li>Market data is dependent and subject to regime change.</li>
@@ -402,7 +413,9 @@
 <li>Use monitored baselines and escalation rules, with scenario tests and fallback behavior.</li>
 <li>Retraining faster is not always appropriate when the new data is sparse or the break represents an unmodeled mechanism.</li>
 </ul>
-<h2 id="section-365">Customer value, treatment effects, and eligible personalization</h2>
+</div>
+<div class="method" id="section-365"><p class="worked">A customer is likely to leave. Would a call change that? Compare the added chance of keeping the relationship with the cost of the call, and check whether the proposed offer is permitted.</p>
+        <h2>Customer value, treatment effects, and eligible personalization</h2>
 <p><strong>Churn prediction.</strong> Define churn as an operational event: closure, inactivity, or a material balance decline have different meanings.</p>
 <ul>
 <li>A label based on future inactivity must use a specified window and exclude customers not observed long enough.</li>
@@ -455,7 +468,9 @@
 <li>Simulate costs and scenarios before trials and seek qualified guidance for applicable requirements.</li>
 <li>A stronger prediction model does not solve unobserved willingness-to-pay or missing price support.</li>
 </ul>
-<h2 id="section-419">Banking operations: grounded assistance and controlled automation</h2>
+</div>
+<div class="method" id="section-419"><p class="worked">An assistant locates a policy and drafts a reply. Follow the clause back to the version effective on the transaction date before allowing anyone to rely on the wording.</p>
+        <h2>Banking operations: grounded assistance and controlled automation</h2>
 <p><strong>Document AI.</strong> Use OCR/layout analysis or digital text extraction, then validate fields and preserve provenance.</p>
 <ul>
 <li>Amounts need currency and period; tables need row/column semantics.</li>
@@ -527,7 +542,9 @@
 <li>Tests should cover duplicate identifiers, partial settlements, and retries.</li>
 <li>Generative summaries can explain exceptions, but the underlying balances and match rules should be deterministic and reproducible.</li>
 </ul>
-<h2 id="34-8-worked-banking-decisions-loss-and-reconciliation">Worked banking decisions, loss, and reconciliation</h2>
+</div>
+<div class="method" id="34-8-worked-banking-decisions-loss-and-reconciliation"><p class="worked">Two payment rows share one reference on one side of a reconciliation. Even if each finds the same opposite entry, the pair cannot both explain a single payment. Count matches on both sides before clearing either.</p>
+        <h2>Worked banking decisions, loss, and reconciliation</h2>
 <p>Consider a synthetic review queue with four transactions.</p>
 <ul>
 <li>Each has an illustrative fraud probability, amount at risk, review cost, and estimated fraction of loss recoverable through timely action.</li>
@@ -714,7 +731,9 @@
 </tr>
 </tbody></table>
 <p>Only R1 has one exact counterpart. Keep both exceptions. Selecting the first R2 match would hide the extra record. A missing R3 may reflect timing, so check the reporting cutoff before assigning a cause.</p>
-<h2 id="34-9-uncertainty-and-restrictions-on-use">Uncertainty and restrictions on use</h2>
+</div>
+<div class="method" id="34-9-uncertainty-and-restrictions-on-use"><p class="worked">A model evaluated on cards is proposed for instant transfers. Hold the score fixed and ask how much time the team has to intervene. That change alone can alter the expected benefit.</p>
+        <h2>Uncertainty and restrictions on use</h2>
 <p>A banking model inventory should record purpose, owner, target population, training/evaluation vintages, data dependencies, assumptions, limitations, and approved workflow.</p>
 <ul>
 <li>Restrict use explicitly: a transaction ranker validated for analyst prioritization has not thereby been validated for automatic rejection.</li>
@@ -739,7 +758,9 @@
 <li>Review them after policy changes, material drift, new data sources, and changed use.</li>
 <li>Independent validation and accountable domain interpretation support trustworthy operation, while generic test success does not certify financial benefit or compliance.</li>
 </ul>
-<h2 id="34-10-review-and-practice">Review and practice</h2>
+</div>
+<div class="method" id="34-10-review-and-practice"><p class="worked">Reconstruct one payment from request to final outcome. Identify what could be proved from the record and which alternative outcome remains unobserved.</p>
+        <h2>Review and practice</h2>
 <h3 id="key-ideas-to-retain">Key ideas to retain</h3>
 <p>Banking AI must link defined targets and information vintages to reviewed decisions. Fraud and AML labels are delayed and selected. Credit targets require compatible horizons. Grounded drafts and deterministic reconciliation preserve evidence and accountability.</p>
 <h3 id="mental-models">Mental models</h3>
@@ -781,6 +802,7 @@
 <ul>
 <li>Separate confirmed fraud, reviewed benign cases, pending cases, and unreviewed events.</li>
 </ul>
+</div>
 </div><section class="exercise"><h2>Try it yourself</h2><p>Can the bank claim that holding those ten payments prevented ten losses?</p>
     <details><summary>Check your answer</summary><p>No. Even a confirmed problem does not establish the loss that would have occurred without intervention. Report verified findings separately from estimated loss avoided and state the assumptions behind the estimate.</p></details></section>
 <!-- /chapter-33 -->
@@ -816,6 +838,14 @@
 <p>A model trained only on investigated payments will now score every payment. What would you validate before broadening use?</p>
 <details><summary>Compare your decision</summary><p>Sample previously uninvestigated payments with suitable oversight, allow outcomes to mature and compare like-for-like cohorts. Document missing outcomes and changed consequences. Revisit approval for the wider use.</p></details>
 </div><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">A held payment never caused a recorded loss. Can we label the whole amount as fraud prevented?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The record supports the hold and the absence of a recorded loss. A genuine transfer stopped by mistake would look the same on those two fields. Seek independent evidence of intent and likely loss before estimating any benefit.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Record what the bank observed, what it chose to do and what became known later. The outcome without intervention remains an estimate.</p>
+</aside><!-- /tutor -->
 <details class="source-notes"><summary>Further examples from banking models</summary>
 <details><summary>What Optimisation Is: Goals, Decisions and Constraints</summary>
 <p>The same three parts appear in:</p>

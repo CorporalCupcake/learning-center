@@ -139,7 +139,7 @@
     </figure>
 
     <div class="callout trap">
-      <div class="callout-title">Trap</div>
+      <div class="callout-title">What do the weights match?</div>
       <p>Reading the weights as causal importance or similarity in every respect (“Saudi Arabia is 40% like Country X”). They are whatever reproduces the pre-period path. Different weight sets can fit almost equally well (try it in the next widget), so do not build a story on one donor’s weight.</p>
     </div>
   </section>
@@ -183,6 +183,7 @@ plot(sc)       # gap by year</code></pre>
     <h2>4. Inference by placebos</h2>
     <p class="point">To judge whether the treated gap is real, pretend each donor was treated, compute its gap the same way, and see where the real one ranks.</p>
 
+    <p>Suppose we have six comparison towns, called donors, and one treated town. Compare each town’s prediction error after the change with its error before. A larger ratio means the fit worsened more. If one donor’s ratio matches or exceeds the treated town’s, two towns qualify because the treated town also matches itself. Divide two by seven. The denominator \(J+1\) includes all \(J\) donors and the treated town.</p>
     \[ p = \frac{\text{number of units with post/pre ratio} \ge \text{the treated unit's}}{J + 1} \]
 
     <div class="facets">
@@ -296,6 +297,11 @@ augsynth(sugar ~ taxed, country, year, p4_sa, progfunc = "Ridge", scm = TRUE)</c
     </div>
   </section>
 
+  <aside class="callout key">
+    <p><strong>One comparison town misses the starting level. Can a weighted combination reproduce the earlier pattern?</strong></p>
+    <p>Choose weights using only the period before the policy. A combination selected to match the later outcome could erase the very difference the comparison was meant to reveal.</p>
+  </aside>
+
   <!-- ===================================================== -->
   <section class="concept" id="check">
     <h2>Check yourself</h2>
@@ -338,7 +344,15 @@ augsynth(sugar ~ taxed, country, year, p4_sa, progfunc = "Ridge", scm = TRUE)</c
     </ol>
   </section>
 
-  <section id="sources" class="sources">
+  <!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Half of 80 plus half of 120 reproduces 100 exactly. Is that enough to trust the comparison town we constructed?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>It reproduces one week. Keep those same weights and try earlier weeks the model did not use to choose them. A persistent mismatch weakens the case for using the blend after the levy.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A synthetic control combines unaffected places to reproduce the treated place’s earlier path. Its later path is useful only if the blend remains a credible alternative.</p>
+</aside><!-- /tutor -->
+<section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
       <li>Abadie, Diamond &amp; Hainmueller, “Synthetic control methods for comparative case studies: estimating the effect of California’s tobacco control program”, <em>Journal of the American Statistical Association</em> (2010). Weights, donor pool, placebo and ratio inference.</li>

@@ -1,7 +1,7 @@
 Scatterplots, covariance, Pearson and Spearman correlation, outliers and causation
 # Do larger homes really sell for more?
 
-The spread tells us how much prices vary. Could a difference in floor area explain some of that variation? Return Pine to its recorded sale price of 420. Its area is missing. Set it aside for a moment. Put the three measured sales in order of area, keeping each price beside its home.
+The spread tells us how prices vary. Do prices move with area? Return Pine to its recorded sale price of 420 thousand. We still lack its area. Set it aside for this comparison and keep each of the other prices attached to its home as you sort by size.
 
 | Home | Area in square feet | Price in thousands |
 |---|---:|---:|
@@ -44,6 +44,8 @@ If you care about order, replace each measurement with its rank. Elm and Ash occ
 ## Would adding space to Elm raise its value?
 
 Oak may be closer to a station. We have compared different homes. We still need evidence about how a comparable home would sell with and without the extra space before treating that pattern as the effect of an extension.
+
+Try swapping the prices of the smallest and largest measured homes. The list of prices and the list of areas still have exactly the same averages. Their association changes because the pairings changed.
 
 ## Put Pine back
 

@@ -32,19 +32,12 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>If scoring took no time at all, what is the best speedup in this sequential example?</p>
     <details><summary>Check your answer</summary><p>100 divided by 80 is 1.25 times. Queues and overlapping work change this model, so measure under realistic load before promising a result.</p></details></section></div>
         <h2 id="methods">Model Efficiency and Compression</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Competence.</strong></p>
-<p>Compare compression candidates using measured quality, latency, memory, and cost on target hardware.</p>
-<p><strong>Prerequisites.</strong></p>
-<p>Neural objectives, optimization, tensor shapes, model serving, and GPU memory behavior.</p>
-<p>An efficient model is one that meets the task&#39;s requirements using fewer constrained resources.</p>
-<ul>
-<li>Smaller files, fewer parameters, fewer operations, and lower latency are different objectives.</li>
-<li>The document assistant may need a compact on-device classifier while its server needs higher throughput from a generator.</li>
-<li>Compression must be evaluated at the appropriate boundary, with no assumption that a synthetic demonstration proves a deployment benefit.</li>
-</ul>
+        <details class="objectives"><summary>Background and learning goals</summary><p>Split the response time into the part spent inside the model and the part spent elsewhere. If the records take 80 milliseconds to arrive, even instantaneous computation leaves those 80 milliseconds to pay for.</p>
+<p>Compare smaller or faster representations on the same device, inputs and workload. Measure memory, accuracy, delay and throughput together before deciding whether a change is worthwhile.</p>
 </details>
         <section class="method" id="section-17"><p class="worked">Round 0.436 and 0.444 to two decimals. Both become 0.44. Smaller representations can save memory while erasing a distinction that mattered near the decision cutoff.</p>
-          <h2>Quantization: storage, arithmetic, and calibration</h2>
+        <h2>Quantization: storage, arithmetic, and calibration</h2>
+<p>Two values rounded into one representation cannot be separated by a later calculation using only that rounded value.</p>
 <p>A computer can store a number by recording which of a fixed set of levels lies closest to it. This is quantization. With eight bits you can identify 256 levels. Spreading them across a wider range accommodates larger values, but puts adjacent levels farther apart if they are evenly spaced.</p>
 <ul>
 <li>For affine integer quantization, an approximate reconstruction is x_hat=s*(q-z), where s is a scale and z a zero point.</li>
@@ -87,7 +80,8 @@ assert np.max(np.abs(restored - weights)) &lt;= scale / 2 + 1e-6
 </ul>
 </section>
 <section class="method" id="section-61"><p class="worked">Set half the weights to zero. A processor still multiplying by those zeroes may save no time. Benchmark a layout and operation that can actually skip the work.</p>
-          <h2>Pruning and usable sparsity</h2>
+        <h2>Pruning and usable sparsity</h2>
+<p>Replacing a weight with zero changes the model. Faster execution requires a runtime that can actually skip the corresponding work.</p>
 <p>Unstructured pruning removes individual weights, often according to magnitude or estimated importance.</p>
 <ul>
 <li>Structured pruning removes whole channels, heads, blocks, or neurons.</li>
@@ -109,7 +103,8 @@ assert np.max(np.abs(restored - weights)) &lt;= scale / 2 + 1e-6
 </ul>
 </section>
 <section class="method" id="section-82"><p class="worked">A large model gives a home 60% apartment, 35% townhouse and 5% villa. A smaller model can learn from all three numbers, including the close second choice.</p>
-          <h2>Distillation, low-rank factors, and sharing</h2>
+        <h2>Distillation, low-rank factors, and sharing</h2>
+<p>Compare a smaller learner trained on a teacher’s outputs with a factorisation that replaces one large operation with two smaller ones.</p>
 <p>Knowledge distillation trains a student to reproduce teacher behavior.</p>
 <ul>
 <li>For classification, soften teacher and student logits with temperature T and minimize a divergence between their probability distributions, often combined with supervised cross-entropy.</li>
@@ -194,7 +189,8 @@ assert np.max(np.abs(restored - weights)) &lt;= scale / 2 + 1e-6
 <p>Nominal compression and measured serving benefit are separate results. Preserve both in the release record.</p>
 </section>
 <section class="method" id="section-131"><p class="worked">Let a small model answer straightforward requests and send uncertain ones to a larger model. Check how often confidently wrong replies escape the second check.</p>
-          <h2>Conditional compute, architecture search, and edge deployment</h2>
+        <h2>Conditional compute, architecture search, and edge deployment</h2>
+<p>Count the work used by each input as well as the space needed to store all possible routes.</p>
 <p>Early-exit networks place prediction heads at intermediate layers.</p>
 <ul>
 <li>At inference, the system can stop when an earlier head meets an acceptance criterion; otherwise it continues.</li>
@@ -231,7 +227,8 @@ assert np.max(np.abs(restored - weights)) &lt;= scale / 2 + 1e-6
 </ul>
 </section>
 <section class="method" id="section-167"><p class="worked">One version costs less and runs faster at the same accuracy. Another improves accuracy but doubles waiting time. Drop options worse on every measure before deciding which trade-off matters.</p>
-          <h2>Measure the Pareto frontier and integrate the system</h2>
+        <h2>Measure the Pareto frontier and integrate the system</h2>
+<p>Discard a candidate if another is at least as good on every required measure and better on one. Compare the remaining tradeoffs on the intended device.</p>
 <p>An accuracy-latency-cost curve compares candidates under the same protocol.</p>
 <ul>
 <li>A candidate is Pareto-dominated if another is no worse on every relevant objective and better on at least one.</li>
@@ -354,7 +351,8 @@ assert np.max(np.abs(restored - weights)) &lt;= scale / 2 + 1e-6
 </ul>
 </section>
 <section class="method" id="22-6-review-and-practice"><p class="worked">Time one complete quote before and after compression. Check the worst pricing changes as well as average speed and storage saved.</p>
-          <h2>Review and practice</h2>
+        <h2>Review and practice</h2>
+<p>Time a complete request and inspect decisions near the cutoff. A smaller file alone establishes neither speed nor acceptable behaviour.</p>
 <p><strong>Key ideas to retain.</strong></p>
 <ul>
 <li>Quantization changes representation; pruning changes connectivity; distillation changes the trained model; factorization changes matrix structure.</li>
@@ -407,6 +405,14 @@ assert np.max(np.abs(restored - weights)) &lt;= scale / 2 + 1e-6
 <p>The answer is <samp>1</samp>. One spare place per minute can reduce earlier backlog. Bursts still create delays.</p>
 <p><strong>The mean backlog can drain under steady assumptions.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Could a model that takes no time make the 100-millisecond request twice as fast?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The record fetch alone takes 80 milliseconds. A 50-millisecond target therefore requires changes outside scoring, even with perfect model speed.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Subtract unavoidable work from the latency budget before setting a target for a replacement model.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/a5-why-inference-got-cheap-moe.html"><span class="k">Previous</span><span class="t">Why have one model check another model’s draft?</span></a><a class="pn next" rel="next" href="replay.html"><span class="k">Next</span><span class="t">Why did yesterday’s model quote a different price today?</span></a></nav>
     </article></main>

@@ -32,18 +32,21 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>Each visit is joined to every photo. Oak has ten photos and Pine has two. How many joined rows result?</p>
     <details><summary>Check your answer</summary><p>Three times ten plus one times two gives 32. Count distinct visit IDs to recover four visits. Grouping by buyer answers the other question.</p></details></section></div>
         <h2 id="methods">Data Science and Statistical Learning</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Decision moments, Python contracts, linear algebra, probability, sampling, and likelihood.</p>
-<p><strong>Competence:</strong> Build point-in-time datasets, investigate measurement and missingness, create leak-free features, select a validation design, and use statistical models whose assumptions match outcomes and dependence.</p>
-<p><strong>Why this matters:</strong> A strong estimator cannot rescue an incorrectly constructed dataset. Professional data work makes units, keys, timestamps, population selection, labels, and transformations explicit before interpreting a model result.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p>Keep one visit, one buyer and one booking distinct as you follow the data. Write the unit and date beside each count. A rate can change because someone booked or because you counted a different group.</p>
+<p>Build a table using only information available at the decision. Use it to investigate missing measurements, create features and test a statistical model on genuinely unseen observations. Check which records depend on each other before interpreting uncertainty.</p>
 </details>
-        <section class="method" id="section-9"><p class="worked">Subtract the asking price from the sale price for every home. Two aligned columns of numbers make that easy. If the rows arrive in different orders, match by sale ID first. Fast subtraction on mismatched rows gives fast mistakes.</p>
-          <h2>NumPy, Pandas, Polars</h2>
-<p>An array keeps the numbers in order. A table can also keep the sale ID, date and other labels that tell us which numbers belong together. Choose the representation that protects the meaning of the calculation.</p>
+        <section class="method" id="section-9"><p class="worked">Imagine one file lists sales in the order Oak, Pine and another lists the asking prices in the order Pine, Oak. Subtract the first two numbers and the computer will happily compare two different houses. How can we make it compare each sale with the right asking price?</p>
+        <h2>NumPy, Pandas, Polars</h2>
+<p>The sale ID gives us a way to repair the pairing. For each sale, look up the asking price with that ID. Check that we found exactly one valid match before subtracting.</p>
 <ul>
-<li>With <strong>NumPy</strong> you can subtract a whole array of asking prices from an array of sale prices. Check the row order first. Two equally long arrays can describe different homes.</li>
-<li>A <strong>pandas</strong> DataFrame keeps named columns of different types. You can group the visits by buyer and count unique buyers without losing the dates.</li>
-<li>In <strong>Polars</strong> you can describe the filters, columns and grouping you want before reading the results. A lazy query lets the engine plan those steps together.</li>
-<li>If the table is large, test the query on the files you will actually use. Reading just two columns of a wide file can matter more than the subtraction itself.</li>
+<li><p>With <strong>NumPy</strong> you can subtract one whole array of prices from another. The first entries will be paired, then the second entries and so on. Use this once you know the order agrees.</p>
+</li>
+<li><p>A <strong>pandas</strong> DataFrame keeps named columns of different types. You can group the visits by buyer and count unique buyers without losing the dates.</p>
+</li>
+<li><p>In <strong>Polars</strong> you can describe the filters, columns and grouping you want before reading the results. A lazy query lets the engine plan those steps together.</p>
+</li>
+<li><p>If the table is large, test the query on the files you will actually use. Reading just two columns of a wide file can matter more than the subtraction itself.</p>
+</li>
 </ul>
 <p>What could change the result when switching tools?</p>
 <ul>
@@ -59,7 +62,8 @@
 </ul>
 </section>
 <section class="method" id="section-30"><p class="worked">Oak’s visits are in one file and bookings in another. Ask which buyers appear in both. Keep each buyer once before counting. The same query can run against files on your laptop without setting up a separate database server.</p>
-          <h2>SQL, DuckDB, Arrow</h2>
+        <h2>SQL, DuckDB, Arrow</h2>
+<p>A query describes the rows and columns you need. The storage layout determines how much work it takes to deliver them.</p>
 <p><strong>SQL</strong> lets you filter, aggregate, and join with standard syntax.</p>
 <ul>
 <li><strong>DuckDB</strong> is an embedded SQL engine that runs in-process and reads parquet/arrow directly - no server needed, no network calls.</li>
@@ -87,7 +91,8 @@ GROUP BY customer_id, score_time;
 </ul>
 </section>
 <section class="method" id="section-59"><p class="worked">Oak had 50 visits on Tuesday and five on every other day. Plot visits by hour. If 45 arrived at exactly noon, check the collection process before telling the seller that demand surged.</p>
-          <h2>EDA, profiling, visualization</h2>
+        <h2>EDA, profiling, visualization</h2>
+<p>Investigate a suspicious peak by returning to its rows. A second group, a unit change and duplicate entries require different repairs.</p>
 <p>Exploratory data analysis (EDA) is your first pass at a dataset: size, types, nulls, ranges, distributions, and relationships.</p>
 <ul>
 <li><strong>Data profiling</strong> tools (or just pandas <code>.describe()</code>, <code>.info()</code>, <code>.isnull().sum()</code>) give you structured summaries.</li>
@@ -118,7 +123,8 @@ GROUP BY customer_id, score_time;
 </ul>
 </section>
 <section class="method" id="section-90"><p class="worked">Pine’s area is blank. Filling it with zero makes Pine smaller than every real home. Try the typical area of comparable homes instead. Learn that value from training records alone and keep a flag for the original gap.</p>
-          <h2>Missing data and imputation</h2>
+        <h2>Missing data and imputation</h2>
+<p>A filled-in value lets a calculation proceed. Keep a separate indication of which values were actually observed.</p>
 <p>Missing values have mechanisms: <strong>MCAR</strong> (Missing Completely At Random - no relationship to any variable), <strong>MAR</strong> (Missing At Random - related to observed variables but not the missing variable itself), and <strong>MNAR</strong> (Missing Not At Random - related to the unobserved value itself; e.g., people with high income not reporting income). </p>
 <p>Simple strategies: <strong>listwise deletion</strong> (drop rows with any NaN - unbiased for MCAR but wastes data), <strong>mean/median imputation</strong> (simple but underestimates variance), <strong>forward fill</strong> (for time series), <strong>multiple imputation</strong> (generate multiple plausible datasets and pool results), and <strong>inverse probability weighting</strong> (weight observed rows by their inclusion probability).</p>
 <p>Missing is a state with a mechanism: not measured, not applicable, delayed, denied, or lost.</p>
@@ -136,7 +142,8 @@ GROUP BY customer_id, score_time;
 </ul>
 </section>
 <section class="method" id="section-109"><p class="worked">One flat claims 18,000 square feet. Look at the source. A misplaced zero needs correction. A genuine penthouse needs a decision about whether your model serves penthouses.</p>
-          <h2>Outliers</h2>
+        <h2>Outliers</h2>
+<p>Verify an extreme observation against its source. Removing a genuine large loss would change the population your model learns about.</p>
 <p>Outliers can be <strong>real</strong> (legitimate extreme values you should keep), <strong>measurement error</strong> (wrong instruments, data entry), or <strong>data contamination</strong> (mixed populations).</p>
 <ul>
 <li>Detection: IQR method (1.5×IQR beyond quartiles), z-score (&gt;3 SD from mean), isolation forest (tree-based).</li>
@@ -154,8 +161,9 @@ GROUP BY customer_id, score_time;
 <li>Robust losses and transformations sometimes preserve useful extremes more faithfully than removal.</li>
 </ul>
 </section>
-<section class="method" id="section-131"><p class="worked">Oak and Pine differ by 100 square feet and one bedroom. A raw distance calculation mostly sees the 100. Express area in hundreds of square feet and both differences become one. The units quietly changed what “near” means.</p>
-          <h2>Encoding, scaling, and transformations</h2>
+<section class="method" id="section-131"><p class="worked">Use the two measured homes again. Oak and Ash differ by 100 square feet and one bedroom. If we take those numbers literally, the 100 dominates the distance. Express area in hundreds of square feet and both differences become one. The units changed what “near” means.</p>
+        <h2>Encoding, scaling, and transformations</h2>
+<p>Learn the conversion on the training rows and reuse those settings on later rows. Recalculating them later changes the scale.</p>
 <p>Feature engineering transforms available measurements into useful representations.</p>
 <ul>
 <li>Encoding, scaling, normalization, and aggregation must be defined as fitted transformations with a training-only estimation boundary.</li>
@@ -203,7 +211,8 @@ assert prior_total(history, &quot;a&quot;, 9, 0) == 30
 </ul>
 </section>
 <section class="method" id="section-181"><p class="worked">A quote is due Monday morning. Count visits over the seven preceding days, stopping just before the quote. Repeat with the preceding seven days. Their difference can reveal a rise that the latest total alone hides.</p>
-          <h2>Time-based features and temporal patterns</h2>
+        <h2>Time-based features and temporal patterns</h2>
+<p>End every history window at the prediction cutoff. The word “recent” needs both a duration and a reference date.</p>
 <p>Extract <strong>day of week, month, hour</strong> from timestamps; encode as sine/cosine for circularity (so Dec and Jan are close).</p>
 <ul>
 <li><strong>Lags</strong> (previous timestep values) and <strong>rolling statistics</strong> (rolling mean, volatility) capture autocorrelation.</li>
@@ -237,7 +246,8 @@ assert prior_total(history, &quot;a&quot;, 9, 0) == 30
 </ul>
 </section>
 <section class="method" id="section-217"><p class="worked">Two photos show the same kitchen. Put one in training and one in testing and a model can recognize the room. Hold out the entire house when the real task is judging a home it has never seen.</p>
-          <h2>Splitting strategies and leakage detection</h2>
+        <h2>Splitting strategies and leakage detection</h2>
+<p>A later observation can expose information about an earlier row of the same person. Choose the split to match who will be new in use.</p>
 <p><strong>Train-test split</strong>: typically 70/30 or 80/20 for iid data.</p>
 <ul>
 <li><strong>Stratified split</strong>: match class proportions in both sets (essential for imbalanced data).</li>
@@ -289,7 +299,8 @@ assert prior_total(history, &quot;a&quot;, 9, 0) == 30
 </tbody></table>
 </section>
 <section class="method" id="section-248"><p class="worked">Split ten homes into five pairs. Fit on eight and test on the remaining two. Rotate until each pair has had a turn. This estimates performance on held-out homes. Drawing ten homes with replacement instead explores how a statistic varies across samples.</p>
-          <h2>Cross-validation and bootstrapping</h2>
+        <h2>Cross-validation and bootstrapping</h2>
+<p>Holding rows out tests predictions on unused examples. Resampling complete units estimates how much a result varies as the sample changes.</p>
 <p><strong>K-fold cross-validation</strong>: split into k folds, train on k-1 and evaluate on the kth, repeat k times.</p>
 <ul>
 <li>Reduces variance in performance estimates.</li>
@@ -337,7 +348,8 @@ probabilities = pipeline.predict_proba(X_valid)[:, 1]
 </ul>
 </section>
 <section class="method" id="section-298"><p class="worked">You test twenty headlines and announce the winner. Even if all are equal, one can look unusually good. Specify the smallest useful change and plan the comparison before choosing the audience size.</p>
-          <h2>Experiment design: power and multiple testing</h2>
+        <h2>Experiment design: power and multiple testing</h2>
+<p>Choose the smallest difference that matters before counting how many observations you need. More questions also create more opportunities for chance wins.</p>
 <p><strong>Power analysis</strong>: to detect an effect of size δ with power (1-β), how many samples do you need?</p>
 <ul>
 <li>Use statsmodels for this.</li>
@@ -368,7 +380,8 @@ probabilities = pipeline.predict_proba(X_valid)[:, 1]
 </ul>
 </section>
 <section class="method" id="section-331"><p class="worked">A score of negative two is possible for a model but impossible as a visit count. Raising e to that score gives an expected count near 0.14. Across 100 similar listings that means roughly fourteen visits.</p>
-          <h2>Generalized linear models (GLM)</h2>
+        <h2>Generalized linear models (GLM)</h2>
+<p>Decide what values an average outcome can take. The link connects that restricted quantity to a score that can range more freely.</p>
 <p><strong>Linear regression</strong> (outcome ~normal, identity link) and <strong>logistic regression</strong> (binary outcome, logit link) are the foundational GLMs.</p>
 <ul>
 <li><strong>GLM</strong> generalizes to any outcome distribution (Poisson for counts, Gamma for positive continuous) and link function.</li>
@@ -388,7 +401,8 @@ probabilities = pipeline.predict_proba(X_valid)[:, 1]
 </ul>
 </section>
 <section class="method" id="section-350"><p class="worked">Three visits from one buyer often resemble each other. Treating them as three independent buyers can make an estimate look too precise. Decide whether you need a prediction for this buyer or an average over the whole audience.</p>
-          <h2>Mixed-effects and hierarchical models; GEE</h2>
+        <h2>Mixed-effects and hierarchical models; GEE</h2>
+<p>Separate differences between clinics from differences among people in one clinic. The target might be a clinic-specific prediction or a population average.</p>
 <p><strong>Mixed-effects (random-intercept, random-slope)</strong>: account for clustered/nested data by allowing intercepts or slopes to vary by group.</p>
 <ul>
 <li><strong>GEE (Generalized Estimating Equations)</strong>: semiparametric; provides population-average estimates and works with correlated observations.</li>
@@ -407,8 +421,9 @@ probabilities = pipeline.predict_proba(X_valid)[:, 1]
 <li>Select based on the estimand, not because one has a more sophisticated name.</li>
 </ul>
 </section>
-<section class="method" id="section-369"><p class="worked">Oak sells after ten days. Pine is still listed when records end on day twelve. Pine tells us it took longer than twelve days. Dropping it would remove evidence from a slow sale, while calling day twelve its sale date would invent an event.</p>
-          <h2>Survival analysis with Kaplan-Meier and Cox</h2>
+<section class="method" id="section-369"><p class="worked">Imagine reopening an earlier snapshot, before both sales were complete. Oak sold on day ten. Pine was still listed when the snapshot ended on day twelve. Pine tells us the sale took longer than twelve days. Dropping it loses information. Calling day twelve its sale date invents an event.</p>
+        <h2>Survival analysis with Kaplan-Meier and Cox</h2>
+<p>At each event time, divide by the people still under observation and event-free just before it. Then carry the surviving fraction forward.</p>
 <p><strong>Kaplan-Meier</strong> estimator: nonparametric survival curve; step down at each event. <strong>Cox proportional hazards</strong>: semiparametric; estimates hazard ratios without assuming a baseline distribution. Assumes proportional hazards (constant hazard ratio over time), which you must verify via plots.</p>
 <p>Survival analysis represents an event time and censoring.</p>
 <ul>
@@ -423,8 +438,9 @@ probabilities = pipeline.predict_proba(X_valid)[:, 1]
 <li>Check time dependence using appropriate diagnostics and domain reasoning; changing effects may require strata or time-varying coefficients.</li>
 </ul>
 </section>
-<section class="method" id="section-385"><p class="worked">Pine is withdrawn on day nine. It can no longer sell under that listing. Keep withdrawals separate from sales and from listings still being followed. A price reduction on day five should affect only the time after day five.</p>
-          <h2>Competing risks and time-varying covariates</h2>
+<section class="method" id="section-385"><p class="worked">Change just one fact about the snapshot. Suppose Pine was withdrawn on day nine. It can no longer sell under that listing. How should we distinguish that from a sale, or from a home still being followed? A price reduction on day five should affect only the time after day five.</p>
+        <h2>Competing risks and time-varying covariates</h2>
+<p>A sale and a withdrawal may both end observation. If withdrawal makes sale impossible in this listing period, it changes the chance of ever observing one.</p>
 <p><strong>Competing risks</strong>: when subjects can experience multiple types of events (e.g., death or recovery); <strong>cumulative incidence</strong> is the right quantity, not survival.</p>
 <ul>
 <li><strong>Time-varying covariates</strong>: when a predictor changes over the follow-up period (e.g., treatment dose adjustments).</li>
@@ -443,7 +459,8 @@ probabilities = pipeline.predict_proba(X_valid)[:, 1]
 </ul>
 </section>
 <section class="method" id="section-403"><p class="worked">Two offices average three visits per day. One usually sees two to four. The other alternates between empty days and crowds. A model matching their common mean can still misjudge the chance of an empty day.</p>
-          <h2>Count models: Poisson, negative binomial, zero-inflated</h2>
+        <h2>Count models: Poisson, negative binomial, zero-inflated</h2>
+<p>Compare counts over equivalent opportunities. A branch open twice as long can record twice as many arrivals at the same hourly rate.</p>
 <p><strong>Poisson regression</strong>: mean = variance. <strong>Negative binomial</strong>: more flexible (mean ≠ variance), better for overdispersed counts. <strong>Zero-inflated</strong>: when there are too many zeros (e.g., number of doctor visits: many people don&#39;t visit). Separate process models the &quot;no event&quot; state.</p>
 <p>Poisson regression often uses <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>log</mi><mo>⁡</mo><mi>μ</mi><mo>=</mo><mi>X</mi><mi>β</mi><mo>+</mo><mi>log</mi><mo>⁡</mo><mi>e</mi></mrow><annotation encoding="application/x-tex">\log\mu=X\beta+\log e</annotation></semantics></math></span>, where exposure <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi></mrow><annotation encoding="application/x-tex">e</annotation></semantics></math></span> is time or opportunity and the log exposure is an offset with fixed coefficient.</p>
 <ul>
@@ -458,7 +475,8 @@ probabilities = pipeline.predict_proba(X_valid)[:, 1]
 </ul>
 </section>
 <section class="method" id="section-418"><p class="worked">One seller asks for a typical sale time. Another wants a deadline that nine in ten sales meet. Use the middle and the 90th percentile respectively. If the only answers recorded are “slow”, “normal” and “fast”, their order survives but the number of days between them is unknown.</p>
-          <h2>Ordinal and quantile regression</h2>
+        <h2>Ordinal and quantile regression</h2>
+<p>The middle response in an ordered scale need not be halfway between its neighbours. A quantile instead locates a chosen fraction of observations.</p>
 <p><strong>Ordinal regression</strong>: ordered categorical outcomes (e.g., satisfaction level 1-5); preserves order, unlike multinomial. <strong>Quantile regression</strong>: estimate conditional quantiles (median, 25th percentile) instead of mean; more robust to outliers; useful for understanding heterogeneity in effects across the distribution.</p>
 <p>Ordinal regression preserves category order, such as low, medium, and high severity, without assuming equal spacing.</p>
 <ul>
@@ -474,7 +492,8 @@ probabilities = pipeline.predict_proba(X_valid)[:, 1]
 </ul>
 </section>
 <section class="method" id="section-434"><p class="worked">Suppose expensive homes omit area more often. Fill each gap with several plausible areas based on observed features and refit each time. If unusually small homes specifically hide their size, vary that assumption too. The observed rows can’t settle it.</p>
-          <h2>Missingness mechanisms and multiple imputation</h2>
+        <h2>Missingness mechanisms and multiple imputation</h2>
+<p>Keep the completed datasets distinct through analysis. Their disagreement carries information about what the missing entries might have changed.</p>
 <p><strong>MCAR</strong> (Missing Completely At Random): no relationship to any variable; listwise deletion unbiased but wastes data.</p>
 <ul>
 <li><strong>MAR</strong> (Missing At Random): related to observed variables; listwise deletion biased; imputation or weighting needed.</li>
@@ -488,7 +507,8 @@ probabilities = pipeline.predict_proba(X_valid)[:, 1]
 </ul>
 </section>
 <section class="method" id="section-447"><p class="worked">One in ten city listings and one in two rural listings enter a survey. One sampled city listing represents ten listings. One rural listing represents two. A simple average of the responses gives rural homes too much influence.</p>
-          <h2>Inverse probability weighting and survey design</h2>
+        <h2>Inverse probability weighting and survey design</h2>
+<p>A sampled household with half the selection chance represents twice as many households under inverse weighting. Check for groups with no chance of selection.</p>
 <p><strong>Inverse probability weighting (IPW)</strong>: down-weight observed units by their selection probability to estimate population quantities under missingness or selection bias.</p>
 <ul>
 <li><strong>Survey design</strong>: account for unequal selection probabilities in survey data via weighted analysis (post-stratification weights, sampling weights).</li>
@@ -510,7 +530,8 @@ probabilities = pipeline.predict_proba(X_valid)[:, 1]
 </ul>
 </section>
 <section class="method" id="4-19-review-and-deliberate-practice"><p class="worked">Take the original visit log and calculate a booking rate per visitor. Then repeat after joining to the photos. If the answer changes, find the first step where one buyer began counting more than once.</p>
-          <h2>Review and deliberate practice</h2>
+        <h2>Review and deliberate practice</h2>
+<p>State the population, time and unit behind one reported number. Changing any one can change the meaning while leaving the printed value untouched.</p>
 <h3 id="key-ideas-and-mental-models">Key ideas and mental models</h3>
 <p>A dataset is a point-in-time measurement contract.</p>
 <ul>
@@ -574,6 +595,14 @@ probabilities = pipeline.predict_proba(X_valid)[:, 1]
 <p>The answer is <samp>2</samp>. The set contains A and B once each. Keep the original events when measuring clicks.</p>
 <p><strong>Repeated activity can come from one person.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">One buyer visits three more times without booking. Which booking rate changes?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The visit denominator grows from four to seven, so the visit rate falls to one in seven. The same two buyers still give one in two.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A rate answers a question about the unit in its denominator. Repeated visits and unique buyers count different opportunities.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="reference-02.html"><span class="k">Previous</span><span class="t">Can two measurements tell us only one thing?</span></a><a class="pn next" rel="next" href="practice/f4-cross-validation-including-temporal-splits.html"><span class="k">Next</span><span class="t">How do we test a pricing rule without letting it see the future?</span></a></nav>
     </article></main>

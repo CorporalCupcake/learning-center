@@ -1,6 +1,6 @@
 # How much can two sales tell us?
 
-Our two training sales fixed a rate exactly. That certainty came from fitting those particular homes. Would we have got the same rate from a different sample?
+With two sales we could draw a line that missed neither. Now replace one of the sales. Would we still estimate the same amount per square foot?
 
 Suppose the two homes that sold for $300,000 and $400,000 both sit on the town’s most expensive street. Would you quote $350,000 for the whole town?
 
@@ -18,7 +18,11 @@ Suppose savings average $10,000 with a typical spread, or **standard deviation**
 
 `$30,000 ÷ √100 = $3,000`
 
-That’s the estimated **standard error**. With a reasonable normal approximation, go about two such errors either way. The **95% confidence interval** runs from roughly $4,000 to $16,000. Repeating this procedure covers the true average about 95% of the time under those assumptions. The interval describes uncertainty about the **mean saving**. It gives no range for the next individual sale. An individual home can still favour the line.
+The square root asks which positive number multiplied by itself gives 100. That’s ten, so dividing $30,000 by ten gives $3,000. This is the estimated **standard error** of the average saving.
+
+Suppose averages from repeated samples follow a roughly bell-shaped normal distribution. About 95% of those averages lie within roughly two standard errors of the true mean. Use twice our estimate, 2 × $3,000 = $6,000, as a margin around $10,000. Subtract the margin to get $4,000 and add it to get $16,000. This is an approximate **95% confidence interval**. Repeating this procedure covers the true average about 95% of the time under those assumptions. The interval describes uncertainty about the **mean saving**. It gives no range for the next individual sale. An individual home can still favour the line.
+
+Separate uncertainty about the fitted rate from variation in the next price. More comparable sales can help pin down the rate even when two equally sized homes still sell for different prices.
 
 ## What if 50 sales came from one building?
 

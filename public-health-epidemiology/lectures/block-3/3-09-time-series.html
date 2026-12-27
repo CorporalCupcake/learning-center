@@ -70,7 +70,7 @@
     </div>
 
     <div class="callout trap">
-      <div class="callout-title">Trap</div>
+      <div class="callout-title">Did the size of the population change?</div>
       <p>Reading a rising count as rising risk. Counts rise when the population grows, and Gulf populations have grown fast. Model the rate, with population as an offset (Lecture 3.3). Then check for artefacts: a switch of coding system, a new hospital joining the reporting network, or a change in case definition produces a step that looks like an epidemic.</p>
     </div>
 
@@ -329,6 +329,7 @@ summary(m)$dispersion                 # &gt; 1 means overdispersion</code></pre>
       <p>It is the main design for evaluating population-wide policies with no control group, such as a national tax, a smoking ban or a salt limit. It is the subject of Lecture 4.7, and an ingredient of Project 4.</p>
     </div>
 
+    <p>Suppose the first month under a policy is month 12. At month 14 the policy has been in effect for two elapsed months. A starting increase of five visits followed by one extra visit per month adds \(5+2\times1=7\) to the old trend. Below, \(Y_t\) is the fitted level at month \(t\), \(\beta_0\) is the starting level at month zero and \(\beta_1\) the old monthly slope. The policy switch \(X_t\) activates the initial change \(\beta_2\) and the slope change \(\beta_3\) together.</p>
     \[ Y_t = \beta_0 + \beta_1 t + \beta_2 X_t + \beta_3 (t - T_0) X_t \]
     <p>Here \(t\) is time, \(T_0\) the start of the intervention and \(X_t\) is 0 before it and 1 after. Add Fourier terms or month terms for season, and a Ramadan term in the Gulf.</p>
 
@@ -342,6 +343,11 @@ summary(m)$dispersion                 # &gt; 1 means overdispersion</code></pre>
       <p>Treating the year before and the year after as the whole design. With only a few points either side, trend and season cannot be estimated, and any change can be regression to the mean or an ordinary seasonal swing. Project 4’s annual data have exactly this weakness, which is why it adds a comparison country and synthetic control.</p>
     </div>
   </section>
+
+  <aside class="callout key">
+    <p><strong>Compared with a normal July, was the new count high?</strong></p>
+    <p>Subtracting June from July measures the observed change. Subtracting the expected July level from July measures the surprise after allowing for the pattern you fitted. Write down which baseline you used.</p>
+  </aside>
 
   <!-- ===================================================== -->
   <section class="concept" id="check">
@@ -385,7 +391,15 @@ summary(m)$dispersion                 # &gt; 1 means overdispersion</code></pre>
     </ol>
   </section>
 
-  <section id="sources" class="sources">
+  <!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Visits rise from 90 in June to 120 in July. What would the unexplained increase be if July normally brings 120?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The month-to-month increase is 30. The gap from the July prediction is 120 minus 120, or zero. With 135 visits the gap would be 15.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Compare a time point with what its history and calendar predict. Inspect the remaining errors for patterns before calling a change unusual.</p>
+</aside><!-- /tutor -->
+<section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
       <li>Hyndman &amp; Athanasopoulos, <em>Forecasting: Principles and Practice</em> (OTexts, free online; 2nd ed. uses <code>forecast</code>, 3rd ed. uses <code>fable</code>). Decomposition, ACF, ARIMA and time series cross-validation.</li>

@@ -1,7 +1,7 @@
 Final assessment in model selection, evaluation and error analysis
 # Which model should choose tomorrow’s listings?
 
-A reviewer can reproduce yesterday’s list and still have a reason to choose a different rule tomorrow. Decide whether the aim is to find more errors or to save more work. Those goals can select different winners.
+Two analysts can reconstruct yesterday’s result perfectly and prefer different lists for tomorrow. Does the branch want the largest number of confirmed corrections or the largest amount of work saved?
 
 Two models score the same 10,000 listings. Each can send 100 for verification. The lists overlap on 40 homes. Reviewers check every listing chosen by either model, without seeing which model selected it.
 
@@ -28,6 +28,8 @@ Suppose fixing each A-only error saves 20 minutes and fixing each B-only error s
 ## Build a test that could prove you wrong
 
 Freeze both models and the selection budget. Save the exact input revisions. For each new day, compare both lists, verify their union and independently sample outside it. Track reviewer agreement and missing outcomes. Compare daily differences across many days, keeping repeat listings together when estimating uncertainty.
+
+Check the shared listings once. Their outcomes belong to both methods when you score each list. Investigating the difference between the two lists then means following the homes chosen by only one method.
 
 ## What if we can check twenty more listings?
 

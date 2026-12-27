@@ -23,20 +23,24 @@
   </header>
   <main id="main" class="shell reader">
     <div class="lesson-title"><a href="index.html#unit-9">Unit 9 · Decisions under uncertainty</a><p>Lesson 137 of 203</p><h1>Did the recommendation help?</h1></div>
-    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#which-homes-get-a-chance">Which homes get a chance?</a></li><li><a href="#how-much-should-one-booking-count">How much should one booking count?</a></li><li><a href="#did-showing-oak-change-behavior">Did showing Oak change behavior?</a></li><li><a href="#why-ever-show-a-less-promising-home">Why ever show a less promising home?</a></li></ul></nav></aside>
+    <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#which-homes-get-a-chance">Which homes get a chance?</a></li><li><a href="#how-much-should-one-booking-count">How much should one booking count?</a></li><li><a href="#why-does-oaks-description-change-from-1-4-to-2-5">Why does Oak’s description change from (1, 4) to (2, 5)?</a></li><li><a href="#did-showing-oak-change-behavior">Did showing Oak change behavior?</a></li><li><a href="#why-ever-show-a-less-promising-home">Why ever show a less promising home?</a></li></ul></nav></aside>
     <article class="prose reference"><!-- decision:map --><ol class="unit-map" aria-label="In this unit"><li><b>1</b> Estimate the effect</li><li><b>2</b> Respect capacity</li><li><b>3</b> Choose an action</li></ol><!-- /decision:map -->
 
-      <p>A forecast tells us how often buyers might book. To choose what to show them, we also need to know whether showing a home changes that chance.</p>
+      <p>A buyer books Oak after seeing it first. Would they have booked it without that recommendation? The answer matters when we choose which home gets the next scarce position.</p>
 <p>Return to Oak Street, the listing. A buyer likes homes near stations, sees Oak and books. Would they have booked anyway?</p>
 <h2 id="which-homes-get-a-chance">Which homes get a chance?</h2>
 <p>From 2,000 homes keep 80 in budget and area. That’s <strong>retrieval</strong>. Order those by the buyer’s saved homes and show five. That’s <strong>ranking</strong>. A stale price can eliminate Oak before ranking.</p>
 <p>With no history, ask preferences or show popular options. New homes and buyers both face this <strong>cold start</strong>. Nobody can reject a home they never saw.</p>
 <h2 id="how-much-should-one-booking-count">How much should one booking count?</h2>
 <p>Oak got one booking in two appearances. Pine got 40 in 100. To temper Oak’s 50%, give both a starting record of one booking and four passes. These are imaginary starting counts. Oak gets (1 + 1) bookings in (2 + 5) appearances, or about 29%. Pine gets 41/105 ≈ 39%. The same five starting appearances weigh much more heavily against two observations than against a hundred.</p>
-<p>For independent outcomes at a fixed rate, that starting assumption is a Beta(1,4) <strong>prior</strong>. Oak’s updated Beta(2,5) <strong>posterior</strong> describes uncertainty. Its mean predicts the next comparable appearance. Give the same 20% starting rate twenty appearances of weight and Oak drops to 5/22.</p>
+<h2 id="why-does-oaks-description-change-from-1-4-to-2-5">Why does Oak’s description change from (1, 4) to (2, 5)?</h2>
+<p>Read the first number as the weight for bookings and the second as the weight for passes. Oak’s two appearances supplied one of each. Add one to each starting weight to get (1 + 1, 4 + 1) = (2, 5). The total weight is seven. The mean rate is 2 ÷ 7, about 29%.</p>
+<p>Suppose each comparable appearance has the same unknown booking chance and outcomes are independent given that chance. We use a family of distributions called <strong>Beta</strong> to describe how plausible each rate between zero and one is. Beta(1, 4) describes the uncertainty before observing these appearances, our <strong>prior</strong>. Beta(2, 5) describes it afterwards, our <strong>posterior</strong>. Its mean predicts the chance of a booking on the next comparable appearance.</p>
+<p>The starting strength was our choice. Give the same 20% starting rate twenty appearances of weight. That means four bookings and sixteen passes. Adding Oak’s one of each gives five bookings in 22 appearances of total weight. The stronger starting assumption pulls the estimate closer to 20%.</p>
 <h2 id="did-showing-oak-change-behavior">Did showing Oak change behavior?</h2>
 <p>Randomly assign each buyer the new or old list across visits. Count everyone assigned, including non-clickers. If 45 of 500 book on the new list and 35 of 500 on the old, the observed rates are 9% and 7%. The two-percentage-point difference estimates the gain from switching lists. Repeating the experiment could give a different estimate. This is an <strong>A/B test</strong>.</p>
 <p>If both groups compete for the last slot, consider assigning whole markets and measuring uncertainty across markets.</p>
+<p>A model estimating what usually happens can favour an already popular home. A decision about which home to promote needs the difference the promotion could make, together with what we give up by leaving another home out.</p>
 <h2 id="why-ever-show-a-less-promising-home">Why ever show a less promising home?</h2>
 <p>Show only Pine and you never find out whether Oak’s low score was bad luck. Reserve one slot in ten for less familiar homes and you learn more, at the possible cost of bookings today. One in ten is a choice you can test. This tension is the <strong>exploration–exploitation trade-off</strong>.</p>
 <p>A <strong>bandit</strong> learns from the immediate reward on the home you showed. Now suppose booking the last slot blocks a more valuable viewing tomorrow. The decision changes what you can do next. <strong>Reinforcement learning</strong> can learn a rule for choosing actions across these changing states. Compare its long-run results with a simple reservation policy.</p>
@@ -58,6 +62,14 @@
 <p>The answer is <samp>2</samp>. Two is the observed difference. Sampling variation still matters.</p>
 <p><strong>The control rate estimates what might have happened anyway.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Oak was booked immediately after we recommended it. How many bookings did the recommendation add?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>We observed one booking after exposure. The buyer might also have booked without the recommendation. Compare similar opportunities with and without exposure.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> The effect of a recommendation is the change it causes relative to an alternative display.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="practice/r9-relational-deep-learning-relbench.html"><span class="k">Previous</span><span class="t">Should every related record become another column?</span></a><a class="pn next" rel="next" href="reference-23.html"><span class="k">Next</span><span class="t">How much can one booking change your mind?</span></a></nav>
     </article></main>

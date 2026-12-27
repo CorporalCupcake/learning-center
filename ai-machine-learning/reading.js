@@ -49,8 +49,6 @@ function revealTopic() {
   if (!target) return;
   const notes = target.closest('details');
   if (notes) notes.open = true;
-  const outer = target.closest('.application');
-  if (outer?.tagName === 'DETAILS') outer.open = true;
 }
 revealTopic();
 window.addEventListener('hashchange', revealTopic);

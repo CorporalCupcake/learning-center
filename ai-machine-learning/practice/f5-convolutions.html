@@ -43,7 +43,7 @@
 <div class="lesson-title"><a href="../index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 64 of 203</p><h1>What stays useful when the camera moves?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
 <li><a href="#reason">Why treat a tour differently from a photo?</a></li>
-
+<li><a href="#further">Why use the same small filter in several places?</a></li>
 <li><a href="#try">Try it yourself</a></li>
 <li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
@@ -53,10 +53,10 @@
 <h2 id="reason">Why treat a tour differently from a photo?</h2>
 <p>A skylight at the right is still a skylight. A staircase followed by a low ceiling suggests a different route from a low ceiling followed by stairs. Keeping only the strongest match would lose the order of the tour.</p>
 <p>A convolution reuses one set of filter weights across positions. When the skylight moves, the response can move too. A recurrent network passes a changing hidden state from one time step to the next. Reverse the tour and each image still has the same edges, but the summary arriving at the low ceiling now contains a different history.</p>
-
+<h2 id="further">Why use the same small filter in several places?</h2><p>An edge can be useful at either side of a room. Applying the same weights at many locations produces a map of responses. Moving the edge can move its response on the map even though the detection rule is unchanged.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>Would taking the maximum response over the whole photo locate the skylight?</p>
 <details><summary>Check your reasoning</summary><p>It can tell you a strong match occurred. You have to retain the position or a spatial map to say where it occurred.</p></details></section>
-<details class="application" id="calculation"><summary>CNNs and RNNs: Patterns in Images and Sequences · Apply the method</summary>
+<div class="application" id="calculation"><h2>CNNs and RNNs: Patterns in Images and Sequences</h2>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
       <h3>What changes when we move from a grid of pixels to daily sales?</h3>
@@ -189,7 +189,7 @@
           <li><b>The other limit remains:</b> Wednesday cannot be processed until Tuesday is done, so the work cannot be spread over many chips.</li>
           <li>That is a big reason attention-based models (next lesson) have taken over most sequence work, including text.</li>
         </ul>
-        <details class="reveal"><summary>Show the formula: one RNN step</summary><div class="ans">
+        <details class="reveal" open><summary>Formula for one RNN step</summary><div class="ans">
           <p>New memory = squash(weights × today's input + weights × yesterday's memory). "Squash" (often tanh) keeps values between −1 and 1. The same weights are used at every step. Our toy used weights of ½ and no squash.</p>
         </div></details>
       </div>
@@ -225,7 +225,7 @@
       </ul>
     </section>
 <!-- course:end -->
-</details>
+</div>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Check your reasoning</h2>
@@ -243,6 +243,14 @@
 <p>The answer is <samp>Yes</samp>. Both maxima are four. An exact location task would need more information.</p>
 <p><strong>Pooling can hide location.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Why reuse an edge detector across positions if the skylight’s position matters?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The same contrast can signal an edge anywhere. Keeping a grid of detector outputs preserves where it appeared. Averaging the grid could lose that information.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Sharing a local rule lets a pattern move with the image. Deciding whether to discard location is a separate choice.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
 <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/f6-overfitting-dropout-and-data-augmentation.html"><span class="k">Previous</span><span class="t">Is the logo doing all the work?</span></a><a class="pn next" rel="next" href="../practice/f5-attention.html"><span class="k">Next</span><span class="t">Which word should “it” point to?</span></a></nav>
 </article></main>

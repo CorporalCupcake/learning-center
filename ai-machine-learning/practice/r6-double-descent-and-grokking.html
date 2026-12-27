@@ -43,7 +43,7 @@
 <div class="lesson-title"><a href="../index.html#unit-6">Unit 6 · Neural networks and representation learning</a><p>Lesson 76 of 203</p><h1>Why did the bigger model improve again?</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
 <li><a href="#reason">How can two perfect fits disagree?</a></li>
-
+<li><a href="#further">Why keep looking after training error reaches zero?</a></li>
 <li><a href="#try">Try it yourself</a></li>
 <li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
@@ -53,10 +53,10 @@
 <h2 id="reason">How can two perfect fits disagree?</h2>
 <p>Training constrains the quotes at the recorded homes. Between them, several rules can give quite different prices. A method that selects a smoother rule can miss fewer new sales even when both rules reproduce every training price.</p>
 <p>A fall, rise and second fall in test error as capacity increases is called double descent. Now hold model size fixed and follow one run through time. If training performance is already near perfect and useful generalization emerges much later, that pattern is called grokking. Neither pattern is guaranteed, so label the horizontal axis before interpreting the curve.</p>
-
+<h2 id="further">Why keep looking after training error reaches zero?</h2><p>Many rules can agree on the training rows and disagree between them. Follow performance on untouched examples as the fit continues. The training score alone can no longer distinguish the alternatives.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>Should you keep trying sizes on the same final test set?</p>
 <details><summary>Check your reasoning</summary><p>Use a validation set to choose sizes. Once those scores guide a choice they influence the result. Save a fresh test set to estimate performance after selection.</p></details></section>
-<details class="application" id="calculation"><summary>Double Descent and Grokking · Apply the method</summary>
+<div class="application" id="calculation"><h2>Double Descent and Grokking</h2>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
       <h3>How does the number of inputs affect a simulated price model?</h3>
@@ -129,7 +129,7 @@
       </figure>
       <div class="notes">
         <p><b>The second fall need not beat the first:</b> p = 100 (19k) is just under guessing the average, and p = 3 (12k) is still best. It depends on the data.</p>
-        <details class="reveal"><summary>Show how the numbers were made</summary><div class="ans">
+        <details class="reveal" open><summary>How the numbers were made</summary><div class="ans">
           <p>Simulation in Python: 20 training rows, 100 candidate features, price = 3 strong features (weight 1) + 97 weak ones (weight 0.1) + noise (sd 0.5). Each p uses the first p features, fitted with the minimum-size exact fit (ridge penalty strength 3 in Step 4). Errors are the median over 1,500 repeats, shown in units of SAR 10,000.</p>
         </div></details>
       </div>
@@ -182,7 +182,7 @@
           <li><b>A flat test curve is not proof of failure.</b> In grokking it is a long wait.</li>
           <li><b>A peak where model size equals row count is a warning sign.</b> Try a penalty or a bigger model.</li>
         </ul>
-        <details class="reveal"><summary>Show the idea behind the second descent</summary><div class="ans">
+        <details class="reveal" open><summary>The idea behind the second descent</summary><div class="ans">
           <p>Benign overfitting (Bartlett et al., 2020): when inputs have many weak directions, a model can park the noise across a huge number of unimportant directions while a few strong ones carry the signal. This is proved for linear models and is a strong empirical pattern, not a guarantee, for deep networks.</p>
         </div></details>
         <h3 class="sub" id="when">When to use it</h3>
@@ -205,7 +205,7 @@
       </ul>
     </section>
 <!-- course:end -->
-</details>
+</div>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Check your reasoning</h2>
@@ -223,6 +223,14 @@
 <p>The answer is <samp>4</samp>. The fourth size wins after a rise from four to nine. Repeat across seeds and equal evaluation sets.</p>
 <p><strong>Performance can improve after an intermediate peak.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Held-out error rises from 12% to 18% at the first perfect fit. Should we rule out every larger model?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>That particular size got worse. The next size reached 9% on held-out homes. Repeat across samples and starting points to see whether the pattern persists.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Training fit alone cannot order models by performance on new cases. Check the full range of sizes under comparable conditions.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
 <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../practice/r5-linear-representations-probing-representation-engineering.html"><span class="k">Previous</span><span class="t">Does detecting an idea mean the model uses it?</span></a><a class="pn next" rel="next" href="../practice/r6-lottery-tickets-loss-landscapes-implicit.html"><span class="k">Next</span><span class="t">Which perfect line should we choose?</span></a></nav>
 </article></main>

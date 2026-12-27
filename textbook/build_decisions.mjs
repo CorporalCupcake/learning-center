@@ -2,6 +2,8 @@
 // Read the published outline so moving a lesson never reassigns its exercise.
 import {readFile, writeFile} from 'node:fs/promises';
 import {strict as assert} from 'node:assert';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
@@ -82,3 +84,6 @@ for (const [course, folder] of Object.entries(topics)) {
   }
   assert.deepEqual(Object.keys(cards), []);
 }
+
+execFileSync('python3', [fileURLToPath(new URL('textbook/build_tutoring.py', root)),
+  ...Object.values(topics)], {stdio: 'inherit'});

@@ -25,7 +25,7 @@
     <div class="lesson-title"><a href="index.html#unit-10">Unit 10 · Running a model in production</a><p>Lesson 174 of 203</p><h1>Why did yesterday’s model quote a different price today?</h1></div>
     <aside class="section-rail"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#reconstruct-the-request">Reconstruct the request</a></li><li><a href="#what-would-you-pause">What would you pause?</a></li><li><a href="#could-a-single-threshold-prevent-this">Could a single threshold prevent this?</a></li><li><a href="#check-your-reasoning">Check your reasoning</a></li></ul></nav></aside>
     <article class="prose reference">
-      <p>Before changing a model, check whether it still produces the old result from the old input. Then replace one part of the request at a time.</p>
+      <p>Yesterday’s quote changes overnight. Before training anything new, replay the old request with the old model. If the old quote returns, what changed on the way into today’s calculation?</p>
 <p>Yesterday Oak’s log said 1,800 square feet and a $380,000 quote. Today the same model reports $216,723. The feed now says 167.23. An engineer suggests retraining immediately.</p>
 <h2 id="reconstruct-the-request">Reconstruct the request</h2>
 <p>The stored rule adds $100 for each square foot to $200,000. Enter 167.23 and it gives $216,723 exactly. The new input, 167.23, is close to the number of square metres in 1,800 square feet. This explains the symptom and gives you a testable hypothesis.</p>
@@ -56,6 +56,7 @@
 <p>One square foot covers 0.09290304 square metres. Divide 167.23 by that amount to count how many square feet fit. The remaining small difference reflects the input precision. Confirm the source unit with the producer. Never infer it only from the magnitude.</p>
 <h2 id="what-would-you-pause">What would you pause?</h2>
 <p>Route affected records for review. Preserve the raw event, unit, transformation version, model version and request time. Find the earliest affected record and identify decisions needing correction. Test a fix on both old and new formats.</p>
+<p>A conversion changes the representation of area. Feeding the converted number to a rule that still expects square feet changes the home the rule thinks it is pricing. Repair the units and replay the original case before considering a new fit.</p>
 <h2 id="could-a-single-threshold-prevent-this">Could a single threshold prevent this?</h2>
 <p>A colleague proposes rejecting every home below 200 square feet. Test that idea on a real small studio and on a 300-square-metre home. What check belongs at the boundary?</p>
 <details class="exercise" id="check-your-reasoning"><summary>Check your reasoning</summary>
@@ -78,6 +79,14 @@
 <p>The answer is <samp>2</samp>. The third field changed. Restore the old reference data to isolate its effect.</p>
 <p><strong>The same model may receive different context.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">The existing rule exactly reproduces $216,723 from 167.23. Is the new quote therefore correct?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The multiplication is consistent with the rule. The rule expects square feet, while 167.23 could be square metres. Confirm the unit and convert before scoring.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A precise replay explains how an output arose. Validate the meaning of the inputs before treating it as a valid estimate.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="reference-27.html"><span class="k">Previous</span><span class="t">How much faster can a smaller model make a reply?</span></a><a class="pn next" rel="next" href="practice/r13-spotting-and-auditing-data-science.html"><span class="k">Next</span><span class="t">Would you accept an assistant’s perfect analysis?</span></a></nav>
     </article></main>

@@ -15,7 +15,7 @@
 <article>
 <p class="meta">Unit 2 · From a pending payment to a shared history / Lesson 09 of 41</p>
 <h1>Who gets to add the next Bitcoin block?</h1>
-<p class="intro">Two blocks can each pass every spending check and still disagree. Suppose one includes payment T to the courier and the other spends the same Bitcoin output R:1 elsewhere. A full node can rule out a block containing both. How does it choose between two valid histories?</p>
+<p class="intro">Imagine two proposals for the next Bitcoin block. One pays the courier. The other spends the same earlier receipt elsewhere. Each can fit the history up to this point. How can the computers converge on which one to extend?</p>
 <div class="reading">
 <h2>What does a proposed block have to show?</h2>
 <p>Recall that anyone can calculate a block header’s hash. Bitcoin reads that result as a number and sets an upper limit called the <strong>target</strong>. A proposal qualifies if the number is at or below the target. Producing a qualifying header can use considerable equipment time and electricity. A node given the header can check that part of the proposal in one calculation.</p>
@@ -29,6 +29,7 @@
 <p>Bitcoin started with a 50 BTC subsidy. It halves every 210,000 blocks, eventually rounding down to zero, limiting issuance to about 21 million BTC under these rules. Fees then carry the reward. Scarce block space makes fees per unit of size matter when demand rises. The schedule sets issuance, while buyers and sellers set the exchange price.</p>
 <h2>Who can change the rules?</h2>
 <p>Imagine a software update that raises the permitted subsidy. Nodes still checking the old ceiling reject any block that uses the increase. A change that makes previously invalid blocks valid requires coordination to avoid a lasting split. This is a <strong>hard fork</strong>. A tightening that leaves new blocks valid under the old rules is called a <strong>soft fork</strong>. Before a planned change the bank must establish which network, software version, assets and deposits its providers will support.</p>
+<p>Separate two decisions. A node first checks whether each proposal is allowed. Only among histories that pass those checks does accumulated work help select the one to follow.</p>
 </div>
 <h2>Try it yourself</h2>
 <p>Branch A adds three blocks worth two work units each. Branch B adds two worth four each. Assume both difficulty histories are valid. Which leads, and what if B’s last block overclaims fees?</p>
@@ -49,6 +50,14 @@
 <p>The answer is <samp>Yes</samp>. East adds 3 × 3 = 9 units. West adds 2 × 5 = 10. Both inherit the same earlier work, so West leads by one in this simplified comparison.</p>
 <p><strong>The shorter valid branch can have more cumulative work.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Two Bitcoin branches each have three new blocks. Does that prove the network gives them equal weight?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>They have the same block count. That corresponds to equal work only when the required work adds up equally. Each node first checks the blocks and then compares accumulated work across valid branches.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A block proposal needs both valid contents and the required proof of work. The network compares the work behind valid histories as new blocks arrive.</p>
+</aside><!-- /tutor -->
 <details class="source-notes"><summary>Sources and further reading</summary>
 <ul class="sources">
 <li><a href="https://developer.bitcoin.org/devguide/block_chain.html">Bitcoin Developer Guide · Blocks, consensus and the Merkle tree</a></li>

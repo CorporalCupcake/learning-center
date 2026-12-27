@@ -75,7 +75,7 @@
     </div>
 
     <div class="callout trap">
-      <div class="callout-title">Trap</div>
+      <div class="callout-title">How many people had an opportunity to report?</div>
       <p>Comparing raw report counts between drugs. A drug with 3,000 reports of bleeding is not “more dangerous” than one with 300. It may have ten times as many users, be newer, or have been in the news. Counts reflect use and reporting behaviour as much as risk.</p>
     </div>
 
@@ -120,10 +120,10 @@
       <p>Disproportionality compares <em>O</em>, the reports for a drug–event pair, with <em>E</em>, the number expected if drug and event were unrelated. E is the drug’s total reports times the event’s total reports, divided by all reports. Lecture 2.16 used the PRR and ROR. With millions of pairs, many have tiny E, so one report gives a huge ratio. Bayesian methods add a little prior information that shrinks ratios built on few reports.</p>
       <p>This is a massive multiple-testing problem. Without shrinkage, the top of the list fills with single-report pairs that are chance. Shrinkage ranks pairs by how sure we are of an excess, not by how big the raw ratio is.</p>
       <p>The two widely used methods report a shrunk estimate and a lower bound. UMC’s <strong>information component</strong> (IC, from the BCPNN method) is on a log2 scale; a signal is screened in when the lower 95% bound, <strong>IC025</strong>, is above 0. The FDA’s <strong>multi-item gamma Poisson shrinker</strong> (MGPS) gives the empirical Bayes geometric mean (<strong>EBGM</strong>); a common screening rule is a lower 5% bound, <strong>EB05</strong>, of at least 2.</p>
-      <p>Because the IC is on a log2 scale, a rise from 0.5 to 2 means reports went from about 1.4 to 4 times the expected number. A rising IC025 means the excess is becoming more certain as reports accumulate.</p>
+      <p>Because the IC is on a log2 scale, a rise from 0.5 to 2 means reports went from about 1.4 to 4 times the expected number. A rising lower bound, IC025, can reflect a larger estimated excess, less uncertainty or both. To see how a simplified score works, let observed reports \(O\) be 1 and expected reports \(E\) be 0.05. The raw ratio is 20. Adding 0.5 to both counts gives 1.5 ÷ 0.55, about 2.73. The base-two logarithm expresses that adjusted ratio in doublings. A ratio of one scores zero, two scores one and four scores two.</p>
     </div>
 
-    <p>A simple form of the IC, with shrinkage built in, is the one formula worth remembering:</p>
+    <p>The simplified information component (IC) below applies this calculation to any pair of counts.</p>
     <p>\[ \mathrm{IC} = \log_2 \frac{O + 0.5}{E + 0.5} \]</p>
     <p>Adding 0.5 to both counts barely moves a pair with O = 40, E = 10. It drags a pair with O = 1, E = 0.05 from a ratio of 20 down to under 3.</p>
 
@@ -288,8 +288,12 @@ print(ebout, threshold = 2)                               # pairs with EB05 at o
       <div class="callout-title">Example · From your cardiac background</div>
       <p>A spontaneous-report signal of QT prolongation with a new antimicrobial is a classic case. Validation looks for cases with ECGs and timing that fit. Active surveillance then asks the population question: a self-controlled case series (Lecture 5.5) of ventricular arrhythmia or sudden death around exposure, in claims or EHR data. A hospital ECG database, like MIMIC-IV-ECG in Project 5A, could add measured QTc before and after starting the drug, which neither reports nor claims provide.</p>
     </div>
-
   </section>
+
+  <aside class="callout key">
+    <p><strong>What would you have to know to turn a count of reports into a rate?</strong></p>
+    <p>A rise in reporting can reflect how often an event occurs, how much the product is used or how likely people are to submit a report. The count alone cannot separate those mechanisms.</p>
+  </aside>
 
   <!-- ===================================================== -->
   <section id="check">
@@ -333,7 +337,15 @@ print(ebout, threshold = 2)                               # pairs with EB05 at o
     </ol>
   </section>
 
-  <section id="sources" class="sources">
+  <!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">There are twice as many reports of symptom X for B as for A. Why is the reporting share larger for A?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>A has 20 out of 100 reports, or 20%. B has 40 out of 1,000, or 4%. The fivefold difference compares shares of reports. We lack the numbers of people exposed to either product.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A reporting pattern can identify a question for investigation. Estimating risk requires an appropriate population denominator and information about how events were captured.</p>
+</aside><!-- /tutor -->
+<section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
       <li>Strom BL, Kimmel SE, Hennessy S (eds). <em>Pharmacoepidemiology</em>, 6th ed. Wiley-Blackwell, 2019: chapters on spontaneous reporting and signal detection.</li>

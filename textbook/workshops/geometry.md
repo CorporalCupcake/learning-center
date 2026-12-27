@@ -1,7 +1,7 @@
 Units, vector length, distance and projection
 # Why did a change of units change the nearest home?
 
-Use Oak’s corrected area of 1,800 square feet. You need one similar home to help set a price. Would you choose A, with almost the same area, or B, with the same number of bedrooms?
+Oak’s corrected area is 1,800 square feet. To estimate its price you can use one other sale. A almost matches the area and B matches the bedroom count. What decides which home is closer?
 
 | Home | Area in square feet | Bedrooms | Change from Oak |
 |---|---:|---:|---|
@@ -24,6 +24,8 @@ Choose units based on what matters for the task, or estimate typical spreads fro
 ## How much of a change points along a direction?
 
 In a scaled diagram, move three steps across and four up. A ruler pointing straight across records three. Turn it to point along the movement and it records five. This signed amount along a unit direction is a **projection**. To describe a direction alone, give its arrow length one. Divide (3, 4) by its length 5 to get (3/5, 4/5). The horizontal movement contributes 3 × 3/5 along that arrow. The vertical movement contributes 4 × 4/5. Adding gives 9/5 + 16/5 = 5. This is why the ruler has to start with a unit direction.
+
+A unit conversion leaves every room in place. If the nearest home changes, the distance calculation has silently changed how much it values a difference in area relative to a bedroom. Make that choice explicit.
 
 ## Try a different ruler
 

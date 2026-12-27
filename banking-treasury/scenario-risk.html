@@ -15,7 +15,7 @@
 <article>
 <p class="meta">Unit 5 · Income, value and market risk / Lesson 24 of 62</p>
 <h1>How much could the bank lose in a bad year?</h1>
-<p class="intro">A forecast can tell you how often cash runs out without telling you how bad the shortages get. Keep a record of the size of each loss as well as whether it crosses the limit.</p>
+<p class="intro">Two forecasts could predict the same number of cash shortages. In one forecast the bank misses its target by a little each time. In the other it occasionally misses by millions. What should we record for each simulated year?</p>
 <div class="reading">
 <p>Start every simulated year with the same bank. For each year, generate one possible sequence of events and apply the contracts in date order. If cash falls below zero at any time, mark that year once, even if the bank runs short several times.</p>
 <h2>Build a year, then repeat</h2>
@@ -25,13 +25,19 @@
 <p>Switch from counting cash shortages to measuring annual losses in SAR millions. For a smaller example, sort 100 equally likely losses from smallest to largest. Number 95 is SAR 6 million. The last five are 7, 8, 9, 11 and 15 million.</p>
 <ul><li>The nearest-rank threshold at 95% is 6 million. That’s <strong>value at risk</strong> (VaR).</li><li>The worst 5% average 50/5 = 10 million. That’s <strong>expected shortfall</strong>. Neither caps the loss.</li></ul>
 <h2>What if a trading partner defaults?</h2>
-<p>It owes the bank 10 million and the bank owes it 7. An enforceable <strong>netting</strong> agreement can reduce exposure to 3. Usable collateral of 2 leaves 1 million. At 2% default probability and 60% loss on default, expected loss is SAR 12,000 before discounting.</p>
+<p>It owes the bank 10 million and the bank owes it 7. An enforceable <strong>netting</strong> agreement can reduce exposure to 3. Usable collateral of 2 leaves 1 million. If the dealer defaults and the bank loses 60% of that remaining million, the loss is SAR 600,000. At a 2% chance of default the expected loss is \(0.02\times600{,}000=12{,}000\) riyals before discounting.</p>
 <p>A dealer may reduce the starting value of a derivative to allow for possible losses when its counterparty fails. Tracking exposure, default and discounting across dates informs this <strong>credit valuation adjustment</strong> (CVA). If exposure rises with default risk, model that <strong>wrong-way risk</strong> jointly. <strong>XVA</strong> groups CVA with other price adjustments including funding costs or benefits (FVA) and initial margin funding (MVA).</p>
 <h2>How precise is 2.3%?</h2>
 <p>Return to the 23 shortage years. Each year either counts as one or as zero. The estimated fraction of ones is 0.023 and the fraction of zeros is 1 − 0.023 = 0.977. To estimate how much the average varies between batches, multiply the two fractions, divide by the batch size and take the square root.</p>
-<p>If the paths are independent and equally likely, the approximate sampling error of the estimated probability is √(0.023 × 0.977 ÷ 1,000) ≈ 0.0047, or 0.47 percentage points. Four times as many paths roughly halves this standard error. It does nothing to include a missing weekend freeze.</p>
+<p>Why multiply those two fractions? A shortage year scores 1, which is 0.977 above the mean. A normal year scores 0, which is 0.023 below. To keep the two directions from cancelling, square each distance, then average using its frequency. This gives the estimated <strong>variance</strong> of one year’s score.</p>
+<p>\[0.023(0.977)^2+0.977(0.023)^2=0.023\times0.977\]</p>
+<p>Both terms share the two factors 0.023 and 0.977. Pull those out and the remaining sum is \(0.977+0.023=1\).</p>
+<p>For 1,000 independent, equally weighted years the count has 1,000 times that variance. The fraction divides the count by 1,000, so its squared deviations shrink by \(1{,}000^2\). That leaves one factor of 1,000 in the denominator. Take the square root to put the spread back into probability units.</p>
+<p>\[\sqrt{\frac{0.023\times0.977}{1{,}000}}\approx0.0047\]</p>
+<p>The estimated <strong>standard error</strong> is about 0.47 percentage points. Four times as many paths roughly halves it. A missing weekend freeze would still be missing.</p>
 <p>For daily market risk, save each one-day forecast before the day starts. Compare actual losses and the change on yesterday’s unchanged positions with the corresponding forecast. Counting exceedances and looking for clusters is <strong>backtesting</strong>. A well-calibrated 95% one-day threshold would be exceeded around five times per hundred days on average, with random variation. Never compare daily results with the annual threshold above.</p>
 <p>For a proposed quantum risk estimator, specify whether the required output is a breach probability, a loss threshold or an average beyond it. Matching one does not establish the others. Test the threshold near the committee’s decision boundary.</p>
+<p>Count all years when estimating how often a shortage occurs. To describe the average shortage when one occurs, average over the affected years. Including the unaffected years answers a different planning question.</p>
 </div>
 <h2>Try it yourself</h2>
 <p>If the worst loss doubles from 15 to 30 million, what changes?</p>
@@ -52,6 +58,14 @@
 <p>The answer is <samp>13</samp>. The five worst losses now add to 65 million. Divide by five. The 95th loss remains 6 million because its position in the ordered list did not change.</p>
 <p><strong>A larger extreme loss can raise the tail average without moving the threshold.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Two models each show shortages in 23 of 1,000 years. Would the same cash cushion protect against both?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The frequency is 2.3% in both simulations. A shortfall of 1 million in each affected year and one of 10 million give the same count. Preserve each missing amount to compare severity.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> A simulation gives a range of outcomes under its assumptions. Count crossings to measure frequency and inspect losses beyond the boundary to understand severity.</p>
+</aside><!-- /tutor -->
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://www.bis.org/committees/bcbs/basel-framework/standard/mar/10/inforce/2023-01-01/published/2020-03-27">Basel Framework · Market risk terminology</a></li>
 <li><a href="https://www.bis.org/committees/bcbs/basel-framework/standard/mar/50/inforce/2023-01-01/published/2020-07-08">Basel Framework · Credit valuation adjustment</a></li>

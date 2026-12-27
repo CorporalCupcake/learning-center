@@ -1,7 +1,7 @@
 Attention by hand • Queries, keys, values, softmax, masking and multiple heads
 # How does a word choose what to carry forward?
 
-A model can use one set of numbers to decide how much to take from each word and another set to carry the information itself. Keeping the two jobs separate makes the calculation easier to follow.
+When one word takes information from its neighbours, two questions arise. How much weight does each neighbour get? What information does that neighbour supply? Follow the two sets of numbers separately.
 
 Read “The attic has a window. It opens outward.” At the last word, we have clues about what opens. To isolate one calculation, let just two earlier words supply information, “attic” and “window”.
 
@@ -43,6 +43,8 @@ One calculation might retrieve the object that opens. Another might pick up its 
 ## Change the strength of the match
 
 Keep the messages fixed. The slider sets the number of window votes for every one attic vote. Predict the output at equal votes before moving it. At zero votes we explicitly exclude the window, just as a mask would. A finite softmax score alone always gives a positive share.
+
+The weights tell us how to mix. The values supply the ingredients. Changing a value while keeping the weights fixed can change the result. Rewriting the same weights as percentages cannot.
 
 ## What if the message changes instead?
 

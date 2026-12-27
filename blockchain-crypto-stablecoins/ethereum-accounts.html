@@ -16,7 +16,7 @@
 <p class="meta">Unit 3 · Ethereum accounts, programs and other networks / Lesson 12 of 41</p>
 <h1>How does an account spend without making change?</h1><!-- decision:map --><ol class="unit-map" aria-label="In this unit"><li><b>1</b> Send an instruction</li><li><b>2</b> Pay for execution</li><li><b>3</b> Verify the receiving network</li></ol><!-- /decision:map -->
 
-<p class="intro">Ethereum can reduce the importer’s balance directly and increase the courier’s. There’s no need to select earlier receipts or create a change output. So what stops two copies of the same signed payment from reducing the balance twice?</p>
+<p class="intro">Switch from Bitcoin to Ethereum and keep the task of paying the courier. This time the record we’ll follow is an account. What has to change in it besides the amount available to spend?</p>
 <div class="reading">
 <h2>What remains after the transfer?</h2>
 <p>Keep the figures from the Bitcoin example but change networks and units. These are amounts of ether (<strong>ETH</strong>), with no assumption about exchange rates. The importer has 0.0200 ETH and wants to send 0.0120 ETH to the courier, who has 0.0030 ETH.</p>
@@ -36,6 +36,7 @@
 <h2>What if the recipient is a program?</h2>
 <p>An address can also have code that executes when called. Its persistent records can include balances denominated in something other than ETH. The importer might address the instruction to that program, send zero ETH as value and use the data field to request a transfer of six other units to C.</p>
 <p>Such a program is called a <strong>smart contract</strong>. In this example, a key-controlled account starts the transaction. The contract follows its code when invoked. Merely reading the destination and ETH amount would miss the intended recipient and the six-unit payment.</p>
+<p>Two instructions to pay the same recipient the same amount can be two genuine payments. The sender’s instruction number helps distinguish the next payment from another copy of an earlier one.</p>
 </div>
 <h2>Try it yourself</h2>
 <p>A customer sees 100 dollar tokens at an address whose ETH balance is zero. Can the address send them in a standard self-funded transaction?</p>
@@ -56,6 +57,14 @@
 <p>The answer is <samp>7</samp>. The sender pays 12 + 1 = 13 thousandths in total. Deduct 13 from 20 to leave seven thousandths in the same account.</p>
 <p><strong>The account balance is updated directly.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">An account holding 0.0200 ETH sends 0.0120 ETH. Should its balance end at 0.0080 ETH?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>That subtraction accounts for the transfer. With a fee of 0.00042 ETH the remaining balance is 0.00800 − 0.00042 = 0.00758 ETH. The account also advances its transaction number.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> An account transfer updates stored balances and the sender’s sequence number. The sender’s reduction includes work paid for as well as value sent.</p>
+</aside><!-- /tutor -->
 <details class="source-notes"><summary>Sources and further reading</summary>
 <ul class="sources">
 <li><a href="https://ethereum.org/developers/docs/accounts/">Ethereum — Accounts</a></li>

@@ -32,17 +32,47 @@
         <div id="try"><section class="exercise"><h2>Try it yourself</h2><p>Five flags include the one error. What happened to accuracy and to the team’s goal?</p>
     <details><summary>Check your answer</summary><p>Four false alarms leave 96 correct decisions. Accuracy fell to 96%, yet the team caught the error within capacity. Whether the four extra calls are worth it depends on their costs.</p></details></section></div>
         <h2 id="methods">Evaluation, Validation and Reliability</h2>
-        <details class="objectives"><summary>Background and learning goals</summary><p><strong>Prerequisites:</strong> Decision costs, sampling, probability, calibration concepts, leakage-free validation, and supervised modeling.</p>
-<p><strong>Competence:</strong> Construct a task-specific evaluation, select thresholds with costs and capacity, compare models using paired evidence, diagnose calibration and shift, quantify uncertainty without overstating guarantees, and evaluate the entire production workflow.</p>
-<p><strong>Why this matters:</strong> Evaluation is the bridge between a fitted function and a justified decision. A high benchmark score is insufficient when the threshold is wrong, labels are delayed, subgroups fail, uncertainty is misinterpreted, or operational capacity is exceeded.</p>
+        <details class="objectives"><summary>Background and learning goals</summary><p>Decide which mistake you need to count. A team that can make five calls wants to know how many will help. A team responsible for every missed error needs the records outside the call list too.</p>
+<p>Use those counts to set a threshold under a real workload limit. Compare models on the same cases, allow time for the answers to arrive, and check calibration, uncertainty and changes in the population before changing the workflow.</p>
 </details>
-        <section class="method" id="section-9"><p class="worked">Five calls uncover one mistake. One in five calls helped. If there was only one mistake in the whole file, you also caught every mistake. The two fractions have different denominators.</p>
-          <h2>Accuracy, Precision, Recall, F1, and related metrics</h2>
-<p>With five calls in our set of 100, we found the only error. That gives one true positive (TP), four false positives (FP), 95 true negatives (TN) and no false negatives (FN). These four counts form the confusion matrix. Here “positive” means a listing was flagged. Call the total number of listings N.</p>
+        <section class="method" id="section-9"><p class="worked">Suppose the team called about five of the 100 listings and found one mistake. An independent check of all 100 confirms there were no others. How useful were the calls? How many of the mistakes escaped?</p>
+        <h2>Accuracy, Precision, Recall, F1, and related metrics</h2>
+<p>Start with the list of calls. One out of five was useful. That is <strong>precision</strong>, 20%. Now start with the full set of mistakes. We found one out of one. That is <strong>recall</strong>, 100%. We needed the independent check to know how many mistakes were outside the call list.</p>
+<table>
+<thead>
+<tr>
+<th>What the team did</th>
+<th>Real error</th>
+<th>Correct listing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Called</td>
+<td>1 true positive (TP)</td>
+<td>4 false positives (FP)</td>
+</tr>
+<tr>
+<td>Left alone</td>
+<td>0 false negatives (FN)</td>
+<td>95 true negatives (TN)</td>
+</tr>
+</tbody></table>
+<p>This table is a <strong>confusion matrix</strong>. A positive means the team flagged the listing. Let N be the total number of listings. Use the row or column that answers the question.</p>
 <ul>
-<li>Accuracy is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>T</mi><mi>P</mi><mo>+</mo><mi>T</mi><mi>N</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">(TP+TN)/N</annotation></semantics></math></span>, precision is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>P</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">TP/(TP+FP)</annotation></semantics></math></span>, recall is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>P</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">TP/(TP+FN)</annotation></semantics></math></span>, specificity is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>N</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>T</mi><mi>N</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">TN/(TN+FP)</annotation></semantics></math></span>, and F1 is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>T</mi><mi>P</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2TP/(2TP+FP+FN)</annotation></semantics></math></span>.</li>
-<li>Balanced accuracy averages recall and specificity in binary classification.</li>
-<li>State a policy for undefined denominators: if no alerts occur, precision is not evidence of excellent performance.</li>
+<li><p>How often was the decision correct? <strong>Accuracy</strong> is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>T</mi><mi>P</mi><mo>+</mo><mi>T</mi><mi>N</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">(TP+TN)/N</annotation></semantics></math></span>, here 96/100.</p>
+</li>
+<li><p>How often did a call uncover an error? Precision is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>P</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">TP/(TP+FP)</annotation></semantics></math></span>, here 1/5.</p>
+</li>
+<li><p>How many errors did the team catch? Recall is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>P</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">TP/(TP+FN)</annotation></semantics></math></span>, here 1/1.</p>
+</li>
+<li><p>How many correct listings did the team leave alone? <strong>Specificity</strong> is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>N</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>T</mi><mi>N</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">TN/(TN+FP)</annotation></semantics></math></span>, here 95/99.</p>
+</li>
+<li><p>To give precision and recall equal weight in a single harmonic mean, use <strong>F1</strong>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>T</mi><mi>P</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2TP/(2TP+FP+FN)</annotation></semantics></math></span>. Here that is 2/6, about 0.33.</p>
+</li>
+<li><p>Balanced accuracy averages recall and specificity in binary classification.</p>
+</li>
+<li><p>State a policy for undefined denominators: if no alerts occur, precision is not evidence of excellent performance.</p>
+</li>
 </ul>
 <p>On a larger audit of 1,000 listings, suppose TP=8, FP=12, TN=970 and FN=10. Accuracy is 978/1,000 = 97.8%. Precision is 8/20 = 40% and recall is 8/18, about 44.4%.</p>
 <ul>
@@ -58,7 +88,8 @@
 </ul>
 </section>
 <section class="method" id="section-29"><p class="worked">Read a ranked list from the top. Each time you include another listing, count real catches and false alarms. A sweep of cutoffs shows trade-offs that one chosen cutoff hides.</p>
-          <h2>AUROC and AUPRC, threshold selection</h2>
+        <h2>AUROC and AUPRC, threshold selection</h2>
+<p>Lower the cutoff one case at a time. The jumps in each curve depend on whether that case is positive and on the denominator for that axis.</p>
 <p><strong>Threshold selection:</strong> A threshold converts scores into decisions. For fixed scores, lowering it cannot reduce recall and cannot reduce the false-positive count; precision need not change monotonically. Choose the threshold using validation utility and workload rather than assuming 0.5 is appropriate.</p>
 <p>A ROC curve plots true-positive rate versus false-positive rate across thresholds.</p>
 <ul>
@@ -75,7 +106,8 @@
 </ul>
 </section>
 <section class="method" id="section-46"><p class="worked">A call costs $5 and correcting a real error saves $40. If a call always fixes an error, a one-in-eight chance just covers the cost. Higher call costs raise that cutoff.</p>
-          <h2>Cost-based threshold optimization</h2>
+        <h2>Cost-based threshold optimization</h2>
+<p>Compare the expected cost of acting with the expected cost of waiting for the same case. The cheaper action can change with the cost of mistakes.</p>
 <p>At each candidate threshold compute the full loss table, not just class balance.</p>
 <ul>
 <li>A simple cost is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>F</mi><mi>N</mi></mrow></msub><mi>F</mi><mi>N</mi><mo>+</mo><msub><mi>C</mi><mrow><mi>F</mi><mi>P</mi></mrow></msub><mi>F</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">C_{FN}FN+C_{FP}FP</annotation></semantics></math></span>; more realistic costs vary by amount, action, and outcome.</li>
@@ -124,7 +156,8 @@
 </tbody></table>
 </section>
 <section class="method" id="section-77"><p class="worked">Two misses of 10 and 10 tie with misses of 0 and 20 on average absolute size. Squaring them gives totals of 200 and 400. The occasional large miss now matters more.</p>
-          <h2>MAE, MSE, RMSE, R²</h2>
+        <h2>MAE, MSE, RMSE, R²</h2>
+<p>Keep the misses signed until you know what you want to measure. Opposite signs cancel in a mean error and reinforce in a mean square.</p>
 <p>MAE averages absolute residuals and has the same units as the target; it favors conditional medians under unconstrained point prediction.</p>
 <ul>
 <li>MSE averages squared residuals, penalizing large errors strongly and favoring conditional means.</li>
@@ -138,7 +171,8 @@
 </ul>
 </section>
 <section class="method" id="section-91"><p class="worked">A forecast of one visit misses an empty day by one. Dividing by the actual visit count would mean dividing by zero. Check the denominator before reporting percentage errors.</p>
-          <h2>MAPE and SMAPE</h2>
+        <h2>MAPE and SMAPE</h2>
+<p>The percentage is relative to a chosen scale. Near zero, a one-unit miss can dominate a whole report.</p>
 <p><strong>MAPE</strong> (Mean Absolute Percentage Error) averages the per-observation ratios <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mi mathvariant="normal">∣</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">∣</mi><msub><mi>y</mi><mi>i</mi></msub><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">|y_i-\hat y_i|/|y_i|</annotation></semantics></math></span>, usually multiplied by 100 to express a percentage. It is undefined at zero and can be dominated by near-zero actuals. <strong>SMAPE</strong> (Symmetric Mean Absolute Percentage Error) uses a denominator involving both actual and predicted magnitudes; its convention and zero handling must be stated.</p>
 <ul>
 <li>Near-zero actuals can dominate.</li>
@@ -148,7 +182,8 @@
 </ul>
 </section>
 <section class="method" id="section-100"><p class="worked">Forecast 90 calls when 100 arrive. At the 90th percentile, being ten short costs nine units. Forecasting 110 instead costs one. The asymmetric penalty encourages a forecast with relatively few shortages.</p>
-          <h2>Quantile loss and pinball loss</h2>
+        <h2>Quantile loss and pinball loss</h2>
+<p>An underestimate and an overestimate of equal size can have unequal consequences. Give the expensive side the larger weight.</p>
 <p>Pinball and quantile loss are names for the same asymmetric residual loss: with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>y</mi><mo>−</mo><msub><mover accent="true"><mi>q</mi><mo>^</mo></mover><mi>τ</mi></msub></mrow><annotation encoding="application/x-tex">u=y-\hat q_\tau</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mi>τ</mi></msub><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo>=</mo><mi>τ</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">\rho_\tau(u)=\tau u</annotation></semantics></math></span> for <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u\ge0</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>τ</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">(\tau-1)u</annotation></semantics></math></span> otherwise.</p>
 <ul>
 <li>At a high quantile, underprediction is penalized more.</li>
@@ -156,7 +191,8 @@
 </ul>
 </section>
 <section class="method" id="section-107"><p class="worked">Of five recommended homes, two are suitable. There are eight suitable homes in the catalogue. Precision among the five is 2/5 and recall is 2/8. If you only ask whether the list contains any suitable home, it succeeds.</p>
-          <h2>Precision@K, Recall@K, Hit rate</h2>
+        <h2>Precision@K, Recall@K, Hit rate</h2>
+<p>First cut the list where the team stops reading. Then ask how many selected items helped and how many useful items were left below the cut.</p>
 <p>For each query, precision@K is relevant retrieved items divided by K under the stated short-list convention; recall@K is relevant retrieved items divided by the total relevant set.</p>
 <ul>
 <li>Hit rate asks whether at least one relevant item appears.</li>
@@ -165,7 +201,8 @@
 </ul>
 </section>
 <section class="method" id="section-115"><p class="worked">Useful answers appear at positions two and four, with exactly two relevant answers available. The first earns reciprocal rank 1/2. Precision at each useful position is also 1/2. Move the second answer to position ten and only the latter assessment changes.</p>
-          <h2>MAP and MRR</h2>
+        <h2>MAP and MRR</h2>
+<p>Moving the second relevant item earlier improves a measure that rewards every hit. The rank of the first hit stays fixed.</p>
 <p>MRR averages <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">1/r</annotation></semantics></math></span> for the first relevant result at rank <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span>, with zero for no relevant result.</p>
 <ul>
 <li>It prioritizes getting one useful item early.</li>
@@ -175,7 +212,8 @@
 </ul>
 </section>
 <section class="method" id="section-124"><p class="worked">Both rankings include the best home. One shows it first, the other tenth. Give early matches more weight and compare each list with the best possible ordering.</p>
-          <h2>NDCG</h2>
+        <h2>NDCG</h2>
+<p>Score a useful result more highly near the top, then compare with the best possible ordering of those same relevance judgements.</p>
 <p>DCG discounts lower-ranked gains, commonly using gain <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mi>r</mi><mi>e</mi><mi>l</mi></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^{rel}-1</annotation></semantics></math></span> and discount <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mo stretchy="false">(</mo><mi>r</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\log_2(r+1)</annotation></semantics></math></span>.</p>
 <ul>
 <li>NDCG divides by the ideal ranking&#39;s DCG.</li>
@@ -214,7 +252,8 @@ assert 0 &lt; actual / ideal &lt; 1
 </ul>
 </section>
 <section class="method" id="section-165"><p class="worked">Every buyer gets the same five popular apartments. Plenty of people click, but only five out of a thousand homes ever appear. Count distinct homes across lists and check variety within each buyer’s list separately.</p>
-          <h2>Coverage and diversity</h2>
+        <h2>Coverage and diversity</h2>
+<p>Count distinct items across lists to check reach. Compare items within one list to check how much choice one person receives.</p>
 <p>Coverage can mean fraction of queries served, fraction of catalog items exposed, or evidence requirements covered.</p>
 <ul>
 <li>Diversity can mean sources, categories, or semantic dissimilarity.</li>
@@ -224,7 +263,8 @@ assert 0 &lt; actual / ideal &lt; 1
 </ul>
 </section>
 <section class="method" id="section-174"><p class="worked">Among 100 listings scored near 70%, only 45 really sell. Plot 45% against 70% and repeat for other score ranges. The gaps show where confidence goes wrong.</p>
-          <h2>Reliability diagrams, ECE, MCE</h2>
+        <h2>Reliability diagrams, ECE, MCE</h2>
+<p>Group similar predictions together. Compare each group’s average prediction with its actual event fraction before combining the gaps.</p>
 <p><strong>Reliability diagram</strong>: bin predictions by confidence, plot actual frequency vs. predicted probability. Points on the diagonal = well calibrated.
 <strong>ECE</strong> (Expected Calibration Error): mean absolute difference between predicted probability and actual frequency across bins.
 <strong>MCE</strong> (Maximum Calibration Error): worst-case bin.</p>
@@ -237,7 +277,8 @@ assert 0 &lt; actual / ideal &lt; 1
 </ul>
 </section>
 <section class="method" id="section-187"><p class="worked">Two equally confident predictions of 0.8 face outcomes one and zero. Their squared misses are 0.04 and 0.64. The mean is 0.34. Group many similar scores to investigate whether the predicted rate matches what happens.</p>
-          <h2>Brier score and decomposition</h2>
+        <h2>Brier score and decomposition</h2>
+<p>For an outcome of one, a forecast of 0.8 misses by 0.2. Squaring gives 0.04. Average this penalty over all cases.</p>
 <p>For a binary event, Brier score is the mean <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mi>y</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(p-y)^2</annotation></semantics></math></span>.</p>
 <ul>
 <li>Under appropriate decomposition, it combines uncertainty of the population, resolution of predictions, and reliability error.</li>
@@ -247,7 +288,8 @@ assert 0 &lt; actual / ideal &lt; 1
 </ul>
 </section>
 <section class="method" id="section-196"><p class="worked">A model orders homes well but quotes chances that are too high. Learn a correction from a separate set of completed sales. Check the corrected probabilities on later sales.</p>
-          <h2>Temperature scaling, Platt scaling, isotonic regression</h2>
+        <h2>Temperature scaling, Platt scaling, isotonic regression</h2>
+<p>Learn the correction using outcomes separate from model fitting. A monotone correction can change probabilities while preserving the order of scores.</p>
 <p>These methods post-process predictions to improve calibration without retraining.
 <strong>Temperature scaling</strong>: scale logits by a temperature parameter T before softmax.
 <strong>Platt scaling</strong>: fit a logistic regression to predicted probabilities and true labels.
@@ -295,7 +337,8 @@ assert sigmoid(4 / 2) &lt; sigmoid(4)
 </ul>
 </section>
 <section class="method" id="section-247"><p class="worked">In spring 70 of 100 homes scored near .7 sell. In summer only 40 of 100 do. The ordering may still help while probabilities have drifted. Compare similar groups and label windows before adjusting the mapping.</p>
-          <h2>Calibration under distribution shift</h2>
+        <h2>Calibration under distribution shift</h2>
+<p>The same score can correspond to a different observed frequency at a new branch. Recheck the mapping there before reusing a threshold.</p>
 <p>If the test distribution differs from training (class imbalance changes, feature distribution shifts), calibration can degrade. Monitor ECE on each subgroup and retrain calibration if needed.</p>
 <p>Calibration is population dependent.</p>
 <ul>
@@ -305,7 +348,8 @@ assert sigmoid(4 / 2) &lt; sigmoid(4)
 </ul>
 </section>
 <section class="method" id="section-257"><p class="worked">Two identical flats can sell for different prices because buyers differ. A remote district with just one recorded sale adds a second problem. More local examples can reduce uncertainty about the district even while buyer variation remains.</p>
-          <h2>Aleatoric vs. epistemic uncertainty</h2>
+        <h2>Aleatoric vs. epistemic uncertainty</h2>
+<p>Ask which uncertainty could shrink with better evidence about the model and which could remain even with the correct conditional distribution.</p>
 <p><strong>Aleatoric uncertainty</strong> is irreducible noise in the data (measurement error, natural stochasticity). <strong>Epistemic uncertainty</strong> is due to lack of knowledge and decreases with more training data.</p>
 <p>Aleatoric uncertainty describes variability that remains under the chosen observation and model representation; epistemic uncertainty concerns uncertainty about learned structure or parameters.</p>
 <ul>
@@ -315,7 +359,8 @@ assert sigmoid(4 / 2) &lt; sigmoid(4)
 </ul>
 </section>
 <section class="method" id="section-267"><p class="worked">Keep random dropout active for repeated predictions on the same photo while holding other evaluation behaviour fixed. A wide range of scores is a warning. Compare the resulting intervals with real held-out outcomes before trusting their stated coverage.</p>
-          <h2>MC Dropout and predictive intervals</h2>
+        <h2>MC Dropout and predictive intervals</h2>
+<p>Repeat the prediction with different active units. The spread reflects that source of variation. Other sources of error still need checking.</p>
 <p>MC dropout samples predictions with selected dropout behavior active and aggregates variation.</p>
 <ul>
 <li>Batch normalization should not accidentally update statistics during these passes.</li>
@@ -324,7 +369,8 @@ assert sigmoid(4 / 2) &lt; sigmoid(4)
 </ul>
 </section>
 <section class="method" id="section-275"><p class="worked">Train three networks independently. All three quote 350 downtown, but outside town they quote 200, 300 and 500. Their disagreement highlights an uncertain region. Agreement would still miss a shared data error.</p>
-          <h2>Deep ensembles</h2>
+        <h2>Deep ensembles</h2>
+<p>Hold the input fixed while independently trained models predict. Agreement among models trained on the same biased source can still be misleading.</p>
 <p>Train multiple models with different initializations and/or data subsets, average predictions. Variance across ensemble members is an uncertainty estimate.</p>
 <p>Deep ensembles fit several predictors with differing initialization, data ordering, or resampling and average outputs.</p>
 <ul>
@@ -334,7 +380,8 @@ assert sigmoid(4 / 2) &lt; sigmoid(4)
 </ul>
 </section>
 <section class="method" id="section-285"><p class="worked">Imagine two plausible weight settings that fit all three training homes but disagree about a fourth. Give each a probability based on prior beliefs and training evidence. Predict by averaging over plausible settings instead of fixing one.</p>
-          <h2>Bayesian neural networks</h2>
+        <h2>Bayesian neural networks</h2>
+<p>Each plausible set of weights implies a prediction. Combining those predictions generally differs from predicting once with average weights.</p>
 <p>Bayesian neural networks place distributions over parameters and approximate posterior prediction.</p>
 <ul>
 <li>Exact inference is generally infeasible for realistic networks; variational or sampling approximations introduce computational and modeling choices.</li>
@@ -343,7 +390,8 @@ assert sigmoid(4 / 2) &lt; sigmoid(4)
 </ul>
 </section>
 <section class="method" id="section-293"><p class="worked">Put aside 99 homes and sort their absolute pricing errors. The 90th error is $35,000. Use that width around the next quote and check whether future homes resemble those 99.</p>
-          <h2>Conformal prediction</h2>
+        <h2>Conformal prediction</h2>
+<p>Choose the error cutoff on separate calibration cases. A coverage target over future cases leaves individual misses possible.</p>
 <p>Split conformal prediction uses a fixed fitted model and a separate calibration set.</p>
 <ul>
 <li>For regression, compute nonconformity scores such as absolute residuals, choose the appropriate finite-sample order statistic near <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1-\alpha)(n+1)</annotation></semantics></math></span>, and return a set whose score is below that cutoff.</li>
@@ -394,7 +442,8 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 </ul>
 </section>
 <section class="method" id="section-347"><p class="worked">The model can answer 80 of 100 questions with four errors and pass twenty to a person. Error among answered questions is 5%. Report the 80% coverage too. Sending every difficult question away can make accuracy look artificially high.</p>
-          <h2>Selective prediction and abstention</h2>
+        <h2>Selective prediction and abstention</h2>
+<p>Set uncertain cases aside for review. Report both the fraction handled automatically and the error among that fraction.</p>
 <p>Selective prediction adds an abstention policy.</p>
 <ul>
 <li>Plot error or utility against coverage, where coverage is the fraction receiving an automated prediction.</li>
@@ -404,7 +453,8 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 </ul>
 </section>
 <section class="method" id="section-356"><p class="worked">A few unusual homes decide the winner. Resample homes with both models’ errors kept together. How often does the winner change when those homes appear more or less often?</p>
-          <h2>Bootstrap confidence intervals and repeated cross-validation</h2>
+        <h2>Bootstrap confidence intervals and repeated cross-validation</h2>
+<p>Resample the unit that could independently recur. Repeated rows from one customer should move together when customers are the sampling units.</p>
 <p>Compare models on the same independent cases using paired differences.</p>
 <ul>
 <li>A paired bootstrap resamples units once and computes both metrics on that sample, preserving their correlation.</li>
@@ -432,7 +482,8 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 </ul>
 </section>
 <section class="method" id="section-384"><p class="worked">On the same 100 homes A alone is right on nine and B alone on three. The other 88 do not distinguish their correctness. A paired test asks whether the twelve disagreements favour one model more than chance would suggest.</p>
-          <h2>DeLong test and McNemar&#39;s test for model comparison</h2>
+        <h2>DeLong test and McNemar&#39;s test for model comparison</h2>
+<p>For paired decisions, focus on examples where the models disagree. For a comparison of ranking areas, keep each case’s two scores linked.</p>
 <p>DeLong&#39;s method estimates uncertainty and covariance for correlated ROC AUC estimates on paired cases under its assumptions.</p>
 <ul>
 <li>It tests an AUC difference, not calibration or business utility.</li>
@@ -442,7 +493,8 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 </ul>
 </section>
 <section class="method" id="section-393"><p class="worked">Run twenty independent tests at 5% when all null hypotheses hold. The chance of at least one false alarm is 1 − 0.95 raised to the twentieth power, about 64%. Define the family of comparisons before interpreting a winner.</p>
-          <h2>Multiple-comparison correction</h2>
+        <h2>Multiple-comparison correction</h2>
+<p>Searching many slices gives chance more opportunities to produce a striking difference. Define the family of comparisons before interpreting the smallest result.</p>
 <p>If you evaluate many metrics or many models, use correction (Bonferroni, Holm, FDR) to control false discovery rate.</p>
 <p>Experimenting with many models, thresholds, slices, and metrics creates multiple opportunities for a favorable result.</p>
 <ul>
@@ -452,7 +504,8 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 </ul>
 </section>
 <section class="method" id="section-403"><p class="worked">Suppose one useful intervention is worth four unnecessary checks. Eight useful interventions and twelve unnecessary checks are worth 8 − 12/4 = 5 useful interventions in net terms. Compare doing nothing and checking everyone under the same trade-off.</p>
-          <h2>Decision curve analysis and net benefit</h2>
+        <h2>Decision curve analysis and net benefit</h2>
+<p>Convert the burden of a false alarm into the same scale as the benefit of a correct action before subtracting.</p>
 <p>Decision-curve analysis expresses net benefit relative to default policies using a threshold probability&#39;s implied harm-to-benefit ratio.</p>
 <ul>
 <li>A common binary formulation is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>P</mi><mi mathvariant="normal">/</mi><mi>N</mi><mo>−</mo><mo stretchy="false">(</mo><mi>F</mi><mi>P</mi><mi mathvariant="normal">/</mi><mi>N</mi><mo stretchy="false">)</mo><mtext> </mtext><msub><mi>p</mi><mi>t</mi></msub><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">TP/N-(FP/N)\,p_t/(1-p_t)</annotation></semantics></math></span>.</li>
@@ -462,7 +515,8 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 </ul>
 </section>
 <section class="method" id="section-412"><p class="worked">Increase every input processing time by 20%, then test a simultaneous slowdown and rise in demand. The first change isolates one sensitivity. The second asks whether the whole service survives a plausible bad day.</p>
-          <h2>Stress testing and sensitivity analysis</h2>
+        <h2>Stress testing and sensitivity analysis</h2>
+<p>Vary one input or assumption and locate the point where the decision changes. A stable average can conceal a fragile individual case.</p>
 <p>Stress tests create plausible difficult conditions: missing feeds, larger inputs, uncommon languages, corrupted documents, delayed responses, or feature ranges beyond common history.</p>
 <ul>
 <li>Sensitivity analysis changes one modeling or cost assumption and observes the policy effect.</li>
@@ -471,7 +525,8 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 </ul>
 </section>
 <section class="method" id="section-420"><p class="worked">A system gets 95 of 100 answers right. All five failures occur in ten scanned documents. Accuracy on that slice is only 50%. Record the small denominator before deciding how precisely you know the gap.</p>
-          <h2>Subgroup and slice-based evaluation</h2>
+        <h2>Subgroup and slice-based evaluation</h2>
+<p>Read the numerator and denominator in every group. A large percentage gap based on two cases needs different follow-up from one based on thousands.</p>
 <p>Robustness evaluation investigates changes in populations, measurements, operating conditions, and feature-outcome relationships. A single held-out sample cannot answer every transportability question.</p>
 <p>Covariate shift changes <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(x)</annotation></semantics></math></span> with a stable conditional <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(y\mid x)</annotation></semantics></math></span>; label shift changes <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(y)</annotation></semantics></math></span> with stable <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo>∣</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(x\mid y)</annotation></semantics></math></span>; concept shift changes the predictive relation.</p>
 <ul>
@@ -482,7 +537,8 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 </ul>
 </section>
 <section class="method" id="section-431"><p class="worked">Two otherwise identical leases differ by the word “except”. A reliable assistant should change its answer to reflect the exception. Save the expected result for each version before evaluating the system.</p>
-          <h2>Adversarial evaluation</h2>
+        <h2>Adversarial evaluation</h2>
+<p>Choose a known failure condition and an expected safe response before the test. Keep these results separate from estimates of everyday frequency.</p>
 <p>Adversarial evaluation deliberately searches for failure, including perturbations, malformed inputs, and manipulation of the surrounding workflow.</p>
 <ul>
 <li>The adversary&#39;s access and budget define the threat model.</li>
@@ -491,7 +547,8 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 </ul>
 </section>
 <section class="method" id="section-439"><p class="worked">A model trained on apartments receives a factory listing. Even a confident score may be unreliable. Compare unfamiliar records with training examples and decide which cases should go to an experienced reviewer.</p>
-          <h2>Out-of-distribution detection</h2>
+        <h2>Out-of-distribution detection</h2>
+<p>Compare the new input with the training population. Being unfamiliar can justify review even when the predicted class looks certain.</p>
 <p>OOD detection scores distance from a chosen training or reference distribution, using likelihood, embedding distances, uncertainty, or a discriminative detector.</p>
 <ul>
 <li>None universally detects every harmful novelty.</li>
@@ -500,7 +557,8 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 </ul>
 </section>
 <section class="method" id="section-447"><p class="worked">At each month end, rebuild the forecast using only data then available. Evaluate on the following month and advance the clock. Record the worst month alongside the average so a seasonal failure stays visible.</p>
-          <h2>Backtesting and temporal generalization</h2>
+        <h2>Backtesting and temporal generalization</h2>
+<p>Recreate what was available on each earlier decision date. A corrected file received later can make a historical test unrealistically easy.</p>
 <p>If your data has a time dimension, evaluate on held-out future periods (forward-looking split, not random split). Catches temporal distribution shift.</p>
 <p>Backtesting replays decisions through time with training information, feature availability, label maturity, and policy state preserved at each date.</p>
 <ul>
@@ -510,7 +568,8 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 </ul>
 </section>
 <section class="method" id="section-457"><p class="worked">A second branch uses a different photo format. Freeze the model and evaluate there before adapting anything. Once you tune on that branch, reserve another independent sample for the next external claim.</p>
-          <h2>External validation</h2>
+        <h2>External validation</h2>
+<p>Lock the procedure before applying it to a new site. Adjusting it there turns the site into development data for the revised procedure.</p>
 <p>Test on data from a different source, domain, or population. Catches distribution shift that cross-validation can&#39;t.</p>
 <p>External validation uses a different site, source, institution, or period to challenge transportability.</p>
 <ul>
@@ -520,7 +579,8 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 </ul>
 </section>
 <section class="method" id="section-467"><p class="worked">A worker finishes one request every tenth of a second. That is ten per second when continuously busy. A new request behind nine others may still wait a full second for its answer.</p>
-          <h2>Latency and throughput</h2>
+        <h2>Latency and throughput</h2>
+<p>Time one request from arrival to result. Separately count how many finish per second. Batching can improve the second number while the first gets worse.</p>
 <p><strong>Latency</strong>: how long does one prediction take? <strong>Throughput</strong>: predictions per second. Measure with <code>time.perf_counter()</code>.</p>
 <p>Latency is a distribution, not one average: report relevant percentiles, deadlines, and failed operations under a stated workload.</p>
 <ul>
@@ -531,7 +591,8 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 </ul>
 </section>
 <section class="method" id="section-478"><p class="worked">A large batch occupies nearly all device memory while the processor waits on data. Memory occupancy measures space, not useful work. Record both peak allocation and time spent computing during the same run.</p>
-          <h2>Memory usage and GPU utilization</h2>
+        <h2>Memory usage and GPU utilization</h2>
+<p>Measure peak memory and busy time separately. A device can hold a full model while waiting for the next batch.</p>
 <p>For deep learning models, track memory and GPU. Smaller models = faster inference and lower cost.</p>
 <p>Measure peak memory, steady-state memory, and growth over repeated requests.</p>
 <ul>
@@ -541,7 +602,8 @@ assert conformal_cutoff([1,2,2,3,3,4,4,5,7,9], 0.2) == 7
 </ul>
 </section>
 <section class="method" id="section-488"><p class="worked">A model costs 0.02 per request and answers half without human help. Ignoring reviews, that is 0.04 per automatically resolved request. Add the time spent fixing wrong answers before comparing alternatives.</p>
-          <h2>Cost considerations</h2>
+        <h2>Cost considerations</h2>
+<p>Charge for retries and failed work too. Divide by successful completions if the question is the cost of delivering a result.</p>
 <p>Cost = (# requests per day) × (average latency in GPU-hours) × (GPU hourly rate) + storage + data.
 Smaller models and batch inference reduce cost.</p>
 <p>Compute cost per successful supported task: data access, model inference, retries, fallback, human review, and amortized indexing.</p>
@@ -552,7 +614,8 @@ Smaller models and batch inference reduce cost.</p>
 </ul>
 </section>
 <section class="method" id="section-499"><p class="worked">A saved test says the new list finds more suitable homes. In the live product it loads slowly and buyers leave before seeing it. Measure successful viewings per visitor alongside the offline ranking metric.</p>
-          <h2>Online vs. offline evaluation and metric gaps</h2>
+        <h2>Online vs. offline evaluation and metric gaps</h2>
+<p>A saved log records what happened under the previous choices. Letting a new rule change those choices may also change the next observations.</p>
 <p>Offline tests use fixed datasets and do not model every feedback loop.</p>
 <ul>
 <li>Online exposure changes which outcomes are observed, users adapt to the product, and latency affects behavior.</li>
@@ -561,7 +624,8 @@ Smaller models and batch inference reduce cost.</p>
 </ul>
 </section>
 <section class="method" id="section-507"><p class="worked">You can give each visitor one of two ranking systems or weave suggestions from both into one list. The first compares complete experiences. The second can reveal a preference within a session when positions and credit are assigned fairly.</p>
-          <h2>A/B testing and interleaving experiments</h2>
+        <h2>A/B testing and interleaving experiments</h2>
+<p>Assign whole experiences when measuring their overall effects. Mixing results from two rankings on one page instead compares preference within that page.</p>
 <p>A/B tests compare policies under controlled allocation with defined exposure and outcome rules.</p>
 <ul>
 <li>Interleaving places results from competing rankers into one list under a designed attribution mechanism; it can be sensitive for preference comparisons, but does not replace every business outcome experiment.</li>
@@ -570,7 +634,8 @@ Smaller models and batch inference reduce cost.</p>
 </ul>
 </section>
 <section class="method" id="section-515"><p class="worked">Bookings rise 8% and complaints double. Decide how many complaints would stop the trial before seeing the results. Track the limit alongside the target instead of explaining away a bad side effect afterward.</p>
-          <h2>Guardrail metrics</h2>
+        <h2>Guardrail metrics</h2>
+<p>Agree in advance which deterioration would stop the trial even if the main score improves.</p>
 <p>Track metrics that <em>shouldn&#39;t break</em> (e.g., latency, diversity, coverage) alongside primary metrics (accuracy). Early warning system.</p>
 <p>Guardrail metrics are constraints on acceptable release behavior: unauthorized evidence, complaint burden, unsupported-answer severity, error rate, or subgroup harm.</p>
 <ul>
@@ -580,7 +645,8 @@ Smaller models and batch inference reduce cost.</p>
 </ul>
 </section>
 <section class="method" id="6-37-review-and-deliberate-practice"><p class="worked">Design two rankings that tie on calls made but differ in mistakes caught. Decide which number the team should track and when that comparison would mislead.</p>
-          <h2>Review and deliberate practice</h2>
+        <h2>Review and deliberate practice</h2>
+<p>Write down one mistake the headline measure ignores. Find an additional count that would make that mistake visible.</p>
 <h3 id="key-ideas-and-mental-models">Key ideas and mental models</h3>
 <p>Prediction quality, probability calibration, decision utility, and service performance are separate dimensions.</p>
 <ul>
@@ -638,6 +704,14 @@ Smaller models and batch inference reduce cost.</p>
 <p>The answer is <samp>65</samp>. The reviews cost fifteen and the miss fifty. Compare policies at the same constraints.</p>
 <p><strong>Error types have different consequences.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">A correction ranks third. Why does the same model catch nothing on a two-call day?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>The ranking puts it near the front, but the team stops one place too soon. A third call reaches it without changing any scores.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Evaluate what the team can reach under its actual capacity. A ranking becomes a decision only when you specify where to stop.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
       <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="audit.html"><span class="k">Previous</span><span class="t">Could a worse average score be a better call list?</span></a><a class="pn next" rel="next" href="practice/f8-global-versus-local-explanations.html"><span class="k">Next</span><span class="t">How do two clues share a $30,000 premium?</span></a></nav>
     </article></main>

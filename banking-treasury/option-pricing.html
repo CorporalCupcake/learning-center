@@ -15,7 +15,7 @@
 <article>
 <p class="meta">Unit 4 · Hedges and options / Lesson 17 of 62</p>
 <h1>Can we check the option price without guessing the future?</h1>
-<p class="intro">How could you check the SAR 4 price of the call? Find another way to produce its payment in every outcome the model allows. If you can do that, you can compare the two costs today.</p>
+<p class="intro">How could we check the SAR 4 price of the right to buy? Build another position that pays exactly what the call pays in each possible outcome. Then ask what that position would cost today.</p>
 <div class="reading">
 <h2>Build the same two payments</h2>
 <p>Keep the strike at SAR 100 and set today’s asset price to 100. In this model next month’s price can only be 108 or 92. The call will pay 8 or zero. Assume no interest, dividends or trading costs and allow fractional units.</p>
@@ -27,10 +27,14 @@
 <p>We needed the size of the two moves to choose the holding. We never needed to guess which would happen more often. The holding of half a unit per call is the hedge ratio, called <strong>delta</strong> in a one-step tree.</p>
 <p>We can also weight 108 and 92 equally to recover today’s 100 at zero interest. Apply the same weights to 8 and zero for a price of 4. These <strong>risk-neutral probabilities</strong> are pricing weights. Even a dealer forecasting a 70% chance of 108 must account for the 4-cost hedge.</p>
 <h2>What if waiting earns 1%?</h2>
-<p>Now 100 grows to 101. Choose the up weight so 92 + 16 × weight = 101. It is 9 ÷ 16. Discount the weighted payoff, 8 × (9 ÷ 16) ÷ 1.01 ≈ 4.46. Equivalently borrow only 46 ÷ 1.01 today. Actual markets offer more than two outcomes, imperfect hedges and trading costs. The tree is a check on reasoning.</p>
+<p>Now 100 grows to 101. Start at the low outcome of 92. You need 9 more to reach 101, and the full move from 92 to 108 is 16. That puts 101 nine sixteenths of the way up.</p>
+<p>Call the weight on 108 \(w\). The weight left for 92 is \(1-w\). Multiplying each price by its weight and adding gives</p>
+<p>\[108w+92(1-w)=92+16w=101.\]</p>
+<p>Subtract 92 from both sides to get \(16w=9\). Divide by 16 and recover \(w=9/16\). The call pays 8 only in the high outcome, so the weighted payoff is \(8\times9/16=4.50\). Discounting gives \(4.50/1.01\approx4.46\) today. Check it against the hedge. Half an asset still costs 50, but borrowing \(46/1.01\) today is enough to repay 46 later. Actual markets offer more than two outcomes, imperfect hedges and trading costs. The tree is a check on reasoning.</p>
 <h2>Can we check the put quote too?</h2>
 <p>Return to zero interest and no dividends. One call plus 100 in cash pays 108 if the asset rises and 100 if it falls. One asset plus one put gives exactly the same two amounts. With equal strike and expiry, call price + present value of strike = asset price + put price. This is <strong>put–call parity</strong> for European options. Here the put must cost 4 too.</p>
 <p>For a much finer range of prices, a desk might use the <strong>Black–Scholes</strong> formula for a standard European option. It takes today’s asset price, strike, remaining time, interest rate and volatility, with a dividend adjustment where needed. The basic model assumes continuous price paths and constant volatility. A jump in price or early exercise can make that model a poor fit. Compare a new pricing routine against a known formula wherever the assumptions match.</p>
+<p>Matching the average payment alone would leave room for the two positions to behave differently in a downturn. Matching every outcome in the model is the step that lets us compare their prices directly.</p>
 </div>
 <h2>Try it yourself</h2>
 <p>At zero interest widen the outcomes to 112 and 88. Does the right still cost 4?</p>
@@ -51,6 +55,14 @@
 <p>The answer is <samp>4</samp>. Half a unit ends at 54 or 46. Repaying 46 leaves 8 or zero, so borrow 46 today towards the 50 purchase price. You supply the remaining 4.</p>
 <p><strong>The same debt repayment brings both outcomes down to the desired payoffs.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">If the asset is more likely to end at 108 than 92, must the model’s zero-rate call price exceed 4?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>A higher chance raises the forecast payoff. In this two-outcome model, half an asset financed by borrowing 46 still costs 50 − 46 = 4 and pays either 8 or zero, exactly matching the call.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> If a tradable combination reproduces every payoff under the stated assumptions, its cost fixes the price. The weights used for that valuation can differ from forecast probabilities.</p>
+</aside><!-- /tutor -->
 <details class="source-notes"><summary>Sources and further reading</summary><ul class="sources">
 <li><a href="https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/resources/lecture-notes/">MIT Sloan · Finance Theory I lecture notes</a></li>
 <li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/pricing-valuation-options">CFA Institute · Pricing and valuation of options</a></li>

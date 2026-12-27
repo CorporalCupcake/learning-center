@@ -1,6 +1,8 @@
 """Build the static Presentations course. Regenerate editable materials with deck.py first."""
 import re
 import zipfile
+import subprocess
+import sys
 from html import escape as esc
 from itertools import groupby
 from deck import OUT, HERE, slides, preview
@@ -211,6 +213,7 @@ if __name__ == '__main__':
     prompts = [lesson(i,item) for i,item in enumerate(lessons,1)]
     (OUT/'kit/workbook.md').write_text('# Presentation practice\n\n'+'\n'.join(prompts))
     home()
+    subprocess.run([sys.executable, HERE.parent/'build_tutoring.py', 'presentations'], check=True)
     rehearse()
     with zipfile.ZipFile(OUT/'presentation-kit.zip','w') as archive:
         for path in sorted((OUT/'kit').iterdir()):

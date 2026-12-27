@@ -1,7 +1,7 @@
 Backpropagation through two paths, shared weights and numerical gradient checks
 # What if the same dial controls two calculations?
 
-In the first photo calculation only one patch contributed to the loss. Now let two patches contribute to the same score. Use a single adjustable multiplier for both brightness readings. Turning this one dial changes both parts of the answer. We want their sum to reach 1.
+Two patches of one photograph contribute to a single score. Both use the same adjustable multiplier. If we turn it once, both contributions move. How should we combine those changes to bring the score towards 1?
 
 The first patch reads 0.2. The second reads 0.6. Set the dial to 1. The readings add to 0.8, missing our target by −0.2. Squaring that miss gives a loss of 0.04.
 
@@ -35,6 +35,8 @@ The quarter is the learning rate we chose. Use 2 instead and the weight becomes 
 Turn the dial a hundredth in each direction. At 1.01, the loss is 0.192² = 0.036864. At 0.99, it is 0.208² = 0.043264. Divide their difference by the total movement of 0.02 and you get −0.32 again.
 
 This is a **finite-difference gradient check**. It gives us an independent way to check a few weights. Repeating two extra evaluations for every weight would get expensive on a large network.
+
+Draw the two calculations meeting at the score and trace both back to the same multiplier. Two paths contribute to its adjustment, but there is only one stored number to update. Updating one copy per patch would define a different model.
 
 ## What if the second path subtracts instead?
 

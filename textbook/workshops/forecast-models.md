@@ -1,7 +1,7 @@
 How AR, MA, ARIMA, seasonal models and Kalman updates handle a surprise
 # When does a bad Saturday change next week’s forecast?
 
-Oak’s first four Saturdays brought 18, 20, 22 and 24 visits. Our growth rule predicted 26 for week five. Repeating the last Saturday gave 24. Only 20 people came. Should we keep predicting growth, lower the whole forecast, or treat the shortfall as temporary?
+Oak logged 18, 20, 22 and 24 visits on four Saturdays. Extending the pattern gave 26 for week five. Repeating the latest value gave 24. The actual count was 20. Should that one surprise lower every future forecast?
 
 We’ll test a few explanations. The numbers below describe different possible models for the same office. I chose simple weights so we can see what they do. Five weekends would be far too little evidence to estimate all of them reliably.
 
@@ -52,6 +52,8 @@ That is a scalar **Kalman filter** measurement update. The weight is called the 
 ## What would you investigate before adding more terms?
 
 Save each forecast before revealing the outcome. If the errors alternate predictably, or repeat every seven days, there is still structure to explain. If they all jump after the booking website changes, investigate what changed in the process. A more complicated model can easily learn a broken count.
+
+Freeze the record at the end of week five and predict week six with each rule. The methods differ in how much of that one surprise they carry forward. Looking at week six first would let you pick a reaction after knowing its result.
 
 ## Swap the two uncertainties
 

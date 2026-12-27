@@ -44,6 +44,7 @@ def parse_curriculum() -> list[dict]:
                 "title": m[2],
                 "weeks": (int(m[3]), int(m[4])),
                 "lectures": [],
+                "intro": "",
                 "projects": [],
                 "papers": [],
             }
@@ -54,6 +55,9 @@ def parse_curriculum() -> list[dict]:
             current = None  # left the block sections (e.g. "## Project rules")
             continue
         if current is None:
+            continue
+        if not current["intro"] and line.strip() and not line.startswith(("|", "#", "**")):
+            current["intro"] = line.strip()
             continue
         if line.strip() == "**Papers to read:**":
             in_papers = True
@@ -146,6 +150,7 @@ def render(blocks: list[dict], files: dict) -> str:
     <span class="progress-bar" title="Share of activities marked done"><span style="width:0%"></span></span>
   </summary>
   <div class="block-body">
+    <p>{inline_md(b["intro"])}</p>
     <ol class="lecture-list">
       {''.join(items)}
     </ol>

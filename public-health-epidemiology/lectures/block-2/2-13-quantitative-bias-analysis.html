@@ -63,7 +63,7 @@
     </div>
 
     <div class="callout trap">
-      <div class="callout-title">Trap</div>
+      <div class="callout-title">How much bias would matter here?</div>
       <p>Writing “residual confounding may have biased our results towards the null” with no numbers. That sentence is almost always a guess, and the direction is often wrong. QBA forces you to say how strong the bias would need to be and whether that is believable.</p>
     </div>
 
@@ -113,11 +113,12 @@
       <p>For a binary unmeasured confounder, compare how common it is in the exposed and unexposed groups and weigh that by how much it raises risk. The result is a <em>bias factor</em>: how much the confounder inflates (or shrinks) the observed risk ratio. Divide by it.</p>
     </div>
 
+    <p>Suppose frailty doubles risk, affects 20% of the treated group and 40% of the comparison group. Under this simple multiplicative model, the two risk multipliers are \(1+0.20(2-1)=1.20\) and \(1+0.40(2-1)=1.40\). Their ratio, \(1.20/1.40\), is the bias factor. Divide an observed 0.80 by that fraction. Multiplying by \(1.40/1.20\) gives about 0.93. Those assumed prevalences determine the answer.</p>
     \[ RR_{\text{adj}} = \frac{RR_{\text{obs}}}{\dfrac{p_1(RR_{UD}-1)+1}{p_0(RR_{UD}-1)+1}} \]
 
     <div class="facets">
       <p>Here \(p_1\) and \(p_0\) are the confounder’s prevalence in the exposed and unexposed, and \(RR_{UD}\) is how much it raises the outcome risk. If the confounder is equally common in both groups, the bias factor is 1 and nothing changes. More generally, the bias factor grows with both the imbalance between groups and the confounder’s effect. A strong confounder that is equally common in both groups does nothing; a weak one that is very unequally spread does little.</p>
-      <p>The payoff is a sentence a reader can weigh. It turns “we could not adjust for frailty” into “if frailty were half as common among treated patients and doubled mortality, our risk ratio of 0.80 would become 0.93.”</p>
+      <p>If the two assumed prevalences were 5% and 10%, frailty would still be half as common among treated people. But the corrected ratio would be 0.80 × 1.10 ÷ 1.05, about 0.84. Specify both prevalences when reporting the analysis.</p>
       <p>Misclassification and selection work on the same idea with different arithmetic. For misclassification, use sensitivity and specificity to back-calculate the counts you would have seen with perfect classification, then recompute the ratio. For selection, divide the odds ratio by a factor built from the four selection probabilities.</p>
     </div>
 
@@ -267,6 +268,11 @@
     </div>
   </section>
 
+  <aside class="callout key">
+    <p><strong>An audit says one case in five is missing. One in five of which total?</strong></p>
+    <p>If four of every five cases appear, the 80 recorded cases are four parts. Each part is 20. Five parts give 100. Adding 20% of the observed 80 would use the wrong starting group.</p>
+  </aside>
+
   <!-- ===================================================== -->
   <section id="check">
     <h2>Check yourself</h2>
@@ -309,7 +315,15 @@
     </ol>
   </section>
 
-  <section id="sources" class="sources">
+  <!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">A registry misses one in five cases. Why does adding 16 to its 80 recorded cases still leave too few?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>Sixteen is one fifth of the records. The missing fifth belongs to the original total. The 80 records are four equal fifths, so one fifth is 80 divided by four, or 20. The corrected total is 100 if the audit applies and false positives are absent.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> Reconstruct how the error turned the true quantity into the recorded one. Reverse that operation and vary the assumed error to see how much the answer depends on it.</p>
+</aside><!-- /tutor -->
+<section id="sources" class="sources">
     <h2>Sources</h2>
     <ul>
       <li>Fox, MacLehose &amp; Lash, <em>Applying Quantitative Bias Analysis to Epidemiologic Data</em>, 2nd edition (Springer, 2021); first edition by Lash, Fox &amp; Fink (2009). The chapters on unmeasured confounding, misclassification, selection bias and probabilistic analysis; the best-practices section.</li>

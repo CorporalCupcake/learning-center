@@ -48,6 +48,7 @@
 <aside class="section-rail"><nav aria-label="On this page"><ul>
 <li><a href="#reason">What numbers would you actually record?</a></li>
 <li><a href="#further">Could one coordinate tell the months apart?</a></li>
+<li><a href="#further-2">Why put a date on a circle?</a></li>
 <li><a href="#try">Try it yourself</a></li>
 <li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
@@ -58,9 +59,10 @@
 <p>Use a clock of radius one, measured from its centre. Record height first and distance to the right second. January is (1, 0), April is (0, 1) and July is (−1, 0). One full turn measures 2π radians. Each month advances one twelfth of a turn.</p>
 <p>This choice of how to represent an input is feature engineering. Number the months from January as 1. For month m, use an angle of 2π(m − 1)/12 radians. Store its cosine and sine. The starting angle is arbitrary. The repeating year is an assumption. Keep a separate year or trend variable if this December should differ from last December.</p>
 <h2 id="further">Could one coordinate tell the months apart?</h2><p>On a clock, December and February have the same height. Keep only height and the two look identical. Keep the sideways position too and you can tell which comes before January. Measuring positions on a circle gives two numerical features, usually computed with sine and cosine. Changing which month is at the top rotates every point together and preserves the distances.</p>
+<h2 id="further-2">Why put a date on a circle?</h2><p>Going from December to January moves one month around a calendar. Subtracting their month numbers gives eleven. The two coordinates let distance reflect the short step across New Year while preserving where the months sit in the cycle.</p>
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>Would you encode the age of a house this way?</p>
 <details><summary>Check your reasoning</summary><p>No. A 12-year-old house is another year older at 13. The clock makes sense only when the cycle repeats.</p></details></section>
-<details class="application" id="calculation"><summary>Feature Engineering · Apply the method</summary>
+<div class="application" id="calculation"><h2>Feature Engineering</h2>
 <!-- /course:lesson -->
 <section class="calculation" id="idea">
       <h3>Which parts of a customer’s visit history belong in one row?</h3>
@@ -157,7 +159,7 @@
           <li><b>Small groups are noisy.</b> A branch with 5 customers, 2 of whom left, scores 40%: little evidence. <b>Smoothing</b> pulls it towards the overall rate (20%), giving 27%.</li>
           <li><b>Own outcome leaks in.</b> If a customer's outcome feeds their own feature, the model sees the answer: it shines in training and fails on new data. Compute it from other rows only, inside each cross-validation fold.</li>
         </ul>
-        <details class="reveal"><summary>Show the smoothing formula</summary><div class="ans">
+        <details class="reveal" open><summary>The smoothing formula</summary><div class="ans">
           <p><b>Smoothed rate</b> = (outcomes in the group + m × overall rate) ÷ (rows in the group + m). With m = 10: (2 + 10 × 0.2) ÷ (5 + 10) = 27%. A group of 5 leans heavily on the overall rate; a group of 5,000 barely moves.</p>
         </div></details>
       </div>
@@ -218,7 +220,7 @@
       </ul>
     </section>
 <!-- course:end -->
-</details>
+</div>
 
 <!-- decision:case --><section class="trace" aria-labelledby="trace-title">
 <h2 id="trace-title">Check your reasoning</h2>
@@ -236,6 +238,14 @@
 <p>The answer is <samp>1</samp>. On a circle the two routes take eleven steps and one step. A calendar representation should preserve that closeness.</p>
 <p><strong>The year boundary connects the two ends.</strong></p></details>
 </section><!-- /decision:case -->
+<!-- tutor --><aside class="tutor" aria-label="Explain it in your own words">
+<p class="tutor-prompt" id="tutor-question">Could we fix December’s distance from January by numbering January zero?</p>
+<details class="tutor-draft"><summary>Write your explanation</summary>
+<textarea rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-labelledby="tutor-question" aria-describedby="tutor-note"></textarea>
+<small id="tutor-note">For your own comparison. The site doesn’t save or grade this draft.</small></details>
+<details class="tutor-answer"><summary>Compare your reasoning</summary><p>That shifts all twelve labels. December becomes 11 and the gap stays 11. Wrapping the scale into a circle joins the endpoints.</p></details>
+<p class="tutor-model"><strong>Core idea</strong> An encoding tells a model which differences should count as small. Preserve the relationships that matter for the task.</p>
+</aside><!-- /tutor -->
 <button class="done-btn" type="button" hidden></button>
 <nav class="neighbors pn-row" aria-label="Reading order"><a class="pn prev" rel="prev" href="../reference-34.html"><span class="k">Previous</span><span class="t">Which invoice is worth a call?</span></a><a class="pn next" rel="next" href="../practice/f3-leakage-point-in-time.html"><span class="k">Next</span><span class="t">Why did yesterday’s model know so much?</span></a></nav>
 </article></main>

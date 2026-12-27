@@ -136,11 +136,16 @@ async function chapter(id) {
   const manuscript = '../chapters/' + id + '.md';
   const rows = topics.filter(r => r['Original manuscript'] === manuscript);
   const lines = (await fromMarkdown(manuscript)).split(/\r?\n/);
+  // The original line numbers are permanent bookmark IDs. Match the headings
+  // themselves so a new paragraph cannot move an existing link.
+  const titles = lines.filter(line => line.startsWith('## '));
+  const indexed = new Set(titles);
+  if (indexed.size !== titles.length) throw new Error('Duplicate section in ' + manuscript);
   const anchors = new Map();
   for (const row of rows) {
     const line = Number(row['Section line']);
     const title = row['Original section'];
-    if (lines[line-1] !== '## ' + title) throw new Error('Stale index ' + row['Original ID']);
+    if (!indexed.has('## ' + title)) throw new Error('Stale index ' + row['Original ID']);
     anchors.set(title, 'section-' + line);
   }
   const math = [];
@@ -151,7 +156,7 @@ async function chapter(id) {
   const {body, headings} = renderMarkdown(markdown, anchors);
   const withExamples = body.replace(/(<h2 id="[^"]+">)(\d+\.\d+) (.*?<\/h2>)/g, (heading, start, section, title) => {
     const example = examples.get(section);
-    if (!example) return heading;
+    if (!example) throw new Error('Missing introduction for section ' + section);
     examples.delete(section);
     return start + section + ' ' + title + '<p class="worked">' + escape(example) + '</p>';
   });
@@ -163,19 +168,20 @@ async function chapter(id) {
     if (!content.includes('id="' + target + '"')) throw new Error('Unresolved anchor ' + row['Original ID']);
     (transfers[file] ? moved : topicRows).push({label: row.Topic, description: row['Original section'], file: file + '#' + target, keywords: row['Original ID']});
   }
+  const methods = content.slice(content.indexOf('<h2'));
+  const sections = [];
+  const wrapper = transfers[file] ? 'div' : 'section';
+  const reading = methods.replace(/<h2 id="([^"]+)">([0-9.]+) (.*?)<\/h2>([\s\S]*?)(?=<h2 |$)/g,
+    (_, anchor, number, title, text) => {
+      const lead = text.match(/^<p class="worked">.*?<\/p>/)?.[0] || '';
+      // Keep the original anchor while exposing the explanation in the reading path.
+      const section = headings.find(h => h.id === anchor);
+      sections.push({id: anchor, label: section.label.replace(/^[0-9.]+ /, '')});
+      return `<${wrapper} class="method" id="${anchor}">${lead}
+        <h2>${title}</h2>${text.slice(lead.length)}</${wrapper}>\n`;
+    });
   if (!transfers[file]) {
     const [why, reasoning, variation, answer] = conversations[id];
-    const methods = content.slice(content.indexOf('<h2'));
-    const sections = [];
-    const reading = methods.replace(/<h2 id="([^"]+)">([0-9.]+) (.*?)<\/h2>([\s\S]*?)(?=<h2 |$)/g,
-      (_, anchor, number, title, text) => {
-        const lead = text.match(/^<p class="worked">.*?<\/p>/)?.[0] || '';
-        // Keep the original anchor while exposing the explanation in the reading path.
-        const section = headings.find(h => h.id === anchor);
-        sections.push({id: anchor, label: section.label.replace(/^[0-9.]+ /, '')});
-        return `<section class="method" id="${anchor}">${lead}
-          <h2>${title}</h2>${text.slice(lead.length)}</section>\n`;
-      });
     const questions = [{id:'why', label:why}, {id:'change', label:variation},
       {id:'try', label:'Try it yourself'}, {id:'methods', label:summary}, ...sections];
     return {file, label, summary, headings:questions,
@@ -191,16 +197,14 @@ async function chapter(id) {
   }
   // These chapters have their own place in the receiving course. Keep the
   // public anchors, but leave the old manuscript numbering out of the reading.
-  const transferred = content.slice(content.indexOf('<h2')).replace(
-    /(<h2 id="[^"]+">)\d+\.\d+ /g, '$1');
   return {file, label, summary, headings,
     body: `<p>${escape(example)}</p><p>${escape(explanation)}</p>
        <details class="objectives"><summary>Background and learning goals</summary>${content.slice(0,content.indexOf('<h2'))}</details>
-       ${transferred}`, exercise, solution};
+       ${reading}`, exercise, solution};
 }
 
-for (const [prefix, title, ...parts] of plan) {
-  const unit = {title, number: units.length + 1, items: []};
+for (const [prefix, title, intro, ...parts] of plan) {
+  const unit = {title, intro, number: units.length + 1, items: []};
   units.push(unit);
   const start = entries.find(e => e.file.startsWith(prefix));
   for (const part of [start, ...parts]) {
@@ -315,8 +319,12 @@ await forward('10-explain-it-and-deliver-it.html','10-reproducing-results.html')
 
 async function integrate(item, position) {
   let html = await readFile(resolve(destination, item.file), 'utf8');
-  const [why, reasoning, question, solution, furtherQuestion, furtherAnswer] = dialogues[item.key];
-  if (Boolean(furtherQuestion) !== Boolean(furtherAnswer)) throw new Error('Incomplete follow-up in ' + item.key);
+  const [why, reasoning, question, solution, ...pairs] = dialogues[item.key];
+  if (!pairs.length || pairs.length % 2 || !pairs.every(Boolean)) throw new Error('Incomplete follow-up in ' + item.key);
+  const followups = [];
+  for (let i = 0; i < pairs.length; i += 2) {
+    followups.push({id: i ? 'further-' + (i / 2 + 1) : 'further', prompt: pairs[i], reply: pairs[i + 1]});
+  }
   const header = page(item.label + ' · AI and machine learning','').split('</head>')[0]
     .replaceAll('../assets/', '../../assets/').replace('href="reader.css"', 'href="../reader.css"')
     .replace('src="reading.js"', 'src="../reading.js"');
@@ -332,7 +340,7 @@ async function integrate(item, position) {
 <div class="lesson-title">${unitLink(item)}<p>${position}</p><h1>${escape(item.label)}</h1></div>
 <aside class="section-rail"><nav aria-label="On this page"><ul>
 <li><a href="#reason">${escape(why)}</a></li>
-${furtherQuestion ? `<li><a href="#further">${escape(furtherQuestion)}</a></li>` : ''}
+${followups.map(({id, prompt}) => `<li><a href="#${id}">${escape(prompt)}</a></li>`).join('\n')}
 <li><a href="#try">Try it yourself</a></li>
 <li><a href="#calculation">Apply the method</a></li>
 </ul></nav></aside>
@@ -342,11 +350,11 @@ ${furtherQuestion ? `<li><a href="#further">${escape(furtherQuestion)}</a></li>`
 <h2 id="reason">${escape(why)}</h2>
 <p>${escape(reasoning)}</p>
 <p>${escape(item.explanation)}</p>
-${furtherQuestion ? `<h2 id="further">${escape(furtherQuestion)}</h2><p>${escape(furtherAnswer)}</p>` : ''}
+${followups.map(({id, prompt, reply}) => `<h2 id="${id}">${escape(prompt)}</h2><p>${escape(reply)}</p>`).join('\n')}
 <section class="exercise" id="try"><h2>Try it yourself</h2><p>${escape(question)}</p>
 <details><summary>Check your reasoning</summary><p>${escape(solution)}</p></details></section>
-<details class="application" id="calculation"><summary>${escape(item.name)} · Apply the method</summary>`);
-  html = region(html, 'course:end', `</details>
+<div class="application" id="calculation"><h2>${escape(item.name)}</h2>`);
+  html = region(html, 'course:end', `</div>
 ${check(item)}${cite(item)}
 <button class="done-btn" type="button" hidden></button>
 ${neighbors(item)}
@@ -387,6 +395,7 @@ function courseHome() {
   const contents = units.map(unit => `<details class="unit" id="unit-${unit.number}">
     <summary><span class="unit-number">Unit ${unit.number}</span><strong>${escape(unit.title)}</strong>
     <span class="counts">${unit.items.length} lessons <span class="completed"></span></span></summary>
+    <p class="unit-intro">${escape(unit.intro)}</p>
     <ol class="entries" start="${unit.items[0].number}">${unit.items.map(item =>
     `<li><a class="entry" data-key="${item.key || item.file}" href="${item.file}"><span class="number">${item.number}</span><span><strong>${escape(item.label)}</strong><span class="entry-summary">${escape(item.summary)}</span></span></a></li>`
   ).join('\n')}</ol></details>`).join('\n');
