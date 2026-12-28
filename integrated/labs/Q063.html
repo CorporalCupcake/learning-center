@@ -1,0 +1,319 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How would gates express the same three requests?</title><style>
+* { box-sizing:border-box }
+:root { color-scheme:light dark; --paper:#faf9f6; --ink:#23263b; --accent:#514690; --muted:#596176; --rule:#dad9e1; --wash:#efedf7; --card:white }
+@media(prefers-color-scheme:dark){
+  :root { --paper:#181923; --ink:#f0eff9; --accent:#c2b7ff; --muted:#bcbccd; --rule:#434258; --wash:#29283c; --card:#212132 }
+}
+body { background:var(--paper); color:var(--ink); margin:0; font:1rem/1.6 var(--type) }
+main,header { width:min(92%, 68rem); margin:auto }
+header,nav,.row { display:flex; justify-content:space-between; gap:1em; align-items:center; flex-wrap:wrap }
+header { padding:1.2rem 0; border-bottom:1px solid var(--rule); font-size:.9rem }
+a { color:var(--accent); text-underline-offset:.22em }
+h1,h2,h3 { line-height:1.13; text-wrap:balance }
+h1,h2 { font-family:var(--type); font-weight:400; letter-spacing:-.015em }
+h1 { font-size:clamp(2.35rem,5vw,4rem); margin:.3em 0 }
+h2 { font-size:1.9rem; margin:1.4em 0 .6em }
+h3 { font-size:1.05rem; color:var(--accent) }
+p { margin:.7em 0 1em }
+small, .meta { color:var(--muted); font-size:.88rem }
+.meta { font-weight:600; margin-top:3rem }
+.intro { max-width:46rem; color:var(--muted); font-size:1.1rem }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr)); gap:1rem; margin:2.3rem 0 }
+section,details,.lab { border:1px solid var(--rule); background:var(--card); border-radius:.65rem; padding:clamp(1rem,3vw,1.6rem) }
+section h2 { margin:.4em 0 .8em }
+section a { display:flex; gap:1rem; text-decoration:none; padding:.65rem 0; border-top:1px solid var(--rule) }
+section a:hover { text-decoration:underline }
+section small { font-variant-numeric:tabular-nums }
+article { max-width:45rem; margin:auto; padding-bottom:3rem }
+.reading { font:1.21rem/1.72 var(--type) }
+.reading .method { border-top:1px solid var(--rule); margin-top:1.6em; padding-top:1em; scroll-margin-top:1rem }
+.reading .method > .worked { border-left:3px solid var(--accent); padding-left:1rem; margin:0 }
+.reading .method > h2 { margin-top:.75em }
+.reading h2 { margin:1.25em 0 .45em }
+.reading li + li { margin-top:.4em }
+.reading table { width:100%; border-collapse:collapse; margin:1.2em 0; font-size:.94em }
+.reading th,.reading td { padding:.45em .55em; border-bottom:1px solid var(--rule); text-align:left; vertical-align:top; overflow-wrap:anywhere }
+.reading th { background:var(--wash) }
+.reading code { font-size:.88em; overflow-wrap:anywhere }
+.sources { padding-left:1.3em }
+.sources li + li { margin-top:.35em }
+.example { border-left:3px solid var(--accent); padding:1px 1.3rem; background:var(--wash) }
+summary { cursor:pointer; color:var(--accent); font-weight:600 }
+.source-notes { margin-top:1rem }
+button,input,select { font:inherit; accent-color:var(--accent); max-width:100% }
+button,select,input[type=number] { border:1px solid var(--accent); color:var(--accent); background:var(--card); border-radius:.35em; padding:.45em .7em }
+button { cursor:pointer; margin:.25rem .12rem }
+button:hover { background:var(--wash) }
+label { display:flex; align-items:center; gap:.75em; flex-wrap:wrap; margin:1rem 0 }
+.density-plot { height:7rem; display:flex; align-items:flex-end; border-left:1px solid var(--muted); border-bottom:1px solid var(--muted); background:repeating-linear-gradient(to right, transparent 0 calc(10% - 1px), var(--rule) calc(10% - 1px) 10%) }
+.density-bar { background:var(--wash); border:1px solid var(--accent); border-bottom:0 }
+.density-area { height:100%; background:var(--accent) }
+.density-chart p { color:var(--muted); font-size:.9rem }
+output { display:block; background:var(--wash); padding:1em; white-space:pre-wrap; font: .96rem/1.7 ui-monospace,monospace; overflow-wrap:anywhere; margin-top:1em }
+footer { margin:2rem 0 4rem; color:var(--muted) }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+@media print { header,nav,button {display:none} details>* {display:block} }
+
+.lab svg { display:block; width:100%; max-width:32rem; margin:1rem auto; font:13px var(--type); fill:currentColor }
+.lab input[type=range] { flex:1; min-width:8rem }
+.mode-bars { display:grid; gap:.4rem; font:1rem/1.5 ui-monospace,monospace }
+.mode-bars div { display:grid; grid-template-columns:3ch minmax(0,1fr) 7ch; gap:.75rem; align-items:center }
+.mode-bars span { background:var(--wash); border-radius:.25rem; overflow:hidden }
+.mode-bars i { display:block; height:.85rem; background:var(--accent) }
+.mode-bars b { text-align:right; font-weight:500 }
+
+.reading .sketch {
+  margin: 1.4rem 0;
+  padding: clamp(.65rem, 2vw, 1.2rem);
+  font: 1rem/1.5 var(--type);
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: .6rem;
+  overflow-wrap: anywhere;
+}
+.sketch svg { display: block; width: 100%; max-width: 33rem; margin: auto }
+.sketch figcaption { color: var(--muted); margin-top: .85em }
+.sketch .route { display: flex; align-items: stretch; gap: 1.45rem; margin: 0; padding: 0; list-style: none }
+.sketch .route li {
+  background: var(--wash);
+  position: relative;
+  padding: .7rem;
+  flex: 1 1 0;
+  margin: 0;
+  border-radius: .35rem;
+}
+.sketch .route strong { display: block; color: var(--accent) }
+.sketch .route li + li::before {
+  content: '→'; position: absolute; left: -1.45rem; width: 1.45rem;
+  text-align: center; top: calc(50% - .75rem);
+}
+.reading .sketch table { margin: 0; font-variant-numeric: tabular-nums }
+.sketch tbody th { font-weight: 600; background: transparent }
+@media(max-width: 38rem) {
+  .sketch .route { flex-direction: column }
+  .sketch .route li + li::before { content: '↓'; top: -1.5rem; left: 1.2rem }
+  .reading .sketch th,.reading .sketch td { padding: .45em .25em }
+}
+.challenge { margin-top: 2em; border-top: 1px solid var(--rule); overflow-wrap: anywhere }
+.challenge details { padding-bottom: .9rem }
+.challenge pre { max-width:100%; overflow:auto; padding:1em; background:var(--wash); border-radius:.4rem; font-size:.92rem }
+#first-program { margin:1.5em 0 }
+#first-program .program { display:flex; align-items:center; flex-wrap:wrap; gap:.6em 1.4em; padding:.65em 0; border-bottom:1px solid var(--rule) }
+#first-program button { min-width:9em; margin:0 }
+#first-program .digits, #first-program .middle { display:block; font:bold 1.22rem/1.4 var(--type); font-variant-numeric:tabular-nums; word-spacing:.12em }
+#first-program .totals { color:var(--muted) }
+#first-program output { font:inherit }
+@media print { #first-program button { display:block; border:none } }
+#readout .log { display:grid; grid-template-columns:repeat(10,1fr); max-width:23rem; gap:.12em; margin:1rem auto; font-variant-numeric:tabular-nums }
+#readout .log span { display:grid; place-items:center; aspect-ratio:1; line-height:1; border-radius:.25rem; background:var(--wash) }
+#readout .log .miss, #readout button[aria-pressed="true"] { background:var(--accent); color:var(--card); font-weight:bold }
+#readout .log .miss { text-decoration:underline }
+#readout output { font:inherit }
+#two-dots .sites { display:flex; gap:1em; margin:1em auto; justify-content:center }
+#two-dots .sites span { display:grid; gap:.25em; justify-items:center; color:var(--muted) }
+#two-dots .sites span::before { content:''; width:clamp(4em,18vw,6.5em); aspect-ratio:1; border:2px solid var(--muted); border-radius:50% }
+#two-dots .sites span.occupied::before { background:radial-gradient(circle,var(--accent) 0 15%,var(--wash) 16%); border-color:var(--accent) }
+#two-dots [aria-pressed=true] { color:var(--card); background:var(--accent); font-weight:bold }
+#two-dots output { font:inherit }
+#two-dots .runs { letter-spacing:.18em; overflow-wrap:anywhere; font-weight:bold }
+#two-dots .current { background:var(--wash); font-weight:bold }
+#two-dots table { margin:.6rem 0; font-variant-numeric:tabular-nums }
+
+.trace {
+  margin: 2rem 0;
+  padding: clamp(.9rem, 2vw, 1.4rem);
+  border: 1px solid var(--rule);
+  border-radius: .7rem;
+  background: var(--card, var(--paper));
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 1rem/1.55 var(--type);
+}
+.trace:has(.language-python) h2::before { content: "Python 3"; color: var(--accent); display: block; margin-bottom: .55rem; font: 600 .85rem/1.4 var(--type); letter-spacing: normal }
+.trace h2, .reading .trace h2 { margin: 0 0 .7em; font-size: 1.65rem }
+.trace pre, .challenge pre {
+  max-width: 100%;
+  overflow: auto;
+  padding: 1em;
+  background: var(--wash);
+  border-radius: .4rem;
+  font: .92rem/1.65 ui-monospace, monospace;
+  tab-size: 4;
+}
+.trace pre code, .challenge pre code { font-size: inherit }
+.trace code, .trace samp { color: var(--accent); font-family: ui-monospace, monospace }
+.trace input[type=text] {
+  border: 1px solid var(--muted);
+  border-radius: .35em;
+  background: var(--paper);
+  color: var(--ink, var(--text));
+  padding: .4em .6em;
+  width: 10em;
+}
+.trace fieldset { margin: 0 0 .6em; padding: 0; min-width: 0; border: none }
+.trace legend { padding: 0; font-weight: 600; margin: .5rem 0 }
+.trace fieldset label { display: grid; grid-template-columns: auto 1fr; margin: 0; cursor: pointer; padding: .45em }
+.trace fieldset label:has(:checked) { background: var(--wash) }
+.trace .feedback { display: block; font-weight: 600; margin: .5em 0 }
+.trace details { border: 0; border-top: 1px solid var(--rule); border-radius: 0; padding: .85em 0 0 }
+.trace details p { margin-bottom: 0 }
+@media print { .trace form { display: none } .trace pre, .challenge pre { white-space: pre-wrap } }
+
+
+.trace form[hidden] { display:none }
+.trace label { display:flex; flex-wrap:wrap; align-items:center; gap:.7em }
+.trace input[type=radio] { accent-color:var(--accent); margin:.3rem; width:1rem; height:1rem }
+.trace button { background:var(--wash); color:var(--accent); font:inherit; padding:.55rem .8rem; border:1px solid var(--accent); border-radius:.45em; cursor:pointer }
+.trace summary { color:var(--accent); cursor:pointer; font-weight:600 }
+.trace pre, .challenge pre { white-space:pre-wrap; overflow-wrap:anywhere; color:inherit }
+.trace .clues { margin:.5rem 0 1rem; padding:.25em 0; font-size:.92rem }
+.trace .clues p { font:inherit; margin:.45em 0 }
+.unit-map { display:flex; list-style:none; padding:0; margin:1rem 0; gap:.45rem; font:1rem/1.5 var(--type) }
+.unit-map li { flex:1; padding:.8rem; background:var(--wash); border-radius:.45rem; min-width:0; overflow-wrap:anywhere }
+.unit-map b { display:block; color:var(--accent) }
+@media(max-width:38rem) { .unit-map { flex-direction:column } }
+:root{--type:system-ui,sans-serif}body{padding:12px;max-width:750px;margin:auto} .lab,.figure{margin:0!important}output{white-space:pre-line}</style><body><main><article class="prose"><div class="application"><div class="lab" id="circuit">
+<p>Each slider tick represents π/32. Predict what changes when you vary γ while β=0, then turn on the mixer. The bars are ideal probabilities for the eight strings in A, B, C order.</p>
+<label>Reward for B<select id="reward"><option value="3">3</option><option value="7">7</option></select></label>
+<label>Cost angle γ (ticks)<input id="gamma" max="32" min="0" type="range" value="4"/></label>
+<label>Mixer parameter β (ticks)<input id="beta" max="16" min="0" type="range" value="0"/></label>
+<div aria-label="Circuit probabilities" class="mode-bars"></div>
+<output for="reward gamma beta"></output>
+</div></div></article></main><script>// Ideal teaching models. Times in µs, angular frequencies in rad/µs.
+// The models use the ground state as 0. None sends jobs to a QPU.
+function excitation(omega, delta, duration) {
+  const rate = Math.hypot(omega, delta);
+  if (!rate) return 0;
+  return (omega / rate * Math.sin(rate * duration / 2)) ** 2;
+}
+
+// A starts in a definite bit. B gets H, a conditional phase and optionally H.
+function phaseReadout(a, angle, mix) {
+  const p = mix ? Math.sin(a * angle / 2) ** 2 : 0.5;
+  return a ? [0, 0, 1 - p, p] : [1 - p, p, 0, 0];
+}
+
+// E = -delta * count + V * (ab + bc + ac/64). Index = 4a + 2b + c.
+// Midpoint time steps, split symmetrically: diagonal half, drive, diagonal half.
+function sweep(distance, duration, steps = 800) {
+  const interaction = 8 * (5 / distance) ** 6;
+  const dt = duration / steps;
+  const re = new Float64Array(8), im = new Float64Array(8);
+  re[0] = 1;
+  const states = Array.from({length: 8}, (_, i) => {
+    const a = i >> 2, b = (i >> 1) & 1, c = i & 1;
+    return {count: a + b + c, penalty: interaction * (a*b + b*c + a*c/64)};
+  });
+  function halfPhase(delta) {
+    for (let i = 0; i < 8; i++) {
+      const angle = (states[i].penalty - delta * states[i].count) * dt / 2;
+      const cos = Math.cos(angle), sin = Math.sin(angle);
+      const r = re[i];
+      re[i] = r * cos + im[i] * sin;
+      im[i] = im[i] * cos - r * sin;
+    }
+  }
+  for (let k = 0; k < steps; k++) {
+    const fraction = (k + 0.5) / steps;
+    const delta = -3 + 6 * fraction;
+    const omega = 2 * Math.sin(Math.PI * fraction);
+    const cos = Math.cos(omega * dt / 2), sin = Math.sin(omega * dt / 2);
+    halfPhase(delta);
+    // The three X drives commute. Rotate each pair of strings differing at one bit.
+    for (const bit of [1, 2, 4]) {
+      for (let i = 0; i < 8; i++) {
+        if (i & bit) continue;
+        const j = i | bit;
+        const r = re[i], s = im[i];
+        re[i] = cos * r + sin * im[j];
+        im[i] = cos * s - sin * re[j];
+        re[j] = cos * re[j] + sin * s;
+        im[j] = cos * im[j] - sin * r;
+      }
+    }
+    halfPhase(delta);
+  }
+  return Array.from(re, (r,i) => r*r + im[i]*im[i]);
+}
+
+// H on each qubit, diagonal cost phase, then Rx(2 beta) on every wire.
+// Each changed bit contributes -i sin(beta), each unchanged bit cos(beta).
+function circuit(gamma, beta, middle) {
+  const costs = [0, -3, -middle, 5-middle, -3, -6, 5-middle, 10-middle];
+  const c = Math.cos(beta), s = Math.sin(beta);
+  return costs.map((_, target) => {
+    let re = 0, im = 0;
+    costs.forEach((cost, source) => {
+      const mask = target ^ source;
+      const flips = (mask & 1) + ((mask >> 1) & 1) + (mask >> 2);
+      const size = (c ** (3-flips)) * (s ** flips) / Math.sqrt(8);
+      const angle = -gamma * cost - flips * Math.PI / 2;
+      re += size * Math.cos(angle);
+      im += size * Math.sin(angle);
+    });
+    return re*re + im*im;
+  });
+}
+
+function startModeLab(lab) {
+  const get = id => lab.querySelector('#' + id);
+  const value = id => Number(get(id).value);
+  const percent = x => (100*x).toFixed(2) + '%';
+  const result = lab.querySelector('output');
+  const bars = lab.querySelector('.mode-bars');
+  function showBars(probabilities) {
+    const width = Math.log2(probabilities.length);
+    if (!bars.childElementCount) {
+      probabilities.forEach((_, i) => {
+        const line = document.createElement('div');
+        const label = document.createElement('code');
+        label.textContent = i.toString(2).padStart(width, '0');
+        const meter = document.createElement('span');
+        meter.append(document.createElement('i'));
+        line.append(label, meter, document.createElement('b'));
+        bars.append(line);
+      });
+    }
+    probabilities.forEach((p,i) => {
+      const row = bars.children[i];
+      row.querySelector('i').style.width = (100*p) + '%';
+      row.querySelector('b').textContent = percent(p);
+    });
+  }
+  function draw() {
+    if (lab.id === 'pulse') {
+      const omega = value('strength') * Math.PI, delta = value('offset') * Math.PI;
+      const t = value('duration');
+      const p = excitation(omega, delta, t);
+      const scaleY = t => 156 - 132 * excitation(omega, delta, t);
+      get('curve').setAttribute('points', Array.from({length: 401}, (_,i) =>
+        (39 + i * 0.75) + ',' + scaleY(i / 200)).join(' '));
+      get('reading').setAttribute('cx', 39 + 150*t);
+      get('reading').setAttribute('cy', scaleY(t));
+      result.textContent = `Ω = ${value('strength')}π, Δ = ${value('offset')}π rad/µs. At ${t.toFixed(2)} µs, P(1) = ${percent(p)}. Expect about ${Math.round(500*p)} ones in 500 shots.`;
+    } else if (lab.id === 'sweep') {
+      const d = value('spacing'), t = value('time');
+      const p = sweep(d, t);
+      const invalid = p[3] + p[6] + p[7];
+      const v = 8 * (5 / d) ** 6;
+      showBars(p);
+      result.textContent = `Spacing ${d} µm · Duration ${t} µs\nNeighbour shift ${v.toFixed(3)} rad/µs\nBest valid answer 101: ${percent(p[5])}\nForbidden pairs (011, 110, 111): ${percent(invalid)}\nOther valid answers: ${percent(1 - p[5] - invalid)}`;
+    } else if (lab.id === 'circuit') {
+      const g = value('gamma'), b = value('beta'), middle = value('reward');
+      const p = circuit(g * Math.PI / 32, b * Math.PI / 32, middle);
+      const best = middle === 3 ? 5 : 2;
+      showBars(p);
+      result.textContent = `γ = ${g}π/32 · β = ${b}π/32 · B earns ${middle}\nBest valid answer ${best === 5 ? '101' : '010'}: ${percent(p[best])}\nForbidden pairs (011, 110, 111): ${percent(p[3]+p[6]+p[7])}`;
+    } else if (lab.id === 'phase') {
+      const a = value('control'), angle = value('angle'), mix = get('mix').checked;
+      const p = phaseReadout(a, angle * Math.PI, mix);
+      showBars(p);
+      result.textContent = `A = ${a} · Interaction angle ${angle}π · Final H ${mix ? 'on' : 'off'}\nP(B = 1) = ${percent(p[1] + p[3])}.`;
+    }
+  }
+  lab.addEventListener('input', draw);
+  draw();
+}
+
+if (typeof document !== 'undefined') startModeLab(document.querySelector('.lab'));
+</script></body></html>

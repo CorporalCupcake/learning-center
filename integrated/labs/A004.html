@@ -1,0 +1,504 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Would you quote the same price on both streets?</title><style>
+:root {
+  color-scheme: light dark;
+  --paper: #f7f9f2;
+  --text: #202b24;
+  --muted: #526151;
+  --accent: #28563d;
+  --rule: #d5dbcc;
+  --wash: #e8ede0;
+  --button-text: #fffdf5;
+  --display: var(--type);
+  --interface: var(--type);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17211c;
+    --text: #f0f0df;
+    --muted: #b9c5b3;
+    --accent: #b6d8ad;
+    --rule: #425147;
+    --wash: #253529;
+    --button-text: #17211c;
+  }
+}
+
+:root[data-theme="dark"] { color-scheme: dark; --paper:#17211c; --text:#f0f0df; --muted:#b9c5b3; --accent:#b6d8ad; --rule:#425147; --wash:#253529; --button-text:#17211c; }
+
+* { box-sizing: border-box; }
+
+html { scroll-padding-top: 1.5rem; }
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--paper);
+  font: 1rem/1.55 var(--interface);
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 0.07em;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 2;
+  top: 0.75rem;
+  left: 0.75rem;
+  transform: translateY(-200%);
+  padding: 0.5rem 0.75rem;
+  background: var(--paper);
+}
+
+.skip-link:focus { transform: translateY(0); }
+
+.shell {
+  width: min(100% - clamp(2rem, 8vw, 7rem), 68rem);
+  margin-inline: auto;
+}
+
+.site-header { border-bottom: 1px solid var(--rule); }
+
+.header-row {
+  min-height: 4.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+.wordmark {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.home { max-width: 56rem; padding-bottom: 4rem; }
+
+.intro {
+  padding: clamp(3rem, 9vw, 7rem) 0 clamp(2.75rem, 7vw, 5.25rem);
+}
+
+h1 {
+  margin: 0;
+  font: 400 clamp(2.6rem, 6.7vw, 5.3rem)/1.03 var(--display);
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.intro p {
+  max-width: 44ch;
+  margin: 1.4rem 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
+}
+
+.start {
+  display: inline-block;
+  padding: 0.7rem 1.1rem;
+  border-radius: 0.3rem;
+  background: var(--accent);
+  color: var(--button-text);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.start:hover { text-decoration: underline; }
+
+.contents-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  padding-bottom: 0.9rem;
+}
+
+.contents-header h2 {
+  margin: 0;
+  font: 400 clamp(1.9rem, 4vw, 2.6rem)/1.1 var(--display);
+}
+
+.contents-header a { font-size: 0.88rem; }
+
+.entries, .section-rail ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.entries li { border-top: 1px solid var(--rule); }
+.entries li:last-child { border-bottom: 1px solid var(--rule); }
+
+.entry {
+  display: block;
+  padding: 1rem 0.65rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.entry:hover, .entry:focus-visible { background: var(--wash); }
+.entry strong { font-weight: 650; }
+.entry-summary { display: block; color: var(--muted); margin-top: 0.2rem; }
+
+.reader {
+  display: grid;
+  grid-template-columns: minmax(0, 43rem) minmax(0, 14rem);
+  column-gap: clamp(2rem, 6vw, 6rem);
+  padding-bottom: 4rem;
+}
+
+.lesson-title {
+  grid-column: 1;
+  padding: clamp(3rem, 7vw, 5.5rem) 0 1.65rem;
+}
+
+.lesson-title h1 { font-size: clamp(2.45rem, 5.5vw, 4.45rem); }
+
+.section-rail {
+  grid-column: 2;
+  grid-row: 2;
+  position: sticky;
+  top: 1.5rem;
+  align-self: start;
+  padding: 0.75rem 0 1rem 1.15rem;
+  border-left: 1px solid var(--rule);
+  font-size: 0.87rem;
+}
+
+.section-rail h2 { margin: 0 0 0.65rem; font-size: 0.87rem; }
+.section-rail li + li { margin-top: 0.55rem; }
+
+.prose {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  font: clamp(1.08rem, 2.35vw, 1.25rem)/1.73 var(--display);
+  overflow-wrap: break-word;
+}
+
+.prose p { margin: 0 0 1em; }
+
+.prose h2, .prose h3 {
+  margin: 1.6em 0 0.55em;
+  color: var(--accent);
+  font-weight: 400;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.prose h2 { font-size: 1.55em; }
+.prose h3 { font-size: 1.25em; }
+.prose > :first-child { margin-top: 0; }
+
+code {
+  padding: 0.12em 0.26em;
+  border-radius: 0.2em;
+  background: var(--wash);
+  font: 0.83em ui-monospace, SFMono-Regular, Consolas, monospace;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.neighbors {
+  border-top: 1px solid var(--rule);
+  margin-top: 2.5rem;
+  padding-top: 1.35rem;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 1.75rem;
+  font: 0.92rem/1.45 var(--interface);
+}
+
+.neighbors a { max-width: 22ch; }
+.neighbors a[rel="next"] { margin-left: auto; text-align: right; }
+.neighbors .k { display: block; color: var(--muted); font-size: 0.82rem; }
+
+@media (max-width: 52rem) {
+  .reader { display: block; }
+  .section-rail {
+    position: static;
+    padding: 0.75rem 0 0.75rem 1rem;
+    margin-bottom: 2rem;
+  }
+}
+
+@media print {
+  :root { color-scheme: light; }
+  body { background: white; color: black; }
+  .site-header, .section-rail, .neighbors, .skip-link { display: none; }
+  .reader { display: block; width: auto; }
+}
+
+.prose table { width: 100%; border-collapse: collapse; font: .9rem/1.5 var(--interface); margin: 1.5rem 0; font-variant-numeric: tabular-nums; }
+.prose th, .prose td { padding: .6em .3em; border-bottom: 1px solid var(--rule); }
+.prose pre { padding: 1rem; background: var(--wash); overflow: auto; border-radius: .5rem; line-height: 1.4; }
+.prose pre code { white-space: pre; padding: 0; font-size: .9rem; }
+.header-row { flex-wrap: wrap; }
+
+.header-row { gap: .55rem 1rem; padding-block: .75rem; }
+.wordmark { margin-right: auto; }
+.section-rail { max-height: 90vh; overflow-y: auto; }
+.reference table, .reference math[display="block"] { display: block; overflow-x: auto; }
+.reference { overflow-wrap: anywhere; }
+.reference math { max-width: 100%; overflow-x: auto; }
+#query { width: 100%; margin-top: .5rem; padding: .9rem; border: 1px solid var(--muted); background: var(--paper); color: var(--text); border-radius: .35rem; font: inherit; }
+@media (max-width:52rem) {
+  .section-rail { max-height: 12rem; }
+  .wordmark { flex-basis: 100%; }
+}
+
+.exercise { background: var(--wash); padding: 1.25rem; margin-top: 2rem; }
+.exercise h2 { margin-top: 0; }
+.exercise summary { cursor: pointer; color: var(--accent); font: 600 1rem var(--interface); }
+.exercise details p { margin: 1em 0 0; }
+.lesson-title > p, .objectives { font: .92rem/1.6 var(--interface); color: var(--muted); }
+.objectives { padding: 1rem; background: var(--wash); }
+.objectives summary, [data-topic-group] summary { cursor: pointer; font-weight: 600; }
+.objectives[open] summary { margin-bottom: 1rem; }
+[data-topic-group] { padding-block: 1rem; border-top: 1px solid var(--rule); }
+.prose .done-btn { font: 600 .95rem var(--interface); background: var(--accent); color: var(--button-text); border: 0; padding: .85rem 1.1rem; cursor: pointer; border-radius: .45rem; margin-top: 2rem; }
+.prose .done-btn[aria-pressed="true"] { background: var(--wash); color: var(--accent); }
+.section-rail [aria-current] { font-weight: 700; text-decoration-thickness: .15em; }
+.worked { border-left: .2rem solid var(--accent); padding-left: 1rem; }
+.experiment { background: var(--wash); padding: 1.1rem; border-radius: .5rem; font: 1rem/1.5 var(--interface); }
+.experiment label { font-weight: 600; }
+.experiment input { display: block; width: 100%; accent-color: var(--accent); margin: 1rem 0; }
+.experiment output { display: block; font-variant-numeric: tabular-nums; }
+
+.method { margin: 1.4rem 0; padding-bottom: 1.4rem; border-bottom: 1px solid var(--rule); scroll-margin-top: 1rem; }
+.method > .worked { margin: 0 0 .7rem; }
+.method > h2:first-of-type { margin-top: .7em; }
+.method:target { outline: 2px solid var(--accent); outline-offset: .45rem; }
+
+.forecast-chart { display: block; width: 100%; max-width: 34rem; margin: 0 auto 1rem; fill: currentColor; font: 13px var(--interface); }
+.forecast-chart .prediction, .forecast-chart .prediction-dot { stroke: #a54620; stroke-width: 2.5; fill: var(--wash); }
+.forecast-chart .prediction { fill: none; stroke-dasharray: 6 4; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .forecast-chart .prediction,
+  :root:not([data-theme="light"]) .forecast-chart .prediction-dot { stroke: #ffb580; }
+}
+:root[data-theme="dark"] .forecast-chart .prediction,
+:root[data-theme="dark"] .forecast-chart .prediction-dot { stroke: #ffb580; }
+
+.trace {
+  margin: 2rem 0;
+  padding: clamp(.9rem, 2vw, 1.4rem);
+  border: 1px solid var(--rule);
+  border-radius: .7rem;
+  background: var(--card, var(--paper));
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 1rem/1.55 var(--type);
+}
+.trace:has(.language-python) h2::before { content: "Python 3"; color: var(--accent); display: block; margin-bottom: .55rem; font: 600 .85rem/1.4 var(--type); letter-spacing: normal }
+.trace h2, .reading .trace h2 { margin: 0 0 .7em; font-size: 1.65rem }
+.trace pre, .challenge pre {
+  max-width: 100%;
+  overflow: auto;
+  padding: 1em;
+  background: var(--wash);
+  border-radius: .4rem;
+  font: .92rem/1.65 ui-monospace, monospace;
+  tab-size: 4;
+}
+.trace pre code, .challenge pre code { font-size: inherit }
+.trace code, .trace samp { color: var(--accent); font-family: ui-monospace, monospace }
+.trace input[type=text] {
+  border: 1px solid var(--muted);
+  border-radius: .35em;
+  background: var(--paper);
+  color: var(--ink, var(--text));
+  padding: .4em .6em;
+  width: 10em;
+}
+.trace fieldset { margin: 0 0 .6em; padding: 0; min-width: 0; border: none }
+.trace legend { padding: 0; font-weight: 600; margin: .5rem 0 }
+.trace fieldset label { display: grid; grid-template-columns: auto 1fr; margin: 0; cursor: pointer; padding: .45em }
+.trace fieldset label:has(:checked) { background: var(--wash) }
+.trace .feedback { display: block; font-weight: 600; margin: .5em 0 }
+.trace details { border: 0; border-top: 1px solid var(--rule); border-radius: 0; padding: .85em 0 0 }
+.trace details p { margin-bottom: 0 }
+@media print { .trace form { display: none } .trace pre, .challenge pre { white-space: pre-wrap } }
+
+
+.trace form[hidden] { display:none }
+.trace label { display:flex; flex-wrap:wrap; align-items:center; gap:.7em }
+.trace input[type=radio] { accent-color:var(--accent); margin:.3rem; width:1rem; height:1rem }
+.trace button { background:var(--wash); color:var(--accent); font:inherit; padding:.55rem .8rem; border:1px solid var(--accent); border-radius:.45em; cursor:pointer }
+.trace summary { color:var(--accent); cursor:pointer; font-weight:600 }
+.trace pre, .challenge pre { white-space:pre-wrap; overflow-wrap:anywhere; color:inherit }
+.trace .clues { margin:.5rem 0 1rem; padding:.25em 0; font-size:.92rem }
+.trace .clues p { font:inherit; margin:.45em 0 }
+.unit-map { display:flex; list-style:none; padding:0; margin:1rem 0; gap:.45rem; font:1rem/1.5 var(--type) }
+.unit-map li { flex:1; padding:.8rem; background:var(--wash); border-radius:.45rem; min-width:0; overflow-wrap:anywhere }
+.unit-map b { display:block; color:var(--accent) }
+@media(max-width:38rem) { .unit-map { flex-direction:column } }
+:root{--type:system-ui,sans-serif}body{padding:12px;max-width:750px;margin:auto} .lab,.figure{margin:0!important}output{white-space:pre-line}</style><body><main><article class="prose"><div class="application"><div class="experiment" data-experiment="spread" hidden=""></div></div></article></main><script>// Normal lessons and the interactive pages use the same completion keys.
+const lessonButton = document.querySelector('article .done-btn');
+if (lessonButton) {
+  const file = location.pathname.split('/').pop();
+  const progress = window.PROGRESS;
+  progress.visit(file);
+  function paintProgress() {
+    const done = progress.done(file);
+    lessonButton.hidden = false;
+    lessonButton.setAttribute('aria-pressed', String(done));
+    lessonButton.textContent = done ? '✓ Done · undo' : 'Mark this lesson as done';
+  }
+  lessonButton.addEventListener('click', () => {
+    progress.setDone(file, !progress.done(file));
+    paintProgress();
+  });
+  window.addEventListener('pageshow', paintProgress);
+  paintProgress();
+
+  // Save a stable section anchor instead of a pixel position on long chapters.
+  const headings = [...document.querySelectorAll('article > h2[id], article > .method[id]')];
+  if (headings.length > 4) {
+    let scheduled = false;
+    let current = '';
+    function rememberSection() {
+      scheduled = false;
+      const active = headings.findLast(h => h.getBoundingClientRect().top <= innerHeight / 3);
+      const anchor = active ? '#' + active.id : '';
+      if (anchor !== current) {
+        current = anchor;
+        progress.visit(file, anchor);
+        for (const link of document.querySelectorAll('.section-rail a')) {
+          if (link.hash === current) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+      }
+    }
+    window.addEventListener('scroll', () => {
+      if (!scheduled) requestAnimationFrame(rememberSection);
+      scheduled = true;
+    }, {passive: true});
+    window.addEventListener('pageshow', rememberSection);
+  }
+}
+
+// A search result or saved place should open the relevant notes, even on a fresh load.
+function revealTopic() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target) return;
+  const notes = target.closest('details');
+  if (notes) notes.open = true;
+}
+revealTopic();
+window.addEventListener('hashchange', revealTopic);
+
+// Saturdays 3–8 share the same one-week forecast horizon. Keep the axes fixed
+// so that changing the smoothing weight only moves the forecast line.
+function plotVisits(chart, actual, predicted) {
+  const x = i => 39 + 59 * i;
+  const y = value => 162 - (value - 18) * 10;
+  const points = values => values.map((v, i) => [x(i), y(v)].join(',')).join(' ');
+  const rows = actual.map((v, i) => `Week ${i+3}, actual ${v}, forecast ${predicted[i].toFixed(2)}`);
+  chart.setAttribute('aria-label', rows.join('. '));
+  chart.innerHTML = `
+    <path stroke="currentColor" stroke-width="2.5" d="M8 12h23"/>
+    <text x="38" y="16">Actual visits</text>
+    <path class="prediction" d="M179 12h24"/>
+    <text x="210" y="16">Forecast</text>
+    ${[18,21,24,27,30].map(v => `
+      <path stroke="currentColor" opacity=".2" d="M32 ${y(v)}h311"/>
+      <text text-anchor="end" x="26" y="${y(v)+4}">${v}</text>`).join('')}
+    <polyline points="${points(actual)}" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <polyline class="prediction" points="${points(predicted)}"/>
+    ${actual.map((v, i) => `
+      <circle cx="${x(i)}" cy="${y(v)}" r="3.7"/>
+      <rect class="prediction-dot" x="${x(i)-3.5}" y="${y(predicted[i])-3.5}" width="7" height="7"/>
+      <text text-anchor="middle" x="${x(i)}" y="185">${i+3}</text>`).join('')}
+    <text x="185" y="207" text-anchor="middle">Week</text>`;
+}
+
+// Recompute the worked examples from a single changed assumption.
+const experiments = {
+  spread: ['Pine’s sale price in thousands', 380, 600, 420, 10, price => {
+    const sales = [360, 360, 380, price];
+    const mean = sales.reduce((sum, x) => sum + x, 0) / sales.length;
+    const variance = sales.reduce((sum, x) => sum + (x - mean) ** 2, 0) / sales.length;
+    return `Mean ${mean} · Median 370 · Range ${price - 360} · Standard deviation ${Math.sqrt(variance).toFixed(1)}. All amounts are in thousands of dollars.`;
+  }],
+  'attention-weights': ['Window votes per attic vote', 0, 9, 3, 1, votes => {
+    const windowShare = votes / (votes + 1);
+    const atticShare = 1 - windowShare;
+    return `Attic ${(100 * atticShare).toFixed(1)}% · Window ${(100 * windowShare).toFixed(1)}% · Combined message [${(8 * atticShare).toFixed(2)}, ${(4 * windowShare).toFixed(2)}]`;
+  }],
+  'forecast-replay': ['Weight on the latest count', 0, 1, 0.5, 0.05, (weight, chart) => {
+    const visits = [18, 20, 22, 24, 20, 23, 30, 22];
+    let level = visits[0];
+    const forecasts = [];
+    let early = 0, late = 0;
+    for (let i = 1; i < visits.length; i++) {
+      if (i >= 2) forecasts.push(level);
+      const error = Math.abs(visits[i] - level);
+      if (i >= 6) late += error;
+      else if (i >= 2) early += error;
+      level += weight * (visits[i] - level);
+    }
+    plotVisits(chart, visits.slice(2), forecasts);
+    return `Week 8 forecast ${forecasts.at(-1).toFixed(2)} visits · Actual 22. Average absolute miss in weeks 3–6 was ${(early / 4).toFixed(2)} visits and in weeks 7–8 was ${(late / 2).toFixed(2)}.`;
+  }],
+  learn: ['Call when the gap reaches this many thousands', 0, 50, 20, 1, cutoff => {
+    const data = [[5,false],[15,false],[25,true],[45,true]];
+    const calls = data.filter(([gap]) => gap >= cutoff);
+    const wrong = data.filter(([gap, error]) => (gap >= cutoff) !== error);
+    return `${calls.length} call${calls.length === 1 ? '' : 's'} · ${wrong.length} mistake${wrong.length === 1 ? '' : 's'} on the four past homes. On the new listings, ${cutoff <= 20 ? 'both Oak and Pine qualify' : 'only Oak qualifies'}.`;
+  }],
+  'base-rates': ['Real errors among 1,000 homes', 0, 1000, 10, 10, count => {
+    const caught = count * 9 / 10, falseAlarms = (1000 - count) / 10;
+    return `${caught} genuine flags and ${falseAlarms} false alarms. ${(100*caught/(caught+falseAlarms)).toFixed(1)}% of the flags are genuine.`;
+  }],
+  audit: ['Daily calls', 1, 6, 2, 1, count => {
+    // The held-out truth in the table, ordered by each model's score.
+    const caughtA = [1,0,1,0,0,0].slice(0,count).reduce((a,b) => a+b, 0);
+    const caughtB = Math.min(2,count);
+    const value = hits => hits * 40 - count * 5;
+    return `A finds ${caughtA} of 2 errors, net value ${value(caughtA)}. B finds ${caughtB} of 2, net value ${value(caughtB)}. ${caughtA === caughtB ? 'They tie at this capacity.' : 'B earns more at this capacity.'}`;
+  }],
+  review: ['Issues found in the random sample of 330', 0, 12, 2, 1, count => {
+    const missed = count * 30;
+    return `Estimated misses outside the queue: ${missed}. Estimated recall: ${(2000/(20+missed)).toFixed(1)}%. ${count === 0 ? 'Zero observed misses still leaves uncertainty.' : 'This assumes a representative sample.'}`;
+  }]
+};
+const lab = document.querySelector('[data-experiment]');
+if (lab) {
+  const [name, min, max, value, step, calculate] = experiments[lab.dataset.experiment];
+  const input = document.createElement('input');
+  Object.assign(input, {type: 'range', min, max, step, value, id: 'setting'});
+  const label = document.createElement('label');
+  label.htmlFor = input.id;
+  const result = document.createElement('output');
+  result.setAttribute('for', input.id);
+  let chart;
+  if (lab.dataset.experiment === 'forecast-replay') {
+    chart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    chart.setAttribute('viewBox', '0 0 354 214');
+    chart.setAttribute('role', 'img');
+    chart.classList.add('forecast-chart');
+    lab.append(chart);
+  }
+  function draw() {
+    label.textContent = name + ' · ' + input.value;
+    result.textContent = calculate(input.valueAsNumber, chart);
+  }
+  input.addEventListener('input', draw);
+  lab.append(label, input, result);
+  draw();
+  lab.hidden = false;
+}
+</script></body></html>

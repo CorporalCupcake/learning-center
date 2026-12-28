@@ -2,6 +2,8 @@
 
 [Open the Learning Center](https://corporalcupcake.github.io/).
 
+[The weekend bank](integrated/) brings Banking &amp; Treasury, AI &amp; Machine Learning and Quantum Computing together in a separate Jupyter pathway. [Download the course](integrated/weekend-bank.zip) or open [the first notebook](integrated/00-start.ipynb). The [course guide](integrated/README.md) covers setup and progress. The [build guide](textbook/integrated/README.md) explains how to regenerate the material and check coverage.
+
 - [AI & Machine Learning](ai-machine-learning/) has 203 lessons in one sequence. Unit 1 teaches data science and statistics by hand. Unit 3 introduces Python and SQL. Unit 8 follows one time series from a handwritten forecast to a walk-forward evaluation and a staffing decision.
 - [Quantum Computing](quantum-computing/) has 85 lessons and 21 labs. It builds from measurements and probabilities to qubits, circuits, quantum algorithms, hardware, quantum AI and banking applications. Lesson 13 introduces Qiskit. The [offline simulator](quantum-computing/quantum_lab.py) uses the Python standard library. The [Deutsch circuit](quantum-computing/deutsch.py) runs all four one-bit functions in Qiskit.
 - [Blockchain, Cryptocurrency & Stablecoins](blockchain-crypto-stablecoins/) follows a payment through bank records, Bitcoin, Ethereum, markets, token issuance and redemption in 41 lessons with nine labs.
