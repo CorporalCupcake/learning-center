@@ -48,6 +48,6 @@ For the final investigation, enter your own policy and note in Workshop 18 befor
 
 Use fictional data. The portfolio is excluded from Git and the ZIP, but text entered in a saved notebook stays in that notebook. Back up edited copies before updating. These exercises demonstrate simulated mechanisms and evaluation methods. They do not establish a real model’s accuracy, regulatory compliance, quantum advantage or authority to move money.
 
-## Reference only
+## Optional examples
 
-The [separate reference download](https://github.com/CorporalCupcake/learning-center/raw/main/integrated/reference-library.zip) preserves eight longer projects and 68 studies covering 350 lessons. It has a separate environment and progress tracker. The [coverage report](https://github.com/CorporalCupcake/learning-center/blob/main/textbook/integrated/library/reference/README.md) lists the mappings, corrections and remaining verification limits. No library notebook is required to finish the 20 workshops.
+Each workshop links to one worked example from the [archived collection](https://github.com/CorporalCupcake/learning-center/tree/5f57be153bce187393415c54b26cd654dccac696/textbook/integrated/library). All 20 workshops run without it. The [archived coverage report](https://github.com/CorporalCupcake/learning-center/blob/5f57be153bce187393415c54b26cd654dccac696/textbook/integrated/library/reference/README.md) maps the full collection to the three original courses.

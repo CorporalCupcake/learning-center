@@ -8,16 +8,7 @@ const errors = []
 const projects = JSON.parse(fs.readFileSync(path.join(root,'resources/workshops.json'),'utf8'))
 const books = projects.flatMap(project => project.workshops.map(([slug]) =>
   path.join(root,project.folder,slug + '.ipynb')))
-const library = path.join(__dirname,'library')
-books.push(path.join(library,'00-start.ipynb'))
-for (const folder of ['projects', 'studies']) {
-  for (const file of fs.readdirSync(path.join(library,folder), {recursive:true})) {
-    if (file.endsWith('.ipynb') && !file.includes('.ipynb_checkpoints')) {
-      books.push(path.join(library,folder,file))
-    }
-  }
-}
-if (books.length !== 97) throw new Error('Expected 20 workshops and 77 library notebooks')
+if (books.length !== 20) throw new Error('Expected 20 workshops')
 for (const file of books) {
   const book = JSON.parse(fs.readFileSync(file,'utf8'))
   for (const cell of book.cells.filter(c=>c.cell_type==='markdown')) {

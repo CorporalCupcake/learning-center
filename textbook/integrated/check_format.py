@@ -5,10 +5,8 @@ import re
 from bs4 import BeautifulSoup
 from nbconvert.filters.markdown import markdown2html
 
+from inventory import COURSE, notebooks
 
-from inventory import notebooks, source
-CLASSIFIER = 'A classifier gives each case a'
-TERMS = {'score', 'threshold', 'precision', 'recall', 'calibration'}
 # A standalone bold label can be intentional. Check the surrounding prose too.
 INLINE = re.compile(
     r'<(b|strong|em|i|sup|sub|code)>[^<]+</\1>|'
@@ -47,46 +45,31 @@ def issues(book):
 
 
 def rendered_checks(book, name, problems):
-    """Find the A048 example and check for '*' being parsed as emphasis."""
-    found = False
+    """Detect split prose and multiplication signs interpreted as emphasis."""
     for number, cell in enumerate(book['cells'], 1):
         if cell['cell_type'] != 'markdown':
             continue
         source = ''.join(cell['source'])
-        lesson = cell.get('metadata', {}).get('lesson')
-        html = markdown2html(source)
-        if lesson != 'A048' and '<em>' not in html and '<i>' not in html:
-            continue
-        dom = BeautifulSoup(html, 'lxml')
+        dom = BeautifulSoup(markdown2html(source), 'lxml')
         where = f'{name} cell {number}'
+        for paragraph in dom.find_all('p'):
+            if PUNCTUATION.match(paragraph.get_text().strip()):
+                problems.append(f'{where} - punctuation starts a rendered paragraph')
         # Examples of broken products include PD<em>LGD</em>EAD and t<em>p+f</em>(1-p).
         for tag in dom.find_all(['em', 'i']):
             left, right = str(tag.previous_sibling or ''), str(tag.next_sibling or '')
             if re.search(r'[\w)]$', left) and re.match(r'[\w(]', right):
                 problems.append(f'{where} - unexpected italics between operands near {tag}')
-        if lesson == 'A048':
-            for paragraph in dom.find_all('p'):
-                if not ' '.join(paragraph.get_text().split()).startswith(CLASSIFIER):
-                    continue
-                found = True
-                bold = {t.get_text(strip=True) for t in paragraph.find_all(['b', 'strong'])}
-                if not TERMS <= bold or paragraph.find('br'):
-                    problems.append(f'{where} - keep all five bold classifier terms in one paragraph')
-    return found
 
 
 def main():
     books = notebooks()
     problems = []
-    found = False
     for name in books:
-        book = json.loads(source(name).read_text(encoding='utf-8'))
+        book = json.loads((COURSE/name).read_text(encoding='utf-8'))
         for cell, reason in issues(book):
             problems.append(f'{name} cell {cell} - {reason}')
-        if rendered_checks(book, name, problems):
-            found = True
-    if not found:
-        problems.append('A048 - missing the classifier paragraph')
+        rendered_checks(book, name, problems)
     if problems:
         raise SystemExit('\n'.join(problems + [f'{len(problems)} formatting problems']))
     print(f'Checked paragraphs and rendered Markdown in {len(books)} notebooks')
