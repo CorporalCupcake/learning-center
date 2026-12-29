@@ -5,7 +5,17 @@ const katex = require('katex')
 const root = path.join(__dirname,'../../integrated')
 let count = 0
 const errors = []
-for (const file of fs.readdirSync(root).filter(f=>f.endsWith('.ipynb'))) {
+const books = fs.readdirSync(root).filter(f=>f.endsWith('.ipynb'))
+books.push('library/00-start.ipynb')
+for (const folder of ['library/projects', 'library/studies']) {
+  for (const file of fs.readdirSync(path.join(root,folder), {recursive:true})) {
+    if (/^[0-9]{2}-[^/\\]+\.ipynb$/.test(path.basename(file)) && !file.includes('.ipynb_checkpoints')) {
+      books.push(path.join(folder,file))
+    }
+  }
+}
+if (books.length !== 83) throw new Error('Expected 83 course notebooks')
+for (const file of books) {
   const book = JSON.parse(fs.readFileSync(path.join(root,file),'utf8'))
   for (const cell of book.cells.filter(c=>c.cell_type==='markdown')) {
     const text = cell.source.join('').replace(/```[\s\S]*?```|`[^`\n]+`/g, '')

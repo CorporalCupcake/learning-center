@@ -1,15 +1,36 @@
 from common import code, md, save, split_script
-from inventory import HERE, PROJECTS, route
+from inventory import COURSE, HERE, PROJECTS, core_books, route
 import sys
+
+
+def core():
+    files = core_books()
+    for i, name in enumerate(files):
+        manuscript = (HERE/'core'/name).with_suffix('.md')
+        cells = split_script(manuscript.read_text())
+        if i:
+            nav = ['[Start and progress](00-start.ipynb)']
+            if i > 1:
+                nav.insert(0, f'[← Project {i-1}]({files[i-1]})')
+            if i+1 < len(files):
+                nav.append(f'[Project {i+1} →]({files[i+1]})')
+            else:
+                nav.append('[Extended library](library/00-start.ipynb)')
+            cells[0].source = ' · '.join(nav) + '\n\n' + cells[0].source
+            cells.append(md(' · '.join(nav)))
+        save(name, cells, folder=COURSE)
 
 
 def build(n):
     p = PROJECTS[n]
-    opening,*parts = (HERE/f'{n}.md').read_text().split('\n@@\n')
+    opening,*parts = (HERE/p['file']).with_suffix('.md').read_text().split('\n@@\n')
     assert len(parts)==3
-    prev = PROJECTS[n-1]['file'] if n>1 else '00-start.ipynb'
-    after = PROJECTS[n+1]['file'] if n<8 else '00-start.ipynb'
-    nav = f'[Previous]({prev}) · [Course and progress](00-start.ipynb) · [Next]({after})'
+    nav = ['[Course and progress](00-start.ipynb)']
+    if n>1:
+        nav.insert(0, f'[← Project {n-1}]({PROJECTS[n-1]["file"]})')
+    if n<8:
+        nav.append(f'[Project {n+1} →]({PROJECTS[n+1]["file"]})')
+    nav = ' · '.join(nav)
     requires = ', '.join(f'[{i} · {PROJECTS[i]["title"]}]({PROJECTS[i]["file"]})'
                          for i in p['requires']) or 'None. Bring a working Python kernel.'
     roadmap = '\n'.join(f'{i}. [{stage}](#stage-{i})' for i,stage in enumerate(p['stages'],1))
@@ -21,11 +42,11 @@ def build(n):
         step=f'{n}.{i}'
         studies=[s for s in route() if s['step']==step]
         assert studies
-        links = '\n'.join(f'- [{s["title"]}]({s["file"]})' for s in studies)
+        links = '\n'.join(f'- [{s["number"]} · {s["title"]}]({s["file"]})' for s in studies)
         cells.append(md(f'<a id="stage-{i}"></a>\n\n## {step} · {stage}\n\n'
                         f'**Study at this stage**\n\n{links}'))
         cells.extend(split_script(part))
-        cells.append(md(f'**Record {step}** · {studies[-1]["prompt"]} [Compare after writing]({studies[-1]["file"]})'))
+        cells.append(md(f'**Record {step}** · {studies[-1]["prompt"]} [Compare after writing]({studies[-1]["file"]}#review)'))
         cells.append(code(f'from desk import checkpoint\ncheckpoint("{step}", note="")'))
     cells.append(md(nav))
     save(p['file'], cells)
@@ -44,6 +65,7 @@ def start():
 
 
 if __name__=='__main__':
+    core()
     start()
     for n in map(int,sys.argv[1:] or range(1,9)):
         build(n)

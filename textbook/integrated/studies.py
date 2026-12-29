@@ -9,8 +9,14 @@ from urllib.parse import urljoin, urlsplit
 
 from bs4 import Comment, NavigableString
 from common import code, md, save
-from inventory import ROOT, OUT, HERE, PROJECTS, clean, inventory, read, write_csv
+from inventory import ROOT, OUT, HERE, PROJECTS, RESOURCES, clean, inventory, read, route, write_csv
 
+
+SHEETS = route()[-1]['file']+'#sheets'
+
+# In these source expressions, paired multiplication signs became emphasis.
+PRODUCTS = {'A086': ['L', 'T', 'd'], 'A143': ['A'], 'A164': ['2+6'],
+            'A187': ['p+f'], 'B061': ['LGD'], 'B062': ['LGD']}
 
 # Preserve the distinctions in the original examples but repair overgeneralisations.
 REPLACEMENTS = json.loads((HERE/'replacements.json').read_text())
@@ -32,6 +38,17 @@ EDITS = {
              'a usable gradient can suffice without a formula for the minimiser',
              'Nearly every real model uses this form.':'This is common in neural network training.',
              'the model is memorising.':'check for overfitting and noise in the validation estimate.'},
+    'A048': {'People choose it,': 'Choose the cutoff',
+             ' separately.': ' based on the cost of missing spam and the cost of losing real mail.',
+             '; you pick a': '. You choose a',
+             'above which it says "yes", then measure the result with': 'at or above which it says “yes”. Measure the result with',
+             ', and check that the score can be trusted as a probability (': '. Check whether predicted probabilities match the observed frequencies (',
+             'Count the two kinds of mistake: precision and recall': 'How do false alarms and missed spam affect precision and recall?',
+             'Count two kinds of mistake separately: recall and precision. At 0.5 the filter sorts the 200 emails into four boxes.':
+             'At a threshold of 0.5, the filter misses 7 spam messages and sends 17 genuine emails to the spam folder. Each mistake affects a different rate.',
+             '"recall 99%" is easy, just flag everything.': 'flagging everything gives 100% recall, but only 40 of the 200 flagged emails are spam.',
+             'blends the two but treats both mistakes as equally costly, so ask "at what threshold?".':
+             'is the harmonic mean of precision and recall. It gives them equal weight. Report the threshold and check the actual cost of each type of mistake separately.'},
     'A190': {'a 2026 "Digital Omnibus" defers high-risk obligations to 2 December 2027.':
              'the European Commission distinguishes certain Annex III uses (2 December 2027) from high-risk systems embedded in regulated products (2 August 2028).'},
 }
@@ -128,7 +145,7 @@ def lab_file(doc, node, key, title, folder):
             f'<title>{escape(title)}</title><style>{style}</style><body><main><article class="prose">'
             f'<div class="application">{content}</div></article></main>'
             + ''.join('<script>'+s+'</script>' for s in scripts) + '</body></html>')
-    (OUT/'labs'/f'{key}.html').write_text(html)
+    (RESOURCES/'labs'/f'{key}.html').write_text(html)
 
 
 def math_text(text):
@@ -151,6 +168,10 @@ def render_lesson(key, lesson, lookup):
         node = a.find(string=lambda t:t and old in t)
         assert node is not None, (key,old)
         node.replace_with(node.replace(old,new))
+    for factor in PRODUCTS.get(key, []):
+        emphasis = a.find('em', string=factor)
+        assert emphasis is not None, (key, factor)
+        emphasis.replace_with(' × '+factor.replace('+', ' + ')+' × ')
     for node in a.select('nav,footer,button.done-btn,.tutor-draft,script,h1'):
         node.decompose()
     for node in a.select('p.meta'):
@@ -160,26 +181,30 @@ def render_lesson(key, lesson, lookup):
         t.extract()
     for form in a.select('form'):
         # Keep the alternatives and the worked reasoning. A notebook has no submit button.
-        choices = [clean(t) for t in form.select('fieldset label')]
-        question = clean(form.legend)
-        if form.find_next_sibling('noscript'):
-            question = clean(form.find_next_sibling('noscript'))
         replacement = doc.new_tag('div')
-        p = doc.new_tag('p')
-        p.string = question or 'Which explanation fits?'
-        replacement.append(p)
+        fallback = form.find_next_sibling('noscript')
+        question = fallback.p if fallback else form.legend
+        if question and (clean(question) != 'Which explanation fits?' or not form.find_previous_sibling('p')):
+            question.name = 'p'
+            replacement.append(question)
         ol = doc.new_tag('ol')
-        for choice in choices:
-            li=doc.new_tag('li')
-            li.string=choice
-            ol.append(li)
+        for choice in form.select('fieldset label'):
+            choice.input.decompose()
+            choice.name = 'li'
+            ol.append(choice)
         replacement.append(ol)
         form.replace_with(replacement)
     for t in a.select('noscript'):
         t.decompose()
     for t in a.select('math'):
-        marker = '$$' if t.get('display')=='block' else '$'
-        t.replace_with(marker+t.annotation.get_text().strip()+marker)
+        formula = t.annotation.get_text().strip()
+        # The source typeset pairs of dollar prices as three equations.
+        if key=='A045' and formula.startswith(('300k,','380k. Their','30k and')):
+            t.replace_with('$'+formula+' $')
+        elif t.get('display')=='block':
+            t.replace_with(r'\['+formula+r'\]')
+        else:
+            t.replace_with(r'\('+formula+r'\)')
     for t in a.select('a[href]'):
         href = t['href']
         if href.startswith('http'):
@@ -191,11 +216,11 @@ def render_lesson(key, lesson, lookup):
         if target in lookup:
             t['href'] = lookup[target]
         elif target.suffix=='.py':
-            t['href'] = target.name
+            t['href'] = 'resources/'+target.name
         elif target.suffix=='.csv':
-            t['href'] = 'data/'+target.name
+            t['href'] = 'resources/data/'+target.name
         elif target.parent.name=='practice' and target.name=='index.html':
-            t['href'] = 'study-68.ipynb#sheets'
+            t['href'] = SHEETS
         elif 'project-management' in target.parts:
             t['href'] = urljoin('https://corporalcupcake.github.io/'+str(lesson['path']),href)
         else:
@@ -209,7 +234,11 @@ def render_lesson(key, lesson, lookup):
     for i,t in enumerate(a.select('svg'),1):
         if t.find_parent('experiment'):
             continue
-        filename = f'figures/{key}-{i}.svg'
+        filename = f'resources/figures/{key}-{i}.svg'
+        if key=='A048' and i==1:
+            # The original alternative text conflicts with the four printed cell counts.
+            t['aria-label'] = ('Of 40 spam emails, 33 flagged and 7 missed. '
+                               'Of 160 real emails, 17 flagged and 143 passed.')
         label = t.get('aria-label') or clean(t) or lesson['title']
         svg_file(t,style,filename)
         figure = doc.new_tag('img',src=filename,alt=label)
@@ -217,6 +246,12 @@ def render_lesson(key, lesson, lookup):
     for seq in a.select('.unit-map'):
         for number in seq.select('li > b'):
             number.decompose()
+    # These labels were on separate lines only because of the site's CSS.
+    for label in a.select('.callout > span.k, .route > li > strong'):
+        label.name = 'strong'
+        label.insert_after(doc.new_tag('br'))
+    for title in a.select('.fig-head > .fig-title'):
+        title.name = 'strong'
     for node in a.find_all(True):
         if node.name in ('experiment','pre','code') or node.find_parent('experiment'):
             continue
@@ -235,14 +270,15 @@ def render_lesson(key, lesson, lookup):
             buf.clear()
 
     def put(text):
-        if text.strip():
-            buf.append(text.strip())
+        text = text.strip()
+        # Some figure titles repeat the heading immediately above them.
+        if buf and buf[-1].startswith('#') and buf[-1].lstrip('# ') == text.rstrip('.'):
+            return
+        if text:
+            buf.append(text)
 
     def inline(t):
         if isinstance(t,NavigableString):
-            # Original MathML annotations were converted above.
-            if t.startswith('$') and t.endswith('$') and len(t)>1:
-                return str(t)
             return math_text(str(t))
         if t.name in ('code','samp'):
             return '`'+t.get_text()+'`'
@@ -258,18 +294,29 @@ def render_lesson(key, lesson, lookup):
     def html(t):
         # Markdown processors skip raw HTML blocks. Leave TeX in MathJax-compatible delimiters.
         for child in list(t.find_all(string=True)):
-            if child.find_parent('pre') or (child.startswith('$') and child.endswith('$')):
+            if child.find_parent('pre'):
                 continue
             child.replace_with(math_text(str(child)))
-        return str(t).replace('&amp;#36;', '&#36;').replace('\n\n','\n')
+        return re.sub(r'\n\s*\n', '\n', str(t).replace('&amp;#36;', '&#36;'))
+
+    def emit_children(parent):
+        # Containers can mix blocks with unwrapped prose. Preserve all spaces
+        # and punctuation until a whole run of inline siblings is complete.
+        run = []
+        for child in list(parent.children):
+            if isinstance(child,NavigableString) or child.name in (
+                    'span','strong','small','em','b','a','code','samp','i','sub','sup','br'):
+                run.append(inline(child))
+            else:
+                put(''.join(run))
+                run.clear()
+                emit(child)
+        put(''.join(run))
 
     def emit(t):
-        if isinstance(t,NavigableString):
-            put(inline(t))
-            return
         tag = t.name
         if tag=='experiment':
-            put(f'**Experiment {key}** · Predict the change before moving a control. The cell displays the local simulator in an isolated frame. [Standalone controls](labs/{key}.html)')
+            put(f'Predict what will change, then run the cell or [open the simulator](resources/labs/{key}.html).')
             flush()
             cells.append(code(f'from desk import lab\nlab("{key}")',**meta))
         elif tag=='img':
@@ -294,34 +341,32 @@ def render_lesson(key, lesson, lookup):
             if sum(map(len,buf))>2000:
                 flush()
             put('#'*(int(tag[1])+1)+' '+inline(t))
-        elif tag=='p':
+        elif tag in ('p','figcaption'):
             put(inline(t))
+        elif tag=='hr':
+            put('---')
         elif tag in ('ul','ol','details','table') and not t.select_one('pre,experiment,img'):
             put(html(t))
         elif tag=='summary':
             put('**'+inline(t)+'**')
-        elif tag in ('span','strong','small','em','b','a','code','figcaption','samp','i','sub','sup'):
-            put(inline(t))
         else:
             if t.has_attr('id'):
                 flush()
                 put(f'<a id="{key}-{t["id"]}"></a>')
-            for child in list(t.children):
-                emit(child)
+            emit_children(t)
         if sum(map(len,buf))>4300:
             flush()
     programs = list(a.select('pre'))
     put(f'<a id="{key}"></a>\n\n## {key} · {math_text(lesson["title"])}')
     if key in ('A190','B060','B061','B036','Q058','Q066','Q080'):
-        put('> **Scope of this case.** Regulatory dates and device characteristics describe the cited snapshot. Check the current primary text, applicable entity and access contract before acting. See the [reference register](references.csv) for verification limits.')
+        put('> **Scope of this case.** Regulatory dates and device characteristics describe the cited snapshot. Check the current primary text, applicable entity and access contract before acting. See the [reference register](reference/references.csv) for verification limits.')
     if key=='A190':
         put('[European Commission implementation timeline](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)')
     if key=='Q013':
         put('**Notebook setup.** Qiskit is already in the course environment. Run the cells here. The standalone setup in the case describes a separate terminal session.')
     if key in ('Q022','Q028','Q030'):
         put('**Wire order.** The local simulator places wire zero at the left. In a Qiskit display of a two-bit register the rightmost digit is bit zero. For the same named wires, local 10 corresponds to Qiskit 01 under same-index measurement. See [IBM bit ordering](https://quantum.cloud.ibm.com/docs/en/guides/bit-ordering).')
-    for child in list(a.children):
-        emit(child)
+    emit_children(a)
     flush()
     return cells
 
@@ -329,7 +374,7 @@ def render_lesson(key, lesson, lookup):
 def spreadsheet():
     a = read(ROOT/'banking-treasury/practice/index.html').article.select_one('.reading')
     for t in a.select('a'):
-        t['href']='data/'+t['href']
+        t['href']='resources/data/'+t['href']
     for h in a.select('h2'):
         h.name='h3'
     return md('<a id="sheets"></a>\n\n## Replicate all three decisions in a spreadsheet\n\n'
@@ -339,19 +384,18 @@ def spreadsheet():
 def build():
     studies,lessons,notes = inventory()
     for folder in ('figures','labs','data'):
-        (OUT/folder).mkdir(exist_ok=True)
+        (RESOURCES/folder).mkdir(exist_ok=True)
     for f in (ROOT/'banking-treasury/practice').glob('*.csv'):
-        shutil.copyfile(f,OUT/'data'/f.name)
+        shutil.copyfile(f,RESOURCES/'data'/f.name)
     for f in ('quantum_lab.py','deutsch.py'):
-        shutil.copyfile(ROOT/'quantum-computing'/f, OUT/f)
-    shutil.copyfile(HERE/'projects.json', OUT/'projects.json')
+        shutil.copyfile(ROOT/'quantum-computing'/f, RESOURCES/f)
     refs = defaultdict(list)
     for k,_,url in notes:
         refs[url].append(k)
         if url in REPLACEMENTS:
             refs[REPLACEMENTS[url][0]].append(k)
     for n in PROJECTS:
-        for url in re.findall(r'\]\((https://[^)]+)\)', (HERE/f'{n}.md').read_text()):
+        for url in re.findall(r'\]\((https://[^)]+)\)', (HERE/PROJECTS[n]['file']).with_suffix('.md').read_text()):
             refs[url].append('Project '+str(n))
     records = [dict(url=u,access=status,page=title if title!='Internal Error ()' else '',
                     lessons=' | '.join(sorted(set(refs[u]))),replacement=REPLACEMENTS.get(u,[''])[0]) for u,status,title in json.loads((HERE/'reference-check.json').read_text())]
@@ -366,11 +410,11 @@ def build():
             if 0<=j<len(studies) and studies[j]['project']==s['project']:
                 nav.append(f'[{label}]({studies[j]["file"]})')
         toc='\n'.join(f'- [{k} · {math_text(lessons[k]["title"])}](#{k})' for k in s['keys'])
-        cells = [md(' · '.join(nav)+f'\n\n# {s["title"]}\n\n**{p["stages"][s["stage"]-1]}**\n\n{s["prompt"]}\n\n{toc}')]
+        cells = [md(' · '.join(nav)+f'\n\n# Study {s["number"]} · {s["title"]}\n\n**{p["stages"][s["stage"]-1]}**\n\n{s["prompt"]}\n\n{toc}')]
         for k in s['keys']:
             cells.extend(render_lesson(k,lessons[k],lookup))
             if k=='Q030':
-                cells.extend([md('### Verify all four functions in this kernel\n\nThe supplied [Deutsch module](deutsch.py) builds a reversible oracle. It flips the work bit for both inputs when the first table entry is one, then applies a controlled flip if the entries differ. The second flip reverses the first rule only on input one. The work qubit starts in the minus state so a flip contributes a sign. After H compares the input signs, only the input wire is measured. Predict the result for the complemented table before executing.'),
+                cells.extend([md('### Verify all four functions in this kernel\n\nThe supplied [Deutsch module](resources/deutsch.py) builds a reversible oracle. It flips the work bit for both inputs when the first table entry is one, then applies a controlled flip if the entries differ. The second flip reverses the first rule only on input one. The work qubit starts in the minus state so a flip contributes a sign. After H compares the input signs, only the input wire is measured. Predict the result for the complemented table before executing.'),
                     code('''from deutsch import make_oracle, deutsch
 from qiskit.primitives import StatevectorSampler
 sampler = StatevectorSampler(seed=30)
@@ -383,7 +427,7 @@ for left, right in [(0,0), (0,1), (1,0), (1,1)]:
                     md('Equal table entries give 32 zeros, even for two ones. Both signs reverse together in that case. The explicit construction reads the table to build test data. One query is counted only once the oracle is supplied. No hardware ran here.')])
         if i==len(studies)-1:
             cells.append(spreadsheet())
-        cells.append(md(f'## Return to the desk\n\n{s["prompt"]}\n\n<details><summary>Compare your explanation</summary><p>{s["answer"]}</p></details>\n\n'+' · '.join(nav)))
+        cells.append(md(f'<a id="review"></a>\n\n## Return to the desk\n\n{s["prompt"]}\n\n<details><summary>Compare your explanation</summary><p>{s["answer"]}</p></details>\n\n'+' · '.join(nav)))
         save(s['file'],cells)
 
 

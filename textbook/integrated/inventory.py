@@ -10,10 +10,13 @@ from bs4 import BeautifulSoup
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OUT = ROOT / 'integrated'
+COURSE = ROOT / 'integrated'
+OUT = COURSE / 'library'
+RESOURCES = OUT / 'resources'
+REFERENCE = OUT / 'reference'
 PROJECTS = {n: dict(slug=p[0], title=p[1], requires=p[2], deliverable=p[3], stages=p[4],
-                    file=f'{n:02}-{p[0]}.ipynb')
-            for n,p in enumerate(json.loads((HERE/'projects.json').read_text()), 1)}
+                    file=f'projects/{n:02}-{p[0]}.ipynb')
+            for n,p in enumerate(json.loads((RESOURCES/'projects.json').read_text()), 1)}
 FOLDERS = dict(A='ai-machine-learning', B='banking-treasury', Q='quantum-computing')
 
 
@@ -26,7 +29,8 @@ def clean(element):
 
 
 def write_csv(name, rows):
-    with (OUT/name).open('w', newline='', encoding='utf-8') as f:
+    REFERENCE.mkdir(exist_ok=True)
+    with (REFERENCE/name).open('w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
@@ -35,15 +39,29 @@ def write_csv(name, rows):
 def route():
     studies = []
     for i,line in enumerate((HERE/'route.txt').read_text().splitlines(),1):
-        step, items, title, prompt, answer = line.split('|')
+        step, items, title, prompt, answer, slug = line.split('|')
+        assert re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug), slug
         project, stage = map(int,step.split('.'))
         keys = []
         for item in items.split():
             limits = list(map(int,item[1:].split('-')))
             keys.extend(f'{item[0]}{n:03}' for n in range(limits[0],limits[-1]+1))
-        studies.append(dict(file=f'study-{i:02}.ipynb', step=step, keys=keys, title=title,
+        folder = Path(PROJECTS[project]['file']).stem
+        studies.append(dict(number=f'{i:02}',file=f'studies/{folder}/{i:02}-{slug}.ipynb', step=step, keys=keys, title=title,
                             prompt=prompt, answer=answer, project=project, stage=stage))
     return studies
+
+
+def core_books():
+    paths = sorted((HERE/'core').glob('*.md'))
+    assert [p.name[:3] for p in paths] == [f'{i:02}-' for i in range(6)]
+    return [p.with_suffix('.ipynb').name for p in paths]
+
+
+def notebooks():
+    library = ['00-start.ipynb', *(p['file'] for p in PROJECTS.values()),
+            *(s['file'] for s in route())]
+    return core_books() + ['library/'+name for name in library]
 
 
 def inventory():

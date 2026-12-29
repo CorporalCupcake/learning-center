@@ -5,13 +5,13 @@ import csv
 import re
 
 import nbformat as nb
-from inventory import ROOT, OUT, read, write_csv
-from studies import EDITS
+from inventory import ROOT, OUT, REFERENCE, RESOURCES, read, route, write_csv
+from studies import EDITS, PRODUCTS
 
 
 def flatten(text):
-    text = re.sub(r'!\[.*?\]\(figures/[^)]+\)', '', text)
-    text = re.sub(r'\]\((?:https?://|[a-z0-9_/-]+\.)(?:[^\s)]*)\)', '', text)
+    text = re.sub(r'!\[.*?\]\((?:\.\./)*resources/figures/[^)]+\)', '', text)
+    text = re.sub(r'\]\((?:https?://|[a-z0-9_./-]+\.)(?:[^\s)]*)\)', '', text)
     text = re.sub(r'</?[a-zA-Z][\w:-]*(?:\s+[^>]*?)?/?>', '', text)
     for src,dst in [('²','2'),('π','pi'),('γ','gamma'),('β','beta'),('°','circ'),('µm','mum'),(r'\mu\mathrm{m}', 'mum')]:
         text = text.replace(src,dst)
@@ -20,23 +20,23 @@ def flatten(text):
 
 def compare():
     output = defaultdict(list)
-    for name in sorted(OUT.glob('study-*.ipynb')):
-        for cell in nb.read(name,4).cells:
+    for study in route():
+        for cell in nb.read(OUT/study["file"],4).cells:
             if 'lesson' in cell.metadata:
                 output[cell.metadata.lesson].append(cell.source)
-    topics = list(csv.DictReader((OUT/'topics.csv').open()))
+    topics = list(csv.DictReader((REFERENCE/'topics.csv').open()))
     counts = Counter(t['lesson'] for t in topics)
     diagnostics, report = [], []
-    for r in csv.DictReader((OUT/'lessons.csv').open()):
+    for r in csv.DictReader((REFERENCE/'lessons.csv').open()):
         key = r['lesson']
         doc = read(ROOT/r['source'])
         body = doc.article
         text = '\n'.join(output[key])
         bundle = text
         if int(r['lab']):
-            lab = read(OUT/'labs'/f'{key}.html')
+            lab = read(RESOURCES/'labs'/f'{key}.html')
             bundle += '\n'+lab.main.get_text(' ')
-        for path in (OUT/'figures').glob(key+'-*.svg'):
+        for path in (RESOURCES/'figures').glob(key+'-*.svg'):
             bundle += '\n'+read(path).get_text(' ')
         material = flatten(bundle)
         for node in body.select('script,footer,nav,.tutor-draft,.done-btn,form button,form .feedback'):
@@ -66,7 +66,7 @@ def compare():
         report.append(dict(lesson=key, destination=r['study'], stage=r['stage'],
                            blocks_checked=seen, unmatched=failures, indexed_objectives=counts[key],
                            worked_practice='present' if 'Compare your reasoning' in text else 'check',
-                           lab=int(r['lab']), correction='documented' if key in EDITS else '',
+                           lab=int(r['lab']), correction='documented' if key in EDITS or key in PRODUCTS or key=='A045' else '',
                            independent_subject_signoff='not performed'))
     write_csv('coverage-audit.csv',report)
     print('Source comparison',len(output),'lessons,',sum(r['blocks_checked'] for r in report),
