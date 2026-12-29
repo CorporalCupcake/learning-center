@@ -11,7 +11,8 @@ from bs4 import BeautifulSoup
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 COURSE = ROOT / 'integrated'
-OUT = COURSE / 'library'
+OUT = HERE / 'library'
+WORKSHOPS = json.loads((COURSE/'resources/workshops.json').read_text())
 RESOURCES = OUT / 'resources'
 REFERENCE = OUT / 'reference'
 PROJECTS = {n: dict(slug=p[0], title=p[1], requires=p[2], deliverable=p[3], stages=p[4],
@@ -53,9 +54,17 @@ def route():
 
 
 def core_books():
-    paths = sorted((HERE/'core').glob('*.md'))
-    assert [p.name[:3] for p in paths] == [f'{i:02}-' for i in range(6)]
-    return [p.with_suffix('.ipynb').name for p in paths]
+    names = [f"{p['folder']}/{slug}.ipynb" for p in WORKSHOPS for slug, *_ in p["workshops"]]
+    assert len(WORKSHOPS) == 5 and all(len(p['workshops']) == 4 for p in WORKSHOPS)
+    assert all(Path(name).name.startswith(f"{i:02}-") for i, name in enumerate(names, 1))
+    assert {Path(name).stem for name in names} == {p.stem for p in (HERE/'core').glob('*.md')}
+    return names
+
+
+def source(name):
+    if name.startswith('library/'):
+        return HERE / name
+    return COURSE / name
 
 
 def notebooks():

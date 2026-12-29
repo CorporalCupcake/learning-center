@@ -5,18 +5,21 @@ const katex = require('katex')
 const root = path.join(__dirname,'../../integrated')
 let count = 0
 const errors = []
-const books = fs.readdirSync(root).filter(f=>f.endsWith('.ipynb'))
-books.push('library/00-start.ipynb')
-for (const folder of ['library/projects', 'library/studies']) {
-  for (const file of fs.readdirSync(path.join(root,folder), {recursive:true})) {
-    if (/^[0-9]{2}-[^/\\]+\.ipynb$/.test(path.basename(file)) && !file.includes('.ipynb_checkpoints')) {
-      books.push(path.join(folder,file))
+const projects = JSON.parse(fs.readFileSync(path.join(root,'resources/workshops.json'),'utf8'))
+const books = projects.flatMap(project => project.workshops.map(([slug]) =>
+  path.join(root,project.folder,slug + '.ipynb')))
+const library = path.join(__dirname,'library')
+books.push(path.join(library,'00-start.ipynb'))
+for (const folder of ['projects', 'studies']) {
+  for (const file of fs.readdirSync(path.join(library,folder), {recursive:true})) {
+    if (file.endsWith('.ipynb') && !file.includes('.ipynb_checkpoints')) {
+      books.push(path.join(library,folder,file))
     }
   }
 }
-if (books.length !== 83) throw new Error('Expected 83 course notebooks')
+if (books.length !== 97) throw new Error('Expected 20 workshops and 77 library notebooks')
 for (const file of books) {
-  const book = JSON.parse(fs.readFileSync(path.join(root,file),'utf8'))
+  const book = JSON.parse(fs.readFileSync(file,'utf8'))
   for (const cell of book.cells.filter(c=>c.cell_type==='markdown')) {
     const text = cell.source.join('').replace(/```[\s\S]*?```|`[^`\n]+`/g, '')
     const expr = /\$\$([\s\S]*?)\$\$|\$([^$\n]+?)\$/g

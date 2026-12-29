@@ -4,7 +4,7 @@ const {JSDOM, VirtualConsole} = require('jsdom')
 const {join} = require('node:path')
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
-const folder = join(__dirname, '../../integrated/library/resources/labs')
+const folder = join(__dirname, 'library/resources/labs')
 const files = fs.readdirSync(folder).filter(f=>f.endsWith('.html'))
 for (const f of files) {
   const errors = []

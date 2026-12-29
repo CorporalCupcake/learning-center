@@ -1,0 +1,113 @@
+# Would changing the queue prevent enough losses to pay for itself?
+
+The fictional bank has a learned queue that looks promising in historical replay. A director multiplies extra issues found by AED 800 and calls the result savings. Challenge that calculation by designing a trial where each morning gets only one policy. Your target is the change in unresolved issues across all 40 alerts when the desk switches queues and still investigates six cases a day.
+
+The bank cannot investigate a case twice under identical conditions. It could run the model silently alongside the amount rule to compare selections, but the unacted list would tell you little about what an investigator could have prevented. This is a simulated experiment with no payment actions.
+
+## Specify the mechanism before looking at results
+
+Use the frozen logistic weights from development. Imagine a separate population of future mornings with a changed mix of repeat notices. The generator uses a separate block of day numbers to keep this simulation independent of the archive and the forthcoming shadow assessment. Treat its results as a design rehearsal.
+
+For this experiment assume each unresolved issue is a distinct incident costing AED 800. Investigation resolves 55% of the issues it reaches. Both policies fill six slots at the same staffing cost. The model adds AED 95 per day in monitoring and support. Decide whether you would expand if the interval for daily net savings included a loss.
+
+```python
+from alerts import batches, queue, hits, interval
+from statistics import mean
+from math import exp
+
+def risk(r):
+    z = -3.01401 + 1.14449*r["new"] + 2.07723*r["repeat"] + .40077*(r["amount"] > 40000)
+    return 1 / (1 + exp(-z))
+
+amount = lambda r: r["amount"]
+from random import Random
+loss = 800
+daily_cost = 95
+```
+
+Imagine you had only the model team's logs. You could compare the rate of unresolved issues in reviewed alerts with that in unreviewed alerts. Predict the direction of the difference. Think about which alerts were most likely to have an issue before any investigation took place.
+
+```python
+def run_day(day, policy, response):
+    ids = queue(day, policy)
+    assert len(set(ids)) == 6
+    outcomes = []
+    for row in day:
+        selected = row["id"] in ids
+        resolved = selected and response.random() < .55
+        unresolved = row["issue"] and not resolved
+        outcomes.append((selected, int(unresolved)))
+    return outcomes
+
+def remaining(results):
+    return sum(y for selected, y in results)
+```
+
+## Randomize a decision that consumes a shared resource
+
+An individual alert winning a place displaces another. Randomizing each alert independently could ask staff to handle more than six cases. Instead, group adjacent mornings into pairs. Toss one coin per pair to decide which gets the current queue. The other gets the model. This balances the number of days in each arm and can absorb calendar effects shared by neighbors.
+
+Keep every alert in the outcome count for its assigned day, including alerts staff never see. Assume a separate audit reveals all unresolved issues after follow-up. In an actual design, freeze the follow-up horizon and wait until both mornings have matured. If staff carry cases across days, assign whole shifts or weekends with a defensible gap between arms.
+
+```python
+def trial(pairs):
+    assign = Random(17)
+    response = Random(24)
+    days = batches(1001, 1000 + 2*pairs)
+    reductions = []
+    model_log = []
+    for pair in range(pairs):
+        first, second = next(days), next(days)
+        if assign.random() < .5:
+            first, second = second, first
+        control = run_day(first, amount, response)
+        treatment = run_day(second, risk, response)
+        reductions.append(remaining(control) - remaining(treatment))
+        model_log.extend(treatment)
+    return reductions, model_log
+
+reductions, log = trial(120)
+for status in [True, False]:
+    sample = [y for selected, y in log if selected == status]
+    print("Reviewed", status, len(sample), round(mean(sample), 4))
+print("First six differences", reductions[:6])
+```
+
+<details><summary>Diagnose the observational trap</summary><p>Under the model, 11.11% of the 720 reviewed alerts still have an issue against 7.84% of the other 4,080. The model deliberately directs staff toward higher initial risk. The simulation only allows review to improve an outcome or leave it alone. The observed gap therefore cannot measure the effect of review. Random assignment lets us compare two complete queue policies, while the effect of reviewing any one alert remains a different question.</p></details>
+
+## Translate the paired differences into money
+
+A positive difference of two means the amount-rule morning ended with two more unresolved issues. A negative difference counts against the model. Multiply the difference by the loss and subtract the daily incremental cost once. The comparison already includes the consequences for displaced alerts.
+
+The interval helper resamples whole pairs 1,000 times. It reports the central 95% of simulated mean daily values. Compare the first 20 pairs with the planned 120. Treat the early result as an illustration of variability. Choosing when to stop after seeing the sign would compromise this analysis.
+
+```python
+def value(differences, cost):
+    gains = [d * loss - cost for d in differences]
+    return round(mean(gains), 2), interval(gains)
+
+print("First 20 pairs", value(reductions[:20], daily_cost))
+estimate, bounds = value(reductions, daily_cost)
+print("All pairs", estimate, bounds)
+print("Break-even operating cost", round(mean(reductions)*loss, 2))
+```
+
+## Challenge the operating case
+
+A second team now requires an extra AED 120 per day for independent assurance. Before editing the next cell, calculate the largest additional daily charge the point estimate could absorb. Change `extra_cost` and test whether both ends of the interval move by the same amount. Does the answer depend on a change in model quality?
+
+```python
+extra_cost = 0
+adjusted, limits = value(reductions, daily_cost + extra_cost)
+assert abs(adjusted - (estimate - extra_cost)) < .01
+print("Adjusted daily value and interval", adjusted, limits)
+metrics = dict(pairs=len(reductions), capacity=6, avoided=sum(reductions),
+               daily_cost_aed=daily_cost, daily_net_aed=estimate,
+               low_aed=bounds[0], high_aed=bounds[1], adjusted_net_aed=adjusted)
+```
+
+<details><summary>Reconcile the decision</summary><p>The first 20 pairs suggest a daily loss of AED 655. Across 120 pairs, the amount arm has 28 more unresolved issues. Gross daily benefit averages AED 186.67. After AED 95 in costs the estimate is AED 91.67 with a 95% interval from −301.67 to 491.67. Adding AED 120 shifts the estimate to −28.33 and the interval to −421.67 through 371.67. The number of issues is unchanged. Neither result establishes positive net savings.</p></details>
+
+Before recommending more data collection, ask which uncertainty dominates. More pairs can narrow sampling uncertainty. They cannot establish an invented AED 800 loss or ensure that repeated alerts represent separate incidents. To price a real study, reconcile incident IDs, actual recoveries and staff effort before estimating the sample size for a useful minimum effect.
+
+**Move on when** you can defend the assignment unit, explain the misleading observation and price the full queue comparison. In your note, decide whether to fund further measurement at the revised cost and identify the assumption most likely to overturn your decision. Defer any promise of realized savings.

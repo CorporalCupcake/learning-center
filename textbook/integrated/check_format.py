@@ -1,13 +1,12 @@
 """Check notebook paragraphs and rendered Jupyter Markdown before packaging."""
 import json
-from pathlib import Path
 import re
 
 from bs4 import BeautifulSoup
 from nbconvert.filters.markdown import markdown2html
 
 
-COURSE = Path(__file__).resolve().parents[2] / 'integrated'
+from inventory import notebooks, source
 CLASSIFIER = 'A classifier gives each case a'
 TERMS = {'score', 'threshold', 'precision', 'recall', 'calibration'}
 # A standalone bold label can be intentional. Check the surrounding prose too.
@@ -76,22 +75,12 @@ def rendered_checks(book, name, problems):
     return found
 
 
-def notebooks(course):
-    yield from course.glob('*.ipynb')
-    library = course / 'library'
-    for path in library.rglob('*.ipynb'):
-        folders = path.relative_to(library).parts[:-1]
-        if not any(d.startswith('.') or d in {'venv', 'learner', 'checkpoints'} for d in folders):
-            yield path
-
-
 def main():
-    books = sorted(notebooks(COURSE))
+    books = notebooks()
     problems = []
     found = False
-    for path in books:
-        name = path.relative_to(COURSE)
-        book = json.loads(path.read_text(encoding='utf-8'))
+    for name in books:
+        book = json.loads(source(name).read_text(encoding='utf-8'))
         for cell, reason in issues(book):
             problems.append(f'{name} cell {cell} - {reason}')
         if rendered_checks(book, name, problems):

@@ -1,42 +1,53 @@
 # The weekend bank
 
-[Start here](00-start.ipynb) with one question. Can the bank pay a supplier on Saturday if two messages report the same receipt?
+**[Start with Workshop 01 · Can the bank pay on Saturday?](01-treasury/01-fund-the-weekend.ipynb)**
 
-**Five projects, about two hours for a first pass.** Use the numbered notebooks in this folder. You can stop after each decision. The times are estimates for someone comfortable with Python and basic statistics. Banking and quantum computing start from first principles.
+Twenty practical notebooks take you from reconstructing a payment to advising a bank on its next technology investment. You’ll work through five projects. The first four each teach a skill and ask you to defend a decision. The final project gives you a different desk, fresh data and responsibility for the experiment.
 
-| Project | What you learn by building it |
-|---|---|
-| [01 · Fund the weekend](01-fund-the-weekend.ipynb) | Separate bank liabilities, claims and settled cash. Reconcile a duplicate and stress the credit line. |
-| [02 · Test the queue](02-test-the-queue.ipynb) | Fit and test an alert ranker under a six-call limit. Catch a late feature and count missed issues. |
-| [03 · Test a read-only agent](03-test-a-read-only-agent.ipynb) | Compare a fixed lookup with a tool loop. Verify citations, handle conflicting evidence and test abstention. |
-| [04 · Test quantum scheduling](04-test-quantum-scheduling.ipynb) | Simulate two qubits, explain interference and compare a hybrid claim with classical alternatives on deadline and feasibility. |
-| [05 · Price the funding risk](05-price-the-funding-risk.ipynb) | Backtest a forecast against two policies, distinguish liquidity from credit risk and defend a decision. |
+Plan for roughly **45–75 minutes per workshop**, including your own attempt. At three workshops a week, that’s about seven weeks. Treat this as a planning estimate. If you can pass a check unaided and explain the business consequence, move on.
 
 ## Run on your laptop
 
-Open a terminal in `integrated/` in the repository or in `weekend-bank/` after extracting the whole ZIP. Keep the folder together. The five projects read two shared CSV files and need only Python and Jupyter. On macOS or Linux with Python 3.12 installed, run
+Download and extract [the main course](https://github.com/CorporalCupcake/learning-center/raw/main/integrated/weekend-bank.zip) or open `integrated/` in the Git checkout. Keep the five project folders and `resources/` together. Start a terminal in this folder. With Python 3.12 installed on macOS or Linux, run
 
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m jupyter lab 00-start.ipynb
+python -m jupyter lab 01-treasury/01-fund-the-weekend.ipynb
 ```
 
-With uv installed, you can use `uv venv --python 3.12`, `uv pip install -r requirements.txt` and `uv run --no-project jupyter lab 00-start.ipynb`. On Windows, use `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell, then the two `python -m` commands above.
+On Windows, use `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell before the two `python -m` commands. With uv you can use `uv venv --python 3.12` and `uv pip install -r requirements.txt` followed by `uv run --no-project jupyter lab 01-treasury/01-fund-the-weekend.ipynb`.
 
-Use a fresh kernel for each notebook and run cells in order. Predictions, results and choices use synthetic cases. No model service, GPU, cloud account or quantum device is required. The core runs offline after setup.
+The workshops use local, synthetic data and Python’s standard library. Only Jupyter and its kernel need installing. Run the first setup cell in each fresh notebook, even if it appears collapsed. The course works offline after installation. Optional sources and reference links need a connection.
 
-## Save the decisions
+## What to work through
 
-At the last cell in each project, write one sentence in `note=""` and run the cell. Include what you would do, the number behind it and what would change your mind. The [local helper](pilot.py) writes results and notes into `portfolio/` and assembles `portfolio/decision-brief.md`. Rerun the dashboard in [00-start.ipynb](00-start.ipynb) to see progress. Blank reruns keep prior notes. Changing the numbers flags the old decision for review.
+| Project | Workshops in order | What you must defend |
+|---|---|---|
+| 1 · Fund the weekend | [01 Settlement](01-treasury/01-fund-the-weekend.ipynb) · [02 Forecasting](01-treasury/02-forecast-the-draw.ipynb) · [03 Credit](01-treasury/03-price-a-credit-bridge.ipynb) · [04 Hedging](01-treasury/04-hedge-the-balance-sheet.ipynb) | A liquidity line and hedge that survive two rate shocks |
+| 2 · Spend six reviews well | [05 Data and baseline](02-payment-ai/05-build-the-review-queue.ipynb) · [06 Model training](02-payment-ai/06-train-a-risk-model.ipynb) · [07 Causal value](02-payment-ai/07-test-the-intervention.ipynb) · [08 Monitoring](02-payment-ai/08-run-a-shadow-trial.ipynb) | Whether to roll out a model with mixed evidence across customer groups |
+| 3 · Build an evidence assistant | [09 Retrieval](03-evidence-agent/09-retrieve-the-right-clause.ipynb) · [10 Attention and evidence](03-evidence-agent/10-check-the-draft.ipynb) · [11 Agent controls](03-evidence-agent/11-bound-the-agent.ipynb) · [12 Evaluation](03-evidence-agent/12-decide-on-assistance.ipynb) | Whether assisted review saves enough time without unsafe answers |
+| 4 · Challenge a quantum proposal | [13 Qubits](04-quantum/13-read-a-quantum-state.ipynb) · [14 Search](04-quantum/14-search-feasible-schedules.ipynb) · [15 Pricing](04-quantum/15-estimate-a-payoff.ipynb) · [16 Supplier benchmark](04-quantum/16-audit-a-quantum-claim.ipynb) | Which claim survives a fair classical comparison, including failures and costs |
+| 5 · Lead an independent investigation | [17 Scouting](05-research-pilot/17-select-an-opportunity.ipynb) · [18 Prototype](05-research-pilot/18-build-a-challenger.ipynb) · [19 Independent replay](05-research-pilot/19-replay-the-stress.ipynb) · [20 Investment decision](05-research-pilot/20-defend-the-roadmap.ipynb) | A research brief, technology watchlist and 90-day roadmap |
 
-Use fictional data only. The portfolio is excluded from Git and the ZIP. A note you enter directly in a notebook is also part of that notebook if you save it. Keep personal copies separate when syncing devices.
+## Keep the right level of detail
 
-## Look something up
+1. **Predict first.** Before executing, explain the expected result to a colleague in two sentences.
+2. **Run the example and change it.** Try a different cutoff, delay, input or cost. Explain what changed and which decision it affects.
+3. **Use the stopping point.** Each notebook ends with “Move on when”. If a detail has taken 15 minutes, use the worked check, close it and try a new input. Park further research unless it would change the decision or your ability to reproduce the result.
+4. **Write the decision.** In the final cell, fill `note=""` with your recommendation, evidence and what would change your mind. Return after a week and reconstruct one calculation without the answer.
 
-Open the [library index](library/00-start.ipynb) to search 350 lessons and 1,177 indexed topics. The eight [extended projects](library/README.md) and their 68 studies include the full derivations, worked cases, simulations and exercises. Use them to fill a gap or investigate a specific opportunity. Only the extended work needs the larger environment in [library/requirements.txt](library/requirements.txt).
+A successful run can give you a failed pilot. That’s a legitimate result. Running all cells alone cannot finish the independent tasks. Some starter proposals deliberately fail a constraint.
 
-The [coverage report](library/reference/README.md) links each source lesson to its project and documents checks, corrections and outstanding review. The five core projects focus on decisions you can practise quickly. The full subject coverage is in the library.
+## Your work stays local
 
-**Updating from the earlier edition.** The original eight projects, their reference files and supporting studies now live in `library/`. To resume earlier work, copy your original numbered results and milestone notes into `library/portfolio/`. Keep your edited notebooks separately when updating.
+The progress tracker runs at the start and end of each project. Call `dashboard()` after setup at any time. Five Markdown reports and the underlying results accumulate in `portfolio/workshops/`. Blank notes preserve your previous reasoning. If the numbers change, update the note to reflect the new evidence. Prior editions’ files stay separate.
+
+For the final investigation, enter your own policy and note in Workshop 18 before opening the unseen period in 19. Implement and check the acceptance rule. Complete the five writing prompts in 20. A rehearsal is labelled separately. A finished submission exports `committee-brief.md` and `committee-watchlist.csv`. A later change to the policy requires fresh evidence.
+
+Use fictional data. The portfolio is excluded from Git and the ZIP, but text entered in a saved notebook stays in that notebook. Back up edited copies before updating. These exercises demonstrate simulated mechanisms and evaluation methods. They do not establish a real model’s accuracy, regulatory compliance, quantum advantage or authority to move money.
+
+## Reference only
+
+The [separate reference download](https://github.com/CorporalCupcake/learning-center/raw/main/integrated/reference-library.zip) preserves eight longer projects and 68 studies covering 350 lessons. It has a separate environment and progress tracker. The [coverage report](https://github.com/CorporalCupcake/learning-center/blob/main/textbook/integrated/library/reference/README.md) lists the mappings, corrections and remaining verification limits. No library notebook is required to finish the 20 workshops.

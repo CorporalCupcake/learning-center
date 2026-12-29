@@ -7,7 +7,7 @@ from inventory import OUT
 
 
 # Author all local links from the course root, then make them notebook-relative.
-LOCAL_LINK = re.compile(r'(\]\(|href="|src=")((?:projects/|studies/|reference/|resources/|00-start\.ipynb|README\.md)[^)"\s#]*)')
+LOCAL_LINK = re.compile(r'(\]\(|href="|src=")((?:\d\d-[\w-]+/|projects/|studies/|reference/|resources/|00-start\.ipynb|README\.md)[^)"\s#]*)')
 LOCAL_IMPORT = re.compile(r'^(?:from|import) (?:desk|deutsch|quantum_lab)\b', re.M)
 SETUP = '''# Find the course tools from the notebook folder or the repository root.
 from pathlib import Path

@@ -1,6 +1,6 @@
 # Optional project library
 
-[Return to the five core sessions](../00-start.ipynb) · [Library setup](README.md)
+[Main workshops](https://github.com/CorporalCupcake/learning-center/tree/main/integrated) · [Library setup](README.md)
 
 These projects are independent extensions. Use the search below to find a specific topic or choose a project for a longer investigation.
 
