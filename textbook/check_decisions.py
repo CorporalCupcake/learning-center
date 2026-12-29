@@ -10,7 +10,7 @@ COURSES = {
     "ai": ("ai-machine-learning", 203),
     "bank": ("banking-treasury", 62),
     "crypto": ("blockchain-crypto-stablecoins", 41),
-    "pm": ("project-management", 36),
+    "pm": ("project-management", 12),
 }
 
 

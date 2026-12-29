@@ -8,8 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'textbook' / 'tutoring'
 COURSES = ('ai-machine-learning', 'quantum-computing', 'blockchain-crypto-stablecoins',
-           'banking-treasury', 'project-management', 'public-health-epidemiology',
-           'research', 'presentations')
+           'banking-treasury', 'project-management', 'research')
 REGION = re.compile(r'<!-- tutor -->.*?<!-- /tutor -->\n?', re.S)
 
 
@@ -17,8 +16,6 @@ def lessons(course):
     index = (ROOT / course / 'index.html').read_text()
     if course == 'ai-machine-learning':
         pattern = r'data-key="[^"]+" href="([^"]+)"'
-    elif course == 'public-health-epidemiology':
-        pattern = r'class="lec-title"><a href="(lectures/[^"]+\.html)"'
     else:
         pattern = r'<a href="([^"]+\.html)"><small>\d+</small>'
     pages = re.findall(pattern, index)

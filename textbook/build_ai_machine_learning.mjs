@@ -106,7 +106,7 @@ const introductions = await readJSON('chapter-openings.json');
 const examples = new Map(Object.entries(await readJSON('section-examples.json')));
 const topics = parse(await fromMarkdown('topic-index.csv'), {columns: true, skip_empty_lines: true});
 const topicIds = new Set(topics.map(r => r['Original ID']));
-if (topicIds.size !== topics.length || topicIds.size !== 1242) throw new Error('Check topic IDs against the original index.');
+if (topicIds.size !== topics.length || topicIds.size !== 1225) throw new Error('Check topic IDs against the original index.');
 
 const units = [];
 const sequence = [];
@@ -256,7 +256,13 @@ for (const [i, group] of groups.entries()) {
   const remaining = members.filter(x => !transfers[x.key]);
   const last = transfers[group.first] ? members.at(-1) : remaining.reduce((a,b) => a.number > b.number ? a : b);
   Object.assign(last, {exercise: group.exercise, solution: group.solution});
-  const targets = members.map(x => `<a id="case-${x.key.slice(0,-5)}" href="${transfers[x.key] ? '../' + transfers[x.key] : x.file}">${escape(x.label)}</a>`);
+  const targets = members.map((x, j) => {
+    const target = transfers[x.key];
+    const href = target ? '../' + target : x.file;
+    // PM examples are now inside optional panels. Open the requested example directly.
+    const anchor = target?.startsWith('project-management/') ? '#applied-' + (starts[i] + j + 1) : '';
+    return `<a id="case-${x.key.slice(0,-5)}" href="${href}${anchor}">${escape(x.label)}</a>`;
+  });
   await write('case-' + group.first, `<!doctype html>
 <html lang="en"><meta charset="utf-8"><title>${escape(group.label)}</title>
 <p>These examples are now part of the lessons.</p>
@@ -316,6 +322,7 @@ for (const [target, item] of external) {
 }
 await forward('09-security-governance-and-banking.html','09-ai-safety-and-fairness.html');
 await forward('10-explain-it-and-deliver-it.html','10-reproducing-results.html');
+await forward('reference-36.html', '../project-management/decision-brief.html#decision');
 
 async function integrate(item, position) {
   let html = await readFile(resolve(destination, item.file), 'utf8');

@@ -7,10 +7,8 @@
     ['quantum-computing', 'Quantum Computing', 'quantum-computing/index.html'],
     ['blockchain-crypto-stablecoins', 'Blockchain & Crypto', 'blockchain-crypto-stablecoins/index.html'],
     ['project-management', 'Project Management', 'project-management/index.html'],
-    ['public-health-epidemiology', 'Public Health', 'public-health-epidemiology/index.html'],
     ['banking-treasury', 'Banking & Treasury', 'banking-treasury/index.html'],
-    ['research', 'Research', 'research/index.html'],
-    ['presentations', 'Presentations', 'presentations/index.html']
+    ['research', 'Research', 'research/index.html']
   ];
   const host = document.createElement('div');
   const shadow = host.attachShadow({mode: 'open'});
@@ -23,7 +21,7 @@
       a:first-child { margin-right:auto; font-weight:700; padding-left:0; }
       a:hover, a:focus-visible { text-decoration:underline; text-underline-offset:.25em; }
       a[aria-current] { background:#e2edbd; color:#173d32; }
-      @media(max-width:1380px) {
+      @media(max-width:1150px) {
         nav {display:grid; grid-template-columns:1fr 1fr; font-size:13px}
         a {padding:.42rem .2rem; text-align:center}
         a:first-child {grid-column:1/-1; margin:auto}
@@ -47,13 +45,12 @@
   document.body.prepend(host);
 
   // Only pages with authored LaTeX need the site’s offline KaTeX bundle.
-  // Public Health lectures already load it and have their own delimiters.
   document.addEventListener('DOMContentLoaded', () => {
     const main = document.querySelector('main');
     if (!main || window.renderMathInElement) return;
     const text = main.textContent;
     if (!text.includes('\\(') && !text.includes('\\[')) return;
-    const vendor = new URL('public-health-epidemiology/assets/vendor/katex/', root);
+    const vendor = new URL('assets/vendor/katex/', root);
     const style = document.createElement('link');
     style.rel = 'stylesheet';
     style.href = new URL('katex.min.css', vendor);

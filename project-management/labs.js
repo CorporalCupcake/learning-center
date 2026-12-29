@@ -83,7 +83,7 @@ function cost() {
 }
 
 function release() {
-  instructions('Check an item when its evidence is recorded. This fictional pilot requires all three. Start with the capstone’s Friday evidence.');
+  instructions('Check an item when its evidence is recorded. This fictional pilot requires all three. Start with Friday’s evidence for version 3.');
   const tests = checkbox('Mandatory tests and business acceptance complete');
   const approval = checkbox('Required control approvals recorded');
   const fallback = checkbox('Operations has rehearsed the fallback', true);

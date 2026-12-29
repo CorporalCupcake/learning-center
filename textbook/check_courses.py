@@ -150,7 +150,7 @@ def check_ai():
         topics = list(csv.DictReader(f))
     with (ROOT / "textbook/ai-machine-learning/topic-index.csv").open(newline="", encoding="utf-8") as f:
         original = list(csv.DictReader(f))
-    assert len(original) == len({r["Original ID"] for r in original}) == 1242
+    assert len(original) == len({r["Original ID"] for r in original}) == 1225
     retained = set()
     for row in original:
         file = "reference-" + Path(row["Original manuscript"]).stem + ".html"
@@ -168,16 +168,15 @@ def check_ai():
     print(f"Verified the {len(lessons)}-lesson AI sequence, {len(cases)} embedded examples and all {len(original)} topic destinations across AI, Banking and PM")
 
 
-def check_outlines():
-    health = read(ROOT / 'public-health-epidemiology/index.html')
-    lectures = {ref for ref in health.refs if ref.startswith("lectures/") and ref.endswith(".html")}
-    assert len(lectures) == 114, "Check the 113 public health lectures and diagnostic"
-    for ref in lectures:
-        if not Path(ref).name.startswith("3-00-"):
-            lesson = read(ROOT / "public-health-epidemiology" / ref).html
-            assert lesson.index('<aside class="callout key">') < lesson.index('id="check"'), ref
-    print("Public health lectures and diagnostic", len(lectures))
-    for name in ("quantum-computing", "blockchain-crypto-stablecoins", "banking-treasury", "project-management", "research", "presentations"):
+def check_outlines(courses):
+    home = read(ROOT / "index.html")
+    expected = {f"{name}/index.html" for name in courses}
+    assert {ref for ref in home.refs if ref.endswith("/index.html")} == expected | {"integrated/index.html"}
+    navigation = (ROOT / "assets/courses.js").read_text()
+    assert set(re.findall(r"'([\w-]+/index\.html)'", navigation)) == expected
+    for name in courses:
+        if name == "ai-machine-learning":  # Validated separately by check_ai.
+            continue
         folder = ROOT / name
         index = read(folder / "index.html").html
         order = re.findall(r'<a href="([^"]+\.html)"><small>\d+</small>', index)
@@ -197,6 +196,6 @@ if __name__ == "__main__":
     from build_tutoring import COURSES, publish
     links()
     check_ai()
-    check_outlines()
+    check_outlines(COURSES)
     print('Checked', sum(publish(course, check=True) for course in COURSES),
           'lesson endings against their teaching manuscripts')
