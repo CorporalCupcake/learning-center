@@ -23,6 +23,50 @@ print(history[0][0])
 print("Last audit closes on day", max(r["closed"] for r in rows))
 ```
 
+## What would you check before training?
+
+Suppose an alert for AED 12,000 has two reviewer notes. Joining each note to its alert gives two rows, each showing AED 12,000. A sum now reports AED 24,000. The bank still has one alert. Agree on what a row represents, the **unit of observation**, before counting or joining anything. Here that unit is an alert, and its ID should occur once.
+
+Consider five amounts in AED. Order them as 100, 200, 200, 300 and 9,200. The middle amount is 200. The mean is 10,000 ÷ 5 = 2,000. One unusual value, an **outlier**, moved the mean far from what most customers paid. Check currency, units and the source record. Deleting a genuine large transfer could remove exactly the case that matters to Treasury.
+
+Now inspect all 2,400 alerts using only morning fields. Before you run the code, predict which group the amount rule might overlook. Each bar counts one band of AED 10,000. This extract uses positive whole dirhams. Compare the rows either side of AED 20,000.
+
+```python
+from statistics import quantiles
+
+def inspect_alerts(records):
+    ids = [r["id"] for r in records]
+    if len(set(ids)) != len(ids):
+        raise ValueError("Repeated alert ID. Check the join before counting alerts.")
+    if any(r.get("amount") is None or r["amount"] <= 0 for r in records):
+        raise ValueError("This extract expects positive AED amounts. Reconcile missing or invalid values.")
+    amounts = [r["amount"] for r in records]
+    q1, middle, q3 = quantiles(amounts, n=4, method="inclusive")
+    print(f"Mean {mean(amounts):,.0f} · median {middle:,.0f} · middle half {q1:,.2f} to {q3:,.2f}")
+    for start in range(0, max(amounts), 10_000):
+        band = [r for r in records if start < r["amount"] <= start + 10_000]
+        small = sum(r["segment"] == "small" for r in band)
+        print(f"{start + 1:>6,}–{start + 10_000:>6,}   {len(band):3} alerts   {small:3} small   "
+              + "█" * round(len(band) / 25))
+
+inspect_alerts(rows)
+```
+
+The bars form a **histogram**. Each block is about 25 alerts. The count drops from 740 to 316 across the AED 20,000 boundary. In this fictional dataset all 869 small-firm alerts fall in the first two bands. A large-amount rule can overlook them even without reading the segment field. Check the source limits and the mix of accounts before treating a drop like this as customer behaviour.
+
+This investigation is **exploratory data analysis (EDA)**. The lower and upper **quartiles** mark the 25th and 75th percentiles. Subtract the first from the third to get the **interquartile range**, the width of the middle half. Here it is AED 29,696.50 − 7,851.50 = 21,845. The median is AED 15,934.
+
+**Try a broken join.** Append the first alert again. Why would a chart drawn before the ID check be misleading?
+
+```python
+try:
+    inspect_alerts(rows + [rows[0]])
+except ValueError as problem:
+    print("Stopped before counting.", problem)
+```
+
+## What does a useful alert look like?
+
 On one morning imagine that four of the six selected alerts deserved review and two did not. A separate audit finds four more real issues outside the queue. Draw the counts before deciding how well the desk did.
 
 | | Issue | No issue | Total |
@@ -34,6 +78,18 @@ On one morning imagine that four of the six selected alerts deserved review and 
 If you ask how often a review was useful, stand in the first row. Four useful reviews out of six is **precision**, about 67%. If you ask how many issues we caught, stand in the first column. Four found out of eight is **recall**, 50%. The same four correct selections answer both questions. The denominator changes with the question. Without checking outside the queue we could not have filled the second row.
 
 A selected clean alert is a **false positive**. A missed issue is a **false negative**. The four boxes showing correct and incorrect calls form a **confusion matrix**. Imagine clearing every alert. You would get 32 of 40 right, or 80% **accuracy**, while missing all eight issues. A common outcome can dominate accuracy. Here the two kinds of error consume different resources, so keep both counts.
+
+### Can the same screening rule become less convincing?
+
+In the table above, 8 of 40 alerts have issues. That starting frequency, 20%, is the **base rate**. Now imagine 200 alerts with only eight issues, a 4% base rate. Use a fixed screening threshold for this experiment and let all flagged alerts through, temporarily lifting the six-place limit. Assume the rule still catches half the issues and flags one in sixteen clean alerts.
+
+| What gets flagged? | Original 40 | Quieter 200 |
+|---|---:|---:|
+| Half of eight issues | 4 | 4 |
+| One in sixteen clean alerts | 32 ÷ 16 = 2 | 192 ÷ 16 = 12 |
+| Chance of an issue given a flag | 4 ÷ 6 ≈ 67% | 4 ÷ 16 = 25% |
+
+“Given a flag” means restrict attention to the flagged rows. That is a **conditional probability**. Working from how often the rule flags issues and clean alerts to the chance of an issue among the flags is **Bayes’ rule** in counts. A less common problem can sharply reduce precision even when the two flagging rates stay fixed. Ask how common the problem was in the supplier’s test population.
 
 <details><summary>Where do F1, ROC and precision–recall curves fit?</summary>
 <p>Give each correct find two points and each false alarm or miss one point in the denominator. With four finds, two false alarms and four misses, the <b>F1 score</b> is 8 ÷ (8 + 2 + 4) ≈ 57%. This combines precision and recall into one number. It carries no information about which mistake costs the bank more.</p>
@@ -70,6 +126,10 @@ for sample in (operational, early, audit):
 ```
 
 <details><summary>Reconcile the missing records</summary><p>Only 336 operational labels have arrived. Another 24 selected alerts are still pending. The 2,040 outside the queue will never appear in that log. The independent audit has 165 open items on day 60 and no open items on day 67. The observed operational rate is 16.1%. Filling the entire archive from that log with zeros for missing outcomes brings the apparent rate down to 2.25%. The mature audit gives 299 issues in 2,400 alerts, about 12.5%.</p></details>
+
+<details><summary>Could we fill the missing fields with a typical value?</summary>
+<p>Replacing an unknown input with an estimate is <b>imputation</b>. For a missing amount, first check why it vanished. A median filled from training data can be a baseline for testing, but it could send a genuine large transfer to the back of the queue. Compare against referring missing amounts and measure mistakes separately. An unobserved audit answer is a missing label. Filling it with “clean” creates a verdict nobody made.</p>
+</details>
 
 Even after every selected case closes, a model trained on that queue would learn mostly about high amounts. An unreviewed small payment can still have an issue. If auditing everything is too expensive, draw a random sample outside the queue, retain its sampling probabilities and account for that design when estimating total misses. The simple totals below rely on full audit coverage.
 
@@ -182,6 +242,6 @@ metrics = dict(days=len(history), capacity=6, reviewed=len(reviewed),
 <p>It explains every completed row, but the desk has to choose before the audit finishes. Check the time the field became available. For the same reason, an empty outcome on day 60 is still unknown.</p>
 </details>
 
-**Move on when** you can reconstruct the 360 historical selections, distinguish missing from delayed labels and defend a fair replay. In your note, decide which extract to release for model development and name the evidence you would request if the audit vanished. Defer any claim about prevented losses.
+**Move on when** you can explain the drop in the histogram, reconstruct the 360 historical selections and distinguish missing from delayed labels. In your note, decide which extract to release for model development and name the evidence you would request if the audit vanished. Defer any claim about prevented losses.
 
-**Mental model.** Score an alert with information available at selection time. A tree routes it to a group of past alerts, and a later audit tells you what the selection found and missed.
+**Mental model.** Check what a row represents and who appears in the data before trusting a score. A later audit inside and outside the queue reveals which issues the rule found and missed.

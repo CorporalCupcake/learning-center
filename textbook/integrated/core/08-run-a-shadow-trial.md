@@ -30,6 +30,12 @@ The other gates require the lower end of the paired daily gain interval to excee
 
 Imagine 100 alerts from small firms. Yesterday 10 clean alerts entered the queue. Today 18 do. The burden rose from 10 per 100 to 18 per 100, an increase of **eight percentage points**. The number of unnecessary reviews rose by 8 ÷ 10 = 80% relative to the old count. Our four-point limit uses the first comparison. It counts all segment alerts in the denominator, including those outside the queue.
 
+<details><summary>Could both groups improve while the overall rate gets worse?</summary>
+<p>Try a separate example of 100 alerts per period with no fixed review quota. At first, 2 of 10 small-firm alerts and 9 of 90 other alerts receive unnecessary reviews. The group rates are 20% and 10%, with 11% overall.</p>
+<p>Now the mix changes. We see 15 unnecessary reviews in 90 small-firm alerts and zero in 10 others. The group rates fell to 16.7% and 0%, yet the combined rate rose to 15%. More alerts came from the higher-rate group. This reversal is called <b>Simpson’s paradox</b>.</p>
+<p>To isolate performance, apply the new rates to the original mix. The result is (10 × 15 ÷ 90 + 90 × 0) ÷ 100 ≈ 1.7%. Use the actual 15% to plan workload and the like-for-like result to investigate what changed. Check each segment against its own limit as well.</p>
+</details>
+
 ### Is this the same failure as overfitting?
 
 Suppose the old system marked a repeat only when a second notice arrived. A new feed might mark automatic retries too. You could spot the rise in flags at intake. To tell whether a flag still predicts an issue, you also need completed audits.

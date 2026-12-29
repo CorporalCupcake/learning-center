@@ -83,11 +83,14 @@ def validate_workshops(temp):
     assert len(list(portfolio.glob('[0-9][0-9]-*.md'))) == 5
     m = {n: r['metrics'] for n, r in records.items()}
     assert m[1]['stress_gap_aed'] == 2_500_000 and m[2]['forecast_short_days'] == 1
+    assert round(m[2]['training_r2'], 4) == .6667 and round(m[2]['later_r2'], 4) == .1
+    assert m[2]['later_mae_aed'] == 843750
     assert m[3]['expected_loss_aed'] == 1740 and not m[4]['limits_met']
     assert m[5]['pending_audits'] == 165 and m[6]['model_hits'] == 55
     assert m[6]['validation_tree_hits'] == 42 and m[6]['tiny_leaf_hits'] == 27
     assert m[6]['minimum_leaf_size'] == 40 and m[6]['revised_leaf_hits'] == 41
     assert m[7]['low_aed'] < 0 < m[7]['high_aed'] and not m[8]['eligible']
+    assert m[7]['standard_error_aed'] == 199.66 and .35 < m[7]['randomisation_p_value'] < .39
     assert m[9]['hybrid_hits'] == 4 and m[10]['unsupported_answers'] == 0
     assert m[11]['adaptive_errors'] == 1 and m[12]['slowest_minutes'] == 19
     assert m[13]['nearest_preparation'] == 'opposite' and m[14]['base_success'] == 1
@@ -102,6 +105,7 @@ def validate_workshops(temp):
     assert (portfolio/'rehearsal-brief.md').exists() and not (portfolio/'committee-brief.md').exists()
     # Complete independent checkpoints in a disposable copy. Use a new period after the example.
     tasks = {
+        2: [('last_guess = 5.0', 'last_guess = 3.5')],
         4: [('hedge_millions, proposed_line = 0, 7_100_000', 'hedge_millions, proposed_line = 7, 8_100_000')],
         5: [('repeat   = [0, 0, 0, 0', 'repeat   = [1, 0, 0, 0')],
         6: [('minimum = 40  # Try', 'minimum = 80  # Try')],
@@ -121,10 +125,25 @@ def validate_workshops(temp):
         for old, new in edits:
             target = next(c for c in book.cells if c.cell_type == 'code' and old in c.source)
             target.source = target.source.replace(old, new)
+        if number == 2:
+            book.cells.append(nbformat.v4.new_code_cell('''from math import isclose
+assert (intercept, slope) == (3.5, 2.25)
+assert isclose(forecast_scores(actual_four, [3.5] * 3 + [last_guess])["r2"], -1 / 3)
+assert forecast_scores(actual_four, actual_four)["r2"] == 1
+assert forecast_scores(actual_four, [4.25] * 4)["r2"] == 0
+assert forecast_scores([3, 3], [2, 4]) == dict(mae=1, mse=1, rmse=1, r2=None)
+assert isclose(baseline_stats["r2"], -1 / 15)'''))
         if number == 5:
             book.cells.append(nbformat.v4.new_code_cell('''rates, error = try_question(repeat)
 assert rates == {0: 0, 1: 0.8} and abs(error - .1) < 1e-12
-assert try_question(new) == ({0: 0.5, 1: 0.5}, .25)'''))
+assert try_question(new) == ({0: 0.5, 1: 0.5}, .25)
+for invalid in (rows + [rows[0]], [dict(rows[0], amount=None), rows[1]]):
+    try:
+        inspect_alerts(invalid)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Expected duplicate or missing input to stop the count")'''))
         if number == 6:
             book.cells.append(nbformat.v4.new_code_cell('''assert tiny["One group"] == (0.1091, 0.1066, 23)
 assert tiny["Two questions"] == (0.0921, 0.0896, 42)
@@ -174,6 +193,12 @@ assert round(mitigate(reported, .05) * cap * discount - price, 2) == 11.76'''))
 assert isclose(analog_pulse(.5)["01"], .25)
 assert isclose(analog_pulse(2)["00"], 1)
 assert tune_pulse(shots=5, seed=3) == .5'''))
+        if number == 18:
+            book.cells.append(nbformat.v4.new_code_cell('''r1, fit1, gain1, gap1 = compare_metrics(dict.fromkeys(control, 1))
+r5, fit5, gain5, gap5 = compare_metrics(dict.fromkeys(control, 5))
+assert round(r1, 3) == round(r5, 3) == .858
+assert (round(fit1, 3), gain1, gap1) == (.717, -760, 4)
+assert (round(fit5, 3), gain5, gap5) == (-.185, -80, 0)'''))
         if number == 20:
             book.cells.append(nbformat.v4.new_code_cell('''from pilot import first_replay
 assert ready and state(result(12)) == "Add your decision"

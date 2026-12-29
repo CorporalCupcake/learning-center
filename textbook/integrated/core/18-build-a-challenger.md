@@ -31,6 +31,44 @@ print(Counter(r["signal"] for r in train))
 
 Day, scheduled amount and the signal are known at booking. The realised requirement arrives later and is only available for completed history. Assume each label closes before the next booking. We keep the last 40 development days separate to check a candidate and reserve a further period for the independent audit.
 
+## Why can two very different plans have the same correlation?
+
+Imagine three days with actual needs of 8, 10 and 12 lots. One forecast gives 8, 10 and 12. A second gives 13, 15 and 17. Both rise by exactly two whenever demand rises by two. One is always five lots too high.
+
+Subtract each list’s own mean. The actuals become 8 − 10, 10 − 10 and 12 − 10, giving −2, 0 and 2. The second forecast has a mean of 15, so it gives exactly the same three deviations. The overbooking has disappeared from this comparison.
+
+**Pearson correlation**, written `r`, measures how closely two quantities move together in a straight-line relationship. Multiply the paired deviations, add the products and divide by the product of the two lists’ lengths after centring. Here the products add to 4 + 0 + 4 = 8 and each centred list has length √8, so 8 ÷ (√8 × √8) = 1. It ranges from −1 for a perfect downward line to +1 for a perfect upward line. Here both forecasts have `r = 1`. A fixed offset disappears when centring the lists. Zero correlation can still hide a curved relationship. A constant list has zero centred length, so correlation would be undefined.
+
+<details><summary>Why is R² different from simply squaring r here?</summary>
+<p>The second forecast misses by five on each day. Its squared misses total 25 + 25 + 25 = 75. Guessing the actual mean of 10 leaves 4 + 0 + 4 = 8. So R² = 1 − 75 ÷ 8 = −8.375 even though r × r = 1. A standard case where R² does equal squared correlation is a simple ordinary least-squares regression with an intercept, evaluated on the same training observations with variation in both variables. Arbitrary forecasts on fresh days have no such guarantee.</p>
+</details>
+
+Try two simple challengers on the same 40 validation days. Both use the scheduled amount. One adds one lot and the other adds five. Predict which column stays unchanged. We temporarily score the bookings as predictions so you can see what that comparison misses. Both lists vary on these days. The code uses `sst` for the total squared spread and `sse` for the total squared error from Workshop 02. The gain column includes the service fee.
+
+```python
+from statistics import correlation, mean
+
+def compare_metrics(table):
+    replay = compare(validation, table)
+    actual = [day["actual"] for day in validation]
+    booked = [day["booked"] for day in replay]
+    centre = mean(actual)
+    sst = sum((a - centre)**2 for a in actual)
+    sse = sum((a - b)**2 for a, b in zip(actual, booked))
+    r = correlation(actual, booked)
+    gain = sum(day["gain"] for day in replay)
+    peak = max(day["short"] for day in replay)
+    return r, 1 - sse / sst, gain, peak
+
+for extra in (1, 5):
+    r, r2, gain, peak = compare_metrics(dict.fromkeys(control, extra))
+    print(f"Buffer {extra} · r {r:.3f} · R² {r2:.3f} · net AED {gain} · worst gap {peak} lots")
+```
+
+<details><summary>Which policy could the desk actually use?</summary>
+<p>Both give r ≈ 0.858. One extra lot scores R² ≈ 0.717 but leaves a four-lot gap on the worst day. Five extra lots score R² ≈ −0.185 with no gaps. The first fails the two-lot limit. The second costs AED 80 more than the existing desk over these days. Neither justifies a purchase. Can the warning help us reserve more <i>only when needed</i>?</p>
+</details>
+
 ## Fit a transparent challenger
 
 For the example, subtract the scheduled 10 from the actual 14. The difference of four is the **residual**. The desk’s three-lot buffer leaves one lot uncovered. What is one more lot worth?
@@ -108,7 +146,7 @@ metrics = dict(quiet_lots=choice["quiet"], warning_lots=choice["warning"],
 <p>Only when choosing between buffers that both incur the fee. If both services book 13 lots, the desk avoids the new fee and wins by AED 6. Repeating that over 40 days costs the proposal AED 240.</p>
 </details>
 
-**Move on when** you can calculate a day’s saving unaided and hand the three numbers to another analyst who could reproduce your result. Defer an elaborate forecasting architecture until this simple challenger has faced a new period.
+**Move on when** you can explain why correlation cannot approve a booking, calculate a day’s saving and hand the three numbers to another analyst who could reproduce your result. Defer an elaborate forecasting architecture until this simple challenger has faced a new period.
 
 **Decision note.** Freeze the policy you chose and explain the risk of relying on its most weakly estimated entry.
 

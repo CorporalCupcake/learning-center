@@ -25,11 +25,23 @@ The workshops use local, synthetic data and Python’s standard library. Only Ju
 
 | Project | Workshops in order | What you must defend |
 |---|---|---|
-| 1 · Fund the weekend | [01 Settlement](01-treasury/01-fund-the-weekend.ipynb) · [02 Forecasting](01-treasury/02-forecast-the-draw.ipynb) · [03 Credit](01-treasury/03-price-a-credit-bridge.ipynb) · [04 Hedging](01-treasury/04-hedge-the-balance-sheet.ipynb) | A liquidity line and hedge that survive two rate shocks |
-| 2 · Spend six reviews well | [05 Data and baseline](02-payment-ai/05-build-the-review-queue.ipynb) · [06 Trees, overfitting and calibration](02-payment-ai/06-train-a-risk-model.ipynb) · [07 Causal value](02-payment-ai/07-test-the-intervention.ipynb) · [08 Monitoring](02-payment-ai/08-run-a-shadow-trial.ipynb) | Whether to roll out a model with mixed evidence across customer groups |
+| 1 · Fund the weekend | [01 Settlement](01-treasury/01-fund-the-weekend.ipynb) · [02 Forecasting and R²](01-treasury/02-forecast-the-draw.ipynb) · [03 Credit](01-treasury/03-price-a-credit-bridge.ipynb) · [04 Hedging](01-treasury/04-hedge-the-balance-sheet.ipynb) | A liquidity line and hedge that survive two rate shocks |
+| 2 · Spend six reviews well | [05 Data exploration and review metrics](02-payment-ai/05-build-the-review-queue.ipynb) · [06 Trees, overfitting and calibration](02-payment-ai/06-train-a-risk-model.ipynb) · [07 Experiments and uncertainty](02-payment-ai/07-test-the-intervention.ipynb) · [08 Monitoring](02-payment-ai/08-run-a-shadow-trial.ipynb) | Whether to roll out a model with mixed evidence across customer groups |
 | 3 · Build an evidence assistant | [09 Retrieval](03-evidence-agent/09-retrieve-the-right-clause.ipynb) · [10 Attention and evidence](03-evidence-agent/10-check-the-draft.ipynb) · [11 Agent controls](03-evidence-agent/11-bound-the-agent.ipynb) · [12 Evaluation](03-evidence-agent/12-decide-on-assistance.ipynb) | Whether assisted review saves enough time without unsafe answers |
 | 4 · Challenge a quantum proposal | [13 Gates, measurement and noise](04-quantum/13-read-a-quantum-state.ipynb) · [14 CNOT, SWAP and digital-analog control](04-quantum/14-search-feasible-schedules.ipynb) · [15 Pricing and error mitigation](04-quantum/15-estimate-a-payoff.ipynb) · [16 Analog pulses and hybrid scheduling](04-quantum/16-audit-a-quantum-claim.ipynb) | Which claim survives a fair classical comparison, including failures and costs |
-| 5 · Lead an independent investigation | [17 Scouting](05-research-pilot/17-select-an-opportunity.ipynb) · [18 Prototype](05-research-pilot/18-build-a-challenger.ipynb) · [19 Independent replay](05-research-pilot/19-replay-the-stress.ipynb) · [20 Investment decision](05-research-pilot/20-defend-the-roadmap.ipynb) | A research brief, technology watchlist and 90-day roadmap |
+| 5 · Lead an independent investigation | [17 Scouting](05-research-pilot/17-select-an-opportunity.ipynb) · [18 Correlation and funding policy](05-research-pilot/18-build-a-challenger.ipynb) · [19 Independent replay](05-research-pilot/19-replay-the-stress.ipynb) · [20 Investment decision](05-research-pilot/20-defend-the-roadmap.ipynb) | A research brief, technology watchlist and 90-day roadmap |
+
+## Which statistic answers my question?
+
+Use this as a lookup when you read a supplier’s report. These exercises are part of the projects.
+
+| Question | Where to try it | What to check |
+|---|---|---|
+| How good is the cash forecast? | [02 · Forecasting](01-treasury/02-forecast-the-draw.ipynb) | Compare mean and median, spread, linear regression, MAE, RMSE and R² on later days |
+| Can we trust the sample? | [05 · Alert data](02-payment-ai/05-build-the-review-queue.ipynb) | Check duplicate IDs, missing values, outliers, quartiles and a histogram by segment |
+| What does a flag mean? | [05 · Screening](02-payment-ai/05-build-the-review-queue.ipynb) and [06 · Scoring](02-payment-ai/06-train-a-risk-model.ipynb) | Use base rates, precision, recall and F1 for the queue, then check probability calibration |
+| Did the intervention make a difference? | [07 · Paired trial](02-payment-ai/07-test-the-intervention.ipynb) and [08 · Monitoring](02-payment-ai/08-run-a-shadow-trial.ipynb) | Check effect size, standard error, confidence intervals, p-values, power and changes in the group mix |
+| Does a high correlation mean the desk is covered? | [18 · Funding policy](05-research-pilot/18-build-a-challenger.ipynb) | Compare Pearson correlation and R² with actual cost and the largest shortfall |
 
 ## Keep the right level of detail
 

@@ -103,6 +103,63 @@ print("All pairs", estimate, bounds)
 print("Break-even operating cost", round(mean(reductions)*loss, 2))
 ```
 
+## How much could the estimate move?
+
+Suppose the same two queues were tested on a different set of 120 pairs. Would the result be exactly AED 91.67 again? Some mornings have more incidents than others. Even if the model stays fixed, the average gain changes with the mornings we happened to draw.
+
+Keep three quantities separate.
+
+| Question | Quantity to inspect |
+|---|---|
+| How different are individual pairs? | Standard deviation of the paired differences |
+| How much could the estimated mean fluctuate across repeated trials? | Standard error of the mean |
+| Which average savings are compatible with the data and assumptions? | A confidence interval for the mean |
+
+Here the sample standard deviation is about 2.73 issues per pair. With 120 independent pairs, divide by √120 ≈ 10.95. The **standard error** is about 0.25 issue, or 0.25 × AED 800 ≈ AED 200. Averaging four times as many independent pairs would roughly halve it. Duplicating the same rows would add no information.
+
+```python
+from statistics import stdev
+from math import sqrt
+
+spread = stdev(reductions)
+standard_error = spread / sqrt(len(reductions))
+print(f"Spread across pairs {spread:.2f} issues · standard error of mean AED {standard_error * loss:.2f}")
+print("Estimated net AED per day", estimate, "· approximate 95% bootstrap interval", bounds)
+```
+
+The interval runs from about AED −302 to +492 per day, so both a loss and a worthwhile gain are plausible. A **95% confidence interval** comes from a procedure intended to cover the true mean in about 95% of comparable repeated studies under its assumptions. The bootstrap here is approximate. To predict the outcome of a single future morning you would need to account for individual variation too.
+
+## How surprising is the result if the queue changes nothing?
+
+Return to the two example pairs, +2 and −1. Add a third pair with +3. The total improvement is 4. Imagine the choice of queue changed **no morning’s outcome**. In that world swapping the assignment coin within a pair only flips the sign of its difference. This precise starting claim is the **sharp null hypothesis**.
+
+Three independent coins give eight equally likely assignments. Their signed totals, sorted, are −6, −4, −2, 0, 0, 2, 4 and 6. Four have magnitude at least 4. If we agreed to count surprises in either direction, the chance of a result this extreme or more extreme under the null is 4 ÷ 8 = 0.50. That is a **two-sided p-value**.
+
+Now apply the same logic to the 120 actual pairs. Randomly flip signs within pairs, preserving each pair’s size of difference. Use the total number of issues as the statistic. Fixed fees belong in the investment calculation. They never changed the assignment coins.
+
+```python
+def randomisation_test(differences, repeats=4_999):
+    rng = Random(7)
+    observed = abs(sum(differences))
+    extreme = 0
+    for _ in range(repeats):
+        reassigned = sum(rng.choice((-1, 1)) * d for d in differences)
+        extreme += abs(reassigned) >= observed
+    return (1 + extreme) / (1 + repeats)  # Include the observed assignment once.
+
+p_value = randomisation_test(reductions)
+print("Observed difference", sum(reductions), "· two-sided p-value", round(p_value, 4))
+```
+
+<details><summary>Does a p-value near 0.37 mean a 37% chance the model does nothing?</summary>
+<p>The direction of the question is reversed. We assumed the queue changed no outcomes and asked how often the assignment coins could produce a difference at least as large as 28 in either direction. About 37% of simulated assignments did. This result gives little reason to reject that assumption, and it leaves open meaningful gains or harm.</p>
+<p>If we had agreed on a 5% significance threshold, we would reject only for a p-value at or below 0.05. Even a statistically significant reduction could be too small to pay the daily fee. A detectable change and a worthwhile one are separate requirements.</p>
+</details>
+
+<details><summary>Should we run more shuffles or collect more mornings?</summary>
+<p>More shuffles make this simulated p-value more precise. More independent mornings can improve <b>statistical power</b>, the chance the planned test detects a particular real effect. Before collecting more, define the smallest gain worth acting on. Here AED 95 ÷ AED 800 ≈ 0.119 avoided issues per day just covers the fee. A sponsor may require more to justify a switch. Design the sample around that target and the observed variability.</p>
+</details>
+
 <details><summary>Does a system that learns from calls need reinforcement learning?</summary>
 <p>Here we compare two frozen rules. Imagine instead that today’s call changes which cases return tomorrow and the system has to learn a sequence of actions from their later rewards. That is a potential <b>reinforcement learning</b> problem. A reward for issues found might encourage repeat calls on one unresolved incident. Specify the outcome over time and the actions the desk permits before considering such a system. Our fixed-policy trial answers the narrower question we actually have.</p>
 </details>
@@ -117,6 +174,7 @@ adjusted, limits = value(reductions, daily_cost + extra_cost)
 assert abs(adjusted - (estimate - extra_cost)) < .01
 print("Adjusted daily value and interval", adjusted, limits)
 metrics = dict(pairs=len(reductions), capacity=6, avoided=sum(reductions),
+               randomisation_p_value=p_value, standard_error_aed=round(standard_error * loss, 2),
                daily_cost_aed=daily_cost, daily_net_aed=estimate,
                low_aed=bounds[0], high_aed=bounds[1], adjusted_net_aed=adjusted)
 ```
@@ -129,6 +187,6 @@ Before recommending more data collection, ask which uncertainty dominates. More 
 <p>That multiplication prices two incidents only if they are distinct, both losses would have occurred and the change in policy actually prevented both. Count unresolved incidents across everyone assigned to each policy and subtract the extra cost.</p>
 </details>
 
-**Move on when** you can defend the assignment unit, explain the misleading observation and price the full queue comparison. In your note, decide whether to fund further measurement at the revised cost and identify the assumption most likely to overturn your decision. Defer any promise of realized savings.
+**Move on when** you can defend the assignment unit, interpret the p-value and explain which values in the interval would justify switching. In your note, decide whether to fund further measurement at the revised cost and identify the assumption most likely to overturn your decision. Defer any promise of realized savings.
 
-**Mental model.** Predicting who has an issue and learning who benefits from a call are different tasks. Compare whole policies when every extra call displaces another one.
+**Mental model.** Compare whole policies when every extra call displaces another one. Randomisation helps test whether the policy changes outcomes, while the size and uncertainty of the net benefit guide the decision.

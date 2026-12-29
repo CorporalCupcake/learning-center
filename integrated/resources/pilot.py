@@ -65,6 +65,7 @@ def dashboard():
 
 def display_metric(key, value):
     label = key.removesuffix("_aed").removesuffix("_eur").replace("_", " ").capitalize()
+    label = label.replace("r2", "R²").replace("p value", "p-value")
     for short in ("gpu", "mip", "mae", "rmse", "auc", "pd", "lgd", "ead"):
         label = " ".join(short.upper() if word.lower() == short else word for word in label.split())
     if isinstance(value, bool):
