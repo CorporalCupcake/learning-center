@@ -92,6 +92,8 @@ def validate_workshops(temp):
         4: [('hedge_millions, proposed_line = 0, 7_100_000', 'hedge_millions, proposed_line = 7, 8_100_000')],
         11: [('return "adaptive"   # Replace', 'return "both" if alert in flagged else "adaptive"   # Replace')],
         12: [('return None  # Supply', 'return unsafe == 0 and report["slowest_minutes"] <= 18 and report["low_aed"] > 0  # Supply')],
+        13: [('test_gates = [H]', 'test_gates = [rotation(Z, -90), H]')],
+        14: [('reorder = CNOT', 'reorder = SWAP')],
         16: [('return None  # Replace', 'return encoding + queue + run + check <= 8 and misses == 0  # Replace')],
         18: [('proposal = None', 'proposal = dict(quiet=1, warning=5, missing=3)')],
         19: [('return None  # Replace', 'return lower > 0 and peak <= 2  # Replace'), ('start_day = 101', 'start_day = 141')],
@@ -103,6 +105,22 @@ def validate_workshops(temp):
         for old, new in edits:
             target = next(c for c in book.cells if c.cell_type == 'code' and old in c.source)
             target.source = target.source.replace(old, new)
+        if number == 13:
+            book.cells.append(nbformat.v4.new_code_cell('''assert separated and rates[0] < 1e-12
+for gate, expected in [(X, (1, 0)), (Y, (1, 1)), (Z, (0, 1))]:
+    assert (round(chance_one(gate(morning))), round(chance_one(H(gate(H(morning)))))) == expected
+    turn = rotation(gate, 180)
+    q = states["quarter"]
+    assert all(abs(a + 1j * b) < 1e-12 for a, b in zip(turn(q), gate(q)))
+assert isclose(chance_one(rotation(Y, 60)(morning)), 0.25)
+assert isclose(chance_one(H(rotation(X, 90)(morning))), 0.5)
+assert chance_one(H(rotation(Y, 90)(morning))) < 1e-12'''))
+        if number == 14:
+            book.cells.append(nbformat.v4.new_code_cell('''assert wiring_ok and desk_plan == "01" and eligible(desk_plan)
+for gate, expected in [(CNOT, ["00", "01", "11", "10"]), (SWAP, ["00", "10", "01", "11"])]:
+    assert [gate(prepare(p)) for p in plans] == [prepare(p) for p in expected]
+assert entangled(pair) and readout(pair) == {"00": 0.5, "11": 0.5}
+assert readout(H_A(CNOT(prepare("00")))) == {"00": 0.5, "10": 0.5}'''))
         if number == 20:
             book.cells.append(nbformat.v4.new_code_cell('''from pilot import first_replay
 assert ready and state(result(12)) == "Add your decision"
