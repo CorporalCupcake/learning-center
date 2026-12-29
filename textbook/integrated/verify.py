@@ -14,7 +14,7 @@ import nbformat
 from nbclient import NotebookClient
 
 from check_format import main as check_format
-from inventory import ARCHIVE, COURSE, ROOT, WORKSHOPS, notebooks
+from inventory import ARCHIVE, COURSE, ROOT, WEB, WORKSHOPS, notebooks
 
 
 def files():
@@ -25,11 +25,17 @@ def files():
 
 def links():
     allowed = set(files())
-    examples = {ARCHIVE + ref['path'] for project in WORKSHOPS for _, _, ref in project['workshops']}
+    references = [ref for project in WORKSHOPS for _, _, ref in project['workshops']]
     links = []
-    for name in notebooks():
+    for name, ref in zip(notebooks(), references, strict=True):
         book = nbformat.read(COURSE/name, 4)
         nbformat.validate(book)
+        footer = book.cells[-1].source
+        assert book.cells[-1].cell_type == 'markdown' and '**Mental model.**' in footer, name
+        targets = {WEB + path for path in ref['lessons']}
+        assert targets and {ARCHIVE + ref['path'], *targets} == set(re.findall(r'href="([^"]+)"', footer)), name
+        for path in ref['lessons']:
+            assert (ROOT/'courses'/path).is_file(), (name, path)
         for cell in book.cells:
             if cell.cell_type == 'code':
                 assert not cell.outputs and cell.execution_count is None
@@ -37,7 +43,7 @@ def links():
                 continue
             for href in re.findall(r'\]\(([^)\s]+)\)|href="([^"]+)"',cell.source):
                 links.append((name, ''.join(href)))
-    assert {href for _, href in links if href.startswith(ARCHIVE)} == examples
+    print('Checked', sum(len(ref['lessons']) for ref in references), 'original web lessons')
     links.extend(('README.md',link) for link in re.findall(r'\]\(([^)\s]+)\)',(COURSE/'README.md').read_text()))
     for name, href in links:
         part = urlsplit(href)
@@ -79,17 +85,24 @@ def validate_workshops(temp):
     assert m[1]['stress_gap_aed'] == 2_500_000 and m[2]['forecast_short_days'] == 1
     assert m[3]['expected_loss_aed'] == 1740 and not m[4]['limits_met']
     assert m[5]['pending_audits'] == 165 and m[6]['model_hits'] == 55
+    assert m[6]['validation_tree_hits'] == 42 and m[6]['tiny_leaf_hits'] == 27
+    assert m[6]['minimum_leaf_size'] == 40 and m[6]['revised_leaf_hits'] == 41
     assert m[7]['low_aed'] < 0 < m[7]['high_aed'] and not m[8]['eligible']
     assert m[9]['hybrid_hits'] == 4 and m[10]['unsupported_answers'] == 0
     assert m[11]['adaptive_errors'] == 1 and m[12]['slowest_minutes'] == 19
     assert m[13]['nearest_preparation'] == 'opposite' and m[14]['base_success'] == 1
     assert m[15]['reference_price_aed'] == 313.6 and m[16]['hybrid_passes'] == 2
+    assert m[15]['planned_draws'] == 34959 and m[15]['input_shift_aed'] == 19.6
     assert m[17]['emergency_limit_lots'] == 2 and m[18]['validation_gain_aed'] == 980
     assert m[19]['peak_lots'] == 4 and not m[20]['committee_ready']
+    assert m[19]['unfunded_eur'] == 20_000 and m[19]['net_aed'] == 130
+    assert 'Unfunded after backup EUR 20,000' in (portfolio/'rehearsal-brief.md').read_text()
     assert (portfolio/'rehearsal-brief.md').exists() and not (portfolio/'committee-brief.md').exists()
     # Complete independent checkpoints in a disposable copy. Use a new period after the example.
     tasks = {
         4: [('hedge_millions, proposed_line = 0, 7_100_000', 'hedge_millions, proposed_line = 7, 8_100_000')],
+        5: [('repeat   = [0, 0, 0, 0', 'repeat   = [1, 0, 0, 0')],
+        6: [('minimum = 40  # Try', 'minimum = 80  # Try')],
         11: [('return "adaptive"   # Replace', 'return "both" if alert in flagged else "adaptive"   # Replace')],
         12: [('return None  # Supply', 'return unsafe == 0 and report["slowest_minutes"] <= 18 and report["low_aed"] > 0  # Supply')],
         13: [('test_gates = [H]', 'test_gates = [rotation(Z, -90), H]')],
@@ -105,8 +118,19 @@ def validate_workshops(temp):
         for old, new in edits:
             target = next(c for c in book.cells if c.cell_type == 'code' and old in c.source)
             target.source = target.source.replace(old, new)
+        if number == 5:
+            book.cells.append(nbformat.v4.new_code_cell('''rates, error = try_question(repeat)
+assert rates == {0: 0, 1: 0.8} and abs(error - .1) < 1e-12
+assert try_question(new) == ({0: 0.5, 1: 0.5}, .25)'''))
+        if number == 6:
+            book.cells.append(nbformat.v4.new_code_cell('''assert tiny["One group"] == (0.1091, 0.1066, 23)
+assert tiny["Two questions"] == (0.0921, 0.0896, 42)
+assert tiny["Amount splits"] == (0.0008, 0.19, 27)
+assert minimum == 80 and new_hits == 42
+assert [tuple(round(x, 3) for x in refit(day)[1:]) for day in (1, 31)] == [(1, .508), (0, .455)]'''))
         if number == 13:
             book.cells.append(nbformat.v4.new_code_cell('''assert separated and rates[0] < 1e-12
+assert uninterrupted < 1e-12 and isclose(interrupted, 0.5)
 for gate, expected in [(X, (1, 0)), (Y, (1, 1)), (Z, (0, 1))]:
     assert (round(chance_one(gate(morning))), round(chance_one(H(gate(H(morning)))))) == expected
     turn = rotation(gate, 180)
@@ -120,6 +144,8 @@ assert chance_one(H(rotation(Y, 90)(morning))) < 1e-12'''))
 for gate, expected in [(CNOT, ["00", "01", "11", "10"]), (SWAP, ["00", "10", "01", "11"])]:
     assert [gate(prepare(p)) for p in plans] == [prepare(p) for p in expected]
 assert entangled(pair) and readout(pair) == {"00": 0.5, "11": 0.5}
+assert readout(undo(pair)) == {"00": 1}
+assert all(readout(undo(prepare(p))) == {"00": .5, "10": .5} for p in ("00", "11"))
 assert readout(H_A(CNOT(prepare("00")))) == {"00": 0.5, "10": 0.5}'''))
         if number == 20:
             book.cells.append(nbformat.v4.new_code_cell('''from pilot import first_replay

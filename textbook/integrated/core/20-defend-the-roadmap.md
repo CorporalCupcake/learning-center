@@ -24,7 +24,7 @@ source = "Local replay" if records[19] else "Worked example"
 keys = ("quiet_lots", "warning_lots", "missing_lots")
 same = all(records[18].get("metrics", {}).get(k) == audit[k] for k in keys)
 passes = audit["lower_aed"] > 0 and audit["peak_lots"] <= 2
-independent = same and audit["original_table"] and records[18]["metrics"]["learner_policy"]
+independent = bool(records[19]) and same and audit["original_table"] and records[18]["metrics"]["learner_policy"]
 print(source, "· matches current policy", same, "· numerical gates", passes)
 print("Learner table matches first replay", independent)
 ```
@@ -33,7 +33,12 @@ If the table fails either requirement, keep it out of the live process. If it pa
 
 ## Translate a pilot into an investment decision
 
-The technology team quotes AED 3,000 of initial engineering cost. The replay already charges the daily service fee. Finance wants to know how many operating days of the observed mean savings it would take to recover that initial cost. Use the lower estimate too. A non-positive rate cannot repay the investment under that scenario.
+The revised quote from Workshop 18 charges AED 3,000 upfront plus AED 6 each day. The replay already charged 40 × 6 = AED 240. Subtracting that again would double-count the fee. Finance wants to know how many operating days of the observed mean savings it would take to recover that initial cost. Use the lower estimate too. A non-positive rate cannot repay the investment under that scenario.
+
+<details><summary>Calculate the worked case by hand before running your table</summary>
+<p>The score is AED 130 over 40 days, or 130 ÷ 40 = AED 3.25 per day. Divide 3,000 by 3.25 to get 923.08 operating days. At 923 days we have only AED 2,999.75. Round up to 924 full days. At 100 days the result would be 100 × 3.25 − 3,000 = −2,675. At the lower estimate we lose money each day, so there is no payback.</p>
+<p>This arithmetic assumes all gaps could be funded at the simulated price. The worked policy exceeded emergency capacity. Even the 924-day figure is hypothetical. We have no observed cost for failing to pay a supplier.</p>
+</details>
 
 ```python
 from math import ceil
@@ -77,6 +82,20 @@ for item in watch:
 
 **Challenge the committee.** A sponsor says “the model finds more issues, therefore it saves money.” Explain the missing causal step. A second sponsor wants to buy a quantum service because a circuit used fewer queries. Which costs did that comparison omit? Finally, identify an opportunity the bank could pursue without a new model at all.
 
+## Turn a promising idea into a decision date
+
+Suppose the committee funds an earlier warning file. Engineering needs ten days to obtain timestamped data. Treasury needs six days to agree what counts as a late signal. They can start together. A four-day independent replay needs **both**.
+
+<pre>Data access       10 days ─┐
+                            ├─ matched replay 4 days → decision on day 14
+Rule agreement     6 days ─┘</pre>
+
+The slower prerequisite sets the start of the replay. The ten days plus four days form the **critical path**. A three-day delay to the rule still fits. A three-day delay to data access moves the decision to day 17. If someone adds another currency, ask which input, approval or benchmark changes before committing to the same date.
+
+Agree who can do what. The sponsor can fund the test. Engineering verifies the feed, Treasury keeps the existing booking rule in force and an independent reviewer checks the new comparison. Name the person who can halt a trial. A live booking change needs its own approval.
+
+A one-page decision brief can become a white paper if another team needs to scrutinise the work. Keep the recommendation at the front. Attach the exact comparison, source versions, exclusions, failures, scope of the claim and a route to reproduce it. Date the recommendation and say which observation should trigger a revision.
+
 ## Write and export your brief
 
 Choose a single investment. For a recommendation to stop, specify where the unused effort goes. Write the recommendation in your own words below. Put the technical detail in your project reports. Use the roadmap to assign a decision to each date, with a named function responsible for stopping.
@@ -94,11 +113,13 @@ authored = all(value.strip() for value in advice.values())
 ready = authored and independent and audit["rule_checked"]
 label = "committee" if ready else "rehearsal"
 evidence = (
-    f"{source} on 40 days. Net saving AED {audit['net_aed']:,}. "
+    f"{source} on 40 days. Net saving AED {audit['net_aed']:,} under simulated prices. "
     f"Daily interval AED {audit['lower_aed']} to {audit['upper_aed']}. "
     f"Worst shortage {audit['peak_lots']} lots against a limit of two. "
     f"Feed outage gain AED {audit['outage_gain_aed']:,}. "
-    f"Operating days to recover setup at the observed mean · {payback(daily)}."
+    f"Hypothetical payback in operating days · {payback(daily)}. "
+    "The comparison prices every gap even if backup is unavailable. "
+    f"Unfunded after backup EUR {max(0, audit['peak_lots'] - 2) * 10_000:,}."
 )
 sections = [f"# Funding research · {label}", "Fictional bank exercise", evidence]
 if not ready:
@@ -116,8 +137,14 @@ metrics = dict(evidence_days=40, observed_net_aed=audit["net_aed"], gates_passed
                original_policy_match=independent, authored_brief=authored, committee_ready=ready)
 ```
 
-<details><summary>Challenge your brief against a worked recommendation</summary><p>With the worked table, I would decline the service contract. The audit saved AED 130 over forty days, with a four-lot gap against two lots of emergency cover. Even sustained average savings imply 924 operating days to repay setup. My first month would fund a timestamp audit with the correspondent. By day 60 I would compare an earlier status file against the frozen buffer on the same dates. By day 90 I would stop if either emergency cover or the lower saving bound fails. The strongest objection is that a better forecast could rescue the economics. Test it on fresh days only after establishing that its signal arrives in time.</p></details>
+<details><summary>Challenge your brief against a worked recommendation</summary><p>With the worked table, I would decline the service contract. The simulated gain of AED 130 over forty days assumes every shortage can be funded. Four missing lots against two of emergency cover leave EUR 20,000 unfunded. Even the hypothetical mean takes 924 operating days to repay setup. My first month would fund a timestamp audit with the correspondent. By day 60 I would compare an earlier status file against the frozen buffer on the same dates. By day 90 I would stop if either emergency cover or the lower saving bound fails. The strongest objection is that a better forecast could rescue the economics. Test it on fresh days only after establishing that its signal arrives in time.</p></details>
+
+<details><summary>“If the pilot fails, have we wasted the month?”</summary>
+<p>The replay can rule out a purchase and expose a dependency on warning quality. Name which spending decision changed and which uncertainty remains. A failed test with no credible comparison or influence on a decision is much harder to justify.</p>
+</details>
 
 **Move on when** a colleague can reproduce your figures, explain why you rejected an alternative and state exactly what evidence would change your decision. Put the report away for a week. Then repeat the argument for another currency with a different cutoff and a smaller emergency line.
 
 **Decision note.** Record the hardest objection you received or anticipate and the smallest experiment that would settle it. Your final outputs are in `portfolio/workshops/`.
+
+**Mental model.** A recommendation connects a measured result to a specific commitment. State what the evidence can support today, who owns the next test and what result would make you change course.

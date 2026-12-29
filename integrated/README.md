@@ -26,7 +26,7 @@ The workshops use local, synthetic data and Python’s standard library. Only Ju
 | Project | Workshops in order | What you must defend |
 |---|---|---|
 | 1 · Fund the weekend | [01 Settlement](01-treasury/01-fund-the-weekend.ipynb) · [02 Forecasting](01-treasury/02-forecast-the-draw.ipynb) · [03 Credit](01-treasury/03-price-a-credit-bridge.ipynb) · [04 Hedging](01-treasury/04-hedge-the-balance-sheet.ipynb) | A liquidity line and hedge that survive two rate shocks |
-| 2 · Spend six reviews well | [05 Data and baseline](02-payment-ai/05-build-the-review-queue.ipynb) · [06 Model training](02-payment-ai/06-train-a-risk-model.ipynb) · [07 Causal value](02-payment-ai/07-test-the-intervention.ipynb) · [08 Monitoring](02-payment-ai/08-run-a-shadow-trial.ipynb) | Whether to roll out a model with mixed evidence across customer groups |
+| 2 · Spend six reviews well | [05 Data and baseline](02-payment-ai/05-build-the-review-queue.ipynb) · [06 Trees, overfitting and calibration](02-payment-ai/06-train-a-risk-model.ipynb) · [07 Causal value](02-payment-ai/07-test-the-intervention.ipynb) · [08 Monitoring](02-payment-ai/08-run-a-shadow-trial.ipynb) | Whether to roll out a model with mixed evidence across customer groups |
 | 3 · Build an evidence assistant | [09 Retrieval](03-evidence-agent/09-retrieve-the-right-clause.ipynb) · [10 Attention and evidence](03-evidence-agent/10-check-the-draft.ipynb) · [11 Agent controls](03-evidence-agent/11-bound-the-agent.ipynb) · [12 Evaluation](03-evidence-agent/12-decide-on-assistance.ipynb) | Whether assisted review saves enough time without unsafe answers |
 | 4 · Challenge a quantum proposal | [13 Single-qubit gates and measurement](04-quantum/13-read-a-quantum-state.ipynb) · [14 CNOT, SWAP and search](04-quantum/14-search-feasible-schedules.ipynb) · [15 Pricing](04-quantum/15-estimate-a-payoff.ipynb) · [16 Supplier benchmark](04-quantum/16-audit-a-quantum-claim.ipynb) | Which claim survives a fair classical comparison, including failures and costs |
 | 5 · Lead an independent investigation | [17 Scouting](05-research-pilot/17-select-an-opportunity.ipynb) · [18 Prototype](05-research-pilot/18-build-a-challenger.ipynb) · [19 Independent replay](05-research-pilot/19-replay-the-stress.ipynb) · [20 Investment decision](05-research-pilot/20-defend-the-roadmap.ipynb) | A research brief, technology watchlist and 90-day roadmap |
@@ -35,7 +35,7 @@ The workshops use local, synthetic data and Python’s standard library. Only Ju
 
 1. **Predict first.** Before executing, explain the expected result to a colleague in two sentences.
 2. **Run the example and change it.** Try a different cutoff, delay, input or cost. Explain what changed and which decision it affects.
-3. **Use the stopping point.** Each notebook ends with “Move on when”. If a detail has taken 15 minutes, use the worked check, close it and try a new input. Park further research unless it would change the decision or your ability to reproduce the result.
+3. **Use the stopping point.** Each notebook includes a “Move on when” check and a short mental model. If a detail has taken 15 minutes, use the worked check, close it and try a new input. Park further research unless it would change the decision or your ability to reproduce the result.
 4. **Write the decision.** In the final cell, fill `note=""` with your recommendation, evidence and what would change your mind. Return after a week and reconstruct one calculation without the answer.
 
 A successful run can give you a failed pilot. That’s a legitimate result. Running all cells alone cannot finish the independent tasks. Some starter proposals deliberately fail a constraint.
@@ -48,6 +48,18 @@ For the final investigation, enter your own policy and note in Workshop 18 befor
 
 Use fictional data. The portfolio is excluded from Git and the ZIP, but text entered in a saved notebook stays in that notebook. Back up edited copies before updating. These exercises demonstrate simulated mechanisms and evaluation methods. They do not establish a real model’s accuracy, regulatory compliance, quantum advantage or authority to move money.
 
-## Optional examples
+## When to use the original lessons
 
-Each workshop links to one worked example from the [archived collection](https://github.com/CorporalCupcake/learning-center/tree/5f57be153bce187393415c54b26cd654dccac696/textbook/integrated/library). All 20 workshops run without it. The [archived coverage report](https://github.com/CorporalCupcake/learning-center/blob/5f57be153bce187393415c54b26cd654dccac696/textbook/integrated/library/reference/README.md) maps the full collection to the three original courses.
+Each notebook has a collapsed **Optional** section at the end with direct links into the six original web courses. Open one when you can name the step you cannot explain. Come back and predict what changing one input would do. The links add no required work.
+
+| When your question is about… | Start in the project | Go deeper only if you need to… |
+|---|---|---|
+| What a bank can actually pay | 01–04 · Settlement, forecasts, credit and hedging | Compare token claims, pledged assets, capital, bonds or rate sensitivities |
+| Why a model worked yesterday | 05–08 · Split a tree, fit a score, test new mornings and diagnose failures | Debug training, compare model families, explain a prediction or investigate deployment drift |
+| Why a confident assistant can be wrong | 09–12 · Retrieve, draft, check the action and time the review | Improve multilingual search, inspect attention, evaluate tool calls or test human oversight |
+| What a quantum demonstration proves | 13–16 · Trace gates, test interference, estimate a price and audit the full clock | Read matrices, separate hardware noise from sampling or assess a particular device |
+| Which idea deserves further investment | 17–20 · Scout a problem, freeze a prototype, replay it and write a recommendation | Trace a source, challenge a benchmark, plan dependencies or expand a brief into a white paper |
+
+**Example of a good stopping point for Workshop 06.** You can explain why a one-group model misses useful patterns, why a tree that memorises tiny groups wastes reviews, and which new mornings you would use to check the repair. You can leave the derivation of the optimiser for a day when you need to change it.
+
+Each workshop also links to one worked example from the [archived collection](https://github.com/CorporalCupcake/learning-center/tree/5f57be153bce187393415c54b26cd654dccac696/textbook/integrated/library). All 20 workshops run without it. The [archived coverage report](https://github.com/CorporalCupcake/learning-center/blob/5f57be153bce187393415c54b26cd654dccac696/textbook/integrated/library/reference/README.md) maps the full collection to the three original courses.

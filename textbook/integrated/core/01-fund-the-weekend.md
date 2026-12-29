@@ -6,9 +6,22 @@ At 08:00 our bank has AED 3 million in its settlement account. A supplier at ano
 
 ## Follow the money through both banks
 
+Look at the same AED 5 million from two seats. As the customer, you can ask the bank to pay it. As the bank, you owe it to the customer. When the supplier uses another bank, changing the number on your customer’s screen settles only your side of the bookkeeping. The other bank also needs to receive something it accepts as final payment.
+
+In this case it accepts the money in the settlement account. A loan due next year may be valuable, but the supplier is waiting **today**. A second notice about the same token adds no new claim. Even the first claim needs time to turn into cash. That leaves 3 available against 5 due, so the shortfall is 5 − 3 = 2 million.
+
 A bank’s **assets** include its settlement cash and the amounts borrowers owe it. **Liabilities** include customer deposits repayable on demand and money borrowed from other institutions. **Equity** is the residual claim after subtracting liabilities from assets. It absorbs losses. A deposit is simultaneously an asset of the customer and a liability of the bank.
 
 Start with an illustrative balance sheet in millions of dirhams. The customer already has enough on deposit to pay. Trace each entry from the paying bank’s perspective. We use a single settlement account, immediate final transfers and no transaction fees.
+
+Read one row at a time, in millions. The bank starts with 3 in cash and 17 owed by borrowers. Together those are worth 20 in this example. It owes depositors 18, leaving 2 for the owners. Borrowing 2 raises the total to 22 and the amount owed to 20. The difference is still 2.
+
+| Step | What the bank has | What it owes | What remains |
+|---|---|---|---|
+| Customer pays externally | 0 cash + 17 loans | 13 deposits + 2 borrowed | 17 − 15 = 2 |
+| Then 3 of loans lose all value | 0 cash + 14 loans | 13 deposits + 2 borrowed | 14 − 15 = −1 |
+
+Follow `snapshot` from left to right. The first two inputs belong to the bank. The last two are obligations. The code adds the first pair and subtracts both obligations.
 
 ```python
 def snapshot(cash, loans, deposits, debt):
@@ -67,9 +80,18 @@ else:
 
 There is one T17 claim. Even counting it once as cash would overstate today’s resources by four million. Keep it on a separate claims register for verification, valuation and redemption.
 
+<details><summary>What if the four million tokens vanish from the register?</summary>
+<p>Assume the issuer accepts T17 for redemption on Saturday, cancels the tokens and owes us the cash on Sunday. The claim has changed form. We have one amount receivable from the issuer, worth AED 4 million at face value. We have zero additional cash on Saturday and only count Sunday’s deposit when confirmed. A final transfer of tokens on a shared ledger and a final credit to the supplier’s account are two different events.</p>
+<p>Even if the issuer holds assets worth the full amount, those assets might mature on Monday. Ask who owes the money, who can redeem it, which bank pays and when. If a reply goes missing, look up T17 and reconcile the issuer’s record with the cash statement before considering another request. A second request could create a second payment.</p>
+</details>
+
 ## Find the binding hour
 
+Pretend the loan facility is switched off. Starting from 3, pay 5 and you are at −2. Receive 3 and you are at +1. Pay 4.5 and you are at −3.5. Negative entries here are a planning device showing what Treasury must supply before the transfer. They do not grant permission to overdraw the account.
+
 A **cash ladder** accumulates signed cash flows in time order. At any instant the outstanding draw needed is the excess of the minimum cash buffer over the unfunded balance, floored at zero. Assume borrowing and repayment are immediate and the facility can be reused. For equal timestamps, pay out first until Operations confirms the sequence.
+
+When `balance` is −3.5 million and you want a `buffer` of +0.5 million, the distance is 0.5 − (−3.5) = 4 million. With +1 already available the distance would be negative, so borrow zero. That explains the two choices in `max(0, buffer - balance)`.
 
 ```python
 def ladder(receipt_time="11:00", buffer=0):
@@ -127,6 +149,12 @@ metrics = dict(base_draw_aed=base, delayed_draw_aed=late,
                buffered_draw_aed=required)
 ```
 
+<details><summary>The bank has 17 million of loans. Why can it still miss a payment of 5 million?</summary>
+<p>The loans belong on the balance sheet. To include them in the morning cash plan, identify a sale, repayment or borrowing against them that actually settles before the cutoff. Without that step only 3 million is ready.</p>
+</details>
+
 **Move on when** you can reconstruct the 13:00 shortfall and explain why a lender can restore liquidity while equity stays negative. Defer token valuation and multi-currency settlement.
 
 **Decision note.** Give Operations a release condition for the second payout. Name the evidence, required capacity and who stops the payment if either is missing.
+
+**Mental model.** Trace who owes whom, then follow usable cash in time order. Borrowing changes the cash available and the debt owed by the same amount.

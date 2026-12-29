@@ -33,9 +33,21 @@ assert "T1" in eligible(9, "ops") and "T1" not in eligible(10, "ops")
 
 ## Build a baseline before buying a language model
 
-A simple way to compare two passages is to count shared terms. A long passage gets more chances to match. Divide by the geometric mean of the two lengths. This is **cosine similarity** for binary word vectors. Two identical nonempty word sets score one. Disjoint sets score zero.
+Take the query “token settlement”. The current T2 clause has seven distinct words after removing “a”. Both query words occur in T2. A longer clause has more chances to match by accident, so we scale that overlap by the sizes of both word sets.
+
+First imagine a column for every different word. Put a 1 in a column when the word is present and a 0 otherwise. That ordered list is a **vector**. Multiplying matching columns and adding gives one point per shared word. This operation is the **dot product**. The length of a vector is the square root of the sum of the squared entries. For a list of zeros and ones, that is just the square root of the number of ones.
+
+| Quantity | For this query and T2 |
+|---|---|
+| Shared words | 2 |
+| Lengths multiplied | √2 × √7 = √14 ≈ 3.742 |
+| Scaled overlap | 2 ÷ 3.742 ≈ 0.535 |
+
+Dividing the dot product by both lengths gives **cosine similarity**. Identical nonempty word sets score one. Disjoint sets score zero. A zero-length input has no direction, so this implementation returns zero by convention. In the code `a` and `b` store the two sets of coordinates and `norm` is their length product.
 
 A search for “repeat message” has no literal overlap with “duplicate notice”. An **embedding** represents a passage with coordinates so related terms can be close. In a trained encoder those coordinates are learned from examples. For this experiment hand-assign three coordinates, one for each business concept. You can inspect exactly why a match succeeds. This tiny model has no way to learn new meanings or distinguish “can” from “cannot”.
+
+Look at the second concept group below. “Repeat message” contributes two matches to it. D1 also contributes two, “duplicate” and “identifier”. Both concept vectors are `(0, 2, 0)`. Their dot product is 4 and their lengths multiply to 4. They score 1 by concept even though they share no literal word. That is a benefit for synonyms and a risk if we erase a distinction the reviewer needs.
 
 ```python
 import re
@@ -94,6 +106,17 @@ hybrid = evaluate(0.5, checks)
 assert literal == (2, 0) and hybrid == (4, 0)
 ```
 
+## Would the same request work in Arabic?
+
+A colleague asks about a duplicate notice using “إشعار مكرر”. You expect D1. Look at the words that reach the retriever before changing the threshold.
+
+```python
+for request in ("repeat message", "إشعار مكرر"):
+    print(request, "→", sorted(words(request)), "→", retrieve(request, 0.5))
+```
+
+The pattern `[a-z]+` keeps only English letters. The Arabic request reaches the ranker as an empty set. Accepting Arabic characters would preserve the words, but our English-only dictionary would still need a way to connect them to D1. Compare approved translations and multilingual retrieval on matched requests. Test numbers, negation, local wording and mixed scripts with a fluent reviewer. Record when the system should refer an unsupported language.
+
 ## Challenge the design
 
 A colleague types “repeat card fee”. Predict the result before trying it. There is no card-fee clause. Try adding your own question about a different topic that happens to share one of the words in the concept groups. Find a threshold that rejects it and check which legitimate paraphrases you lose. If none works, explain what information the ranker lacks.
@@ -109,6 +132,12 @@ metrics = dict(answerable=4, literal_hits=literal[0], hybrid_hits=hybrid[0],
 
 <details><summary>Compare your failure analysis</summary><p>The two queries point along the same concept axis and have no exact overlap. Both score 0.5. Raising the threshold removes both together. Put the product scope on each passage and ask for it when ambiguous. Test this proposal on new examples. The six initial checks helped design the approach and cannot serve as independent validation.</p></details>
 
+<details><summary>A clause scores 1 on concepts. Can the reviewer rely on it?</summary>
+<p>That tells you the directions of two simplified vectors agree. The vector omits negation, dates and permissions. Check which version is eligible, then read the condition that actually permits or prevents the action.</p>
+</details>
+
 **Move on when** you can explain how an authorised passage can still be irrelevant and show one failure that a score threshold cannot fix. Leave vector database tuning for a collection large enough to require it.
 
 **Decision note.** Which method should feed a draft, what must be filtered first and which new question would block your release?
+
+**Mental model.** Eligibility determines which evidence may enter the search. Similarity ranks what remains, and a reviewer still needs to check that the passage answers the question.

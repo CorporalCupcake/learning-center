@@ -1,10 +1,11 @@
-"""The five projects and the archived examples they link to."""
+"""The five projects and their optional web lessons and archived examples."""
 from pathlib import Path
 import json
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 COURSE = ROOT / "integrated"
+WEB = "https://corporalcupcake.github.io/learning-center/courses/"
 WORKSHOPS = json.loads((COURSE / "resources/workshops.json").read_text(encoding="utf-8"))
 ARCHIVE = ("https://github.com/CorporalCupcake/learning-center/blob/"
            "5f57be153bce187393415c54b26cd654dccac696/textbook/integrated/library/")

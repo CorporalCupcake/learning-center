@@ -1,5 +1,7 @@
+from html import escape
+
 from common import code, md, save, split_script
-from inventory import HERE, WORKSHOPS, ARCHIVE, notebooks
+from inventory import HERE, WORKSHOPS, ARCHIVE, WEB, notebooks
 
 
 SETUP = '''from pathlib import Path
@@ -17,6 +19,15 @@ else:
 from pilot import dashboard, record'''
 
 
+def optional_reading(example):
+    links = ''.join(f'<li><a href="{WEB}{path}">{escape(topic)}</a></li>'
+                    for path, topic in example['lessons'].items())
+    return ('<details><summary>Optional · Revisit a question in the original web lessons</summary>'
+            '<p>Choose one link if it helps you explain your decision. Otherwise move on.</p>'
+            f'<ul>{links}</ul><p>Archived worked example · '
+            f'<a href="{ARCHIVE}{example["path"]}">{escape(example["title"])}</a></p></details>')
+
+
 def core():
     files = notebooks()
     for n, name in enumerate(files, 1):
@@ -26,6 +37,8 @@ def core():
         text = (HERE/'core'/(slug+'.md')).read_text()
         heading, body = text.strip().split('\n', 1)
         assert heading.startswith('# ') and '**Move on when**' in body, name
+        body, model = body.split('**Mental model.**')
+        assert model.strip() and '\n' not in model.strip(), name
         nav = ['[Course guide](README.md)']
         if n > 1:
             nav.insert(0, f'[← {n-1:02} · Previous]({files[n-2]})')
@@ -52,10 +65,7 @@ def core():
         cells.extend(split_script(body))
         cells.append(md('**Save your decision.** Type your reasoning in the empty quotes. A blank rerun keeps your previous note.'))
         cells.append(code(f'record({n}, metrics, note="")' + ('\ndashboard()' if step == 4 else '')))
-        extra = ARCHIVE + example['path']
-        cells.append(md(f'{nav}\n\n<details><summary>One optional worked example</summary>'
-                        f'<p><a href="{extra}">{example["title"]}</a> · Online reference. '
-                        'Continue directly to the next decision if you met the checkpoint.</p></details>'))
+        cells.append(md(f'{optional_reading(example)}\n\n{nav}\n\n**Mental model.** {model.strip()}'))
         save(name, cells)
 
 

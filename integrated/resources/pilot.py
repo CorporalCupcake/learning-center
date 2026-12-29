@@ -64,14 +64,16 @@ def dashboard():
 
 
 def display_metric(key, value):
-    label = key.removesuffix("_aed").replace("_", " ").capitalize()
+    label = key.removesuffix("_aed").removesuffix("_eur").replace("_", " ").capitalize()
     for short in ("gpu", "mip", "mae", "rmse", "auc", "pd", "lgd", "ead"):
         label = " ".join(short.upper() if word.lower() == short else word for word in label.split())
     if isinstance(value, bool):
         value = "Yes" if value else "No"
     elif isinstance(value, (float, int)):
-        value = (f"AED {value:,.2f}".removesuffix(".00") if key.endswith("_aed")
-                 else f"{value:,.4f}".rstrip("0").rstrip("."))
+        if key.endswith(("_aed", "_eur")):
+            value = f"{key[-3:].upper()} {value:,.2f}".removesuffix(".00")
+        else:
+            value = f"{value:,.4f}".rstrip("0").rstrip(".")
     return f"| {label} | {value} |"
 
 

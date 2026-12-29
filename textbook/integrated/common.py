@@ -41,6 +41,11 @@ def split_script(text):
     """A manuscript is ordinary Markdown with executable Python fences."""
     cells = []
     for i,part in enumerate(re.split(r'^```(?:python)?[ \t]*$',text,flags=re.M)):
-        if part.strip():
-            cells.append((code if i%2 else md)(part))
+        if i % 2:
+            if part.strip():
+                cells.append(code(part))
+        else:
+            # Only headings start a new reading cell. Keep paragraphs, tables and trees intact.
+            cells.extend(md(section) for section in re.split(r'(?=^##+ )', part, flags=re.M)
+                         if section.strip())
     return cells

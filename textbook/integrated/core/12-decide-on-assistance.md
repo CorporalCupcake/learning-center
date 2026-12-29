@@ -14,6 +14,13 @@ These are fictional thresholds for deciding on another trial. No customer is con
 
 Each row holds the time taken in a manual replay, time to assemble an assisted draft, time to verify citations and extra referral time. The final field counts tool calls. Two reviewers worked independently on the same case, swapping methods between cases. Assume all final decisions in this first set passed an independent check. In a real trial, randomise assignment, record reviewer experience, include unfinished work and keep reviewers blind to the other decision.
 
+Compare the first row with the eleventh. The first draft takes seven minutes. A minute of checking brings the total to eight. Against twelve manual minutes, four become available. The eleventh draft takes only eight minutes, but verification adds two and a referral adds nine. Total time becomes nineteen. Against twelve minutes manually, **seven extra minutes** are needed.
+
+<pre>First case       7 draft + 1 check + 0 referral =  8   →  4 saved
+Eleventh case    8 draft + 2 check + 9 referral = 19   →  7 lost</pre>
+
+The supplier stops the clock at “draft”. The desk stops at “signed conclusion”. To get the fraction saved, divide the minutes returned by the original manual minutes. For the first case that is (12 − 8) ÷ 12 = 1 − 8 ÷ 12, about 33%.
+
 ```python
 # Manual minutes, draft minutes, verification, referral, tool calls
 pairs = [
@@ -33,6 +40,8 @@ The 38% is reproducible for drafts alone. The team releases 17 of 144 minutes af
 ## Decide whether released time creates value
 
 Assume a productive minute is worth AED 3 if Operations can use it elsewhere. The model costs AED 1.25 per case plus AED 0.50 per tool call. A second message to the model would be another cost if the contract billed by message. Price the actual workflow. In a token contract, record uncached input, cached input and output separately, then multiply each volume by its own rate.
+
+For the first case, four usable minutes at AED 3 give AED 12 of capacity. Subtract AED 1.25 for the case and AED 0.50 for its one tool call. Net value is AED 10.25. If only half that time is usable, the calculation becomes 2 × 3 − 1.25 − 0.50 = AED 4.25. The fees survive even when the time cannot be reassigned.
 
 The unit of uncertainty is the **difference on each case**. Resampling manual and assisted durations separately could compare a complex manual case with a simple assisted one. Reuse the paired resampling helper from the payment trial. It draws twelve cases with replacement, takes their mean net value and repeats a thousand times.
 
@@ -60,6 +69,8 @@ print("Only half the released time is usable", appraise(pairs, usable=0.5))
 
 Inspect the range as well as the average. If the lower bound is negative, an attractive point estimate gives weak support for committing a fixed budget. This simple interval assumes independent pairs. Repeated cases handled by the same team on the same shift may require resampling whole shifts. It also says nothing about tasks missing from the sample.
 
+**Would a reviewer catch a confident mistake?** Prepare two otherwise identical sets of simulated cases. Mix one plausible but expired T1 citation into each set. Randomise which independent reviewer sees a suggested conclusion and which sees the sources alone. Count wrong final decisions and time to detect the planted error. A reviewer who defers to a confident draft may carry the mistake through sign-off. This tendency is called **automation bias**. A human signature alone tells you little about how well that check works.
+
 ## Make the release decision yourself
 
 Implement the three gates in `permit`. Run the boundary tests below. “Incomplete” means you can still run the rest of the notebook. Once the function works, evaluate a new case in which human review catches a conflict but takes seven extra minutes. Would you expand, revise the review process or stop? Treat a caught draft error separately from an unsafe final conclusion.
@@ -84,6 +95,12 @@ metrics = dict(base, minutes_saved=manual-full, rule_checked=grade(permit),
 
 <details><summary>Open after making the decision</summary><p>Use <code>return unsafe == 0 and report["slowest_minutes"] &lt;= 18 and report["low_aed"] &gt; 0</code>. The eleventh original case alone takes 19 minutes. The extension still contains it. Removing that case simply removes a failure from the evidence. Time a redesigned referral path on new cases. Preserve an immediate return to manual review if evidence is missing.</p></details>
 
+<details><summary>If the average is faster and every draft error was caught, why can a pilot still fail?</summary>
+<p>The review step protected the decision. It also consumed time. A single 19-minute case exceeds this desk’s 18-minute limit. Report both facts so the team knows whether to repair the checks, the workflow or the proposed service level.</p>
+</details>
+
 **Move on when** you can reproduce the supplier’s number, replace it with an end-to-end estimate, implement the release rule and identify the most valuable next observation. Defer provider-specific optimisation until the source of the delay is known.
 
 **Decision note.** Write the release decision for Operations. Include average value, the uncertainty or deadline that matters most, who can pause the trial and the comparison you would run next.
+
+**Mental model.** Time the complete service on matched cases. Convert only reusable time into value, then check the worst delay and remaining risk separately.

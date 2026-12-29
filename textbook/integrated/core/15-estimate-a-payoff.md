@@ -6,7 +6,12 @@ The supplier now offers a pricing engine. Treasury wants a hedge that pays when 
 
 Assume three possible funding charges at expiry. The hedge pays the excess above AED 1,000, with a maximum payout of AED 1,000. For a charge of AED 1,400 the excess is AED 400. For AED 2,300 the excess is AED 1,300 but the contract pays only AED 1,000.
 
-Use the supplied pricing weights as assumptions for this fictional market. A payment at expiry is worth 98% of its amount today. Ignore fees and counterparty losses. The model price is the weighted mean payout times this discount factor. Predict the price before running the cell.
+Give the charges of AED 900, 1,400 and 2,300 pricing weights of 50%, 30% and 20% respectively in this fictional market. A payment at expiry is worth 98% of its amount today. Ignore fees and counterparty losses. The model price is the weighted mean payout times this discount factor. Predict the price before running the cell.
+
+<details><summary>Build the price from ten weighted tickets</summary>
+<p>Imagine five tickets pay zero, three pay AED 400 each and two pay AED 1,000 each. The ten pay 0 + 1,200 + 2,000 = AED 3,200. One ticket is worth an average AED 320 at expiry. Apply the supplied exchange between future and present money once, giving 320 × 0.98 = AED 313.60 today. These are weights for pricing the contract. You would need separate evidence to forecast how often each charge actually occurs.</p>
+<p>The right to receive the excess is a call option. The threshold is its strike. Another way to make the cap is to buy the excess above 1,000 and give up the excess above 2,000. At 2,300 you receive 1,300 and give back 300. This pair is called a call spread.</p>
+</details>
 
 ```python
 from math import asin, sin, sqrt
@@ -35,6 +40,11 @@ For three scenarios use the exact sum. For millions of paths a common approach i
 
 Here we can compute that spread exactly. Use roughly two standard errors as a planning allowance for large samples. Quadrupling the draw count should halve the allowance. A single run may behave differently.
 
+<details><summary>How do three payouts lead to tens of thousands of draws?</summary>
+<p>Subtract the AED 320 mean from each payout to get −320, 80 and 680. Squaring removes the signs. Weight the squares just like the payouts. The three contributions are 51,200 + 1,920 + 92,480 = 145,600 squared dirhams. The square root puts the spread back in dirhams. Discount it to get about AED 373.94 for a single draw.</p>
+<p>With 100 independent draws the average fluctuates about a tenth as much, since the square root of 100 is 10. To fit two standard errors into AED 4, divide twice the single-draw spread by the square root of the number of draws. Require that result to be at most 4. Multiply both sides by the square root and divide by 4. The square root must be at least twice the spread divided by 4. Square both sides to get 34,958.56 draws using unrounded values, then round up to 34,959. Independence matters. Repeating one random draw 100 times would buy no precision.</p>
+</details>
+
 ```python
 from math import ceil
 
@@ -54,11 +64,37 @@ for count in (1000, 4000, draws_needed):
 
 ## Encode an average as a probability
 
-Prepare a quantum state with one branch per scenario. Each branch starts with amplitude equal to the square root of its weight. Add a flag qubit and rotate it so its probability of one equals the branch payout divided by the cap. In the middle branch the joint probability of that scenario and flag one is 0.3 times 0.4, or 0.12. Add the last branch’s 0.20 to get 0.32. Multiplying by the cap and discount recovers today’s price.
+Imagine choosing one of the ten tickets and lighting a lamp. A zero payout never lights it. For an AED 400 payout it lights 40% of the time. For AED 1,000 it always lights. Predict how many lights you expect in 100 independent tries.
 
-Simply counting flags is still sampling. **Amplitude estimation** uses interference to learn the probability. Write it as the squared sine of an angle. Repeated pairs of reflections rotate the state in the plane spanned by the flag-zero and flag-one components. After $k$ pairs the angle becomes $(2k+1)\theta$. A small change in the initial angle can now produce a larger change in the flag rate.
+<pre>
+Scenario weight     Chance of light within branch    Share of all tries
+50%   AED   0    →               0%                 →   0%
+30%   AED 400    →              40%                 →  12%
+20%   AED 1,000  →             100%                 →  20%
+                                               Total   32%
+</pre>
 
-One amplified rate can correspond to several starting angles. Use several depths to resolve ambiguities. This small simulator draws counts at each depth and searches for a starting probability consistent with all of them. It uses the known answer to simulate observations only. The fitting function receives counts alone.
+Multiply along a branch, then add across distinct scenarios. Lighting means reading 1 on an extra **flag qubit**. For instance, give the three scenarios the two-bit labels 00, 01 and 10. Leave 11 with zero amplitude. The labels stay distinct, so the probabilities add here. Half the tickets pay something, but the lamp lights only 32% of the time because a partial payout can leave it dark. The amplitude of each scenario starts at the square root of its weight. Within it, turn the flag so its chance of 1 is the payout divided by the cap. Undo the scaling at the end. A 32% chance means 0.32 × 1,000 × 0.98 = AED 313.60.
+
+Recall the Y rotation in Workshop 13. Starting at zero, the amplitude for one is the sine of half the turn. We want its square to be 0.40. Take the square root for the amplitude, undo the sine with `asin`, then double the angle. Python uses radians, so convert to degrees for display.
+
+```python
+from math import degrees, isclose
+
+turn = 2 * asin(sqrt(400 / cap))
+print("Middle ticket · turn in degrees", round(degrees(turn), 2))
+flag_rate = sum(w * (x / cap) for w, x in zip(weights, payouts))
+assert isclose(sin(turn / 2)**2, 0.4)
+assert isclose(flag_rate * cap * discount, price)
+```
+
+## What does an extra trip through the circuit buy?
+
+Simply counting flags is still sampling. Try a starting probability of 25%. Its amplitude is 0.5, the sine of 30°. Draw an arrow 30° above the flag-zero axis. Reversing the flag-one sign reflects it down to −30°. Reflecting about the original 30° direction takes it from 60° below that direction to 60° above it, landing at 90°. Now the flag is certain. Another pair takes it to 150°, whose squared sine is back to 25%.
+
+This is the same two-reflection idea as the schedule search. Call the starting angle $\theta$ (theta) and the number of reflection pairs $k$. Each pair adds twice the original angle. Starting with one copy and adding two per pair gives $(2k+1)\theta$. Square the sine of the resulting angle for the new flag probability. Inferring the original probability from these experiments is **amplitude estimation**.
+
+One amplified rate can correspond to several starting angles. At one pair, a starting angle of 10° produces 30° and a starting angle of 50° produces 150°. Both give 25% after amplification. Use several depths to resolve ambiguities. This small simulator draws counts at each depth and searches for a starting probability consistent with all of them. It uses the known answer to simulate observations only. The fitting function receives counts alone.
 
 ```python
 def rate(probability, depth):
@@ -80,6 +116,8 @@ estimate = fit(rates) * cap * discount
 print("Depth and flag rates", rates)
 print("Fitted price", round(estimate, 2), "absolute error", round(abs(estimate - price), 2))
 ```
+
+Check the two different angles. The 78.46° gate applies only to the middle ticket. The whole prepared state has a flag probability of 0.32, giving a starting angle of about 34.45°. One pair takes that to roughly 103.35°. The predicted flag rate is now about 94.67%. How close was the simulated rate at depth one?
 
 The grid spacing of 0.001 corresponds to AED 0.98. Even when the true probability lies on the grid, noisy counts can select the wrong point. A single small error cannot establish a confidence guarantee.
 
@@ -103,6 +141,12 @@ metrics = dict(reference_price_aed=round(price, 2), fitted_price_aed=round(estim
 <p>The shift adds 2% of AED 1,000 at expiry, worth AED 19.60 today. The price becomes AED 333.20. The change exceeds the entire AED 10 tolerance. Challenge the input weights before purchasing more computing capacity.</p>
 </details>
 
+<details><summary>“The starting chance was 25% and the lamp always lit after one pair. Did the payout quadruple?”</summary>
+<p>The circuit changed the chance you observe. The contract stayed fixed. Estimate the starting chance before converting it to dirhams. Multiplying the amplified rate directly by the cap would price a different quantity.</p>
+</details>
+
 **Move on when** you can turn an AED tolerance into a sampling target, explain why deeper circuits cost more per shot and isolate an input error. Defer formal query complexity and market calibration.
 
-**Decision note** Would you buy the pricing service for this contract? Identify the baseline, the dominant risk in the revised case and evidence needed for a larger portfolio.
+**Decision note.** Would you buy the pricing service for this contract? Identify the baseline, the dominant risk in the revised case and evidence needed for a larger portfolio.
+
+**Mental model.** A payoff can be encoded as a chance by scaling it into the range from zero to one. Extra circuit depth changes how you measure that chance, while pricing still depends on the contract and the scenario weights.

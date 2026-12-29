@@ -40,3 +40,35 @@ def interval(differences):
     rng = Random(99)
     samples = sorted(mean(rng.choices(differences, k=len(differences))) for _ in range(1000))
     return round(samples[25], 2), round(samples[974], 2)
+
+
+# Keep the first two questions fixed. Within each leaf split by the middle amount.
+def _amount_branch(rows, minimum):
+    ordered = sorted(r["amount"] for r in rows)
+    if len(rows) < 2 * minimum:
+        return mean(r["issue"] for r in rows)
+    cut = ordered[len(rows) // 2 - 1]
+    lower = [r for r in rows if r["amount"] <= cut]
+    upper = [r for r in rows if r["amount"] > cut]
+    if min(len(lower), len(upper)) < minimum:
+        return mean(r["issue"] for r in rows)
+    return cut, _amount_branch(lower, minimum), _amount_branch(upper, minimum)
+
+
+def with_amounts(rows, minimum):
+    """Refine the four repeat/payee groups with median amount splits for Workshop 06."""
+    if type(minimum) is not int or minimum < 1:
+        raise ValueError("Choose at least one alert per leaf")
+
+    branches = {}
+    for key in [(False, False), (False, True), (True, False), (True, True)]:
+        group = [r for r in rows if (r["repeat"], r["new"]) == key]
+        branches[key] = _amount_branch(group, minimum) if group else mean(r["issue"] for r in rows)
+
+    def score(r):
+        node = branches[r["repeat"], r["new"]]
+        while isinstance(node, tuple):
+            cut, lower, upper = node
+            node = lower if r["amount"] <= cut else upper
+        return node
+    return score

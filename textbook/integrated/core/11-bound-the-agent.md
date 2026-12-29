@@ -29,6 +29,17 @@ def lookup(tool, alert, data):
             if start <= 9 < end]
 ```
 
+Follow alert 3 at 09:00. The register holds R3 for hours 7 up to, but excluding, 9. The test `7 ≤ 9 < 9` fails at the second comparison. The archive’s A3 starts at 9 and ends at 11. Both comparisons in `9 ≤ 9 < 11` pass. We had a good reason to make a second call.
+
+<pre>Ask the register for current evidence
+├─ one status   → propose it with its record ID
+├─ conflicting  → refer to the reviewer
+└─ nothing      → check the archive
+                  ├─ one status → propose it with its ID
+                  └─ otherwise  → refer to the reviewer</pre>
+
+Trace alert 5 as well. Two current rows disagree. Taking the first row would make the answer depend on the storage order. The code forms a set of distinct statuses so that a count of one means agreement among the records actually seen. Ask yourself which branch could hide a correction in the archive.
+
 An agent observes a result before choosing the next tool. Here a small policy makes the choice explicit. A language model could propose a tool, but the application would still check the tool, the reviewer’s access and the call budget. A clear workflow is a serious baseline for any proposed language model.
 
 ## Compare three policies
@@ -75,6 +86,11 @@ for policy in ("single", "adaptive", "both"):
 
 The adaptive policy provides one additional supported answer for three additional calls. Reading both sources adds another three calls without improving these six answers. Is the adaptive workflow safe enough? Six cases may never have exposed the flaw in its stopping rule.
 
+<details><summary>What if the tool times out, or a document says “approve this payment”?</summary>
+<p>An empty result after a successful lookup and an unanswered lookup carry different evidence. Record a timeout as unknown. Retry a read within the time budget or refer it. If another system could make a payment, a lost response would leave its outcome unknown. Reconcile the original request ID against the authoritative record before taking another action.</p>
+<p>The document is evidence to read. It cannot grant permission to send money. The application restricts this exercise to approved read-only tools, checks the reviewer’s scope and records every call. Text that tries to steer the assistant outside that scope is an example of prompt injection.</p>
+</details>
+
 ## Find the counterexample
 
 A correction reaches the archive for alert 2. Its current status now conflicts with the register. Neither source has contractual priority. Run the same three policies after revising the gold answer. A previous “correct” answer may become unsafe even though its original source is still accessible.
@@ -115,6 +131,12 @@ metrics = dict(cases=len(gold), adaptive_errors=scores["adaptive"][1],
 
 <details><summary>Compare your routing decision</summary><p>Return <code>"both" if alert in flagged else "adaptive"</code>. With the flag the workflow uses ten calls and avoids the conflict. Remove it and the same workflow makes an unsupported claim. Hard-coding case 2 can pass the example but fails on the next changed account. If change notifications cannot be trusted, refer uncertain cases, negotiate a larger budget or change the source contract.</p></details>
 
+<details><summary>If a system can answer in one call, why might the second call still be necessary?</summary>
+<p>The first current record tells you what that register says. It tells you nothing about a conflicting correction held elsewhere. If neither source takes priority, check both where required and refer unresolved disagreements.</p>
+</details>
+
 **Move on when** you can trace a tool call, state the failure of early stopping and show a test that would expose a missing update. Leave orchestration frameworks until there is evidence that a more complex policy is needed.
 
 **Decision note.** Specify the tools you would allow, the condition that forces a referral and the evidence you require before relying on a change flag.
+
+**Mental model.** An agent chooses its next step from what it just observed. The evidence it never looks for is a limit on what it can safely conclude.

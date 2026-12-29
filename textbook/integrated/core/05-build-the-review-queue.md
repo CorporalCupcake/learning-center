@@ -23,6 +23,29 @@ print(history[0][0])
 print("Last audit closes on day", max(r["closed"] for r in rows))
 ```
 
+On one morning imagine that four of the six selected alerts deserved review and two did not. A separate audit finds four more real issues outside the queue. Draw the counts before deciding how well the desk did.
+
+| | Issue | No issue | Total |
+|---|---:|---:|---:|
+| Reviewed | 4 | 2 | 6 |
+| Left out | 4 | 30 | 34 |
+| Total | 8 | 32 | 40 |
+
+If you ask how often a review was useful, stand in the first row. Four useful reviews out of six is **precision**, about 67%. If you ask how many issues we caught, stand in the first column. Four found out of eight is **recall**, 50%. The same four correct selections answer both questions. The denominator changes with the question. Without checking outside the queue we could not have filled the second row.
+
+A selected clean alert is a **false positive**. A missed issue is a **false negative**. The four boxes showing correct and incorrect calls form a **confusion matrix**. Imagine clearing every alert. You would get 32 of 40 right, or 80% **accuracy**, while missing all eight issues. A common outcome can dominate accuracy. Here the two kinds of error consume different resources, so keep both counts.
+
+<details><summary>Where do F1, ROC and precision–recall curves fit?</summary>
+<p>Give each correct find two points and each false alarm or miss one point in the denominator. With four finds, two false alarms and four misses, the <b>F1 score</b> is 8 ÷ (8 + 2 + 4) ≈ 57%. This combines precision and recall into one number. It carries no information about which mistake costs the bank more.</p>
+<p>Imagine moving the minimum score for review, the <b>threshold</b>, until more alerts qualify. At the current cutoff the false alarm rate among the 32 clean alerts is 2 ÷ 32 = 6.25%. Plot that rate against recall at each cutoff to get a ROC curve, with false alarm rate on the horizontal axis. Plot precision against recall to get a precision–recall curve. Area under a curve (AUC) summarises many cutoffs. Operations still needs the result at six reviews.</p>
+</details>
+
+### What exactly are we asking the model to learn?
+
+When an audit closes, we get a known answer, or **label**, for that alert. Learning from examples paired with answers is **supervised learning**. Predicting which of two categories applies is **classification**. Predicting how many dirhams an incident will cost is **regression**. Sorting by a score to fill the six places is **ranking**. A classifier can supply that score, but the biggest chance of an issue and the biggest expected loss need not belong to the same payment.
+
+If audits disappear you can still group similar transfers or flag unfamiliar patterns. Finding structure without labels is **unsupervised learning**. An unfamiliar transfer could be a customer’s first perfectly legitimate payroll. An anomaly is a lead to investigate. You need a reviewed sample to know how often those leads are useful.
+
 ## Separate selection from delay
 
 Imagine the archive came from two systems. Operations keeps outcomes for the six selected alerts. A separate quality team audits every alert and can take seven days to finish. Construct three extracts. First use the operations log at the end of day 60. Then use all audits available that evening. Finally wait until day 67 for every audit to close.
@@ -50,7 +73,58 @@ for sample in (operational, early, audit):
 
 Even after every selected case closes, a model trained on that queue would learn mostly about high amounts. An unreviewed small payment can still have an issue. If auditing everything is too expensive, draw a random sample outside the queue, retain its sampling probabilities and account for that design when estimating total misses. The simple totals below rely on full audit coverage.
 
+## Build your first tree with eight closed alerts
+
+Take a small practice sample where every answer has arrived. Four alerts had an issue. With no other information, you could give the next alert a score of 4 ÷ 8 = 50%. Then an analyst asks, “Was this a repeat notice?” Trace one new alert down the diagram before reading the rates.
+
+<pre>Eight alerts, four issues
+Was the notice repeated?
+├─ No  →  one issue  among four alerts  →  1 ÷ 4 = 25%
+└─ Yes →  three issues among four alerts →  3 ÷ 4 = 75%</pre>
+
+This is a **decision tree**. The first question sits at the **root**. Each answer follows a **branch**. A group where we stop asking questions is a **leaf**. Its score is the share of training examples in that group with a confirmed issue. The future outcome helps us estimate that share during training. Tomorrow morning we only need the answer to the question.
+
+### How does the tree learn which question to ask?
+
+Try two questions on the same eight alerts. A 75% forecast for an actual issue misses by 1 − 0.75 = 0.25. For a clean alert it misses by 0.75 − 0 = 0.75. Square each difference so opposite mistakes cannot cancel and larger misses cost more. Average over **alerts**, giving a large group proportionally more weight. For binary outcomes this average is the **Brier score**.
+
+- With no question every error has size 0.5. The average square is 0.5 × 0.5 = 0.25.
+- After asking about repeats, six errors have size 0.25 and two have size 0.75. The sum is 6 × 0.0625 + 2 × 0.5625 = 1.5. Divide by eight to get 0.1875.
+- If both groups still contain two issues out of four, you keep predicting 50%. That question buys nothing on these rows.
+
+```python
+# Each position is the same alert across all three lists. 1 means yes, 0 means no.
+outcomes = [1, 0, 0, 0, 1, 1, 1, 0]
+repeat   = [0, 0, 0, 0, 1, 1, 1, 1]
+new      = [0, 0, 1, 1, 0, 1, 1, 0]
+
+def try_question(answers):
+    rates = {}
+    for side in set(answers):
+        group = [y for flag, y in zip(answers, outcomes) if flag == side]
+        rates[side] = sum(group) / len(group)
+    misses = [(rates[flag] - y)**2 for flag, y in zip(answers, outcomes)]
+    return rates, mean(misses)
+
+for name, answers in [("no split", [0]*8), ("repeat", repeat), ("new payee", new)]:
+    print(name, try_question(answers))
+```
+
+**Change one thing.** Move the first alert to the repeat group by changing the first 0 in the `repeat` list to 1. Rerun the cell. Predict the two leaf rates. Why is a simple average of those two rates misleading now?
+
+<details><summary>Check the two branches</summary>
+<p>The no branch has zero issues in three. The yes branch has four in five. Averaging 0% and 80% gives 40% because it incorrectly gives the smaller group equal weight. Count the alerts instead. Three times zero plus five times 0.8 gives four expected issues across eight alerts, restoring 50%.</p>
+</details>
+
+A tree with one question is often called a **stump**. Asking another question inside a branch can reveal a pattern that depends on the first answer. A question that isolates one person could also give a perfect historical score and be useless tomorrow. In Workshop 06 you will limit branch sizes and test on later mornings.
+
+<details><summary>What if the queue is for fraud or anti-money laundering?</summary>
+<p>Agree on the label first. A customer disputing a payment, an analyst escalating an unusual pattern, and an investigation confirming wrongdoing are three different events. A model trained on historical escalations can reproduce who the team looked at. It cannot establish wrongdoing. Keep the decision to review separate from any decision to block or report. Check a sample outside the queue for cases a previous rule never selected.</p>
+</details>
+
 ## Make the comparison fail safely
+
+If the repeat queue catches three issues on Monday and the amount queue catches one, the gain is two. If both catch four on Tuesday, the gain is zero. Keep the pairs together. The average gain is (2 + 0) ÷ 2 = one extra issue per morning. To see how much a few particular mornings might sway that average, draw two days with replacement. You could get Monday twice, one of each, or Tuesday twice, giving averages of two, one or zero. Repeating that resampling is a **bootstrap**.
 
 The next cell deliberately tries to rank by two future fields. Both accesses must fail. That test catches a programming error. It cannot tell you whether a field called repeat was quietly recomputed overnight. To test that failure you would need the actual intake snapshot and the timestamp of each update.
 
@@ -104,4 +178,10 @@ metrics = dict(days=len(history), capacity=6, reviewed=len(reviewed),
                repeat_gain=compare(lambda r: r["repeat"])[0], four_slot_gain=gain)
 ```
 
+<details><summary>Can we add the eventual audit result as a question if it gives a perfect tree?</summary>
+<p>It explains every completed row, but the desk has to choose before the audit finishes. Check the time the field became available. For the same reason, an empty outcome on day 60 is still unknown.</p>
+</details>
+
 **Move on when** you can reconstruct the 360 historical selections, distinguish missing from delayed labels and defend a fair replay. In your note, decide which extract to release for model development and name the evidence you would request if the audit vanished. Defer any claim about prevented losses.
+
+**Mental model.** Score an alert with information available at selection time. A tree routes it to a group of past alerts, and a later audit tells you what the selection found and missed.

@@ -28,6 +28,32 @@ The other gates require the lower end of the paired daily gain interval to excee
 
 ## Diagnose the change
 
+Imagine 100 alerts from small firms. Yesterday 10 clean alerts entered the queue. Today 18 do. The burden rose from 10 per 100 to 18 per 100, an increase of **eight percentage points**. The number of unnecessary reviews rose by 8 ÷ 10 = 80% relative to the old count. Our four-point limit uses the first comparison. It counts all segment alerts in the denominator, including those outside the queue.
+
+### Is this the same failure as overfitting?
+
+Suppose the old system marked a repeat only when a second notice arrived. A new feed might mark automatic retries too. You could spot the rise in flags at intake. To tell whether a flag still predicts an issue, you also need completed audits.
+
+| Question | Evidence needed | First action |
+|---|---|---|
+| Did a complex rule fit yesterday’s accidents? | Compare training and fresh mornings from the same period | Simplify the model and rerun Workshop 06 |
+| Did the mix of inputs change? | Repeat flags per 100 alerts, by segment and date | Inspect raw events and delivery times |
+| Did the meaning of repeat change? | Issues per 100 repeats after outcomes mature | Compare like-for-like alerts and investigate the feed |
+
+A shift in the input distribution is **data drift**. A change in how outcomes depend on inputs is **concept drift**. The two can occur together. A burst of repeats alone proves neither a broken feed nor a change in customer behaviour.
+
+### Can two systems disagree on the very same payment?
+
+Replay the AED 12,000 example. Imagine the live feed counts an automatic retry while the training extract excluded it. The payment and model weights are unchanged. Predict the direction of the score change.
+
+```python
+offline = dict(amount=12_000, new=True, repeat=False)
+live = dict(offline, repeat=True)
+print(f"Training definition {risk(offline):.1%} · live definition {risk(live):.1%}")
+```
+
+The score jumps from 13.4% to 55.2%. When the training pipeline and live service compute different inputs for the same event, the fault is called **training–serving skew**. You can test that today by replaying identical raw records through both paths. If both paths agree but today’s events look different, investigate drift. Retraining on yesterday’s extract alone leaves a live conversion error in place.
+
 Read the report function before running it. Identify which monitoring signal can be computed immediately at intake. If pending outcomes were filled with zero, how would that change the apparent number of unnecessary reviews? The printed order is total extra issues, interval for daily gain, repeat frequency by segment and unnecessary selections per alert by segment.
 
 ```python
@@ -56,6 +82,19 @@ print("Shadow", after)
 ```
 
 <details><summary>Check the alarm before changing the model</summary><p>Small-firm repeat frequency rises from 17.3% to 55.5%. The corresponding unnecessary selection rate moves from 9.9% to 18.1%, an increase of 8.2 percentage points. The other segment moves from 10.7% to 7.6%. Nineteen extra discoveries overall can coexist with a breached small-firm gate. A changed upstream definition of repeat is one hypothesis. Compare raw event IDs and ingestion times with the original feed before attributing the change to customer behavior.</p></details>
+
+```python
+def repeat_check(days):
+    small = [r for day in days for r in day if r["segment"] == "small"]
+    repeated = [r for r in small if r["repeat"]]
+    print(f"Repeats {len(repeated)}/{len(small)}",
+          f"issues among repeats {sum(r['issue'] for r in repeated)}/{len(repeated)}")
+
+repeat_check(reference)
+repeat_check(shadow)
+```
+
+Read the denominators out loud. The first rate asks how often the signal fires. The second asks what you would find when it fires. The second can change because the mix of other features changed, so inspect amounts and payee status before diagnosing the cause.
 
 ## Make an independent intervention
 
@@ -114,4 +153,12 @@ metrics = evaluate(candidate)
 
 Rollback here means suspending the parallel writer, preserving the versioned evidence for review and verifying that the live amount list is unchanged. A feed repair deserves a replay against frozen morning snapshots before you request fresh data. Even a passing result supports only another bounded shadow test. Evidence that review changes outcomes requires a separate intervention study.
 
+<details><summary>Could removing the segment name guarantee equal review burdens?</summary>
+<p>The scoring function can still respond to features distributed differently across segments. For example, a repeat flag that fires more often for small firms can push more of them into the queue. Measure the result after the change.</p>
+</details>
+
+**Rehearse a rollback.** Save the intake timestamps, input definitions, model version, threshold or slot rule and tie breaker together. Replay yesterday’s list from those records. If the release changes a list unexpectedly, Operations keeps the amount queue, Engineering checks the first differing step and the model owner records the decision. This shadow queue never triggers calls. A limited live rollout, sometimes called a **canary**, would affect a small group and requires its own approval and stop conditions.
+
 **Move on when** you can defend a stop or extension despite pressure from a favorable average. In your note, give your decision, the binding gate, a numerical result and the evidence needed to reopen the case. Defer live routing and any claim of customer benefit.
+
+**Mental model.** Monitor what reaches the model, what it predicts and what the later audit reveals. A favourable average can conceal a costly change for one group.

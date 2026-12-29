@@ -2,7 +2,16 @@
 
 The fictional bank has a learned queue that looks promising in historical replay. A director multiplies extra issues found by AED 800 and calls the result savings. Challenge that calculation by designing a trial where each morning gets only one policy. Your target is the change in unresolved issues across all 40 alerts when the desk switches queues and still investigates six cases a day.
 
+Try shrinking the desk to one slot. The old rule would call A. The model would call B. If the call resolves B’s issue, the model team can report a success. But suppose calling A would also have resolved an issue. The total would still be one resolution under either policy. Now suppose A’s issue was impossible to resolve. The same success on B is worth one additional resolution.
+
+The missing fact is what would have happened under the other choice. That unobserved alternative is the **counterfactual**. Finding an issue is a prediction task. Estimating the change caused by switching policies is a causal question. A better tree or a more accurate risk probability cannot answer it alone.
+
 The bank cannot investigate a case twice under identical conditions. It could run the model silently alongside the amount rule to compare selections, but the unacted list would tell you little about what an investigator could have prevented. This is a simulated experiment with no payment actions.
+
+<details><summary>Would you always call the higher-risk customer?</summary>
+<p>Suppose A has a 60% chance of an issue and a call resolves only 10% of those issues. The chance of resolving one is 0.60 × 0.10 = 6%. B has a 30% chance but responds in half of those cases, giving 0.30 × 0.50 = 15%. With equal losses and no spontaneous resolutions in this example, B is the better call. You would need a comparison with no call to estimate the extra effect in practice.</p>
+<p>A model explanation might tell you how much a repeat flag contributed to A’s score. It cannot tell you what would happen if you called A. Those claims need different evidence.</p>
+</details>
 
 ## Specify the mechanism before looking at results
 
@@ -49,6 +58,8 @@ An individual alert winning a place displaces another. Randomizing each alert in
 
 Keep every alert in the outcome count for its assigned day, including alerts staff never see. Assume a separate audit reveals all unresolved issues after follow-up. In an actual design, freeze the follow-up horizon and wait until both mornings have matured. If staff carry cases across days, assign whole shifts or weekends with a defensible gap between arms.
 
+Think of a pair with six unresolved issues on the amount morning and four on the model morning. Subtract in that order to get +2. If the next pair gives 3 − 4 = −1, the average improvement is (2 − 1) ÷ 2 = 0.5 issue per policy day. Multiply by AED 800 to get AED 400 of gross benefit, then subtract AED 95 once to get AED 305. These two invented pairs show the arithmetic. A busy morning can favour either rule by chance, which is why we randomise and repeat.
+
 ```python
 def trial(pairs):
     assign = Random(17)
@@ -92,6 +103,10 @@ print("All pairs", estimate, bounds)
 print("Break-even operating cost", round(mean(reductions)*loss, 2))
 ```
 
+<details><summary>Does a system that learns from calls need reinforcement learning?</summary>
+<p>Here we compare two frozen rules. Imagine instead that today’s call changes which cases return tomorrow and the system has to learn a sequence of actions from their later rewards. That is a potential <b>reinforcement learning</b> problem. A reward for issues found might encourage repeat calls on one unresolved incident. Specify the outcome over time and the actions the desk permits before considering such a system. Our fixed-policy trial answers the narrower question we actually have.</p>
+</details>
+
 ## Challenge the operating case
 
 A second team now requires an extra AED 120 per day for independent assurance. Before editing the next cell, calculate the largest additional daily charge the point estimate could absorb. Change `extra_cost` and test whether both ends of the interval move by the same amount. Does the answer depend on a change in model quality?
@@ -110,4 +125,10 @@ metrics = dict(pairs=len(reductions), capacity=6, avoided=sum(reductions),
 
 Before recommending more data collection, ask which uncertainty dominates. More pairs can narrow sampling uncertainty. They cannot establish an invented AED 800 loss or ensure that repeated alerts represent separate incidents. To price a real study, reconcile incident IDs, actual recoveries and staff effort before estimating the sample size for a useful minimum effect.
 
+<details><summary>The model found two extra issues. Has it saved AED 1,600?</summary>
+<p>That multiplication prices two incidents only if they are distinct, both losses would have occurred and the change in policy actually prevented both. Count unresolved incidents across everyone assigned to each policy and subtract the extra cost.</p>
+</details>
+
 **Move on when** you can defend the assignment unit, explain the misleading observation and price the full queue comparison. In your note, decide whether to fund further measurement at the revised cost and identify the assumption most likely to overturn your decision. Defer any promise of realized savings.
+
+**Mental model.** Predicting who has an issue and learning who benefits from a call are different tasks. Compare whole policies when every extra call displaces another one.

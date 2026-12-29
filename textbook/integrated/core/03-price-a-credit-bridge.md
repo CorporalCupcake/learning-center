@@ -22,13 +22,25 @@ Agreeing a price also requires a view of repayment. A delayed invoice can create
 
 Use two mutually exclusive economic scenarios. Conditional on normal conditions the supplier has a 2% probability of default over the year. In stress this rises to 8%. The supplier draws half its remaining commitment halfway through a stressed year. We assume any default and recovery occur at year end.
 
-| Quantity | Meaning in the model |
-|---|---|
-| PD | Probability the supplier defaults within the year given the scenario |
-| EAD | Principal exposed at default, including additional drawings |
-| LGD | Fraction of that principal lost after recovery costs |
+Imagine 100 normal years with this same loan. In 98 years the supplier repays. In the other two the bank loses AED 40,000 each time, because AED 60,000 of the AED 100,000 comes back. Spread the AED 80,000 loss across 100 years to get AED 800 per normal year. That amount is an average across possibilities. No single default costs only AED 800 here.
 
-For a default in normal conditions, 60% of the principal is recovered. The loss is AED 40,000. Averaging across default and repayment gives AED 800 conditional on normal conditions. Multiply by the probability of normal conditions to get its contribution to the whole book’s expected loss from this loan.
+Ask three questions in order. How often does the borrower fail to repay? How much is outstanding then? How much of that amount stays lost?
+
+| Input | Meaning | Normal year | Stressed year |
+|---|---|---:|---:|
+| PD | Probability of default during the year in this scenario | 2% | 8% |
+| EAD | Exposure at default, in AED | 100,000 | 125,000 |
+| LGD | Loss given default, as a fraction of exposure | 40% | 55% |
+
+The stressed exposure includes half of the unused 50,000, so add 25,000 to the original 100,000. A default then costs 125,000 × 0.55 = 68,750. The average over stressed years is 0.08 × 68,750 = 5,500.
+
+<pre>Year
+├─ Normal (80%) ┬─ Default (2% within normal) → lose 40,000
+│              └─ Repay   (98%)              → lose      0
+└─ Stress (20%) ┬─ Default (8% within stress) → lose 68,750
+               └─ Repay   (92%)              → lose      0</pre>
+
+Multiply along a path and add across paths. The normal branch contributes 0.80 × 800 = 640. The stress branch contributes 0.20 × 5,500 = 1,100. Together that is AED 1,740. In `weight × PD × EAD × LGD` the weight is the chance of the scenario. PD is conditional on having reached it. Only EAD carries currency units, so the answer is in AED.
 
 ```python
 # Scenario probability, PD, fraction of unused commitment drawn, LGD
@@ -63,11 +75,18 @@ pooled = weighted(1) * weighted(2) * weighted(3)
 print("Product of averages", round(pooled, 2), "understatement", round(expected - pooled, 2))
 ```
 
+<details><summary>Could a report show zero loss at the 95th percentile while the loan is risky?</summary>
+<p>Normal defaults take 0.80 × 0.02 = 1.6% of all outcomes. Stressed defaults take 0.20 × 0.08 = another 1.6%. In 96.8% of cases the credit loss is zero. The smallest loss covering at least 95% of cases, the 95% <b>value at risk</b> (VaR), is therefore zero in this illustration.</p>
+<p>Look inside the worst 5% instead. Take both 1.6% default groups, then 1.8% of outcomes with zero loss to fill the 5%. All the expected loss of 1,740 sits in that tail. Its average loss is 1,740 ÷ 0.05 = AED 34,800. This is <b>expected shortfall</b>. The two measures answer different questions about the boundary and the severity beyond it.</p>
+</details>
+
 ## Distinguish the fee from the loss limit
 
 Treasury charges 4% on the average amount funded during the year. Credit allocates AED 12,000 of capital to this exposure and requires a 10% annual return **above** funding cost on that allocation. These are internal pricing assumptions. The allocation is a share of the bank’s loss-bearing resources. Charging for it does not place that much cash into the settlement account.
 
 Operations incurs AED 600 today. Discount the year-end funding charge, expected loss and capital charge at 5% to compare with today’s fee. At that discount rate AED 1.05 in a year has a present value of one dirham. The simplified calculation omits taxes, early repayments and the cost of keeping unused commitments available.
+
+Why divide by 1.05? Put AED 100 aside today at 5% and in a year you have AED 105. To work backwards from 105, divide by 1.05 and recover 100. Do that to the combined year-end costs. The AED 600 is incurred today, so leave it outside the division.
 
 ```python
 def quote(terms):
@@ -85,6 +104,11 @@ floor, remaining = quote(scenarios)
 ```
 
 A separate concentration test starts with AED 80,000 of portfolio capital available before this loan’s loss and requires at least AED 10,000 to remain. Ignore fees, other earnings and other losses in this isolated test. A stressed default consumes AED 68,750, leaving AED 11,250. The portfolio narrowly passes. Deducting the expected loss again would count part of the same loss twice.
+
+<details><summary>Why might Risk, Finance and Treasury quote three different amounts?</summary>
+<p>Suppose Risk checks the drawn AED 100,000 only. With a fictional risk weight of 75%, it counts 100,000 × 0.75 = AED 75,000 of risk-weighted assets. At an internal capital target of 12%, that uses 75,000 × 0.12 = AED 9,000 of capacity. The percentages here are teaching assumptions.</p>
+<p>Finance used AED 12,000 for pricing, which costs 1,200 at the required return. Treasury needs the full 100,000 when it leaves the bank. The loan might lose 68,750 in a stressed default. These answer different questions about capacity, return, settlement and possible loss. Adding them would double-count exposures.</p>
+</details>
 
 ## Challenge the approval
 
@@ -109,6 +133,12 @@ metrics = dict(peak_with_bridge_aed=peak + drawn, expected_loss_aed=round(expect
                revised_capital_aed=round(new_remaining, 2))
 ```
 
+<details><summary>Does a larger fee make a stressed borrower owe less?</summary>
+<p>It can compensate the bank for a higher average loss. In this exercise the fee changes neither the amount drawn nor the fraction recovered. Check the worst loss against the capital floor separately.</p>
+</details>
+
 **Move on when** you can trace a loan into settlement cash, explain the error from pooling risks and distinguish a profitable quote from a tolerable default. Defer accounting allowances and formal capital models.
 
 **Decision note.** Approve, resize or decline the revised proposal. Give a binding number for both Credit and Treasury.
+
+**Mental model.** Within each scenario combine the chance of default, money exposed and fraction lost. Price the average and test whether the bank can absorb the bad outcome.

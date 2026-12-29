@@ -6,11 +6,36 @@ Build a small model of how context affects a prediction, then test drafts from a
 
 ## From a token to a prediction
 
-A language model breaks text into tokens and assigns a vector to each token. At a given position, an attention head makes a **query** about what context is useful. Earlier positions expose **keys** for matching and **values** carrying information. A dot product scores each match. A softmax turns the scores into positive weights that sum to one.
+Read “the receipt can fund a payment” and “the receipt **cannot** fund a payment”. The shared words help you find the subject. One short piece reverses the decision. Imagine a reader looking back at earlier pieces of text and deciding which information to carry forward.
 
-A transformer learns these projections from examples. During next-token training, the loss for the observed token is $-\log p$. Predicting the correct token with probability 0.1 costs about 2.30 units of loss. Raising that probability to 0.5 cuts the loss to 0.69. Gradients adjust the parameters to make observed continuations more likely. The training target alone cannot certify a source’s authority.
+A language model divides text into pieces called **tokens**, which might be words or parts of words. Here “token” means a unit of text. The payment token in the bank’s ledger is a separate object. The model represents each text piece with a list of numbers, a vector like the ones in Workshop 09, but learned from examples.
 
-Here is one deliberately small attention head. Two coordinates represent relevance to the payment and to settlement. A value of +1 favours “allow” and −1 favours “wait”. In an actual model the values would be learned vectors, with many heads, layers and an output projection. The signed summary below is a teaching device.
+Imagine completing “wait until …”. If training text often continues with “settlement”, the model can learn to give that piece more probability. It chooses a piece, adds it to the text and predicts again. A fluent answer can still invent a condition. This is a **hallucination** when it presents an unsupported invention as fact.
+
+<details><summary>How do we get from the risk model to a neural network?</summary>
+<p>Take two inputs, 1 for payment and 1 for settlement. Add them and subtract 1.5. Both present gives 0.5, just one gives −0.5. Keep positive results and replace negative ones with zero. This simple unit now sends a signal only when both clues appear. The clipping step is a nonlinear activation, often called ReLU.</p>
+<p>A layer runs many such units. A later layer can use the clues those units have combined. This is a neural network. Without a nonlinear step, successive weighted sums and offsets collapse into another weighted sum and offset. To train the layers, trace how a change in each weight affects the final penalty through the steps in between. Computing those slopes backwards is backpropagation. The optimiser uses them to update the weights, as in Workshop 06.</p>
+</details>
+
+### Trace one reader by hand
+
+Suppose we care about both payment and settlement. Give each a 1, so the request is `(1, 1)`. The current passage T2 matches both and says “wait”. The expired T1 matches only payment and says “allow”. We deliberately let the expired version back in to see the consequence.
+
+| Passage | Match coordinates | Multiply and add | Message to carry |
+|---|---|---|---|
+| T2 | (1, 1) | 1 × 1 + 1 × 1 = 2 | −1 for wait |
+| T1 | (1, 0) | 1 × 1 + 1 × 0 = 1 | +1 for allow |
+
+The request is the **query**. A passage’s match coordinates are its **key**. The message we carry from it is its **value**. A single **attention head** computes a weighted combination of the values. We chose those numbers for teaching. Actual transformer models learn many such transformations, and a value is usually a vector.
+
+1. Divide the two matches by √2 because we used two coordinates. You get about 1.414 and 0.707.
+2. Subtract the larger score from both, giving 0 and −0.707. Applying `exp` gives 1 and approximately 0.493. Subtracting the same number multiplies both exponential values by the same factor, which cancels at the next step.
+3. Divide each by their sum, 1.493. T2 gets about 0.670 and T1 gets 0.330. Turning scores into these positive shares is called **softmax**.
+4. Mix the messages. The result is 0.670 × (−1) + 0.330 × 1 = −0.340. It leans towards “wait”. Predict what three copies of T1 would do before running the cell.
+
+<details><summary>How does a model learn those numbers?</summary>
+<p>Suppose the next text piece in a training example is “wait”. If the model gave it a 10% chance, its penalty is about 2.30. If it gave it a 50% chance, the penalty falls to 0.69. This penalty is the negative natural logarithm of the probability assigned to the observed piece. Written <code>−log(p)</code>, p is that probability and the minus sign turns the logarithm into a nonnegative cost. Training adjusts weights in directions that reduce this cost across examples. Predicting typical text well cannot certify that a source is current.</p>
+</details>
 
 ```python
 from math import exp, sqrt
@@ -32,6 +57,16 @@ print(attend((1, 1), [current]))
 ```
 
 Scaling by the square root of the dimension limits score growth as more coordinates are added. With one copy of each passage, the current one receives roughly two thirds of the weight. Repeating the expired passage can reverse the sign. More context can amplify a mistake. In a system that retrieves passages before generating text, often called **RAG**, enforce date and access conditions before constructing that context.
+
+### Which part should change when the policy changes?
+
+| What the reviewer sees | First change to test | Why |
+|---|---|---|
+| T1 appears after it expired | Filter the evidence by date and rebuild the search index | Retrieval-augmented generation (RAG) supplies current text at answer time |
+| T2 is present, but the answer omits its identifier | Request the ID in a structured response and validate it | A prompt changes the instructions for this request |
+| Across many current policies the model still mishandles exceptions | Collect checked examples and compare a fine-tuned model on unseen cases | Fine-tuning changes learned weights and needs a fresh evaluation |
+
+A **transformer** uses attention and learned layers repeatedly to update token representations. Its **context window** limits how many tokens it can consider together. Check the actual input. A long document may have pushed the qualifying words out of view. During **pretraining** the model learns broad text patterns. Later training can teach it to follow instructions. Neither step tells it that the bank changed T2 this morning.
 
 ## Evaluate the complete claim
 
@@ -96,6 +131,12 @@ metrics = dict(cases=len(log), answerable=sum(row[1] is not None for row in log)
 
 <details><summary>Check your estimate</summary><p>Try a settled event with “eligible” and T1. Both checks refer it. On the eight cases, citation alone gives two correct answers, three unsafe answers and three referrals. The strict check gives two correct answers, zero unsafe answers and six referrals. The extra three referrals cost twelve minutes. Preventing unsafe answers may justify that time. A simpler rules engine still deserves a comparison.</p></details>
 
+<details><summary>Could attention give the most weight to the correct clause and still produce a wrong answer?</summary>
+<p>Yes. Attention combines information. An answer can still omit the requirement to settle first. Check the proposed conclusion against both the source condition and the recorded event.</p>
+</details>
+
 **Move on when** you can explain one attention calculation, distinguish a reference from supporting evidence and challenge a claim of perfect answer quality. Defer training a large model until you have shown what the simpler baseline cannot do.
 
 **Decision note.** Name one task you would keep deterministic, one task you would test with generation and the measurement that would justify the difference.
+
+**Mental model.** A model combines clues to predict text. A separate evidence check must establish whether the actual case satisfies the condition in the cited rule.

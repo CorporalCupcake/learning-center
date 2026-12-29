@@ -6,7 +6,9 @@ This project uses a new desk and a new dataset. You will select an opportunity t
 
 ## Understand the desk before the proposal
 
-A **nostro account** is our bank’s account with another bank, often used to settle in a foreign currency. Imagine a euro payment due at a correspondent at noon. An AED balance back home does not meet that obligation until the bank can arrange euro funding by the cutoff. Holding excess euros has a cost. A deficit may require an expensive last-minute transfer.
+Imagine a euro payment due at noon. Our bank keeps euros with a second bank that handles local payments for us. That bank is the **correspondent**. We call the balance we hold there our **nostro account**. An AED balance back home does not meet that obligation until the bank can arrange euro funding by the cutoff. Holding excess euros has a cost. A deficit may require an expensive last-minute transfer.
+
+Suppose we need EUR 10,000 and the desk quotes AED 4.00 per euro for delivery tomorrow. The cost would be AED 40,000. If the rate rises to 4.05 before we agree a trade, the cost rises by 10,000 × 0.05 = AED 500. A rate agreed today for delivery on a future date is a **forward**. Locking that price for tomorrow still leaves today’s noon payment uncovered. Separate the exchange rate, the currency amount and the date the cash is usable.
 
 The following fictional observations cover 100 operating days. Assume the costs have been expressed in AED using an agreed reporting rate. Nobody has demonstrated how much is actually avoidable.
 
@@ -21,6 +23,10 @@ A technology lead should also propose something no vendor offered. Interview the
 ## Test the size of the opportunity
 
 Use the desk’s recorded penalty or workload as an upper bound on what can be recovered. A minute of reassigned capacity is valued at AED 3 in this example. The 100-day forward view assumes similar volumes. Assume the quoted costs include implementation and running costs for that horizon.
+
+The desk spent AED 14,000 on funding penalties. Recovering 10% saves 1,400 before paying 3,000, leaving a loss of 1,600. At 45% it saves 6,300, leaving 3,300. To break even ask what share of 14,000 equals 3,000. Divide both sides by 14,000 to get 3,000 ÷ 14,000 ≈ 21.4%. These endpoints are scenarios we chose. They have no measured confidence level.
+
+For the assistant, 1,400 minutes × AED 3 gives AED 4,200 of potential capacity. The cash benefit depends on what work changes. Show which overtime invoice shrinks or which extra cases the desk can actually take.
 
 ```python
 # Observed loss or time value, proposed cost, plausible low/high recovery fractions
@@ -64,9 +70,23 @@ Use one of these readings already indexed in the course when you can access it. 
 
 A method paper on estimating payoffs cannot validate a supplier’s settlement scheduler. A transfer to a different problem needs its own evidence. Record one specific result you reproduced, a missing assumption and an event that would make you revisit a deferred technology.
 
+## Decide whether the evidence travels
+
+Two newsletters repeat a supplier’s claim of “40% fewer shortfalls”. Both cite the same ten-day demonstration. Count one experiment. If shortfalls fell from five to three, that is two fewer days, a 40% reduction relative to five. It says nothing about the **size** of the remaining gaps. Three gaps of four lots each could be worse than five gaps of one.
+
+Turn the headline into an entry another analyst can check. Record the original document, version, page or table, comparison rule, dates, exclusions and who funded the test. Then ask what changed between their desk and ours.
+
+| Evidence available | What it supports | Next test before spending more |
+|---|---|---|
+| Paper or simulation | A mechanism can work under stated assumptions | Reproduce one result and deliberately break an assumption |
+| Prototype on historical data | It can process these recorded cases | Compare with an earlier file and a fixed buffer on untouched days |
+| Live inputs with the desk still in charge | It can meet the clock under observed conditions | Rehearse an outage with Operations and agree who can stop it |
+
+If a test cannot change the decision, postpone it. Even recovering 100% of the scheduler’s AED 5,000 burden cannot pay its AED 7,000 quote. A better runtime demo alone cannot close that gap.
+
 ## Write the experiment charter
 
-The next three workshops investigate the euro funding proposal so you can compare your reasoning with a common case. You can still recommend a different priority. Distinguish the historical opportunity estimate above from the new replay sample. The replay will replace assumptions with measured incremental costs.
+The next three workshops investigate the euro funding proposal so you can compare your reasoning with a common case. You can still recommend a different priority. Distinguish the historical opportunity estimate above from the new replay sample. The replay will compare bookings on recorded days under an explicit penalty model.
 
 Before opening the next notebook, commit to a baseline, unit of comparison and rejection rule. Do not use account balances observed after booking. Operations can cover an emergency shortfall of at most two lots of EUR 10,000 each. The proposed method must show a positive lower estimate of net savings and stay within that backup limit. Decide what a missing warning should trigger.
 
@@ -77,6 +97,12 @@ metrics = dict(break_even_fraction=funding[0], downside_aed=funding[1],
                emergency_limit_lots=2)
 ```
 
+<details><summary>“The proposal could save AED 6,300. Should I put that in the budget?”</summary>
+<p>That is the gross upside at an assumed 45% recovery. The original quote leaves 3,300 net in that scenario. A 10% recovery loses 1,600. Test whether the improvement is real, early enough and large enough before promising savings.</p>
+</details>
+
 **Move on when** you can give the desk a problem, a non-model alternative, a credible mechanism and one measurable reason to abandon the pilot. Defer surveying additional suppliers until an unresolved question justifies it.
 
 **Decision note.** Write four sentences covering the opportunity, your evidence source, the strongest comparator, and a threshold and owner for stopping. This becomes the opening of your research brief.
+
+**Mental model.** Work backwards from a costly decision to the information that could change it. A technology earns a test when its proposed mechanism, plausible upside and unresolved question fit that decision.

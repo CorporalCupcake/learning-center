@@ -8,6 +8,20 @@ The bank opens with AED 3 million. Payment A costs AED 5 million and must go in 
 
 Write a plan with two bits, A on the left and B on the right. Zero means morning and one means noon. In `01`, paying A takes cash to −2 million. The receipt raises it to 1 million. Paying B takes it to −3 million. The line covers the largest deficit. In `00` the closing deficit is identical. Can this plan survive the morning?
 
+Try paying both in the morning. Start with 3, subtract 5 and then 4. You reach −6 before the receipt arrives. The receipt brings you back to −3, but the line only covers 3. A plan can balance at noon and still fail at 10:00.
+
+Read the first fork as A’s slot and the second as B’s. Each path gives one candidate schedule. Follow `01` with your finger.
+
+<pre>Which slot for A?
+├─ morning (0)
+│  ├─ B morning (0) → 00   needs 6 million, fails the line
+│  └─ B noon    (1) → 01   needs 3 million, passes
+└─ noon (1)
+   ├─ B morning (0) → 10   A misses its deadline
+   └─ B noon    (1) → 11   A misses its deadline</pre>
+
+This is a tree of choices we wrote down from the contract. In Workshop 06 the model learned the questions from examples. Here we already know the rule, so we can discard the whole bottom branch before trying a quantum algorithm.
+
 ```python
 from itertools import product
 from math import isclose, sqrt
@@ -34,9 +48,22 @@ This classical enumeration gives an exact reference. The two plans starting with
 
 The supplier’s device returns plans in B, A order. The desk expects A, B. A test with both payments in the morning would hide this mismatch. Send a known input with different slots before trusting the search.
 
-**SWAP** exchanges the states on the two wires. **CNOT** means controlled X. Here the left wire controls the right one. If the left bit is 1, flip the right bit. If the left bit is 0, leave the right bit alone. Neither gate measures the wires.
+Use `10` as the test input. To change the wire order, put the old right entry on the left and the old left entry on the right. We need `01`. This exchange is called **SWAP**. A wire in a circuit diagram represents one qubit as time passes.
 
-A two-qubit state lists amplitudes in the order `00`, `01`, `10`, `11`. For example, `(0, 0, 1, 0)` gives plan `10` with certainty. Predict where each gate sends that amplitude, then check all four inputs.
+Now try a different instruction. Keep the left bit and flip the right bit only when the left bit is 1. From `10` this gives `11`. From `01` the left bit is 0, so the right bit stays 1. This is a **controlled NOT**, abbreviated **CNOT** or **CX**. NOT is the X gate from Workshop 13. We call the left wire the control and the right wire the target.
+
+| Input | SWAP | CNOT | Why CNOT does that |
+|---|---|---|---|
+| 00 | 00 | 00 | Control 0 leaves 0 alone |
+| 01 | 10 | 01 | Control 0 leaves 1 alone |
+| 10 | 01 | 11 | Control 1 flips 0 to 1 |
+| 11 | 11 | 10 | Control 1 flips 1 to 0 |
+
+## Why the code has four entries for two wires
+
+One wire has two possible readouts. For each possible A there are two possible B values, so the pair has 2 × 2 = 4 joint readouts. We keep one amplitude per **joint** result in the order `00, 01, 10, 11`. This ordering is our convention. The state `(0, 0, 1, 0)` puts all the weight in the third position, `10`.
+
+Look down the SWAP column. Only the middle two labels exchange places, so only their amplitudes move. CNOT exchanges the final two instead. Neither gate needs to read a bit. On a superposition it moves each amplitude according to the same table, preserving its sign and phase. The simulator’s `readout` lists predicted probabilities. One physical readout would give just one plan.
 
 ```python
 def SWAP(state):
@@ -82,6 +109,22 @@ Back in the desk’s A, B order, read the circuit from left to right. H puts A i
               │
 B   0 ─────── ⊕ ──</pre>
 
+Start at `00`. H acts on A while B stays at 0. From Workshop 13 the morning state becomes two equal amplitudes of length `s`, where `s` is about 0.707. The two occupied positions must therefore be `00` and `10`. CNOT leaves `00` alone and carries the amplitude at `10` to `11`.
+
+| After | 00 | 01 | 10 | 11 |
+|---|---:|---:|---:|---:|
+| Preparation | 1 | 0 | 0 | 0 |
+| H on A | s | 0 | s | 0 |
+| CNOT from A to B | s | 0 | 0 | s |
+
+The function `H_A` uses the sum and difference from Workshop 13 twice. Hold B fixed at 0 to combine entries `00` and `10`. Hold B fixed at 1 to combine `01` and `11`. The code names the four entries `a, b, c, d` in table order. Read `CNOT(H_A(start))` from the inside out.
+
+Would two separately prepared fair qubits give the last row? Each would have a half chance of morning, so together they would give `01` a chance of ½ × ½ = ¼. Here that chance is zero. For this known pure state, no pair of independent qubit descriptions can reproduce the joint state. This is **entanglement**.
+
+<details><summary>Why does the code multiply opposite corners?</summary>
+<p>Suppose the two individual pairs were (u, v) for A and (x, y) for B. The joint entries would be ux, uy, vx and vy, where adjacent letters mean multiplication. The diagonal products (ux)(vy) and (uy)(vx) both use each factor once. They must match. In our last row the products are s × s = ½ and 0 × 0 = 0. This test works on the simulated pure-state amplitudes. The tiny tolerance <code>1e-12</code> allows for rounding.</p>
+</details>
+
 ```python
 def H_A(state):
     a, b, c, d = state
@@ -97,13 +140,37 @@ print("H on A, then CNOT", readout(pair), "entangled", entangled(pair))
 print("CNOT, then H on A", readout(H_A(CNOT(start))))
 ```
 
-After H, only `00` and `10` have nonzero amplitude. CNOT moves the second amplitude to `11`. This **Bell state** is entangled, meaning the pair cannot be described as two separate pure states. It gives two equally likely outcomes, both payments early or both late. Neither plan passes. Reversing the gates leaves B fixed at morning because CNOT acts first on `00`.
+**Did CNOT copy the first qubit?** With a definite bit and a target at 0 it copies that bit. With the aligned state, two independent copies would give four equally likely pairs, including `01` and `10`. This circuit produces neither. It has made a correlation. Any gate that copied both basis states would have to act on their sum by adding their two outputs too, giving the same problem. This is the key obstacle to copying an arbitrary unknown state, called **no-cloning**.
+
+After H, only `00` and `10` have nonzero amplitude. CNOT moves the second amplitude to `11`. The resulting entangled pair is an example of a **Bell state**. It gives two equally likely outcomes, both payments early or both late. Neither plan passes. Reversing the gates leaves B fixed at morning because CNOT acts first on `00`.
+
+### Could a shared coin fake those counts?
+
+Yes. Toss one coin and set both slots to its result. You get the same counts for `00` and `11`. Repeat the experiment with one extra CNOT followed by H on A **before measuring**. This undoes our two gates in reverse order. For the Bell preparation both outputs must return to `00`. What happens to the coin mixture?
+
+```python
+def undo(q):
+    return H_A(CNOT(q))
+
+print("Reverse the Bell circuit", readout(undo(pair)))
+for label in ("00", "11"):
+    print("Reverse a definite input", label, readout(undo(prepare(label))))
+```
+
+Each definite input now produces `00` or `10` with equal probability. Averaging these alternatives gives the same 50/50 split. The Bell preparation returns `00` every time in this ideal simulation. A single measurement setting can hide the distinction between shared randomness and a coherent pair. The second test distinguishes these particular preparations.
 
 ## Build one search step
 
 Two qubits have four joint outcomes. Start with both bits zero and apply a Hadamard gate to each. Each resulting amplitude is the product of two factors of one over the square root of two, giving ½. Each plan has probability ¼.
 
-**Marking** reverses the sign of each eligible amplitude. A reversible operation doing this is called a phase oracle. No probabilities change yet. **Reflection** takes each signed amplitude the same distance to the other side of the mean. These operations together form one iteration of Grover search.
+How can we make the valid plan more likely? First change its amplitude from +½ to −½. Its probability stays at ¼ because squaring removes the sign. This step is called **marking**. A circuit that applies the sign change according to the eligibility rule is a **phase oracle**.
+
+Now add the four signed entries to get ½ − ½ + ½ + ½ = 1. Divide by four to get their mean of ¼. Mirror each entry across that mean.
+
+- A rejected plan sits at +½, which is ¼ above the mean. Move it ¼ below the mean to zero.
+- The accepted plan sits at −½, which is ¾ below the mean. Move it ¾ above the mean to one.
+
+That second step is a **reflection**. Starting from the mean, subtract the old offset. For an entry `a` this gives `mean − (a − mean)`, which simplifies to `2 × mean − a`. Marking followed by reflection makes one iteration of **Grover search**. If you skip marking, every entry already equals its mean so nothing moves.
 
 | Operation | 00 | 01 | 10 | 11 |
 |---|---:|---:|---:|---:|
@@ -161,6 +228,12 @@ metrics = dict(base_success=assess(3, 3)[1], higher_line_success=observed[0][1],
 
 A failed sample cannot by itself prove infeasibility. The closing deficit bound can. For each proposed plan, verify the original contract and cash constraints before releasing a payment. If the bound rules out every plan, escalate the funding gap.
 
+<details><summary>The supplier shows only 00 and 11. Does that prove the wires are entangled?</summary>
+<p>Those counts do show that the recorded slots match. A shared classical coin produces the same pattern. Ask for the reverse-circuit test on fresh preparations and compare its predictions for the two explanations.</p>
+</details>
+
 **Move on when** you can trace CNOT and SWAP on a plan, check the search against the classical reference and give a counterexample to guaranteed success. Defer circuit compilation and larger search algorithms.
 
-**Decision note** Which contract change would you put in the supplier acceptance test? Explain what the desk should do if no plan passes.
+**Decision note.** Which contract change would you put in the supplier acceptance test? Explain what the desk should do if no plan passes.
+
+**Mental model.** Keep one amplitude for each joint plan. The gates change where those amplitudes go and how they combine, while the bank’s rule independently determines whether a measured plan is usable.
