@@ -210,13 +210,55 @@ print("The test separates them." if separated else "Try changing the relative ph
 <p>The aligned state has coordinates (1, 0, 0). An even mixture of definite morning and noon gives (0, 0, 0). Both have zero Z average. These coordinates summarise separate tests on identically prepared qubits. One shot never hands you all three.</p>
 </details>
 
-**What if the device waits between gates?** Imagine a delay that randomly reverses the relative sign half the time. The direct counts after the first H stay evenly split, but the second H now sends half the shots to noon. This loss of a consistent phase relationship is called **dephasing**. To test a different fault, prepare noon and wait before reading directly. A drift back toward morning could indicate energy loss, called **relaxation** in this example.
+## Diagnose quantum noise with three tests
+
+Start in morning. Apply H, wait, then apply H again. With ideal gates and nothing disturbing the qubit, you always get morning. Now the supplier reports noon about ten times in a hundred. Would you replace the detector, shorten the wait or adjust a gate?
+
+<pre>Prepare 0 → H → wait → H → read     Can the two paths still cancel?
+Prepare 1     → wait     → read     Does the upper level survive?
+Prepare 0     → wait     → read     Does a known zero ever appear as one?</pre>
+
+Run each line on a fresh preparation. Here are three possible explanations for the first result. We deliberately choose numbers that make the explanations hard to tell apart.
+
+- **Readout error.** The qubit returns to morning, but the detector flips the recorded bit 10% of the time. Even with no wait it misreports some known zeros and ones.
+- **Dephasing.** In 10% of runs a disturbance during the wait acts like Z. It changes the aligned pair into the opposite pair. The last H sends exactly those runs to noon. A sign flip leaves a definite morning or noon reading unchanged.
+- **Relaxation.** The upper level can lose energy to its surroundings. Imagine only 64 of 100 prepared noons survive one wait. In this simple model the remaining interference shrinks by the square root of 0.64, or 0.8. That also produces 10% noon after the two H gates.
+
+<details><summary>How does 64% survival turn into 10% noon?</summary>
+<p>Compare the two output shares by subtracting noon from morning. With perfect cancellation the difference is 100% − 0% = 100%. We call the difference the interference contrast in this test. In a model with only energy loss into a cold environment, the part of the excited amplitude that can still interfere is multiplied by √0.64 = 0.8. The contrast falls to 80%.</p>
+<p>Morning plus noon is 100%. Morning minus noon is 80%. Subtract the second statement from the first. Twice the noon share is 20%, so noon is 10%. This is why the code divides the missing contrast by two.</p>
+</details>
+
+**Predict before running.** Which fault could leave both direct tests perfect? The code prints expected noon rates for three simplified models, each with one fault. For two equal waiting intervals, multiply the survival or contrast factor by itself. For zero intervals the factor is one. Readout happens once at the end.
+
+```python
+def noise_tests(waits):
+    survival = 0.64 ** waits
+    # A 10% random Z leaves 90% aligned minus 10% opposite per interval.
+    phase_contrast = (0.90 - 0.10) ** waits
+    return {  # H then H, direct from 1, direct from 0
+        "Readout":    (0.10, 0.90, 0.10),
+        "Dephasing":  ((1 - phase_contrast) / 2, 1.0, 0.0),
+        "Relaxation": ((1 - sqrt(survival)) / 2, survival, 0.0),
+    }
+
+waits = 1  # Try 0, then 2.
+print("Expected noon rates     H → H     From 1     From 0")
+for fault, (pulse_pair, one, zero) in noise_tests(waits).items():
+    print(f"{fault:<21}{pulse_pair:>8.1%}{one:>11.1%}{zero:>11.1%}")
+```
+
+<details><summary>After two waits the first test gives 18% noon. Is that enough to identify the fault?</summary>
+<p>Both dephasing and relaxation predict 18%. Prepare noon directly. Pure dephasing leaves all noons in place. With relaxation, 64% × 64% ≈ 41% survive. If a known zero already produces errors with no wait, check preparation and readout first. Real devices can combine faults. A miscalibrated pulse can also spoil cancellation, so compare a zero-wait gate sequence with direct readout.</p>
+</details>
+
+If a hardware report gives **T1** and **T2**, ask which of these tests it ran. In a simple exponential decay model, T1 is the time for excess excitation to fall to about 37% of its initial value. T2 is the time for coherence, the ability to maintain a phase relationship, to fall to about 37% after accounting for predictable rotation. Energy loss also reduces coherence. A longer T1 alone cannot rule out phase noise.
 
 ## Separate shot variation from a persistent error
 
-One fresh preparation followed by a measurement is a **shot**. Suppose the circuit sends every shot to noon, but the detector misreports eight of every hundred on average. You expect 92 reports of noon. If the input really is half noon, about 46 of the 50 noon results survive and about 4 of the 50 morning results flip. The detector still reports 50 noons on average.
+One fresh preparation followed by a measurement is a **shot**. Even a perfectly stable device can give varying counts across small batches. This sampling variation is called **shot noise**. Switch to a detector with an 8% error rate for the rest of the workshop. Suppose the circuit sends every shot to noon. You expect 92 reports of noon. If the input really is half noon, about 46 of the 50 noon results survive and about 4 of the 50 morning results flip. The detector still reports 50 noons on average.
 
-Model a detector that independently flips a measured bit 8% of the time. An ideal probability of one becomes 92%. With a fair input the two directions of error balance exactly in expectation. Even this faulty detector passes the supplier’s original test.
+Assume the detector flips bits independently in either direction. Even this faulty detector passes the supplier’s original 50/50 test in expectation.
 
 The code simulates ideal measurement followed by the detector. The seed lets another engineer reproduce the draw. The **standard error** below measures the typical fluctuation of a sample proportion across independent repeats under the assumed model.
 
@@ -278,8 +320,8 @@ metrics = dict(direct_ones=502, mixed_ones=mixed_ones, nearest_preparation=neare
 <p>It establishes the observed split in this basis. A random mixture of definite morning and noon states can match the split. Prepare fresh copies and apply H before reading them. The aligned state gives all morning in the ideal test, while the mixture stays evenly split. This one comparison still cannot identify every possible state.</p>
 </details>
 
-**Move on when** you can build a short circuit that distinguishes preparations with identical direct counts and explain why more shots cannot repair a biased detector. You can leave the rotation formula inside the simulator.
+**Move on when** you can separate preparations with identical counts, pick a control that distinguishes phase noise from energy loss and explain why more shots cannot repair a biased detector. You can leave the rotation formula inside the simulator.
 
 **Decision note.** Would you accept the original demonstration? Specify the control, the comparison you expect and one uncertainty that remains.
 
-**Mental model.** A state predicts what different experiments could show. Gates change how amplitudes combine, and a measurement gives one outcome with probabilities set by their final squared lengths.
+**Mental model.** Gates change how amplitudes combine, and the squared lengths predict measurement probabilities. When the counts look wrong, change the preparation or the wait to tell which part of the experiment could be responsible.

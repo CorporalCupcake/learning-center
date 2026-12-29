@@ -159,6 +159,43 @@ for label in ("00", "11"):
 
 Each definite input now produces `00` or `10` with equal probability. Averaging these alternatives gives the same 50/50 split. The Bell preparation returns `00` every time in this ideal simulation. A single measurement setting can hide the distinction between shared randomness and a coherent pair. The second test distinguishes these particular preparations.
 
+## Can a timed interaction reproduce CNOT?
+
+Imagine a supplier can apply H to B alone and let two atoms interact for a chosen time. Can those controls reproduce CNOT? Use `10` as a hardware test, even though it misses A’s payment deadline.
+
+<pre>A   1 ─────────┌───────────┐───────── read
+               │ interact  │
+B   0 ── H ────└───────────┘── H ──── read</pre>
+
+1. The first H gives equal positive amplitudes to `10` and `11`. Only B varies.
+2. Assume the interaction shifts the energy of `11` alone. That amplitude turns relative to `10` as time passes. Wait just long enough for a half turn. Now the two amplitudes have opposite signs.
+3. H on B combines them. The sum cancels at `10` and the difference puts all the probability at `11`. B flipped. Starting at `00` instead, neither branch contains `11`. The two H gates undo each other.
+
+Requesting a list of gates is **digital quantum computing**. Choosing a physical interaction and how long it acts is **analog control**. Using both in one coherent run, before measuring, is **digital-analog computing**. The mathematical description of the energies and interactions that govern this evolution is the **Hamiltonian**. Here the supplier must be able to isolate the extra energy of `11`.
+
+Try stopping halfway through the intended wait, then doubling it. The code measures time in units of the wait needed for a sign change. A half turn is `pi` radians. `cos(angle) - 1j * sin(angle)` is a unit-length arrow turned clockwise by that angle. Only the last amplitude is multiplied by it.
+
+```python
+from math import cos, pi, sin
+
+def H_B(state):
+    a, b, c, d = state
+    return tuple(x / sqrt(2) for x in (a + b, a - b, c + d, c - d))
+
+def timed_flip(state, wait):
+    a, b, c, d = H_B(state)
+    angle = pi * wait
+    phase = cos(angle) - 1j * sin(angle)
+    return H_B((a, b, c, d * phase))
+
+for wait in (0, 0.5, 1, 2):
+    print("Wait", wait, "· input 10 →", readout(timed_flip(prepare("10"), wait)))
+```
+
+<details><summary>Why does twice the wait undo the flip?</summary>
+<p>Half the intended wait gives the second arrow a quarter turn. The final H splits the chances evenly. One full wait gives a minus sign and flips B. Two waits give a whole turn, so the arrows line up again. A repeatable timing error can spoil the result even on a device with no random noise. Workshop 16 will use a computer to choose the next pulse <b>after</b> reading a batch. That is a separate kind of hybrid operation.</p>
+</details>
+
 ## Build one search step
 
 Two qubits have four joint outcomes. Start with both bits zero and apply a Hadamard gate to each. Each resulting amplitude is the product of two factors of one over the square root of two, giving ½. Each plan has probability ¼.
@@ -232,7 +269,7 @@ A failed sample cannot by itself prove infeasibility. The closing deficit bound 
 <p>Those counts do show that the recorded slots match. A shared classical coin produces the same pattern. Ask for the reverse-circuit test on fresh preparations and compare its predictions for the two explanations.</p>
 </details>
 
-**Move on when** you can trace CNOT and SWAP on a plan, check the search against the classical reference and give a counterexample to guaranteed success. Defer circuit compilation and larger search algorithms.
+**Move on when** you can trace CNOT and SWAP, explain how a timed interaction can flip B and check the search guarantee against the bank’s rule. Defer circuit compilation and larger search algorithms.
 
 **Decision note.** Which contract change would you put in the supplier acceptance test? Explain what the desk should do if no plan passes.
 

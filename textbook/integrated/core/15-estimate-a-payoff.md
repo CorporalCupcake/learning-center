@@ -123,6 +123,30 @@ The grid spacing of 0.001 corresponds to AED 0.98. Even when the true probabilit
 
 The four depths use 800 shots in total. Each shot requires an initial preparation plus a preparation and its inverse for every pair of reflections. Counting those operations gives 200 × (1 + 3 + 5 + 9) = 3,600 calls. Include that work, payoff arithmetic, error control and classical fitting in any cost comparison. Compare against direct summation here and efficient classical sampling on a larger case.
 
+## Can detector noise move the quote outside the limit?
+
+Return to the simplest experiment, with **zero reflection pairs**. The true flag rate is 32%. Imagine 10,000 shots with the 8% detector error from Workshop 13. Of 3,200 expected ones, 3,200 × 0.92 = 2,944 survive. Of 6,800 expected zeros, 6,800 × 0.08 = 544 appear as ones. The desk sees 3,488 ones on average, or 34.88%. The two mistakes only cancel for an even split.
+
+That gives 0.3488 × 1,000 × 0.98 ≈ AED 341.82. The error is AED 28.22 against a total budget of AED 10. Even unlimited shots would converge to the wrong quote.
+
+Can we work backwards? For a true rate `p` the detector reports 0.08 + 0.84 × p on average. Subtract 0.08, then divide by 0.84 to recover the original rate. Using a measured error rate to reduce bias in a result is **error mitigation**. It corrects an average under a model. It cannot identify which individual readings were wrong.
+
+```python
+def mitigate(observed, assumed_flip):
+    if not 0 <= assumed_flip < 0.5:
+        raise ValueError("Use a symmetric error rate below 50% for this calibration.")
+    return (observed - assumed_flip) / (1 - 2 * assumed_flip)
+
+reported = 0.92 * flag_rate + 0.08 * (1 - flag_rate)
+for assumed in (0, 0.08, 0.05):
+    corrected = mitigate(reported, assumed) * cap * discount
+    print(f"Assumed flip {assumed:.0%} · AED {corrected:.2f} · error {abs(corrected - price):.2f}")
+```
+
+<details><summary>Could an out-of-date calibration still fail the desk’s test?</summary>
+<p>With a 5% calibration, subtract 0.05 from 0.3488 and divide by 0.90. The estimate is 0.332, giving AED 325.36. The AED 11.76 error still breaches the limit. Test both known inputs near the time of the job. A 50% symmetric flip would erase all information about the original rate, which is why the denominator would become zero. The calculation here uses expected counts. Finite samples add uncertainty, and this adjustment cannot reverse errors inside the circuit.</p>
+</details>
+
 ## Find a risk that more samples cannot fix
 
 A reviewer moves two percentage points of pricing weight from the lowest charge to the highest. Leave the middle scenario unchanged. Calculate the new exact price yourself. Enter your answer and decide whether even a perfect estimate under the old weights would meet the total tolerance under the revised assumptions.
@@ -145,7 +169,7 @@ metrics = dict(reference_price_aed=round(price, 2), fitted_price_aed=round(estim
 <p>The circuit changed the chance you observe. The contract stayed fixed. Estimate the starting chance before converting it to dirhams. Multiplying the amplified rate directly by the cap would price a different quantity.</p>
 </details>
 
-**Move on when** you can turn an AED tolerance into a sampling target, explain why deeper circuits cost more per shot and isolate an input error. Defer formal query complexity and market calibration.
+**Move on when** you can turn an AED tolerance into a sampling target, explain why deeper circuits cost more per shot and distinguish sampling error, detector bias and an input error. Defer formal query complexity and market calibration.
 
 **Decision note.** Would you buy the pricing service for this contract? Identify the baseline, the dominant risk in the revised case and evidence needed for a larger portfolio.
 

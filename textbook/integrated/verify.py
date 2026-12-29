@@ -93,6 +93,8 @@ def validate_workshops(temp):
     assert m[13]['nearest_preparation'] == 'opposite' and m[14]['base_success'] == 1
     assert m[15]['reference_price_aed'] == 313.6 and m[16]['hybrid_passes'] == 2
     assert m[15]['planned_draws'] == 34959 and m[15]['input_shift_aed'] == 19.6
+    assert m[16]['pulse_duration'] == 1 and m[16]['tuning_shots'] == 300
+    assert m[16]['usable_on_400_fresh_shots'] == 197
     assert m[17]['emergency_limit_lots'] == 2 and m[18]['validation_gain_aed'] == 980
     assert m[19]['peak_lots'] == 4 and not m[20]['committee_ready']
     assert m[19]['unfunded_eur'] == 20_000 and m[19]['net_aed'] == 130
@@ -107,6 +109,7 @@ def validate_workshops(temp):
         12: [('return None  # Supply', 'return unsafe == 0 and report["slowest_minutes"] <= 18 and report["low_aed"] > 0  # Supply')],
         13: [('test_gates = [H]', 'test_gates = [rotation(Z, -90), H]')],
         14: [('reorder = CNOT', 'reorder = SWAP')],
+        15: [('my_price = None', 'my_price = 333.20')],
         16: [('return None  # Replace', 'return encoding + queue + run + check <= 8 and misses == 0  # Replace')],
         18: [('proposal = None', 'proposal = dict(quiet=1, warning=5, missing=3)')],
         19: [('return None  # Replace', 'return lower > 0 and peak <= 2  # Replace'), ('start_day = 101', 'start_day = 141')],
@@ -131,6 +134,13 @@ assert [tuple(round(x, 3) for x in refit(day)[1:]) for day in (1, 31)] == [(1, .
         if number == 13:
             book.cells.append(nbformat.v4.new_code_cell('''assert separated and rates[0] < 1e-12
 assert uninterrupted < 1e-12 and isclose(interrupted, 0.5)
+assert all(isclose(rates[0], .1) for rates in noise_tests(1).values())
+assert noise_tests(0)["Readout"] == (.1, .9, .1)
+assert noise_tests(0)["Relaxation"] == (0, 1, 0)
+for fault in ("Dephasing", "Relaxation"):
+    assert isclose(noise_tests(2)[fault][0], .18)
+assert noise_tests(2)["Dephasing"][1] == 1
+assert isclose(noise_tests(2)["Relaxation"][1], .4096)
 for gate, expected in [(X, (1, 0)), (Y, (1, 1)), (Z, (0, 1))]:
     assert (round(chance_one(gate(morning))), round(chance_one(H(gate(H(morning)))))) == expected
     turn = rotation(gate, 180)
@@ -146,7 +156,24 @@ for gate, expected in [(CNOT, ["00", "01", "11", "10"]), (SWAP, ["00", "10", "01
 assert entangled(pair) and readout(pair) == {"00": 0.5, "11": 0.5}
 assert readout(undo(pair)) == {"00": 1}
 assert all(readout(undo(prepare(p))) == {"00": .5, "10": .5} for p in ("00", "11"))
+for state in [*(prepare(p) for p in plans), pair]:
+    assert all(abs(a-b) < 1e-12 for a, b in zip(timed_flip(state, 1), CNOT(state)))
+assert readout(timed_flip(prepare("10"), .5)) == {"10": .5, "11": .5}
+assert readout(timed_flip(prepare("10"), 2)) == {"10": 1}
 assert readout(H_A(CNOT(prepare("00")))) == {"00": 0.5, "10": 0.5}'''))
+        if number == 15:
+            book.cells.append(nbformat.v4.new_code_cell('''assert isclose(reported, .3488)
+assert isclose(mitigate(reported, .08), flag_rate)
+assert round(reported * cap * discount - price, 2) == 28.22
+assert round(mitigate(reported, .05) * cap * discount - price, 2) == 11.76'''))
+        if number == 16:
+            book.cells.append(nbformat.v4.new_code_cell('''for duration in (0, .5, .75, 1, 2):
+    p = analog_pulse(duration)
+    assert isclose(sum(p.values()), 1) and p["11"] == 0
+    assert 0 <= p["01"] == p["10"] <= .5
+assert isclose(analog_pulse(.5)["01"], .25)
+assert isclose(analog_pulse(2)["00"], 1)
+assert tune_pulse(shots=5, seed=3) == .5'''))
         if number == 20:
             book.cells.append(nbformat.v4.new_code_cell('''from pilot import first_replay
 assert ready and state(result(12)) == "Add your decision"
