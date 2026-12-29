@@ -6,13 +6,13 @@ Your task has two parts. Decide whether the euro funding policy qualifies for an
 
 ## Trace the evidence
 
-Retrieve the outputs recorded on this machine. Distinguish a calculation run locally from a decision you defended yourself. A worked example cannot demonstrate independent replication. Reopen any case whose inputs changed. A revised funding table after the first replay needs fresh evidence.
+Recall how a small extra collateral call could break the funding plan in Workshop 04. Look for the equivalent weak point in each pilot. Retrieve the outputs recorded on this machine. Distinguish a calculation run locally from a decision you defended yourself. A worked example cannot demonstrate independent replication. Reopen any case whose inputs changed. A revised funding table after the first replay needs fresh evidence.
 
 ```python
 from pilot import result, state, PORTFOLIO
 import csv
 
-records = {n: result(n) for n in (4, 8, 12, 16, 17, 18, 19)}
+records = {n: result(n) for n in (8, 12, 16, 17, 18, 19)}
 for n, row in records.items():
     print(n, state(row))
 

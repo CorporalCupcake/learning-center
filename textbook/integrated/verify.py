@@ -27,9 +27,14 @@ def links():
     allowed = set(files())
     references = [ref for project in WORKSHOPS for _, _, ref in project['workshops']]
     links = []
+    readings = []
     for name, ref in zip(notebooks(), references, strict=True):
         book = nbformat.read(COURSE/name, 4)
         nbformat.validate(book)
+        if name.startswith('01-treasury/'):
+            readings.append(check_reading(book, name))
+        else:
+            assert any(cell.cell_type == 'code' for cell in book.cells), name
         footer = book.cells[-1].source
         assert book.cells[-1].cell_type == 'markdown' and '**Mental model.**' in footer, name
         targets = {WEB + path for path in ref['lessons']}
@@ -43,6 +48,7 @@ def links():
                 continue
             for href in re.findall(r'\]\(([^)\s]+)\)|href="([^"]+)"',cell.source):
                 links.append((name, ''.join(href)))
+    check_worked_figures(readings)
     print('Checked', sum(len(ref['lessons']) for ref in references), 'original web lessons')
     links.extend(('README.md',link) for link in re.findall(r'\]\(([^)\s]+)\)',(COURSE/'README.md').read_text()))
     for name, href in links:
@@ -58,12 +64,56 @@ def links():
     print(f'Checked {len(notebooks())} notebooks and {len(links)} links')
 
 
+def check_reading(book, name):
+    assert all(cell.cell_type == 'markdown' for cell in book.cells), name
+    assert not {'kernelspec', 'language_info'}.intersection(book.metadata), name
+    body = '\n'.join(cell.source for cell in book.cells)
+    assert '**Move on when**' in body and body.count('<details>') >= 2, name
+    assert not re.search(r'`|<code>|setup cell|save your decision|rerun|kernel', body, re.I), name
+    return body
+
+
+def check_worked_figures(readings):
+    """Recalculate the results learners used to get by executing the first project."""
+    cash, forecast, credit, hedge = readings
+    late_peak = 5 + 4.5 - 3  # AED millions, before C01
+    assert f'{late_peak:g} − 4 = **{late_peak - 4:g} million**' in cash
+
+    # The fixed forecast misses one quiet delay, one false warning and two true warnings.
+    errors = [3, -2.25, .75, .75, 0, 0, 0, 0]
+    sse = sum(e**2 for e in errors)
+    sst = 5 * (3.5 - 4.625)**2 + 3 * (6.5 - 4.625)**2
+    assert f'{sse} ÷ {sst} = {1 - sse / sst:.2f}' in forecast
+    assert f'AED {sum(map(abs, errors)) * 1_000_000 / len(errors):,.0f}' in forecast
+
+    loss = .8 * .02 * 40_000 + .2 * .08 * 68_750
+    fee = 600 + (loss + 4_100 + 1_200) / 1.05
+    assert f'AED {loss:,.0f}' in credit and f'{fee:,.2f}' in credit
+
+    def bond(rate):
+        coupons = sum(500_000 / (1 + rate)**year for year in range(1, 6))
+        return coupons + 10_000_000 / (1 + rate)**5
+
+    loss_up = 2_000_000 - (bond(.08) - 8_400_000 / 1.08) - 7_000_000 * (1 - bond(.08) / 10_000_000)
+    need_down = 7_100_000 + 7_000_000 * (bond(.02) / 10_000_000 - 1)
+    assert f'−{loss_up:,.0f}' in hedge and f'{need_down:,.0f}' in hedge
+    assert f'AED {8_100_000 - need_down:,.0f}' in hedge
+
+
 def execute(temp):
     total = 0
-    for name in notebooks():
+    for number, name in enumerate(notebooks(), 1):
         book = nbformat.read(temp/name, 4)
+        if number <= 4:
+            check_reading(book, name)
+            print(name, 'passed as reading', flush=True)
+            continue
         NotebookClient(book, timeout=150, kernel_name='python3', record_timing=False).execute(
             cwd=str((temp/name).parent))
+        if number == 5:
+            setup = next(c for c in book.cells if 'setup' in c.metadata.get('tags', []))
+            dashboard = ''.join(out.get('text', '') for out in setup.outputs)
+            assert 'Reading · self-checks' in dashboard and 'Next · 05 ' in dashboard, dashboard
         for cell in book.cells:
             if cell.cell_type == 'code':
                 assert cell.execution_count is not None
@@ -73,19 +123,16 @@ def execute(temp):
                         raise AssertionError((name, output.text))
         print(name, 'passed', flush=True)
     validate_workshops(temp)
-    print(f'Executed {len(notebooks())} workshops and {total} code cells')
+    print(f'Checked 4 readings and executed {len(notebooks()) - 4} workshops with {total} code cells')
 
 
 def validate_workshops(temp):
     portfolio = temp/'portfolio/workshops'
-    records = {n: json.loads((portfolio/f'workshop-{n:02}.json').read_text()) for n in range(1, 21)}
+    assert not any((portfolio/f'workshop-{n:02}.json').exists() for n in range(1, 5))
+    records = {n: json.loads((portfolio/f'workshop-{n:02}.json').read_text()) for n in range(5, 21)}
     assert all(not r['note'] for r in records.values())
-    assert len(list(portfolio.glob('[0-9][0-9]-*.md'))) == 5
+    assert len(list(portfolio.glob('[0-9][0-9]-*.md'))) == 4
     m = {n: r['metrics'] for n, r in records.items()}
-    assert m[1]['stress_gap_aed'] == 2_500_000 and m[2]['forecast_short_days'] == 1
-    assert round(m[2]['training_r2'], 4) == .6667 and round(m[2]['later_r2'], 4) == .1
-    assert m[2]['later_mae_aed'] == 843750
-    assert m[3]['expected_loss_aed'] == 1740 and not m[4]['limits_met']
     assert m[5]['pending_audits'] == 165 and m[6]['model_hits'] == 55
     assert m[6]['validation_tree_hits'] == 42 and m[6]['tiny_leaf_hits'] == 27
     assert m[6]['minimum_leaf_size'] == 40 and m[6]['revised_leaf_hits'] == 41
@@ -105,8 +152,6 @@ def validate_workshops(temp):
     assert (portfolio/'rehearsal-brief.md').exists() and not (portfolio/'committee-brief.md').exists()
     # Complete independent checkpoints in a disposable copy. Use a new period after the example.
     tasks = {
-        2: [('last_guess = 5.0', 'last_guess = 3.5')],
-        4: [('hedge_millions, proposed_line = 0, 7_100_000', 'hedge_millions, proposed_line = 7, 8_100_000')],
         5: [('repeat   = [0, 0, 0, 0', 'repeat   = [1, 0, 0, 0')],
         6: [('minimum = 40  # Try', 'minimum = 80  # Try')],
         11: [('return "adaptive"   # Replace', 'return "both" if alert in flagged else "adaptive"   # Replace')],
@@ -125,14 +170,6 @@ def validate_workshops(temp):
         for old, new in edits:
             target = next(c for c in book.cells if c.cell_type == 'code' and old in c.source)
             target.source = target.source.replace(old, new)
-        if number == 2:
-            book.cells.append(nbformat.v4.new_code_cell('''from math import isclose
-assert (intercept, slope) == (3.5, 2.25)
-assert isclose(forecast_scores(actual_four, [3.5] * 3 + [last_guess])["r2"], -1 / 3)
-assert forecast_scores(actual_four, actual_four)["r2"] == 1
-assert forecast_scores(actual_four, [4.25] * 4)["r2"] == 0
-assert forecast_scores([3, 3], [2, 4]) == dict(mae=1, mse=1, rmse=1, r2=None)
-assert isclose(baseline_stats["r2"], -1 / 15)'''))
         if number == 5:
             book.cells.append(nbformat.v4.new_code_cell('''rates, error = try_question(repeat)
 assert rates == {0: 0, 1: 0.8} and abs(error - .1) < 1e-12
@@ -203,13 +240,13 @@ assert (round(fit5, 3), gain5, gap5) == (-.185, -80, 0)'''))
             book.cells.append(nbformat.v4.new_code_cell('''from pilot import first_replay
 assert ready and state(result(12)) == "Add your decision"
 assert first_replay({"quiet": 2}, 141)["quiet"] == 1
-assert result(4)["metrics"]["limits_met"] and result(11)["metrics"]["routing_passed"]
+assert not result(4) and result(11)["metrics"]["routing_passed"]
 assert result(16)["metrics"]["acceptance_checked"]
-record(1, {"amount": 4}, note="Independent explanation")
-record(1, {"amount": 4})
-assert state(result(1)) == "Decision recorded"
-record(1, {"amount": 5})
-assert result(1)["note"] == "Independent explanation" and state(result(1)).startswith("Results changed")'''))
+record(5, {"amount": 4}, note="Independent explanation")
+record(5, {"amount": 4})
+assert state(result(5)) == "Decision recorded"
+record(5, {"amount": 5})
+assert result(5)["note"] == "Independent explanation" and state(result(5)).startswith("Results changed")'''))
         NotebookClient(book,timeout=60,kernel_name='python3').execute(cwd=str((temp/name).parent))
     assert 'Independent test entry' in (portfolio/'committee-brief.md').read_text()
     assert len((portfolio/'committee-watchlist.csv').read_text().splitlines()) == 5

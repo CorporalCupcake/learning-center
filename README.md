@@ -2,7 +2,7 @@
 
 **[Start Workshop 01](integrated/01-treasury/01-fund-the-weekend.ipynb)** · [Download all 20 notebooks](https://github.com/CorporalCupcake/learning-center/raw/main/integrated/weekend-bank.zip) · [Setup guide](integrated/README.md)
 
-[The weekend bank](integrated/) is the main course. Work through five projects on treasury, payment AI, evidence assistants, quantum computing and a final research pilot. Keep the folders together so your progress tracker works.
+[The weekend bank](integrated/) is the main course. Work through five projects on treasury, payment AI, evidence assistants, quantum computing and a final research pilot. Read Workshops 01–04 directly on GitHub. Start Jupyter and the progress tracker at Workshop 05.
 
 ## Reference courses
 

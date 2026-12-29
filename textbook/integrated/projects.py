@@ -55,16 +55,23 @@ def core():
         if step == 1:
             intro += (f'{project["decision"]} The four workshops build your '
                       f'**{project["output"].lower()}**.\n\n' + '\n'.join('- '+x for x in roadmap) + '\n\n')
-        if n == 1:
-            intro += ('Predict first, run the example, then change one assumption yourself. If you spend '
-                      '15 minutes on a detail, open the worked check and try one new input. Once you can '
-                      'explain why the decision changed, move on. Save other questions for later.\n\n')
-        intro += 'Run the setup cell below once per kernel.'
-        setup = SETUP + ('\ndashboard()' if step == 1 else '')
-        cells = [md(intro), code(setup, jupyter={'source_hidden': True}, tags=['setup'])]
-        cells.extend(split_script(body))
-        cells.append(md('**Save your decision.** Type your reasoning in the empty quotes. A blank rerun keeps your previous note.'))
-        cells.append(code(f'record({n}, metrics, note="")' + ('\ndashboard()' if step == 4 else '')))
+        if project.get('mode') == 'reading':
+            intro += ('**Reading case.** Predict what happens next, then compare your reasoning with the '
+                      'worked example. The extra questions are optional.')
+            cells = [md(intro), *split_script(body)]
+            assert all(c.cell_type == 'markdown' for c in cells), name
+        else:
+            if n == 5:
+                intro += ('**First hands-on workshop.** Follow the [course guide](README.md) to open this '
+                          'notebook in Jupyter. Predict the result, run the example and change one input. '
+                          'If a detail takes 15 minutes, use the worked check and move on once you can '
+                          'explain what changed.\n\n')
+            intro += 'Run the setup cell below once per kernel.'
+            setup = SETUP + ('\ndashboard()' if step == 1 else '')
+            cells = [md(intro), code(setup, jupyter={'source_hidden': True}, tags=['setup'])]
+            cells.extend(split_script(body))
+            cells.append(md('**Save your decision.** Type your reasoning in the empty quotes. A blank rerun keeps your previous note.'))
+            cells.append(code(f'record({n}, metrics, note="")' + ('\ndashboard()' if step == 4 else '')))
         cells.append(md(f'{optional_reading(example)}\n\n{nav}\n\n**Mental model.** {model.strip()}'))
         save(name, cells)
 

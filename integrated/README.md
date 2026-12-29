@@ -2,11 +2,13 @@
 
 **[Start with Workshop 01 · Can the bank pay on Saturday?](01-treasury/01-fund-the-weekend.ipynb)**
 
-Twenty practical notebooks take you from reconstructing a payment to advising a bank on its next technology investment. You’ll work through five projects. The first four each teach a skill and ask you to defend a decision. The final project gives you a different desk, fresh data and responsibility for the experiment.
+**Workshops 01–04 are reading cases.** [Open the first case on GitHub](https://github.com/CorporalCupcake/learning-center/blob/main/integrated/01-treasury/01-fund-the-weekend.ipynb) and follow the Next links. You need no installation, code or saved answers. Follow one bank through a payment, a funding forecast, a loan and a hedge. Each case shows the calculation and the decision. Open the extra questions only when they help.
 
-Plan for roughly **45–75 minutes per workshop**, including your own attempt. At three workshops a week, that’s about seven weeks. Treat this as a planning estimate. If you can pass a check unaided and explain the business consequence, move on.
+**Workshops 05–20 are hands-on.** Build and test a payment model, an evidence assistant and a quantum proposal. The final project gives you a different desk, fresh data and responsibility for an experiment.
 
-## Run on your laptop
+Plan for roughly **45–75 minutes per hands-on workshop**, including your own attempt. At three workshops a week, that’s about seven weeks. Treat this as a planning estimate. If you can pass a check unaided and explain the business consequence, move on.
+
+## Set up Jupyter at Workshop 05
 
 Download and extract [the main course](https://github.com/CorporalCupcake/learning-center/raw/main/integrated/weekend-bank.zip) or open `integrated/` in the Git checkout. Keep the five project folders and `resources/` together. Start a terminal in this folder. With Python 3.12 installed on macOS or Linux, run
 
@@ -14,16 +16,16 @@ Download and extract [the main course](https://github.com/CorporalCupcake/learni
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m jupyter lab 01-treasury/01-fund-the-weekend.ipynb
+python -m jupyter lab 02-payment-ai/05-build-the-review-queue.ipynb
 ```
 
-On Windows, use `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell before the two `python -m` commands. With uv you can use `uv venv --python 3.12` and `uv pip install -r requirements.txt` followed by `uv run --no-project jupyter lab 01-treasury/01-fund-the-weekend.ipynb`.
+On Windows, use `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell before the two `python -m` commands. With uv you can use `uv venv --python 3.12` and `uv pip install -r requirements.txt` followed by `uv run --no-project jupyter lab 02-payment-ai/05-build-the-review-queue.ipynb`.
 
-The workshops use local, synthetic data and Python’s standard library. Only Jupyter and its kernel need installing. Run the first setup cell in each fresh notebook, even if it appears collapsed. The course works offline after installation. Optional sources and reference links need a connection.
+The hands-on workshops use local, synthetic data and Python’s standard library. Only Jupyter and its kernel need installing. Run the first setup cell in each hands-on notebook, even if it appears collapsed. The course works offline after installation. Optional sources and reference links need a connection.
 
 ## What to work through
 
-| Project | Workshops in order | What you must defend |
+| Project | Workshops in order | Decision to understand |
 |---|---|---|
 | 1 · Fund the weekend | [01 Settlement](01-treasury/01-fund-the-weekend.ipynb) · [02 Forecasting and R²](01-treasury/02-forecast-the-draw.ipynb) · [03 Credit](01-treasury/03-price-a-credit-bridge.ipynb) · [04 Hedging](01-treasury/04-hedge-the-balance-sheet.ipynb) | A liquidity line and hedge that survive two rate shocks |
 | 2 · Spend six reviews well | [05 Data exploration and review metrics](02-payment-ai/05-build-the-review-queue.ipynb) · [06 Trees, overfitting and calibration](02-payment-ai/06-train-a-risk-model.ipynb) · [07 Experiments and uncertainty](02-payment-ai/07-test-the-intervention.ipynb) · [08 Monitoring](02-payment-ai/08-run-a-shadow-trial.ipynb) | Whether to roll out a model with mixed evidence across customer groups |
@@ -35,7 +37,7 @@ The workshops use local, synthetic data and Python’s standard library. Only Ju
 
 Use this as a lookup when you read a supplier’s report. These exercises are part of the projects.
 
-| Question | Where to try it | What to check |
+| Question | Where to find it | What to check |
 |---|---|---|
 | How good is the cash forecast? | [02 · Forecasting](01-treasury/02-forecast-the-draw.ipynb) | Compare mean and median, spread, linear regression, MAE, RMSE and R² on later days |
 | Can we trust the sample? | [05 · Alert data](02-payment-ai/05-build-the-review-queue.ipynb) | Check duplicate IDs, missing values, outliers, quartiles and a histogram by segment |
@@ -45,16 +47,16 @@ Use this as a lookup when you read a supplier’s report. These exercises are pa
 
 ## Keep the right level of detail
 
-1. **Predict first.** Before executing, explain the expected result to a colleague in two sentences.
-2. **Run the example and change it.** Try a different cutoff, delay, input or cost. Explain what changed and which decision it affects.
+1. **Predict first.** Pause before the next calculation and say what you think will happen.
+2. **Change one assumption.** In Workshops 01–04 follow the comparisons in the tables. From Workshop 05, run the example and try a different cutoff, delay, input or cost. Explain what changed and which decision it affects.
 3. **Use the stopping point.** Each notebook includes a “Move on when” check and a short mental model. If a detail has taken 15 minutes, use the worked check, close it and try a new input. Park further research unless it would change the decision or your ability to reproduce the result.
-4. **Write the decision.** In the final cell, fill `note=""` with your recommendation, evidence and what would change your mind. Return after a week and reconstruct one calculation without the answer.
+4. **Save your reasoning from Workshop 05 onward.** In the final code cell, fill `note=""` with your recommendation, evidence and what would change your mind. Return after a week and reconstruct one calculation without the answer.
 
 A successful run can give you a failed pilot. That’s a legitimate result. Running all cells alone cannot finish the independent tasks. Some starter proposals deliberately fail a constraint.
 
 ## Your work stays local
 
-The progress tracker runs at the start and end of each project. Call `dashboard()` after setup at any time. Five Markdown reports and the underlying results accumulate in `portfolio/workshops/`. Blank notes preserve your previous reasoning. If the numbers change, update the note to reflect the new evidence. Prior editions’ files stay separate.
+The progress tracker starts at Workshop 05 and covers the 16 hands-on workshops. The first project has self-checks only. Call `dashboard()` after setup at any time. Four project reports and the underlying results accumulate in `portfolio/workshops/`. Blank notes preserve your previous reasoning. If the numbers change, update the note to reflect the new evidence. Prior editions’ files stay separate.
 
 For the final investigation, enter your own policy and note in Workshop 18 before opening the unseen period in 19. Implement and check the acceptance rule. Complete the five writing prompts in 20. A rehearsal is labelled separately. A finished submission exports `committee-brief.md` and `committee-watchlist.csv`. A later change to the policy requires fresh evidence.
 
@@ -74,4 +76,4 @@ Each notebook has a collapsed **Optional** section at the end with direct links 
 
 **Example of a good stopping point for Workshop 06.** You can explain why a one-group model misses useful patterns, why a tree that memorises tiny groups wastes reviews, and which new mornings you would use to check the repair. You can leave the derivation of the optimiser for a day when you need to change it.
 
-Each workshop also links to one worked example from the [archived collection](https://github.com/CorporalCupcake/learning-center/tree/5f57be153bce187393415c54b26cd654dccac696/textbook/integrated/library). All 20 workshops run without it. The [archived coverage report](https://github.com/CorporalCupcake/learning-center/blob/5f57be153bce187393415c54b26cd654dccac696/textbook/integrated/library/reference/README.md) maps the full collection to the three original courses.
+Each workshop also links to one worked example from the [archived collection](https://github.com/CorporalCupcake/learning-center/tree/5f57be153bce187393415c54b26cd654dccac696/textbook/integrated/library). All 20 workshops are self-contained. The [archived coverage report](https://github.com/CorporalCupcake/learning-center/blob/5f57be153bce187393415c54b26cd654dccac696/textbook/integrated/library/reference/README.md) maps the full collection to the three original courses.

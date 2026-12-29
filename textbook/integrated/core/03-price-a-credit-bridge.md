@@ -1,6 +1,6 @@
 # Would a bridge loan pay for its risk?
 
-A supplier with an account at our bank needs working capital while waiting for its customers to pay. It asks our bank for a one-year facility of AED 150,000. It will draw AED 100,000 immediately and may use the remaining commitment later. It offers AED 7,500 upfront for the year with no further interest. Treasury still needs to cover the bank’s Saturday settlement obligations.
+A second supplier banks with us. It needs to pay its staff now, while its own customers will pay their invoices later. A short loan to cover that gap is called a **bridge loan**. It asks our bank for a one-year facility of AED 150,000. It will draw AED 100,000 immediately and may use the remaining commitment later. It offers AED 7,500 upfront for the year with no further interest. Treasury still needs to cover the bank’s Saturday settlement obligations.
 
 **Predict the direction of cash.** Suppose the supplier draws the first AED 100,000 and immediately sends it to another bank before the 13:00 peak. How does this affect our stressed borrowing requirement of AED 6.5 million? Assume the fee is paid separately after the peak.
 
@@ -8,13 +8,7 @@ A supplier with an account at our bank needs working capital while waiting for i
 
 In the settlement exercise the bank borrowed from a lender. Here the bank lends to a customer. Crediting the supplier’s account creates a loan asset and a deposit liability. When the supplier pays externally, its new deposit disappears and settlement cash leaves our bank. The loan asset remains outstanding. The same transaction that eases the supplier’s liquidity problem increases the bank’s funding requirement.
 
-```python
-drawn, limit = 100_000, 150_000
-peak = 6_500_000
-fee = 7_500
-print("Saturday peak if drawn and transferred", peak + drawn)
-print("Unused commitment", limit - drawn)
-```
+The bank’s peak rises from AED 6,500,000 to 6,500,000 + 100,000 = **AED 6,600,000**. The supplier still has 150,000 − 100,000 = AED 50,000 available to draw. That promise matters for future funding even though no one has transferred the extra money yet.
 
 Agreeing a price also requires a view of repayment. A delayed invoice can create a temporary mismatch. A customer whose sales never cover expenses may be unable to repay even with more time. Examine the source and date of repayment before assigning probabilities.
 
@@ -40,40 +34,14 @@ The stressed exposure includes half of the unused 50,000, so add 25,000 to the o
 └─ Stress (20%) ┬─ Default (8% within stress) → lose 68,750
                └─ Repay   (92%)              → lose      0</pre>
 
-Multiply along a path and add across paths. The normal branch contributes 0.80 × 800 = 640. The stress branch contributes 0.20 × 5,500 = 1,100. Together that is AED 1,740. In `weight × PD × EAD × LGD` the weight is the chance of the scenario. PD is conditional on having reached it. Only EAD carries currency units, so the answer is in AED.
+Multiply along a path and add across paths. The normal branch contributes 0.80 × 800 = 640. The stress branch contributes 0.20 × 5,500 = 1,100. Together that is AED 1,740. This average is the **expected credit loss** in our simplified example. In **scenario weight × PD × EAD × LGD** the weight is the chance of the scenario. PD is conditional on having reached it. Only EAD carries currency units, so the answer is in AED.
 
-```python
-# Scenario probability, PD, fraction of unused commitment drawn, LGD
-scenarios = {"normal": (0.8, 0.02, 0, 0.40), "stress": (0.2, 0.08, 0.5, 0.55)}
+Stress contributes AED 1,100 of the AED 1,740 expected loss despite occurring only one year in five. Why bother keeping the two scenarios separate?
 
-def exposures(terms):
-    assert abs(sum(row[0] for row in terms.values()) - 1) < 1e-9
-    rows = []
-    for name, (weight, pd, usage, lgd) in terms.items():
-        assert all(0 <= x <= 1 for x in (weight, pd, usage, lgd))
-        additional = usage * (limit - drawn)
-        ead = drawn + additional
-        average_draw = drawn + additional / 2
-        loss_if_default = ead * lgd
-        rows.append((weight, pd, ead, lgd, average_draw, loss_if_default))
-        print(name, "EAD", ead, "default loss", round(loss_if_default, 2),
-              "weighted loss", round(weight * pd * loss_if_default, 2))
-    return rows
-
-rows = exposures(scenarios)
-expected = sum(w * pd * loss for w, pd, ead, lgd, avg, loss in rows)
-print("Expected loss at year end", round(expected, 2))
-```
-
-Stress contributes AED 1,100 of the AED 1,740 expected loss despite occurring only one year in five in this model. Try replacing the joint calculation with three separate weighted averages. In which direction should the error go when risky years also bring larger drawings and worse recoveries?
-
-```python
-def weighted(column):
-    return sum(row[0] * row[column] for row in rows)
-
-pooled = weighted(1) * weighted(2) * weighted(3)
-print("Product of averages", round(pooled, 2), "understatement", round(expected - pooled, 2))
-```
+<details><summary>See how averaging the inputs first understates the loss</summary>
+<p>Average each input separately using the same 80% and 20% weights. The default probability becomes 0.8 × 2% + 0.2 × 8% = 3.2%. The exposure becomes 0.8 × 100,000 + 0.2 × 125,000 = AED 105,000. The loss fraction becomes 0.8 × 40% + 0.2 × 55% = 43%.</p>
+<p>Multiplying those averages gives 0.032 × 105,000 × 0.43 = AED 1,444.80. That is AED 295.20 too low. The borrower draws more and repays less precisely in the years when default is more likely. Combining the inputs within each scenario preserves that connection.</p>
+</details>
 
 <details><summary>Could a report show zero loss at the 95th percentile while the loan is risky?</summary>
 <p>Normal defaults take 0.80 × 0.02 = 1.6% of all outcomes. Stressed defaults take 0.20 × 0.08 = another 1.6%. In 96.8% of cases the credit loss is zero. The smallest loss covering at least 95% of cases, the 95% <b>value at risk</b> (VaR), is therefore zero in this illustration.</p>
@@ -88,20 +56,18 @@ Operations incurs AED 600 today. Discount the year-end funding charge, expected 
 
 Why divide by 1.05? Put AED 100 aside today at 5% and in a year you have AED 105. To work backwards from 105, divide by 1.05 and recover 100. Do that to the combined year-end costs. The AED 600 is incurred today, so leave it outside the division.
 
-```python
-def quote(terms):
-    outcomes = exposures(terms)
-    loss = sum(w * pd * severity for w, pd, ead, lgd, avg, severity in outcomes)
-    funding = 0.04 * sum(w * avg for w, pd, ead, lgd, avg, severity in outcomes)
-    capital_charge = 12_000 * 0.10
-    minimum_fee = 600 + (loss + funding + capital_charge) / 1.05
-    remaining = 80_000 - max(row[-1] for row in outcomes)
-    print("Funding", funding, "Fee floor", round(minimum_fee, 2),
-          "Surplus", round(fee - minimum_fee, 2), "Capital remaining", round(remaining, 2))
-    return minimum_fee, remaining
+In a normal year the bank funds AED 100,000 all year. In a stressed year it funds 100,000 for half the year and 125,000 for the other half. The average balance in stress is (100,000 + 125,000) ÷ 2 = 112,500.
 
-floor, remaining = quote(scenarios)
-```
+| What the fee must cover | Calculation in AED | Cost in AED |
+|---|---|---:|
+| Funding for the year | (0.80 × 100,000 + 0.20 × 112,500) × 4% | 4,100 |
+| Expected loss | 640 + 1,100 | 1,740 |
+| Required return on capital | 12,000 × 10% | 1,200 |
+| Total at year end | 4,100 + 1,740 + 1,200 | 7,040 |
+| Value of those costs today | 7,040 ÷ 1.05 | 6,704.76 |
+| Minimum upfront fee | 6,704.76 + 600 | **7,304.76** |
+
+The offered AED 7,500 clears this price by only 7,500 − 7,304.76 = **AED 195.24**. That answers the pricing question. Can the bank absorb a default?
 
 A separate concentration test starts with AED 80,000 of portfolio capital available before this loan’s loss and requires at least AED 10,000 to remain. Ignore fees, other earnings and other losses in this isolated test. A stressed default consumes AED 68,750, leaving AED 11,250. The portfolio narrowly passes. Deducting the expected loss again would count part of the same loss twice.
 
@@ -112,33 +78,27 @@ A separate concentration test starts with AED 80,000 of portfolio capital availa
 
 ## Challenge the approval
 
-Suppose the supplier can draw the full commitment halfway through a stressed year and recovery falls to 40%. Test the price and the capital floor separately. Then change recovery to 55% by editing the last number in the stress row. Would this change your decision? Would increasing the fee to AED 9,000 resolve both concerns?
+Now suppose the supplier draws all AED 150,000 by halfway through a stressed year. If it defaults, the bank recovers only 40%. The unrecovered fraction is 100% − 40% = 60%, so the bank loses 150,000 × 0.60 = AED 90,000. Would a higher fee of AED 9,000 make this acceptable?
 
-```python
-revised = dict(scenarios)
-revised["stress"] = (0.2, 0.08, 1.0, 0.60)
-new_floor, new_remaining = quote(revised)
-print("Higher fee covers costs", 9_000 >= new_floor, "Capital passes", new_remaining >= 10_000)
-```
+| Test | Original case | Full draw, 40% recovery | Full draw, 55% recovery |
+|---|---:|---:|---:|
+| Loss if the supplier defaults in stress | 68,750 | 90,000 | 67,500 |
+| Capital left from 80,000 | 11,250 | **−10,000** | 12,500 |
+| Minimum fee today | 7,304.76 | 7,723.81 | 7,380.95 |
+| At least 10,000 of capital left? | Yes | **No** | Yes |
 
-<details><summary>Check the revised exposure</summary>
-
-The stressed loss given default reaches AED 90,000. The higher fee clears the price test but capital falls to negative AED 10,000. To retain AED 10,000 under this test, loss cannot exceed AED 70,000. At 60% severity the bank could cap total exposure at AED 116,666 in whole dirhams, subject to repricing and a separate funding check. With 55% recovery, set LGD to 0.45. The full draw loses AED 67,500 in a default, leaving AED 12,500 of capital. The revised fee floor is AED 7,380.95.
-
+<details><summary>Where do the new fee figures come from?</summary>
+<p>With the full draw, funding in stress averages (100,000 + 150,000) ÷ 2 = 125,000. Across both scenarios that becomes 0.8 × 100,000 + 0.2 × 125,000 = 105,000. Funding costs 105,000 × 4% = 4,200.</p>
+<p>At 40% recovery, expected loss is 640 + 0.20 × 0.08 × 90,000 = 2,080. The minimum upfront fee becomes 600 + (4,200 + 2,080 + 1,200) ÷ 1.05 = AED 7,723.81.</p>
+<p>At 55% recovery, the bank loses 45% of 150,000, or 67,500. Expected loss falls to 640 + 0.20 × 0.08 × 67,500 = 1,720. The fee falls to 600 + (4,200 + 1,720 + 1,200) ÷ 1.05 = AED 7,380.95. Ask what evidence makes that better recovery credible.</p>
 </details>
-
-```python
-metrics = dict(peak_with_bridge_aed=peak + drawn, expected_loss_aed=round(expected, 2),
-               minimum_fee_aed=round(floor, 2), stressed_capital_aed=round(remaining, 2),
-               revised_capital_aed=round(new_remaining, 2))
-```
 
 <details><summary>Does a larger fee make a stressed borrower owe less?</summary>
 <p>It can compensate the bank for a higher average loss. In this exercise the fee changes neither the amount drawn nor the fraction recovered. Check the worst loss against the capital floor separately.</p>
 </details>
 
-**Move on when** you can trace a loan into settlement cash, explain the error from pooling risks and distinguish a profitable quote from a tolerable default. Defer accounting allowances and formal capital models.
+**What Credit recommends.** Decline the full AED 150,000 commitment at 40% recovery even if the customer offers AED 9,000. The largest loss we can tolerate is 80,000 − 10,000 = AED 70,000. Divide by 0.60 and round down to cap exposure at AED 116,666 in whole dirhams. Reprice that smaller facility and check with Treasury before committing. The initial AED 100,000 transfer still needs funding on Saturday.
 
-**Decision note.** Approve, resize or decline the revised proposal. Give a binding number for both Credit and Treasury.
+**Move on when** you can explain why the higher fee clears the price test while the loan still fails the capital test, and why Treasury cares when the customer sends the money.
 
 **Mental model.** Within each scenario combine the chance of default, money exposed and fraction lost. Price the average and test whether the bank can absorb the bad outcome.

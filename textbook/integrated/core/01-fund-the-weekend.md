@@ -1,8 +1,8 @@
 # Can the bank pay on Saturday?
 
-At 08:00 our bank has AED 3 million in its settlement account. A supplier at another bank expects AED 5 million by 10:00. Two notices each report a token receipt of AED 4 million. The token issuer offers redemption tomorrow. Treasury can borrow up to AED 4 million immediately under a committed line.
+At 08:00 our bank has AED 3 million in its settlement account. A supplier at another bank expects AED 5 million by 10:00. Two notices each report a token receipt of AED 4 million. The token issuer offers redemption tomorrow. Treasury, the team responsible for keeping cash available, has a lender’s promise to provide up to AED 4 million immediately. That promise is a **committed line**. Each amount borrowed against it is a **draw**.
 
-**Predict before opening the file.** How much must the bank borrow to meet this first deadline? Would a large profitable loan book change your answer? Keep your estimate for comparison with the largest draw of the day.
+**Pause at 10:00.** How much must the bank borrow to meet this first deadline? Would a large profitable loan book change your answer? Keep your estimate for comparison with the largest draw of the day.
 
 ## Follow the money through both banks
 
@@ -12,71 +12,37 @@ In this case it accepts the money in the settlement account. A loan due next yea
 
 A bank’s **assets** include its settlement cash and the amounts borrowers owe it. **Liabilities** include customer deposits repayable on demand and money borrowed from other institutions. **Equity** is the residual claim after subtracting liabilities from assets. It absorbs losses. A deposit is simultaneously an asset of the customer and a liability of the bank.
 
-Start with an illustrative balance sheet in millions of dirhams. The customer already has enough on deposit to pay. Trace each entry from the paying bank’s perspective. We use a single settlement account, immediate final transfers and no transaction fees.
+Start with a simplified balance sheet in millions of dirhams. We set the token claim aside to isolate the cash, loans and deposits. The customer already has enough on deposit to pay. Trace each entry from the paying bank’s perspective. We use a single settlement account, immediate final transfers and no transaction fees.
 
 Read one row at a time, in millions. The bank starts with 3 in cash and 17 owed by borrowers. Together those are worth 20 in this example. It owes depositors 18, leaving 2 for the owners. Borrowing 2 raises the total to 22 and the amount owed to 20. The difference is still 2.
 
 | Step | What the bank has | What it owes | What remains |
 |---|---|---|---|
+| At opening | 3 cash + 17 loans | 18 deposits | 20 − 18 = 2 |
+| Borrow 2 | 5 cash + 17 loans | 18 deposits + 2 borrowed | 22 − 20 = 2 |
 | Customer pays externally | 0 cash + 17 loans | 13 deposits + 2 borrowed | 17 − 15 = 2 |
 | Then 3 of loans lose all value | 0 cash + 14 loans | 13 deposits + 2 borrowed | 14 − 15 = −1 |
 
-Follow `snapshot` from left to right. The first two inputs belong to the bank. The last two are obligations. The code adds the first pair and subtracts both obligations.
-
-```python
-def snapshot(cash, loans, deposits, debt):
-    equity = cash + loans - deposits - debt
-    print("Cash", cash, "Loans", loans, "Deposits", deposits, "Debt", debt, "Equity", equity)
-
-snapshot(3, 17, 18, 0)  # Opening
-snapshot(5, 17, 18, 2)  # Borrow 2
-snapshot(0, 17, 13, 2)  # Pay the supplier
-snapshot(0, 14, 13, 2)  # Separate stress test, write off 3 of loans
-```
+Look at the payment row. The customer uses 5 of its deposit, so the bank owes depositors 5 less. It also sends 5 to the other bank. Assets and liabilities shrink together, leaving the owners’ share unchanged.
 
 The receiving bank gains five million in settlement cash and credits the supplier’s deposit by five million. If both parties banked here, the bank could instead move five million between two deposit accounts. Total deposits would stay unchanged and no interbank transfer would be needed.
 
-After the external payment our bank has positive equity of two million and zero cash. **Liquidity** asks whether resources can reach the right account by the deadline. **Solvency** asks whether assets cover obligations at their economic values. The hypothetical loan loss makes equity negative while leaving the cash balance untouched. Drawing another million would add cash and an equal debt. Calculate the resulting equity to see why borrowing alone cannot repair this loss.
+After the external payment our bank has positive equity of two million and zero cash. **Liquidity** asks whether resources can reach the right account by the deadline. **Solvency** asks whether assets cover obligations at their economic values. The hypothetical loan loss makes equity negative while leaving the cash balance untouched. Drawing another million would add cash and an equal debt. Assets would rise from 14 to 15 and obligations from 15 to 16. Equity would still be 15 − 16 = −1 million. The write-off is a separate illustration. Return to the original cash plan for the rest of Saturday.
 
 ## Reconcile the evidence
 
-**Settlement** discharges a payment obligation. In this exercise a cash row records the scheduled instant of final settlement. A noncash row records a notification. When replaying the plan in production, Operations would need confirmation of actual finality from the settlement system before releasing a dependent payment.
+At 09:00 and again at 09:01 the bank receives a notice. Would you count eight million, four million or zero towards the supplier payment?
 
-```python
-from pilot import case
+| Time | Reference | What the bank sees | Usable cash, AED millions |
+|---|---|---|---:|
+| 08:00 | OPEN | Opening balance | 3 |
+| 09:00 | T17 | Token claim for 4 million | 3 |
+| 09:01 | T17 | Second notice of that claim | 3 |
+| 10:00 | P01 | Supplier needs 5 million | 3 before borrowing |
 
-events = case("settlement.csv")
-for row in events:
-    print(row["time"], row["event_id"], row["event"],
-          row["amount_aed"], row["available_as_cash"])
-```
+Match the references first. T17 appears twice with the same amount and terms. If the second notice said 4.5 million, Operations would have to resolve the conflict with the issuer before relying on either amount.
 
-Treat each identifier as unique within this one source and day. Repeated notices may have different arrival times. Two different settlement times for the same cash movement would change the funding calculation and require investigation. Keep the first matching record and stop on conflicting evidence.
-
-```python
-def reconcile(rows):
-    unique = {}
-    for row in rows:
-        key = row["event_id"]
-        cash = row["available_as_cash"]
-        if cash not in ("yes", "no"):
-            raise ValueError(f"Unknown settlement status for {key}")
-        when = row["time"] if cash == "yes" else None
-        facts = (when, row["event"], int(row["amount_aed"]))
-        if key in unique and unique[key] != facts:
-            raise ValueError(f"Conflicting versions of {key}")
-        unique[key] = facts
-    return unique
-
-facts = reconcile(events)
-print("Repeated notices", len(events) - len(facts))
-try:
-    reconcile(events + [dict(events[1], amount_aed="4500000")])
-except ValueError as error:
-    print(error)
-else:
-    raise AssertionError("Conflicting receipt slipped through")
-```
+Next ask when payment becomes final. **Settlement** discharges a payment obligation. Here the supplier’s bank accepts a final transfer of cash. Operations needs confirmation from the settlement system before releasing a payment that depends on an incoming transfer.
 
 There is one T17 claim. Even counting it once as cash would overstate today’s resources by four million. Keep it on a separate claims register for verification, valuation and redemption.
 
@@ -89,72 +55,53 @@ There is one T17 claim. Even counting it once as cash would overstate today’s 
 
 Pretend the loan facility is switched off. Starting from 3, pay 5 and you are at −2. Receive 3 and you are at +1. Pay 4.5 and you are at −3.5. Negative entries here are a planning device showing what Treasury must supply before the transfer. They do not grant permission to overdraw the account.
 
-A **cash ladder** accumulates signed cash flows in time order. At any instant the outstanding draw needed is the excess of the minimum cash buffer over the unfunded balance, floored at zero. Assume borrowing and repayment are immediate and the facility can be reused. For equal timestamps, pay out first until Operations confirms the sequence.
+A **cash ladder** is a running balance. Work in time order, adding money received and subtracting money paid out. A **cash buffer** is the amount the bank wants left after each payment. Borrow just enough to reach it. Assume borrowing and repayment are immediate and the facility can be reused. For equal timestamps, pay out first until Operations confirms the sequence.
 
-When `balance` is −3.5 million and you want a `buffer` of +0.5 million, the distance is 0.5 − (−3.5) = 4 million. With +1 already available the distance would be negative, so borrow zero. That explains the two choices in `max(0, buffer - balance)`.
+When the unfunded balance is −3.5 million and the bank wants to keep +0.5 million available, the distance between them is 0.5 − (−3.5) = 4 million. When the balance is already +1, the target is covered and no borrowing is needed.
 
-```python
-def ladder(receipt_time="11:00", buffer=0):
-    flows = []
-    for key, (when, event, amount) in facts.items():
-        if when is not None:
-            flows.append((receipt_time if key == "C01" else when, amount, key))
-    balance = peak = 0
-    print("Time   ID   Unfunded AED   Outstanding AED")
-    for when, amount, key in sorted(flows):
-        balance += amount
-        draw = max(0, buffer - balance)
-        peak = max(peak, draw)
-        print(f"{when} {key:4} {balance:12,} {draw:17,}")
-    return peak, balance
+Here is the whole day with **zero buffer**. Read down the third column as if the bank had no credit line. The last column shows how much borrowing would bring each negative balance back to zero. Amounts are in millions of AED.
 
-base, closing = ladder()
-```
+| Time | Cash movement | Balance before financing | Borrowing outstanding |
+|---|---|---:|---:|
+| 08:00 | Opening cash | 3 | 0 |
+| 10:00 | Supplier payment | 3 − 5 = −2 | 2 |
+| 11:00 | Receipt C01 | −2 + 3 = 1 | 0 |
+| 13:00 | Second payout | 1 − 4.5 = −3.5 | **3.5** |
+| 15:00 | Receipt C02 | −3.5 + 2 = −1.5 | 1.5 |
+| 16:00 | Final payout | −1.5 − 1 = −2.5 | 2.5 |
 
 At 10:00 the bank draws two million. At 11:00 it can repay that draw and retain one million. At 13:00 it must draw another 3.5 million. The committed limit constrains the largest outstanding amount. Adding up successive draws would ignore capacity released through repayment.
 
-## Break the plan
+## What if the receipt arrives at 17:00?
 
-Delay C01 until 17:00. Predict both the peak and the closing balance before running the cell.
+Only the time of C01 changes. The bank still owes the first 2 million at 13:00. The second payout needs another 4.5 million. That takes the peak to 2 + 4.5 = **6.5 million**, leaving 6.5 − 4 = **2.5 million** beyond the committed line.
 
-```python
-late, late_closing = ladder("17:00")
-line = 4_000_000
-assert closing == late_closing == -2_500_000
-print("Extra capacity required in AED", max(0, late - line))
-```
+| Time | Borrowing if C01 arrives at 11:00 | Borrowing if C01 arrives at 17:00 |
+|---|---:|---:|
+| 10:00 | 2 | 2 |
+| 11:00 | 0 | 2 |
+| 13:00 | 3.5 | **6.5** |
+| 15:00 | 1.5 | 4.5 |
+| 16:00 | 2.5 | 5.5 |
+| 17:00 | 2.5 | 2.5 |
 
-The first draw is still outstanding at 13:00. Adding 4.5 million takes the peak to 6.5 million, leaving a gap of 2.5 million. Identical closing balances hide the missed payment. Even after the late receipt, Treasury needs a plan for the outstanding overnight borrowing.
+Both paths finish with 2.5 million still borrowed. If Treasury looked only at the closing balance, both would appear to fit inside the four-million limit. The late path breaks the limit four hours earlier. Treasury also needs a plan for the overnight borrowing.
 
-## Test a revised promise
+## Can one minute change the decision?
 
-Operations now expects C01 at exactly 13:00 and wants AED 500,000 left untouched. The cell compares this with settlement one minute earlier. Predict the difference. Then change the minimum to AED 750,000 and determine whether earlier settlement alone still keeps the bank inside the four-million line.
+Operations wants to keep AED 500,000 untouched. The incoming 3 million is now due at exactly 13:00. Would the four-million line work if the money arrived one minute earlier?
 
-```python
-arrival, minimum = "13:00", 500_000
-required, _ = ladder(arrival, minimum)
-earlier, _ = ladder("12:59", minimum)
-print("Capacity difference in AED", required - earlier)
-```
-
-<details><summary>Check the timestamp test</summary>
-
-With the payout first, the peak including the buffer is AED 7 million. Settling one minute earlier reduces it to AED 4 million. Both paths include exactly the same cash flows. With AED 750,000 reserved, even earlier settlement requires AED 4.25 million. The timing improvement still saves three million.
-
+<details><summary>Compare the two payment sequences</summary>
+<p>At 13:00, assume the outgoing payment goes first. The bank needs 6.5 million for payments plus 0.5 million for the buffer, a total of 7 million. The receipt can reduce the borrowing only after it arrives.</p>
+<p>At 12:59, a confirmed receipt reduces the peak by 3 million. The bank needs 3.5 + 0.5 = 4 million, exactly the limit. Raise the buffer to 0.75 million and even this earlier receipt leaves the bank needing 4.25 million.</p>
 </details>
-
-```python
-metrics = dict(base_draw_aed=base, delayed_draw_aed=late,
-               committed_line_aed=line, stress_gap_aed=max(0, late - line),
-               buffered_draw_aed=required)
-```
 
 <details><summary>The bank has 17 million of loans. Why can it still miss a payment of 5 million?</summary>
 <p>The loans belong on the balance sheet. To include them in the morning cash plan, identify a sale, repayment or borrowing against them that actually settles before the cutoff. Without that step only 3 million is ready.</p>
 </details>
 
-**Move on when** you can reconstruct the 13:00 shortfall and explain why a lender can restore liquidity while equity stays negative. Defer token valuation and multi-currency settlement.
+**What Treasury tells Operations.** With the AED 500,000 buffer, release the second payout only after C01 is final or Treasury has confirmed a total of AED 7 million in usable capacity. If neither condition holds, Operations pauses release and escalates before the deadline.
 
-**Decision note.** Give Operations a release condition for the second payout. Name the evidence, required capacity and who stops the payment if either is missing.
+**Move on when** you can explain why the same closing balance hides two different funding needs, and why borrowing cannot repair a loss of equity.
 
 **Mental model.** Trace who owes whom, then follow usable cash in time order. Borrowing changes the cash available and the debt owed by the same amount.

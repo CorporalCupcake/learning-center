@@ -29,9 +29,11 @@ def save(name, cells):
         if cell.cell_type == 'markdown':
             cell.source = LOCAL_LINK.sub(relative, cell.source)
         cell.id = hashlib.sha256(f'{name}-{i}-{cell.source}'.encode()).hexdigest()[:12]
-    book = nb.v4.new_notebook(cells=cells,metadata=dict(
-        kernelspec=dict(name='python3',display_name='Python 3',language='python'),
-        language_info=dict(name='python')))
+    book = nb.v4.new_notebook(cells=cells)
+    if any(cell.cell_type == 'code' for cell in cells):
+        book.metadata.update(
+            kernelspec=dict(name='python3', display_name='Python 3', language='python'),
+            language_info=dict(name='python'))
     nb.validate(book)
     (COURSE/name).parent.mkdir(parents=True, exist_ok=True)
     nb.write(book,COURSE/name)

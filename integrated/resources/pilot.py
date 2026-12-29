@@ -8,7 +8,6 @@ PORTFOLIO = TOOLS.parent / "portfolio" / "workshops"
 PROJECTS = json.loads((TOOLS / "workshops.json").read_text(encoding="utf-8"))
 SESSIONS = {int(slug[:2]): title for project in PROJECTS for slug, title, _ in project["workshops"]}
 CHECKS = {
-    4: ("limits_met", "Revise the hedge and line"),
     12: ("rule_checked", "Finish the release rule"),
     16: ("acceptance_checked", "Finish the acceptance test"),
     18: ("learner_policy", "Specify your policy"),
@@ -52,6 +51,9 @@ def state(row):
 def dashboard():
     pending = []
     for index, project in enumerate(PROJECTS, 1):
+        if project.get("mode") == "reading":
+            print(f"{index}  {project['title']:<36} Reading · self-checks")
+            continue
         numbers = [int(s[0][:2]) for s in project["workshops"]]
         open_items = [n for n in numbers if state(result(n)) != "Decision recorded"]
         pending.extend(open_items)
@@ -60,7 +62,7 @@ def dashboard():
         n = pending[0]
         print(f"\nNext · {n:02} {SESSIONS[n]} · {state(result(n))}")
     else:
-        print("\nAll decisions recorded. Try transferring the plan to a different desk.")
+        print("\nAll hands-on decisions recorded. Try transferring the plan to a different desk.")
 
 
 def display_metric(key, value):
