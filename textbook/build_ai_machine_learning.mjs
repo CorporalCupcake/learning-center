@@ -1,4 +1,4 @@
-import { plan } from './course-plan.mjs';
+import { plan } from './ai-machine-learning/course-plan.mjs';
 import { parse } from 'csv-parse/sync';
 import katex from 'katex';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const markdownModule = process.env.MARKED_MODULE;
 const { Marked } = await import(markdownModule ? pathToFileURL(resolve(markdownModule)).href : 'marked');
 const source = fileURLToPath(new URL('./ai-machine-learning/', import.meta.url));
-const destination = fileURLToPath(new URL('../ai-machine-learning/', import.meta.url));
+const destination = fileURLToPath(new URL('../courses/ai-machine-learning/', import.meta.url));
 
 const escape = (text) => String(text).replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -86,19 +86,19 @@ if (entries.length !== sources.size || manuscriptNames.length !== sources.size
 }
 
 await mkdir(destination, { recursive: true });
-const groups = JSON.parse(await readFile(resolve(source, '../collections.json'), 'utf8'));
-const root = resolve(source, '../..');
-const cases = JSON.parse(await readFile(resolve(source, '../cases.json'), 'utf8'));
+const readJSON = async file => JSON.parse(await fromMarkdown(file));
+const groups = await readJSON('collections.json');
+const root = resolve(source, '../../courses');
+const cases = await readJSON('cases.json');
 const catalog = await readFile(resolve(root, 'assets/catalog.js'), 'utf8');
 const names = new Map([...catalog.matchAll(/\{file: "([^"]+)", module: "[^"]+", title: "([^"]+)", codes:/g)]
   .map(([, file, name]) => [file, name]));
-const ids = JSON.parse(await readFile(resolve(source, '../lesson-ids.json'), 'utf8'));
+const ids = await readJSON('lesson-ids.json');
 const lessons = ids.map(file => ({file, name: names.get(file), ...cases[file]}));
 if (lessons.length !== 186 || new Set(lessons.map(item => item.file)).size !== Object.keys(cases).length) {
   throw new Error('Reconcile the case collection with the lesson catalog.');
 }
 
-const readJSON = async file => JSON.parse(await readFile(resolve(source, '..', file), 'utf8'));
 const transfers = await readJSON('transfers.json');
 const dialogues = await readJSON('dialogues.json');
 const conversations = await readJSON('chapter-dialogues.json');
@@ -248,7 +248,12 @@ const outline = items => '<ul class="entries">' + items.map(item =>
   `<li data-terms="${escape(item.keywords || '')}"><a class="entry" href="${item.file}"><strong>${escape(item.label)}</strong><span class="entry-summary">${escape(item.description)}</span></a></li>`
 ).join('\n') + '</ul>';
 
-// Old shared bookmarks keep working. No second edition of the lessons is built.
+// One GitHub Pages fallback handles old case groups and transferred lessons.
+const bookmarks = {
+  '09-security-governance-and-banking.html': 'ai-machine-learning/09-ai-safety-and-fairness.html',
+  '10-explain-it-and-deliver-it.html': 'ai-machine-learning/10-reproducing-results.html',
+  'reference-36.html': 'project-management/decision-brief.html#decision'
+};
 const starts = groups.map(g => practice.findIndex(item => item.key === g.first));
 if (starts[0] !== 0 || starts.some((n,i) => i > 0 && n <= starts[i-1])) throw new Error('Check lesson groups');
 for (const [i, group] of groups.entries()) {
@@ -256,22 +261,7 @@ for (const [i, group] of groups.entries()) {
   const remaining = members.filter(x => !transfers[x.key]);
   const last = transfers[group.first] ? members.at(-1) : remaining.reduce((a,b) => a.number > b.number ? a : b);
   Object.assign(last, {exercise: group.exercise, solution: group.solution});
-  const targets = members.map((x, j) => {
-    const target = transfers[x.key];
-    const href = target ? '../' + target : x.file;
-    // PM examples are now inside optional panels. Open the requested example directly.
-    const anchor = target?.startsWith('project-management/') ? '#applied-' + (starts[i] + j + 1) : '';
-    return `<a id="case-${x.key.slice(0,-5)}" href="${href}${anchor}">${escape(x.label)}</a>`;
-  });
-  await write('case-' + group.first, `<!doctype html>
-<html lang="en"><meta charset="utf-8"><title>${escape(group.label)}</title>
-<p>These examples are now part of the lessons.</p>
-${targets.join('<br>\n')}
-<script>
-const target = document.getElementById(location.hash.slice(1)) || document.querySelector('a');
-location.replace(target.href);
-</script></html>
-`);
+  bookmarks['case-' + group.first] = members.map(item => item.key);
 }
 
 const unitLink = item => `<a href="${item.key ? '../' : ''}index.html#unit-${item.unit.number}">Unit ${item.unit.number} · ${escape(item.unit.title)}</a>`;
@@ -295,13 +285,6 @@ function region(html, key, content) {
 function cite(item) {
   return item.source ? `<p><a href="${escape(item.source)}">${escape(item.sourceLabel)}</a></p>` : '';
 }
-async function forward(file, href) {
-  await write(file, `<!doctype html>
-<html lang="en"><meta charset="utf-8"><title>Lesson moved</title>
-<a href="${href}">Continue to the lesson</a>
-<script>const link = document.querySelector('a'); if (!link.hash) link.hash = location.hash; location.replace(link.href);</script></html>
-`);
-}
 // These topics now live inside the corresponding Banking and PM lessons.
 // Keep the original anchors and bookmarked URLs working across the migration.
 for (const [i, item] of practice.entries()) {
@@ -312,17 +295,18 @@ for (const [i, item] of practice.entries()) {
   const intro = [item.example,item.answer,item.explanation].map(p => `<p>${escape(p)}</p>`).join('\n');
   const html = region(await readFile(path, 'utf8'), 'example-' + (i+1), intro);
   await writeFile(path, region(html, 'solution-' + (i+1), check(item) + cite(item)));
-  await forward(item.file, '../../' + target + '#applied-' + (i+1));
+  bookmarks[item.file] = target + '#applied-' + (i+1);
 }
 for (const [target, item] of external) {
   const path = resolve(root, target);
   const body = `<div class="reading">${item.body}</div>${check(item)}`;
   await writeFile(path, region(await readFile(path,'utf8'), 'chapter-' + item.file.slice(10,12),body));
-  await forward(item.file, '../' + target);
+  bookmarks[item.file] = target;
 }
-await forward('09-security-governance-and-banking.html','09-ai-safety-and-fairness.html');
-await forward('10-explain-it-and-deliver-it.html','10-reproducing-results.html');
-await forward('reference-36.html', '../project-management/decision-brief.html#decision');
+const fallback = resolve(root, '../404.html');
+const routes = '<script type="application/json" id="bookmarks">\n' +
+  JSON.stringify(bookmarks, null, 2) + '\n</script>';
+await writeFile(fallback, region(await readFile(fallback, 'utf8'), 'bookmarks', routes));
 
 async function integrate(item, position) {
   let html = await readFile(resolve(destination, item.file), 'utf8');

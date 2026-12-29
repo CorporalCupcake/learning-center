@@ -1,6 +1,6 @@
 # AI and machine learning, from the example up
 
-These manuscripts introduce the units of the [full course](../../ai-machine-learning/index.html). The [reading order](../course-plan.mjs) places each example, calculation and exercise in the sequence.
+These manuscripts introduce the units of the [full course](../../courses/ai-machine-learning/index.html). The [reading order](course-plan.mjs) places each example, calculation and exercise in the sequence.
 
 Oak Street is listed at $410,000. Similar homes sold for about $350,000. You have time for one call this morning. Is Oak the right call?
 
@@ -17,6 +17,6 @@ Oak Street is listed at $410,000. Similar homes sold for about $350,000. You hav
 
 Unit 1 covers data science and statistics without programming. Start with the [sales table](../workshops/clean-sales.md), then explore [spread](../workshops/spread.md), [correlation](../workshops/association.md) and [sampling](../workshops/sampling.md). Unit 3 introduces programming after [adjusting a guess](optimization-math.md). Unit 4 opens with [comparing samples](statistics-for-models.md). Unit 8 includes a [time series](../workshops/time-series.md) and a [forecast replay](../workshops/forecast-replay.md).
 
-[Search by subject](../../ai-machine-learning/topics.html) or [download the lesson and section map](../../ai-machine-learning/topic-index.csv).
+[Search by subject](../../courses/ai-machine-learning/topics.html) or [download the lesson and section map](../../courses/ai-machine-learning/topic-index.csv).
 
 [Build script](../build_ai_machine_learning.mjs)

@@ -13,7 +13,7 @@ REGION = re.compile(r'<!-- tutor -->.*?<!-- /tutor -->\n?', re.S)
 
 
 def lessons(course):
-    index = (ROOT / course / 'index.html').read_text()
+    index = (ROOT / 'courses' / course / 'index.html').read_text()
     if course == 'ai-machine-learning':
         pattern = r'data-key="[^"]+" href="([^"]+)"'
     else:
@@ -57,7 +57,7 @@ def publish(course, check=False):
         if len({item[key] for item in items.values()}) != len(items):
             raise ValueError(f'Repeated {key} in {course}')
     for page in pages:
-        path = ROOT / course / page
+        path = ROOT / 'courses' / course / page
         old = path.read_text()
         html = REGION.sub('', old)
         if '<!-- tutor -->' in html or '<!-- /tutor -->' in html:

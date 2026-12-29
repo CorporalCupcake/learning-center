@@ -37,7 +37,7 @@
     nav.append(anchor);
     return anchor;
   }
-  link('Learning Center', 'index.html');
+  link('Learning Center', '../index.html');
   for (const [key, label, path] of courses) {
     const anchor = link(label, path);
     if (script.dataset.course === key) anchor.setAttribute('aria-current', 'true');

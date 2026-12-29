@@ -47,7 +47,7 @@ function insert(html, key, anchor, content) {
 
 for (const [course, folder] of Object.entries(topics)) {
   const cards = await data(course);
-  const outline = await read(folder + '/index.html');
+  const outline = await read('courses/' + folder + '/index.html');
   const ai = course === 'ai';
   const blocks = outline.split(/id="unit-\d+"/).slice(1);
   assert.equal(blocks.length, units[course].length);
@@ -57,7 +57,7 @@ for (const [course, folder] of Object.entries(topics)) {
     const files = [...block.matchAll(links)].map(m => m[1]);
     assert.ok(files.length);
     for (const [i, file] of files.entries()) {
-      const path = folder + '/' + file;
+      const path = 'courses/' + folder + '/' + file;
       const card = cards[file];
       assert.ok(card, 'Missing exercise for ' + path);
       delete cards[file];

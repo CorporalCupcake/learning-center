@@ -8,7 +8,7 @@ import re
 import subprocess
 import sys
 
-COURSE = Path(__file__).resolve().parents[1] / "quantum-computing"
+COURSE = Path(__file__).resolve().parents[1] / "courses/quantum-computing"
 
 
 def run(*args):

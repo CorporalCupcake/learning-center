@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 const models = {};
-runInNewContext(readFileSync(new URL('../quantum-computing/mode-labs.js', import.meta.url), 'utf8'), models);
+runInNewContext(readFileSync(new URL('../courses/quantum-computing/mode-labs.js', import.meta.url), 'utf8'), models);
 const {excitation, sweep, circuit, phaseReadout} = models;
 const pi = Math.PI;
 function close(x, y, tolerance = 1e-10) {

@@ -9,7 +9,7 @@ from html import unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-COURSE = ROOT / 'research'
+COURSE = ROOT / 'courses/research'
 outline = (COURSE / 'index.html').read_text()
 order = re.findall(r'<a href="([^"]+\.html)"><small>\d+</small>', outline)
 assert len(order) == len(set(order)) == 40

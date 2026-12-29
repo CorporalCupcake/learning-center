@@ -9,7 +9,9 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-AI = ROOT / "ai-machine-learning"
+COURSES_DIR = ROOT / "courses"
+AI = COURSES_DIR / "ai-machine-learning"
+AI_SOURCE = ROOT / "textbook/ai-machine-learning"
 
 
 class Page(HTMLParser):
@@ -44,11 +46,7 @@ def read(path):
 
 def links():
     home = ROOT / "index.html"
-    files = [home]
-    for entry in read(home).refs:
-        folder = (ROOT / entry).parent
-        assert folder.parent == ROOT, entry
-        files.extend(p for p in folder.rglob("*.html") if p.name != "_template.html")
+    files = [home, ROOT / "integrated/index.html", *COURSES_DIR.rglob("*.html")]
     for path in files:
         for ref in read(path).refs:
             link = urlsplit(ref)
@@ -92,16 +90,26 @@ def check_ai():
         assert AI / (name + ".html") in lessons, name
     for workshop, anchor in (("neighbors", "a-tiny-trial"), ("pilot", "what-would-you-report-before-seeing-the-answers")):
         assert anchor in read(AI / f"{workshop}.html").ids, workshop
-    cases = json.loads((ROOT / "textbook/cases.json").read_text())
+    cases = json.loads((AI_SOURCE / "cases.json").read_text())
     assert len(cases) == 186
-    transfers = json.loads((ROOT / "textbook/transfers.json").read_text())
-    dialogues = json.loads((ROOT / "textbook/dialogues.json").read_text())
+    transfers = json.loads((AI_SOURCE / "transfers.json").read_text())
+    dialogues = json.loads((AI_SOURCE / "dialogues.json").read_text())
     assert {p.name for p in lessons if p.parent == AI / "practice"} == set(dialogues)
     assert set(dialogues) == set(cases) - transfers.keys()
     methods = 0
-    leads = json.loads((ROOT / "textbook/section-examples.json").read_text())
+    leads = json.loads((AI_SOURCE / "section-examples.json").read_text())
+    fallback = (ROOT / "404.html").read_text()
+    bookmarks = json.loads(fallback.split('id="bookmarks">')[1].split('</script>')[0])
+    for old, dest in bookmarks.items():
+        if isinstance(dest, list):
+            assert old == 'case-' + dest[0] and set(dest) <= cases.keys(), old
+            continue
+        page, _, anchor = dest.partition('#')
+        assert (COURSES_DIR / page).is_file(), (old, dest)
+        if anchor:
+            assert anchor in read(COURSES_DIR / page).ids, (old, dest)
     for name, target in transfers.items():
-        dest = ROOT / target
+        dest = COURSES_DIR / target
         assert dest.name in read(dest.parent / "index.html").refs, target
         if name in cases:
             assert cases[name]["example"] in unescape(read(dest).html), target
@@ -109,8 +117,8 @@ def check_ai():
         else:
             methods += check_chapter(dest, Path(name).stem[-2:], leads)
             redirect = AI / name
-        assert target in read(redirect).html, name
-    chapters = json.loads((ROOT / "textbook/chapter-dialogues.json").read_text())
+        assert target == bookmarks[redirect.relative_to(AI).as_posix()].split("#")[0], name
+    chapters = json.loads((AI_SOURCE / "chapter-dialogues.json").read_text())
     assert {p.name for p in lessons if p.name.startswith("reference-")} == {
         f"reference-{key}.html" for key in chapters
     }
@@ -148,14 +156,14 @@ def check_ai():
     print(f"Verified {len(dialogues)} lesson dialogues and {methods} sections across AI, Banking and PM")
     with (AI / "topic-index.csv").open(newline="", encoding="utf-8") as f:
         topics = list(csv.DictReader(f))
-    with (ROOT / "textbook/ai-machine-learning/topic-index.csv").open(newline="", encoding="utf-8") as f:
+    with (AI_SOURCE / "topic-index.csv").open(newline="", encoding="utf-8") as f:
         original = list(csv.DictReader(f))
     assert len(original) == len({r["Original ID"] for r in original}) == 1225
     retained = set()
     for row in original:
         file = "reference-" + Path(row["Original manuscript"]).stem + ".html"
         if file in transfers:
-            assert "section-" + row["Section line"] in read(ROOT / transfers[file]).ids, row
+            assert "section-" + row["Section line"] in read(COURSES_DIR / transfers[file]).ids, row
         else:
             retained.add(row["Original ID"])
     assert len(topics) == len(retained) and {r["Original ID"] for r in topics} == retained
@@ -171,13 +179,13 @@ def check_ai():
 def check_outlines(courses):
     home = read(ROOT / "index.html")
     expected = {f"{name}/index.html" for name in courses}
-    assert {ref for ref in home.refs if ref.endswith("/index.html")} == expected | {"integrated/index.html"}
-    navigation = (ROOT / "assets/courses.js").read_text()
+    assert {ref for ref in home.refs if ref.endswith("/index.html")} == {f"courses/{path}" for path in expected} | {"integrated/index.html"}
+    navigation = (COURSES_DIR / "assets/courses.js").read_text()
     assert set(re.findall(r"'([\w-]+/index\.html)'", navigation)) == expected
     for name in courses:
         if name == "ai-machine-learning":  # Validated separately by check_ai.
             continue
-        folder = ROOT / name
+        folder = COURSES_DIR / name
         index = read(folder / "index.html").html
         order = re.findall(r'<a href="([^"]+\.html)"><small>\d+</small>', index)
         assert len(order) == len(set(order)) and order

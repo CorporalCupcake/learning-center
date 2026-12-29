@@ -1,9 +1,9 @@
 // Check the actual LaTeX and the exact KaTeX version shipped for offline use.
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
-import katex from '../assets/vendor/katex/katex.min.js';
+import katex from '../courses/assets/vendor/katex/katex.min.js';
 
-const course = new URL('../quantum-computing/', import.meta.url);
+const course = new URL('../courses/quantum-computing/', import.meta.url);
 const equations = /\\\((.*?)\\\)|\\\[(.*?)\\\]/gs;
 let inline = 0;
 let display = 0;

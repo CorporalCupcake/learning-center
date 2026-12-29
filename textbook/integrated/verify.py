@@ -48,7 +48,7 @@ def links():
         assert target in allowed and (COURSE/target).is_file(), (name, target)
     for name in allowed:
         if name.endswith('.csv'):
-            assert (COURSE/name).read_bytes() == (ROOT/'banking-treasury/practice'/Path(name).name).read_bytes()
+            assert (COURSE/name).read_bytes() == (ROOT/'courses/banking-treasury/practice'/Path(name).name).read_bytes()
     print(f'Checked {len(notebooks())} notebooks and {len(links)} links')
 
 

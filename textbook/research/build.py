@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 SRC = Path(__file__).resolve().parent
-OUT = SRC.parents[1] / 'research'
+OUT = SRC.parents[1] / 'courses/research'
 
 
 def read(name):

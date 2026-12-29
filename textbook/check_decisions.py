@@ -46,7 +46,7 @@ def check():
     for course, (folder, count) in COURSES.items():
         cards = read(course)
         assert len(cards) == count
-        outline = (ROOT / folder / "index.html").read_text(encoding="utf-8")
+        outline = (ROOT / "courses" / folder / "index.html").read_text(encoding="utf-8")
         blocks = re.split(r'id="unit-\d+"', outline)[1:]
         assert len(blocks) == len(units[course])
         for number, block in enumerate(blocks, 1):
@@ -56,7 +56,7 @@ def check():
             files = re.findall(pattern, block)
             assert files
             for name in files:
-                path = ROOT / folder / name
+                path = ROOT / "courses" / folder / name
                 page = path.read_text(encoding="utf-8")
                 for marker in ('class="trace"', 'assets/trace.css', 'assets/trace.js'):
                     assert page.count(marker) == 1, (path, marker)
