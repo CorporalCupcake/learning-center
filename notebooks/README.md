@@ -1,6 +1,6 @@
-# Ameen’s Learning Center
+# Ameen’s Learning Center · Notebook roadmap
 
-## Quantum computing · Six chapters
+## Quantum computing · Complete · Six chapters
 
 **Purpose** — understand what a quantum computation can reveal, compare ways of implementing it and decide whether a feasibility claim merits a test. Allow **130 minutes**. No banking or physics background is required.
 
@@ -8,12 +8,12 @@ Read in order. Every notebook includes saved results and runs independently. Eac
 
 | Chapter | Time | What to decide |
 |---|---:|---|
-| [1 · Four choices](quantum-four-choices.ipynb) | 20 min | What does one oracle call buy? |
-| [2 · Bell pairs](quantum-02-bell-pairs.ipynb) | 20 min | Would a shared coin explain the observations? |
-| [3 · Algorithm families](quantum-03-algorithm-families.ipynb) | 25 min | Do we need a label, a probability or a phase? |
-| [4 · Conflict graph](quantum-04-conflict-graph.ipynb) | 25 min | Can we compare two controls against an exact optimum? |
-| [5 · Hardware and readout](quantum-05-hardware-readout.ipynb) | 20 min | Would more shots fix a disappointing result? |
-| [6 · FAIR-X feasibility](quantum-06-feasibility.ipynb) | 20 min | Should we test, watch or stop? |
+| [1 · Four choices](quantum-computing/01-quantum-fundamentals-and-search.ipynb) | 20 min | What does one oracle call buy? |
+| [2 · Bell pairs](quantum-computing/02-entanglement-and-measurement.ipynb) | 20 min | Would a shared coin explain the observations? |
+| [3 · Algorithm families](quantum-computing/03-quantum-algorithm-families.ipynb) | 25 min | Do we need a label, a probability or a phase? |
+| [4 · Conflict graph](quantum-computing/04-digital-analog-and-hybrid.ipynb) | 25 min | Can we compare two controls against an exact optimum? |
+| [5 · Hardware and readout](quantum-computing/05-hardware-and-noise.ipynb) | 20 min | Would more shots fix a disappointing result? |
+| [6 · FAIR-X feasibility](quantum-computing/06-feasibility-and-benchmarks.ipynb) | 20 min | Should we test, watch or stop? |
 
 ### Continuity and coverage
 
@@ -36,16 +36,16 @@ All quantum results are local simulations or calculations. The timing assumption
 
 These remain independent of quantum. ML also uses pandas 3.1.2 and Matplotlib 3.11.2 alongside NumPy. The other two use standard Python. The topics below describe future work.
 
-### [Applied ML](ml-review-queue.ipynb) · 15 min
+### [Applied AI & ML](applied-ai-ml/01-transaction-risk-and-review.ipynb) · 15 min
 
 - **Data to production.** Define schemas and contracts, validate joins and trace lineage in batch and streaming pipelines. Prepare time-safe features, set baselines, compare models, evaluate and calibrate probabilities, then monitor drift and outcomes in production.
 - **Causal inference.** Ask how much loss a review prevents. Define treatment effects, use directed acyclic graphs (DAGs) to expose confounding and selection bias, then design an A/B test. When randomization is unavailable, examine matching assumptions (overlap and no unmeasured confounding) and difference-in-differences (parallel trends). Estimate net value after review costs and customer friction.
 
-### [Generative AI](genai-policy-evidence.ipynb) · 10 min
+### [Generative AI](generative-ai/01-policy-retrieval-and-grounding.ipynb) · 10 min
 
 Build retrieval-augmented generation (RAG) through chunking, search and reranking. Compare prompts and models. Test tool use and agents with permission limits, security checks and human approval. Evaluate evidence, abstention, latency and cost, then monitor failures.
 
-### [Blockchain & stablecoins](blockchain-transfer.ipynb) · 10 min
+### [Blockchain & stablecoins](blockchain-stablecoins/01-stablecoin-transfer-and-finality.ipynb) · 10 min
 
 Compare networks and custody models. Trace issuance, reserves, redemption and peg stress. Contrast stablecoins, tokenized deposits and central bank digital currencies (CBDCs). Compare payments, settlement and reconciliation with existing rails, including liquidity, FX, total cost and operational, cyber and regulatory risks.
 
