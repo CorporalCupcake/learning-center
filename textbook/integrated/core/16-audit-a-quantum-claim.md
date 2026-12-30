@@ -34,20 +34,58 @@ Start at `00` every time. In this ideal model a steady, resonant pulse moves the
 - At duration 0.5 the turn is 90°. Use the half-angle rule from Workshop 13. The squared sine of 45° is 0.5. Half of that goes to `01`, so only 25% pass.
 - At duration 2 the pair has turned through 360°. Predict the plan before running the cell.
 
+### Turn the supplier’s claim into a testable circuit
+
+You have no access to the laser. Build a **digital simulation** of the promised ideal output from `00`, then test the feedback logic against that. The simulator cannot certify an atom layout or a hardware runtime. [Gaëtan and colleagues’ experiment](https://arxiv.org/abs/0810.2960) describes the physical effect.
+
+Keep the AB convention from Workshop 14. The first rotation on B controls how much probability leaves `00`. A controlled Hadamard (`ch`) then splits the `01` branch equally into `01` and `11`. One CX moves `11` to `10`. Which wire should control it so that `01` stays put?
+
+A [Qiskit Parameter](https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.circuit.Parameter) is a named slot in a circuit. Bind it to a number with `assign_parameters`. This lets the laptop test many settings with the same gate sequence. Here π times the duration is the turn in radians.
+
 ```python
-from math import pi, sin
+from math import pi, isclose
+from qiskit import QuantumCircuit, transpile
+from qiskit.circuit import Parameter
+from qiskit.primitives import StatevectorSampler
+from qiskit.quantum_info import Statevector
 
-def analog_pulse(duration):
-    angle = pi * duration  # pi radians is 180 degrees
-    single = sin(angle / 2)**2
-    return {"00": 1 - single, "01": single / 2, "10": single / 2, "11": 0.0}
+A, B = 1, 0
+turn = Parameter("turn")
+template = QuantumCircuit(2)
+template.rx(turn, B)
+template.ch(B, A)
+template.cx(A, B)
+print(template.draw("text"))
 
-for duration in (0, 0.5, 1, 2):
-    distribution = analog_pulse(duration)
-    print("Pulse", duration, "·", {plan: f"{p:.0%}" for plan, p in distribution.items()})
+def bind(duration):
+    return template.assign_parameters({turn: pi * duration})
 ```
 
-Doubling the duration returns the system to `00`. The model assumes perfect blockade, equal drives and no hardware noise. [Gaëtan and colleagues’ two-atom experiment](https://arxiv.org/abs/0810.2960) shows the physical effect behind this example. A real device can still return `11`. Ask for every measured string, including rejected ones.
+**An independent check before tuning.** The supplier claims the middle setting eliminates simultaneous excitation and favours `01` over `10`. Test both parts. Write the body below using `bind(duration)` and `Statevector.from_instruction`. Return the probabilities as a four-entry array in `00, 01, 10, 11` order. Predict whether more tuning can fix the deadline problem.
+
+```python
+def plan_probabilities(duration):
+    return None  # Return the four ideal probabilities.
+
+def validate_model(predict):
+    for duration, usable in [(0, 0), (.5, .25), (1, .5), (2, 0)]:
+        p = predict(duration)
+        if p is None:
+            print("Bind the circuit, simulate, and use .probabilities().")
+            return False
+        print(duration, "·", [round(float(v), 3) for v in p])
+        if len(p) != 4 or not all(isclose(x, y, abs_tol=1e-9)
+                                  for x, y in zip(p, [1 - 2*usable, usable, usable, 0])):
+            print("Check the angle, the order AB and which wire controls the last CX.")
+            return False
+    return True
+
+model_checked = validate_model(plan_probabilities)
+```
+
+<details><summary>Compare the result with the supplier’s promise</summary>
+<p>Use <code>return Statevector.from_instruction(bind(duration)).probabilities()</code>. At duration 1 the 11 probability is zero, yet both 01 and 10 have probability ½. At every duration the split is symmetric. Adjusting the duration cannot favour one customer. You would need a different control or classical rule.</p>
+</details>
 
 ## Who chooses the next pulse in a hybrid workflow?
 
@@ -60,37 +98,55 @@ Suppose the supplier sends back 100 measured plans. The laptop counts how many s
 Try 0.50 and 0.75 first. If the longer pulse produces more usable plans, try 1.00 next. Otherwise try 0.25. Freeze the best of the three settings and test it on 400 fresh shots. This small search rule is deliberately simple. It sees only the measured counts, even though you know the ideal probabilities.
 
 ```python
-from collections import Counter
-from random import Random
-
-def measure_batch(duration, shots, rng):
-    probabilities = analog_pulse(duration)
-    return Counter(rng.choices(list(probabilities), weights=list(probabilities.values()), k=shots))
+def measure_batch(duration, shots, seed):
+    job = bind(duration)
+    job.measure_all()
+    result = StatevectorSampler(seed=seed).run([job], shots=shots).result()
+    return result[0].data.meas.get_counts()
 
 def tune_pulse(shots=100, seed=16):
-    rng = Random(seed)
+    scores = {}
     def trial(duration):
-        counts = measure_batch(duration, shots, rng)
-        print("Pulse", duration, "·", dict(counts), "· accepted", counts["01"])
-        return counts["01"]
+        counts = measure_batch(duration, shots, seed + len(scores))
+        scores[duration] = counts.get("01", 0)
+        print("Duration", duration, "· accepted", scores[duration], "of", shots)
+    trial(.50)
+    trial(.75)
+    trial(1.0 if scores[.75] > scores[.50] else .25)
+    return max(scores, key=scores.get)
 
-    results = {0.50: trial(0.50), 0.75: trial(0.75)}
-    next_duration = 1.00 if results[0.75] > results[0.50] else 0.25
-    results[next_duration] = trial(next_duration)
-    return max(results, key=results.get)
-
-batch_size = 100  # For a second experiment try 5 with seed=3 below.
-chosen = tune_pulse(batch_size, seed=16)
-fresh_counts = measure_batch(chosen, 400, Random(101))
-print("Frozen pulse", chosen, "· fresh usable plans", fresh_counts["01"], "of 400")
+batch_size = 100
+chosen = tune_pulse(batch_size)
+fresh_counts = measure_batch(chosen, 400, seed=101)
+print("Frozen setting", chosen, "· fresh results", fresh_counts)
 print("Total shots with tuning", 3 * batch_size + 400)
 ```
 
-<details><summary>Can we fix the remaining failures by tuning longer?</summary>
-<p>At the starting settings, 21 and 41 usable plans lead the laptop to try duration 1.00. It gets 51 in 100 there and 197 in 400 on the fresh batch. That 51% is a sample result. The underlying probability is at most 50% because the shared pulse always gives 01 and 10 equal weight. A new seed can change the winner, especially with small batches. More shots narrow the uncertainty around a setting. To favour B specifically, change the controls or enforce A’s deadline in classical preprocessing.</p>
-<p>Try five shots per setting with seed 3. The first two counts become three and two. That small accident sends the search towards 0.25, so it never tries 1.00. Here, sampling variation changes the next action even on ideal hardware. Once you have inspected the final batch, treat reruns as demonstrations and use new data for a fresh evaluation.</p>
-<p>All 700 shots in the original run count towards cost. Include the time to send each new setting and check each batch. One usable candidate may suffice for a job, so the fraction of good shots and the fraction of jobs completed by the deadline are different quantities.</p>
+**Why did a shorter pulse win?** In the supplied run, 0.75 wins on 54 usable plans out of 100. On fresh shots it gives 176 out of 400, or 44%. Its ideal probability is about 42.7%, below the 50% at duration 1. When we choose the best of several noisy estimates, we tend to pick one that got lucky. The fresh batch tells us what the chosen setting delivers without the benefit of that selection.
+
+**Stress the tuning budget.** Try `tune_pulse(shots=5, seed=3)`. Watch the third setting, then vary the seed. The algorithm can skip the best setting after just two unlucky batches. The 400 fresh shots are for reporting performance at the frozen choice. Picking a new winner using those shots would turn the test into more training.
+
+<details><summary>Can a device yielding roughly half usable samples still meet a service deadline?</summary>
+<p>One usable candidate may suffice for one job. Count all tuning and evaluation shots and the time spent checking the answers. The sample fraction and the fraction of jobs completed by the deadline answer different questions. Here a classical check already tells us which single plan works.</p>
 </details>
+
+### Why does the supplier’s circuit look cheaper than ours?
+
+The diagram has a controlled H. A target machine might only support certain rotations, a square root of X, X and CX. [Transpilation](https://quantum.cloud.ibm.com/docs/en/api/qiskit/compiler) translates the job into available instructions. **Depth** counts sequential layers of operations. **Gate count** counts every operation, including ones that can run together.
+
+**Challenge the cost claim.** Compile the same bound circuit at two optimisation levels. Which number would you quote if the dealer charged for each two-qubit gate? Confirm the ideal output survived the translation. This illustrative gate set has no real device timing or connectivity constraints.
+
+```python
+original = bind(chosen)
+print("Before", original.depth(), dict(original.count_ops()))
+for level in (0, 3):
+    compiled = transpile(original, basis_gates=["rz", "sx", "x", "cx"],
+                         optimization_level=level, seed_transpiler=16)
+    print("Level", level, "depth", compiled.depth(), "gates", dict(compiled.count_ops()))
+    assert Statevector.from_instruction(compiled).equiv(Statevector.from_instruction(original))
+```
+
+That check covers the input `00` used in this job. To claim the operation works on arbitrary inputs, use the operator check from Workshop 14. For a hardware estimate also request the actual target, connectivity, error rates and queue time. A shallow diagram alone cannot establish elapsed time.
 
 ### Two meanings of hybrid
 
@@ -220,12 +276,13 @@ else:
 
 peak_scores = {m: audit(m, deadline=8)[0] for m in methods}
 metrics = dict(pulse_duration=chosen, tuning_shots=3 * batch_size,
-               usable_on_400_fresh_shots=fresh_counts["01"],
+               usable_on_400_fresh_shots=fresh_counts.get("01", 0),
+               model_checked=model_checked, compiled_depth=compiled.depth(),
                benchmark_days=4, classical_passes=scores["MIP"][0],
                gpu_passes=scores["GPU"][0], hybrid_passes=scores["hybrid"][0],
                hybrid_no_queue_passes=no_queue, hybrid_cost_per_valid_aed=cost_per_valid("hybrid"),
                peak_gpu_passes=peak_scores["GPU"], peak_mip_passes=peak_scores["MIP"],
-               acceptance_checked=answers == [True, False, False])
+               acceptance_checked=model_checked and answers == [True, False, False])
 ```
 
 <details><summary>Check your independent rule and baseline</summary>
@@ -244,32 +301,43 @@ A supplier now wants to rank the alerts from Workshop 06. It converts the amount
 
 The first turn is 360° for one alert and 720° for the other. The readings repeat every full turn. Those preparations differ only by a global phase. A shared extra turn cannot separate them. This is a failure of the **encoding**, the rule that turns the data into a state.
 
-Use the same rule as Workshop 13. Halve the total Y turn, take its sine and square it to get the chance of reading one. Start with zero learned adjustment. Then the loop at the end tries two further adjustments to see whether the collision survives.
+**Investigate the collision before paying for training.** Use Qiskit’s [StatevectorEstimator](https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.primitives.StatevectorEstimator) to inspect an average directly. Unlike a sampler, this estimator takes an unmeasured circuit and an observable, a quantity to average. Choose Z, which scores a 0 as +1 and a 1 as −1. If 75% give 0 and 25% give 1, the average is 0.75 − 0.25 = 0.5. So the chance of 1 is (1 − 0.5) ÷ 2 = 0.25. Each move from +1 to −1 changes the score by two.
+
+Let `encoded` represent the amount and `adjustment` the learned turn. Both are angles in radians. Change the scale to see which information the circuit could use. `.data.evs` holds the expected value returned for each experiment.
 
 ```python
-from math import radians, sin, isclose
+from math import radians
+from qiskit.primitives import StatevectorEstimator
+from qiskit.quantum_info import SparsePauliOp
 
-def quantum_score(amount, learned_turn, per_thousand):
-    turn = amount / 1000 * per_thousand + learned_turn
-    return sin(radians(turn / 2))**2
+encoded, adjustment = Parameter("amount"), Parameter("adjustment")
+classifier = QuantumCircuit(1)
+classifier.ry(encoded, 0)
+classifier.ry(adjustment, 0)
+observable = SparsePauliOp("Z")
+estimator = StatevectorEstimator()
+
+def risk_pair(scale, learned):
+    jobs = []
+    for amount in (12_000, 24_000):
+        angles = {encoded: radians(amount / 1000 * scale), adjustment: radians(learned)}
+        jobs.append((classifier.assign_parameters(angles), observable))
+    return [(1 - float(item.data.evs)) / 2 for item in estimator.run(jobs).result()]
 
 for scale in (30, 5):
-    scores = [quantum_score(a, 0, scale) for a in (12_000, 24_000)]
-    print("Degrees per thousand", scale, "· ideal chances", [round(x, 3) for x in scores])
-for adjustment in (0, 45, 90):
-    assert isclose(quantum_score(12_000, adjustment, 30),
-                   quantum_score(24_000, adjustment, 30), abs_tol=1e-12)
+    for learned in (0, 45, 90):
+        print("Scale", scale, "adjustment", learned, [round(p, 3) for p in risk_pair(scale, learned)])
 ```
 
-At 5° per thousand the turns are 60° and 120°. The two ideal outputs are 25% and 75%. We can distinguish those amounts now. We still have no evidence that the more expensive alert has greater risk. Check other pairs and compare against the tree on the same six-slot mornings.
+At 5° per thousand and zero adjustment the turns are 60° and 120°. The two ideal outputs are 25% and 75%. We can distinguish those amounts now. We still have no evidence that the more expensive alert has greater risk. At 90° adjustment, even that improved scale gives matching probabilities for this readout. A matching readout at one setting can hide different states, as in Workshop 13. Check other pairs and compare against the tree on the same six-slot mornings.
 
-A **variational quantum classifier** can use a classical computer to adjust circuit angles to reduce prediction errors. This example computes exact probabilities in Python and fits no angles. On hardware, even one pass over 2,400 alerts at two circuit settings and 100 shots per setting would take 2,400 × 2 × 100 = 480,000 shots. Ask what the full training and prediction budget buys over the classical baseline.
+A **variational quantum classifier** can use a classical computer to adjust circuit angles to reduce prediction errors. This diagnostic sweeps three proposed adjustments without training a classifier. On hardware, even one pass over 2,400 alerts at two circuit settings and 100 shots per setting would take 2,400 × 2 × 100 = 480,000 shots. Ask what the full training and prediction budget buys over the classical baseline.
 
 <details><summary>“If a hybrid pilot beats the old desk, does that prove the quantum part helped?”</summary>
 <p>It supports a claim about the tested service as a whole. A better classical scheduler or new preprocessing might explain the gain. Hold those improvements fixed and replace only the quantum step. This comparison is called an ablation.</p>
 </details>
 
-**Move on when** you can explain the 50% limit of the shared pulse, locate the feedback step and test the supplier against a full delivery deadline. Defer hardware selection until the supplier delivers replayable results.
+**Move on when** you can bind and compile a circuit, explain the 50% limit, locate the feedback step and show the cost of one failed delivery. Defer hardware selection until the supplier delivers replayable results.
 
 **Decision note.** Recommend purchase, a bounded trial or rejection. Name the fallback, its launch condition, a numerical reason for your choice and a result that would change it.
 

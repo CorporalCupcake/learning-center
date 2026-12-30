@@ -1,6 +1,6 @@
 # Can two qubits find a schedule that the desk can actually use?
 
-A supplier offers a circuit that always returns a valid plan in one search step. You get to choose the test. First write the bank’s acceptance rule in ordinary Python. Then change just one contract term and see whether the guarantee survives.
+A supplier offers a circuit that always returns a valid plan in one search step. You get to choose the test. Build an independent check of the contract, use Qiskit to catch a wiring error, then change a contract term and see whether the search still works.
 
 ## Make the cash constraint executable
 
@@ -24,7 +24,7 @@ This is a tree of choices we wrote down from the contract. In Workshop 06 the mo
 
 ```python
 from itertools import product
-from math import isclose, sqrt
+from math import isclose, pi
 
 plans = ["".join(bits) for bits in product("01", repeat=2)]
 
@@ -59,46 +59,63 @@ Now try a different instruction. Keep the left bit and flip the right bit only w
 | 10 | 01 | 11 | Control 1 flips 0 to 1 |
 | 11 | 11 | 10 | Control 1 flips 1 to 0 |
 
-## Why the code has four entries for two wires
+## Debug the supplier’s Qiskit adapter
 
-One wire has two possible readouts. For each possible A there are two possible B values, so the pair has 2 × 2 = 4 joint readouts. We keep one amplitude per **joint** result in the order `00, 01, 10, 11`. This ordering is our convention. The state `(0, 0, 1, 0)` puts all the weight in the third position, `10`.
+A wire number, a position in a printed string and a payment name are three different things. Drawings usually put wire 0 at the top. With `measure_all()` here, Qiskit prints **wire 1 on the left, wire 0 on the right**. Assign `A = 1` and `B = 0` so the output reads AB. For example, `qc.x(B)` should produce `01`. The [Qiskit bit ordering guide](https://quantum.cloud.ibm.com/docs/en/guides/bit-ordering) is worth keeping open when debugging.
 
-Look down the SWAP column. Only the middle two labels exchange places, so only their amplitudes move. CNOT exchanges the final two instead. Neither gate needs to read a bit. On a superposition it moves each amplitude according to the same table, preserving its sign and phase. The simulator’s `readout` lists predicted probabilities. One physical readout would give just one plan.
+Each circuit starts at `00`. For a CNOT, tell Qiskit which wire controls the operation and which one to flip. The target flips only when the control is 1. `qc.cx(A, B)` reads “if A, flip B”. `qc.swap(A, B)` exchanges the states. Neither gate measures the wires.
+
+The developer tested `00` and shipped. Try `10`. Predict which lines in the table will expose a reversal of control and target. Repair the single bad call.
 
 ```python
-def SWAP(state):
-    a00, a01, a10, a11 = state
-    return a00, a10, a01, a11
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector, Operator
+from qiskit.primitives import StatevectorSampler
 
-def CNOT(state):
-    a00, a01, a10, a11 = state
-    return a00, a01, a11, a10
+A, B = 1, 0
 
 def prepare(plan):
-    return tuple(int(p == plan) for p in plans)
+    qc = QuantumCircuit(2)
+    if plan[0] == "1":
+        qc.x(A)
+    if plan[1] == "1":
+        qc.x(B)
+    return qc
 
-def readout(state):
-    assert isclose(sum(abs(a)**2 for a in state), 1)
-    return {p: round(abs(a)**2, 6) for p, a in zip(plans, state) if abs(a) > 1e-12}
+def supplier_link(plan):
+    qc = prepare(plan)
+    qc.cx(B, A)  # The supplier interprets the top wire as A.
+    return qc
 
-print("Input   SWAP           CNOT")
-for plan in plans:
-    q = prepare(plan)
-    print(plan, "   ", readout(SWAP(q)), "  ", readout(CNOT(q)))
+def readout(qc):
+    probabilities = Statevector.from_instruction(qc).probabilities_dict(decimals=8)
+    return {str(p): float(v) for p, v in probabilities.items()}
+
+expected = {"00": "00", "01": "01", "10": "11", "11": "10"}
+failures = [p for p in plans if readout(supplier_link(p)) != {expected[p]: 1.0}]
+print(supplier_link("10").draw("text"))
+print("Inputs that fail the contract", failures)
 ```
 
-**Your turn.** The device reports `10` in B, A order. Which gate restores the desk’s order for *every* input? Replace the trial gate below and rerun. Check how the choice affects the bank’s decision.
+<details><summary>How can the drawing look right while the wrong payment moves?</summary>
+<p>Use <code>qc.cx(A, B)</code>. The solid dot should be on wire 1 and the circled plus on wire 0. The starter leaves 10 unchanged and incorrectly changes 01 to 11. A drawing’s top line is a poor substitute for a named wire map.</p>
+</details>
+
+**Now fix the import.** A separate feed encodes BA. It sends `10` for a valid plan. You need the qubits in desk order **before** another operation. Add the correct gate yourself and test all four inputs. If the supplier had already measured, you could simply reverse the string in software.
 
 ```python
-reorder = CNOT
-desk_plan, = readout(reorder(prepare("10")))  # One definite output for this input
-wiring_ok = all(reorder(prepare(p)) == prepare(p[::-1]) for p in plans)
-print("Desk sees", desk_plan, "passes cash and timing checks", eligible(desk_plan))
-print("All four inputs decoded correctly", wiring_ok)
+def to_desk(plan_ba):
+    qc = prepare(plan_ba)
+    # Exchange the states before the rest of the circuit.
+    return qc
+
+desk_plan, = readout(to_desk("10"))
+wiring_ok = all(readout(to_desk(p)) == {p[::-1]: 1.0} for p in plans)
+print("Desk reads", desk_plan, "· eligible", eligible(desk_plan), "· all inputs pass", wiring_ok)
 ```
 
-<details><summary>Check the wiring</summary>
-<p>Use <code>reorder = SWAP</code>. The desk sees <code>01</code>, so A goes in the morning and B at noon. CNOT gives <code>11</code>, which misses A’s deadline. If the supplier has already measured the bits, simply reverse their order in software. A physical SWAP is useful when the circuit itself needs the wires exchanged before its next operation.</p>
+<details><summary>Check the import independently of the search</summary>
+<p>Use <code>qc.swap(A, B)</code>. The expected plan 01 makes A early and B late. CX would fail to exchange the two states on every input. The comma in <code>desk_plan,</code> asks Python to unpack exactly one key. Multiple keys would expose a mistaken superposition in this deterministic import.</p>
 </details>
 
 ## Read a two-wire circuit
@@ -117,47 +134,29 @@ Start at `00`. H acts on A while B stays at 0. From Workshop 13 the morning stat
 | H on A | s | 0 | s | 0 |
 | CNOT from A to B | s | 0 | 0 | s |
 
-The function `H_A` uses the sum and difference from Workshop 13 twice. Hold B fixed at 0 to combine entries `00` and `10`. Hold B fixed at 1 to combine `01` and `11`. The code names the four entries `a, b, c, d` in table order. Read `CNOT(H_A(start))` from the inside out.
+The state description stores one amplitude for every joint readout, ordered `00, 01, 10, 11`. With two separately prepared fair qubits the `01` outcome would appear ½ × ½ = ¼ of the time. The pair in the last row gives zero chance to both mixed slots. For this known pure state, the pair cannot be represented by two separate qubit states. That is **entanglement**.
 
-Would two separately prepared fair qubits give the last row? Each would have a half chance of morning, so together they would give `01` a chance of ½ × ½ = ¼. Here that chance is zero. For this known pure state, no pair of independent qubit descriptions can reproduce the joint state. This is **entanglement**.
+### Did the supplier actually prepare that state?
 
-<details><summary>Why does the code multiply opposite corners?</summary>
-<p>Suppose the two individual pairs were (u, v) for A and (x, y) for B. The joint entries would be ux, uy, vx and vy, where adjacent letters mean multiplication. The diagonal products (ux)(vy) and (uy)(vx) both use each factor once. They must match. In our last row the products are s × s = ½ and 0 × 0 = 0. This test works on the simulated pure-state amplitudes. The tiny tolerance <code>1e-12</code> allows for rounding.</p>
-</details>
+The supplier shows a histogram containing only `00` and `11`. Tossing one coin and copying its value to both slots would give the same pattern. Ask for a second experiment. Before measuring, undo the whole preparation. If the supplier prepared the intended coherent pair, the inverse must get back to `00`. What would happen to a mixture of definite inputs?
+
+Use `.inverse()` to reverse the operation and `.compose()` to put circuits in sequence. By default `compose` returns a new circuit, leaving the original unchanged.
 
 ```python
-def H_A(state):
-    a, b, c, d = state
-    return tuple(x / sqrt(2) for x in (a + c, b + d, a - c, b - d))
-
-def entangled(state):
-    a00, a01, a10, a11 = state
-    return abs(a00 * a11 - a01 * a10) > 1e-12
-
-start = prepare("00")
-pair = CNOT(H_A(start))
-print("H on A, then CNOT", readout(pair), "entangled", entangled(pair))
-print("CNOT, then H on A", readout(H_A(CNOT(start))))
+bell = QuantumCircuit(2)
+bell.h(A)
+bell.cx(A, B)
+print(bell.draw("text"))
+undo = bell.inverse()
+for source, qc in [("Circuit", bell), ("Coin heads", prepare("00")), ("Coin tails", prepare("11"))]:
+    print(source, "before", readout(qc), "after inverse", readout(qc.compose(undo)))
 ```
+
+The two definite inputs each give `00` or `10` with equal probability after the inverse. Their mixture still gives that split. The coherent pair returns `00` with certainty in this ideal model. You have a test that separates these two explanations. On a device, compare against a known input to estimate the errors added by the inverse itself.
 
 **Did CNOT copy the first qubit?** With a definite bit and a target at 0 it copies that bit. With the aligned state, two independent copies would give four equally likely pairs, including `01` and `10`. This circuit produces neither. It has made a correlation. Any gate that copied both basis states would have to act on their sum by adding their two outputs too, giving the same problem. This is the key obstacle to copying an arbitrary unknown state, called **no-cloning**.
 
-After H, only `00` and `10` have nonzero amplitude. CNOT moves the second amplitude to `11`. The resulting entangled pair is an example of a **Bell state**. It gives two equally likely outcomes, both payments early or both late. Neither plan passes. Reversing the gates leaves B fixed at morning because CNOT acts first on `00`.
-
-### Could a shared coin fake those counts?
-
-Yes. Toss one coin and set both slots to its result. You get the same counts for `00` and `11`. Repeat the experiment with one extra CNOT followed by H on A **before measuring**. This undoes our two gates in reverse order. For the Bell preparation both outputs must return to `00`. What happens to the coin mixture?
-
-```python
-def undo(q):
-    return H_A(CNOT(q))
-
-print("Reverse the Bell circuit", readout(undo(pair)))
-for label in ("00", "11"):
-    print("Reverse a definite input", label, readout(undo(prepare(label))))
-```
-
-Each definite input now produces `00` or `10` with equal probability. Averaging these alternatives gives the same 50/50 split. The Bell preparation returns `00` every time in this ideal simulation. A single measurement setting can hide the distinction between shared randomness and a coherent pair. The second test distinguishes these particular preparations.
+The coherent pair is called a **Bell state**. Neither of its measured plans meets our contract. A supplier can demonstrate an interesting physical state and still miss the scheduling objective.
 
 ## Can a timed interaction reproduce CNOT?
 
@@ -173,23 +172,24 @@ B   0 ── H ────└───────────┘── H ─�
 
 Requesting a list of gates is **digital quantum computing**. Choosing a physical interaction and how long it acts is **analog control**. Using both in one coherent run, before measuring, is **digital-analog computing**. The mathematical description of the energies and interactions that govern this evolution is the **Hamiltonian**. Here the supplier must be able to isolate the extra energy of `11`.
 
-Try stopping halfway through the intended wait, then doubling it. The code measures time in units of the wait needed for a sign change. A half turn is `pi` radians. `cos(angle) - 1j * sin(angle)` is a unit-length arrow turned clockwise by that angle. Only the last amplitude is multiplied by it.
+The supplier describes a tunable interaction. Model its effect with Qiskit’s controlled phase gate, `cp`. The angle `−π × wait` means a clockwise half turn at one unit of time. This circuit predicts the ideal phase effect. It sends no laser pulse.
+
+**Could a shorter wait replace CX?** Check the complete transformation with `Operator.equiv`. It compares the operations on the whole input space, allowing a physically irrelevant overall phase. One input that happens to work is weak evidence.
 
 ```python
-from math import cos, pi, sin
+def timed_link(wait):
+    qc = QuantumCircuit(2)
+    qc.h(B)
+    qc.cp(-pi * wait, A, B)
+    qc.h(B)
+    return qc
 
-def H_B(state):
-    a, b, c, d = state
-    return tuple(x / sqrt(2) for x in (a + b, a - b, c + d, c - d))
-
-def timed_flip(state, wait):
-    a, b, c, d = H_B(state)
-    angle = pi * wait
-    phase = cos(angle) - 1j * sin(angle)
-    return H_B((a, b, c, d * phase))
-
-for wait in (0, 0.5, 1, 2):
-    print("Wait", wait, "· input 10 →", readout(timed_flip(prepare("10"), wait)))
+reference = QuantumCircuit(2)
+reference.cx(A, B)
+for wait in (.5, 1, 2):
+    candidate = timed_link(wait)
+    print(wait, "plans from 10", readout(prepare("10").compose(candidate)),
+          "full match", Operator(candidate).equiv(Operator(reference)))
 ```
 
 <details><summary>Why does twice the wait undo the flip?</summary>
@@ -215,52 +215,75 @@ That second step is a **reflection**. Starting from the mean, subtract the old o
 | Mark | ½ | −½ | ½ | ½ |
 | Reflect about ¼ | 0 | 1 | 0 | 0 |
 
-The `entangled` check compares the two diagonal products of a pure state’s amplitude grid. Separate qubit states give equal products. In the marked row they are ¼ and −¼. The qubits are **entangled** even though direct measurements still look like two independent fair coins.
+## Build a working search and audit every returned plan
+
+You know which plan should be marked from your independent test. Qiskit’s `cz` changes the sign of `11`. To mark `01` instead, temporarily flip A. Only `01` now occupies `11`. Apply CZ, then restore A. Forgetting the last X changes the plan itself.
+
+Qiskit’s [grover_operator](https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.circuit.library.grover_operator) accepts your marking circuit and supplies the reflection. We still need to prepare the equal split. Draw the complete job and check its **measured** answers against `eligible`.
 
 ```python
-def search(rule):
-    start = [0.5] * 4
-    marked = [-a if rule(p) else a for p, a in zip(plans, start)]
-    mean = sum(marked) / 4
-    final = [2 * mean - a for a in marked]
-    for state in (start, marked, final):
-        assert isclose(sum(abs(a)**2 for a in state), 1)
-    return marked, final
+from qiskit.circuit.library import grover_operator
 
-marked, final = search(eligible)
-print("After marking", marked, "entangled", entangled(marked))
-print("After reflection", final, "entangled", entangled(final))
-assert entangled(marked) and not entangled(final)
+mark_one = QuantumCircuit(2)
+mark_one.x(A)
+mark_one.cz(A, B)
+mark_one.x(A)
+
+def search(oracle):
+    qc = QuantumCircuit(2)
+    qc.h([A, B])
+    return qc.compose(grover_operator(oracle))
+
+def audit_search(oracle, line, receipt, shots=256):
+    qc = search(oracle)
+    qc.measure_all()
+    job = StatevectorSampler(seed=14).run([qc], shots=shots)
+    counts = job.result()[0].data.meas.get_counts()
+    good = sum(n for p, n in counts.items() if eligible(p, line, receipt))
+    print("Line", line, "receipt", receipt, counts, "accepted", good, "of", shots)
+    return good / shots
+
+print(search(mark_one).draw("text", fold=75))
+base_success = audit_search(mark_one, 3, 3)
 ```
 
-The final state is a definite plan. Entanglement during a calculation does not establish a speed advantage. Our simulator evaluated the rule on all four plans. A device implementation would need to encode amounts, compute and compare balances coherently, change the sign and undo temporary calculations so their records do not spoil interference. Ask the supplier to cost those steps.
+Here the circuit encodes a rule we already solved. This exercises the wiring and tests a guarantee. For a larger case ask who turns the constraints into a circuit, how much extra workspace that takes and how the supplier uncomputes temporary results. Include classical preprocessing and the cost of checking answers before claiming a speedup.
 
-## Test the guarantee yourself
+## The contract changes while the circuit stays cached
 
-Raise the line to AED 6 million. Then restore the original line but cut the receipt to AED 2 million. For each case, predict the number of valid plans and the chance that one measurement after one iteration passes the bank’s rule. Enter both pairs as a list such as `[(1, 1.0), (1, 1.0)]`. Use the printed amplitudes to troubleshoot.
+Raise the line to six million. Both `00` and `01` now qualify because A still has to go early. A stale circuit that returns only `01` could report a perfect success rate while ignoring a valid alternative. Test the **marking** independently of the final counts.
+
+**Build it.** Write a new two-wire marking circuit for “A is zero”. Use the X trick above and a single-wire Z. Leave B untouched. The check compares the action on every input up to an overall phase. Then reduce the receipt to two million at the original line. The closing deficit is four, so no plan qualifies. Use an empty marking circuit for that case.
 
 ```python
-def assess(line, receipt):
-    def rule(plan):
-        return eligible(plan, line, receipt)
-    good = [p for p in plans if rule(p)]
-    marked, final = search(rule)
-    probabilities = dict(zip(plans, [a*a for a in final]))
-    success = sum(probabilities[p] for p in good)
-    print("Line", line, "receipt", receipt, "marked", marked, "final", final)
-    return len(good), success
+def relaxed_oracle():
+    qc = QuantumCircuit(2)
+    # Add gates that mark both plans with A in the morning.
+    return qc
 
-my_pairs = None
-observed = [assess(6, 3), assess(3, 2)]
-if my_pairs is not None:
-    assert my_pairs == observed, "Recheck both morning and closing balances."
-    print("Both predictions match")
-metrics = dict(base_success=assess(3, 3)[1], higher_line_success=observed[0][1],
-               smaller_receipt_success=observed[1][1])
+from qiskit.circuit.library import DiagonalGate
+
+def matches_contract(oracle, line, receipt):
+    signs = [-1 if eligible(p, line, receipt) else 1 for p in plans]
+    return Operator(oracle).equiv(Operator(DiagonalGate(signs)))
+
+relaxed = relaxed_oracle()
+no_match = QuantumCircuit(2)
+oracle_ok = matches_contract(relaxed, 6, 3)
+print("Cached rule still matches?", matches_contract(mark_one, 6, 3))
+print("New rule matches?", oracle_ok)
+audit_search(mark_one, 6, 3)
+higher = audit_search(relaxed, 6, 3)
+smaller = audit_search(no_match, 3, 2)
+metrics = dict(base_success=base_success, higher_line_success=higher,
+               smaller_receipt_success=smaller, control_checked=not failures,
+               swap_checked=wiring_ok, oracle_checked=oracle_ok,
+               circuit_checks=not failures and wiring_ok and oracle_ok)
 ```
 
-<details><summary>Check your stress test</summary>
-<p>With a line of 6, both 00 and 01 pass. The mean after marking is zero, so reflection flips every sign. The probabilities stay equal and success is 50%. With a receipt of 2 the closing deficit is 4. No plan passes and success is zero. The pairs are (2, 0.5) and (0, 0.0).</p>
+<details><summary>Why might a corrected search have a worse success rate?</summary>
+<p>Insert <code>qc.x(A)</code>, <code>qc.z(A)</code>, <code>qc.x(A)</code>. Using Z alone marks the complementary half, which differs only by an overall sign in this particular test. The equivalence check accepts either. A stale one-answer rule can return an eligible plan every time. Its marking still fails the revised contract.</p>
+<p>With two valid plans the marked amplitudes average zero. Reflection reverses signs and leaves every probability at ¼. Expect roughly 50% accepted. Even the empty starter oracle can produce that same success rate. The operator test is what tells you whether the phase rule is correct. With no valid plan the success rate is exactly zero.</p>
 </details>
 
 A failed sample cannot by itself prove infeasibility. The closing deficit bound can. For each proposed plan, verify the original contract and cash constraints before releasing a payment. If the bound rules out every plan, escalate the funding gap.
@@ -269,8 +292,8 @@ A failed sample cannot by itself prove infeasibility. The closing deficit bound 
 <p>Those counts do show that the recorded slots match. A shared classical coin produces the same pattern. Ask for the reverse-circuit test on fresh preparations and compare its predictions for the two explanations.</p>
 </details>
 
-**Move on when** you can trace CNOT and SWAP, explain how a timed interaction can flip B and check the search guarantee against the bank’s rule. Defer circuit compilation and larger search algorithms.
+**Move on when** you can debug a wire map, build the marking circuit and show how a stale rule can pass an output-only test. Workshop 16 measures the cost of translating gates for a device.
 
-**Decision note.** Which contract change would you put in the supplier acceptance test? Explain what the desk should do if no plan passes.
+**Decision note.** Show the cached and revised results side by side. Explain why the higher success rate alone could lead a CTO to approve the wrong implementation.
 
 **Mental model.** Keep one amplitude for each joint plan. The gates change where those amplitudes go and how they combine, while the bank’s rule independently determines whether a measured plan is usable.

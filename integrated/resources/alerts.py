@@ -42,33 +42,23 @@ def interval(differences):
     return round(samples[25], 2), round(samples[974], 2)
 
 
-# Keep the first two questions fixed. Within each leaf split by the middle amount.
-def _amount_branch(rows, minimum):
-    ordered = sorted(r["amount"] for r in rows)
-    if len(rows) < 2 * minimum:
-        return mean(r["issue"] for r in rows)
-    cut = ordered[len(rows) // 2 - 1]
-    lower = [r for r in rows if r["amount"] <= cut]
-    upper = [r for r in rows if r["amount"] > cut]
-    if min(len(lower), len(upper)) < minimum:
-        return mean(r["issue"] for r in rows)
-    return cut, _amount_branch(lower, minimum), _amount_branch(upper, minimum)
+def alert_frame(first, last):
+    """One row per alert in the synthetic archive, including the eventual audit."""
+    import pandas as pd
+    return pd.DataFrame(row for batch in batches(first, last) for row in batch)
 
 
-def with_amounts(rows, minimum):
-    """Refine the four repeat/payee groups with median amount splits for Workshop 06."""
-    if type(minimum) is not int or minimum < 1:
-        raise ValueError("Choose at least one alert per leaf")
+def flags(rows):
+    """The three intake features shared by the frozen model in Workshops 06–08."""
+    return rows[["new", "repeat"]].assign(large=rows["amount"].gt(40_000))
 
-    branches = {}
-    for key in [(False, False), (False, True), (True, False), (True, True)]:
-        group = [r for r in rows if (r["repeat"], r["new"]) == key]
-        branches[key] = _amount_branch(group, minimum) if group else mean(r["issue"] for r in rows)
 
-    def score(r):
-        node = branches[r["repeat"], r["new"]]
-        while isinstance(node, tuple):
-            cut, lower, upper = node
-            node = lower if r["amount"] <= cut else upper
-        return node
-    return score
+def review_mask(rows, scores, slots=6):
+    """Choose the top scores per morning. Same tie-break as queue(), using intake IDs."""
+    ranked = rows[["day", "id", "amount"]].assign(score=scores)
+    if ranked["score"].isna().any() or not ranked["id"].is_unique:
+        raise ValueError("Each unique alert needs a score")
+    ranked = ranked.sort_values(["day", "score", "amount", "id"],
+                                ascending=[True, False, False, True])
+    selected = ranked.groupby("day").head(slots)
+    return rows["id"].isin(selected["id"])

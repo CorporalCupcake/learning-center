@@ -8,7 +8,7 @@ const errors = []
 const projects = JSON.parse(fs.readFileSync(path.join(root,'resources/workshops.json'),'utf8'))
 const books = projects.flatMap(project => project.workshops.map(([slug]) =>
   path.join(root,project.folder,slug + '.ipynb')))
-if (books.length !== 20) throw new Error('Expected 20 workshops')
+if (books.length !== 24) throw new Error('Expected 24 workshops')
 for (const file of books) {
   const book = JSON.parse(fs.readFileSync(file,'utf8'))
   for (const cell of book.cells.filter(c=>c.cell_type==='markdown')) {

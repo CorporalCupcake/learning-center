@@ -2,7 +2,7 @@
 
 Before writing, finish this sentence in ordinary language. “Once you understand this, you can work out …” Now try doing it with only what the reader has learned so far. Find the first step where you had to supply an unstated fact. Teach it there.
 
-Use the 15 tutoring principles below across the six web courses and 20 project workshops. The 42 detailed checks that follow explain how to apply them to introductions, chapters, individual topics, diagrams, labs, practice and feedback. Keep essential reasoning in the main reading. Let each subject determine the shape of its lessons.
+Use the 15 tutoring principles below across the six web courses and 24 project workshops. The 42 detailed checks that follow explain how to apply them to introductions, chapters, individual topics, diagrams, labs, practice and feedback. Keep essential reasoning in the main reading. Let each subject determine the shape of its lessons.
 
 ## How to tutor me
 

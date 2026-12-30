@@ -15,42 +15,24 @@ The bank cannot investigate a case twice under identical conditions. It could ru
 
 ## Specify the mechanism before looking at results
 
-Use the frozen logistic weights from development. Imagine a separate population of future mornings with a changed mix of repeat notices. The generator uses a separate block of day numbers to keep this simulation independent of the archive and the forthcoming shadow assessment. Treat its results as a design rehearsal.
+Reproduce the frozen model by fitting the same scikit-learn estimator on the same 60 training mornings. This lets you start in a fresh notebook. No trial outcomes may influence the fitted weights. Imagine a separate population of future mornings with a changed mix of repeat notices. The generator uses a separate block of day numbers to keep this simulation independent of the archive and the forthcoming shadow assessment. Treat its results as a design rehearsal.
 
 For this experiment assume each unresolved issue is a distinct incident costing AED 800. Investigation resolves 55% of the issues it reaches. Both policies fill six slots at the same staffing cost. The model adds AED 95 per day in monitoring and support. Decide whether you would expand if the interval for daily net savings included a loss.
 
 ```python
-from alerts import batches, queue, hits, interval
-from statistics import mean
-from math import exp
-
-def risk(r):
-    z = -3.01401 + 1.14449*r["new"] + 2.07723*r["repeat"] + .40077*(r["amount"] > 40000)
-    return 1 / (1 + exp(-z))
-
-amount = lambda r: r["amount"]
+import numpy as np
 from random import Random
+from statistics import mean
+from sklearn.linear_model import LogisticRegression
+from alerts import alert_frame, flags, review_mask
+
+train = alert_frame(1, 60)
+model = LogisticRegression(tol=1e-8).fit(flags(train), train["issue"])
 loss = 800
 daily_cost = 95
 ```
 
 Imagine you had only the model team's logs. You could compare the rate of unresolved issues in reviewed alerts with that in unreviewed alerts. Predict the direction of the difference. Think about which alerts were most likely to have an issue before any investigation took place.
-
-```python
-def run_day(day, policy, response):
-    ids = queue(day, policy)
-    assert len(set(ids)) == 6
-    outcomes = []
-    for row in day:
-        selected = row["id"] in ids
-        resolved = selected and response.random() < .55
-        unresolved = row["issue"] and not resolved
-        outcomes.append((selected, int(unresolved)))
-    return outcomes
-
-def remaining(results):
-    return sum(y for selected, y in results)
-```
 
 ## Randomize a decision that consumes a shared resource
 
@@ -60,20 +42,32 @@ Keep every alert in the outcome count for its assigned day, including alerts sta
 
 Think of a pair with six unresolved issues on the amount morning and four on the model morning. Subtract in that order to get +2. If the next pair gives 3 − 4 = −1, the average improvement is (2 − 1) ÷ 2 = 0.5 issue per policy day. Multiply by AED 800 to get AED 400 of gross benefit, then subtract AED 95 once to get AED 305. These two invented pairs show the arithmetic. A busy morning can favour either rule by chance, which is why we randomise and repeat.
 
+First prepare both possible lists using the same scoring and tie-breaking rules as Workshop 06. The simulator below applies only the assigned list each morning. `review_mask` marks six selected rows per day. A separate random draw models whether review would resolve an issue. The two fixed random seeds let a colleague reproduce the assignment and the response draws independently.
+
 ```python
+def run_day(day, policy, response):
+    assert day[policy].sum() == 6
+    outcomes = []
+    for selected, issue in zip(day[policy], day["issue"]):
+        resolved = selected and response.random() < .55
+        outcomes.append((selected, int(issue and not resolved)))
+    return outcomes
+
 def trial(pairs):
-    assign = Random(17)
-    response = Random(24)
-    days = batches(1001, 1000 + 2*pairs)
-    reductions = []
-    model_log = []
+    assign, response = Random(17), Random(24)
+    rows = alert_frame(1001, 1000 + 2 * pairs)
+    rows["old"] = review_mask(rows, rows["amount"])
+    probabilities = model.predict_proba(flags(rows))[:, 1]
+    rows["learned"] = review_mask(rows, probabilities)
+    days = iter(group for _, group in rows.groupby("day"))
+    reductions, model_log = [], []
     for pair in range(pairs):
         first, second = next(days), next(days)
         if assign.random() < .5:
             first, second = second, first
-        control = run_day(first, amount, response)
-        treatment = run_day(second, risk, response)
-        reductions.append(remaining(control) - remaining(treatment))
+        control = run_day(first, "old", response)
+        treatment = run_day(second, "learned", response)
+        reductions.append(sum(y for _, y in control) - sum(y for _, y in treatment))
         model_log.extend(treatment)
     return reductions, model_log
 
@@ -90,12 +84,16 @@ print("First six differences", reductions[:6])
 
 A positive difference of two means the amount-rule morning ended with two more unresolved issues. A negative difference counts against the model. Multiply the difference by the loss and subtract the daily incremental cost once. The comparison already includes the consequences for displaced alerts.
 
-The interval helper resamples whole pairs 1,000 times. It reports the central 95% of simulated mean daily values. Compare the first 20 pairs with the planned 120. Treat the early result as an illustration of variability. Choosing when to stop after seeing the sign would compromise this analysis.
+Use SciPy’s `bootstrap` to resample whole pairs 1,000 times. Pass one array of gains, one entry per pair. The trailing comma in `(gains,)` tells SciPy it has one sample. With `np.mean` as the statistic and `method="percentile"`, it reports the middle 95% of resampled mean daily values. Compare the first 20 pairs with the planned 120. Treat the early result as an illustration of variability. Choosing when to stop after seeing the sign would compromise this analysis.
 
 ```python
+from scipy.stats import bootstrap
+
 def value(differences, cost):
-    gains = [d * loss - cost for d in differences]
-    return round(mean(gains), 2), interval(gains)
+    gains = np.asarray(differences) * loss - cost
+    result = bootstrap((gains,), np.mean, method="percentile", n_resamples=1000, rng=99)
+    bounds = tuple(round(float(x), 2) for x in result.confidence_interval)
+    return round(float(gains.mean()), 2), bounds
 
 print("First 20 pairs", value(reductions[:20], daily_cost))
 estimate, bounds = value(reductions, daily_cost)
@@ -118,16 +116,16 @@ Keep three quantities separate.
 Here the sample standard deviation is about 2.73 issues per pair. With 120 independent pairs, divide by √120 ≈ 10.95. The **standard error** is about 0.25 issue, or 0.25 × AED 800 ≈ AED 200. Averaging four times as many independent pairs would roughly halve it. Duplicating the same rows would add no information.
 
 ```python
-from statistics import stdev
-from math import sqrt
+from scipy.stats import sem
 
-spread = stdev(reductions)
-standard_error = spread / sqrt(len(reductions))
+spread = np.std(reductions, ddof=1)  # Use the sample standard deviation.
+standard_error = float(sem(reductions))
+
 print(f"Spread across pairs {spread:.2f} issues · standard error of mean AED {standard_error * loss:.2f}")
 print("Estimated net AED per day", estimate, "· approximate 95% bootstrap interval", bounds)
 ```
 
-The interval runs from about AED −302 to +492 per day, so both a loss and a worthwhile gain are plausible. A **95% confidence interval** comes from a procedure intended to cover the true mean in about 95% of comparable repeated studies under its assumptions. The bootstrap here is approximate. To predict the outcome of a single future morning you would need to account for individual variation too.
+The interval runs from about AED −302 to +472 per day, so both a loss and a worthwhile gain are plausible. A **95% confidence interval** comes from a procedure intended to cover the true mean in about 95% of comparable repeated studies under its assumptions. The bootstrap here is approximate. To predict the outcome of a single future morning you would need to account for individual variation too.
 
 ## How surprising is the result if the queue changes nothing?
 
@@ -137,22 +135,27 @@ Three independent coins give eight equally likely assignments. Their signed tota
 
 Now apply the same logic to the 120 actual pairs. Randomly flip signs within pairs, preserving each pair’s size of difference. Use the total number of issues as the statistic. Fixed fees belong in the investment calculation. They never changed the assignment coins.
 
-```python
-def randomisation_test(differences, repeats=4_999):
-    rng = Random(7)
-    observed = abs(sum(differences))
-    extreme = 0
-    for _ in range(repeats):
-        reassigned = sum(rng.choice((-1, 1)) * d for d in differences)
-        extreme += abs(reassigned) >= observed
-    return (1 + extreme) / (1 + repeats)  # Include the observed assignment once.
+SciPy’s [permutation_test](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html) has a trap here. The default treats samples as independent. For one list of paired differences, `permutation_type="samples"` swaps the two policy labels within each pair, flipping that difference’s sign. We count the **absolute** total, so both directions already count as surprising. `alternative="greater"` asks how often that magnitude is at least as large as the observed one.
 
+**Test the setup.** Run the three-pair example first. If your procedure cannot recover 4 out of 8, pause before using it on 120 pairs. Try dropping `abs` from the statistic. Which surprising results would you stop counting? Restore the absolute value and rerun before continuing.
+
+```python
+from scipy.stats import permutation_test
+
+def randomisation_test(differences, repeats=4_999):
+    def magnitude(sample, axis):
+        return abs(sample.sum(axis=axis))
+    test = permutation_test((differences,), magnitude, permutation_type="samples",
+                            alternative="greater", n_resamples=repeats, rng=7)
+    return float(test.pvalue)
+
+assert randomisation_test([2, -1, 3]) == .5, "Include equally extreme increases and decreases."
 p_value = randomisation_test(reductions)
 print("Observed difference", sum(reductions), "· two-sided p-value", round(p_value, 4))
 ```
 
-<details><summary>Does a p-value near 0.37 mean a 37% chance the model does nothing?</summary>
-<p>The direction of the question is reversed. We assumed the queue changed no outcomes and asked how often the assignment coins could produce a difference at least as large as 28 in either direction. About 37% of simulated assignments did. This result gives little reason to reject that assumption, and it leaves open meaningful gains or harm.</p>
+<details><summary>Does a p-value near 0.36 mean a 36% chance the model does nothing?</summary>
+<p>The direction of the question is reversed. We assumed the queue changed no outcomes and asked how often the assignment coins could produce a difference at least as large as 28 in either direction. About 36% of simulated assignments did. This result gives little reason to reject that assumption, and it leaves open meaningful gains or harm.</p>
 <p>If we had agreed on a 5% significance threshold, we would reject only for a p-value at or below 0.05. Even a statistically significant reduction could be too small to pay the daily fee. A detectable change and a worthwhile one are separate requirements.</p>
 </details>
 
@@ -166,20 +169,32 @@ print("Observed difference", sum(reductions), "· two-sided p-value", round(p_va
 
 ## Challenge the operating case
 
-A second team now requires an extra AED 120 per day for independent assurance. Before editing the next cell, calculate the largest additional daily charge the point estimate could absorb. Change `extra_cost` and test whether both ends of the interval move by the same amount. Does the answer depend on a change in model quality?
+A second team now requires an extra AED 120 per day for independent assurance. Before editing the next cell, calculate the largest additional daily charge the point estimate could absorb. Change `extra_cost` and test whether both ends of the interval move by the same amount. Then complete `net_positive` so it approves a trial expansion only when the entire interval is above zero. Would it approve a small positive average with a lower endpoint of zero? Does the answer depend on a change in model quality?
 
 ```python
 extra_cost = 0
 adjusted, limits = value(reductions, daily_cost + extra_cost)
 assert abs(adjusted - (estimate - extra_cost)) < .01
 print("Adjusted daily value and interval", adjusted, limits)
+
+def net_positive(bounds):
+    return None  # Replace with a decision using the interval.
+
+test_intervals = [(-1, 8), (0, 8), (1, 8)]
+decisions = [net_positive(pair) for pair in test_intervals]
+if None in decisions:
+    print("Set your release rule. Which endpoint protects the desk?")
+else:
+    assert decisions == [False, False, True], "A zero lower endpoint leaves break-even plausible."
+    print("Release at revised cost", net_positive(limits))
+
 metrics = dict(pairs=len(reductions), capacity=6, avoided=sum(reductions),
                randomisation_p_value=p_value, standard_error_aed=round(standard_error * loss, 2),
                daily_cost_aed=daily_cost, daily_net_aed=estimate,
                low_aed=bounds[0], high_aed=bounds[1], adjusted_net_aed=adjusted)
 ```
 
-<details><summary>Reconcile the decision</summary><p>The first 20 pairs suggest a daily loss of AED 655. Across 120 pairs, the amount arm has 28 more unresolved issues. Gross daily benefit averages AED 186.67. After AED 95 in costs the estimate is AED 91.67 with a 95% interval from −301.67 to 491.67. Adding AED 120 shifts the estimate to −28.33 and the interval to −421.67 through 371.67. The number of issues is unchanged. Neither result establishes positive net savings.</p></details>
+<details><summary>Reconcile the decision</summary><p>Use <code>return bounds[0] &gt; 0</code>. The lower endpoint is the first entry. This is the desk’s chosen decision rule. The first 20 pairs suggest a daily loss of AED 655. Across 120 pairs, the amount arm has 28 more unresolved issues. Gross daily benefit averages AED 186.67. After AED 95 in costs the estimate is AED 91.67 with a 95% interval from −301.67 to 471.67. Adding AED 120 shifts the estimate to −28.33 and the interval to −421.67 through 351.67. The number of issues is unchanged. Neither result establishes positive net savings.</p></details>
 
 Before recommending more data collection, ask which uncertainty dominates. More pairs can narrow sampling uncertainty. They cannot establish an invented AED 800 loss or ensure that repeated alerts represent separate incidents. To price a real study, reconcile incident IDs, actual recoveries and staff effort before estimating the sample size for a useful minimum effect.
 

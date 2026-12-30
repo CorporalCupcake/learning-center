@@ -1,6 +1,6 @@
-# Does your result survive 40 unseen days?
+# Can you defend the result when the data feed breaks?
 
-The committee wants to book real money using the table you proposed. You have forty new operating days. Before looking at them, tell a colleague what would count as a convincing failure. A useful research result may be a decision to stop.
+A supplier wants the desk to use its prototype. Operations asks what happens when a warning arrives late. First evaluate the frozen policy on forty new operating days. Then change only the feed and see how much of the result depends on timely data.
 
 Use the same deal as before. A missing lot costs AED 50, excess costs AED 10 per lot, and the proposed service costs AED 6 per day. Treasury can cover no more than two emergency lots on any day. There is a difference between earning money on average and being able to settle every obligation.
 
@@ -41,12 +41,12 @@ def recommend(lower, peak):
 
 checks = [(0, 2, False), (0.01, 2, True), (500, 3, False), (-1, 0, False)]
 tested = all(recommend(lo, gap) is answer for lo, gap, answer in checks)
-print("Decision rule", "checked" if tested else "still to complete")
+for lo, gap, expected in checks:
+    if recommend(lo, gap) is not expected:
+        print("Revisit daily lower bound", lo, "and gap", gap, "· expected", expected)
 ```
 
-Why pair by day? Imagine the desk pays 50 and 10 on two days. The challenger pays 16 and 26. Subtract within each day to get +34 and −16, an average saving of 9. A resample that draws day one twice gives +34 on average. One that draws day two twice gives −16. Separating the two policies during resampling would let a difficult day for one side compete against an easy day for the other.
-
-Here we repeat that idea 1,000 times with 40 days per draw. Sort the average daily savings and read near the 2.5% and 97.5% positions. Those endpoints form an approximate **bootstrap interval** for the average under the assumed sampling process. They do not bound any individual day or protect against a new feed change.
+Use a matched comparison as in Workshop 12. If the desk pays AED 50 and the challenger pays AED 16 on the same day, the paired saving is AED 34. Resample whole days together. The shared helper takes 1,000 resamples to estimate a 95% interval for average daily savings. This interval cannot tell us the worst loss on one day or how an outage changes outcomes.
 
 Now open the independent window. These simulated days are independent within each period. A period with weekly dependence would need a different uncertainty estimate, such as resampling blocks of consecutive days.
 
@@ -104,7 +104,7 @@ print("EUR still unfunded", uncovered, "· simulated gain AED", worst["gain"])
 <p>The signal said quiet. Five lots were scheduled and nine were needed. The desk booked eight and could borrow the missing one. The challenger booked five, needed four more and could borrow only two. That leaves EUR 20,000 unfunded. Its hypothetical cost is 4 × 50 + 6 = AED 206 against the desk’s 50. The day scores 50 − 206 = −156. The actual cost of failing to settle is unknown.</p>
 </details>
 
-## Break the fallback
+## Compare a missing signal with a stale one
 
 Suppose the feed disappears for the entire window. Keep actual requirements unchanged. Compare the fallback first with the proposed service fee and then without it. Why would waiving the fee fail to make an identical booking rule better than the incumbent?
 
@@ -113,9 +113,44 @@ outage = [dict(row, signal="missing") for row in fresh]
 fallback = audit(outage, policy)
 free_gain = sum(r["gain"] for r in compare(outage, policy, overhead=0))
 print("Outage with fees", fallback, "· without fees", free_gain)
-metrics = dict(report, unfunded_eur=uncovered, start_day=start_day, outage_gain_aed=fallback["net_aed"], incumbent_peak_lots=base_gap,
-               original_table=first == policy, rule_checked=tested, **{k+"_lots": v for k,v in policy.items()})
 ```
+
+Now the feed looks healthy. The job finished successfully, but a cache returned yesterday’s file. A visible warning from yesterday can be more dangerous than a clearly missing value because the model acts on it. For this test we have no prior file on the first day, so mark it missing. After that, pass the previous day’s signal while holding today’s scheduled and actual amounts fixed.
+
+```python
+stale_days = [dict(row, signal=fresh[i-1]["signal"] if i else "missing")
+              for i, row in enumerate(fresh)]
+stale = audit(stale_days, policy)
+for label, result_row in [("Original", report), ("Outage", fallback), ("Yesterday", stale)]:
+    print(label, "· AED", result_row["net_aed"], "· gaps over capacity", result_row["breaches"])
+```
+
+**Your turn.** Repair the input boundary, leaving the learned table unchanged. In `usable_signal` keep only a signal stamped for the current booking day. Treat an old, future or absent timestamp as `"missing"`. The tests include today’s genuine “quiet” signal. A rule that ignores every file would discard useful information.
+
+```python
+def usable_signal(signal, file_day, booking_day):
+    return signal  # Replace this line to check the file date.
+
+tests = [("quiet", 10, 10, "quiet"), ("warning", 9, 10, "missing"),
+         ("quiet", 11, 10, "missing"), ("warning", None, 10, "missing")]
+failed = [case for case in tests if usable_signal(*case[:3]) != case[3]]
+print("Signal, file day, booking day, expected", failed or "all checks passed")
+
+guarded = [dict(row, signal=usable_signal(row["signal"], row["day"]-1, row["day"]))
+           for row in stale_days]
+protected = audit(guarded, policy)
+print("Stale inputs now reproduce the declared fallback", protected == fallback)
+metrics = dict(report, unfunded_eur=uncovered, start_day=start_day,
+               outage_gain_aed=fallback["net_aed"], incumbent_peak_lots=base_gap,
+               stale_gain_aed=stale["net_aed"], stale_breaches=stale["breaches"],
+               freshness_checked=not failed and protected == fallback,
+               original_table=first == policy, rule_checked=tested,
+               **{k+"_lots": v for k,v in policy.items()})
+```
+
+<details><summary>Check the repair and its limit</summary>
+<p>Try <code>return signal if file_day == booking_day else "missing"</code>. On the worked policy, yesterday’s data loses AED 620 and breaches capacity on four days. With the check, the service follows the missing-data rule, which loses the daily fee but covers every gap in this window. This repair assumes trustworthy file dates. Verify source timestamps and delivery cutoffs before relying on it. A valid timestamp cannot repair a bad prediction when today’s source mistakenly reports a quiet day.</p>
+</details>
 
 <details><summary>Check the worked policy after your own replay</summary><p>The example 0, 5, 3 scores a hypothetical AED 130 gain in total. Its daily interval spans −10.75 to 15 AED. Its worst shortfall is four lots. Both gates fail. With the feed missing it books the same amount as the incumbent, loses AED 240 to fees and breaks even without the fee. The rule is <code>lower &gt; 0 and peak &lt;= 2</code>. A custom table can give a different result. Use its actual numbers.</p></details>
 
@@ -123,7 +158,7 @@ metrics = dict(report, unfunded_eur=uncovered, start_day=start_day, outage_gain_
 <p>You have a useful replay showing whether the fix handles the known failure. The bad day helped you design it. Record the change and test the frozen version on unused days to measure how well it travels.</p>
 </details>
 
-**Move on when** you can reproduce the comparison, identify what moved, reject an invalid shortcut and specify a fallback. Leave alternative-model tuning until you have another unseen sample.
+**Move on when** you can explain the difference between silent stale data and an explicit outage, test the response and state the deployment decision. Leave alternative-model tuning until you have another unseen sample.
 
 **Decision note.** State your vote, both numerical gates, what the stress showed and which observation would change your vote. Distinguish a new test from reuse of this window.
 

@@ -1,8 +1,8 @@
 # Learning Center
 
-**[Start Workshop 01](integrated/01-treasury/01-fund-the-weekend.ipynb)** · [Download all 20 notebooks](https://github.com/CorporalCupcake/learning-center/raw/main/integrated/weekend-bank.zip) · [Setup guide](integrated/README.md)
+**[Start coding in Workshop 03](integrated/02-market-data/03-audit-option-data.ipynb)** · [Download all 24 notebooks](https://github.com/CorporalCupcake/learning-center/raw/main/integrated/weekend-bank.zip) · [Setup and course guide](integrated/README.md)
 
-[The weekend bank](integrated/) is the main course. Work through five projects on treasury, payment AI, evidence assistants, quantum computing and a final research pilot. Read Workshops 01–04 directly on GitHub. Start Jupyter and the progress tracker at Workshop 05.
+[The weekend bank](integrated/) opens with [two short, code-free primers](integrated/01-treasury/01-fund-the-weekend.ipynb). The seven hands-on projects start in Jupyter at Workshop 03. Use historical option quotes, train payment models, evaluate a GenAI assistant, run Qiskit simulations and defend a technology investment. Finish by building an agent that can cite your results and a pricing demo you can compare with a classical baseline.
 
 ## Reference courses
 

@@ -29,25 +29,26 @@ Suppose an alert for AED 12,000 has two reviewer notes. Joining each note to its
 
 Consider five amounts in AED. Order them as 100, 200, 200, 300 and 9,200. The middle amount is 200. The mean is 10,000 ÷ 5 = 2,000. One unusual value, an **outlier**, moved the mean far from what most customers paid. Check currency, units and the source record. Deleting a genuine large transfer could remove exactly the case that matters to Treasury.
 
-Now inspect all 2,400 alerts using only morning fields. Before you run the code, predict which group the amount rule might overlook. Each bar counts one band of AED 10,000. This extract uses positive whole dirhams. Compare the rows either side of AED 20,000.
+**Your investigation.** The desk says almost no small firms make the queue. Is there a break in the amount distribution that could explain that? Look only at intake fields. Decide where you would expect to see a boundary before looking at the output.
+
+Use **pandas** to turn the list of alerts into a table, a `DataFrame`. Each row describes one alert. `duplicated()` marks later occurrences of an ID, and `isna()` marks missing values. `quantile` finds the values one quarter, halfway and three quarters through the ordered amounts. Then `cut` assigns each amount to a band, and `crosstab` counts the alerts in each band by customer group. The first band includes 10,000 and excludes zero.
 
 ```python
-from statistics import quantiles
+import pandas as pd
 
 def inspect_alerts(records):
-    ids = [r["id"] for r in records]
-    if len(set(ids)) != len(ids):
-        raise ValueError("Repeated alert ID. Check the join before counting alerts.")
-    if any(r.get("amount") is None or r["amount"] <= 0 for r in records):
-        raise ValueError("This extract expects positive AED amounts. Reconcile missing or invalid values.")
-    amounts = [r["amount"] for r in records]
-    q1, middle, q3 = quantiles(amounts, n=4, method="inclusive")
-    print(f"Mean {mean(amounts):,.0f} · median {middle:,.0f} · middle half {q1:,.2f} to {q3:,.2f}")
-    for start in range(0, max(amounts), 10_000):
-        band = [r for r in records if start < r["amount"] <= start + 10_000]
-        small = sum(r["segment"] == "small" for r in band)
-        print(f"{start + 1:>6,}–{start + 10_000:>6,}   {len(band):3} alerts   {small:3} small   "
-              + "█" * round(len(band) / 25))
+    intake = pd.DataFrame(records, columns=["id", "amount", "segment"])
+    if intake["id"].isna().any() or intake["id"].duplicated().any():
+        raise ValueError("Missing or repeated alert ID. Check the join first.")
+    amounts = intake["amount"]
+    if amounts.isna().any() or amounts.le(0).any():
+        raise ValueError("Reconcile missing or nonpositive AED amounts before ranking.")
+    print("Mean", round(amounts.mean()), "· quartiles", amounts.quantile([.25, .5, .75]).tolist())
+    bands = pd.cut(amounts, bins=range(0, int(amounts.max()) + 10_000, 10_000))
+    counts = pd.crosstab(bands, intake["segment"])
+    counts["total"] = counts.sum(axis=1)
+    counts["volume"] = ["█" * round(n / 25) for n in counts["total"]]
+    print(counts)
 
 inspect_alerts(rows)
 ```
@@ -56,14 +57,21 @@ The bars form a **histogram**. Each block is about 25 alerts. The count drops fr
 
 This investigation is **exploratory data analysis (EDA)**. The lower and upper **quartiles** mark the 25th and 75th percentiles. Subtract the first from the third to get the **interquartile range**, the width of the middle half. Here it is AED 29,696.50 − 7,851.50 = 21,845. The median is AED 15,934.
 
-**Try a broken join.** Append the first alert again. Why would a chart drawn before the ID check be misleading?
+**Try a broken join.** The first row appears twice after a join. If one copy now has a new ID, can our duplicate test still catch it? Change `extra` to `dict(rows[0], id=999999)`, rerun and decide which upstream identifier would settle the question.
 
 ```python
+extra = rows[0]
 try:
-    inspect_alerts(rows + [rows[0]])
+    inspect_alerts(rows + [extra])
 except ValueError as problem:
     print("Stopped before counting.", problem)
+else:
+    print("Passed the ID check. Is there still one row per real alert?")
 ```
+
+<details><summary>Diagnose the missed duplicate</summary>
+<p>An ID created after a join can make both copies look unique. Check the source alert ID before the join and compare counts afterwards. If a join should match exactly one audit row to each alert, <code>merge(..., validate="one_to_one")</code> can reject repeated keys on either side. Missing matches still need a separate check.</p>
+</details>
 
 ## What does a useful alert look like?
 
@@ -152,19 +160,28 @@ Try two questions on the same eight alerts. A 75% forecast for an actual issue m
 - After asking about repeats, six errors have size 0.25 and two have size 0.75. The sum is 6 × 0.0625 + 2 × 0.5625 = 1.5. Divide by eight to get 0.1875.
 - If both groups still contain two issues out of four, you keep predicting 50%. That question buys nothing on these rows.
 
+Now run the same test with **scikit-learn**, a Python library for fitting and evaluating models. Give [DecisionTreeClassifier](https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html) one question at a time. Its default split criterion, Gini impurity, is twice the Brier score for these binary leaves. Doubling every option’s cost gives the same winner. A limit of `max_depth=1` lets the tree ask one question and stop.
+
+`fit(X, outcomes)` learns from past examples. Capital `X` denotes a table of inputs, one alert per row. `predict_proba` then returns a column for each possible answer. Here `classes_` lists 0 and 1 in that order. Python numbers columns from zero, so `[:, 1]` means “every row, second column”, the chance of an issue. `brier_score_loss` checks the predicted probabilities against the audit answers.
+
+**Predict a failure.** Suppose you gave the tree only the new-payee flag. Would it improve on guessing 50%? Run the comparison, then check which question you would offer the desk for a later trial.
+
 ```python
 # Each position is the same alert across all three lists. 1 means yes, 0 means no.
 outcomes = [1, 0, 0, 0, 1, 1, 1, 0]
 repeat   = [0, 0, 0, 0, 1, 1, 1, 1]
 new      = [0, 0, 1, 1, 0, 1, 1, 0]
 
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import brier_score_loss
+
 def try_question(answers):
-    rates = {}
-    for side in set(answers):
-        group = [y for flag, y in zip(answers, outcomes) if flag == side]
-        rates[side] = sum(group) / len(group)
-    misses = [(rates[flag] - y)**2 for flag, y in zip(answers, outcomes)]
-    return rates, mean(misses)
+    X = pd.DataFrame({"flag": answers})
+    stump = DecisionTreeClassifier(max_depth=1, random_state=5).fit(X, outcomes)
+    assert stump.classes_.tolist() == [0, 1], "Check which column represents an issue."
+    probabilities = stump.predict_proba(X)[:, 1]
+    rates = X.assign(score=probabilities).groupby("flag")["score"].mean().to_dict()
+    return rates, brier_score_loss(outcomes, probabilities)
 
 for name, answers in [("no split", [0]*8), ("repeat", repeat), ("new payee", new)]:
     print(name, try_question(answers))
@@ -218,14 +235,27 @@ A positive difference means the repeat rule finds more confirmed issues. These d
 
 ## Transfer the rule to a short shift
 
-Two analysts are pulled away. You now have four slots. First run the supplied repeat rule. Then change the return value of `proposed` so that repeats still come first and new payees win ties within each group. Use the amount rule with four slots as the comparator throughout. Check that you can reproduce the gain and explain why comparing to yesterday’s six-slot queue would confound staffing with ranking.
+Two analysts are pulled away. You now have four slots. First run the supplied repeat rule. Then change the return value of `proposed` so that repeats still come first and new payees win ties within each group. Use the amount rule with four slots as the comparator throughout. Python compares a pair of values from left to right. Which flag should appear first? Check that your rule works even when a very large first notice competes with a small repeat. Explain why comparing to yesterday’s six-slot queue would confound staffing with ranking.
 
 ```python
 def proposed(row):
-    return row["repeat"]
+    return row["repeat"]  # Short shift
 
 gain, bounds = compare(proposed, slots=4)
 print("Four slots", gain, bounds)
+probe = [dict(id=i, amount=amount, repeat=repeat, new=new, segment="other")
+         for i, (amount, repeat, new) in enumerate([
+             (100, True, True), (200, True, False),
+             (5000, False, True), (9000, False, False)
+         ])]
+ordered = queue(probe, proposed, 4)
+if ordered[:2] != [0, 1]:
+    print("Check which flag comes first and how you break a tie between repeats.")
+elif ordered[2:] != [2, 3]:
+    print("The same tie-break should work for first notices.")
+else:
+    print("Both tie-breaks passed. Did the extra rule change who received a review?")
+
 assert len(queue(history[0], proposed, 4)) == 4
 ```
 
@@ -242,6 +272,6 @@ metrics = dict(days=len(history), capacity=6, reviewed=len(reviewed),
 <p>It explains every completed row, but the desk has to choose before the audit finishes. Check the time the field became available. For the same reason, an empty outcome on day 60 is still unknown.</p>
 </details>
 
-**Move on when** you can explain the drop in the histogram, reconstruct the 360 historical selections and distinguish missing from delayed labels. In your note, decide which extract to release for model development and name the evidence you would request if the audit vanished. Defer any claim about prevented losses.
+**Move on when** you can catch a broken join, fit a one-question tree, identify the issue column and compare two queues at the same capacity. Explain which labels are delayed and which will never arrive. In your note, decide which extract to release for model development and name the evidence you would request if the audit vanished. Defer any claim about prevented losses.
 
 **Mental model.** Check what a row represents and who appears in the data before trusting a score. A later audit inside and outside the queue reveals which issues the rule found and missed.

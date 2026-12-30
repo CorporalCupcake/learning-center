@@ -1,24 +1,20 @@
 # Which idea warrants a month of research?
 
-Your bank has one month of engineering capacity. Three suppliers have offered demonstrations. No business unit has filed a request. You lead an emerging technology programme. Find a problem worth testing before deciding which technology, if any, deserves a pilot.
+You can fund one month of engineering work. Three suppliers have offered demonstrations. No business unit has filed a request. You lead an emerging technology programme. Find a problem worth testing before deciding which technology, if any, deserves a pilot.
 
 This project uses a new desk and a new dataset. You will select an opportunity today, build a challenger in Workshop 18, audit it in 19 and defend a recommendation in 20. The investigation can succeed even if the technology fails.
 
-## Understand the desk before the proposal
+## Start with the decision that could change
 
-Imagine a euro payment due at noon. Our bank keeps euros with a second bank that handles local payments for us. That bank is the **correspondent**. We call the balance we hold there our **nostro account**. An AED balance back home does not meet that obligation until the bank can arrange euro funding by the cutoff. Holding excess euros has a cost. A deficit may require an expensive last-minute transfer.
+A desk has to reserve euros before noon. Too much ties up money. Too little can leave a payment unfunded. A supplier proposes a prediction model. What if a better warning arrived before the desk had to choose? Interview the team that supplies the data before funding either solution.
 
-Suppose we need EUR 10,000 and the desk quotes AED 4.00 per euro for delivery tomorrow. The cost would be AED 40,000. If the rate rises to 4.05 before we agree a trade, the cost rises by 10,000 × 0.05 = AED 500. A rate agreed today for delivery on a future date is a **forward**. Locking that price for tomorrow still leaves today’s noon payment uncovered. Separate the exchange rate, the currency amount and the date the cash is usable.
+Over 100 fictional operating days, the bank recorded three problems. Agree on a fair comparison for each.
 
-The following fictional observations cover 100 operating days. Assume the costs have been expressed in AED using an agreed reporting rate. Nobody has demonstrated how much is actually avoidable.
-
-| Desk observation | Proposed response | Easier comparison |
+| Problem | Proposed response | Alternative that could explain the same improvement |
 |---|---|---|
-| Frequent overfunding plus occasional euro shortfalls | A learned reserve policy | Scheduled outflow plus a fixed buffer |
-| Analysts reconcile inconsistent notices by hand | A tool-using assistant | A deterministic register comparison with referrals |
-| A scheduler sometimes returns too late | Hybrid quantum search | A tuned conventional solver with the same time budget |
-
-A technology lead should also propose something no vendor offered. Interview the correspondent about when the warning signal arrives. An earlier status file might solve more of the problem than a better model. Give that idea an owner and a cost before ruling it out.
+| Frequent excess reserves and occasional shortfalls | Learn a different buffer for each warning | Deliver the warning file earlier and retain a simple rule |
+| Analysts reconcile inconsistent notices by hand | A tool-using assistant | Compare registers automatically and send conflicts to a person |
+| A scheduler sometimes returns too late | Hybrid quantum search | Tune the conventional solver under the same deadline |
 
 ## Test the size of the opportunity
 
@@ -45,16 +41,30 @@ for name, assumptions in cases.items():
 
 The break-even fraction asks how much of the observed burden must disappear just to cover the proposed spend. More than 100% would require a new benefit or much lower cost. An interval crossing zero is an argument for a cheap experiment when the upside is material and the uncertainty is answerable.
 
-**Try the unoffered idea.** Suppose the correspondent will deliver an earlier file for AED 1,600. What fraction of the funding cost would it need to eliminate? Test a range of your own. Decide whether your experiment needs a fourth comparator.
+## Make the proposals compete for the same budget
+
+The data provider offers an earlier file for AED 1,600. It addresses the same AED 14,000 burden as the model, so adding the two potential savings would count some of the benefit twice. First compare them separately.
+
+Suppose both recover 20% of the loss. Each saves AED 2,800 before costs. The model costs AED 1,400 more, so it needs to recover a further 1,400 ÷ 14,000 = **10 percentage points** to draw level. That is a testable claim for the model team.
+
+**Your turn.** The supplier revises the quote to AED 3,000 upfront plus AED 6 for every operating day. Update `daily_fee` below. At a fixed 20% recovery from the earlier file, what is the smallest model recovery in the grid that **beats** it? Add an intermediate value to narrow the boundary.
 
 ```python
-early_file_cost = 1600
-early_file = screen(14_000, early_file_cost, 0.05, 0.25)
-print("Earlier file", early_file)
-assert early_file[1] < early_file[2]
+early_file = screen(14_000, 1_600, 0.05, 0.25)
+early_net = 14_000 * 0.20 - 1_600
+daily_fee = 0  # Apply the revised quote.
+model_cost = 3_000 + 100 * daily_fee
+for recovery in (0.20, 0.30, 0.35, 0.45):
+    advantage = 14_000 * recovery - model_cost - early_net
+    print(f"At {recovery:.0%} recovery · model advantage over file AED {advantage:,.0f}")
+required = (early_net + model_cost) / 14_000
+print(f"Model must recover more than {required:.2%} to beat the file")
+print("Revised quote included" if model_cost == 3_600 else "Check the 100 days of service fees")
 ```
 
-<details><summary>Check the comparison</summary><p>At AED 1,600 the file needs to eliminate roughly 11.4% of the observed burden. It could complement a forecast. Testing both together first would make it difficult to tell whether the data improvement alone was sufficient.</p></details>
+<details><summary>Check your shortlist</summary>
+<p>With <code>daily_fee = 6</code>, the model costs 3,600. The file nets 2,800 − 1,600 = 1,200. The model must recover more than 4,800 ÷ 14,000 ≈ 34.29% to beat it. At 35% its advantage is just AED 100. At 34% it loses by AED 40. Neither recovery has been measured yet. Ask for a matched test before purchasing either.</p>
+</details>
 
 ## Build a technology watchlist from evidence
 
@@ -64,7 +74,7 @@ Use one of these readings already indexed in the course when you can access it. 
 
 | Signal to investigate | Source to inspect | Test in this bank |
 |---|---|---|
-| Better reserve estimates | [Rolling forecast evaluation](https://otexts.com/fpp3/tscv.html) or Workshop 02 | Freeze what was known before the euro cutoff and replay both policies |
+| Better reserve estimates | [Rolling forecast evaluation](https://otexts.com/fpp3/tscv.html) or Workshop 04 | Freeze what was known before the euro cutoff and replay both policies |
 | Evidence assistants | Workshop 12 paired trial | Compare against a fixed reconciliation rule including time spent checking sources |
 | Fewer payoff estimates | [Quantum amplitude estimation](https://arxiv.org/abs/quant-ph/0005055) or Workshop 15 | Include state preparation, verification and accuracy costs on a priced contract |
 
@@ -86,7 +96,7 @@ If a test cannot change the decision, postpone it. Even recovering 100% of the s
 
 ## Write the experiment charter
 
-The next three workshops investigate the euro funding proposal so you can compare your reasoning with a common case. You can still recommend a different priority. Distinguish the historical opportunity estimate above from the new replay sample. The replay will compare bookings on recorded days under an explicit penalty model.
+The next three workshops test the learned reserve proposal against the current desk. We have no timestamps from an earlier file yet. A successful replay against today’s practice still leaves that comparison open. You can recommend funding the data experiment first.
 
 Before opening the next notebook, commit to a baseline, unit of comparison and rejection rule. Do not use account balances observed after booking. Operations can cover an emergency shortfall of at most two lots of EUR 10,000 each. The proposed method must show a positive lower estimate of net savings and stay within that backup limit. Decide what a missing warning should trigger.
 
@@ -94,7 +104,8 @@ Before opening the next notebook, commit to a baseline, unit of comparison and r
 funding = screen(*cases["Euro funding"])
 metrics = dict(break_even_fraction=funding[0], downside_aed=funding[1],
                upside_aed=funding[2], early_file_break_even=early_file[0],
-               emergency_limit_lots=2)
+               model_cost_aed=model_cost, recovery_to_match_file=round(required, 4),
+               revised_quote_checked=model_cost == 3_600, emergency_limit_lots=2)
 ```
 
 <details><summary>“The proposal could save AED 6,300. Should I put that in the budget?”</summary>

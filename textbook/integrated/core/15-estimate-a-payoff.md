@@ -1,6 +1,6 @@
 # How accurate must a quantum payoff estimate be to change a price?
 
-The supplier now offers a pricing engine. Treasury wants a hedge that pays when emergency funding costs rise above an agreed level. The supplier promises fewer simulations. Before comparing algorithms, decide how much error the quote can tolerate and how to detect an incorrect payoff model.
+The supplier now offers a pricing engine. Treasury wants a hedge that pays when emergency funding costs rise above an agreed level. The supplier promises fewer simulations. Your job is to check the price by hand, build the same contract in Qiskit and repair a quote when the market changes. All the circuits run on your laptop.
 
 ## Price a contract you can check exactly
 
@@ -14,7 +14,7 @@ Give the charges of AED 900, 1,400 and 2,300 pricing weights of 50%, 30% and 20%
 </details>
 
 ```python
-from math import asin, sin, sqrt
+from math import asin, ceil, degrees, isclose, sin, sqrt
 from random import Random
 
 charges = [900, 1400, 2300]
@@ -45,15 +45,15 @@ Here we can compute that spread exactly. Use roughly two standard errors as a pl
 <p>With 100 independent draws the average fluctuates about a tenth as much, since the square root of 100 is 10. To fit two standard errors into AED 4, divide twice the single-draw spread by the square root of the number of draws. Require that result to be at most 4. Multiply both sides by the square root and divide by 4. The square root must be at least twice the spread divided by 4. Square both sides to get 34,958.56 draws using unrounded values, then round up to 34,959. Independence matters. Repeating one random draw 100 times would buy no precision.</p>
 </details>
 
-```python
-from math import ceil
+**Would you trust one lucky trial?** A colleague wants to stop after 1,000 draws if the quote is within AED 4. Before running the cell, predict whether a larger sample must always reduce the actual miss. The same seed keeps the first 1,000 draws inside each longer sample.
 
+```python
 spread = discount * sqrt(sum(w * (x - mean)**2 for w, x in zip(weights, payouts)))
 draws_needed = ceil((2 * spread / 4)**2)
 print("Approximate draw requirement", draws_needed)
 
 def simulate(draws):
-    sample = Random(15).choices(payouts, weights, k=draws)
+    sample = Random(10).choices(payouts, weights, k=draws)
     estimate = discount * sum(sample) / draws
     print(draws, "price", round(estimate, 2), "absolute error",
           round(abs(price - estimate), 2), "allowance", round(2 * spread / sqrt(draws), 2))
@@ -61,6 +61,8 @@ def simulate(draws):
 for count in (1000, 4000, draws_needed):
     simulate(count)
 ```
+
+The first trial misses by AED 2.35. At 4,000 draws the miss grows to AED 6.37, even as the allowance halves. The allowance describes how much repeated estimates tend to vary. Apply that distinction to the supplier’s best run too.
 
 ## Encode an average as a probability
 
@@ -74,19 +76,63 @@ Scenario weight     Chance of light within branch    Share of all tries
                                                Total   32%
 </pre>
 
-Multiply along a branch, then add across distinct scenarios. Lighting means reading 1 on an extra **flag qubit**. For instance, give the three scenarios the two-bit labels 00, 01 and 10. Leave 11 with zero amplitude. The labels stay distinct, so the probabilities add here. Half the tickets pay something, but the lamp lights only 32% of the time because a partial payout can leave it dark. The amplitude of each scenario starts at the square root of its weight. Within it, turn the flag so its chance of 1 is the payout divided by the cap. Undo the scaling at the end. A 32% chance means 0.32 × 1,000 × 0.98 = AED 313.60.
+Multiply along a branch, then add across distinct scenarios. Lighting means reading 1 on an extra **flag qubit**. Half the tickets pay something, but the lamp lights only 32% of the time because a partial payout can leave it dark. Within each scenario, turn the flag so its chance of 1 is the payout divided by the cap. Undo the scaling at the end. A 32% chance means 0.32 × 1,000 × 0.98 = AED 313.60.
 
-Recall the Y rotation in Workshop 13. Starting at zero, the amplitude for one is the sine of half the turn. We want its square to be 0.40. Take the square root for the amplitude, undo the sine with `asin`, then double the angle. Python uses radians, so convert to degrees for display.
+Recall the Y rotation in Workshop 13. Starting at zero, the amplitude for one is the sine of half the turn. We want its square to be 0.40. Take the square root for the amplitude, undo the sine with `asin`, then double the angle. Keep radians for Qiskit and convert to degrees only for display.
+
+## Build the three-qubit contract in Qiskit
+
+Label the three scenarios 00, 01 and 10 in order of increasing charge. Suppose a shot gives `101`. Read it as **1 | 01**. The leftmost bit is the lit flag on qubit 2. The last two bits say the charge was AED 1,400. The same charge can also give `001`, with the flag dark. Which control should trigger that 40% rotation?
+
+| Scenario, in qubit 1 then qubit 0 order | Payout | What happens to the flag, initially zero |
+|---|---:|---|
+| 00 | AED 0 | Both controls are off. Leave it dark. |
+| 01 | AED 400 | Qubit 0 is on. Apply the Y rotation above. |
+| 10 | AED 1,000 | Qubit 1 is on. Flip the flag to one. |
+| 11 | Unused | Give this label zero weight. |
+
+`prepare_state` takes **amplitudes** in the order 00, 01, 10, 11. Load the square roots so that squaring a length recovers the market weight. Then `cry(angle, control, target)` applies a controlled Y rotation in radians. The familiar `cx(control, target)` handles the full payout. Look for the two control dots on the diagram.
 
 ```python
-from math import degrees, isclose
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
 
-turn = 2 * asin(sqrt(400 / cap))
+flag = 2
+turn = 2 * asin(sqrt(payouts[1] / cap))
+
+def payoff_circuit(market_weights):
+    if len(market_weights) != 3 or min(market_weights) < 0 or not isclose(sum(market_weights), 1):
+        raise ValueError("Supply three nonnegative market weights that sum to one.")
+    qc = QuantumCircuit(3)
+    amplitudes = [sqrt(w) for w in market_weights] + [0.0]
+    qc.prepare_state(amplitudes, [0, 1], label="market")
+    qc.cry(turn, 0, flag)
+    qc.cx(1, flag)
+    return qc
+
+base = payoff_circuit(weights)
 print("Middle ticket · turn in degrees", round(degrees(turn), 2))
-flag_rate = sum(w * (x / cap) for w, x in zip(weights, payouts))
-assert isclose(sin(turn / 2)**2, 0.4)
-assert isclose(flag_rate * cap * discount, price)
+print(base.draw(output="text"))
 ```
+
+The shortcut works because the market never supplies `11`. With a fourth scenario, both controls would fire on that label. You would need to specify its payout and revisit the controls. This circuit also assumes the first payout is zero and the last is the cap.
+
+### Check the circuit before spending shots
+
+**Predict the branches.** If `101` has probability 30% × 40% = 12%, which other bit string should light the flag? How much weight will it add? In `probabilities([flag])[1]`, the list selects qubit 2 and the final index selects outcome one. Qiskit sums over both scenario wires for you.
+
+```python
+state = Statevector.from_instruction(base)
+for bits, chance in state.probabilities_dict(decimals=8).items():
+    print(f"Flag {bits[0]} · scenario {bits[1:]} · joint probability {chance:.0%}")
+
+flag_rate = float(state.probabilities([flag])[1])
+circuit_price = flag_rate * cap * discount
+print(f"Flag on {flag_rate:.0%} · circuit AED {circuit_price:.2f} · reference AED {price:.2f}")
+assert isclose(circuit_price, price), "Check which wire controls the partial payout."
+```
+
+The missing branch is `110`. It contributes the full 20% because every high-charge ticket lights the flag. The ideal simulation gives AED 313.60. A device returns measured bits, so now estimate the price from those bits alone.
 
 ## What does an extra trip through the circuit buy?
 
@@ -94,32 +140,71 @@ Simply counting flags is still sampling. Try a starting probability of 25%. Its 
 
 This is the same two-reflection idea as the schedule search. Call the starting angle $\theta$ (theta) and the number of reflection pairs $k$. Each pair adds twice the original angle. Starting with one copy and adding two per pair gives $(2k+1)\theta$. Square the sine of the resulting angle for the new flag probability. Inferring the original probability from these experiments is **amplitude estimation**.
 
-One amplified rate can correspond to several starting angles. At one pair, a starting angle of 10° produces 30° and a starting angle of 50° produces 150°. Both give 25% after amplification. Use several depths to resolve ambiguities. This small simulator draws counts at each depth and searches for a starting probability consistent with all of them. It uses the known answer to simulate observations only. The fitting function receives counts alone.
+One amplified rate can correspond to several starting angles. At one pair, a starting angle of 10° produces 30° and a starting angle of 50° produces 150°. Both give 25% after amplification. Use several repetition counts to tell them apart.
+
+In Workshop 14 we marked a valid schedule. Here `oracle.z(flag)` changes the sign of every branch with a lit flag. Pass the actual preparation to [Qiskit’s Grover operator](https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.circuit.library.grover_operator) as `state_preparation=base` so it reflects around our weighted contract. The default would reflect around an equal superposition. Each call to `experiment` starts with a fresh copy so a previous trial cannot add extra steps. **Predict** whether a second pair of reflections will increase the flag count again.
 
 ```python
-def rate(probability, depth):
-    angle = asin(sqrt(probability))
-    return sin((2 * depth + 1) * angle)**2
+from qiskit.circuit.library import grover_operator
+from qiskit.primitives import StatevectorSampler
 
-def observe(probability, shots=200):
-    rng = Random(123)
-    return {k: sum(rng.random() < rate(probability, k) for _ in range(shots)) / shots
-            for k in (0, 1, 2, 4)}
+oracle = QuantumCircuit(3)
+oracle.z(flag)
+step = grover_operator(oracle, state_preparation=base)
+
+def experiment(k):
+    qc = base.copy()
+    for _ in range(k):
+        qc.compose(step, inplace=True)
+    return qc
+```
+
+We only want the lamp reading. Allocate three qubits and **one classical bit** with `QuantumCircuit(3, 1)`. Send qubit 2 into bit 0 with `measure`. The default classical register is named `c`, so its counts come from `data.c`. If you used `measure_all()` instead, you would have to collect every three-bit outcome starting with 1.
+
+```python
+def sample_flag(qc, shots, seed):
+    measured = QuantumCircuit(3, 1)
+    measured.compose(qc, inplace=True)
+    measured.measure(flag, 0)
+    job = StatevectorSampler(seed=seed).run([measured], shots=shots)
+    return job.result()[0].data.c.get_counts()
+
+shots = 200
+rates = {}
+for k in (0, 1, 2, 4):
+    counts = sample_flag(experiment(k), shots, seed=15 + k)
+    rates[k] = counts.get("1", 0) / shots
+    print(f"{k} pairs · {counts} · flag on {rates[k]:.1%}")
+```
+
+Compare zero pairs with one pair and then two. The 78.46° gate applies only to the middle ticket. The whole preparation starts at a flag probability of 0.32, giving an angle of about 34.45°. One pair triples the angle to about 103.35°, giving roughly 94.67% lit. A second pair takes it to about 172.25°, dropping the rate below 2%. Deeper circuits can overshoot.
+
+### Recover the price from counts
+
+Would you accept this run under the AED 4 statistical allowance? Try each starting probability from zero to one in steps of 0.001. For each guess, predict all four rates. A good guess makes the sum of squared differences small. This is the same idea as fitting a quote in Workshop 04. Only the observed rates enter the fit.
+
+```python
+def rate(probability, k):
+    angle = asin(sqrt(probability))
+    return sin((2 * k + 1) * angle)**2
 
 def fit(rates):
     def loss(p):
         return sum((rate(p, k) - observed)**2 for k, observed in rates.items())
     return min((i / 1000 for i in range(1001)), key=loss)
 
-rates = observe(mean / cap)
 estimate = fit(rates) * cap * discount
-print("Depth and flag rates", rates)
-print("Fitted price", round(estimate, 2), "absolute error", round(abs(estimate - price), 2))
+shots_used = shots * len(rates)
+preparation_calls = shots * sum(2 * k + 1 for k in rates)
+print(f"Fitted AED {estimate:.2f} · miss AED {abs(estimate - price):.2f}")
+print("Shots", shots_used, "· calls to preparation or its inverse", preparation_calls)
 ```
 
-Check the two different angles. The 78.46° gate applies only to the middle ticket. The whole prepared state has a flag probability of 0.32, giving a starting angle of about 34.45°. One pair takes that to roughly 103.35°. The predicted flag rate is now about 94.67%. How close was the simulated rate at depth one?
+The spacing of 0.001 corresponds to AED 0.98. Even when the true probability lies on the grid, noisy counts can select the wrong point. Change `seed=15 + k` to `seed=27 + k`, rerun the sampling and fitting cells, and compare the miss with the AED 4 statistical allowance.
 
-The grid spacing of 0.001 corresponds to AED 0.98. Even when the true probability lies on the grid, noisy counts can select the wrong point. A single small error cannot establish a confidence guarantee.
+<details><summary>Does the same circuit still meet the allowance?</summary>
+<p>With the supplied setup, the first estimate misses by AED 3.92 and the second by AED 4.90. Only the simulated draws changed. Picking the best seed would hide how often the method misses. Ask the supplier to report the share of independent trials within tolerance on cases chosen in advance.</p>
+</details>
 
 The four depths use 800 shots in total. Each shot requires an initial preparation plus a preparation and its inverse for every pair of reflections. Counting those operations gives 200 × (1 + 3 + 5 + 9) = 3,600 calls. Include that work, payoff arithmetic, error control and classical fitting in any cost comparison. Compare against direct summation here and efficient classical sampling on a larger case.
 
@@ -130,6 +215,8 @@ Return to the simplest experiment, with **zero reflection pairs**. The true flag
 That gives 0.3488 × 1,000 × 0.98 ≈ AED 341.82. The error is AED 28.22 against a total budget of AED 10. Even unlimited shots would converge to the wrong quote.
 
 Can we work backwards? For a true rate `p` the detector reports 0.08 + 0.84 × p on average. Subtract 0.08, then divide by 0.84 to recover the original rate. Using a measured error rate to reduce bias in a result is **error mitigation**. It corrects an average under a model. It cannot identify which individual readings were wrong.
+
+**Test a stale calibration.** Yesterday the detector flipped 5% of readings. Today it flips 8%. If we apply yesterday’s correction, will the remaining error fit under AED 10? Keep the actual detector fixed while varying the assumed rate.
 
 ```python
 def mitigate(observed, assumed_flip):
@@ -147,29 +234,54 @@ for assumed in (0, 0.08, 0.05):
 <p>With a 5% calibration, subtract 0.05 from 0.3488 and divide by 0.90. The estimate is 0.332, giving AED 325.36. The AED 11.76 error still breaches the limit. Test both known inputs near the time of the job. A 50% symmetric flip would erase all information about the original rate, which is why the denominator would become zero. The calculation here uses expected counts. Finite samples add uncertainty, and this adjustment cannot reverse errors inside the circuit.</p>
 </details>
 
-## Find a risk that more samples cannot fix
+## Repair the quote after a market update
 
-A reviewer moves two percentage points of pricing weight from the lowest charge to the highest. Leave the middle scenario unchanged. Calculate the new exact price yourself. Enter your answer and decide whether even a perfect estimate under the old weights would meet the total tolerance under the revised assumptions.
+A reviewer moves two percentage points of pricing weight from the lowest charge to the highest. Leave the middle scenario unchanged. Should the price rise or fall? Check the revision with the ideal simulator so that sampling noise cannot disguise a wiring mistake.
+
+**Your turn.** The supplier’s function below contains two mistakes. First fix the wire in `probabilities` and rerun. If the old quote now matches, why does the revised quote still fail? Fix the input to `payoff_circuit` so that the same function works for a new market without editing any global variables. The last check puts all the weight on the middle ticket.
 
 ```python
-my_price = None
-revised = discount * sum(w * x for w, x in zip([0.48, 0.30, 0.22], payouts))
-if my_price is not None:
-    assert abs(my_price - revised) < 0.005, "Apply the cap before discounting."
-    print("Correct revised price")
-metrics = dict(reference_price_aed=round(price, 2), fitted_price_aed=round(estimate, 2),
-               input_shift_aed=round(revised - price, 2), planned_draws=draws_needed)
+def reprice(market_weights):
+    candidate = payoff_circuit(weights)
+    candidate_state = Statevector.from_instruction(candidate)
+    lit = candidate_state.probabilities([0])[1]
+    return float(lit * cap * discount)
+
+updated = [0.48, 0.30, 0.22]
+revised = discount * sum(w * x for w, x in zip(updated, payouts))
+checks = []
+for label, market, expected in [("Original", weights, price), ("Revised", updated, revised),
+                                ("Middle only", [0, 1, 0], 400 * discount)]:
+    quote = reprice(market)
+    checks.append(abs(quote - expected) < 0.005)
+    print(f"{label} · circuit AED {quote:.2f} · reference AED {expected:.2f}")
+
+repricing_checked = all(checks)
+if not checks[0]:
+    print("Which wire records the payout? Reading the middle ticket alone gives 30% instead of 32%.")
+elif not repricing_checked:
+    print("The initial quote works. Does the preparation use the weights passed into the function?")
+else:
+    print("All three quotes agree to the nearest AED 0.01.")
 ```
 
-<details><summary>Check the revised quote</summary>
-<p>The shift adds 2% of AED 1,000 at expiry, worth AED 19.60 today. The price becomes AED 333.20. The change exceeds the entire AED 10 tolerance. Challenge the input weights before purchasing more computing capacity.</p>
+<details><summary>Check the repair and the price change</summary>
+<p>Use <code>candidate_state.probabilities([flag])[1]</code>. Wire 0 identifies the middle ticket in this market. Reading it prices 30% of the cap at AED 294. The flag includes the partial and full payouts, recovering AED 313.60 for the original weights.</p>
+<p>Use <code>candidate = payoff_circuit(market_weights)</code> to rebuild the state for each market. The shift adds 2% of AED 1,000 at expiry, worth AED 19.60 today. The revised price is AED 333.20. The change exceeds the entire AED 10 tolerance. Even a perfect estimate using the older inputs fails.</p>
 </details>
+
+```python
+metrics = dict(reference_price_aed=round(price, 2), fitted_price_aed=round(estimate, 2),
+               circuit_price_aed=round(circuit_price, 2), revised_price_aed=round(reprice(updated), 2),
+               repricing_checked=repricing_checked, shots_used=shots_used, preparation_calls=preparation_calls,
+               input_shift_aed=round(revised - price, 2), planned_draws=draws_needed)
+```
 
 <details><summary>“The starting chance was 25% and the lamp always lit after one pair. Did the payout quadruple?”</summary>
 <p>The circuit changed the chance you observe. The contract stayed fixed. Estimate the starting chance before converting it to dirhams. Multiplying the amplified rate directly by the cap would price a different quantity.</p>
 </details>
 
-**Move on when** you can turn an AED tolerance into a sampling target, explain why deeper circuits cost more per shot and distinguish sampling error, detector bias and an input error. Defer formal query complexity and market calibration.
+**Move on when** your circuit passes all three quote checks and you can explain why more shots cannot fix a wrong wire, a biased detector or stale market weights. Count the work inside each shot before comparing costs.
 
 **Decision note.** Would you buy the pricing service for this contract? Identify the baseline, the dominant risk in the revised case and evidence needed for a larger portfolio.
 

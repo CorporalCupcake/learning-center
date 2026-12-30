@@ -22,18 +22,20 @@ from pilot import dashboard, record'''
 def optional_reading(example):
     links = ''.join(f'<li><a href="{WEB}{path}">{escape(topic)}</a></li>'
                     for path, topic in example['lessons'].items())
+    archive = (f'<p>Archived worked example · '
+               f'<a href="{ARCHIVE}{example["path"]}">{escape(example["title"])}</a></p>'
+               if 'path' in example else '')
     return ('<details><summary>Optional · Revisit a question in the original web lessons</summary>'
             '<p>Choose one link if it helps you explain your decision. Otherwise move on.</p>'
-            f'<ul>{links}</ul><p>Archived worked example · '
-            f'<a href="{ARCHIVE}{example["path"]}">{escape(example["title"])}</a></p></details>')
+            f'<ul>{links}</ul>{archive}</details>')
 
 
 def core():
     files = notebooks()
-    for n, name in enumerate(files, 1):
-        project = WORKSHOPS[(n-1)//4]
-        step = (n-1)%4+1
-        slug, _, example = project['workshops'][step-1]
+    entries = [(p, step, item) for p in WORKSHOPS for step, item in enumerate(p['workshops'], 1)]
+    for n, (project, step, (slug, _, example)) in enumerate(entries, 1):
+        name = files[n-1]
+        parts = len(project['workshops'])
         text = (HERE/'core'/(slug+'.md')).read_text()
         heading, body = text.strip().split('\n', 1)
         assert heading.startswith('# ') and '**Move on when**' in body, name
@@ -50,18 +52,17 @@ def core():
             i = int(prefix[:2])
             link = f'{i:02} · {label}'
             roadmap.append(f'**{link}**' if i == n else f'[{link}]({files[i-1]})')
-        intro = (f'{nav}\n\n{heading}\n\n**{project["title"]}** · Workshop {n:02} of 20 · '
-                 f'Part {step} of 4\n\n')
+        intro = (f'{nav}\n\n{heading}\n\n**{project["title"]}** · Workshop {n:02} of {len(files)} · '
+                 f'Part {step} of {parts}\n\n')
         if step == 1:
-            intro += (f'{project["decision"]} The four workshops build your '
-                      f'**{project["output"].lower()}**.\n\n' + '\n'.join('- '+x for x in roadmap) + '\n\n')
+            intro += project["decision"] + '\n\n' + '\n'.join('- '+x for x in roadmap) + '\n\n'
         if project.get('mode') == 'reading':
             intro += ('**Reading case.** Predict what happens next, then compare your reasoning with the '
                       'worked example. The extra questions are optional.')
             cells = [md(intro), *split_script(body)]
             assert all(c.cell_type == 'markdown' for c in cells), name
         else:
-            if n == 5:
+            if n == 3:
                 intro += ('**First hands-on workshop.** Follow the [course guide](README.md) to open this '
                           'notebook in Jupyter. Predict the result, run the example and change one input. '
                           'If a detail takes 15 minutes, use the worked check and move on once you can '
@@ -71,7 +72,7 @@ def core():
             cells = [md(intro), code(setup, jupyter={'source_hidden': True}, tags=['setup'])]
             cells.extend(split_script(body))
             cells.append(md('**Save your decision.** Type your reasoning in the empty quotes. A blank rerun keeps your previous note.'))
-            cells.append(code(f'record({n}, metrics, note="")' + ('\ndashboard()' if step == 4 else '')))
+            cells.append(code(f'record({n}, metrics, note="")' + ('\ndashboard()' if step == parts else '')))
         cells.append(md(f'{optional_reading(example)}\n\n{nav}\n\n**Mental model.** {model.strip()}'))
         save(name, cells)
 

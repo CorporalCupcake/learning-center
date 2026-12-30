@@ -1,79 +1,69 @@
 # The weekend bank
 
-**[Start with Workshop 01 · Can the bank pay on Saturday?](01-treasury/01-fund-the-weekend.ipynb)**
+[Start coding in Workshop 03](02-market-data/03-audit-option-data.ipynb) · [Read the banking primer](01-treasury/01-fund-the-weekend.ipynb) · [Download all 24 notebooks](https://github.com/CorporalCupcake/learning-center/raw/main/integrated/weekend-bank.zip)
 
-**Workshops 01–04 are reading cases.** [Open the first case on GitHub](https://github.com/CorporalCupcake/learning-center/blob/main/integrated/01-treasury/01-fund-the-weekend.ipynb) and follow the Next links. You need no installation, code or saved answers. Follow one bank through a payment, a funding forecast, a loan and a hedge. Each case shows the calculation and the decision. Open the extra questions only when they help.
+**Two short readings and 22 coding workshops.** The first two explain the banking decisions with worked examples. You can read them on GitHub or come back when a project needs them. Start with 03 for data science, 09 for an AI assistant or 13 for Qiskit. Work through each project in order.
 
-**Workshops 05–20 are hands-on.** Build and test a payment model, an evidence assistant and a quantum proposal. The final project gives you a different desk, fresh data and responsibility for an experiment.
+## How to use a workshop
 
-Plan for roughly **45–75 minutes per hands-on workshop**, including your own attempt. At three workshops a week, that’s about seven weeks. Treat this as a planning estimate. If you can pass a check unaided and explain the business consequence, move on.
+1. **Predict the result.** Start with the small worked case. Say what you think will happen and why.
+2. **Run the example, then make a change yourself.** Repair a function, try a different assumption or design a test. Some starter functions deliberately fail a check. Compare the new outcome with the baseline under the same constraints.
+3. **Explain the consequence.** For example, in 06 the detailed tree looks best on past alerts but catches 16 fewer issues on later mornings than a simpler tree. Both spend the same 120 review slots. Can you explain why, repair the model and say which data you would reserve for a fair test?
+4. **Use the stopping point.** If you spend 15 minutes on one detail, open the worked check, close it and retry with a different input. Once you can meet **Move on when** and explain the decision, continue. The links to the six web courses are optional.
 
-## Set up Jupyter at Workshop 05
+## Set up Jupyter
 
-Download and extract [the main course](https://github.com/CorporalCupcake/learning-center/raw/main/integrated/weekend-bank.zip) or open `integrated/` in the Git checkout. Keep the five project folders and `resources/` together. Start a terminal in this folder. With Python 3.12 installed on macOS or Linux, run
+Extract the ZIP and open a terminal in `weekend-bank/`, or start in `integrated/` in the Git checkout. Keep the eight folders and `resources/` together. On macOS or Linux with Python 3.12, run
 
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m jupyter lab 02-payment-ai/05-build-the-review-queue.ipynb
+python -m jupyter lab 02-market-data/03-audit-option-data.ipynb
 ```
 
-On Windows, use `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell before the two `python -m` commands. With uv you can use `uv venv --python 3.12` and `uv pip install -r requirements.txt` followed by `uv run --no-project jupyter lab 02-payment-ai/05-build-the-review-queue.ipynb`.
+On Windows, use `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell before the two `python -m` commands. With uv, run `uv venv --python 3.12`, `uv pip install -r requirements.txt` and `uv run --no-project jupyter lab`.
 
-The hands-on workshops use local, synthetic data and Python’s standard library. Only Jupyter and its kernel need installing. Run the first setup cell in each hands-on notebook, even if it appears collapsed. The course works offline after installation. Optional sources and reference links need a connection.
+**Updating an older copy?** Back up edited notebooks and `portfolio/` first. Several folders moved. Start this edition in a fresh folder if you have saved results from a previous edition. Reinstall the requirements and restart the kernel. Run the setup cell at the start of each coding notebook, even when collapsed.
 
-## What to work through
+## What you build
 
-| Project | Workshops in order | Decision to understand |
+| Workshops in order | What you should be able to demonstrate |
+|---|---|
+| [01 · Settlement and liquidity](01-treasury/01-fund-the-weekend.ipynb) · [02 · Credit and rates](01-treasury/02-credit-and-rate-risk.ipynb) | Trace one payment through the balance sheet. Explain why a solvent bank might need cash, how a loan earns money and when a hedge creates a funding need. |
+| [03 · Audit quotes](02-market-data/03-audit-option-data.ipynb) · [04 · Recover prices](02-market-data/04-recover-missing-quotes.ipynb) | Audit a historical TSLA feed in pandas. Withhold five contracts, fit scikit-learn pipelines and show how a high R² can coexist with five unusable estimates. |
+| [05 · Queue design](03-payment-ai/05-build-the-review-queue.ipynb) · [06 · Trees and overfitting](03-payment-ai/06-train-a-risk-model.ipynb) · [07 · Paired trial](03-payment-ai/07-test-the-intervention.ipynb) · [08 · Drift and rollback](03-payment-ai/08-run-a-shadow-trial.ipynb) | Choose six alerts for review each morning. Compare logistic regression, trees and a random forest, diagnose underfitting and overfitting, then check whether intervening actually helps. |
+| [09 · Policy retrieval](04-evidence-agent/09-retrieve-the-right-clause.ipynb) · [10 · Structured answers](04-evidence-agent/10-check-the-draft.ipynb) · [11 · Tool control](04-evidence-agent/11-bound-the-agent.ipynb) · [12 · Release decision](04-evidence-agent/12-decide-on-assistance.ipynb) | Retrieve a policy that was available to this user on this date. Validate generated answers, route tool calls, time human review and decide whether to release the assistant. |
+| [13 · States, gates and noise](05-quantum/13-read-a-quantum-state.ipynb) · [14 · CNOT, SWAP and search](05-quantum/14-search-feasible-schedules.ipynb) · [15 · Payoff sampling](05-quantum/15-estimate-a-payoff.ipynb) · [16 · Hybrid benchmark](05-quantum/16-audit-a-quantum-claim.ipynb) | Use Qiskit and Aer to distinguish states, diagnose measurement errors, fix a circuit, price a payoff and test a supplier’s hybrid workflow against a classical baseline. |
+| [17 · Select a problem](06-research-pilot/17-select-an-opportunity.ipynb) · [18 · Build a challenger](06-research-pilot/18-build-a-challenger.ipynb) · [19 · Stress the fallback](06-research-pilot/19-replay-the-stress.ipynb) · [20 · Defend the roadmap](06-research-pilot/20-defend-the-roadmap.ipynb) | Select a technology opportunity, test a funding policy on unseen days and produce a committee brief with costs, failure conditions and a 90-day plan. |
+| [21 · Cite a result](07-research-copilot/21-build-the-research-copilot.ipynb) · [22 · Handle a challenge](07-research-copilot/22-demo-the-research-agent.ipynb) | Build a research copilot over your results. Require it to cite the correct value and unit, reject an unauthorised request and say when the evidence is insufficient. |
+| [23 · Implied volatility](08-option-pricing/23-implied-volatility.ipynb) · [24 · Qiskit benchmark](08-option-pricing/24-quantum-pricing-benchmark.ipynb) | Return to the same TSLA quotes. Infer volatility from one strike, test another and compare a simulated pricing circuit with a classical calculation under identical assumptions. |
+
+**For a CTO demo**, try 09–12 followed by 21–22 for an assistant, or 03–04, 13–16 and 23–24 for pricing. Begin with the simplest alternative. Show the result, one failure you caught and what evidence would justify a pilot. Use 17–20 when you want to turn that reasoning into an investment recommendation.
+
+## Which measurement should I trust?
+
+| Question | Workshop | First check |
 |---|---|---|
-| 1 · Fund the weekend | [01 Settlement](01-treasury/01-fund-the-weekend.ipynb) · [02 Forecasting and R²](01-treasury/02-forecast-the-draw.ipynb) · [03 Credit](01-treasury/03-price-a-credit-bridge.ipynb) · [04 Hedging](01-treasury/04-hedge-the-balance-sheet.ipynb) | A liquidity line and hedge that survive two rate shocks |
-| 2 · Spend six reviews well | [05 Data exploration and review metrics](02-payment-ai/05-build-the-review-queue.ipynb) · [06 Trees, overfitting and calibration](02-payment-ai/06-train-a-risk-model.ipynb) · [07 Experiments and uncertainty](02-payment-ai/07-test-the-intervention.ipynb) · [08 Monitoring](02-payment-ai/08-run-a-shadow-trial.ipynb) | Whether to roll out a model with mixed evidence across customer groups |
-| 3 · Build an evidence assistant | [09 Retrieval](03-evidence-agent/09-retrieve-the-right-clause.ipynb) · [10 Attention and evidence](03-evidence-agent/10-check-the-draft.ipynb) · [11 Agent controls](03-evidence-agent/11-bound-the-agent.ipynb) · [12 Evaluation](03-evidence-agent/12-decide-on-assistance.ipynb) | Whether assisted review saves enough time without unsafe answers |
-| 4 · Challenge a quantum proposal | [13 Gates, measurement and noise](04-quantum/13-read-a-quantum-state.ipynb) · [14 CNOT, SWAP and digital-analog control](04-quantum/14-search-feasible-schedules.ipynb) · [15 Pricing and error mitigation](04-quantum/15-estimate-a-payoff.ipynb) · [16 Analog pulses and hybrid scheduling](04-quantum/16-audit-a-quantum-claim.ipynb) | Which claim survives a fair classical comparison, including failures and costs |
-| 5 · Lead an independent investigation | [17 Scouting](05-research-pilot/17-select-an-opportunity.ipynb) · [18 Correlation and funding policy](05-research-pilot/18-build-a-challenger.ipynb) · [19 Independent replay](05-research-pilot/19-replay-the-stress.ipynb) · [20 Investment decision](05-research-pilot/20-defend-the-roadmap.ipynb) | A research brief, technology watchlist and 90-day roadmap |
+| Should I remove similar features? | 03 and 06 | Compare Pearson and Spearman correlation, correlation distance and Euclidean distance. Remove a redundant feature and see whether the prediction or just the explanation changes. |
+| What does a high R² buy me? | 04 and 18 | Compare errors in dollars, the bid–ask range or a funding shortfall with the score. |
+| Can I use the score as a probability? | 05–06 | Check base rates, precision and recall at the available capacity. Compare predicted probabilities with observed frequencies. |
+| Did the intervention cause an improvement? | 07–08 | Check the trial design, uncertainty, cost, subgroup outcomes and what changed after training. |
+| Can I rely on a generated recommendation? | 10–12 and 21–22 | Test the source, date, scope, value, unit and fallback. Count unsupported answers separately from referrals. |
+| Is a quantum result useful? | 13–16 and 23–24 | Separate model assumptions, numerical approximation, sampling and noise. Include state preparation, compilation and failures in the comparison. |
 
-## Which statistic answers my question?
+## Local models, data and limits
 
-Use this as a lookup when you read a supplier’s report. These exercises are part of the projects.
+The default path works offline after installing the requirements. Workshops 10, 21 and 22 include reproducible examples with simulated responses. They test your software. They cannot measure how well a live model performs.
 
-| Question | Where to find it | What to check |
-|---|---|---|
-| How good is the cash forecast? | [02 · Forecasting](01-treasury/02-forecast-the-draw.ipynb) | Compare mean and median, spread, linear regression, MAE, RMSE and R² on later days |
-| Can we trust the sample? | [05 · Alert data](02-payment-ai/05-build-the-review-queue.ipynb) | Check duplicate IDs, missing values, outliers, quartiles and a histogram by segment |
-| What does a flag mean? | [05 · Screening](02-payment-ai/05-build-the-review-queue.ipynb) and [06 · Scoring](02-payment-ai/06-train-a-risk-model.ipynb) | Use base rates, precision, recall and F1 for the queue, then check probability calibration |
-| Did the intervention make a difference? | [07 · Paired trial](02-payment-ai/07-test-the-intervention.ipynb) and [08 · Monitoring](02-payment-ai/08-run-a-shadow-trial.ipynb) | Check effect size, standard error, confidence intervals, p-values, power and changes in the group mix |
-| Does a high correlation mean the desk is covered? | [18 · Funding policy](05-research-pilot/18-build-a-challenger.ipynb) | Compare Pearson correlation and R² with actual cost and the largest shortfall |
+For real local generation, install and open [Ollama](https://ollama.com/download). In a terminal run `ollama pull gemma3:1b` for 10 or `ollama pull qwen3:1.7b` for 21–22. After the checks in the notebook, set `run_local = True`. The Python client is included. The Ollama app and model files are separate downloads. Use only the training examples. Qiskit simulations run on your machine and require no hardware account.
 
-## Keep the right level of detail
+[The options data](resources/data/tsla-calls.csv) contains 21 TSLA calls from the [Cboe DataShop Option EOD Summary sample](https://datashop.cboe.com/option-eod-summary). The rows use the 15:45 US Eastern bid and ask on 25 August 2023, expiry 15 September, strikes USD 190 to 290 in steps of 5. Spot is the stock bid–ask midpoint, (238.32 + 238.34) ÷ 2 = 238.33. This is a single historical snapshot. Recovering missing prices on that date says nothing about forecasting future prices. The bank, payment logs, policies and supplier cases are fictional.
 
-1. **Predict first.** Pause before the next calculation and say what you think will happen.
-2. **Change one assumption.** In Workshops 01–04 follow the comparisons in the tables. From Workshop 05, run the example and try a different cutoff, delay, input or cost. Explain what changed and which decision it affects.
-3. **Use the stopping point.** Each notebook includes a “Move on when” check and a short mental model. If a detail has taken 15 minutes, use the worked check, close it and try a new input. Park further research unless it would change the decision or your ability to reproduce the result.
-4. **Save your reasoning from Workshop 05 onward.** In the final code cell, fill `note=""` with your recommendation, evidence and what would change your mind. Return after a week and reconstruct one calculation without the answer.
+## Keep your work
 
-A successful run can give you a failed pilot. That’s a legitimate result. Running all cells alone cannot finish the independent tasks. Some starter proposals deliberately fail a constraint.
+In the last code cell, write a recommendation, the evidence and what would change your mind in `note=""`. Run `dashboard()` after setup to see progress. The 22 coding workshops write results and seven project reports to `portfolio/workshops/`. Blank notes preserve earlier decisions. If results change, revise your explanation. A pilot that fails a fair test is a valid result.
 
-## Your work stays local
+In 18, commit to a policy and record your reasoning before opening the unseen period in 19. Test the decision rule and the stale-file fallback. In 20, complete the five writing prompts. The rehearsal stays separate from `committee-brief.md` and `committee-watchlist.csv`. The research assistant in 21–22 can use selected numbers from your saved results. It also has labelled examples for practice without prior work.
 
-The progress tracker starts at Workshop 05 and covers the 16 hands-on workshops. The first project has self-checks only. Call `dashboard()` after setup at any time. Four project reports and the underlying results accumulate in `portfolio/workshops/`. Blank notes preserve your previous reasoning. If the numbers change, update the note to reflect the new evidence. Prior editions’ files stay separate.
-
-For the final investigation, enter your own policy and note in Workshop 18 before opening the unseen period in 19. Implement and check the acceptance rule. Complete the five writing prompts in 20. A rehearsal is labelled separately. A finished submission exports `committee-brief.md` and `committee-watchlist.csv`. A later change to the policy requires fresh evidence.
-
-Use fictional data. The portfolio is excluded from Git and the ZIP, but text entered in a saved notebook stays in that notebook. Back up edited copies before updating. These exercises demonstrate simulated mechanisms and evaluation methods. They do not establish a real model’s accuracy, regulatory compliance, quantum advantage or authority to move money.
-
-## When to use the original lessons
-
-Each notebook has a collapsed **Optional** section at the end with direct links into the six original web courses. Open one when you can name the step you cannot explain. Come back and predict what changing one input would do. The links add no required work.
-
-| When your question is about… | Start in the project | Go deeper only if you need to… |
-|---|---|---|
-| What a bank can actually pay | 01–04 · Settlement, forecasts, credit and hedging | Compare token claims, pledged assets, capital, bonds or rate sensitivities |
-| Why a model worked yesterday | 05–08 · Split a tree, fit a score, test new mornings and diagnose failures | Debug training, compare model families, explain a prediction or investigate deployment drift |
-| Why a confident assistant can be wrong | 09–12 · Retrieve, draft, check the action and time the review | Improve multilingual search, inspect attention, evaluate tool calls or test human oversight |
-| What a quantum demonstration proves | 13–16 · Diagnose noise, test gates, price a payoff and tune an analog pulse in a hybrid loop | Read matrices, compare device controls or audit a supplier’s performance claim |
-| Which idea deserves further investment | 17–20 · Scout a problem, freeze a prototype, replay it and write a recommendation | Trace a source, challenge a benchmark, plan dependencies or expand a brief into a white paper |
-
-**Example of a good stopping point for Workshop 06.** You can explain why a one-group model misses useful patterns, why a tree that memorises tiny groups wastes reviews, and which new mornings you would use to check the repair. You can leave the derivation of the optimiser for a day when you need to change it.
-
-Each workshop also links to one worked example from the [archived collection](https://github.com/CorporalCupcake/learning-center/tree/5f57be153bce187393415c54b26cd654dccac696/textbook/integrated/library). All 20 workshops are self-contained. The [archived coverage report](https://github.com/CorporalCupcake/learning-center/blob/5f57be153bce187393415c54b26cd654dccac696/textbook/integrated/library/reference/README.md) maps the full collection to the three original courses.
+The portfolio stays out of Git and the download. Anything typed into a notebook stays in that file when you save it. Keep private data out of the exercises.
