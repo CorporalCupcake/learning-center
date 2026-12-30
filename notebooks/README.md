@@ -2,13 +2,13 @@
 
 ## Quantum computing · Complete · Six chapters
 
-**Purpose** — understand what a quantum computation can reveal, compare ways of implementing it and decide whether a feasibility claim merits a test. Allow **130 minutes**. No banking or physics background is required.
+**Purpose** — understand what a quantum computation can reveal, compare ways of implementing it and decide whether a feasibility claim merits a test. Allow **135 minutes**. No banking or physics background is required.
 
 Read in order. Every notebook includes saved results and runs independently. Each has one experiment, one optional change and a decision checkpoint. The last three use the same conflict graph so a proposed advantage can be traced back to its assumptions.
 
 | Chapter | Time | What to decide |
 |---|---:|---|
-| [1 · Four choices](quantum-computing/01-quantum-fundamentals-and-search.ipynb) | 20 min | What does one oracle call buy? |
+| [1 · Four choices](quantum-computing/01-quantum-fundamentals-and-search.ipynb) | 25 min | What does one oracle call buy? |
 | [2 · Bell pairs](quantum-computing/02-entanglement-and-measurement.ipynb) | 20 min | Would a shared coin explain the observations? |
 | [3 · Algorithm families](quantum-computing/03-quantum-algorithm-families.ipynb) | 25 min | Do we need a label, a probability or a phase? |
 | [4 · Conflict graph](quantum-computing/04-digital-analog-and-hybrid.ipynb) | 25 min | Can we compare two controls against an exact optimum? |
