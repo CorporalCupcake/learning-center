@@ -2,7 +2,7 @@
 
 **[Start with the Jupyter notebook roadmap](notebooks/README.md)** for the reading order, study times and setup. Each notebook includes saved results and runs independently.
 
-- **Complete track** · [Quantum computing](notebooks/quantum-computing/01-quantum-fundamentals-and-search.ipynb) starts with four cards and ends with a feasibility decision. Six chapters, 135 minutes.
+- **Complete track** · [Quantum computing](notebooks/quantum-computing/01-quantum-fundamentals-and-search.ipynb) starts with four cards and ends with a feasibility decision. Six chapters, 160 minutes.
 - **Introductory pilots** · [Applied AI & ML](notebooks/applied-ai-ml/01-transaction-risk-and-review.ipynb) · [Generative AI](notebooks/generative-ai/01-policy-retrieval-and-grounding.ipynb) · [Blockchain & stablecoins](notebooks/blockchain-stablecoins/01-stablecoin-transfer-and-finality.ipynb)
 
 ## Reference library
