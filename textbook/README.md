@@ -1,6 +1,8 @@
 # Maintaining the Learning Center
 
-Run the commands below from the repository root. For the Jupyter workshops, use the [notebook build guide](integrated/README.md).
+Run the commands below from the repository root.
+
+[Archived worked examples](https://github.com/CorporalCupcake/learning-center/tree/5f57be153bce187393415c54b26cd654dccac696/textbook/integrated/library)
 
 ## Writing a lesson
 

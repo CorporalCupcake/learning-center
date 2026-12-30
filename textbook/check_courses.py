@@ -46,7 +46,7 @@ def read(path):
 
 def links():
     home = ROOT / "index.html"
-    files = [home, ROOT / "integrated/index.html", *COURSES_DIR.rglob("*.html")]
+    files = [home, *COURSES_DIR.rglob("*.html")]
     for path in files:
         for ref in read(path).refs:
             link = urlsplit(ref)
@@ -179,7 +179,7 @@ def check_ai():
 def check_outlines(courses):
     home = read(ROOT / "index.html")
     expected = {f"{name}/index.html" for name in courses}
-    assert {ref for ref in home.refs if ref.endswith("/index.html")} == {f"courses/{path}" for path in expected} | {"integrated/index.html"}
+    assert {ref for ref in home.refs if ref.endswith("/index.html")} == {f"courses/{path}" for path in expected}
     navigation = (COURSES_DIR / "assets/courses.js").read_text()
     assert set(re.findall(r"'([\w-]+/index\.html)'", navigation)) == expected
     for name in courses:
