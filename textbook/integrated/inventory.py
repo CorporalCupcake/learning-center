@@ -13,7 +13,7 @@ ARCHIVE = ("https://github.com/CorporalCupcake/learning-center/blob/"
 
 def notebooks():
     names = [f"{p['folder']}/{slug}.ipynb" for p in WORKSHOPS for slug, *_ in p["workshops"]]
-    assert len(names) == 24 and len(set(names)) == len(names)
+    assert len(names) == 28 and len(set(names)) == len(names)
     assert all(Path(name).name.startswith(f"{i:02}-") for i, name in enumerate(names, 1))
     assert {Path(name).stem for name in names} == {p.stem for p in (HERE/'core').glob('*.md')}
     return names

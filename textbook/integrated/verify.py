@@ -1,4 +1,4 @@
-"""Check the 24 workshops, then test the exact archive in a disposable folder."""
+"""Check the 28 workshops, then test the exact archive in a disposable folder."""
 import argparse
 import csv
 import json
@@ -28,6 +28,10 @@ def files():
 def links():
     allowed = set(files())
     references = [ref for project in WORKSHOPS for _, _, ref in project['workshops']]
+    blockchain = 'blockchain-crypto-stablecoins'
+    lessons = {f'{blockchain}/{p.name}' for p in (ROOT/'courses'/blockchain).glob('*.html')
+               if p.name != 'index.html'}
+    assert {page for ref in references[24:] for page in ref['lessons']} == lessons
     links = []
     readings = []
     for name, ref in zip(notebooks(), references, strict=True):
@@ -124,9 +128,9 @@ def execute(temp):
 def validate_workshops(temp):
     portfolio = temp/'portfolio/workshops'
     assert not any((portfolio/f'workshop-{n:02}.json').exists() for n in range(1, 3))
-    records = {n: json.loads((portfolio/f'workshop-{n:02}.json').read_text()) for n in range(3, 25)}
+    records = {n: json.loads((portfolio/f'workshop-{n:02}.json').read_text()) for n in range(3, len(notebooks()) + 1)}
     assert all(not r['note'] for r in records.values())
-    assert len(list(portfolio.glob('[0-9][0-9]-*.md'))) == 7
+    assert len(list(portfolio.glob('[0-9][0-9]-*.md'))) == 8
     m = {n: r['metrics'] for n, r in records.items()}
     assert m[3]['visible_contracts'] == 16 and m[3]['withheld'] == 5 and not m[3]['feed_checked']
     assert m[3]['strike_pearson'] == -.9464 and m[3]['strike_spearman'] == -1
@@ -151,6 +155,12 @@ def validate_workshops(temp):
     assert all(m[n]['correct'] == 4 and not m[n]['live_requested'] for n in (21, 22))
     assert not m[23]['transfer_checked'] and not m[24]['sampler_checked']
     assert m[24]['analytic_usd'] == 2.118472 and m[24]['grid_usd'] == m[24]['circuit_usd'] == 2.117971
+    assert m[25]['unique_events'] == 3 and m[25]['total_fee_gwei'] == 1_600_000
+    assert m[26]['monday_paid_usd'] == 20_000_000 and m[26]['saturday_waiting_usd'] == 5_000_000
+    assert m[27]['protected_slots'] == 0 and m[27]['released_slots'] == 2
+    assert m[28]['prior_checks'] == 0 and m[28]['break_even_payments'] == 20_000
+    assert not any((m[25]['receipt_checked'], m[26]['ladder_checked'],
+                    m[27]['depth_checked'], m[28]['reconciliation_checked']))
     assert 'Unfunded after backup EUR 20,000' in (portfolio/'rehearsal-brief.md').read_text()
     assert (portfolio/'rehearsal-brief.md').exists() and not (portfolio/'committee-brief.md').exists()
     # Complete independent checkpoints in a disposable copy. Use a new period after the example.
@@ -224,6 +234,37 @@ def validate_workshops(temp):
     return call(other, low), call(other, high)''')],
         24: [('measured.measure(0, 0)  # Repair the payout measurement.',
               'measured.measure(circuit.num_qubits - 1, 0)')],
+        25: [('return row.get("status") == 1  # Repair the evidence check.',
+              '''return (row.get("status") == 1 and row.get("kind") == "Transfer"
+            and row.get("final") is True and row.get("block") in blocks
+            and all(row.get(k) == v for k, v in expected.items()))''')],
+        26: [('due = new  # Carry forward unpaid requests.', 'due = overdue + new')],
+        27: [('return units * levels[0][1], 0  # Respect depth and report any unfilled amount.',
+              '''cash = D("0")
+    for size, price in sorted(levels, key=lambda level: level[1], reverse=True):
+        take = min(units, size)
+        cash += take * price
+        units -= take
+        if units == 0:
+            break
+    return cash, units''')],
+        28: [('return "paid" if statement else "open"  # Check the independent evidence.',
+              '''entries = {}
+    for row in statement:
+        if row["payout"] != order["payout"]:
+            continue
+        key = row["entry"]
+        if key in entries and entries[key] != row:
+            return "investigate"
+        entries[key] = row
+    if not entries:
+        return "open"
+    if len(entries) != 1:
+        return "investigate"
+    row = next(iter(entries.values()))
+    if any(row[k] != v for k, v in order.items()):
+        return "investigate"
+    return "paid" if row["usable"] is True else "held"''')],
     }
     checks = {
         3: 'assert not failed and not usable(visible.assign(spot=float("nan")))',
@@ -299,6 +340,25 @@ record(5, {"amount": 4})
 assert state(result(5)) == "Decision recorded"
 record(5, {"amount": 5})
 assert result(5)["note"] == "Independent explanation" and state(result(5)).startswith("Results changed")''',
+        25: '''assert metrics["receipt_checked"] and len(seen) == 1
+assert not matches(event, ticket, set()) and matches(event, ticket, accepted)
+assert sum(fees.values()) == Decimal("0.0016")''',
+        26: '''assert metrics["ladder_checked"] and metrics["monday_paid_usd"] == 25_000_000
+assert metrics["reserve_gap_usd"] == 300_000 and metrics["delayed_peak_usd"] == 25_000_000
+assert early.overdue.max() == 0 and ladder.overdue.max() == 500
+assert audit.loc["extra receipt", "bridge_gap"] == 1 and audit.loc["base", "issuer_gap"] == 0''',
+        27: '''assert metrics["depth_checked"] and batch_usd == D("988300")
+assert sell(100, []) == (0, 100) and sell(123, bids) == (D("122.877"), 0)
+assert metrics["normal_minutes"] == 72 and metrics["repair_minutes"] == 312
+assert routes.loc["Hold and repair", "sar_saved"] == -30''',
+        28: '''assert metrics["reconciliation_checked"] and metrics["prior_checks"] == 3
+assert errors == [] and reconcile(instruction, list(reversed(tests[3][1]))) == "investigate"
+assert intake(100_000, next_orders, D("0.99"), True, False) == [
+    ("P25", "reserve", 0), ("P26", "decline", 0)]
+assert all(row[1] == "pause" for row in intake(200_000, next_orders, D("1.0"), False, False))
+assert economics(25_000, 5, D("0.04")) == (40_000, -75_000)
+assert economics(25_000, 5, D("0.16")) == (None, -225_000)
+assert metrics["annual_result_sar"] == 50_000''',
     }
     assert tasks.keys() == checks.keys() == records.keys()
     for number, edits in tasks.items():

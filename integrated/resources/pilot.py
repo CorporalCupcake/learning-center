@@ -27,6 +27,10 @@ CHECKS = {
     22: ("dispatch_checked", "Test the tool request and verdict"),
     23: ("transfer_checked", "Check the second strike"),
     24: ("sampler_checked", "Test the payout wire"),
+    25: ("receipt_checked", "Match the final event to the ticket"),
+    26: ("ladder_checked", "Carry overdue redemptions forward"),
+    27: ("depth_checked", "Check executable size and partial sales"),
+    28: ("reconciliation_checked", "Check missing and conflicting credits"),
 }
 
 
@@ -85,7 +89,7 @@ def dashboard():
 
 def display_metric(key, value):
     currency = key.split("_")[-1]
-    if currency not in ("aed", "eur", "usd"):
+    if currency not in ("aed", "eur", "usd", "sar"):
         currency = ""
     label = key.removesuffix("_" + currency).replace("_", " ").capitalize()
     label = label.replace("r2", "R²").replace("p value", "p-value")

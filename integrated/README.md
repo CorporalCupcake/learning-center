@@ -1,8 +1,8 @@
 # The weekend bank
 
-[Start coding in Workshop 03](02-market-data/03-audit-option-data.ipynb) · [Read the banking primer](01-treasury/01-fund-the-weekend.ipynb) · [Download all 24 notebooks](https://github.com/CorporalCupcake/learning-center/raw/main/integrated/weekend-bank.zip)
+[Start coding in Workshop 03](02-market-data/03-audit-option-data.ipynb) · [Read the banking primer](01-treasury/01-fund-the-weekend.ipynb) · [Download all 28 notebooks](https://github.com/CorporalCupcake/learning-center/raw/main/integrated/weekend-bank.zip)
 
-**Two short readings and 22 coding workshops.** The first two explain the banking decisions with worked examples. You can read them on GitHub or come back when a project needs them. Start with 03 for data science, 09 for an AI assistant or 13 for Qiskit. Work through each project in order.
+**Two short readings and 26 coding workshops.** The first two explain the banking decisions with worked examples. You can read them on GitHub or come back when a project needs them. Start with 03 for data science, 09 for an AI assistant, 13 for Qiskit or 25 for blockchain and stablecoins. Work through each project in order.
 
 ## How to use a workshop
 
@@ -13,7 +13,7 @@
 
 ## Set up Jupyter
 
-Extract the ZIP and open a terminal in `weekend-bank/`, or start in `integrated/` in the Git checkout. Keep the eight folders and `resources/` together. On macOS or Linux with Python 3.12, run
+Extract the ZIP and open a terminal in `weekend-bank/`, or start in `integrated/` in the Git checkout. Keep the nine folders and `resources/` together. On macOS or Linux with Python 3.12, run
 
 ```sh
 python3.12 -m venv .venv
@@ -38,6 +38,9 @@ On Windows, use `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1` in Pow
 | [17 · Select a problem](06-research-pilot/17-select-an-opportunity.ipynb) · [18 · Build a challenger](06-research-pilot/18-build-a-challenger.ipynb) · [19 · Stress the fallback](06-research-pilot/19-replay-the-stress.ipynb) · [20 · Defend the roadmap](06-research-pilot/20-defend-the-roadmap.ipynb) | Select a technology opportunity, test a funding policy on unseen days and produce a committee brief with costs, failure conditions and a 90-day plan. |
 | [21 · Cite a result](07-research-copilot/21-build-the-research-copilot.ipynb) · [22 · Handle a challenge](07-research-copilot/22-demo-the-research-agent.ipynb) | Build a research copilot over your results. Require it to cite the correct value and unit, reject an unauthorised request and say when the evidence is insufficient. |
 | [23 · Implied volatility](08-option-pricing/23-implied-volatility.ipynb) · [24 · Qiskit benchmark](08-option-pricing/24-quantum-pricing-benchmark.ipynb) | Return to the same TSLA quotes. Infer volatility from one strike, test another and compare a simulated pricing circuit with a classical calculation under identical assumptions. |
+| [25 · Blockchain receipts](09-blockchain-stablecoins/25-trace-a-token-transfer.ipynb) · [26 · Stablecoin reserves](09-blockchain-stablecoins/26-stress-the-stablecoin.ipynb) · [27 · Market depth and FX](09-blockchain-stablecoins/27-price-the-weekend-exit.ipynb) · [28 · Payout incident](09-blockchain-stablecoins/28-decide-the-payment-pilot.ipynb) | Follow a Saudi-to-UAE payment, stress redemption and liquidity, reconcile duplicate messages and make the case for or against a pilot. |
+
+**Optional blockchain project.** You can start 25–28 independently or leave them until after the main course. The four workshops use the same fictional Harbor case as the web course and link to all 41 lessons by topic. Use the standard setup above. No wallet, account or real funds are involved.
 
 **For a CTO demo**, try 09–12 followed by 21–22 for an assistant, or 03–04, 13–16 and 23–24 for pricing. Begin with the simplest alternative. Show the result, one failure you caught and what evidence would justify a pilot. Use 17–20 when you want to turn that reasoning into an investment recommendation.
 
@@ -62,7 +65,7 @@ For real local generation, install and open [Ollama](https://ollama.com/download
 
 ## Keep your work
 
-In the last code cell, write a recommendation, the evidence and what would change your mind in `note=""`. Run `dashboard()` after setup to see progress. The 22 coding workshops write results and seven project reports to `portfolio/workshops/`. Blank notes preserve earlier decisions. If results change, revise your explanation. A pilot that fails a fair test is a valid result.
+In the last code cell, write a recommendation, the evidence and what would change your mind in `note=""`. Run `dashboard()` after setup to see progress. The 26 coding workshops write results and eight project reports to `portfolio/workshops/`. Blank notes preserve earlier decisions. If results change, revise your explanation. A pilot that fails a fair test is a valid result.
 
 In 18, commit to a policy and record your reasoning before opening the unseen period in 19. Test the decision rule and the stale-file fallback. In 20, complete the five writing prompts. The rehearsal stays separate from `committee-brief.md` and `committee-watchlist.csv`. The research assistant in 21–22 can use selected numbers from your saved results. It also has labelled examples for practice without prior work.
 
